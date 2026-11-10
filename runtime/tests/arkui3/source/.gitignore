@@ -43,6 +43,10 @@ arktsx/graphics/subprojects/skia/prebuilt/
 # Generated files
 generated/
 prepared/
+# Local native build dependencies and headless resource output
+arktsx/tools/node_modules
+arktsx/tools/ohos/node_modules
+arktsx/framework/packages/headless/lib/res/
 
 # IDE
 .idea/
