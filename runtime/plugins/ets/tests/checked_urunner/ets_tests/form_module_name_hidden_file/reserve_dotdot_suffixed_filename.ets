@@ -26,7 +26,7 @@ files:
 ---*/
 
 //! CHECKER      Preserve a...ets filename in module name
-//! RUN_FRONTEND options: "--dump-assembly --gen-stdlib=false --stdlib=#{File.expand_path('plugins/ets/stdlib', (@options.source[%r{.*static_core}] || (ENV['ARKCOMPILER_RUNTIME_CORE_PATH'].to_s + '/static_core')))} --arktsconfig=#{File.expand_path('arktsconfig.json', File.dirname(@options.source))}", output: "reserve_dotdot_suffixed_filename.frontend.abc"
+//! RUN_FRONTEND options: "--dump-assembly --gen-stdlib=false --stdlib=#{File.expand_path('plugins/ets/stdlib', ENV.fetch('ARKCOMPILER_RUNTIME_CORE_PATH'))} --arktsconfig=#{File.expand_path('arktsconfig.json', File.dirname(@options.source))}", output: "reserve_dotdot_suffixed_filename.frontend.abc"
 //! BC_METHOD    "reserve_dotdot_suffixed_filename.ETSGLOBAL.main"
 //! INST         "initobj.short entry.test.a...A.<ctor>:void;"
 //! INST_NOT     "initobj.short entry.test.a.A.<ctor>:void;"

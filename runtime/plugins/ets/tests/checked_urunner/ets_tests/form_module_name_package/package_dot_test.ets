@@ -27,7 +27,7 @@ files:
 ---*/
 
 //! CHECKER      Resolve package_dot path alias to pkg. directory
-//! RUN_FRONTEND options: "--dump-assembly --gen-stdlib=false --stdlib=#{File.expand_path('plugins/ets/stdlib', (@options.source[%r{.*static_core}] || (ENV['ARKCOMPILER_RUNTIME_CORE_PATH'].to_s + '/static_core')))} --arktsconfig=#{File.expand_path('arktsconfig.json', File.dirname(@options.source))}", output: "package_dot_test.frontend.abc"
+//! RUN_FRONTEND options: "--dump-assembly --gen-stdlib=false --stdlib=#{File.expand_path('plugins/ets/stdlib', ENV.fetch('ARKCOMPILER_RUNTIME_CORE_PATH'))} --arktsconfig=#{File.expand_path('arktsconfig.json', File.dirname(@options.source))}", output: "package_dot_test.frontend.abc"
 //! BC_METHOD    "package_dot_test.ETSGLOBAL.main"
 //! INST         "initobj.short package_dot.pkg.B.<ctor>:void;"
 //! INST_NOT     "initobj.short pkg.B.<ctor>:void;"
