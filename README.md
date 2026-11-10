@@ -43,13 +43,16 @@ Additional individual commands: `parser`, `recheck`, `warnings`, `srcdumper`, `c
 
 ```bash
 ./test.sh runtime --test-file=ArrayLiteral.ets
+./test.sh cts --work-dir-runner="$PWD/build/validation/int"
 ./test.sh --dry-run full
 ARKC_JOBS=12 ./test.sh brief
 ```
 
+Use `--work-dir-runner` to isolate a runner invocation. The runner appends the suite name, and CTS metadata configurations expand their paths under the same root. `--work-dir` overrides only the suite output directory; it does not relocate the `${WORK_DIR}` paths used by those configurations.
+
 `full` runs the native `tests` target, ETS astchecker/parser/recheck/warnings, srcdumper, compiler checker, and all of `ets-runtime`, `ets-func-tests`, `unit-tests`, and `ets-cts-7.0` in interpreter, JIT and AOT modes. The smaller runtime/functional/common suites force JIT; CTS uses the upstream JIT hotness threshold. It prepares the AOT standard library. Native/runner failures remain failures; they are not masked by changing tests or skip lists.
 
-The full CTS profile runs about 31,673 cases in each of three configurations. The first coverage-instrumented interpreter run took 830 seconds on the development host, with zero new failures. The standard JIT run took 908 seconds with zero new failures; AOT timing is pending. Use `./test.sh cts` for interpreter-only CTS, or the brief profiles above for the frontend edit loop. The full profile retains all three CTS configurations.
+The full CTS profile runs about 31,673 cases in each of three configurations. Use `./test.sh cts` for interpreter-only CTS, or the brief profiles above for the frontend edit loop. The full profile retains all three CTS configurations.
 
 Logs and command exit codes are under `build/cov/test-logs/`; runner reports are under `build/cov/urunner-work/<suite>/report/`. Modes run sequentially because generation/report directories are shared by suite. Archive reports before another mode when preserving per-test details. Excluded cases are not run; known-failure cases are run but do not count as new failures. Inspect those counts even when the runner exits zero.
 
@@ -65,6 +68,20 @@ The apps are built against this repository’s coverage compiler/public API, lin
 
 ## Coverage reports
 
-CI and ordinary `test.sh` / `apps.sh` runs write no LLVM profiles. Set `ARKC_COLLECT_PROFILES=1` only for a controlled collection; use a fresh build/output directory so old and unrelated test profiles cannot enter the result. The existing `coverage.sh` exporter is separate from CI but still scans broad historical test and app directories. It is **not** the frontend-only pruning baseline. Scope collection to the frontend suites, CTS interpreter, and ArkUI3 compilation before using its reports to remove code. Preserve both stackless and stackful frontend modes regardless of their measured coverage.
+CI and ordinary test/app runs discard LLVM profiles. Use the controlled collector after a completely green `./ci.sh`:
 
-This selects test and app-workload profiles by each shared library’s ELF build ID, excluding the build-generator profile directory. It writes separate `<library>.profdata`, text reports, JSON summaries and `modules.json` under `build/cov/coverage/` for the frontend implementation/public API, runtime and native compiler. Shared-library counters are kept separate because merging inline/template variants across libraries produces incorrect coverage data. LLVM diagnostics cause a nonzero exit. Tests use LLVM online merging (`%m.profraw`) per command label to avoid producing hundreds of gigabytes of per-process profiles. Repeated runs accumulate counters; use a new output/profile directory for controlled measurements. Do not collect profiles across rebuilds without separating them. Investigate llvm-profdata/llvm-cov mismatch warnings before treating percentages as authoritative.
+```bash
+./coverage.sh plan
+./coverage.sh collect --out build/frontend-baseline
+./coverage.sh report --out build/frontend-baseline
+```
+
+The collector uses a fresh output directory and checks the completed CI statuses, ArkUI3 results, committed source identities, and build timestamps. CI records source identities before building. Collection records command arrays, exits, source revision, configuration, and before/after binary hashes in its manifest. Existing output directories are rejected by `collect`. After a failed stage, `./coverage.sh resume --out build/frontend-baseline` checks source, binary and fixture identities, keeps completed stages, archives the failed attempt outside the report inputs, and runs the remaining stages. CTS metadata requires its work directory to be named `ets-cts-7.0`. Run another collection in a new directory after rebuilding.
+
+The workload includes ETS astchecker, parser, warnings, source dumper, compiler checker, runtime, functional and common suites; CTS 7.0 uses the interpreter. The plugin/linker/probe targets are audited for forbidden test execution. Their recorded custom actions, including every frontend fixture compilation, are replayed without rebuilding or reconfiguring the validated compiler. ArkUI3 compiles all retained targets and executes its ETS host tests. Production compilation through the public API is part of the app workload.
+
+C++ unit tests, frontend C API tests, interop/declgen tests, and LSP tests are excluded. In particular, **recheck is excluded** because its test plugin calls the C API. Source dumper uses CLI flags and remains included. The common runner suite named `unit-tests` contains ETS tests, and probe targets ending in `_cpp` select the C++ interpreter for assembly tests; neither is a C++ unit-test suite.
+
+Reports under `build/frontend-baseline/reports/` contain separate frontend implementation, public API and CLI profiles, text reports, full function/region JSON, summaries, and module identities. Additional frozen component images are reported when matching profiles exist; images with no profiles are identified explicitly. The identical CLI/stdlib-bootstrap executable images share one report, which does not prove that both invocation paths ran. Only fresh profiles from this collection are considered, selected by each frozen library's ELF build ID. Counters from different shared libraries are never merged together. LLVM diagnostics make export fail; investigate them before using the data.
+
+Both stackless and stackful frontend paths are required retention exceptions even when uncovered. Coverage identifies candidates; remove code only after tracing its callers and dependencies. Keep questionable core-language paths, mark them with explanatory code comments, and investigate them after removing clearly unused components.

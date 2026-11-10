@@ -5,3 +5,5 @@ First-party source roots are `runtime/` (formerly static_core) and `frontend/` (
 Build: `./setup.sh`, then `./build.sh`. Coverage is mandatory; keep the flags in `build-options.json`. Tests: `./test.sh brief` or `./test.sh full`. CTS version is 7.0. JS interop and hybrid mode are disabled. Native APIs required by ArkUI3 remain supported.
 
 ArkUI3 source workload and integration tooling live in `runtime/tests/arkui3/`. Downloaded dependencies, SDKs, build products and reports are ignored, under `runtime/third_party/`, `.venv/` and `build/`. Do not reintroduce source references to the original sibling repositories.
+
+Frontend coverage cleanup must retain both stackless and stackful modes, including their mode-specific branches and supporting code, even when the coverage workload leaves them uncovered.

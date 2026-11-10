@@ -20,6 +20,7 @@ export LLVM_PROFILE_FILE=/dev/null
 export BUILD_JOBS="${ARKC_JOBS:-24}"
 REPORT="$ROOT/build/ci"
 mkdir -p "$REPORT"
+"$ROOT/.venv/bin/python" "$ROOT/coverage.py" record-ci-input --ci-build "$BUILD"
 : > "$REPORT/status.tsv"
 failed=0
 step() {
