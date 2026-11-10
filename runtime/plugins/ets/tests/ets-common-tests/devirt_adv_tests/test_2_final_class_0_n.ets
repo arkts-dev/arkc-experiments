@@ -16,9 +16,11 @@
 /*---
   files: [./ext_module_final_class/ext_module.ets]
   tags: [negative]
-  negative_steps: [verifier, runtime.ark, ark-with-jit.ark, ark-after-aot.ark, hybrid-ark.ark]
+  negative_steps: [verifier, compile.verifier, runtime.ark, ark-with-jit.ark, ark-after-aot.ark, hybrid-ark.ark]
   expected_error:
       verifier: |-
+        E/verifier: Verifier error 31: Bad call incompatible parameter
+      compile.verifier: |-
         E/verifier: Verifier error 31: Bad call incompatible parameter
       runtime.ark: |-
         E/verifier: Verifier error 31: Bad call incompatible parameter

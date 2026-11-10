@@ -16,9 +16,11 @@
 /*---
   files: [./ext_module_final_class/ext_module.ets]
   tags: [negative]
-  negative_steps: [verifier, runtime.ark, ark-with-jit.ark, ark-after-aot.ark, hybrid-ark.ark]
+  negative_steps: [verifier, compile.verifier, runtime.ark, ark-with-jit.ark, ark-after-aot.ark, hybrid-ark.ark]
   expected_error:
       verifier: |-
+        E/verifier: Cannot link class: Cannot find method 'foo ()D' in class 'ext_module.B'
+      compile.verifier: |-
         E/verifier: Cannot link class: Cannot find method 'foo ()D' in class 'ext_module.B'
       runtime.ark: |-
         E/verifier: Cannot link class: Cannot find method 'foo ()D' in class 'ext_module.B'

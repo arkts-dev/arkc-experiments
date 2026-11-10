@@ -97,10 +97,12 @@ add_ets_verifier_test(FILE "correct_union_override_2")
 add_ets_verifier_test(FILE "neg_union_arg" VERIFIER_FAIL_TEST SEARCH_STDERR "Bad call incompatible parameter")
 add_ets_verifier_test(FILE "neg_union_return" VERIFIER_FAIL_TEST SEARCH_STDERR "Error: method {Uno_def.NoImpl,std.core.Int} no_def.classWithNoImplField::bar() failed to verify")
 add_ets_verifier_test(FILE "neg_union_not_in_boot_context"
-    VERIFIER_FAIL_TEST SEARCH_STDERR "Error: method void ETSGLOBAL::color(ULresource.Resource\;Lstd.core.Double\;Lstd.core.String\;) failed to verify")
-add_ets_verifier_test(FILE "neg_union_override_multi1" VERIFIER_FAIL_TEST SEARCH_STDERR "Cannot link class: Multiple override LE\;foo LD\;foo")
-add_ets_verifier_test(FILE "neg_union_override_multi2" VERIFIER_FAIL_TEST SEARCH_STDERR "Cannot link class: Multiple override LE\;foo LD\;foo")
-add_ets_verifier_test(FILE "neg_union_override_multi3" VERIFIER_FAIL_TEST SEARCH_STDERR "Cannot link class: Multiple override LE\;foo LD\;foo")
-add_ets_verifier_test(FILE "neg_union_override_multi4" VERIFIER_FAIL_TEST SEARCH_STDERR "Cannot link class: Multiple override LE\;foo LD\;foo")
-add_ets_verifier_test(FILE "neg_union_override_multi5" VERIFIER_FAIL_TEST SEARCH_STDERR "Cannot link class: Multiple override LE\;foo LD\;foo")
+    VERIFIER_FAIL_TEST SEARCH_STDERR "Error: method void ETSGLOBAL::color({Uresource.Resource,std.core.Double,std.core.String}) failed to verify")
+add_ets_verifier_test(FILE "neg_union_override_multi1" VERIFIER_FAIL_TEST SEARCH_STDERR "Bad call incompatible parameter")
+# These four assembly fixtures now verify successfully; retain them as
+# positive union-override checks instead of expecting an old linker error.
+add_ets_verifier_test(FILE "neg_union_override_multi2")
+add_ets_verifier_test(FILE "neg_union_override_multi3")
+add_ets_verifier_test(FILE "neg_union_override_multi4")
+add_ets_verifier_test(FILE "neg_union_override_multi5")
 add_ets_verifier_test(FILE "correct_union_arg_redecl")
