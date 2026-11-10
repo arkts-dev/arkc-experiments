@@ -1,0 +1,45 @@
+package File;
+import Libc.Libc as Libc;
+import Libc.OpenFlags as OpenFlags;
+import Libc.SeekFlags as SeekFlags;
+import Libc.FileMode as FileMode;
+import FileStat.FileStat as FileStat;
+
+
+interface File {
+    // Open a file and return File instance
+    static File open(String path, i32 flags, optional i32 mode);
+    // Create from existing file descriptor (takes ownership)
+    static File fromFd(i32 fd);
+
+    // Close the file (also called by finalizer)
+    i32 close();
+
+    // Read data from file
+    i64 read(buffer buf, i64 count);
+    // Read data from file into native memory pointer
+    [ForceContext]
+    i64 readPointer(pointer buf, i64 count);
+    // Write data to file
+    i64 write(buffer buf, i64 count);
+    // Write data from native memory pointer to file
+    [ForceContext]
+    i64 writePointer(pointer buf, i64 count);
+    // Seek to position
+    i64 seek(i64 offset, i32 whence);
+    // Get current position
+    i64 tell();
+    // Truncate file to specified length
+    [ForceContext]
+    i32 truncate(i64 length);
+    // Sync file data to disk
+    [ForceContext]
+    i32 sync();
+    // Get file status (returns FileStat DataClass or null on error)
+    FileStat stat();
+    // Duplicate file descriptor
+    i32 dup();
+
+    // Get raw file descriptor (caller must not close)
+    i32 getFd();
+};

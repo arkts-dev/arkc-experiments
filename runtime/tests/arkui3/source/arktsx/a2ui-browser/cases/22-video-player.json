@@ -1,0 +1,14 @@
+===CASE_DESCRIPTION_START===
+Video component with URL source. Plays an AV1-in-MP4 stream (Big Buck Bunny, Blender Foundation CC-BY 3.0) hosted on the SDK Nexus; stage 1 decodes AV1 only.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","desc","video1"],"gap":8},
+    {"id":"header","component":"Text","text":"Video Player","variant":"H3"},
+    {"id":"desc","component":"Text","text":"AV1 decode via libgav1 — tap to play","variant":"Caption"},
+    {"id":"video1","component":"Video","url":"https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/a2ui-cases/bigbuckbunny-av1-mp3.mp4","fit":"contain"}
+  ]}}
+]
+===CASE_JSON_END===

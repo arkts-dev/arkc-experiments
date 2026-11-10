@@ -1,0 +1,25 @@
+package ColorFilter;
+
+import BlendMode.BlendMode as BlendMode;
+import InversionMode.InversionMode as InversionMode;
+
+[Entity=Class]
+interface ColorFilter {
+    i32 FilterColor(i32 color);
+    boolean IsAlphaUnchanged();
+    boolean AsAColorMatrix(buffer matrix);
+    boolean AsAColorMode(buffer values);
+    static (ColorFilter or undefined) makeComposed(ColorFilter outer, ColorFilter inner);
+    static ColorFilter makeBlend(i32 color, BlendMode mode);
+    static ColorFilter makeMatrix(buffer matrix);
+    static ColorFilter makeHSLAMatrix(sequence<f32> matrix);
+    static ColorFilter getLinearToSRGBGamma();
+    static ColorFilter getSRGBToLinearGamma();
+    static ColorFilter makeLerp(f32 t, ColorFilter dst, ColorFilter src);
+    static ColorFilter makeLighting(i32 mul, i32 add);
+    static ColorFilter makeHighContrast(boolean grayscale, InversionMode invertionMode, f32 contrast);
+    static ColorFilter makeTable(buffer table);
+    static ColorFilter makeTableARGB(buffer a, buffer r, buffer g, buffer b);
+    static ColorFilter makeOverdraw(i32 c0, i32 c1, i32 c2, i32 c3, i32 c4, i32 c5);
+    static ColorFilter getLuma();
+};

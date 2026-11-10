@@ -1,0 +1,9 @@
+package NativeRenderer;
+
+[Entity=Class]
+interface NativeRenderer {
+    static NativeRenderer DefaultNativeRenderer();
+    [NotExhaustive]
+    static async NativeRenderer LibraryNativeRenderer(String path);
+    i32 sendMessage(i32 id, optional u32 data1, optional u32 data2, optional u32 data3, optional u32 data4, optional u32 data5, optional u32 data6);
+};

@@ -1,0 +1,22 @@
+===CASE_DESCRIPTION_START===
+Surface lifecycle create → update → delete. Creates a surface, updates it with components and data model, then deletes it. Tests multi-surface support with two independent surfaces.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"primary","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"primary","components":[
+    {"id":"root","component":"Column","children":["t1","btn1"],"gap":8},
+    {"id":"t1","component":"Text","text":"Primary Surface","variant":"H3"},
+    {"id":"btn1","component":"Button","child":"btn1l","variant":"primary"},
+    {"id":"btn1l","component":"Text","text":"Button on Primary"}
+  ]}},
+  {"version":"v0.9","createSurface":{"surfaceId":"secondary","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"secondary","components":[
+    {"id":"root","component":"Column","children":["t2"],"gap":8},
+    {"id":"t2","component":"Text","text":"Secondary Surface","variant":"H4"}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"primary","path":"/status","value":"active"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"secondary","path":"/status","value":"standby"}},
+  {"version":"v0.9","deleteSurface":{"surfaceId":"secondary"}}
+]
+===CASE_JSON_END===

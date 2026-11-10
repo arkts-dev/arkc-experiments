@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+cases:
+    - { type: 'byte', expr: '3', expected: 4 }
+    - { type: 'short', expr: '10000', expected: 10001 }
+    - { type: 'int', expr: '42', expected: 43 }
+    - { type: 'long', expr: '100', expected: 101 }
+    - { type: 'byte', expr: '1 + 2', expected: 4 }
+    - { type: 'byte', expr: '1', cast_type: 'int', expected: 2 }

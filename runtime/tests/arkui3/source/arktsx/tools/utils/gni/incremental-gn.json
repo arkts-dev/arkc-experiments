@@ -1,0 +1,15 @@
+{
+    "compilerOptions": {
+        "package": "incremental",
+        "baseUrl": ".",
+        "paths": {}
+    },
+    "include": [
+        "./common/src/**/*.ts",
+        "./compat/src/**/*.ts",
+        "./runtime/annotations/**/*.ts",
+        "./runtime/src/**/*.ts",
+        "./runtime/types/**/*.ts"
+    ],
+    "exclude": []
+}

@@ -1,0 +1,6 @@
+package SurfaceOrigin;
+
+dictionary SurfaceOrigin {
+    number TOP_LEFT = 0;
+    number BOTTOM_LEFT = 1;
+};

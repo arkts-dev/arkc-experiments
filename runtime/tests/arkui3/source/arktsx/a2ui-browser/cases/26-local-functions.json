@@ -1,0 +1,24 @@
+===CASE_DESCRIPTION_START===
+Local function calls for dynamic value resolution. Shows formatString, length, required, and openUrl functions used in Text and Button components.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","desc","fnRow1","fnRow2","fnRow3"],"gap":8},
+    {"id":"header","component":"Text","text":"Local Functions","variant":"H3"},
+    {"id":"desc","component":"Text","text":"Built-in functions: formatString, length, required, openUrl","variant":"Caption"},
+    {"id":"fnRow1","component":"Row","children":["fn1"],"gap":8},
+    {"id":"fn1","component":"Text","text":{"call":"formatString","returnType":"string","args":{"value":"Hello ${/name}!"}}},
+    {"id":"fnRow2","component":"Row","children":["fn2l","fn2v"],"gap":8},
+    {"id":"fn2l","component":"Text","text":"String length:","variant":"Caption"},
+    {"id":"fn2v","component":"Text","text":{"call":"formatString","returnType":"string","args":{"value":"Length: ${/text/length}"}}},
+    {"id":"fnRow3","component":"Row","children":["fn3"],"gap":8},
+    {"id":"fn3","component":"Text","text":{"call":"formatString","returnType":"string","args":{"value":"${/user} is ${/age} years old"}}}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/name","value":"World"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/text","value":"Hello World"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/user","value":"Alice"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/age","value":30}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,12 @@
+package CurlShare;
+import Curl.CurlSHCode as CurlSHCode;
+
+interface CurlShare {
+    // Handle management
+    static CurlShare init();
+    CurlSHCode cleanup();
+
+    // Option setting
+    CurlSHCode setopt_int64(i32 option, i64 value);
+    CurlSHCode setopt(i32 option, pointer value);
+};

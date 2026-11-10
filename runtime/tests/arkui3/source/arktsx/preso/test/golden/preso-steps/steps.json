@@ -1,0 +1,373 @@
+{
+  "id": "n_549",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_550",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_551",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "text": "Container",
+          "backgroundColor": "0b0d14",
+          "foregroundColor": "ebf0f8",
+          "children": [
+            {
+              "id": "n_552",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 88,
+                "y": 88,
+                "width": 1104,
+                "height": 544
+              },
+              "text": "Flow",
+              "foregroundColor": "ebf0f8",
+              "children": [
+                {
+                  "id": "n_553",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 88,
+                    "y": 88,
+                    "width": 1104,
+                    "height": 106
+                  },
+                  "text": "Flow",
+                  "foregroundColor": "ebf0f8",
+                  "children": [
+                    {
+                      "id": "n_554",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 547,
+                        "y": 88,
+                        "width": 186,
+                        "height": 18
+                      },
+                      "text": "Flow",
+                      "foregroundColor": "ebf0f8",
+                      "children": [
+                        {
+                          "id": "n_556",
+                          "type": "text",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 601,
+                            "y": 88,
+                            "width": 132,
+                            "height": 18
+                          },
+                          "text": "ARKTSX.PRESO",
+                          "backgroundColor": "589cff"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_557",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 489,
+                        "y": 130,
+                        "width": 302,
+                        "height": 64
+                      },
+                      "text": "How it ships",
+                      "backgroundColor": "ebf0f8"
+                    }
+                  ]
+                },
+                {
+                  "id": "n_558",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 88,
+                    "y": 242,
+                    "width": 1104,
+                    "height": 390
+                  },
+                  "text": "Flow",
+                  "foregroundColor": "ebf0f8",
+                  "children": [
+                    {
+                      "id": "n_559",
+                      "type": "group",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 88,
+                        "y": 242,
+                        "width": 516,
+                        "height": 390
+                      },
+                      "text": "AnimatedVisibility",
+                      "children": [
+                        {
+                          "id": "n_560",
+                          "type": "group",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 88,
+                            "y": 242,
+                            "width": 82,
+                            "height": 145
+                          },
+                          "text": "AnimatedVisibility",
+                          "children": [
+                            {
+                              "id": "n_561",
+                              "type": "Component",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 88,
+                                "y": 242,
+                                "width": 82,
+                                "height": 145
+                              },
+                              "text": "Flow",
+                              "foregroundColor": "ebf0f8",
+                              "children": [
+                                {
+                                  "id": "n_562",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 93,
+                                    "y": 242,
+                                    "width": 72,
+                                    "height": 72
+                                  },
+                                  "text": "Container",
+                                  "backgroundColor": "589cff",
+                                  "foregroundColor": "ebf0f8",
+                                  "children": [
+                                    {
+                                      "id": "n_563",
+                                      "type": "text",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 121,
+                                        "y": 261,
+                                        "width": 16,
+                                        "height": 33
+                                      },
+                                      "text": "1",
+                                      "backgroundColor": "ffffff"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "n_564",
+                                  "type": "text",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 88,
+                                    "y": 326,
+                                    "width": 82,
+                                    "height": 31
+                                  },
+                                  "text": "Author",
+                                  "backgroundColor": "ebf0f8"
+                                },
+                                {
+                                  "id": "n_565",
+                                  "type": "text",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 104,
+                                    "y": 369,
+                                    "width": 50,
+                                    "height": 18
+                                  },
+                                  "text": "Write it",
+                                  "backgroundColor": "787878"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_566",
+                      "type": "group",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 676,
+                        "y": 242,
+                        "width": 516,
+                        "height": 390
+                      },
+                      "text": "AnimatedVisibility",
+                      "children": [
+                        {
+                          "id": "n_567",
+                          "type": "group",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 676,
+                            "y": 242,
+                            "width": 76,
+                            "height": 145
+                          },
+                          "text": "AnimatedVisibility",
+                          "children": [
+                            {
+                              "id": "n_568",
+                              "type": "Component",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 676,
+                                "y": 242,
+                                "width": 76,
+                                "height": 145
+                              },
+                              "text": "Flow",
+                              "foregroundColor": "ebf0f8",
+                              "children": [
+                                {
+                                  "id": "n_569",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 678,
+                                    "y": 242,
+                                    "width": 72,
+                                    "height": 72
+                                  },
+                                  "text": "Container",
+                                  "backgroundColor": "9678ff",
+                                  "foregroundColor": "ebf0f8",
+                                  "children": [
+                                    {
+                                      "id": "n_570",
+                                      "type": "text",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 706,
+                                        "y": 261,
+                                        "width": 16,
+                                        "height": 33
+                                      },
+                                      "text": "2",
+                                      "backgroundColor": "ffffff"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "n_571",
+                                  "type": "text",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 687,
+                                    "y": 326,
+                                    "width": 53,
+                                    "height": 31
+                                  },
+                                  "text": "Ship",
+                                  "backgroundColor": "ebf0f8"
+                                },
+                                {
+                                  "id": "n_572",
+                                  "type": "text",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 676,
+                                    "y": 369,
+                                    "width": 76,
+                                    "height": 18
+                                  },
+                                  "text": "One binary",
+                                  "backgroundColor": "787878"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

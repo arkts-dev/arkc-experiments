@@ -1,0 +1,25 @@
+package Matrix44;
+
+import float32 as float32;
+import Matrix33.Matrix33 as Matrix33;
+import Point3.Point3 as Point3;
+
+[DataClass]
+interface Matrix44 {
+    attribute f32 a11;
+    attribute f32 a12;
+    attribute f32 a13;
+    attribute f32 a14;
+    attribute f32 a21;
+    attribute f32 a22;
+    attribute f32 a23;
+    attribute f32 a24;
+    attribute f32 a31;
+    attribute f32 a32;
+    attribute f32 a33;
+    attribute f32 a34;
+    attribute f32 a41;
+    attribute f32 a42;
+    attribute f32 a43;
+    attribute f32 a44;
+};

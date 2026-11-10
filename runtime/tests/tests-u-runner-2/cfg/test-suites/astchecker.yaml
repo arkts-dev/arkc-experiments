@@ -1,0 +1,92 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+version: 0.0.0.1
+type: test-suite
+suite-name: astchecker
+list-root: ${ARKCOMPILER_ETS_FRONTEND_PATH}/test/test-lists/astchecker
+test-root: ${ARKCOMPILER_ETS_FRONTEND_PATH}/test
+workflows: [es2panda-verifier]
+
+parameters:
+  work-dir: ${WORK_DIR}/${suite-name}
+  enable-verifier: false
+  build: ${PANDA_BUILD}
+  validator: runner.extensions.validators.astchecker.astchecker_validator.AstCheckerValidator
+  with-js: false
+
+collections:
+  #  js tests
+  ark_tests/ast/parser/js:
+    parameters:
+      extension: js
+      es2panda-workflow-args:
+        - "--dump-ast"
+        - "--extension=${parameters.extension}"
+        - "--thread=0"
+        - "--parse-only"
+  ast/parser/js:
+    parameters:
+      extension: js
+      es2panda-workflow-args:
+        - "--dump-ast"
+        - "--extension=${parameters.extension}"
+        - "--thread=0"
+        - "--parse-only"
+  ast/compiler/js:
+    parameters:
+      extension: js
+      es2panda-workflow-args:
+        - "--dump-ast"
+        - "--extension=${parameters.extension}"
+        - "--thread=0"
+        - "--output=/dev/null"
+  #  ts tests
+  ast/parser/ts:
+    parameters:
+      extension: ts
+      es2panda-workflow-args:
+        - "--dump-ast"
+        - "--extension=${parameters.extension}"
+        - "--thread=0"
+        - "--parse-only"
+  ast/compiler/ts:
+    parameters:
+      extension: ts
+      es2panda-workflow-args:
+        - "--dump-ast"
+        - "--extension=${parameters.extension}"
+        - "--thread=0"
+        - "--output=/dev/null"
+  # as/ts tests
+  ast/parser/as:
+    parameters:
+      extension: ts
+      es2panda-workflow-args:
+        - "--dump-ast"
+        - "--extension=as"
+        - "--thread=0"
+        - "--parse-only"
+  # ets tests
+  ast/compiler/ets:
+    parameters:
+      extension: ets
+      es2panda-test-suite-args:
+        - "--dump-ast"
+        - "--thread=0"
+  ast/parser/ets:
+    parameters:
+      extension: ets
+      es2panda-test-suite-args:
+        - "--dump-ast"
+        - "--thread=0"

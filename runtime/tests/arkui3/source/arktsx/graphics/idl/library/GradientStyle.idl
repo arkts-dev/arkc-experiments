@@ -1,0 +1,11 @@
+package GradientStyle;
+
+import FilterTileMode.FilterTileMode as FilterTileMode;
+import Matrix33.Matrix33 as Matrix33;
+
+[DataClass="Spread"]
+interface GradientStyle {
+    attribute /* optional */ FilterTileMode tileMode;
+    attribute /* optional */ boolean premultiply;
+    attribute /* optional */ (Matrix33 /* or undefined */) localMatrix;
+};

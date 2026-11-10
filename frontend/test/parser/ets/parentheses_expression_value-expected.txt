@@ -1,0 +1,673 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "parentheses_expression_value.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "parentheses_expression_value.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 5,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 9,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "parentheses_expression_value.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 10,
+                "program": "parentheses_expression_value.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "b",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 5,
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 9,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "parentheses_expression_value.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 12,
+                "program": "parentheses_expression_value.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 5,
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 9,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 14,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "parentheses_expression_value.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 14,
+                "program": "parentheses_expression_value.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "d",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 6,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "Identifier",
+              "name": "b",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "parentheses_expression_value.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 12,
+                "program": "parentheses_expression_value.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 14,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 10,
+                      "program": "parentheses_expression_value.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 14,
+                      "program": "parentheses_expression_value.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 18,
+                      "program": "parentheses_expression_value.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 22,
+                      "program": "parentheses_expression_value.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "LogicalExpression",
+                        "operator": "||",
+                        "left": {
+                          "type": "LogicalExpression",
+                          "operator": "||",
+                          "left": {
+                            "type": "LogicalExpression",
+                            "operator": "||",
+                            "left": {
+                              "type": "BinaryExpression",
+                              "operator": "!=",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "a",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 7,
+                                    "program": "parentheses_expression_value.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 8,
+                                    "program": "parentheses_expression_value.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 12,
+                                    "program": "parentheses_expression_value.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 13,
+                                    "program": "parentheses_expression_value.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 7,
+                                  "program": "parentheses_expression_value.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 13,
+                                  "program": "parentheses_expression_value.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "BinaryExpression",
+                              "operator": "!=",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 17,
+                                    "program": "parentheses_expression_value.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 18,
+                                    "program": "parentheses_expression_value.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "Identifier",
+                                "name": "c",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 22,
+                                    "program": "parentheses_expression_value.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 23,
+                                    "program": "parentheses_expression_value.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 17,
+                                  "program": "parentheses_expression_value.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 23,
+                                  "program": "parentheses_expression_value.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 12,
+                                "program": "parentheses_expression_value.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 23,
+                                "program": "parentheses_expression_value.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "BinaryExpression",
+                            "operator": "!=",
+                            "left": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 27,
+                                  "program": "parentheses_expression_value.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 28,
+                                  "program": "parentheses_expression_value.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "Identifier",
+                              "name": "d",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 32,
+                                  "program": "parentheses_expression_value.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 33,
+                                  "program": "parentheses_expression_value.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 27,
+                                "program": "parentheses_expression_value.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 33,
+                                "program": "parentheses_expression_value.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 7,
+                              "program": "parentheses_expression_value.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 33,
+                              "program": "parentheses_expression_value.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "BinaryExpression",
+                          "operator": "!=",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 37,
+                                "program": "parentheses_expression_value.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 38,
+                                "program": "parentheses_expression_value.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 42,
+                                "program": "parentheses_expression_value.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 43,
+                                "program": "parentheses_expression_value.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 37,
+                              "program": "parentheses_expression_value.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 43,
+                              "program": "parentheses_expression_value.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 7,
+                            "program": "parentheses_expression_value.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 43,
+                            "program": "parentheses_expression_value.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "BlockStatement",
+                        "statements": [],
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 45,
+                            "program": "parentheses_expression_value.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 4,
+                            "program": "parentheses_expression_value.ets"
+                          }
+                        }
+                      },
+                      "alternate": null,
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 3,
+                          "program": "parentheses_expression_value.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 4,
+                          "program": "parentheses_expression_value.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 23,
+                      "program": "parentheses_expression_value.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 2,
+                      "program": "parentheses_expression_value.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 10,
+                    "program": "parentheses_expression_value.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 2,
+                    "program": "parentheses_expression_value.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "parentheses_expression_value.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 2,
+                  "program": "parentheses_expression_value.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 1,
+                "program": "parentheses_expression_value.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 2,
+                "program": "parentheses_expression_value.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "parentheses_expression_value.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "parentheses_expression_value.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "parentheses_expression_value.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "parentheses_expression_value.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "parentheses_expression_value.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 2,
+      "program": "parentheses_expression_value.ets"
+    }
+  }
+}

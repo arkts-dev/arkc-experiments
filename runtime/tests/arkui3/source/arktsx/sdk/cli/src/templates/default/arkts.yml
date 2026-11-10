@@ -1,0 +1,13 @@
+name: {{packageName}}
+version: 1.0.0
+description: {{description}}
+
+assets:
+  - drawables/
+  - strings/
+  - fonts/
+  - values/
+  - raw/
+
+dependencies:
+  arkui3: sdk

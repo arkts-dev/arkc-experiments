@@ -1,0 +1,997 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 3,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 6,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 10,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 14,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 3,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 14,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 14,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 3,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 15,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 14,
+            "program": "interface_method_default_body.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "interface_method_default_body.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "I1",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "interface_method_default_body.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 13,
+            "program": "interface_method_default_body.ets"
+          }
+        }
+      },
+      "extends": [],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "interface_method_default_body.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "interface_method_default_body.ets"
+        }
+      }
+    },
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 6,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 3,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 6,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 10,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 14,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 15,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 17,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 3,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 17,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 17,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 3,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 17,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 6,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 3,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 6,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 14,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 3,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 14,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 14,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 3,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 14,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 25,
+            "program": "interface_method_default_body.ets"
+          },
+          "end": {
+            "line": 23,
+            "column": 2,
+            "program": "interface_method_default_body.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "I2",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 11,
+            "program": "interface_method_default_body.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 13,
+            "program": "interface_method_default_body.ets"
+          }
+        }
+      },
+      "extends": [
+        {
+          "type": "TSInterfaceHeritage",
+          "expression": {
+            "type": "ETSTypeReference",
+            "part": {
+              "type": "ETSTypeReferencePart",
+              "name": {
+                "type": "Identifier",
+                "name": "I1",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 22,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 24,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 22,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 24,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 22,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 24,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 22,
+              "program": "interface_method_default_body.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 24,
+              "program": "interface_method_default_body.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "interface_method_default_body.ets"
+        },
+        "end": {
+          "line": 23,
+          "column": 2,
+          "program": "interface_method_default_body.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 25,
+              "column": 7,
+              "program": "interface_method_default_body.ets"
+            },
+            "end": {
+              "line": 25,
+              "column": 8,
+              "program": "interface_method_default_body.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "I2",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 20,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 22,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 20,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 22,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 20,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 22,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 20,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 24,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 3,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 6,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 3,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 6,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 10,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 14,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 15,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 17,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 6,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 17,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 6,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 17,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 3,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 17,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 24,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 24,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 24,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 24,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 24,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 24,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 24,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 24,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 24,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 24,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 25,
+            "column": 23,
+            "program": "interface_method_default_body.ets"
+          },
+          "end": {
+            "line": 27,
+            "column": 2,
+            "program": "interface_method_default_body.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 25,
+          "column": 1,
+          "program": "interface_method_default_body.ets"
+        },
+        "end": {
+          "line": 27,
+          "column": 2,
+          "program": "interface_method_default_body.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "interface_method_default_body.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "interface_method_default_body.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 10,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 14,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 10,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 14,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 18,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 22,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 23,
+                      "program": "interface_method_default_body.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 2,
+                      "program": "interface_method_default_body.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 10,
+                    "program": "interface_method_default_body.ets"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 2,
+                    "program": "interface_method_default_body.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 10,
+                  "program": "interface_method_default_body.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 2,
+                  "program": "interface_method_default_body.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 1,
+                "program": "interface_method_default_body.ets"
+              },
+              "end": {
+                "line": 30,
+                "column": 2,
+                "program": "interface_method_default_body.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "interface_method_default_body.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "interface_method_default_body.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "interface_method_default_body.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "interface_method_default_body.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "interface_method_default_body.ets"
+    },
+    "end": {
+      "line": 31,
+      "column": 1,
+      "program": "interface_method_default_body.ets"
+    }
+  }
+}

@@ -1,0 +1,2463 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Foo",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 7,
+              "program": "test-class-definition.ts"
+            },
+            "end": {
+              "line": 17,
+              "column": 10,
+              "program": "test-class-definition.ts"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "constructor": {
+          "type": "MethodDefinition",
+          "key": {
+            "type": "Identifier",
+            "name": "constructor",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 17,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "kind": "constructor",
+          "static": false,
+          "optional": false,
+          "computed": false,
+          "value": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": null,
+              "generator": false,
+              "async": false,
+              "expression": false,
+              "params": [],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 12,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 12,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 17,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "overloads": [],
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            }
+          }
+        },
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 24,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 25,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "get",
+            "accessibility": "private",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": null,
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 30,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 36,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 28,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 38,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 25,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 38,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 25,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 38,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 18,
+                "column": 38,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "g",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 19,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": true,
+                "async": true,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 23,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 26,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 20,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 26,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 26,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 19,
+                "column": 26,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "NumberLiteral",
+              "value": 5,
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 30,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 31,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": true,
+            "readonly": true,
+            "declare": true,
+            "optional": false,
+            "computed": true,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 20,
+                "column": 31,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "StringLiteral",
+              "value": "b",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 30,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 33,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": true,
+            "readonly": true,
+            "declare": true,
+            "optional": false,
+            "computed": true,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 21,
+                "column": 33,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "NumberLiteral",
+              "value": 67,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 29,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 31,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": true,
+            "readonly": true,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 22,
+                "column": 31,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "j",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 29,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 30,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": true,
+            "readonly": true,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 23,
+                "column": 30,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "private",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 5,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 12,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 24,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "NumberLiteral",
+              "value": 1,
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 18,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "protected",
+            "static": false,
+            "optional": false,
+            "computed": true,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": true,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 22,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 25,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 19,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 25,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 19,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 25,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 25,
+                "column": 25,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "k",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 19,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 20,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "value": {
+              "type": "StringLiteral",
+              "value": "bar",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 23,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 28,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 26,
+                "column": 28,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "PrivateIdentifier",
+              "name": "o",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 6,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 7,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 4,
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 11,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 27,
+                "column": 11,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "l",
+              "loc": {
+                "start": {
+                  "line": 28,
+                  "column": 9,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 10,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "set",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "Identifier",
+                    "name": "b",
+                    "typeAnnotation": {
+                      "type": "TSNumberKeyword",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 14,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 20,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 11,
+                        "program": "test-class-definition.ts"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 12,
+                        "program": "test-class-definition.ts"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 22,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 25,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 10,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 25,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 28,
+                  "column": 10,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 25,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 28,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 28,
+                "column": 25,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "l",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 16,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "get",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 2,
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 29,
+                            "program": "test-class-definition.ts"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 30,
+                            "program": "test-class-definition.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 22,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 30,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 20,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 32,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 17,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 32,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 32,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 29,
+                "column": 32,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "m",
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 16,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "get",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 2,
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 29,
+                            "program": "test-class-definition.ts"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 30,
+                            "program": "test-class-definition.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 22,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 30,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 20,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 32,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 30,
+                    "column": 17,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 32,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 32,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 30,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 30,
+                "column": 32,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "m",
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 19,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 20,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "set",
+            "accessibility": "protected",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "Identifier",
+                    "name": "b",
+                    "typeAnnotation": {
+                      "type": "TSNumberKeyword",
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 24,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 30,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 21,
+                        "program": "test-class-definition.ts"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 22,
+                        "program": "test-class-definition.ts"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 32,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 35,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 31,
+                    "column": 20,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 31,
+                    "column": 35,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 20,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 35,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 31,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 31,
+                "column": 35,
+                "program": "test-class-definition.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 11,
+            "program": "test-class-definition.ts"
+          },
+          "end": {
+            "line": 32,
+            "column": 2,
+            "program": "test-class-definition.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-class-definition.ts"
+        },
+        "end": {
+          "line": 32,
+          "column": 2,
+          "program": "test-class-definition.ts"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Bar",
+          "loc": {
+            "start": {
+              "line": 34,
+              "column": 7,
+              "program": "test-class-definition.ts"
+            },
+            "end": {
+              "line": 34,
+              "column": 10,
+              "program": "test-class-definition.ts"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "constructor": {
+          "type": "MethodDefinition",
+          "key": {
+            "type": "Identifier",
+            "name": "constructor",
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "kind": "constructor",
+          "static": false,
+          "optional": false,
+          "computed": false,
+          "value": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": null,
+              "generator": false,
+              "async": false,
+              "expression": false,
+              "params": [],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [],
+                "loc": {
+                  "start": {
+                    "line": 34,
+                    "column": 12,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 34,
+                    "column": 12,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 12,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 12,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 12,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "overloads": [],
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            }
+          }
+        },
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 13,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 14,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 13,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 14,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "d",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 16,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 34,
+                      "column": 20,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 23,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 34,
+                    "column": 17,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 34,
+                    "column": 23,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 17,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 23,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 16,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 23,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "e",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 24,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 25,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 24,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 25,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "let",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 27,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 30,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 27,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 30,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "var",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 32,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 35,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 32,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 35,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "const",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 37,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 42,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 37,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 42,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "function",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 44,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 52,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 44,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 52,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "f",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 54,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 55,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TSNumberKeyword",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 58,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 64,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "definite": true,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 54,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 34,
+                "column": 55,
+                "program": "test-class-definition.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 34,
+            "column": 11,
+            "program": "test-class-definition.ts"
+          },
+          "end": {
+            "line": 34,
+            "column": 66,
+            "program": "test-class-definition.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 34,
+          "column": 1,
+          "program": "test-class-definition.ts"
+        },
+        "end": {
+          "line": 34,
+          "column": 66,
+          "program": "test-class-definition.ts"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Baz",
+          "loc": {
+            "start": {
+              "line": 36,
+              "column": 7,
+              "program": "test-class-definition.ts"
+            },
+            "end": {
+              "line": 36,
+              "column": 10,
+              "program": "test-class-definition.ts"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "constructor": {
+          "type": "MethodDefinition",
+          "key": {
+            "type": "Identifier",
+            "name": "constructor",
+            "loc": {
+              "start": {
+                "line": 38,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 38,
+                "column": 16,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "kind": "constructor",
+          "static": false,
+          "optional": false,
+          "computed": false,
+          "value": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": null,
+              "generator": false,
+              "async": false,
+              "expression": false,
+              "params": [
+                {
+                  "type": "Identifier",
+                  "name": "name",
+                  "typeAnnotation": {
+                    "type": "TSStringKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 38,
+                        "column": 23,
+                        "program": "test-class-definition.ts"
+                      },
+                      "end": {
+                        "line": 38,
+                        "column": 29,
+                        "program": "test-class-definition.ts"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 17,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 21,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                }
+              ],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [
+                  {
+                    "type": "ExpressionStatement",
+                    "expression": {
+                      "type": "AssignmentExpression",
+                      "operator": "=",
+                      "left": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 9,
+                              "program": "test-class-definition.ts"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 13,
+                              "program": "test-class-definition.ts"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "PrivateIdentifier",
+                          "name": "name",
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 14,
+                              "program": "test-class-definition.ts"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 19,
+                              "program": "test-class-definition.ts"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 39,
+                            "column": 9,
+                            "program": "test-class-definition.ts"
+                          },
+                          "end": {
+                            "line": 39,
+                            "column": 19,
+                            "program": "test-class-definition.ts"
+                          }
+                        }
+                      },
+                      "right": {
+                        "type": "Identifier",
+                        "name": "name",
+                        "loc": {
+                          "start": {
+                            "line": 39,
+                            "column": 22,
+                            "program": "test-class-definition.ts"
+                          },
+                          "end": {
+                            "line": 39,
+                            "column": 26,
+                            "program": "test-class-definition.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 9,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 26,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 39,
+                        "column": 9,
+                        "program": "test-class-definition.ts"
+                      },
+                      "end": {
+                        "line": 39,
+                        "column": 27,
+                        "program": "test-class-definition.ts"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 38,
+                    "column": 31,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 40,
+                    "column": 6,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 38,
+                  "column": 16,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 6,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 38,
+                "column": 16,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 40,
+                "column": 6,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "overloads": [],
+          "loc": {
+            "start": {
+              "line": 38,
+              "column": 5,
+              "program": "test-class-definition.ts"
+            },
+            "end": {
+              "line": 40,
+              "column": 6,
+              "program": "test-class-definition.ts"
+            }
+          }
+        },
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "PrivateIdentifier",
+              "name": "name",
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 6,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 37,
+                  "column": 10,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TSStringKeyword",
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 12,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 37,
+                  "column": 18,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 37,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 37,
+                "column": 10,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 41,
+                  "column": 5,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 41,
+                  "column": 8,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 20,
+                              "program": "test-class-definition.ts"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 24,
+                              "program": "test-class-definition.ts"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "PrivateIdentifier",
+                          "name": "name",
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 25,
+                              "program": "test-class-definition.ts"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 30,
+                              "program": "test-class-definition.ts"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 41,
+                            "column": 20,
+                            "program": "test-class-definition.ts"
+                          },
+                          "end": {
+                            "line": 41,
+                            "column": 30,
+                            "program": "test-class-definition.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 41,
+                          "column": 13,
+                          "program": "test-class-definition.ts"
+                        },
+                        "end": {
+                          "line": 41,
+                          "column": 30,
+                          "program": "test-class-definition.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 11,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 41,
+                      "column": 32,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 41,
+                    "column": 8,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 41,
+                    "column": 32,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 41,
+                  "column": 8,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 41,
+                  "column": 32,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 41,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 41,
+                "column": 32,
+                "program": "test-class-definition.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 36,
+            "column": 11,
+            "program": "test-class-definition.ts"
+          },
+          "end": {
+            "line": 42,
+            "column": 2,
+            "program": "test-class-definition.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 36,
+          "column": 1,
+          "program": "test-class-definition.ts"
+        },
+        "end": {
+          "line": 42,
+          "column": 2,
+          "program": "test-class-definition.ts"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Inga",
+          "loc": {
+            "start": {
+              "line": 44,
+              "column": 16,
+              "program": "test-class-definition.ts"
+            },
+            "end": {
+              "line": 44,
+              "column": 20,
+              "program": "test-class-definition.ts"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "constructor": {
+          "type": "MethodDefinition",
+          "key": {
+            "type": "Identifier",
+            "name": "constructor",
+            "loc": {
+              "start": {
+                "line": 44,
+                "column": 22,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 44,
+                "column": 22,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "kind": "constructor",
+          "static": false,
+          "optional": false,
+          "computed": false,
+          "value": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": null,
+              "generator": false,
+              "async": false,
+              "expression": false,
+              "params": [],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [],
+                "loc": {
+                  "start": {
+                    "line": 44,
+                    "column": 22,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 44,
+                    "column": 22,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 44,
+                  "column": 22,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 44,
+                  "column": 22,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 44,
+                "column": 22,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 44,
+                "column": 22,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          "overloads": [],
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            }
+          }
+        },
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 45,
+                  "column": 14,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 45,
+                  "column": 15,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "loc": {
+                  "start": {
+                    "line": 45,
+                    "column": 15,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 45,
+                    "column": 18,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 45,
+                  "column": 15,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 45,
+                  "column": 18,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 45,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 45,
+                "column": 18,
+                "program": "test-class-definition.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "aa",
+              "loc": {
+                "start": {
+                  "line": 46,
+                  "column": 5,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 46,
+                  "column": 7,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 46,
+                      "column": 10,
+                      "program": "test-class-definition.ts"
+                    },
+                    "end": {
+                      "line": 46,
+                      "column": 13,
+                      "program": "test-class-definition.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 46,
+                    "column": 7,
+                    "program": "test-class-definition.ts"
+                  },
+                  "end": {
+                    "line": 46,
+                    "column": 13,
+                    "program": "test-class-definition.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 46,
+                  "column": 7,
+                  "program": "test-class-definition.ts"
+                },
+                "end": {
+                  "line": 46,
+                  "column": 13,
+                  "program": "test-class-definition.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 46,
+                "column": 5,
+                "program": "test-class-definition.ts"
+              },
+              "end": {
+                "line": 46,
+                "column": 13,
+                "program": "test-class-definition.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 44,
+            "column": 21,
+            "program": "test-class-definition.ts"
+          },
+          "end": {
+            "line": 47,
+            "column": 2,
+            "program": "test-class-definition.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 44,
+          "column": 10,
+          "program": "test-class-definition.ts"
+        },
+        "end": {
+          "line": 47,
+          "column": 2,
+          "program": "test-class-definition.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-class-definition.ts"
+    },
+    "end": {
+      "line": 48,
+      "column": 1,
+      "program": "test-class-definition.ts"
+    }
+  }
+}

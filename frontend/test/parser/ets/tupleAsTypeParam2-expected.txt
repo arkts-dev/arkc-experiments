@@ -1,0 +1,1455 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "tupleAsTypeParam2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "tupleAsTypeParam2.ets"
+            }
+          }
+        },
+        "typeParameters": {
+          "type": "TSTypeParameterDeclaration",
+          "params": [
+            {
+              "type": "TSTypeParameter",
+              "name": {
+                "type": "Identifier",
+                "name": "T",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 9,
+                    "program": "tupleAsTypeParam2.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "tupleAsTypeParam2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            }
+          ],
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 8,
+              "program": "tupleAsTypeParam2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 11,
+              "program": "tupleAsTypeParam2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "x",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Array",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "tupleAsTypeParam2.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "tupleAsTypeParam2.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "tupleAsTypeParam2.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "tupleAsTypeParam2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "tupleAsTypeParam2.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "tupleAsTypeParam2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "tupleAsTypeParam2.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "tupleAsTypeParam2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "tupleAsTypeParam2.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "tupleAsTypeParam2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 18,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 12,
+                "program": "tupleAsTypeParam2.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 18,
+                "program": "tupleAsTypeParam2.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 23,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 12,
+                      "program": "tupleAsTypeParam2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 23,
+                      "program": "tupleAsTypeParam2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "x",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Array",
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "typeParams": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 28,
+                            "program": "tupleAsTypeParam2.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 30,
+                            "program": "tupleAsTypeParam2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 24,
+                          "program": "tupleAsTypeParam2.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 30,
+                          "program": "tupleAsTypeParam2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 24,
+                        "program": "tupleAsTypeParam2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 30,
+                        "program": "tupleAsTypeParam2.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 13,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 14,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 15,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "Identifier",
+                          "name": "x",
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 18,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 19,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 9,
+                            "program": "tupleAsTypeParam2.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 19,
+                            "program": "tupleAsTypeParam2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 9,
+                          "program": "tupleAsTypeParam2.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 20,
+                          "program": "tupleAsTypeParam2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 32,
+                      "program": "tupleAsTypeParam2.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 6,
+                      "program": "tupleAsTypeParam2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 23,
+                    "program": "tupleAsTypeParam2.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 6,
+                    "program": "tupleAsTypeParam2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 23,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 6,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "tupleAsTypeParam2.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 6,
+                "program": "tupleAsTypeParam2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 12,
+            "program": "tupleAsTypeParam2.ets"
+          },
+          "end": {
+            "line": 21,
+            "column": 2,
+            "program": "tupleAsTypeParam2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "tupleAsTypeParam2.ets"
+        },
+        "end": {
+          "line": 21,
+          "column": 2,
+          "program": "tupleAsTypeParam2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "tupleAsTypeParam2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "tupleAsTypeParam2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 14,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "tupleAsTypeParam2.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 14,
+                      "program": "tupleAsTypeParam2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "alma",
+                            "typeAnnotation": {
+                              "type": "ETSTuple",
+                              "types": [
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 16,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 22,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 16,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 22,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 16,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 22,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 24,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 30,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 24,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 30,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 24,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 30,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 15,
+                                  "program": "tupleAsTypeParam2.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 31,
+                                  "program": "tupleAsTypeParam2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 13,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrayExpression",
+                            "elements": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 1,
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 35,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 36,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "NumberLiteral",
+                                "value": 2,
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 37,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 38,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 34,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 39,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 39,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "tupleAsTypeParam2.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 39,
+                          "program": "tupleAsTypeParam2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "korte",
+                            "typeAnnotation": {
+                              "type": "ETSTuple",
+                              "types": [
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 25,
+                                          "column": 17,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        },
+                                        "end": {
+                                          "line": 25,
+                                          "column": 23,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 17,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 23,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 17,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 23,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 25,
+                                          "column": 25,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        },
+                                        "end": {
+                                          "line": 25,
+                                          "column": 31,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 25,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 31,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 25,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 31,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 16,
+                                  "program": "tupleAsTypeParam2.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 32,
+                                  "program": "tupleAsTypeParam2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 14,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrayExpression",
+                            "elements": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 3,
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 36,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 37,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "NumberLiteral",
+                                "value": 4,
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 38,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 39,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 35,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 40,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 40,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "tupleAsTypeParam2.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 40,
+                          "program": "tupleAsTypeParam2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 17,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 18,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTuple",
+                                      "types": [
+                                        {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "number",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 26,
+                                                  "column": 20,
+                                                  "program": "tupleAsTypeParam2.ets"
+                                                },
+                                                "end": {
+                                                  "line": 26,
+                                                  "column": 26,
+                                                  "program": "tupleAsTypeParam2.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 26,
+                                                "column": 20,
+                                                "program": "tupleAsTypeParam2.ets"
+                                              },
+                                              "end": {
+                                                "line": 26,
+                                                "column": 26,
+                                                "program": "tupleAsTypeParam2.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 26,
+                                              "column": 20,
+                                              "program": "tupleAsTypeParam2.ets"
+                                            },
+                                            "end": {
+                                              "line": 26,
+                                              "column": 26,
+                                              "program": "tupleAsTypeParam2.ets"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "number",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 26,
+                                                  "column": 28,
+                                                  "program": "tupleAsTypeParam2.ets"
+                                                },
+                                                "end": {
+                                                  "line": 26,
+                                                  "column": 34,
+                                                  "program": "tupleAsTypeParam2.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 26,
+                                                "column": 28,
+                                                "program": "tupleAsTypeParam2.ets"
+                                              },
+                                              "end": {
+                                                "line": 26,
+                                                "column": 34,
+                                                "program": "tupleAsTypeParam2.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 26,
+                                              "column": 28,
+                                              "program": "tupleAsTypeParam2.ets"
+                                            },
+                                            "end": {
+                                              "line": 26,
+                                              "column": 34,
+                                              "program": "tupleAsTypeParam2.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 26,
+                                          "column": 19,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        },
+                                        "end": {
+                                          "line": 26,
+                                          "column": 35,
+                                          "program": "tupleAsTypeParam2.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 18,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 36,
+                                      "program": "tupleAsTypeParam2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 17,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 36,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 17,
+                                  "program": "tupleAsTypeParam2.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 36,
+                                  "program": "tupleAsTypeParam2.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "ArrayExpression",
+                                "elements": [
+                                  {
+                                    "type": "Identifier",
+                                    "name": "alma",
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 38,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 42,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Identifier",
+                                    "name": "korte",
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 44,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 49,
+                                        "program": "tupleAsTypeParam2.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 37,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 50,
+                                    "program": "tupleAsTypeParam2.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 13,
+                                "program": "tupleAsTypeParam2.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 52,
+                                "program": "tupleAsTypeParam2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "tupleAsTypeParam2.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 52,
+                              "program": "tupleAsTypeParam2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "tupleAsTypeParam2.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 52,
+                          "program": "tupleAsTypeParam2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 17,
+                      "program": "tupleAsTypeParam2.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 2,
+                      "program": "tupleAsTypeParam2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "tupleAsTypeParam2.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 2,
+                    "program": "tupleAsTypeParam2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "tupleAsTypeParam2.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "tupleAsTypeParam2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 1,
+                "program": "tupleAsTypeParam2.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "tupleAsTypeParam2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "tupleAsTypeParam2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "tupleAsTypeParam2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "tupleAsTypeParam2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "tupleAsTypeParam2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "tupleAsTypeParam2.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 2,
+      "program": "tupleAsTypeParam2.ets"
+    }
+  }
+}

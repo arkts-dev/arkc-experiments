@@ -1,0 +1,13 @@
+package MaskFilter;
+
+import FilterBlurMode.FilterBlurMode as FilterBlurMode;
+import Shader.Shader as Shader;
+
+[Entity=Class]
+interface MaskFilter {
+    static MaskFilter makeBlur(FilterBlurMode mode, f32 sigma, optional boolean respectCTM);
+    static MaskFilter makeShader((Shader or undefined) shader);
+    static MaskFilter makeTable(buffer table);
+    static MaskFilter makeGamma(f32 gamma);
+    static MaskFilter makeClip(i32 min, i32 max);
+};

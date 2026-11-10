@@ -1,0 +1,18 @@
+===CASE_DESCRIPTION_START===
+Basic Text, Column layout — a "Hello World" app showing text variants (H1..Body) arranged in a Column.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["t1","t2","t3","t4","t5","t6","t7"]},
+    {"id":"t1","component":"Text","text":"Heading 1","variant":"H1"},
+    {"id":"t2","component":"Text","text":"Heading 2","variant":"H2"},
+    {"id":"t3","component":"Text","text":"Heading 3","variant":"H3"},
+    {"id":"t4","component":"Text","text":"Body text with standard formatting","variant":"Body"},
+    {"id":"t5","component":"Text","text":"Caption text","variant":"Caption"},
+    {"id":"t6","component":"Text","text":"Small print detail","variant":"Caption"},
+    {"id":"t7","component":"Text","text":"Custom text with no variant set"}
+  ]}}
+]
+===CASE_JSON_END===

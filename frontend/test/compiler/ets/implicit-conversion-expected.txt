@@ -1,0 +1,1956 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "implicit-conversion.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "implicit-conversion.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "implicit-conversion.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "implicit-conversion.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "implicit-conversion.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "implicit-conversion.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "implicit-conversion.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 22,
+                      "program": "implicit-conversion.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "apple",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Byte",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 17,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 21,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 17,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 21,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 17,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 21,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 0,
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 24,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 25,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 25,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 26,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "banana",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Short",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 18,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 23,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 23,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 18,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 23,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 15,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 1,
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 26,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 27,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 27,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 28,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "cherry",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 18,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 21,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 18,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 21,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 18,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 21,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 24,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 25,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 25,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 26,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "date",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Long",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 16,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 20,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 16,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 20,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 16,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 20,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 23,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 29,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toLong",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 30,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 36,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 23,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 36,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 3,
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 37,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 40,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 23,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 41,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 41,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 42,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "elderberry",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Float",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 22,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 27,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 22,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 27,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 22,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 27,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 19,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 30,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 36,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toFloat",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 37,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 44,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 30,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 44,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 4,
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 45,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 48,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 30,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 49,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 49,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 50,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "fig",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Float",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 15,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 20,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 15,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 20,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 15,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 20,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 12,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 23,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 29,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toFloat",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 30,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 37,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 23,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 37,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 4,
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 38,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 41,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 23,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 42,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 42,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 43,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "grape",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 17,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 23,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 17,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 23,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 17,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 23,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 14,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": -5,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 26,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 30,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 30,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 31,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "honeydewmelon",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 25,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 31,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 25,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 31,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 25,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 31,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 22,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 5,
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 34,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 37,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 37,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 38,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "indian_fig",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 19,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Int",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 22,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 25,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toChar",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 26,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 32,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 22,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 32,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 65,
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 33,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 35,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 22,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 36,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 36,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 37,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "raspberry",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Short",
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 21,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 26,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 21,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 26,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 21,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 26,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 18,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 29,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 35,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toShort",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 36,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 43,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 29,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 43,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 1,
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 44,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 47,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 29,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 48,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 48,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 49,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "strawberry",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 22,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 25,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 22,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 25,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 22,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 25,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 19,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 28,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 34,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toInt",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 35,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 40,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 28,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 40,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 2,
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 41,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 44,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 28,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 45,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 45,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 46,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "tomato",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Long",
+                                  "loc": {
+                                    "start": {
+                                      "line": 30,
+                                      "column": 18,
+                                      "program": "implicit-conversion.ets"
+                                    },
+                                    "end": {
+                                      "line": 30,
+                                      "column": 22,
+                                      "program": "implicit-conversion.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 18,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 22,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 18,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 22,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 9,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 15,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 25,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 31,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toLong",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 32,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 38,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 25,
+                                  "program": "implicit-conversion.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 38,
+                                  "program": "implicit-conversion.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 3,
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 39,
+                                    "program": "implicit-conversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 42,
+                                    "program": "implicit-conversion.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 25,
+                                "program": "implicit-conversion.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 43,
+                                "program": "implicit-conversion.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 9,
+                              "program": "implicit-conversion.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 43,
+                              "program": "implicit-conversion.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 44,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": null,
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 3,
+                          "program": "implicit-conversion.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 10,
+                          "program": "implicit-conversion.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 23,
+                      "program": "implicit-conversion.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 2,
+                      "program": "implicit-conversion.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "implicit-conversion.ets"
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 2,
+                    "program": "implicit-conversion.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "implicit-conversion.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 2,
+                  "program": "implicit-conversion.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "implicit-conversion.ets"
+              },
+              "end": {
+                "line": 33,
+                "column": 2,
+                "program": "implicit-conversion.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "implicit-conversion.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "implicit-conversion.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "implicit-conversion.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "implicit-conversion.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "implicit-conversion.ets"
+    },
+    "end": {
+      "line": 35,
+      "column": 1,
+      "program": "implicit-conversion.ets"
+    }
+  }
+}

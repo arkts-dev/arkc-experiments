@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.scene",
+    "nativeModule": "framework.SceneNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+package Transform2D;
+
+// 2D affine transform stored as a 3×2 column-major matrix:
+//   [ a  c  e ]
+//   [ b  d  f ]
+//   [ 0  0  1 ]
+// Expected buffer kind: Float32 (6 slots).
+[DataClass]
+interface Transform2D {
+    attribute f32 a;
+    attribute f32 b;
+    attribute f32 c;
+    attribute f32 d;
+    attribute f32 e;
+    attribute f32 f;
+};

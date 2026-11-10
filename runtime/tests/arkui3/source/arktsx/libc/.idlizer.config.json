@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.libc",
+    "nativeModule": "framework.LibcNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

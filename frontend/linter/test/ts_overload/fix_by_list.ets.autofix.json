@@ -1,0 +1,250 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 22,
+            "column": 25,
+            "endLine": 22,
+            "endColumn": 35,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 926,
+                    "end": 934,
+                    "replacementText": "",
+                    "line": 22,
+                    "column": 25,
+                    "endLine": 22,
+                    "endColumn": 35
+                },
+                {
+                    "start": 906,
+                    "end": 916,
+                    "replacementText": "createTextNode",
+                    "line": 22,
+                    "column": 25,
+                    "endLine": 22,
+                    "endColumn": 35
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 31,
+            "endLine": 25,
+            "endColumn": 41,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 1048,
+                    "end": 1062,
+                    "replacementText": "",
+                    "line": 25,
+                    "column": 31,
+                    "endLine": 25,
+                    "endColumn": 41
+                },
+                {
+                    "start": 1026,
+                    "end": 1036,
+                    "replacementText": "createXComponentNodeWithOptions",
+                    "line": 25,
+                    "column": 31,
+                    "endLine": 25,
+                    "endColumn": 41
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 27,
+            "endLine": 27,
+            "endColumn": 37,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 1153,
+                    "end": 1161,
+                    "replacementText": "",
+                    "line": 27,
+                    "column": 27,
+                    "endLine": 27,
+                    "endColumn": 37
+                },
+                {
+                    "start": 1133,
+                    "end": 1143,
+                    "replacementText": "createGridNode",
+                    "line": 27,
+                    "column": 27,
+                    "endLine": 27,
+                    "endColumn": 37
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 14,
+            "endLine": 29,
+            "endColumn": 26,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 1200,
+                    "end": 1208,
+                    "replacementText": "",
+                    "line": 29,
+                    "column": 14,
+                    "endLine": 29,
+                    "endColumn": 26
+                },
+                {
+                    "start": 1178,
+                    "end": 1190,
+                    "replacementText": "getTextAttribute",
+                    "line": 29,
+                    "column": 14,
+                    "endLine": 29,
+                    "endColumn": 26
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 34,
+            "endLine": 36,
+            "endColumn": 44,
+            "problem": "LongNumeric",
+            "suggest": "",
+            "rule": "Numeric value literals outside of integer range require long representation (arkts-use-long-for-large-numeric-literal)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 31,
+            "endLine": 37,
+            "endColumn": 49,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 1401,
+                    "end": 1419,
+                    "replacementText": "createImageLatticeWithArrayInt",
+                    "line": 37,
+                    "column": 31,
+                    "endLine": 37,
+                    "endColumn": 49
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 26,
+            "endLine": 41,
+            "endColumn": 28,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 1556,
+                    "end": 1576,
+                    "replacementText": "",
+                    "line": 41,
+                    "column": 26,
+                    "endLine": 41,
+                    "endColumn": 28
+                },
+                {
+                    "start": 1553,
+                    "end": 1555,
+                    "replacementText": "onApplicationStateChange",
+                    "line": 41,
+                    "column": 26,
+                    "endLine": 41,
+                    "endColumn": 28
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 28,
+            "endLine": 45,
+            "endColumn": 30,
+            "problem": "SdkApiStaticOverload",
+            "autofix": [
+                {
+                    "start": 1755,
+                    "end": 1775,
+                    "replacementText": "",
+                    "line": 45,
+                    "column": 28,
+                    "endLine": 45,
+                    "endColumn": 30
+                },
+                {
+                    "start": 1752,
+                    "end": 1754,
+                    "replacementText": "onApplicationStateChange",
+                    "line": 45,
+                    "column": 28,
+                    "endLine": 45,
+                    "endColumn": 30
+                }
+            ],
+            "suggest": "",
+            "rule": "APIs involving overloading within in the SDK must use new names (sdk-api-static-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 32,
+            "endLine": 20,
+            "endColumn": 46,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { NodeController } from '@kit.ArkUI';",
+                    "line": 20,
+                    "column": 32,
+                    "endLine": 20,
+                    "endColumn": 46
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"NodeController\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}

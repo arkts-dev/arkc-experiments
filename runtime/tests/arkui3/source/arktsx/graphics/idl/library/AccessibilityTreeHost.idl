@@ -1,0 +1,76 @@
+package AccessibilityTreeHost;
+
+/**
+ * Native cache for the semantic accessibility tree.
+ *
+ * ArkTS pushes the serialized semantic tree via pushTreeUpdate(). The native
+ * side caches it as a flat node map. OHOS/Android/iOS a11y provider callbacks
+ * query the cache directly in C++ — no per-query interop round-trip.
+ *
+ * Actions (click, scroll, etc.) dispatched by the platform a11y service are
+ * buffered in a ring queue. ArkTS polls dequeueActionNodeId/Type on each
+ * frame and calls back into the framework to execute them.
+ */
+[Entity=Class]
+interface AccessibilityTreeHost {
+    /** Allocate a new host. One per window. */
+    static AccessibilityTreeHost create();
+
+    /**
+     * Push a serialized semantic tree from ArkTS.
+     * The data pointer comes from an ArrayBuffer (DirectBuffer.address()) on the ArkTS side.
+     * Format: [nodeCount: i32][stringPoolSize: i32][string pool...][node entries...]
+     * See accessibility/bridge.ets for the serialization format.
+     */
+    void pushTreeUpdate(pointer data, i32 byteCount);
+
+    /** Total number of semantic nodes in the current tree. */
+    i32 getNodeCount();
+
+    /**
+     * Count of reader-driven queries served since construction. ArkTS compares
+     * the counter between frames to detect an active screen reader and gates
+     * the per-frame semantic re-serialization on it.
+     */
+    i64 getQueryCount();
+
+    /** Getter for individual node properties (used by platform provider callbacks). */
+    i64 getNodeParentId(i64 nodeId);
+    String getNodeLabel(i64 nodeId);
+    String getNodeRole(i64 nodeId);
+    String getNodeValue(i64 nodeId);
+    String getNodeHint(i64 nodeId);
+    String getNodeErrorMessage(i64 nodeId);
+    boolean getNodeEnabled(i64 nodeId);
+    boolean getNodeFocused(i64 nodeId);
+    boolean getNodeClickable(i64 nodeId);
+    boolean getNodeCheckable(i64 nodeId);
+    boolean getNodeChecked(i64 nodeId);
+    boolean getNodeScrollable(i64 nodeId);
+    boolean getNodeEditable(i64 nodeId);
+    i32 getNodeHeadingLevel(i64 nodeId);
+    i32 getNodeTextDirection(i64 nodeId);
+    f32 getNodeBoundsLeft(i64 nodeId);
+    f32 getNodeBoundsTop(i64 nodeId);
+    f32 getNodeBoundsRight(i64 nodeId);
+    f32 getNodeBoundsBottom(i64 nodeId);
+    i32 getNodeChildCount(i64 nodeId);
+    i64 getNodeChildId(i64 nodeId, i32 childIndex);
+    i32 getNodeActionCount(i64 nodeId);
+    i32 getNodeActionType(i64 nodeId, i32 actionIndex);
+    String getNodeActionLabel(i64 nodeId, i32 actionIndex);
+
+    /** Set the accessibility-focused node. */
+    void setFocusedNode(i64 nodeId);
+
+    /** Action dispatch queue (native → ArkTS). Returns -1 if empty. */
+    i64 dequeueActionNodeId();
+    i32 dequeueActionType();
+    String getPendingActionText();
+
+    /** Enqueue a SET_TEXT action with text payload. */
+    void enqueueSetTextAction(i64 nodeId, String text);
+
+    /** Mark the last dequeued action as handled (makes space for next). */
+    void completePendingAction(boolean success);
+};

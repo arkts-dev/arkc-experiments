@@ -1,0 +1,9 @@
+'use static'
+
+export declare class C {
+  constructor(b?: boolean);
+
+  foo(b?: boolean): void;
+
+}
+

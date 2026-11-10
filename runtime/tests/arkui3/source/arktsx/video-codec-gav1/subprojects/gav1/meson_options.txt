@@ -1,0 +1,6 @@
+option('gav1_dir', type : 'string', value : '',
+    description : 'A path to gav1 prebuilt directory, with include and lib folders')
+option('version', type : 'string', value : '',
+    description : 'libgav1 version to link with')
+option('build_type', type : 'combo', choices : ['Debug', 'Release'], value : 'Release',
+    description : 'libgav1 build type')

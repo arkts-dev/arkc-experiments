@@ -1,0 +1,920 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "async_func_return_type.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "async_func_return_type.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "async_func_return_type.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "async_func_return_type.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "async_func_return_type.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "async_func_return_type.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "createPromise",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 30,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "createPromise",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 30,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 34,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 41,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 42,
+                              "program": "async_func_return_type.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 48,
+                              "program": "async_func_return_type.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 41,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 49,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 34,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 49,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 34,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 49,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 17,
+                    "program": "async_func_return_type.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 49,
+                    "program": "async_func_return_type.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 49,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "async_func_return_type.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 49,
+                "program": "async_func_return_type.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 16,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 19,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 16,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 19,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": true,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 23,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 30,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 31,
+                              "program": "async_func_return_type.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 34,
+                              "program": "async_func_return_type.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 30,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 35,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 23,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 35,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 23,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 35,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 5,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 12,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 13,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 14,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 36,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 16,
+                    "program": "async_func_return_type.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "async_func_return_type.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 16,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "async_func_return_type.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "async_func_return_type.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 16,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 16,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": true,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "flag",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 26,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 33,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 20,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 33,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 20,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 33,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 36,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 43,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 44,
+                              "program": "async_func_return_type.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 50,
+                              "program": "async_func_return_type.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 43,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 51,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 36,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 51,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 36,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 51,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "Identifier",
+                        "name": "flag",
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 9,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 13,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "NumberLiteral",
+                              "value": 5,
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 16,
+                                  "program": "async_func_return_type.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 19,
+                                  "program": "async_func_return_type.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "async_func_return_type.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 20,
+                                "program": "async_func_return_type.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 15,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 6,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      },
+                      "alternate": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "CallExpression",
+                              "callee": {
+                                "type": "Identifier",
+                                "name": "createPromise",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 16,
+                                    "program": "async_func_return_type.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 29,
+                                    "program": "async_func_return_type.ets"
+                                  }
+                                }
+                              },
+                              "arguments": [],
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 16,
+                                  "program": "async_func_return_type.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 31,
+                                  "program": "async_func_return_type.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "async_func_return_type.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 32,
+                                "program": "async_func_return_type.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 12,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 6,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "async_func_return_type.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 6,
+                          "program": "async_func_return_type.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 52,
+                      "program": "async_func_return_type.ets"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 2,
+                      "program": "async_func_return_type.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 16,
+                    "program": "async_func_return_type.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 2,
+                    "program": "async_func_return_type.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 16,
+                  "program": "async_func_return_type.ets"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 2,
+                  "program": "async_func_return_type.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "async_func_return_type.ets"
+              },
+              "end": {
+                "line": 28,
+                "column": 2,
+                "program": "async_func_return_type.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "async_func_return_type.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "async_func_return_type.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "async_func_return_type.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "async_func_return_type.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "async_func_return_type.ets"
+    },
+    "end": {
+      "line": 29,
+      "column": 1,
+      "program": "async_func_return_type.ets"
+    }
+  }
+}

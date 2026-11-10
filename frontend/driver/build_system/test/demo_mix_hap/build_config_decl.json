@@ -1,0 +1,21 @@
+{
+
+    "compileFiles": [
+        "${absolute_path_to_build_system}/test/demo_mix_hap/static_har/index.ets"
+    ],
+
+    "packageName" : "static_har",
+    "moduleType": "har",
+    "buildType": "build",
+    "buildMode": "Debug",
+    "moduleRootPath": "${absolute_path_to_build_system}/test/demo_mix_hap/static_har",
+    "sourceRoots": ["./"],
+
+    "loaderOutPath": "./dist/out/",
+    "cachePath": "./dist/cache",
+    "enableDeclgenEts2Ts": true,
+    "declgenDtsOutPath": "./dist/cache/demo_mix_hap/decl",
+    "declgenTsOutPath": "./dist/cache/demo_mix_hap/ts",
+
+    "dependencyModuleList": []
+}

@@ -1,0 +1,23 @@
+package paragraph.LineMetrics;
+
+[Entity=Class]
+interface LineMetrics {
+    constructor(i32 startIndex, i32 endIndex, i32 endExcludingWhitespaces, i32 endIncludingNewline, boolean isHardBreak, f32 ascent, f32 descent, f32 unscaledAscent, f32 height, f32 width, f32 left, f32 baseline, i32 lineNumber);
+    attribute i32 startIndex;
+    attribute i32 endIndex;
+    attribute i32 endExcludingWhitespaces;
+    attribute i32 endIncludingNewline;
+    attribute boolean isHardBreak;
+    attribute f32 ascent;
+    attribute f32 descent;
+    attribute f32 unscaledAscent;
+    attribute f32 height;
+    attribute f32 width;
+    attribute f32 left;
+    attribute f32 baseline;
+    attribute i32 lineNumber;
+    [Accessor=Getter]
+    attribute f32 lineHeight;
+    [Accessor=Getter]
+    attribute f32 right;
+};

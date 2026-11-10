@@ -1,0 +1,507 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "ensureNotNullReturnNotNullable.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "ensureNotNullReturnNotNullable.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSUnionType",
+                  "types": [
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 18,
+                              "program": "ensureNotNullReturnNotNullable.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 24,
+                              "program": "ensureNotNullReturnNotNullable.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 18,
+                            "program": "ensureNotNullReturnNotNullable.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "ensureNotNullReturnNotNullable.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 24,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ETSNullType",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 27,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 31,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 31,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "ETSNewClassInstanceExpression",
+                        "typeReference": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 14,
+                                  "program": "ensureNotNullReturnNotNullable.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 20,
+                                  "program": "ensureNotNullReturnNotNullable.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "ensureNotNullReturnNotNullable.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 20,
+                                "program": "ensureNotNullReturnNotNullable.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 14,
+                              "program": "ensureNotNullReturnNotNullable.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "ensureNotNullReturnNotNullable.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 10,
+                            "program": "ensureNotNullReturnNotNullable.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "ensureNotNullReturnNotNullable.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 23,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 32,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 2,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "ensureNotNullReturnNotNullable.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 2,
+                    "program": "ensureNotNullReturnNotNullable.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 2,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "ensureNotNullReturnNotNullable.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 2,
+                "program": "ensureNotNullReturnNotNullable.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 14,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 14,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 19,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 23,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "TSNonNullExpression",
+                        "expression": {
+                          "type": "CallExpression",
+                          "callee": {
+                            "type": "Identifier",
+                            "name": "foo",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 3,
+                                "program": "ensureNotNullReturnNotNullable.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 6,
+                                "program": "ensureNotNullReturnNotNullable.ets"
+                              }
+                            }
+                          },
+                          "arguments": [],
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 3,
+                              "program": "ensureNotNullReturnNotNullable.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 8,
+                              "program": "ensureNotNullReturnNotNullable.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 3,
+                            "program": "ensureNotNullReturnNotNullable.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 9,
+                            "program": "ensureNotNullReturnNotNullable.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 3,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 10,
+                          "program": "ensureNotNullReturnNotNullable.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 24,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "ensureNotNullReturnNotNullable.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "ensureNotNullReturnNotNullable.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "ensureNotNullReturnNotNullable.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "ensureNotNullReturnNotNullable.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "ensureNotNullReturnNotNullable.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "ensureNotNullReturnNotNullable.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "ensureNotNullReturnNotNullable.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "ensureNotNullReturnNotNullable.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "ensureNotNullReturnNotNullable.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "ensureNotNullReturnNotNullable.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "ensureNotNullReturnNotNullable.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "ensureNotNullReturnNotNullable.ets"
+    }
+  }
+}

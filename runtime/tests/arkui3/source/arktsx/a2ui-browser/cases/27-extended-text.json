@@ -1,0 +1,16 @@
+===CASE_DESCRIPTION_START===
+Extended catalog Text component using "content" instead of "text". Shows styled text with font size, color, and alignment from the "styles" JSON property.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["t1","t2","t3","t4","t5"],"gap":8},
+    {"id":"t1","component":"Text","content":"Default Body Text","variant":"body"},
+    {"id":"t2","component":"Text","content":"Large Heading","variant":"heading","styles":{"fontSize":"28fp","fontColor":"#FF0000","fontWeight":"bold"}},
+    {"id":"t3","component":"Text","content":"Styled subtitle","variant":"subtitle","styles":{"fontSize":"18fp","fontColor":"#555555"}},
+    {"id":"t4","component":"Text","content":"Right aligned caption","variant":"caption","styles":{"fontSize":"12fp","textAlign":"end","fontColor":"#888888"}},
+    {"id":"t5","component":"Text","content":"Centered body text with padding","variant":"body","styles":{"fontSize":"14fp","textAlign":"center","padding":16}}
+  ]}}
+]
+===CASE_JSON_END===

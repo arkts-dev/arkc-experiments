@@ -1,0 +1,98 @@
+package ProgramBuilder;
+
+// Structured IR -> .abc builder: constructs a pandasm Program (records +
+// functions + instructions) directly, then emits it to .abc bytes. This is the
+// programmatic counterpart to the textual `assemble()` bridge.
+//
+// The API is flat: beginFunction() makes it the "current" function, addIns()
+// makes an empty instruction the "current" one, and addReg/addImm/addId append
+// operands to that instruction.
+//
+// Usage:
+//   const p = ProgramBuilder.create()
+//   p.addRecord("Test")
+//   p.beginFunction("i32", "Test.answer", true)
+//   p.addIns("ldai") ; p.addImm(42)
+//   p.addIns("return")
+//   const size = p.emit()
+//
+[Entity=Class]
+interface ProgramBuilder {
+    // Create a new program builder (language defaults to eTS).
+    static ProgramBuilder create();
+
+    // Declare a record (class) named `name`; it becomes the current record.
+    void addRecord(String name);
+
+    // Add a field (name + type) to the current record.
+    void addField(String name, String type, boolean isStatic);
+
+    // Set the current record's base class (extends).
+    void setBase(String baseName);
+
+    // Add an interface to the current record.
+    void addInterface(String ifaceName);
+
+    // Begin a function with the given return type, full name (Record.method),
+    // and static-ness. Subsequent addIns/addReg/addImm/addId target it.
+    void beginFunction(String returnType, String name, boolean isStatic);
+
+    // Add a parameter (by type name, e.g. "i32", "i64", "f64") to the current
+    // function. Must be called after beginFunction, before emit().
+    void addParam(String type);
+
+    // Mark the current function as an instance constructor (.ctor).
+    void setCtor();
+
+    // Mark the current function as a class constructor (.cctor).
+    void setCctor();
+
+    // Mark the current function as native / abstract (noimpl) / varargs.
+    void setNative();
+    void setAbstract();
+    void setVarargs();
+
+    // Mark the current record as final / external.
+    void setFinal();
+    void setExternal();
+
+    // Add an instruction with the given opcode name (e.g. "ldai", "return").
+    // It becomes the current instruction for the following operand calls.
+    void addIns(String opcode);
+
+    // Append a register operand to the current instruction.
+    void addReg(i32 reg);
+
+    // Append an integer immediate operand to the current instruction.
+    void addImm(i64 imm);
+
+    // Append a double immediate operand to the current instruction.
+    void addImmF64(f64 imm);
+
+    // Append a string identifier operand to the current instruction.
+    void addId(String id);
+
+    // Mark the current instruction as a branch label target (defines a label).
+    void setLabel(String name);
+
+    // Begin a literal array (by name); subsequent addLiteral* append elements.
+    void addLiteralArray(String name);
+    void addLiteralInt(i64 value);
+    void addLiteralF64(f64 value);
+    void addLiteralString(String value);
+
+    // Add a try/catch block to the current function.
+    void addCatch(String exceptionRecord, String tryBegin, String tryEnd, String catchBegin, String catchEnd);
+
+    // Emit the program to .abc bytes held in the instance. Returns the byte
+    // size, or -1 on error (see lastError()).
+    i32 emit();
+
+    // Copy the last emitted .abc bytes into `output` (a DirectBuffer address).
+    // `capacity` must be the actual buffer length; at most min(size, capacity)
+    // bytes are copied. Caller owns the backing store.
+    i32 getOutput(pointer output, i32 capacity);
+
+    // Last error message; empty after a successful emit().
+    String lastError();
+};

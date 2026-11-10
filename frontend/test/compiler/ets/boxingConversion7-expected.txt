@@ -1,0 +1,558 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "boxingConversion7.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "boxingConversion7.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "boxingConversion7.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "boxingConversion7.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "boxingConversion7.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "boxingConversion7.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "boxingConversion7.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "boxingConversion7.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 6,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 8,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "boxingConversion7.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 15,
+                "program": "boxingConversion7.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "i",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Int",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 8,
+                      "program": "boxingConversion7.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 11,
+                      "program": "boxingConversion7.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 8,
+                    "program": "boxingConversion7.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 11,
+                    "program": "boxingConversion7.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 11,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "boxingConversion7.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 14,
+                "program": "boxingConversion7.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "l",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Long",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 8,
+                      "program": "boxingConversion7.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 12,
+                      "program": "boxingConversion7.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 8,
+                    "program": "boxingConversion7.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 12,
+                    "program": "boxingConversion7.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "boxingConversion7.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 15,
+                "program": "boxingConversion7.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "f",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Float",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 8,
+                      "program": "boxingConversion7.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 13,
+                      "program": "boxingConversion7.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 8,
+                    "program": "boxingConversion7.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 13,
+                    "program": "boxingConversion7.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 8,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 13,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "boxingConversion7.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 16,
+                "program": "boxingConversion7.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "d",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 6,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Double",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 8,
+                      "program": "boxingConversion7.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 14,
+                      "program": "boxingConversion7.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 8,
+                    "program": "boxingConversion7.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 14,
+                    "program": "boxingConversion7.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 8,
+                  "program": "boxingConversion7.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 14,
+                  "program": "boxingConversion7.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "boxingConversion7.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 17,
+                "program": "boxingConversion7.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "boxingConversion7.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "boxingConversion7.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "boxingConversion7.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "boxingConversion7.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "boxingConversion7.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "boxingConversion7.ets"
+    }
+  }
+}

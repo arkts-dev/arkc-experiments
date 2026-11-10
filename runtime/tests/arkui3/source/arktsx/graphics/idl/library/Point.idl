@@ -1,0 +1,7 @@
+package Point;
+
+[DataClass]
+interface Point {
+    attribute f32 x;
+    attribute f32 y;
+};

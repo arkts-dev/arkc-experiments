@@ -1,0 +1,16 @@
+package S_MixedF32I32;
+
+// TESTS: Mix of f32 and i32 in roughly equal numbers.
+// Expected buffer kind: Float32 when f32 >= i32, otherwise Int32.
+// Here 3 f32 vs 2 i32 → Float32 wins.
+// (i32 can round-trip through Float32 only for small integers,
+//  but the generator stores them in separate typed slots.)
+// Total slots: 5 Float32.
+[DataClass]
+interface S_MixedF32I32 {
+    attribute f32 f_a;
+    attribute i32 i_a;
+    attribute f32 f_b;
+    attribute i32 i_b;
+    attribute f32 f_c;
+};

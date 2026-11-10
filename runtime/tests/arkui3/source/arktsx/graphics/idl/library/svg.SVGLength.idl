@@ -1,0 +1,9 @@
+package svg.SVGLength;
+
+import svg.SVGLengthUnit.SVGLengthUnit as SVGLengthUnit;
+
+[DataClass]
+interface SVGLength {
+    attribute f32 value;
+    attribute SVGLengthUnit unit;
+};

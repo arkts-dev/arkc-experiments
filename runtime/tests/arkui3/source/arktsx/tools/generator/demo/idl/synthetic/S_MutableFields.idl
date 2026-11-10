@@ -1,0 +1,13 @@
+package S_MutableFields;
+
+// TESTS: Non-readonly (mutable) attribute fields.
+// Mutable fields should generate both getter AND setter.
+// Contrast with S_ReadonlyMixed which mixes both.
+// Expected buffer kind: Int32.
+[DataClass]
+interface S_MutableFields {
+    attribute i32 x;
+    attribute i32 y;
+    attribute i32 z;
+    attribute f32 weight;
+};

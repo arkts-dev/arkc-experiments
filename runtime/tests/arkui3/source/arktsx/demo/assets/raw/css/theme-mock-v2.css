@@ -1,0 +1,178 @@
+/*
+ * A2UI v0.9 Renderer CSS Template
+ *
+ * This CSS file is part of the A2UI renderer implementation.
+ * It defines all tunable parameters that can be customized to create
+ * different beautiful A2UI environments.
+ *
+ * PROTOCOL vs RENDERER:
+ * - Protocol (spec): Only primaryColor is defined in the A2UI protocol
+ *   See: basic_catalog.json $defs/theme (line 1255)
+ * - Renderer (this file): Many tunable parameters for beautiful theming
+ *   Renderers MAY generate variants and additional parameters (line 1273)
+ *
+ * To create a custom A2UI environment, override these CSS variables.
+ *
+ * A2UI v0.9 Specification:
+ * https://github.com/google/A2UI/blob/main/specification/v0_9
+ *
+ * SPEC-COMPLIANT FEATURES:
+ * - All 21 components from basic_catalog.json
+ * - All spec-defined variants and properties
+ * - Checkable validation (checks array) with error states
+ * - Accessibility support (accessibility.label/description)
+ * - Layout properties (justify, align, weight)
+ * - Action handlers (event/functionCall - implemented in JS)
+ */
+
+/* ==========================================================================
+   CSS CUSTOM PROPERTIES - TUNABLE RENDERER PARAMETERS
+   ========================================================================== */
+
+:root {
+  /* ==========================================================================
+     PROTOCOL PARAMETER (from A2UI spec)
+     Set by createSurface({ theme: { primaryColor: "#00BFFF" } })
+     ========================================================================== */
+
+  /* ==========================================================================
+     COLOR PALETTE - Derived from primary color
+     Renderers generate shades for depth and variety
+     ========================================================================== */
+
+  /* Primary colors */
+  --a2ui-primary-color: #9e8cd5;            /* Primary brand color - only spec-defined parameter */
+  --a2ui-primary-variant: #81a1f1;          /* Lighter shade of primary */
+  --a2ui-secondary-color: #d49164;          /* Accent color */
+  --a2ui-secondary-variant: #ef8e4d;        /* Accent color */
+  --a2ui-success-color: #4CAF50;            /* Success states */
+  --a2ui-warning-color: #ffc267;            /* Warning states */
+  --a2ui-error-color: #ff837a;              /* Error states */
+  --a2ui-info-color: #2196F3;               /* Info states */
+
+  /* Text colors */
+  --a2ui-text-primary: #FFFFFF;             /* Main text, headings */
+  --a2ui-text-secondary: #AAAAAA;           /* Body text */
+  --a2ui-text-background: #cdc9c9;          /* Hint/helper text */
+  --a2ui-text-disabled: #454545;            /* Disabled text */
+
+  /* Background colors */
+  --a2ui-bg-primary: #FFFFFF;               /* Main background */
+  --a2ui-bg-secondary: #F9F7F3;             /* Cards, panels */
+  --a2ui-bg-surface: #ffffd9;               /* Pressed/active overlay */
+  --a2ui-bg-disabled: #454545;              /* Disabled background */
+
+  /* Border colors */
+  --a2ui-border-primary: #EDEAE3;           /* Subtle borders */
+  --a2ui-border-pressed: #D4CFC5;           /* Standard borders */
+  --a2ui-border-hover: #B8B1A5;             /* Emphasized borders */
+  --a2ui-border-focus: #9e8cd5;             /* Focus rings */
+
+  /* ==========================================================================
+     TYPOGRAPHY - Font family, sizes, weights, line heights
+     ========================================================================== */
+
+  /* Font family */
+  --a2ui-font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+  /* Base font size (scales rem values) */
+  --a2ui-font-size-base: 14px;
+  --a2ui-line-height-base: 1.5;
+
+  /* Text variant sizes */
+  --a2ui-font-size-h1: 1.6rem;              /* ~27px - largest headings */
+  --a2ui-font-size-h2: 1.26rem;              /* ~21px - major headings */
+  --a2ui-font-size-h3: 0.84rem;                /* ~14px - section headings */
+  --a2ui-font-size-h4: 0.85rem;             /* ~12px - subsection titles */
+  --a2ui-font-size-h5: 0.8rem;              /* ~11px - minor headings */
+  --a2ui-font-size-body: 0.9rem;            /* ~13px - body text (default) */
+  --a2ui-font-size-caption: 0.75rem;        /* ~11px - small labels */
+
+  /* Font weights */
+  --a2ui-font-weight-h1: 300;
+  --a2ui-font-weight-h2: 400;
+  --a2ui-font-weight-h3: 500;
+  --a2ui-font-weight-h4: 600;
+  --a2ui-font-weight-h5: 700;
+  --a2ui-font-weight-body: 800;
+  --a2ui-font-weight-caption: 800;
+
+  /* Line heights */
+  --a2ui-line-height-h1: 1.4;
+  --a2ui-line-height-h2: 1.4;
+  --a2ui-line-height-h3: 1.4;
+  --a2ui-line-height-h4: 1.4;
+  --a2ui-line-height-h5: 1.4;
+  --a2ui-line-height-body: 1.4;
+  --a2ui-line-height-caption: 1.4;
+
+  /* Letter spacing (for emphasis) */
+  --a2ui-letter-spacing-h1: 1;
+  --a2ui-letter-spacing-h2: 1;
+  --a2ui-letter-spacing-h3: 1;
+  --a2ui-letter-spacing-h4: 1;
+  --a2ui-letter-spacing-h5: 1;
+  --a2ui-letter-spacing-body: 1;
+  --a2ui-letter-spacing-caption: 1;
+
+  /* ==========================================================================
+     SPACING - Layout padding, margins, gaps
+     ========================================================================== */
+
+  --a2ui-spacing-xs: 4px;                  /* Extra small */
+  --a2ui-spacing-sm: 8px;                  /* Small */
+  --a2ui-spacing-md: 12px;                 /* Medium */
+  --a2ui-spacing-lg: 16px;                 /* Large */
+  --a2ui-spacing-xl: 24px;                 /* Extra large */
+  --a2ui-spacing-xxl: 32px;                /* 2X extra large */
+
+  /* Component-specific spacing */
+  --a2ui-spacing-text-margin: 4px;         /* Default text margin */
+  --a2ui-spacing-card-padding: 16px;       /* Card internal padding */
+  --a2ui-spacing-button-padding: 8px 16px; /* Button padding */
+  --a2ui-spacing-input-padding: 8px 12px;  /* Input padding */
+
+  /* ==========================================================================
+     BORDERS - Radius, width, style
+     ========================================================================== */
+
+  /* Border radius */
+  --a2ui-radius-xs: 2px;                   /* Extra small */
+  --a2ui-radius-sm: 4px;                   /* Small */
+  --a2ui-radius-md: 6px;                   /* Medium */
+  --a2ui-radius-lg: 8px;                   /* Large */
+  --a2ui-radius-xl: 10px;                  /* Extra large */
+  --a2ui-radius-xxl: 24px;                 /* 2X extra large */
+  --a2ui-radius-full: 9999px;              /* Fully rounded (pills, avatars) */
+  --a2ui-radius-card: 0px;                /* Card default */
+
+  /* Border width */
+  --a2ui-border-width-thin: 1px;
+  --a2ui-border-width-medium: 2px;
+  --a2ui-border-width-thick: 3px;
+
+  /* ==========================================================================
+     SHADOWS - Elevation and depth
+     ========================================================================== */
+
+  --a2ui-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --a2ui-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --a2ui-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+  --a2ui-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.2);
+  --a2ui-shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.25);
+  --a2ui-shadow-xxl: 0 20px 35px rgba(0, 0, 0, 0.3);
+
+  /* ==========================================================================
+     TRANSITIONS - Animation timing
+     ========================================================================== */
+
+  --a2ui-duration-fast: 150ms;
+  --a2ui-duration-base: 250ms;
+  --a2ui-duration-slow: 350ms;
+
+  --a2ui-easing-linear: linear;
+  --a2ui-easing-ease: ease;
+  --a2ui-easing-ease-in: ease-in;
+  --a2ui-easing-ease-out: ease-out;
+  --a2ui-easing-ease-in-out: ease-in-out;
+}

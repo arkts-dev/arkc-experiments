@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+        "package": "modules",
+        "baseUrl": "./modules",
+        "paths": {}
+    },
+    "include": [
+        "./modules/global.resource/src/**/*.ets",
+        "./modules/ohos/src/**/*.ets",
+        "./modules/ohos.multimedia.image/src/**/*.ets"
+    ],
+    "exclude": []
+}

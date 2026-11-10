@@ -1,0 +1,876 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Fgr",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "switch_readonly_member.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 10,
+              "program": "switch_readonly_member.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "BR",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 21,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 23,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CharLiteral",
+              "value": "{",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 26,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 30,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 21,
+                "program": "switch_readonly_member.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 30,
+                "program": "switch_readonly_member.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "switch_readonly_member.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "switch_readonly_member.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "switch_readonly_member.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "switch_readonly_member.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "switch_readonly_member.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "switch_readonly_member.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Sqr",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 7,
+              "program": "switch_readonly_member.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 10,
+              "program": "switch_readonly_member.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "BR",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 21,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 23,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CharLiteral",
+              "value": "[",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 26,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 30,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 21,
+                "program": "switch_readonly_member.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 30,
+                "program": "switch_readonly_member.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 12,
+                      "program": "switch_readonly_member.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 12,
+                    "program": "switch_readonly_member.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 12,
+                    "program": "switch_readonly_member.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 11,
+            "program": "switch_readonly_member.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 2,
+            "program": "switch_readonly_member.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "switch_readonly_member.ets"
+        },
+        "end": {
+          "line": 22,
+          "column": 2,
+          "program": "switch_readonly_member.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "switch_readonly_member.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "switch_readonly_member.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 14,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 10,
+                      "program": "switch_readonly_member.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 14,
+                      "program": "switch_readonly_member.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "switch_readonly_member.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "switch_readonly_member.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CharLiteral",
+                            "value": "[",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 13,
+                                "program": "switch_readonly_member.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 17,
+                                "program": "switch_readonly_member.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "switch_readonly_member.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 17,
+                              "program": "switch_readonly_member.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "switch_readonly_member.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 17,
+                          "program": "switch_readonly_member.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "SwitchStatement",
+                      "discriminant": {
+                        "type": "Identifier",
+                        "name": "a",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 13,
+                            "program": "switch_readonly_member.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 14,
+                            "program": "switch_readonly_member.ets"
+                          }
+                        }
+                      },
+                      "cases": [
+                        {
+                          "type": "SwitchCase",
+                          "test": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Fgr",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 14,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 17,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "BR",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 18,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 20,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 14,
+                                "program": "switch_readonly_member.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 20,
+                                "program": "switch_readonly_member.ets"
+                              }
+                            }
+                          },
+                          "consequent": [
+                            {
+                              "type": "BreakStatement",
+                              "label": null,
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 10,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 16,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 9,
+                              "program": "switch_readonly_member.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 16,
+                              "program": "switch_readonly_member.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "SwitchCase",
+                          "test": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Sqr",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 14,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 17,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "BR",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 18,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 20,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 14,
+                                "program": "switch_readonly_member.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 20,
+                                "program": "switch_readonly_member.ets"
+                              }
+                            }
+                          },
+                          "consequent": [
+                            {
+                              "type": "BreakStatement",
+                              "label": null,
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 9,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 15,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "switch_readonly_member.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 15,
+                              "program": "switch_readonly_member.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "SwitchCase",
+                          "test": null,
+                          "consequent": [
+                            {
+                              "type": "BreakStatement",
+                              "label": null,
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 18,
+                                  "program": "switch_readonly_member.ets"
+                                },
+                                "end": {
+                                  "line": 31,
+                                  "column": 24,
+                                  "program": "switch_readonly_member.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 9,
+                              "program": "switch_readonly_member.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 24,
+                              "program": "switch_readonly_member.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "switch_readonly_member.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 6,
+                          "program": "switch_readonly_member.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 17,
+                      "program": "switch_readonly_member.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 2,
+                      "program": "switch_readonly_member.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 10,
+                    "program": "switch_readonly_member.ets"
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 2,
+                    "program": "switch_readonly_member.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "switch_readonly_member.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 2,
+                  "program": "switch_readonly_member.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 1,
+                "program": "switch_readonly_member.ets"
+              },
+              "end": {
+                "line": 33,
+                "column": 2,
+                "program": "switch_readonly_member.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "switch_readonly_member.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "switch_readonly_member.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "switch_readonly_member.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "switch_readonly_member.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "switch_readonly_member.ets"
+    },
+    "end": {
+      "line": 34,
+      "column": 1,
+      "program": "switch_readonly_member.ets"
+    }
+  }
+}

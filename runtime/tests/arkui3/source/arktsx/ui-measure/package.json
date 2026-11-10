@@ -1,0 +1,34 @@
+{
+  "name": "@arktsx/ui-measure",
+  "version": "0.0.1+devel",
+  "description": "Aesthetics test harness: render an a2ui case JSON headlessly, judge it through the aesthetics cascade under an aesthetic profile, and check verdicts against committed baselines like a compiler test suite",
+  "license": "Apache-2.0",
+  "keywords": [],
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean:all -C ../a2ui",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile:all -C ../a2ui",
+    "compile:ets": "arkts build -o ../.packages/ui-measure.abc",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl && npm run copy -C ../graphics && npm run copy -C ../cv",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- HARNESS ---": "",
+    "assess": "LD_LIBRARY_PATH=../.packages arkts run lib/main.ets --no-build",
+    "measure": "bash scripts/measure.sh",
+    "check": "bash -c 'p=$(basename \"${A2UI_PROFILE:-profiles/us.json}\" .json); t=${A2UI_THEME:-light}; node scripts/check.js build/measure/verdicts.ndjson baseline/$p-$t.json --profile \"$p\" --theme \"$t\"'",
+    "check:update": "bash -c 'p=$(basename \"${A2UI_PROFILE:-profiles/us.json}\" .json); t=${A2UI_THEME:-light}; node scripts/check.js build/measure/verdicts.ndjson baseline/$p-$t.json --profile \"$p\" --theme \"$t\" --update'",
+    "report": "node scripts/report.js build/measure/verdicts.ndjson",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run test:all",
+    "test": "npm run test:all"
+  }
+}

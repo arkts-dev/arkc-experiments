@@ -1,0 +1,18 @@
+package SurfaceProps;
+
+import PixelGeometry.PixelGeometry as PixelGeometry;
+
+dictionary SurfacePropsFlags {
+    [OriginalEnumMemberName=None]
+    number NONE = 0;
+    [OriginalEnumMemberName=UseDeviceIndependentFonts]
+    number USE_DEVICE_INDEPENDENT_FONTS = 1;
+    [OriginalEnumMemberName=DynamicMSAA]
+    number DYNAMIC_MSAA = 2;
+};
+
+[DataClass]
+interface SurfaceProps {
+    attribute SurfacePropsFlags flags;
+    attribute PixelGeometry pixelGeometry;
+};

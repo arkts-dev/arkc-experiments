@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.audio",
+    "nativeModule": "framework.AudioNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

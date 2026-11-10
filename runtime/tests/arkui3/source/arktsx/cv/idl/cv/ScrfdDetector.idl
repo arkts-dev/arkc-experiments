@@ -1,0 +1,32 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package ScrfdDetector;
+
+// SCRFD face detector (InsightFace) running on ncnn. Detects faces and returns
+// 5 facial landmarks (left eye, right eye, nose, left mouth, right mouth).
+[Entity=Class]
+interface ScrfdDetector {
+    static ScrfdDetector create();
+    // Load the SCRFD model from mmap'd memory. Returns 0 on success.
+    // The weights buffer must stay mapped for the lifetime of the session.
+    i32 load(pointer paramData, i32 paramLen, pointer binData, i32 binLen);
+    // Detect faces in an interleaved RGB (channels=3) or RGBA (channels=4) image.
+    // Writes up to maxFaces results as packed int32 fixed-point into outFaces:
+    //   per face: x, y, w, h (x1000), prob (x1000000), then 5*(lm.x, lm.y) (x1000)
+    // Returns the number of faces written.
+    i32 detect(pointer pixelData, i32 width, i32 height, i32 channels, pointer outFaces, i32 maxFaces);
+    void close();
+};

@@ -1,0 +1,26 @@
+package Picture;
+
+import CanvasBase.CanvasBase as CanvasBase;
+import Data.Data as Data;
+import FilterMode.FilterMode as FilterMode;
+import Matrix33.Matrix33 as Matrix33;
+import Rect.Rect as Rect;
+import Shader.Shader as Shader;
+import FilterTileMode.FilterTileMode as FilterTileMode;
+
+[Entity=Class]
+interface Picture {
+    [Accessor=Getter]
+    attribute Rect cullRect;
+    [Accessor=Getter]
+    attribute i32 uniqueId;
+    [Accessor=Getter]
+    attribute i32 approximateOpCount;
+    [Accessor=Getter]
+    attribute i32 approximateBytesUsed;
+    static (Picture or undefined) makeFromData(Data data);
+    void playback(CanvasBase canvas, optional i32 abort);
+    Data serializeToData();
+    static Picture makePlaceholder(Rect cull);
+    Shader makeShader(FilterTileMode tmxValue, FilterTileMode tmyValue, FilterMode filterModeValue, (Matrix33 or undefined) localMatrix, (Rect or undefined) tileRect);
+};

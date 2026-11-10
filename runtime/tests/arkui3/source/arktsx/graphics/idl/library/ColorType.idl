@@ -1,0 +1,33 @@
+package ColorType;
+
+dictionary ColorType {
+    number UNKNOWN = 0;
+    number ALPHA_8 = 1;
+    number RGB_565 = 2;
+    number ARGB_4444 = 3;
+    number RGBA_8888 = 4;
+    number RGB_888X = 5;
+    number BGRA_8888 = 6;
+    number RGBA_1010102 = 7;
+    number BGRA_1010102 = 8;
+    number RGB_101010X = 9;
+    number BGR_101010X = 10;
+    number BGR_101010X_XR = 11;
+    number BGRA_10101010_XR = 12;
+    number RGBA_10X6 = 13;
+    number GRAY_8 = 14;
+    number RGBA_F16NORM = 15;
+    number RGBA_F16 = 16;
+    number RGB_F16F16F16X = 17;
+    number RGBA_F32 = 18;
+    number R8G8_UNORM = 19;
+    number A16_FLOAT = 20;
+    number R16_FLOAT = 21;
+    number R16G16_FLOAT = 22;
+    number A16_UNORM = 23;
+    number R16_UNORM = 24;
+    number R16G16_UNORM = 25;
+    number R16G16B16A16_UNORM = 26;
+    number SRGBA_8888 = 27;
+    number R8_UNORM = 28;
+};

@@ -1,0 +1,10 @@
+option('filament_dir', type : 'string', value : '',
+    description : 'A path to Filament prebuilt directory, with include and lib folders')
+option('version', type : 'string', value : '',
+    description : 'Filament version to link with')
+option('build_type', type : 'combo', choices : ['Debug', 'Release'], value : 'Release',
+    description : 'Filament build type')
+option('variant', type : 'combo', choices : ['default', 'egl'], value : 'default',
+    description : 'Prebuilt variant to link: default (GLX on Linux), or egl (PlatformEGLHeadless, no X server)')
+option('ios_device', type: 'combo', choices: ['iphoneos', 'iphonesimulator'], value: 'iphonesimulator',
+    description: 'iOS device')

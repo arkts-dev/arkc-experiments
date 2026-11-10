@@ -1,0 +1,60 @@
+# Build hook: declare this package's prebuilt native module.
+#
+# `arkui3 build` collects these through the package's hook output and copies them
+# into the directory each platform's package format expects. The library is
+# compiled by the package's own build — `npm run compile:native:<target>`, which
+# drives arktsx/scripts/build-native.mjs and installs into prebuilts/<target>/ —
+# never here; this file only says where it is.
+#
+# Paths are relative to the package root and use the prebuilts/ convention every
+# package shares. A declared library that has not been built is warned about and
+# skipped by consumers that tolerate it, and fails the build for those that
+# cannot (the iOS app build opts into failOnMissing). Architectures use node's
+# vocabulary — OHOS arm32 is `arm` — and Windows artifacts are .dll.
+code_assets:
+  linux:
+    x64:
+      - id: device
+        path: prebuilts/linux-x64/libDeviceNativeModule.so
+    arm64:
+      - id: device
+        path: prebuilts/linux-arm64/libDeviceNativeModule.so
+
+  darwin-macos:
+    arm64:
+      - id: device
+        path: prebuilts/darwin-macos-arm64/libDeviceNativeModule.so
+    x64:
+      - id: device
+        path: prebuilts/darwin-macos-x64/libDeviceNativeModule.so
+
+  darwin-ios:
+    arm64:
+      - id: device
+        path: prebuilts/darwin-ios/libDeviceNativeModule.so
+
+  darwin-ios-simulator:
+    arm64:
+      - id: device
+        path: prebuilts/darwin-ios-simulator-arm64/libDeviceNativeModule.so
+
+  android:
+    arm64:
+      - id: device
+        path: prebuilts/android-arm64/libDeviceNativeModule.so
+    x64:
+      - id: device
+        path: prebuilts/android-x64/libDeviceNativeModule.so
+
+  ohos:
+    arm64:
+      - id: device
+        path: prebuilts/ohos-arm64/libDeviceNativeModule.so
+    arm:
+      - id: device
+        path: prebuilts/ohos-arm32/libDeviceNativeModule.so
+
+  windows:
+    x64:
+      - id: device
+        path: prebuilts/windows-x64/libDeviceNativeModule.dll

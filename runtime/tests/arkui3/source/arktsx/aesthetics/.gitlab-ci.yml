@@ -1,0 +1,14 @@
+# Cannot extend .build-gen because GitLab CI overrides (does not merge) needs:.
+# Manually replicating install:root + generate + the dependency closure as the base.
+test:aesthetics:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/aesthetics
+    - npm run test:all

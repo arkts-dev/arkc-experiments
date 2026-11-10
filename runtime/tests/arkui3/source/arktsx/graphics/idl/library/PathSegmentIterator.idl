@@ -1,0 +1,11 @@
+package PathSegmentIterator;
+
+import Path.Path as Path;
+import PathSegment.PathSegment as PathSegment;
+
+[Entity=Class]
+interface PathSegmentIterator {
+    static PathSegmentIterator make(Path path, boolean forceClose);
+    PathSegment next();
+    boolean isClosedContour();
+};

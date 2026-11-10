@@ -1,0 +1,6 @@
+package paragraph.BaselineMode;
+
+dictionary BaselineMode {
+    number ALPHABETIC = 0;
+    number IDEOGRAPHIC = 1;
+};

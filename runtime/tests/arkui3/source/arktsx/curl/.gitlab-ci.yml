@@ -1,0 +1,12 @@
+test:curl:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/curl
+    - npm run test:all

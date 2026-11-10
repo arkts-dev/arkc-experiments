@@ -1,0 +1,340 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 400
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 400
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 93,
+                "y": 0,
+                "width": 114,
+                "height": 17
+              },
+              "text": "Scrollbar E2E Test"
+            },
+            {
+              "id": "n_5",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 0,
+                "y": 17,
+                "width": 300,
+                "height": 341
+              },
+              "text": "Container",
+              "foregroundColor": "182431",
+              "children": [
+                {
+                  "id": "n_6",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": true,
+                  "focusable": true,
+                  "bounds": {
+                    "x": 0,
+                    "y": 17,
+                    "width": 300,
+                    "height": 341
+                  },
+                  "text": "Scrollable",
+                  "foregroundColor": "182431",
+                  "children": [
+                    {
+                      "id": "n_7",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 21,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 0 - text content here"
+                    },
+                    {
+                      "id": "n_8",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 44,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 1 - text content here"
+                    },
+                    {
+                      "id": "n_9",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 67,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 2 - text content here"
+                    },
+                    {
+                      "id": "n_10",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 90,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 3 - text content here"
+                    },
+                    {
+                      "id": "n_11",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 113,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 4 - text content here"
+                    },
+                    {
+                      "id": "n_12",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 136,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 5 - text content here"
+                    },
+                    {
+                      "id": "n_13",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 159,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 6 - text content here"
+                    },
+                    {
+                      "id": "n_14",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 182,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 7 - text content here"
+                    },
+                    {
+                      "id": "n_15",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 205,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 8 - text content here"
+                    },
+                    {
+                      "id": "n_16",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 228,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 9 - text content here"
+                    },
+                    {
+                      "id": "n_17",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 51,
+                        "y": 251,
+                        "width": 197,
+                        "height": 19
+                      },
+                      "text": "Item 10 - text content here"
+                    },
+                    {
+                      "id": "n_18",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 51,
+                        "y": 274,
+                        "width": 197,
+                        "height": 19
+                      },
+                      "text": "Item 11 - text content here"
+                    },
+                    {
+                      "id": "n_19",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 51,
+                        "y": 297,
+                        "width": 197,
+                        "height": 19
+                      },
+                      "text": "Item 12 - text content here"
+                    },
+                    {
+                      "id": "n_20",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 51,
+                        "y": 320,
+                        "width": 197,
+                        "height": 19
+                      },
+                      "text": "Item 13 - text content here"
+                    },
+                    {
+                      "id": "n_21",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 51,
+                        "y": 343,
+                        "width": 197,
+                        "height": 19
+                      },
+                      "text": "Item 14 - text content here"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "n_39",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 75,
+                "y": 358,
+                "width": 149,
+                "height": 42
+              },
+              "text": "Count: 30",
+              "backgroundColor": "0377f4",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_40",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 105,
+                    "y": 367,
+                    "width": 89,
+                    "height": 24
+                  },
+                  "text": "Count: 30"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

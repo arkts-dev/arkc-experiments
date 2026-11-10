@@ -1,0 +1,7 @@
+package IRange;
+
+[DataClass]
+interface IRange {
+    attribute i32 start;
+    attribute i32 end;
+};

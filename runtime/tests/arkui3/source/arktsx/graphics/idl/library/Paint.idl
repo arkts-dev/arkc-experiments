@@ -1,0 +1,29 @@
+package Paint;
+
+[Entity=Class]
+interface Paint {
+    attribute boolean isAntiAlias;
+    attribute boolean isDither;
+    attribute i32 color;
+    attribute Color4f color4f;
+    attribute f32 alpha;
+    attribute PaintMode mode;
+    attribute f32 strokeWidth;
+    attribute f32 strokeMiter;
+    attribute PaintStrokeCap strokeCap;
+    attribute PaintStrokeJoin strokeJoin;
+    attribute (MaskFilter or undefined) maskFilter;
+    attribute (ImageFilter or undefined) imageFilter;
+    attribute BlendMode blendMode;
+    attribute (Blender or undefined) blender;
+    attribute (PathEffect or undefined) pathEffect;
+    attribute (Shader or undefined) shader;
+    attribute (ColorFilter or undefined) colorFilter;
+    static Paint make();
+    Paint clone();
+    static boolean equals(Paint aPaint, Paint bPaint);
+    void reset();
+    Path getFillPath(Path src, f32 resScale);
+    Path getFillPathCull(Path src, Rect cull, f32 resScale);
+    boolean hasNothingToDraw();
+};

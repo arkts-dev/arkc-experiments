@@ -1,0 +1,9 @@
+package PixelGeometry;
+
+dictionary PixelGeometry {
+    number UNKNOWN = 0;
+    number RGB_H = 1;
+    number BGR_H = 2;
+    number RGB_V = 3;
+    number BGR_V = 4;
+};

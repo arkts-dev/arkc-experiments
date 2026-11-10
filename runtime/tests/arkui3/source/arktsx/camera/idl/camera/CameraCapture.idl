@@ -1,0 +1,87 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package CameraCapture;
+
+// Android Camera2 NDK based camera capture.
+//
+// Provides frame capture via Camera2 NDK API with ring buffer for
+// preview streaming. Managed code reads RGBA_8888 frames via readFrame().
+//
+// Usage:
+//   create() -> open(deviceIndex, width, height) -> captureStill() ->
+//   startStream() -> while streaming { await hasFrame() -> readFrame() } -> stopStream()
+//
+[Entity=Class]
+interface CameraCapture {
+    static CameraCapture create();
+
+    // --- Device enumeration ---
+    static i32 getDeviceCount();
+    static String getDeviceName(i32 index);
+    static i32 getDevicePosition(i32 index);
+    // Largest still-output size (JPEG) the sensor supports, in its native
+    // orientation. Android (HAL sizes) and OHOS (photo profiles); 0 elsewhere
+    // (desktop/ffmpeg, stub) or when the query fails.
+    static i32 getMaxWidth(i32 index);
+    static i32 getMaxHeight(i32 index);
+
+    // --- Open/close ---
+    i32 open(i32 deviceIndex, i32 width, i32 height);
+    void close();
+    boolean isOpen();
+
+    // --- Single frame capture ---
+    // Captures a full-res still at (stillWidth, stillHeight) through the
+    // platform's still path (Android: dedicated ImageReader session; OHOS:
+    // photo output on the running session; desktop: single-frame ffmpeg),
+    // writes RGBA_8888 (sensor-rotated to match the preview) to output.
+    // Returns bytes written.
+    i32 captureStill(pointer output, i32 capacity, i32 stillWidth, i32 stillHeight);
+    // Actual dimensions of the last captured still, in native orientation —
+    // Android only, where the HAL may choose a size near (not exactly) the
+    // request; 0 when the platform always delivers the requested size.
+    // Valid after captureStill() returns.
+    i32 getLastStillWidth();
+    i32 getLastStillHeight();
+
+    // --- Continuous streaming ---
+    i32 startStream();
+    // Read next available RGBA_8888 frame from ring buffer.
+    // Returns bytes read (may be 0 if no frame available).
+    i32 readFrame(pointer output, i32 capacity);
+    void stopStream();
+    void setMirrorFilter(boolean mirrored);
+
+    // --- Stream-paced waiting (Deferred Promise pattern) ---
+    // Camera frame callback resolves Promise when ring buffer has a new frame.
+    [ForceContext]
+    Object hasFrame();
+    void unblockHasFrame();
+
+    // --- Device path validation ---
+    static boolean isValidDevicePath(String path);
+
+    // --- Properties ---
+    i32 getWidth();
+    i32 getHeight();
+
+    // --- Y-plane (YUV luminance) access (DEPRECATED) ---
+    // These always return 0/false. Y-plane extraction was removed; QR scanning
+    // uses the RGBA path exclusively. Kept for ABI compatibility.
+    i32 readYPlane(pointer output, i32 capacity);
+    i32 getYStride();
+    boolean hasYuv();
+};

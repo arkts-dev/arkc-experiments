@@ -1,0 +1,18 @@
+===CASE_DESCRIPTION_START===
+Surface theme overlay via createSurface with theme object and updateSurfaceTheme command. Shows themed surfaces with custom colors and how themes can be updated at runtime using the ThemeJSON format (colors.primary, background.primary, text.onBackground, etc.).
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"defaultTheme","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"defaultTheme","components":[
+    {"id":"root","component":"Column","children":["t1"],"gap":8},
+    {"id":"t1","component":"Text","text":"Default theme surface","variant":"H3"}
+  ]}},
+  {"version":"v0.9","createSurface":{"surfaceId":"blueTheme","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true,"theme":{"colors":{"primary":"#2196F3","primaryVariant":"#1565C0","success":"#4CAF50","background":{"primary":"#E3F2FD","surface":"#FFFFFF"},"text":{"onPrimary":"#FFFFFF","onBackground":"#212121","disabled":"#757575"}}}}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"blueTheme","components":[
+    {"id":"root","component":"Column","children":["t2"],"gap":8},
+    {"id":"t2","component":"Text","text":"Blue themed surface","variant":"H3"}
+  ]}},
+  {"version":"v0.9","updateSurfaceTheme":{"surfaceId":"defaultTheme","theme":{"colors":{"primary":"#4CAF50","primaryVariant":"#388E3C","background":{"primary":"#E8F5E9","surface":"#FFFFFF"},"text":{"onPrimary":"#FFFFFF","onBackground":"#212121"}}}}}
+]
+===CASE_JSON_END===

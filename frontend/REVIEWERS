@@ -1,0 +1,128 @@
+# Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+*  @zhuoli72
+.* @zhuoli72 @Prof @igelhaus
+
+/figures ^igelhaus ^Prof @Nojpg @jokerxd-liu @huyunhui1
+/testTs ^igelhaus ^Prof @Nojpg @jokerxd-liu @huyunhui1
+/test_ecma_bcopt ^Prof @Nojpg @jokerxd-liu @huyunhui1
+/arkguard/ @xiao-peiyang
+/es2panda/  @jokerxd-liu @huyunhui1 ^zmw1 ^ElevenDuan
+/ets2panda/ @igelhaus @Prof ^vigavi
+/ets2panda/aot @dkofanov  ^igelhaus ^Prof
+/ets2panda/arkts_bindings @mbolshov @lirismankarina @okolnovevgeny ^igelhaus ^Prof
+/ets2panda/ast_verifier ^mbolshov @dkofanov ^igelhaus ^Prof
+/ets2panda/bindings ^igelhaus ^Prof @Nojpg @Ascnbio @jokerxd-liu @oh-rgx1 ^H_awson
+/ets2panda/lexer @akmaevaleksey ^csabaosztrogonac @igelhaus ^zelentsovdmitry @Prof @gcw_HJ4zMsdn
+/ets2panda/lsp ^igelhaus ^Prof @Nojpg @jokerxd-liu @oh-rgx1 ^H_awson
+/ets2panda/public @mbolshov @zhelyapovaleksey ^igelhaus ^Prof
+/ets2panda/test ^akmaevaleksey ^igelhaus ^Prof
+/legacy_bin/ @ctw-ian @jokerxd-liu @huyunhui1 ^zmw1 ^ElevenDuan
+/merge_abc/  @jokerxd-liu @huyunhui1 ^zmw1 ^ElevenDuan
+/test/ @jokerxd-liu @huyunhui1 ^zmw1 ^ElevenDuan
+/test262/  @jokerxd-liu @huyunhui1 ^zmw1 ^ElevenDuan
+/test262/*.json                 ^shirunova_viktoria @huang-shengda2
+/test262/*.py			^shirunova_viktoria @huang-shengda2
+/test262/ignored*.txt		@kuchkovairina @huang-shengda2
+/ets2panda/checker/ ^akmaevaleksey @zelentsovdmitry @lirismankarina ^igelhaus ^Prof
+/ets2panda/checker/ETS*.* @xingshunxiang @zelentsovdmitry ^igelhaus ^Prof
+/ets2panda/checker/ETSAnalyzer.cpp @xingshunxiang ^akmaevaleksey @zhelyapovaleksey  ^igelhaus ^Prof
+/ets2panda/checker/ETSAnalyzerHelpers.* @xingshunxiang @lirismankarina ^igelhaus ^Prof
+/ets2panda/compiler/ @xuxjeeee @gogabr ^igelhaus ^Prof ^zelentsovdmitry
+/ets2panda/declgen_ets2ts/ ^Nojpg ^v-cherkashin @trubachevilya @shimenkovmikhail ^igelhaus ^Prof ^luobohua @luchenxu @Wangyuzhong11
+/ets2panda/driver/ @trubachevilya ^Nojpg ^v-cherkashin @shimenkovmikhail ^igelhaus ^Prof ^luobohua @luchenxu @Wangyuzhong11
+/ets2panda/ir/ @ziziziiziziz @zhelyapovaleksey ^igelhaus ^Prof
+/ets2panda/linter/ @oatuwwutao @fouckttt @cy917474985 @rosinskiyigor @okolnovevgeny ^utkugursel
+/ets2panda/parser/ @ziziziiziziz @shimenkovmikhail ^igelhaus ^Prof @zelentsovdmitry ^xuxjeeee
+/ets2panda/scripts/*-build.sh @titova_tatiana ^igelhaus @Prof
+/ets2panda/scripts/arkui* @titova_tatiana ^igelhaus @Prof
+/ets2panda/test/arkts_bindings @mbolshov @lirismankarina @okolnovevgeny ^igelhaus ^Prof
+/ets2panda/test/ast @ozerovnikita ^igelhaus ^Prof
+/ets2panda/test/benchmarks @pishin
+/ets2panda/test/depanalyzer @trubachevilya ^Nojpg ^v-cherkashin @shimenkovmikhail ^igelhaus ^Prof
+/ets2panda/test/srcdump @xingshunxiang @mbolshov ^igelhaus ^Prof
+/ets2panda/test/test-lists @igelhaus ^Prof @kuchkovairina
+/ets2panda/test/utils @mbolshov ^igelhaus ^Prof
+/ets2panda/util/ @shimenkovmikhail @dkofanov ^igelhaus ^Prof
+/ets2panda/util/arktsconfig* ^Nojpg ^v-cherkashin @trubachevilya @shimenkovmikhail ^igelhaus ^Prof ^luobohua @luchenxu @Wangyuzhong11
+/ets2panda/util/diagnostic* @shimenkovmikhail ^igelhaus ^Prof
+/ets2panda/util/diagnosticEngine* @chernykhsergey @shimenkovmikhail ^igelhaus ^Prof
+/ets2panda/util/eheap.* @vpukhov @dkofanov @Prof @igelhaus
+/ets2panda/util/importPathManager* ^Nojpg ^v-cherkashin ^shimenkovmikhail @trubachevilya ^igelhaus ^Prof ^luobohua @luchenxu @Wangyuzhong11 @dkofanov
+/ets2panda/util/internalAPIWhitelist.* @vpukhov @Prof @igelhaus @Nojpg
+/ets2panda/util/plugin.* @zhelyapovaleksey @mbolshov ^igelhaus ^Prof
+/ets2panda/varbinder/ @lirismankarina @akmaevaleksey  ^zelentsovdmitry ^igelhaus ^Prof @xuxjeeee
+/ets2panda/varbinder/ETSBinder.* @ozerovnikita ^zelentsovdmitry ^igelhaus ^Prof @xuxjeeee
+/ets2panda/varbinder/TypedBinder.* @ozerovnikita ^zelentsovdmitry ^igelhaus ^Prof @xuxjeeee
+/ets2panda/varbinder/recordTable.* @ozerovnikita ^zelentsovdmitry ^igelhaus ^Prof @xuxjeeee
+/ets2panda/varbinder/scope.* @ozerovnikita ^zelentsovdmitry ^igelhaus ^Prof @xuxjeeee
+/ets2panda/varbinder/varbinder.* @ozerovnikita ^zelentsovdmitry ^igelhaus ^Prof @xuxjeeee
+/test/workload/ignored*.txt     @kuchkovairina @huang-shengda2
+/ets2panda/checker/ets/ @xuxjeeee @lirismankarina ^igelhaus ^Prof ^fanglou
+/ets2panda/checker/ets/*converter* @pimenovdmitry ^igelhaus ^Prof @tengtengh @zhaoshuting
+/ets2panda/checker/ets/function.cpp @@zhaoshuting @gogabr ^vpukhov ^igelhaus ^Prof
+/ets2panda/checker/ets/helpers.cpp @xuxjeeee @zelentsovdmitry ^igelhaus ^Prof
+/ets2panda/checker/ets/object.cpp @ziziziiziziz @xuxjeeee @zelentsovdmitry ^vpukhov ^igelhaus ^Prof ^xuxjeeee
+/ets2panda/checker/ets/utilityTypeHandlers.cpp @pimenovdmitry ^igelhaus ^Prof @zhaoshuting
+/ets2panda/checker/types/ets @zhelyapovaleksey ^victor_petukhov ^igelhaus ^Prof @ziziziiziziz ^fanglou
+/ets2panda/checker/types/signature.* ^vpukhov ^victor_petukhov ^igelhaus ^Prof @zelentsovdmitry @zhaoshuting
+/ets2panda/checker/types/typeFlag.h ^vpukhov ^victor_petukhov ^igelhaus ^Prof @shimenkovmikhail @gcw_HJ4zMsdn
+/ets2panda/checker/types/typeRelation.* ^vpukhov @akmaevaleksey ^igelhaus ^Prof ^shimenkovmikhail @ziziziiziziz
+/ets2panda/compiler/core/ @zelentsovdmitry @Sprouted_Potato ^vpukhov ^igelhaus ^Prof
+/ets2panda/compiler/core/compilerImpl.* @pimenovdmitry @dkofanov ^tension16 ^igelhaus ^Prof
+/ets2panda/compiler/lowering/phase.* @pimenovdmitry ^mbolshov ^igelhaus ^Prof @xuxjeeee
+/ets2panda/compiler/lowering/plugin_phase.* @pimenovdmitry ^mbolshov ^igelhaus ^Prof
+/ets2panda/compiler/lowering/util.* @pimenovdmitry ^mbolshov ^igelhaus ^Prof @xuxjeeee ^fanglou
+/ets2panda/compiler/metadata/ @victor_petukhov @lirismankarina ^igelhaus ^Prof
+/ets2panda/ir/ets/ @lirismankarina @xuxjeeee ^igelhaus ^Prof ^fanglou
+/ets2panda/ir/expressions/ @shimenkovmikhail @ziziziiziziz ^igelhaus ^Prof
+/ets2panda/ir/statements/ @dkofanov  ^akmaevaleksey ^igelhaus ^Prof
+/ets2panda/ir/statements/annotation* @lirismankarina @xuxjeeee ^igelhaus ^Prof
+/ets2panda/scripts/check_ets_warning/xts_static_whitelist.yaml @Prof @xumoheng @xuxjeeee @@dddzzzhhh @tengtengh
+/ets2panda/test/test-lists/astchecker @chernykhsergey ^igelhaus ^Prof
+/ets2panda/test/test-lists/declgenets2ts ^Nojpg ^v-cherkashin @trubachevilya @shimenkovmikhail ^igelhaus ^Prof ^luobohua @luchenxu @Wangyuzhong11
+/ets2panda/test/test-lists/parser @chernykhsergey ^igelhaus ^Prof
+/ets2panda/test/unit/arktsconfig-parser @trubachevilya ^Nojpg ^v-cherkashin @shimenkovmikhail ^igelhaus ^Prof
+/ets2panda/test/unit/lsp @Nojpg @jokerxd-liu ^igelhaus ^Prof @oh-rgx1 ^H_awson
+/ets2panda/test/unit/plugin* @xingshunxiang @zhelyapovaleksey ^mbolshov ^igelhaus ^Prof
+/ets2panda/test/unit/public @zhelyapovaleksey ^mbolshov ^igelhaus ^Prof
+/ets2panda/util/diagnostic/*yaml @ozerovnikita @alexey-kanatov @shimenkovmikhail @^igelhaus ^Prof
+/ets2panda/checker/types/ets/Nullish.* ^vpukhov ^victor_petukhov @gogabr ^igelhaus ^Prof @ziziziiziziz
+/ets2panda/checker/types/ets/etsA* @xuxjeeee ^victor_petukhov ^gogabr ^igelhaus ^Prof @ziziziiziziz
+/ets2panda/checker/types/ets/etsE* @ziziziiziziz ^victor_petukhov ^zelentsovdmitry ^igelhaus ^Prof
+/ets2panda/checker/types/ets/etsFunctionType.* ^vpukhov ^victor_petukhov @gogabr ^igelhaus ^Prof @ziziziiziziz
+/ets2panda/checker/types/ets/etsN* @ziziziiziziz ^zelentsovdmitry ^igelhaus ^Prof
+/ets2panda/checker/types/ets/etsT* @xuxjeeee ^victor_petukhov ^gogabr ^igelhaus ^Prof
+/ets2panda/checker/types/ets/etsTypeParameter.* ^vpukhov @gogabr ^igelhaus ^Prof @ziziziiziziz
+/ets2panda/checker/types/ets/etsUnionType.* @akmaevaleksey ^vpukhov ^igelhaus ^Prof @ziziziiziziz
+/ets2panda/checker/types/ets/etsWildcardType.* @zelentsovdmitry ^vpukhov ^gogabr ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/ @gogabr ^igelhaus ^Prof ^zelentsovdmitry @ziziziiziziz ^fanglou
+/ets2panda/compiler/lowering/ets/arrayLiteralLowering* @ziziziiziziz @akmaevaleksey ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/const* @ziziziiziziz @lirismankarina ^akmaevaleksey ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/dynamicImport.cpp @xuxjeeee ^igelhaus ^Prof ^vpukhov
+/ets2panda/compiler/lowering/ets/enum* @ziziziiziziz @dkofanov ^akmaevaleksey ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/extensionAccessorLowering.* @gogabr @xingshunxiang ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/genericBridgesLowering.cpp @zelentsovdmitry @xuxjeeee ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/interface* @ziziziiziziz ^igelhaus ^Prof @zhelyapovaleksey
+/ets2panda/compiler/lowering/ets/lambdaLowering.cpp  @gogabr ^vpukhov ^akmaevaleksey ^igelhaus ^Prof @ziziziiziziz
+/ets2panda/compiler/lowering/ets/lateInitialization.cpp @gogabr @xuxjeeee ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/optionalLowering.cpp @akmaevaleksey ^vpukhov ^igelhaus ^Prof @gcw_HJ4zMsdn
+/ets2panda/compiler/lowering/ets/partialExportClassGen.* @pimenovdmitry ^akmaevaleksey ^igelhaus ^Prof @tension16
+/ets2panda/compiler/lowering/ets/resizableArrayLowering.cpp @xuxjeeee ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/restArgsLowering.cpp @xuxjeeee ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/spread* @ziziziiziziz @dkofanov ^akmaevaleksey ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/spreadLowering.* @akmaevaleksey @tengtengh ^igelhaus ^Prof
+/ets2panda/compiler/lowering/ets/unionLowering.cpp  @akmaevaleksey ^vpukhov ^igelhaus ^Prof @tension16
+/ets2panda/util/diagnostic/warnings-lists/*yaml @ozerovnikita @igelhaus @Prof
+/ets2panda/compiler/lowering/ets/topLevelStmts/.* @lirismankarina @xuxjeeee ^akmaevaleksey ^vpukhov ^igelhaus ^Prof

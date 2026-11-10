@@ -1,0 +1,77 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Connectivity;
+
+// Network connectivity *state* for offline/metered UX decisions. The HTTP
+// transport itself lives in @arktsx/http-client — this facade only answers
+// "what kind of link do we have right now" and "did that change".
+//
+// OHOS:   libnet_connection.so — GetDefaultNet + capabilities; change events
+//         via OH_NetConn_RegisterNetConnCallback.
+// Android: JNI -> ConnectivityManager via DeviceBridge; events via
+//         NetworkCallback on the main looper.
+// Linux:  simulated backend gated by ARKTSX_DEVICE_SIMULATE=1 — reports
+//         unmetered wifi, change events fire on demand from tests.
+//
+// Error modeling follows the module rule: absence is a state, never an
+// exception — getConnectionType() returns the UNKNOWN code, startWatching()
+// returns the UNSUPPORTED DeviceResult where the platform cannot notify.
+
+[Entity=Class]
+interface Connectivity {
+    static Connectivity create();
+
+    /**
+     * Current link type as a ConnectivityType code (see lib/types.ets):
+     * 0 none, 1 wifi, 2 cellular, 3 ethernet, 4 unknown.
+     */
+    i32 getConnectionType();
+
+    /** 1 when the active network is metered (sync throttling UX), 0 when not, -1 unknown. */
+    i32 isMetered();
+
+    /** 1 when any usable link exists, 0 offline. */
+    i32 isOnline();
+
+    /** 1 when this platform can deliver change events (see startWatching). */
+    i32 supportsChangeEvents();
+
+    /**
+     * Arm the native change callback. Returns a DeviceResult code; OK means
+     * waitForChange() will resolve on every transition. Idempotent.
+     */
+    i32 startWatching();
+
+    /** Disarm the callback and wake pending waiters with "stopped". */
+    i32 stopWatching();
+
+    /** 1 while watching is armed. */
+    i32 isWatching();
+
+    /**
+     * Deferred Promise resolved when the link state changes (or when
+     * stopWatching() wakes it). Re-serves no stale state: the managed side
+     * re-reads the getters after every wake.
+     */
+    [ForceContext]
+    Object waitForChange();
+
+    /** Resolve/clean up a pending waitForChange() from managed side. */
+    void unblockWaitForChange();
+
+    /** Platform detail for the last failed operation, e.g. "netconn error 201". */
+    String getLastErrorText();
+};

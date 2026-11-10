@@ -1,0 +1,464 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests/modules/module",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "dynamic_iface_decl_bad.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 56,
+            "program": "dynamic_iface_decl_bad.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "I",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic_iface_decl_bad.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic_iface_decl_bad.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "I",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic_iface_decl_bad.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic_iface_decl_bad.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10,
+              "program": "dynamic_iface_decl_bad.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 11,
+              "program": "dynamic_iface_decl_bad.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "dynamic_iface_decl_bad.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 56,
+          "program": "dynamic_iface_decl_bad.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic_iface_decl_bad.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic_iface_decl_bad.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamic_iface_decl_bad.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamic_iface_decl_bad.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamic_iface_decl_bad.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamic_iface_decl_bad.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamic_iface_decl_bad.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamic_iface_decl_bad.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic_iface_decl_bad.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic_iface_decl_bad.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic_iface_decl_bad.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic_iface_decl_bad.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 7,
+              "program": "dynamic_iface_decl_bad.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 8,
+              "program": "dynamic_iface_decl_bad.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "I",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 20,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 21,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 20,
+                    "program": "dynamic_iface_decl_bad.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 21,
+                    "program": "dynamic_iface_decl_bad.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 20,
+                  "program": "dynamic_iface_decl_bad.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 21,
+                  "program": "dynamic_iface_decl_bad.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 20,
+                "program": "dynamic_iface_decl_bad.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 23,
+                "program": "dynamic_iface_decl_bad.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_iface_decl_bad.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_iface_decl_bad.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_iface_decl_bad.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 23,
+                    "program": "dynamic_iface_decl_bad.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 23,
+                    "program": "dynamic_iface_decl_bad.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_iface_decl_bad.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_iface_decl_bad.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 22,
+            "program": "dynamic_iface_decl_bad.ets"
+          },
+          "end": {
+            "line": 24,
+            "column": 2,
+            "program": "dynamic_iface_decl_bad.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "dynamic_iface_decl_bad.ets"
+        },
+        "end": {
+          "line": 24,
+          "column": 2,
+          "program": "dynamic_iface_decl_bad.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "dynamic_iface_decl_bad.ets"
+    },
+    "end": {
+      "line": 24,
+      "column": 2,
+      "program": "dynamic_iface_decl_bad.ets"
+    }
+  }
+}
+[dynamic_iface_decl_bad.ets:22:22] Semantic error ESE0190: A is not abstract and does not override abstract method f1(p: String): Double in I
+[dynamic_iface_decl_bad.ets:22:22] Semantic error ESE24143: class A can not implements interface I which is from dynamic declaration file.

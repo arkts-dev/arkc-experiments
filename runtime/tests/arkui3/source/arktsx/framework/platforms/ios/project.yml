@@ -1,0 +1,59 @@
+name: Arkui3Framework
+options:
+  bundleIdPrefix: com.arkui3
+  deploymentTarget:
+    iOS: "16.3"
+  xcodeVersion: "14.0"
+  findImplicitDependencies: true
+
+settings:
+  base:
+    ARCHS: arm64
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_ENABLE_OBJC_ARC: "YES"
+    ONLY_ACTIVE_ARCH: "YES"
+    TARGETED_DEVICE_FAMILY: "1,2"
+  configs:
+    Debug:
+      GCC_OPTIMIZATION_LEVEL: "0"
+      MTL_ENABLE_DEBUG_INFO: INCLUDE_SOURCE
+    Release:
+      GCC_OPTIMIZATION_LEVEL: s
+      MTL_ENABLE_DEBUG_INFO: "NO"
+
+targets:
+  Arkui3Framework:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: src
+        type: sources
+        includes:
+          - "*.mm"
+      - path: src
+        type: headers
+        includes:
+          - "*.h"
+    settings:
+      base:
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/src"
+          - "$(SRCROOT)/build/include"
+          - "$(SRCROOT)/../../../../node_modules/@koalaui/interop/src/cpp"
+          - "$(SRCROOT)/../../../../node_modules/@koalaui/interop/src/cpp/types"
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - KOALA_IOS
+    preBuildScripts:
+      - name: "Setup include headers"
+        script: |
+          INC="${SRCROOT}/build/include/graphics/ios"
+          mkdir -p "$INC"
+          cp "${SRCROOT}/../../../graphics/src/cpp/ios/engine.h" "$INC/"
+    dependencies:
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: Metal.framework
+      - sdk: QuartzCore.framework

@@ -1,0 +1,16 @@
+package Cursor;
+
+dictionary Cursor {
+    [OriginalEnumMemberName=Default]
+    number DEFAULT = 1;
+    [OriginalEnumMemberName=Text]
+    number TEXT = 2;
+    [OriginalEnumMemberName=Pointer]
+    number POINTER = 3;
+    [OriginalEnumMemberName=ResizeX]
+    number RESIZE_X = 4;
+    [OriginalEnumMemberName=ResizeY]
+    number RESIZE_Y = 5;
+    [OriginalEnumMemberName=ResizeXY]
+    number RESIZE_XY = 6;
+};

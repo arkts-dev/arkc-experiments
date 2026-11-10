@@ -1,0 +1,9 @@
+package paragraph.DecorationLineStyle;
+
+dictionary DecorationLineStyle {
+    number SOLID = 0;
+    number DOUBLE = 1;
+    number DOTTED = 2;
+    number DASHED = 3;
+    number WAVY = 4;
+};

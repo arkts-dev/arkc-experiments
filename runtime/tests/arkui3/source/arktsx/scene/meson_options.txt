@@ -1,0 +1,12 @@
+option('vm_kind', type : 'string', value: '',
+    description : 'VM type')
+option('ndk_dir', type : 'string', value : '',
+    description : 'A path to NDK root')
+option('jdk_dir', type : 'string', value : '',
+    description : 'A path to JDK root')
+option('oh_sk_log_to_file', type : 'string', value : 'false',
+    description : 'Force log to file on OHOS')
+option('scene_backend', type : 'combo', choices : ['filament'], value : 'filament',
+    description : 'Scene backend implementation (filament is the first)')
+option('gl_platform', type : 'combo', choices : ['default', 'egl'], value : 'default',
+    description : 'Linux GL platform: default (GLX, needs an X display) or egl (EGL headless, no X server)')

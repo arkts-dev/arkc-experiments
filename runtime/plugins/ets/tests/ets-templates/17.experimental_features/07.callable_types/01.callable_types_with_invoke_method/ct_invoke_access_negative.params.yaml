@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+cases:
+#0
+    - decl: |-
+          // protected invoke from another class invoke
+          class B {
+              protected static $_invoke(p: string) { return p }
+          }
+          class C {
+              public static $_invoke() { return B('abc') }
+          }
+      use: |-
+          arktest.assertEQ(C(), 'abc')
+      expected: |-
+          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+#1
+    - decl: |-
+          // protected invoke from another class method
+          class B {
+              protected static $_invoke(p: string) { return p + p }
+          }
+          class C {
+              meth(): string {
+                  return B('abc')
+              }
+          }
+      use: |-
+          arktest.assertEQ(new C().meth(), 'abcabc')
+      expected: |-
+          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+#2
+    - decl: |-
+          // private invoke from subclass invoke
+          class B {
+              private static $_invoke(p: string) { return p }
+          }
+          class C extends B {
+              public static $_invoke() { return B('abc') }
+          }
+      use: |-
+          arktest.assertEQ(C(), 'abc')
+      expected: |-
+          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+#3
+    - decl: |-
+          // private invoke from subclass method
+          class B {
+              private static $_invoke(p: string) { return p + p }
+          }
+          class C extends B {
+              meth(): string {
+                  return B('abc')
+              }
+          }
+      use: |-
+          arktest.assertEQ(new C().meth(), 'abcabc')
+      expected: |-
+          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+#4
+    - decl: |-
+          class B<T> {
+              static $_invoke(p: T): int { return p; }
+              static $_invoke(): string { return "hello"; }
+          }
+      use: |-
+          B()
+      expected: |-
+          Semantic error ESE0371: Cannot find type 'T'.
+
+#5
+    - decl: |-
+          //The method $_invoke can be declared, but the type call expression or explicit call of $_invoke() must not use a type parameter
+          class C<T> {
+              static $_invoke<T>(p: T) { return p }
+              static $_invoke() { return C('abc') }
+          }
+      use: |-
+           arktest.assertEQ(C<int>(1), 1)
+           arktest.assertEQ(C(), 'abc')
+      expected: |-
+          TODO after 34834 issue

@@ -1,0 +1,27 @@
+{
+  "name": "@arktsx/qr",
+  "version": "0.0.1+devel",
+  "description": "QR Code encoder and decoder for ArkTS",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../graphics && npm run clean -C ../io",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../graphics && npm run compile -C ../io",
+    "compile:ets": "arkts build",
+    "// --- COPY ---": "",
+    "copy": "mkdir -p ../.packages && ../tools/lnr ../../node_modules/@koalaui/interop/build/libInteropNativeModule.so ../.packages/",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../graphics",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run test:all",
+    "test": "npm run test:all"
+  }
+}

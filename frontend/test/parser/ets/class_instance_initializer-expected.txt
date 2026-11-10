@@ -1,0 +1,3522 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "class_instance_initializer.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "class_instance_initializer.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 1,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 14,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 11,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 15,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "b",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 3,
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 15,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 11,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 15,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 12,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 23,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 12,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 2,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 19,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 19,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 20,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 4,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 19,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 19,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 20,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 10,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 20,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 20,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 21,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 20,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 20,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 20,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 21,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 26,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 6,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 23,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 6,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 23,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 6,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 12,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "kind": "constructor",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "constructor",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 12,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 23,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "p",
+                          "typeAnnotation": {
+                            "type": "ETSPrimitiveType",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 28,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 31,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 24,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 31,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 24,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 31,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "ThisExpression",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 13,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 16,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "a",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 30,
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 20,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 20,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 40,
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 20,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 20,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 33,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 6,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 23,
+                        "program": "class_instance_initializer.ets"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 6,
+                        "program": "class_instance_initializer.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 6,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 5,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 6,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              },
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 32,
+                      "column": 12,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 32,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "kind": "constructor",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "constructor",
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 12,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 23,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "s",
+                          "typeAnnotation": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "String",
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 28,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 34,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 28,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 34,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 28,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 34,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 24,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 34,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 32,
+                            "column": 24,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 32,
+                            "column": 34,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "a",
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 2,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 19,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 19,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 33,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 33,
+                              "column": 20,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 4,
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 19,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 19,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 34,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 20,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 35,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 35,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "a",
+                                "loc": {
+                                  "start": {
+                                    "line": 35,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 35,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 50,
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 20,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 20,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 35,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 36,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 36,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 36,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 36,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 60,
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 20,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 20,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 36,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 36,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 37,
+                          "column": 6,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 32,
+                        "column": 23,
+                        "program": "class_instance_initializer.ets"
+                      },
+                      "end": {
+                        "line": 37,
+                        "column": 6,
+                        "program": "class_instance_initializer.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 32,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 6,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 32,
+                    "column": 5,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 6,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 6,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 10,
+            "program": "class_instance_initializer.ets"
+          },
+          "end": {
+            "line": 39,
+            "column": 2,
+            "program": "class_instance_initializer.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "class_instance_initializer.ets"
+        },
+        "end": {
+          "line": 39,
+          "column": 2,
+          "program": "class_instance_initializer.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 41,
+              "column": 7,
+              "program": "class_instance_initializer.ets"
+            },
+            "end": {
+              "line": 41,
+              "column": 8,
+              "program": "class_instance_initializer.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "A",
+              "loc": {
+                "start": {
+                  "line": 41,
+                  "column": 17,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 41,
+                  "column": 18,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 41,
+                "column": 17,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 41,
+                "column": 18,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 41,
+              "column": 17,
+              "program": "class_instance_initializer.ets"
+            },
+            "end": {
+              "line": 41,
+              "column": 18,
+              "program": "class_instance_initializer.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 42,
+                  "column": 5,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 42,
+                  "column": 6,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 11,
+              "loc": {
+                "start": {
+                  "line": 42,
+                  "column": 14,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 42,
+                  "column": 16,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 42,
+                  "column": 8,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 42,
+                  "column": 11,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 42,
+                "column": 5,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 42,
+                "column": 16,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "d",
+              "loc": {
+                "start": {
+                  "line": 43,
+                  "column": 5,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 43,
+                  "column": 6,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 33,
+              "loc": {
+                "start": {
+                  "line": 43,
+                  "column": 14,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 43,
+                  "column": 16,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 43,
+                  "column": 8,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 43,
+                  "column": 11,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 43,
+                "column": 5,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 43,
+                "column": 16,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 44,
+                  "column": 12,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 44,
+                  "column": 23,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 44,
+                      "column": 12,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 44,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "+=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 45,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 45,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 22,
+                          "loc": {
+                            "start": {
+                              "line": 45,
+                              "column": 19,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 45,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 45,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 45,
+                            "column": 21,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 45,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 45,
+                          "column": 22,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "-=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 46,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 46,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 44,
+                          "loc": {
+                            "start": {
+                              "line": 46,
+                              "column": 19,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 46,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 46,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 46,
+                            "column": 21,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 46,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 46,
+                          "column": 22,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 47,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 47,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "loc": {
+                              "start": {
+                                "line": 47,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 47,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 47,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 47,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 100,
+                          "loc": {
+                            "start": {
+                              "line": 47,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 47,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 47,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 47,
+                            "column": 21,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 47,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 47,
+                          "column": 22,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 48,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 48,
+                                "column": 13,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 48,
+                                "column": 14,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 48,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 48,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 48,
+                              "column": 15,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 200,
+                          "loc": {
+                            "start": {
+                              "line": 48,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 48,
+                              "column": 21,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 48,
+                            "column": 9,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 48,
+                            "column": 21,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 48,
+                          "column": 9,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 48,
+                          "column": 22,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 44,
+                      "column": 26,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 49,
+                      "column": 6,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 44,
+                    "column": 23,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 49,
+                    "column": 6,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 44,
+                  "column": 23,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 49,
+                  "column": 6,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 51,
+                      "column": 12,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 51,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "kind": "constructor",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "constructor",
+                      "loc": {
+                        "start": {
+                          "line": 51,
+                          "column": 12,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 51,
+                          "column": 23,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "p",
+                          "typeAnnotation": {
+                            "type": "ETSPrimitiveType",
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 28,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 31,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 51,
+                              "column": 24,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 51,
+                              "column": 31,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 51,
+                            "column": 24,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 51,
+                            "column": 31,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "ThisExpression",
+                              "loc": {
+                                "start": {
+                                  "line": 52,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 52,
+                                  "column": 13,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 52,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 52,
+                                "column": 15,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 52,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 52,
+                              "column": 16,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 53,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 53,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "c",
+                                "loc": {
+                                  "start": {
+                                    "line": 53,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 53,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 53,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 53,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 300,
+                              "loc": {
+                                "start": {
+                                  "line": 53,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 53,
+                                  "column": 21,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 53,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 53,
+                                "column": 21,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 53,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 53,
+                              "column": 22,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 54,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 54,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "d",
+                                "loc": {
+                                  "start": {
+                                    "line": 54,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 54,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 400,
+                              "loc": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 21,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 54,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 54,
+                                "column": 21,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 54,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 54,
+                              "column": 22,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 51,
+                          "column": 33,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 55,
+                          "column": 6,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 51,
+                        "column": 23,
+                        "program": "class_instance_initializer.ets"
+                      },
+                      "end": {
+                        "line": 55,
+                        "column": 6,
+                        "program": "class_instance_initializer.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 51,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 55,
+                      "column": 6,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 51,
+                    "column": 5,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 55,
+                    "column": 6,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              },
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 57,
+                      "column": 12,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 57,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "kind": "constructor",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "constructor",
+                      "loc": {
+                        "start": {
+                          "line": 57,
+                          "column": 12,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 57,
+                          "column": 23,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "s",
+                          "typeAnnotation": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "String",
+                                "loc": {
+                                  "start": {
+                                    "line": 57,
+                                    "column": 28,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 57,
+                                    "column": 34,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 57,
+                                  "column": 28,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 57,
+                                  "column": 34,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 57,
+                                "column": 28,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 57,
+                                "column": 34,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 57,
+                              "column": 24,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 57,
+                              "column": 34,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 57,
+                            "column": 24,
+                            "program": "class_instance_initializer.ets"
+                          },
+                          "end": {
+                            "line": 57,
+                            "column": 34,
+                            "program": "class_instance_initializer.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "Super",
+                              "loc": {
+                                "start": {
+                                  "line": 58,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 58,
+                                  "column": 14,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 0,
+                                "loc": {
+                                  "start": {
+                                    "line": 58,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 58,
+                                    "column": 16,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 58,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 58,
+                                "column": 17,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 58,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 58,
+                              "column": 18,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "+=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 59,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 59,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "c",
+                                "loc": {
+                                  "start": {
+                                    "line": 59,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 59,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 59,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 59,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 22,
+                              "loc": {
+                                "start": {
+                                  "line": 59,
+                                  "column": 19,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 59,
+                                  "column": 21,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 59,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 59,
+                                "column": 21,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 59,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 59,
+                              "column": 22,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "-=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 60,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 60,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "d",
+                                "loc": {
+                                  "start": {
+                                    "line": 60,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 60,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 60,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 60,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 44,
+                              "loc": {
+                                "start": {
+                                  "line": 60,
+                                  "column": 19,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 60,
+                                  "column": 21,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 60,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 60,
+                                "column": 21,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 60,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 60,
+                              "column": 22,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 61,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 61,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "c",
+                                "loc": {
+                                  "start": {
+                                    "line": 61,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 61,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 61,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 61,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 500,
+                              "loc": {
+                                "start": {
+                                  "line": 61,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 61,
+                                  "column": 21,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 61,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 61,
+                                "column": 21,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 61,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 61,
+                              "column": 22,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "AssignmentExpression",
+                            "operator": "=",
+                            "left": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "ThisExpression",
+                                "loc": {
+                                  "start": {
+                                    "line": 62,
+                                    "column": 9,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 62,
+                                    "column": 13,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "d",
+                                "loc": {
+                                  "start": {
+                                    "line": 62,
+                                    "column": 14,
+                                    "program": "class_instance_initializer.ets"
+                                  },
+                                  "end": {
+                                    "line": 62,
+                                    "column": 15,
+                                    "program": "class_instance_initializer.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 9,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 15,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 600,
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 18,
+                                  "program": "class_instance_initializer.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 21,
+                                  "program": "class_instance_initializer.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 62,
+                                "column": 9,
+                                "program": "class_instance_initializer.ets"
+                              },
+                              "end": {
+                                "line": 62,
+                                "column": 21,
+                                "program": "class_instance_initializer.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 62,
+                              "column": 9,
+                              "program": "class_instance_initializer.ets"
+                            },
+                            "end": {
+                              "line": 62,
+                              "column": 22,
+                              "program": "class_instance_initializer.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 57,
+                          "column": 36,
+                          "program": "class_instance_initializer.ets"
+                        },
+                        "end": {
+                          "line": 63,
+                          "column": 6,
+                          "program": "class_instance_initializer.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 57,
+                        "column": 23,
+                        "program": "class_instance_initializer.ets"
+                      },
+                      "end": {
+                        "line": 63,
+                        "column": 6,
+                        "program": "class_instance_initializer.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 57,
+                      "column": 23,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 63,
+                      "column": 6,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 57,
+                    "column": 5,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 63,
+                    "column": 6,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 44,
+                "column": 5,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 49,
+                "column": 6,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 41,
+            "column": 20,
+            "program": "class_instance_initializer.ets"
+          },
+          "end": {
+            "line": 65,
+            "column": 2,
+            "program": "class_instance_initializer.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 41,
+          "column": 1,
+          "program": "class_instance_initializer.ets"
+        },
+        "end": {
+          "line": 65,
+          "column": 2,
+          "program": "class_instance_initializer.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "class_instance_initializer.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "class_instance_initializer.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "class_instance_initializer.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "class_instance_initializer.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "class_instance_initializer.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "class_instance_initializer.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "class_instance_initializer.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "class_instance_initializer.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "class_instance_initializer.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "class_instance_initializer.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "class_instance_initializer.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "class_instance_initializer.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "class_instance_initializer.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "class_instance_initializer.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "class_instance_initializer.ets"
+    },
+    "end": {
+      "line": 66,
+      "column": 1,
+      "program": "class_instance_initializer.ets"
+    }
+  }
+}

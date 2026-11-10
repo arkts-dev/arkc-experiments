@@ -1,0 +1,961 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "dynamicLambda.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 41,
+            "program": "dynamicLambda.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamicLambda.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamicLambda.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamicLambda.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamicLambda.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10,
+              "program": "dynamicLambda.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 11,
+              "program": "dynamicLambda.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "dynamicLambda.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 41,
+          "program": "dynamicLambda.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamicLambda.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamicLambda.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamicLambda.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamicLambda.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamicLambda.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamicLambda.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamicLambda.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamicLambda.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamicLambda.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamicLambda.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "dynamicLambda.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 13,
+                  "program": "dynamicLambda.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "dynamicLambda.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 13,
+                      "program": "dynamicLambda.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 17,
+                      "program": "dynamicLambda.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 20,
+                      "program": "dynamicLambda.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "dynamicLambda.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 10,
+                                "program": "dynamicLambda.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 17,
+                                      "program": "dynamicLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 18,
+                                      "program": "dynamicLambda.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 17,
+                                    "program": "dynamicLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 18,
+                                    "program": "dynamicLambda.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 17,
+                                  "program": "dynamicLambda.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 18,
+                                  "program": "dynamicLambda.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "dynamicLambda.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 21,
+                                "program": "dynamicLambda.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "dynamicLambda.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 21,
+                              "program": "dynamicLambda.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "dynamicLambda.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 21,
+                          "program": "dynamicLambda.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f",
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "x",
+                                    "typeAnnotation": {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 16,
+                                          "program": "dynamicLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 19,
+                                          "program": "dynamicLambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 13,
+                                        "program": "dynamicLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 19,
+                                        "program": "dynamicLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 13,
+                                      "program": "dynamicLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 19,
+                                      "program": "dynamicLambda.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 24,
+                                    "program": "dynamicLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 27,
+                                    "program": "dynamicLambda.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 12,
+                                  "program": "dynamicLambda.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 27,
+                                  "program": "dynamicLambda.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "dynamicLambda.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 10,
+                                "program": "dynamicLambda.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "x",
+                                    "typeAnnotation": {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 34,
+                                          "program": "dynamicLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 37,
+                                          "program": "dynamicLambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 31,
+                                        "program": "dynamicLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 37,
+                                        "program": "dynamicLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 31,
+                                      "program": "dynamicLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 37,
+                                      "program": "dynamicLambda.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 40,
+                                    "program": "dynamicLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 43,
+                                    "program": "dynamicLambda.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ReturnStatement",
+                                    "argument": {
+                                      "type": "BinaryExpression",
+                                      "operator": "*",
+                                      "left": {
+                                        "type": "Identifier",
+                                        "name": "x",
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 56,
+                                            "program": "dynamicLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 57,
+                                            "program": "dynamicLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "Identifier",
+                                        "name": "x",
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 60,
+                                            "program": "dynamicLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 61,
+                                            "program": "dynamicLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 56,
+                                          "program": "dynamicLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 61,
+                                          "program": "dynamicLambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 49,
+                                        "program": "dynamicLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 62,
+                                        "program": "dynamicLambda.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 47,
+                                    "program": "dynamicLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 64,
+                                    "program": "dynamicLambda.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 30,
+                                  "program": "dynamicLambda.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 64,
+                                  "program": "dynamicLambda.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 30,
+                                "program": "dynamicLambda.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 64,
+                                "program": "dynamicLambda.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "dynamicLambda.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 64,
+                              "program": "dynamicLambda.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "dynamicLambda.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 64,
+                          "program": "dynamicLambda.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "res",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "dynamicLambda.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 12,
+                                "program": "dynamicLambda.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "CallExpression",
+                              "callee": {
+                                "type": "Identifier",
+                                "name": "a",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 15,
+                                    "program": "dynamicLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 16,
+                                    "program": "dynamicLambda.ets"
+                                  }
+                                }
+                              },
+                              "arguments": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "f",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 17,
+                                      "program": "dynamicLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 18,
+                                      "program": "dynamicLambda.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "NumberLiteral",
+                                  "value": 5,
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 20,
+                                      "program": "dynamicLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 21,
+                                      "program": "dynamicLambda.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 15,
+                                  "program": "dynamicLambda.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 22,
+                                  "program": "dynamicLambda.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 26,
+                                  "program": "dynamicLambda.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 29,
+                                  "program": "dynamicLambda.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 15,
+                                "program": "dynamicLambda.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 29,
+                                "program": "dynamicLambda.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "dynamicLambda.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 29,
+                              "program": "dynamicLambda.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "dynamicLambda.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 30,
+                          "program": "dynamicLambda.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Identifier",
+                        "name": "res",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 12,
+                            "program": "dynamicLambda.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 15,
+                            "program": "dynamicLambda.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "dynamicLambda.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 16,
+                          "program": "dynamicLambda.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 21,
+                      "program": "dynamicLambda.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 2,
+                      "program": "dynamicLambda.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "dynamicLambda.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 2,
+                    "program": "dynamicLambda.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "dynamicLambda.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "dynamicLambda.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "dynamicLambda.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "dynamicLambda.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamicLambda.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamicLambda.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamicLambda.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamicLambda.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "dynamicLambda.ets"
+    },
+    "end": {
+      "line": 28,
+      "column": 1,
+      "program": "dynamicLambda.ets"
+    }
+  }
+}
+[dynamicLambda.ets:23:17] Semantic error ESE0371: Cannot find type 'A'.
+[dynamicLambda.ets:25:15] Semantic error ESE0289: This expression is not callable.

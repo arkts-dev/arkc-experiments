@@ -1,0 +1,11 @@
+package Vec4;
+
+// 4D floating-point vector / quaternion / homogeneous coordinate.
+// Expected buffer kind: Float32 (4 slots).
+[DataClass]
+interface Vec4 {
+    attribute f32 x;
+    attribute f32 y;
+    attribute f32 z;
+    attribute f32 w;
+};

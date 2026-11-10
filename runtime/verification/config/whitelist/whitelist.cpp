@@ -1,0 +1,55 @@
+/**
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "verification/config/context/context.h"
+
+#include "libarkbase/utils/logger.h"
+
+namespace ark::verifier::debug {
+
+void DebugConfig::AddWhitelistMethodConfig(WhitelistKind kind, const PandaString &name)
+{
+    whitelistNames[static_cast<size_t>(kind)].push_back(name);
+    whitelistNotEmpty = true;
+}
+
+bool DebugContext::InWhitelist(WhitelistKind kind, uint64_t id) const
+{
+    return config->whitelistNotEmpty && whitelist.id[static_cast<size_t>(kind)]->count(id) > 0;
+}
+
+void DebugContext::InsertIntoWhitelist(const PandaString &name, bool isClassName, Method::UniqId id)
+{
+    auto addToWhitelist = [&](WhitelistKind kind) {
+        auto k = static_cast<size_t>(kind);
+        auto &ids = whitelist.id[k];
+        auto &names = config->whitelistNames[k];
+        if (std::find(names.begin(), names.end(), name) != names.end()) {
+            ids->insert(id);
+            LOG(DEBUG, VERIFIER) << "Method with " << (isClassName ? "class " : "") << "name " << name << ", id 0x"
+                                 << std::hex << id << " was added to whitelist";
+        }
+    };
+
+    if (isClassName) {
+        addToWhitelist(WhitelistKind::CLASS);
+        return;
+    }
+
+    addToWhitelist(WhitelistKind::METHOD);
+    addToWhitelist(WhitelistKind::METHOD_CALL);
+}
+
+}  // namespace ark::verifier::debug

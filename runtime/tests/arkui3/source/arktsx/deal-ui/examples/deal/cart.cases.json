@@ -1,0 +1,71 @@
+{
+  "module": "cart",
+  "cases": [
+    {
+      "fn": "total",
+      "args": [
+        2000,
+        10
+      ],
+      "expect": "1800"
+    },
+    {
+      "fn": "total",
+      "args": [
+        500,
+        120
+      ],
+      "expect": "0"
+    },
+    {
+      "fn": "label",
+      "args": [
+        "cart",
+        2000
+      ],
+      "expect": "cart: 2000",
+      "type": "string",
+      "argTypes": [
+        "string",
+        "int"
+      ]
+    },
+    {
+      "fn": "fitsWithin",
+      "args": [
+        500,
+        600
+      ],
+      "expect": "true",
+      "type": "boolean",
+      "argTypes": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "fn": "fitsWithin",
+      "args": [
+        700,
+        600
+      ],
+      "expect": "false",
+      "type": "boolean",
+      "argTypes": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "fn": "half",
+      "args": [
+        5.0
+      ],
+      "expect": "2.5",
+      "type": "number",
+      "argTypes": [
+        "number"
+      ]
+    }
+  ]
+}

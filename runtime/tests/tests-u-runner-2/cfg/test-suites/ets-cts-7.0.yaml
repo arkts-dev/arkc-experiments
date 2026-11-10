@@ -1,0 +1,60 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+version: 0.0.0.1
+type: test-suite
+suite-name: ets-cts-7.0
+test-root: ${ARKCOMPILER_RUNTIME_CORE_PATH}/plugins/ets/tests/ets-cts-7.0
+list-root: ${ARKCOMPILER_RUNTIME_CORE_PATH}/plugins/ets/tests/test-lists/ets-cts-7.0
+generator-class: runner.extensions.generators.ets_cts.ets_templates_generator.EtsTemplatesGenerator
+workflows:
+    - ark
+    - ark-aot
+    - ark-aot-pgo
+    - es2panda-verifier
+    - hybrid-ark
+    - hybrid-es2panda-verifier
+    - hybrid-panda-int
+    - hybrid-panda-jit
+    - panda-all
+    - panda-aot
+    - panda-aot-pgo
+    - panda-int
+    - panda-jit
+    - panda-jit-repeats
+
+parameters:
+    extension: ets
+    load-runtimes: ets
+    work-dir: ${WORK_DIR}/${suite-name}
+
+collections:
+    02.lexical_elements: >-
+    03.types: >-
+    04.names_declarations_and_scopes: >-
+    05.generics: >-
+    06.contexts_and_conversions: >-
+    07.expressions: >-
+    08.statements: >-
+    09.classes: >-
+    10.interfaces: >-
+    11.enumerations: >-
+    12.error_handling: >-
+    13.modules_and_namespaces: >-
+    14.ambient_declarations: >-
+    15.semantic_rules: >-
+    16.concurrency: >-
+    17.experimental_features: >-
+    18.annotations: >-
+    20.implementation_details: >-
+    24.build_system: >-

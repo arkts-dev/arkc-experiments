@@ -1,0 +1,11 @@
+{
+  "profile": "eu",
+  "intent": "",
+  "aestheticPreference": "Restraint and functionalist grid: strict alignment, flat muted color with minimal ornament, disciplined typography, and WCAG AA contrast as a hard floor; precision over decoration.",
+  "theme": "light",
+  "layers": { "l0": true, "l1": true, "l2": false, "l3": false },
+  "judge": null,
+  "frame": { "width": 360, "height": 800 },
+  "ignoreGates": false,
+  "tolerance": { "score": 0.05 }
+}

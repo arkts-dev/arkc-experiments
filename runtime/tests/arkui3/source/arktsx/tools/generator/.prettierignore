@@ -1,0 +1,7 @@
+build/
+dist/
+node_modules/
+.rollup.cache/
+demo/
+package-lock.json
+license.check.cjs

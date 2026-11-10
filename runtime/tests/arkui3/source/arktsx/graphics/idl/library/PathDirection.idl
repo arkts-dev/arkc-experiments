@@ -1,0 +1,6 @@
+package PathDirection;
+
+dictionary PathDirection {
+    number CLOCKWISE = 0;
+    number COUNTER_CLOCKWISE = 1;
+};

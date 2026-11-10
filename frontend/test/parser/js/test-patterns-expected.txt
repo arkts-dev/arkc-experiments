@@ -1,0 +1,1099 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "foo",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 10,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 13,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [
+          {
+            "type": "ObjectPattern",
+            "properties": [
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": true,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 17,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "AssignmentPattern",
+                  "left": {
+                    "type": "Identifier",
+                    "name": "a",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 16,
+                        "program": "test-patterns.js"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 17,
+                        "program": "test-patterns.js"
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "Identifier",
+                    "name": "b",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 20,
+                        "program": "test-patterns.js"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 21,
+                        "program": "test-patterns.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 21,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "test-patterns.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 21,
+                    "program": "test-patterns.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": true,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "c",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 24,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "Identifier",
+                  "name": "c",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 24,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "test-patterns.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 24,
+                    "program": "test-patterns.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": true,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "d",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 26,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 27,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "AssignmentPattern",
+                  "left": {
+                    "type": "Identifier",
+                    "name": "d",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 26,
+                        "program": "test-patterns.js"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 27,
+                        "program": "test-patterns.js"
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "LogicalExpression",
+                    "operator": "||",
+                    "left": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 28,
+                          "program": "test-patterns.js"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 29,
+                          "program": "test-patterns.js"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "Identifier",
+                      "name": "b",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 31,
+                          "program": "test-patterns.js"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 32,
+                          "program": "test-patterns.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 28,
+                        "program": "test-patterns.js"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 32,
+                        "program": "test-patterns.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 26,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 32,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 26,
+                    "program": "test-patterns.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 32,
+                    "program": "test-patterns.js"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 15,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 33,
+                "program": "test-patterns.js"
+              }
+            }
+          }
+        ],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 34,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 36,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 1,
+            "program": "test-patterns.js"
+          },
+          "end": {
+            "line": 17,
+            "column": 36,
+            "program": "test-patterns.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-patterns.js"
+        },
+        "end": {
+          "line": 17,
+          "column": 36,
+          "program": "test-patterns.js"
+        }
+      }
+    },
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "bar",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 10,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 18,
+              "column": 13,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [
+          {
+            "type": "Identifier",
+            "name": "a",
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 15,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 18,
+                "column": 16,
+                "program": "test-patterns.js"
+              }
+            }
+          },
+          {
+            "type": "Identifier",
+            "name": "b",
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 17,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 18,
+                "column": 18,
+                "program": "test-patterns.js"
+              }
+            }
+          },
+          {
+            "type": "AssignmentPattern",
+            "left": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 19,
+                  "program": "test-patterns.js"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "test-patterns.js"
+                }
+              }
+            },
+            "right": {
+              "type": "NumberLiteral",
+              "value": 1,
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 21,
+                  "program": "test-patterns.js"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 22,
+                  "program": "test-patterns.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 19,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 18,
+                "column": 22,
+                "program": "test-patterns.js"
+              }
+            }
+          }
+        ],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 23,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 18,
+              "column": 25,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 1,
+            "program": "test-patterns.js"
+          },
+          "end": {
+            "line": 18,
+            "column": 25,
+            "program": "test-patterns.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "test-patterns.js"
+        },
+        "end": {
+          "line": 18,
+          "column": 25,
+          "program": "test-patterns.js"
+        }
+      }
+    },
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "foobar",
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 10,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 19,
+              "column": 16,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [
+          {
+            "type": "AssignmentPattern",
+            "left": {
+              "type": "ArrayPattern",
+              "elements": [
+                {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 4,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 5,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 3,
+                  "program": "test-patterns.js"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 6,
+                  "program": "test-patterns.js"
+                }
+              }
+            },
+            "right": {
+              "type": "NumberLiteral",
+              "value": 2,
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 7,
+                  "program": "test-patterns.js"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 8,
+                  "program": "test-patterns.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 3,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 20,
+                "column": 8,
+                "program": "test-patterns.js"
+              }
+            }
+          },
+          {
+            "type": "ArrayPattern",
+            "elements": [
+              {
+                "type": "Identifier",
+                "name": "b",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 4,
+                    "program": "test-patterns.js"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 5,
+                    "program": "test-patterns.js"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 3,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 21,
+                "column": 6,
+                "program": "test-patterns.js"
+              }
+            }
+          },
+          {
+            "type": "Identifier",
+            "name": "c",
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 3,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 22,
+                "column": 4,
+                "program": "test-patterns.js"
+              }
+            }
+          },
+          {
+            "type": "ObjectPattern",
+            "properties": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 3,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 23,
+                "column": 5,
+                "program": "test-patterns.js"
+              }
+            }
+          },
+          {
+            "type": "ArrayPattern",
+            "elements": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 3,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 24,
+                "column": 5,
+                "program": "test-patterns.js"
+              }
+            }
+          }
+        ],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 25,
+              "column": 2,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 25,
+              "column": 4,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 1,
+            "program": "test-patterns.js"
+          },
+          "end": {
+            "line": 25,
+            "column": 4,
+            "program": "test-patterns.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "test-patterns.js"
+        },
+        "end": {
+          "line": 25,
+          "column": 4,
+          "program": "test-patterns.js"
+        }
+      }
+    },
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "test1",
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 10,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 26,
+              "column": 15,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [
+          {
+            "type": "RestElement",
+            "argument": {
+              "type": "Identifier",
+              "name": "rest",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 19,
+                  "program": "test-patterns.js"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 23,
+                  "program": "test-patterns.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 16,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 26,
+                "column": 23,
+                "program": "test-patterns.js"
+              }
+            }
+          }
+        ],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 24,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 26,
+              "column": 26,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 26,
+            "column": 1,
+            "program": "test-patterns.js"
+          },
+          "end": {
+            "line": 26,
+            "column": 26,
+            "program": "test-patterns.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 26,
+          "column": 1,
+          "program": "test-patterns.js"
+        },
+        "end": {
+          "line": 26,
+          "column": 26,
+          "program": "test-patterns.js"
+        }
+      }
+    },
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "test2",
+          "loc": {
+            "start": {
+              "line": 27,
+              "column": 10,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 27,
+              "column": 15,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [
+          {
+            "type": "RestElement",
+            "argument": {
+              "type": "ArrayPattern",
+              "elements": [
+                {
+                  "type": "RestElement",
+                  "argument": {
+                    "type": "ArrayPattern",
+                    "elements": [
+                      {
+                        "type": "RestElement",
+                        "argument": {
+                          "type": "Identifier",
+                          "name": "rest",
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 27,
+                              "program": "test-patterns.js"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 31,
+                              "program": "test-patterns.js"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 24,
+                            "program": "test-patterns.js"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 31,
+                            "program": "test-patterns.js"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 23,
+                        "program": "test-patterns.js"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 32,
+                        "program": "test-patterns.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 20,
+                      "program": "test-patterns.js"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 32,
+                      "program": "test-patterns.js"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 19,
+                  "program": "test-patterns.js"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 33,
+                  "program": "test-patterns.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 16,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 27,
+                "column": 33,
+                "program": "test-patterns.js"
+              }
+            }
+          }
+        ],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 27,
+              "column": 34,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 27,
+              "column": 36,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 27,
+            "column": 1,
+            "program": "test-patterns.js"
+          },
+          "end": {
+            "line": 27,
+            "column": 36,
+            "program": "test-patterns.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 27,
+          "column": 1,
+          "program": "test-patterns.js"
+        },
+        "end": {
+          "line": 27,
+          "column": 36,
+          "program": "test-patterns.js"
+        }
+      }
+    },
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "test3",
+          "loc": {
+            "start": {
+              "line": 28,
+              "column": 10,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 28,
+              "column": 15,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [
+          {
+            "type": "ArrayPattern",
+            "elements": [
+              {
+                "type": "Identifier",
+                "name": "b",
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 17,
+                    "program": "test-patterns.js"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 18,
+                    "program": "test-patterns.js"
+                  }
+                }
+              },
+              {
+                "type": "ArrayPattern",
+                "elements": [
+                  {
+                    "type": "Identifier",
+                    "name": "a",
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 20,
+                        "program": "test-patterns.js"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 21,
+                        "program": "test-patterns.js"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 19,
+                    "program": "test-patterns.js"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 22,
+                    "program": "test-patterns.js"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 28,
+                "column": 16,
+                "program": "test-patterns.js"
+              },
+              "end": {
+                "line": 28,
+                "column": 23,
+                "program": "test-patterns.js"
+              }
+            }
+          }
+        ],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 28,
+              "column": 24,
+              "program": "test-patterns.js"
+            },
+            "end": {
+              "line": 28,
+              "column": 26,
+              "program": "test-patterns.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 28,
+            "column": 1,
+            "program": "test-patterns.js"
+          },
+          "end": {
+            "line": 28,
+            "column": 26,
+            "program": "test-patterns.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 28,
+          "column": 1,
+          "program": "test-patterns.js"
+        },
+        "end": {
+          "line": 28,
+          "column": 26,
+          "program": "test-patterns.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-patterns.js"
+    },
+    "end": {
+      "line": 28,
+      "column": 26,
+      "program": "test-patterns.js"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+package IRect;
+
+// Axis-aligned integer rectangle.
+// Mirror of the real arktsx.graphics IRect DataClass.
+// Expected buffer kind: Int32 (4 slots).
+[DataClass]
+interface IRect {
+    attribute i32 left;
+    attribute i32 top;
+    attribute i32 right;
+    attribute i32 bottom;
+};

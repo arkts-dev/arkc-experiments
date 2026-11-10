@@ -1,0 +1,188 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 16,
+            "column": 1,
+            "endLine": 16,
+            "endColumn": 88,
+            "problem": "InterOpImportJs",
+            "suggest": "",
+            "rule": "Importing directly from \"JS\" module is not supported (arkts-interop-js2s-import-js)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 4,
+            "endLine": 26,
+            "endColumn": 22,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 4,
+            "endLine": 30,
+            "endColumn": 23,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 4,
+            "endLine": 34,
+            "endColumn": 23,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 38,
+            "column": 28,
+            "endLine": 38,
+            "endColumn": 50,
+            "problem": "CallJSFunction",
+            "suggest": "",
+            "rule": "ArkTS directly call JS functions or parameters is not supported (arkts-interop-js2s-call-js-func)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 40,
+            "column": 4,
+            "endLine": 40,
+            "endColumn": 34,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 8,
+            "endLine": 45,
+            "endColumn": 38,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 51,
+            "column": 8,
+            "endLine": 51,
+            "endColumn": 38,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 58,
+            "column": 12,
+            "endLine": 58,
+            "endColumn": 42,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 64,
+            "column": 4,
+            "endLine": 64,
+            "endColumn": 22,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 4,
+            "endLine": 68,
+            "endColumn": 24,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 4,
+            "endLine": 68,
+            "endColumn": 7,
+            "problem": "CallJSFunction",
+            "suggest": "",
+            "rule": "ArkTS directly call JS functions or parameters is not supported (arkts-interop-js2s-call-js-func)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 72,
+            "column": 36,
+            "endLine": 72,
+            "endColumn": 51,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 72,
+            "column": 36,
+            "endLine": 72,
+            "endColumn": 51,
+            "problem": "InteropObjectProperty",
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 5,
+            "endLine": 74,
+            "endColumn": 37,
+            "problem": "InteropJsInstanceof",
+            "suggest": "",
+            "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 22,
+            "endLine": 74,
+            "endColumn": 37,
+            "problem": "InteropObjectProperty",
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 22,
+            "endLine": 74,
+            "endColumn": 37,
+            "problem": "InteropJsObjectConditionJudgment",
+            "suggest": "",
+            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js2s-condition-judgment)",
+            "severity": "ERROR"
+        }
+    ]
+}

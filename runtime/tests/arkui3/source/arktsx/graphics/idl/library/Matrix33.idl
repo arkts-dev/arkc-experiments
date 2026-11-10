@@ -1,0 +1,14 @@
+package Matrix33;
+
+[DataClass]
+interface Matrix33 {
+    attribute f32 a11;
+    attribute f32 a12;
+    attribute f32 a13;
+    attribute f32 a21;
+    attribute f32 a22;
+    attribute f32 a23;
+    attribute f32 a31;
+    attribute f32 a32;
+    attribute f32 a33;
+};

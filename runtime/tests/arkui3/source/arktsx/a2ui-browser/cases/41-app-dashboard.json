@@ -1,0 +1,39 @@
+===CASE_DESCRIPTION_START===
+Comprehensive dashboard app combining Stocks charts, Weather, Map, Sliders, Checkboxes, and DateTimeInput. Shows a real-time dashboard with data model updates and multiple specialized widgets.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"dashboard","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"dashboard","components":[
+    {"id":"root","component":"Column","children":["dashHeader","dashTabs","overviewPanel","chartsPanel","settingsPanel"],"gap":8},
+    {"id":"dashHeader","component":"Row","children":["dashTitle","dashIcons"],"gap":8,"justify":"spacebetween","align":"center"},
+    {"id":"dashTitle","component":"Text","text":"Dashboard","variant":"H3"},
+    {"id":"dashIcons","component":"Row","children":["notifIcon","settingsIcon"],"gap":8},
+    {"id":"notifIcon","component":"Icon","name":"help"},
+    {"id":"settingsIcon","component":"Icon","name":"settings"},
+    {"id":"dashTabs","component":"Tabs","tabs":[{"title":"Overview","child":"overviewPanel"},{"title":"Charts","child":"chartsPanel"},{"title":"Settings","child":"settingsPanel"}]},
+    {"id":"overviewPanel","component":"Column","children":["ovWeather","ovMap","ovControls"],"gap":12},
+    {"id":"ovWeather","component":"Weather"},
+    {"id":"ovMap","component":"Map","center":[40.7128,-74.006],"zoom":10,"markers":{"path":"/mapMarkers"}},
+    {"id":"ovControls","component":"Row","children":["volLabel","volSlider"],"gap":8},
+    {"id":"volLabel","component":"Text","text":"Volume:","variant":"Caption"},
+    {"id":"volSlider","component":"Slider","min":0,"max":100,"value":{"path":"/volume"},"label":"Volume"},
+    {"id":"chartsPanel","component":"Column","children":["chartTitle","stockChart"],"gap":8},
+    {"id":"chartTitle","component":"Text","text":"Market Overview","variant":"H4"},
+    {"id":"stockChart","component":"Stocks","title":"S&P 500","chartType":"line","showGrid":true,"showLegend":true,"series":{"path":"/stockSeries"}},
+    {"id":"settingsPanel","component":"Column","children":["settingsTitle","themeCheck","notifCheck","dateLabel","datePicker"],"gap":8},
+    {"id":"settingsTitle","component":"Text","text":"Preferences","variant":"H4"},
+    {"id":"themeCheck","component":"CheckBox","label":{"path":"/cb/theme/label"},"value":{"path":"/cb/theme/value"}},
+    {"id":"notifCheck","component":"CheckBox","label":{"path":"/cb/notif/label"},"value":{"path":"/cb/notif/value"}},
+    {"id":"dateLabel","component":"Text","text":"Select date:","variant":"Caption"},
+    {"id":"datePicker","component":"DateTimeInput","enableDate":true,"enableTime":false,"value":"2026-07-08"}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/volume","value":65}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/cb/theme/label","value":"Dark Mode"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/cb/theme/value","value":false}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/cb/notif/label","value":"Notifications"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/cb/notif/value","value":true}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/stockSeries","value":["{\"name\":\"SPY\",\"color\":\"#2196F3\",\"values\":[450,455,460,458,465,470,468,472,478,475,480,482]}","{\"name\":\"QQQ\",\"color\":\"#4CAF50\",\"values\":[380,385,390,388,395,400,398,405,410,408,412,415]}"]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"dashboard","path":"/mapMarkers","value":[{"lat":40.7128,"lng":-74.006,"label":"Office"},{"lat":40.7200,"lng":-74.000,"label":"Branch"}]}}
+]
+===CASE_JSON_END===

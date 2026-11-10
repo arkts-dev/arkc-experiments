@@ -1,0 +1,27 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+--- # List of invalid bigint literals
+cases:
+    - {lit: '00n',         exp_out: "Syntax error ESY0255: Invalid BigInt number."}
+    - {lit: '0000000123n', exp_out: "Syntax error ESY0255: Invalid BigInt number."}
+    - {lit: '5.5n',        exp_out: "Syntax error ESY0255: Invalid BigInt number."}
+    - {lit: '5.5e5n',      exp_out: "Syntax error ESY0255: Invalid BigInt number."}
+
+    - {lit: '_123n', exp_out: "Semantic error ESE0143: Unresolved reference _123n"}
+
+    - {lit: '123_n', exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
+    
+    - {lit: '123n_',         exp_out: "Syntax error ESY0227: Unexpected token '_'."}
+    - {lit: '1N',            exp_out: "Syntax error ESY0227: Unexpected token 'N'."}
+    - {lit: '123456789abcn', exp_out: "Syntax error ESY0227: Unexpected token 'abcn'."}

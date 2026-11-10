@@ -1,0 +1,8 @@
+package Blender;
+
+import BlendMode.BlendMode as BlendMode;
+
+[Entity=Class]
+interface Blender {
+    static Blender makeComposed(BlendMode mode);
+};

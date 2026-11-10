@@ -1,0 +1,13 @@
+node_modules
+build
+build-ohos-arm64
+lib/generated
+lib/res
+ohos-arm64.ini
+platforms/ohos/oh_modules
+platforms/ohos/.hvigor
+platforms/ohos/entry/oh_modules
+platforms/ohos/entry/build
+platforms/ohos/entry/libs
+platforms/ohos/entry/src/main/resources/rawfile
+platforms/ohos/entry/.cxx

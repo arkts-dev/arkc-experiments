@@ -1,0 +1,650 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "LogicalExpression",
+        "operator": "||",
+        "left": {
+          "type": "NumberLiteral",
+          "value": 1,
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 2,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "right": {
+          "type": "CallExpression",
+          "callee": {
+            "type": "CallExpression",
+            "callee": {
+              "type": "CallExpression",
+              "callee": {
+                "type": "NumberLiteral",
+                "value": 2,
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 6,
+                    "program": "test-call-expression.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 7,
+                    "program": "test-call-expression.js"
+                  }
+                }
+              },
+              "arguments": [
+                {
+                  "type": "Identifier",
+                  "name": "d",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 9,
+                      "program": "test-call-expression.js"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 10,
+                      "program": "test-call-expression.js"
+                    }
+                  }
+                }
+              ],
+              "optional": false,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "test-call-expression.js"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 11,
+                  "program": "test-call-expression.js"
+                }
+              }
+            },
+            "arguments": [
+              {
+                "type": "BinaryExpression",
+                "operator": "+",
+                "left": {
+                  "type": "NumberLiteral",
+                  "value": 1,
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 2,
+                      "program": "test-call-expression.js"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 3,
+                      "program": "test-call-expression.js"
+                    }
+                  }
+                },
+                "right": {
+                  "type": "NumberLiteral",
+                  "value": 2,
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 4,
+                      "program": "test-call-expression.js"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 5,
+                      "program": "test-call-expression.js"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 2,
+                    "program": "test-call-expression.js"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 5,
+                    "program": "test-call-expression.js"
+                  }
+                }
+              }
+            ],
+            "optional": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 6,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 18,
+                "column": 6,
+                "program": "test-call-expression.js"
+              }
+            }
+          },
+          "arguments": [
+            {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 7,
+                  "program": "test-call-expression.js"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "test-call-expression.js"
+                }
+              }
+            }
+          ],
+          "optional": false,
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 6,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 18,
+              "column": 9,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 18,
+            "column": 9,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 18,
+          "column": 9,
+          "program": "test-call-expression.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "CallExpression",
+        "callee": {
+          "type": "Identifier",
+          "name": "a",
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 19,
+              "column": 2,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "arguments": [
+          {
+            "type": "Identifier",
+            "name": "b",
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 3,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 19,
+                "column": 4,
+                "program": "test-call-expression.js"
+              }
+            }
+          }
+        ],
+        "optional": false,
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 19,
+            "column": 5,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 19,
+          "column": 5,
+          "program": "test-call-expression.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "CallExpression",
+        "callee": {
+          "type": "Identifier",
+          "name": "a",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 20,
+              "column": 2,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "arguments": [],
+        "optional": false,
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 20,
+            "column": 4,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 20,
+          "column": 4,
+          "program": "test-call-expression.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "CallExpression",
+        "callee": {
+          "type": "Identifier",
+          "name": "a",
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 21,
+              "column": 2,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "arguments": [
+          {
+            "type": "SpreadElement",
+            "argument": {
+              "type": "Identifier",
+              "name": "b",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 6,
+                  "program": "test-call-expression.js"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 9,
+                  "program": "test-call-expression.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 3,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 21,
+                "column": 9,
+                "program": "test-call-expression.js"
+              }
+            }
+          },
+          {
+            "type": "Identifier",
+            "name": "c",
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 11,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 21,
+                "column": 12,
+                "program": "test-call-expression.js"
+              }
+            }
+          }
+        ],
+        "optional": false,
+        "loc": {
+          "start": {
+            "line": 21,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 21,
+            "column": 13,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 21,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 21,
+          "column": 13,
+          "program": "test-call-expression.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "CallExpression",
+        "callee": {
+          "type": "StringLiteral",
+          "value": "123",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 22,
+              "column": 6,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "arguments": [
+          {
+            "type": "Identifier",
+            "name": "a",
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 7,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 22,
+                "column": 8,
+                "program": "test-call-expression.js"
+              }
+            }
+          }
+        ],
+        "optional": false,
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 22,
+            "column": 9,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 22,
+          "column": 10,
+          "program": "test-call-expression.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "CallExpression",
+        "callee": {
+          "type": "LogicalExpression",
+          "operator": "||",
+          "left": {
+            "type": "Identifier",
+            "name": "a",
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 2,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 23,
+                "column": 3,
+                "program": "test-call-expression.js"
+              }
+            }
+          },
+          "right": {
+            "type": "Identifier",
+            "name": "b",
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 6,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 23,
+                "column": 7,
+                "program": "test-call-expression.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 23,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 23,
+              "column": 8,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "arguments": [
+          {
+            "type": "Identifier",
+            "name": "c",
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 9,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 23,
+                "column": 10,
+                "program": "test-call-expression.js"
+              }
+            }
+          }
+        ],
+        "optional": false,
+        "loc": {
+          "start": {
+            "line": 23,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 23,
+            "column": 11,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 23,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 23,
+          "column": 11,
+          "program": "test-call-expression.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "CallExpression",
+        "callee": {
+          "type": "Identifier",
+          "name": "a",
+          "loc": {
+            "start": {
+              "line": 24,
+              "column": 1,
+              "program": "test-call-expression.js"
+            },
+            "end": {
+              "line": 24,
+              "column": 2,
+              "program": "test-call-expression.js"
+            }
+          }
+        },
+        "arguments": [
+          {
+            "type": "NumberLiteral",
+            "value": 1,
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 3,
+                "program": "test-call-expression.js"
+              },
+              "end": {
+                "line": 24,
+                "column": 4,
+                "program": "test-call-expression.js"
+              }
+            }
+          }
+        ],
+        "optional": false,
+        "loc": {
+          "start": {
+            "line": 24,
+            "column": 1,
+            "program": "test-call-expression.js"
+          },
+          "end": {
+            "line": 24,
+            "column": 6,
+            "program": "test-call-expression.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 24,
+          "column": 1,
+          "program": "test-call-expression.js"
+        },
+        "end": {
+          "line": 24,
+          "column": 6,
+          "program": "test-call-expression.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-call-expression.js"
+    },
+    "end": {
+      "line": 24,
+      "column": 6,
+      "program": "test-call-expression.js"
+    }
+  }
+}

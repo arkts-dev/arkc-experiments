@@ -1,0 +1,34 @@
+package Codec;
+
+import Bitmap.Bitmap as Bitmap;
+import Data.Data as Data;
+import EncodedOrigin.EncodedOrigin as EncodedOrigin;
+import EncodedImageFormat.EncodedImageFormat as EncodedImageFormat;
+import FrameInfo.FrameInfo as FrameInfo;
+import ImageInfo.ImageInfo as ImageInfo;
+import IPoint.IPoint as IPoint;
+
+[Entity=Class]
+interface Codec {
+    // [Optional]
+    // optional attribute ImageInfo imageInfoCache;
+    [Accessor=Getter]
+    attribute ImageInfo imageInfo;
+    [Accessor=Getter]
+    attribute IPoint size;
+    [Accessor=Getter]
+    attribute EncodedOrigin encodedOrigin;
+    [Accessor=Getter]
+    attribute EncodedImageFormat encodedImageFormat;
+    [Accessor=Getter]
+    attribute i32 frameCount;
+    [Accessor=Getter]
+    attribute sequence<FrameInfo> framesInfo;
+    [Accessor=Getter]
+    attribute i32 repetitionCount;
+    static Codec makeFromData(Data data);
+    // void checkResult(i32 result);
+    // Bitmap readPixelsToBitmap();
+    void readPixels(Bitmap userBitmap, optional i32 frame, optional i32 priorFrame);
+    FrameInfo getFrameInfo(i32 frame);
+};

@@ -1,0 +1,26 @@
+package paragraph.ParagraphCache;
+
+import paragraph.FontCollection.FontCollection as FontCollection;
+import paragraph.Paragraph.Paragraph as Paragraph;
+
+[Entity=Class]
+interface ParagraphCache {
+    [NotExhaustive]
+    constructor(pointer ptr, optional (FontCollection or undefined) owner);
+    [Accessor=Setter, NotExhaustive]
+    attribute boolean enabled;
+    [Accessor=Getter, NotExhaustive]
+    attribute i32 count;
+    [NotExhaustive]
+    static ParagraphCache make();
+    [NotExhaustive]
+    void abandon();
+    [NotExhaustive]
+    void reset();
+    [NotExhaustive]
+    boolean updateParagraph(Paragraph paragraph);
+    [NotExhaustive]
+    boolean findParagraph(Paragraph paragraph);
+    [NotExhaustive]
+    void printStatistics();
+};

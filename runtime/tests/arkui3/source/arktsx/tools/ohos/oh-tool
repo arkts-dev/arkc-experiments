@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Prefer the bundled version. Works from both the source root and dist/.
+if [ -f "$DIR/oh-tool.mjs" ]; then
+  exec node "$DIR/oh-tool.mjs" "$@"
+elif [ -f "$DIR/dist/oh-tool.mjs" ]; then
+  exec node "$DIR/dist/oh-tool.mjs" "$@"
+else
+  exec node "$DIR/cli/cli.mjs" "$@"
+fi

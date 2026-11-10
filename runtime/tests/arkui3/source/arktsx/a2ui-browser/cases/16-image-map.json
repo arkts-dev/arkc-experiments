@@ -1,0 +1,17 @@
+===CASE_DESCRIPTION_START===
+ImageMap component with clickable OCR areas over a LOCAL bundled image. Shows defined clickable regions with normalized coordinates and accessibility labels.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","desc","imageMap1"],"gap":8},
+    {"id":"header","component":"Text","text":"Image Map","variant":"H3"},
+    {"id":"desc","component":"Text","text":"Clickable areas on a local image","variant":"Caption"},
+    {"id":"area1","component":"Text","text":"Area 1","variant":"Caption"},
+    {"id":"area2","component":"Text","text":"Area 2","variant":"Caption"},
+    {"id":"area3","component":"Text","text":"Area 3","variant":"Caption"},
+    {"id":"imageMap1","component":"ImageMap","url":"resources/cat.jpg","width":300,"height":225,"areas":[{"id":"area1","points":[[10,10],[140,10],[140,100],[10,100]]},{"id":"area2","points":[[160,10],[290,10],[290,100],[160,100]]},{"id":"area3","points":[[10,120],[290,120],[290,210],[10,210]]}]}
+  ]}}
+]
+===CASE_JSON_END===

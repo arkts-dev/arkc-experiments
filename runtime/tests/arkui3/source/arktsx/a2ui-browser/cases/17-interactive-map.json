@@ -1,0 +1,15 @@
+===CASE_DESCRIPTION_START===
+Map component with markers and routes. Shows an interactive map with restaurant markers, center coordinates, zoom level, and map style.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","desc","map1"],"gap":8},
+    {"id":"header","component":"Text","text":"Interactive Map","variant":"H3"},
+    {"id":"desc","component":"Text","text":"Map with restaurant markers and routes","variant":"Caption"},
+    {"id":"map1","component":"Map","center":[40.7128,-74.006],"zoom":12,"markers":{"path":"/restaurants"}}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/restaurants","value":[{"lat":40.7128,"lng":-74.0060,"label":"Pasta Paradise"},{"lat":40.7135,"lng":-74.0085,"label":"Sushi Zen"},{"lat":40.7110,"lng":-74.0035,"label":"Burger Barn"},{"lat":40.7145,"lng":-74.0050,"label":"Pizza Place"},{"lat":40.7100,"lng":-74.0090,"label":"Taco Town"}]}}
+]
+===CASE_JSON_END===

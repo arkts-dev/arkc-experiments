@@ -1,0 +1,24 @@
+===CASE_DESCRIPTION_START===
+Font auto-scale: shrink-to-fit (minFontSize/maxFontSize + maxLines), grow-to-fill, and no-op guards. Uses the extended catalog Text "styles" property.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["lbl1","shrink","lbl2","grow","lbl3","noop1","noop2","lbl4","clamp"],"gap":8},
+
+    {"id":"lbl1","component":"Text","content":"Shrink (long text, maxLines 2, min 8 / max 16):","styles":{"fontSize":"12fp","fontColor":"#555555"}},
+    {"id":"shrink","component":"Text","content":"This is a very long sentence that must shrink down to fit within two lines of the box","styles":{"fontSize":16,"minFontSize":8,"maxFontSize":16,"maxLines":2,"width":180,"fontColor":"#111111"}},
+
+    {"id":"lbl2","component":"Text","content":"Grow (short text, maxLines 1, max 40):","styles":{"fontSize":"12fp","fontColor":"#555555"}},
+    {"id":"grow","component":"Text","content":"Hi","styles":{"fontSize":10,"minFontSize":8,"maxFontSize":40,"maxLines":1,"fontColor":"#111111"}},
+
+    {"id":"lbl3","component":"Text","content":"No-op (minFontSize 0 / min > max):","styles":{"fontSize":"12fp","fontColor":"#555555"}},
+    {"id":"noop1","component":"Text","content":"No adaptation (min 0)","styles":{"fontSize":14,"minFontSize":0,"maxFontSize":20,"maxLines":1,"fontColor":"#111111"}},
+    {"id":"noop2","component":"Text","content":"No adaptation (min 20 > max 8)","styles":{"fontSize":14,"minFontSize":20,"maxFontSize":8,"maxLines":1,"fontColor":"#111111"}},
+
+    {"id":"lbl4","component":"Text","content":"Scale clamp (no-op at app scale 1.0):","styles":{"fontSize":"12fp","fontColor":"#555555"}},
+    {"id":"clamp","component":"Text","content":"Clamped scale","styles":{"fontSize":14,"fontScaleMode":"custom","minFontScale":0.5,"maxFontScale":2.0,"fontColor":"#111111"}}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,36 @@
+# Canary: verifies OHOS-target compilation succeeds. No downstream consumer,
+# so no artifacts are saved (paths collide with non-OHOS framework build).
+build:framework:ohos:
+  extends: .build-gen
+  script:
+    - cd arktsx/framework
+    - npm run compile:ohos
+
+test:framework:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/framework
+    - npm run compile:test
+    - npx -y pm2 start packages/test/server.js
+    - npm run run:test
+  after_script:
+    - npx -y pm2 delete server || true
+
+test:framework:headless:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/framework
+    - npm run compile:headless
+    - npm run run:headless:all

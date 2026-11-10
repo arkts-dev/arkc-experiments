@@ -1,0 +1,687 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "FunctionType2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "FunctionType2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "func",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "FunctionType2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "FunctionType2.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSFunctionType",
+              "params": [
+                {
+                  "type": "ETSParameterExpression",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "a",
+                    "typeAnnotation": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "FunctionType2.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "FunctionType2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 12,
+                        "program": "FunctionType2.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "FunctionType2.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "ETSParameterExpression",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "b",
+                    "typeAnnotation": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 23,
+                          "program": "FunctionType2.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 26,
+                          "program": "FunctionType2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 20,
+                        "program": "FunctionType2.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 26,
+                        "program": "FunctionType2.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 20,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 26,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                }
+              ],
+              "returnType": {
+                "type": "ETSPrimitiveType",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 31,
+                    "program": "FunctionType2.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 37,
+                    "program": "FunctionType2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "FunctionType2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 37,
+                  "program": "FunctionType2.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "FunctionType2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 9,
+                "program": "FunctionType2.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "func2",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "FunctionType2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 15,
+                  "program": "FunctionType2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "func2",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 15,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "typeAnnotation": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 23,
+                                    "program": "FunctionType2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 26,
+                                    "program": "FunctionType2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 20,
+                                  "program": "FunctionType2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 26,
+                                  "program": "FunctionType2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 20,
+                                "program": "FunctionType2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 26,
+                                "program": "FunctionType2.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "b",
+                              "typeAnnotation": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 31,
+                                    "program": "FunctionType2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 34,
+                                    "program": "FunctionType2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 28,
+                                  "program": "FunctionType2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 34,
+                                  "program": "FunctionType2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 28,
+                                "program": "FunctionType2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 34,
+                                "program": "FunctionType2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 39,
+                              "program": "FunctionType2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 45,
+                              "program": "FunctionType2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 19,
+                            "program": "FunctionType2.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 45,
+                            "program": "FunctionType2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 16,
+                          "program": "FunctionType2.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 45,
+                          "program": "FunctionType2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 16,
+                        "program": "FunctionType2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 45,
+                        "program": "FunctionType2.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 48,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 52,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 53,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "FunctionType2.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "FunctionType2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "FunctionType2.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "FunctionType2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "FunctionType2.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "FunctionType2.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "FunctionType2.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 14,
+                  "program": "FunctionType2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 14,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 18,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 22,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "func2",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 5,
+                              "program": "FunctionType2.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 10,
+                              "program": "FunctionType2.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "func",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 11,
+                                "program": "FunctionType2.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 15,
+                                "program": "FunctionType2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 5,
+                            "program": "FunctionType2.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 16,
+                            "program": "FunctionType2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "FunctionType2.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 17,
+                          "program": "FunctionType2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "FunctionType2.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "FunctionType2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "FunctionType2.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "FunctionType2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "FunctionType2.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "FunctionType2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "FunctionType2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "FunctionType2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "FunctionType2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "FunctionType2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "FunctionType2.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "FunctionType2.ets"
+    }
+  }
+}
+[FunctionType2.ets:23:11] Semantic error ESE0375: Variable 'func' is used before being assigned.

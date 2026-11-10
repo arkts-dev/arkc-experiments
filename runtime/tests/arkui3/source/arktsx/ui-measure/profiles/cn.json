@@ -1,0 +1,11 @@
+{
+  "profile": "cn",
+  "intent": "",
+  "aestheticPreference": "Rich but structured density: high information density is welcome when well organized; vibrant warm accents mark actions and state; every interactive element must look interactive.",
+  "theme": "light",
+  "layers": { "l0": true, "l1": true, "l2": false, "l3": false },
+  "judge": null,
+  "frame": { "width": 360, "height": 800 },
+  "ignoreGates": false,
+  "tolerance": { "score": 0.05 }
+}

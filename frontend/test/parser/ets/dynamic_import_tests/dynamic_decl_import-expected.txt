@@ -1,0 +1,1785 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests/modules/module",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 27,
+            "program": "dynamic_decl_import.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 64,
+            "program": "dynamic_decl_import.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10,
+              "program": "dynamic_decl_import.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 11,
+              "program": "dynamic_decl_import.ets"
+            }
+          }
+        },
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "I",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 13,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 14,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "I",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 13,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 14,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 13,
+              "program": "dynamic_decl_import.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 14,
+              "program": "dynamic_decl_import.ets"
+            }
+          }
+        },
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "foo",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 16,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 19,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "foo",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 16,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 19,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 16,
+              "program": "dynamic_decl_import.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 19,
+              "program": "dynamic_decl_import.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "dynamic_decl_import.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 64,
+          "program": "dynamic_decl_import.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic_decl_import.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic_decl_import.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 10,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 14,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 10,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 14,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 18,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 22,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "obj",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 32,
+                                      "column": 14,
+                                      "program": "dynamic_decl_import.ets"
+                                    },
+                                    "end": {
+                                      "line": 32,
+                                      "column": 15,
+                                      "program": "dynamic_decl_import.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 14,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 15,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 14,
+                                  "program": "dynamic_decl_import.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 15,
+                                  "program": "dynamic_decl_import.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 12,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 32,
+                                      "column": 22,
+                                      "program": "dynamic_decl_import.ets"
+                                    },
+                                    "end": {
+                                      "line": 32,
+                                      "column": 23,
+                                      "program": "dynamic_decl_import.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 22,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 23,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 22,
+                                  "program": "dynamic_decl_import.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 23,
+                                  "program": "dynamic_decl_import.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 10,
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 24,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 28,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "StringLiteral",
+                                "value": "abc",
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 30,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 35,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 18,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 8,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 9,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 33,
+                              "column": 8,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 5,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 8,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f1",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 33,
+                                      "column": 13,
+                                      "program": "dynamic_decl_import.ets"
+                                    },
+                                    "end": {
+                                      "line": 33,
+                                      "column": 19,
+                                      "program": "dynamic_decl_import.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 13,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 19,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 13,
+                                  "program": "dynamic_decl_import.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 19,
+                                  "program": "dynamic_decl_import.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 9,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 11,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "obj",
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 22,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 25,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "foo",
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 26,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 29,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 22,
+                                  "program": "dynamic_decl_import.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 29,
+                                  "program": "dynamic_decl_import.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 20,
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 30,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 32,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 22,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 33,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 33,
+                              "column": 9,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 33,
+                              "column": 33,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 5,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 33,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f2",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 13,
+                                  "program": "dynamic_decl_import.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 19,
+                                  "program": "dynamic_decl_import.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 9,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 11,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "A",
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 22,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 23,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "bar",
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 24,
+                                    "program": "dynamic_decl_import.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 27,
+                                    "program": "dynamic_decl_import.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 22,
+                                  "program": "dynamic_decl_import.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 27,
+                                  "program": "dynamic_decl_import.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 22,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 29,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 34,
+                              "column": 9,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 29,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 5,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 29,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "obj",
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 5,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 8,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "f1",
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 9,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 11,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 36,
+                              "column": 5,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 11,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "Identifier",
+                          "name": "f1",
+                          "loc": {
+                            "start": {
+                              "line": 36,
+                              "column": 14,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 16,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 36,
+                            "column": 5,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 36,
+                            "column": 16,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 36,
+                          "column": 5,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 36,
+                          "column": 16,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 5,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 6,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "f2",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 7,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 9,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 37,
+                              "column": 5,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 37,
+                              "column": 9,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "Identifier",
+                          "name": "f2",
+                          "loc": {
+                            "start": {
+                              "line": 37,
+                              "column": 12,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 37,
+                              "column": 14,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 37,
+                            "column": 5,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 37,
+                            "column": 14,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 37,
+                          "column": 5,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 37,
+                          "column": 14,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 5,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 8,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "obj",
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 9,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 12,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 39,
+                            "column": 5,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 39,
+                            "column": 13,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 5,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 13,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 23,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 40,
+                      "column": 2,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 31,
+                    "column": 10,
+                    "program": "dynamic_decl_import.ets"
+                  },
+                  "end": {
+                    "line": 40,
+                    "column": 2,
+                    "program": "dynamic_decl_import.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 10,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 2,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 31,
+                "column": 1,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 40,
+                "column": 2,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic_decl_import.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic_decl_import.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic_decl_import.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic_decl_import.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 7,
+              "program": "dynamic_decl_import.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 8,
+              "program": "dynamic_decl_import.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "I",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 20,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 21,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 20,
+                    "program": "dynamic_decl_import.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 21,
+                    "program": "dynamic_decl_import.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 20,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 21,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 20,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 23,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "f1",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 14,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 16,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "f1",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 14,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 16,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "p",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 20,
+                                "program": "dynamic_decl_import.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 26,
+                                "program": "dynamic_decl_import.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 20,
+                              "program": "dynamic_decl_import.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 26,
+                              "program": "dynamic_decl_import.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 20,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 26,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 17,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 26,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 17,
+                        "program": "dynamic_decl_import.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 26,
+                        "program": "dynamic_decl_import.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 29,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 35,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 10,
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 16,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 18,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 9,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 19,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 36,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 6,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 16,
+                    "program": "dynamic_decl_import.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 6,
+                    "program": "dynamic_decl_import.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 16,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 14,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 6,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "f2",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 14,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 16,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "f2",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 14,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 16,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "p",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 20,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 26,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 17,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 26,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 17,
+                        "program": "dynamic_decl_import.ets"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 26,
+                        "program": "dynamic_decl_import.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 29,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 35,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 29,
+                        "program": "dynamic_decl_import.ets"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 35,
+                        "program": "dynamic_decl_import.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 29,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 35,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "StringLiteral",
+                        "value": "abc",
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 16,
+                            "program": "dynamic_decl_import.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 21,
+                            "program": "dynamic_decl_import.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 9,
+                          "program": "dynamic_decl_import.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 21,
+                          "program": "dynamic_decl_import.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 36,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 6,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 16,
+                    "program": "dynamic_decl_import.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 6,
+                    "program": "dynamic_decl_import.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 16,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 6,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 14,
+                "program": "dynamic_decl_import.ets"
+              },
+              "end": {
+                "line": 28,
+                "column": 6,
+                "program": "dynamic_decl_import.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_decl_import.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "dynamic_decl_import.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 23,
+                    "program": "dynamic_decl_import.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 23,
+                    "program": "dynamic_decl_import.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_decl_import.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "dynamic_decl_import.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 22,
+            "program": "dynamic_decl_import.ets"
+          },
+          "end": {
+            "line": 29,
+            "column": 2,
+            "program": "dynamic_decl_import.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "dynamic_decl_import.ets"
+        },
+        "end": {
+          "line": 29,
+          "column": 2,
+          "program": "dynamic_decl_import.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "dynamic_decl_import.ets"
+    },
+    "end": {
+      "line": 41,
+      "column": 1,
+      "program": "dynamic_decl_import.ets"
+    }
+  }
+}
+[dynamic_decl_import.ets:22:22] Semantic error ESE0188: B is not abstract and does not implement getter for s property in I
+[dynamic_decl_import.ets:22:22] Semantic error ESE24143: class B can not implements interface I which is from dynamic declaration file.

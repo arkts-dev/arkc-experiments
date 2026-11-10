@@ -1,0 +1,696 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "instanceof.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "instanceof.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "instanceof.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "instanceof.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "instanceof.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "instanceof.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "instanceof.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "instanceof.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "instanceof.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "instanceof.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "t",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "instanceof.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "instanceof.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "t",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "instanceof.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 11,
+                      "program": "instanceof.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "v",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 15,
+                                "program": "instanceof.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 21,
+                                "program": "instanceof.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 15,
+                              "program": "instanceof.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 21,
+                              "program": "instanceof.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "instanceof.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 21,
+                            "program": "instanceof.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 12,
+                          "program": "instanceof.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 21,
+                          "program": "instanceof.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 12,
+                        "program": "instanceof.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 21,
+                        "program": "instanceof.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 24,
+                      "program": "instanceof.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 27,
+                      "program": "instanceof.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "BinaryExpression",
+                        "operator": "instanceof",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "v",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "instanceof.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "instanceof.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 20,
+                                  "program": "instanceof.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 26,
+                                  "program": "instanceof.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 20,
+                                "program": "instanceof.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 26,
+                                "program": "instanceof.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "instanceof.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 26,
+                              "program": "instanceof.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "instanceof.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 26,
+                            "program": "instanceof.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "NumberLiteral",
+                              "value": 1,
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 12,
+                                  "program": "instanceof.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 13,
+                                  "program": "instanceof.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 5,
+                                "program": "instanceof.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 14,
+                                "program": "instanceof.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 28,
+                            "program": "instanceof.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 4,
+                            "program": "instanceof.ets"
+                          }
+                        }
+                      },
+                      "alternate": {
+                        "type": "IfStatement",
+                        "test": {
+                          "type": "BinaryExpression",
+                          "operator": "instanceof",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "v",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 14,
+                                "program": "instanceof.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "instanceof.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 27,
+                                    "program": "instanceof.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 32,
+                                    "program": "instanceof.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 27,
+                                  "program": "instanceof.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 32,
+                                  "program": "instanceof.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 27,
+                                "program": "instanceof.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 32,
+                                "program": "instanceof.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 14,
+                              "program": "instanceof.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 32,
+                              "program": "instanceof.ets"
+                            }
+                          }
+                        },
+                        "consequent": {
+                          "type": "BlockStatement",
+                          "statements": [
+                            {
+                              "type": "ReturnStatement",
+                              "argument": {
+                                "type": "NumberLiteral",
+                                "value": 2,
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 12,
+                                    "program": "instanceof.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 13,
+                                    "program": "instanceof.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 5,
+                                  "program": "instanceof.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 14,
+                                  "program": "instanceof.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 34,
+                              "program": "instanceof.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 4,
+                              "program": "instanceof.ets"
+                            }
+                          }
+                        },
+                        "alternate": {
+                          "type": "BlockStatement",
+                          "statements": [
+                            {
+                              "type": "ReturnStatement",
+                              "argument": {
+                                "type": "NumberLiteral",
+                                "value": 4,
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 12,
+                                    "program": "instanceof.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 13,
+                                    "program": "instanceof.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 5,
+                                  "program": "instanceof.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 14,
+                                  "program": "instanceof.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 10,
+                              "program": "instanceof.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 4,
+                              "program": "instanceof.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 10,
+                            "program": "instanceof.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 4,
+                            "program": "instanceof.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "instanceof.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 4,
+                          "program": "instanceof.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 28,
+                      "program": "instanceof.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "instanceof.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "instanceof.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "instanceof.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "instanceof.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "instanceof.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "instanceof.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "instanceof.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "instanceof.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "instanceof.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "instanceof.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "instanceof.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "instanceof.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "instanceof.ets"
+    }
+  }
+}

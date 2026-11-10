@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.camera",
+    "nativeModule": "framework.CameraNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

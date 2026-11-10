@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.webview",
+    "nativeModule": "framework.WebViewNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

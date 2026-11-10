@@ -1,0 +1,141 @@
+/*
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package std.concurrency;
+
+import { AtomicFlag } from "std/debug/concurrency";
+
+type CB = () => void;
+
+export namespace concurrency {
+
+    enum MessageInnerStatus {
+        PENDING = 0,
+        SENT = 1,
+    }
+
+    /**
+     * Message class for inter-thread communication
+     * Supports different types of message construction and sending
+     */
+    export class Message {
+        private handler: concurrency.MessageHandler;
+        private static readonly defaultMessagewhat : int = -1000000;
+        private what: int = Message.defaultMessagewhat;
+        private callback: CB | undefined = undefined;
+        private obj: Any = undefined;
+        private status: AtomicInt = new AtomicInt(MessageInnerStatus.PENDING.valueOf());
+        private isProcessed: AtomicFlag = new AtomicFlag(false);
+
+        /**
+         * Create a basic message instance
+         * @param { MessageHandler } handler The message handler
+         */
+        constructor(handler: concurrency.MessageHandler) {
+            this.handler = handler;
+        }
+
+        /**
+         * Create a message instance with message identifier
+         * @param { int } what The message identifier
+         * @param { MessageHandler } handler The message handler
+         */
+        constructor(what: int, handler: concurrency.MessageHandler) {
+            this.handler = handler;
+            this.what = what;
+        }
+
+        /**
+         * Create a message instance with message identifier and additional object
+         * @param { int } what The message identifier
+         * @param { Any } obj Additional object data
+         * @param { MessageHandler } handler The message handler
+         */
+        constructor(what: int, obj: Any, handler: concurrency.MessageHandler) {
+            this.handler = handler;
+            this.what = what;
+            this.obj = obj;
+        }
+
+        /**
+         * Create a message instance with callback function
+         * @param { Task } callback The callback function
+         * @param { MessageHandler } handler The message handler
+         */
+        constructor(callback: CB, handler: concurrency.MessageHandler) {
+            this.handler = handler;
+            this.callback = callback;
+        }
+
+        /**
+         * Get the message identifier
+         * @returns { int } The message identifier
+         */
+        public getWhat(): int {
+            return this.what;
+        }
+
+        /**
+         * Get the message callback function
+         * @returns { Task } The callback function
+         */
+        public getCallback(): CB | undefined {
+            if (this.callback != undefined) {
+                return this.callback as CB;
+            }
+            return undefined;
+        }
+
+        /**
+         * Get the additional object of the message
+         * @returns { Any } Additional object data
+         */
+        public getObject(): Any {
+            return this.obj;
+        }
+
+        /**
+         * Get the message handler
+         * @returns { MessageHandler } The message handler
+         */
+        public getTarget(): concurrency.MessageHandler {
+            return this.handler;
+        }
+
+        /**
+         * Send the message to the target
+         */
+        public sendToTarget(): void {
+            const previousStatus = this.status.compareAndSwap(MessageInnerStatus.PENDING.valueOf(), MessageInnerStatus.SENT.valueOf());
+            if (previousStatus != MessageInnerStatus.PENDING.valueOf()) {
+                throw new Error('Message:: Message already sent');
+            }
+            this.handler.sendMessage(this);
+        }
+
+        public equals(other: concurrency.Message): boolean {
+            if (this.handler != other.getTarget()) {
+                return false;
+            }
+            if (this.callback != undefined) {
+                return this.callback == other.getCallback();
+            }
+            if (this.what != undefined) {
+                return this.what == other.getWhat() && this.obj === other.getObject();
+            }
+            return false;
+        }
+    }
+}

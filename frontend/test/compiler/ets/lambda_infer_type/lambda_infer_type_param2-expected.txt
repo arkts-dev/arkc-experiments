@@ -1,0 +1,412 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "lambda_infer_type_param2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "lambda_infer_type_param2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambda_infer_type_param2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "lambda_infer_type_param2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "lambda_infer_type_param2.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "lambda_infer_type_param2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "value",
+                                    "typeAnnotation": {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 20,
+                                          "program": "lambda_infer_type_param2.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 25,
+                                          "program": "lambda_infer_type_param2.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 13,
+                                        "program": "lambda_infer_type_param2.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 25,
+                                        "program": "lambda_infer_type_param2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 13,
+                                      "program": "lambda_infer_type_param2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 25,
+                                      "program": "lambda_infer_type_param2.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 30,
+                                    "program": "lambda_infer_type_param2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 35,
+                                    "program": "lambda_infer_type_param2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 12,
+                                  "program": "lambda_infer_type_param2.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 35,
+                                  "program": "lambda_infer_type_param2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "lambda_infer_type_param2.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 10,
+                                "program": "lambda_infer_type_param2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": true,
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "value",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 39,
+                                        "program": "lambda_infer_type_param2.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 44,
+                                        "program": "lambda_infer_type_param2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 39,
+                                      "program": "lambda_infer_type_param2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 44,
+                                      "program": "lambda_infer_type_param2.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ReturnStatement",
+                                    "argument": {
+                                      "type": "NumberLiteral",
+                                      "value": 3,
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 49,
+                                          "program": "lambda_infer_type_param2.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 59,
+                                          "program": "lambda_infer_type_param2.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 1,
+                                    "program": "lambda_infer_type_param2.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 1,
+                                    "program": "lambda_infer_type_param2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 38,
+                                  "program": "lambda_infer_type_param2.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 59,
+                                  "program": "lambda_infer_type_param2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 38,
+                                "program": "lambda_infer_type_param2.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 59,
+                                "program": "lambda_infer_type_param2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 9,
+                              "program": "lambda_infer_type_param2.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 59,
+                              "program": "lambda_infer_type_param2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "lambda_infer_type_param2.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 59,
+                          "program": "lambda_infer_type_param2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "lambda_infer_type_param2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 2,
+                      "program": "lambda_infer_type_param2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "lambda_infer_type_param2.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 2,
+                    "program": "lambda_infer_type_param2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambda_infer_type_param2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 2,
+                  "program": "lambda_infer_type_param2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "lambda_infer_type_param2.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 2,
+                "program": "lambda_infer_type_param2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "lambda_infer_type_param2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "lambda_infer_type_param2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "lambda_infer_type_param2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "lambda_infer_type_param2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "lambda_infer_type_param2.ets"
+    },
+    "end": {
+      "line": 19,
+      "column": 1,
+      "program": "lambda_infer_type_param2.ets"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+# -- coding: utf-8 --
+# Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+# http://www.apache.org/licenses/LICENSE-2.0
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from dataclasses import replace
+from pathlib import Path
+
+from typing_extensions import Self
+
+from runner.extensions.flows.itest_flow import ITestFlow
+from runner.extensions.flows.test_flow_registry import workflow_registry
+from runner.extensions.validators.base_validator import BaseValidator
+from runner.logger import Log
+from runner.options.options import IOptions
+from runner.options.options_step import Step
+from runner.runner_types.test_env import TestEnv
+from runner.suites.one_step_runner import OneStepRunner
+from runner.suites.test_metadata import TestMetadata
+from runner.suites.test_standard_flow import StandardFlowUtils
+from runner.test_base import GTest
+
+_LOGGER = Log.get_logger(__file__)
+
+
+@workflow_registry.register("gtest")
+def make_gtest_flow(test_env: TestEnv, test_path: Path, *, params: IOptions, test_id: str) -> ITestFlow:
+    precompiled_tests = True
+    return GTestFlow(test_env, test_path, params=params, test_id=test_id, precompiled_tests=precompiled_tests)
+
+
+class GTestFlow(ITestFlow, GTest):
+    gtest_class: str
+    gtest_name: str
+    build_dir: Path
+    test_env: TestEnv
+    passed: bool | None
+    is_negative_runtime: bool
+    fail_kind: str | None
+    flow_utils: StandardFlowUtils
+
+    def __init__(self, test_env: TestEnv, test_path: Path, *,
+                 params: IOptions, test_id: str, precompiled_tests: bool):
+        super().__init__(test_env, test_path, params=params, test_id=test_id, precompiled_tests=precompiled_tests)
+        self._is_valid_test = True
+        self.metadata = TestMetadata.create_empty_metadata(test_path, find_package=False)
+        self._is_negative_compile = False
+        self.is_negative_runtime = False
+        self.gtest_abc: str | None = self.test_env.config.test_suite.get_parameter("gtest-abc")
+        self.gtest_bin_root: str | None = self.test_env.config.test_suite.get_parameter("gtest-bin-root")
+        self.flow_utils = StandardFlowUtils(test_env)
+
+    @property
+    def is_valid_test(self) -> bool:
+        return self._is_valid_test
+
+    @property
+    def is_negative_compile(self) -> bool:
+        return self._is_negative_compile
+
+    def do_run(self) -> Self:
+        if self.is_completed:
+            return self
+        steps = [step for step in self.test_env.config.workflow.steps if step.enabled]
+        if not steps:
+            self.passed = None
+            self.fail_kind = 'None'
+
+        for step in steps:
+            passed = self._run_step(step)
+            self.passed = passed
+            self.fail_kind = next(iter(self.step_reports)).status
+
+            if not self.passed:
+                self.is_completed = True
+                return self
+
+        self.is_completed = True
+        return self
+
+    def _configure_step(self, step: Step) -> Step:
+        cmd_env = self.flow_utils.get_step_env(step)
+        if self.gtest_abc is not None:
+            path_to_abc = Path(self.gtest_abc)
+            test_vars = self._set_env_zip_for_test(cmd_env, path_to_abc)
+        else:
+            test_vars = cmd_env
+
+        # Note: overriding args from step.args is intentional
+        # We do not care about parameters from step.args, and we only need to pass gtest_filter
+        if step.args:
+            _LOGGER.short(f"GTest step '{step.name}': ignoring step.args {step.args}, using gtest_filter only")
+        args = [f"--gtest_filter={self.gtest_class}.{self.gtest_name}"]
+
+        return replace(step, executable_path=self.path, env=test_vars, args=args)
+
+    def _set_env_zip_for_test(self, step_env: dict[str, str], path_to_abc: Path) -> dict[str, str]:
+        test_env_zip = path_to_abc / f"{self.path.stem}_gtest_package.zip"
+        if test_env_zip.exists():
+            test_env_var: dict[str, str] = {"ANI_GTEST_ABC_PATH": test_env_zip.as_posix()}
+            step_env.update(test_env_var)
+        return step_env
+
+    # NOTE: duplicate with TestStandardFlow._run_step — intentional.
+    # They may diverge later (different flow-specific logic).
+    # pylint: disable=duplicate-code
+    def _run_step(self, orig_step: Step) -> bool:
+        step = self._configure_step(orig_step)
+
+        test_runner = OneStepRunner(step, self.test_env)
+        passed = test_runner.run_with_coverage(result_validator=BaseValidator.gtest_result_validator)
+        self.add_step_report(test_runner.report)
+        return passed

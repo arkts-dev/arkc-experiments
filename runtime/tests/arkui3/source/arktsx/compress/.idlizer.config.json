@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.compress",
+    "nativeModule": "framework.CompressNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

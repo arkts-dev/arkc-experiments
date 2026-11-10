@@ -1,0 +1,12 @@
+package AnimKeyframe;
+import Easing.Easing as Easing;
+
+// Single animation keyframe: high-precision time, float value, easing enum.
+// TESTS: f64 field forces Float64 buffer kind (f64 alone wins voting).
+// Expected buffer kind: Float64 (time=1 slot, value=1 slot, easing=1 slot).
+[DataClass]
+interface AnimKeyframe {
+    attribute f64    time;
+    attribute f32    value;
+    attribute Easing easing;
+};

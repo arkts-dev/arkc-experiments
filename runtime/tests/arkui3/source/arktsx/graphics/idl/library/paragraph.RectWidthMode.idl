@@ -1,0 +1,6 @@
+package paragraph.RectWidthMode;
+
+dictionary RectWidthMode {
+    number TIGHT = 0;
+    number MAX = 1;
+};

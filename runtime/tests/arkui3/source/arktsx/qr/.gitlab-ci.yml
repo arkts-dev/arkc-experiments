@@ -1,0 +1,13 @@
+# Cannot extend .build-gen because GitLab CI overrides (does not merge) needs:.
+# Manually replicating install:root + generate + extra deps as the base.
+test:qr:
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/qr
+    - npm run test:all

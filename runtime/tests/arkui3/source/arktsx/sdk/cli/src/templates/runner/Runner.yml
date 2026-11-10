@@ -1,0 +1,102 @@
+# Maintainer spec for the checked-in Runner.xcodeproj.
+#
+# This file is NOT under templates/default/, so `arkui3 create` never copies it:
+# applications get the already-generated Runner.xcodeproj from
+# templates/default/platforms/ios/Runner.xcodeproj instead.
+#
+# The checked-in projects are generated from this spec and then copied to:
+#   - arktsx/sdk/cli/src/templates/default/platforms/ios/Runner.xcodeproj
+#   - arktsx/demo/platforms/ios/Runner.xcodeproj
+#   - arktsx/chat/platforms/ios/Runner.xcodeproj
+#
+# Regenerate (xcodegen is a maintainer-only tool, never needed to build an app).
+# xcodegen resolves `src`, `Resources` and the config file relative to the
+# spec's directory, so generate in a scratch mirror of the app's
+# platforms/ios layout and copy the project out. The mirror must contain the
+# real filenames — xcodegen turns the files it finds into the project's file
+# references, and an empty src/ yields a Runner target with no sources:
+#
+#   SCRATCH=/tmp/runner-gen
+#   TEMPLATE=arktsx/sdk/cli/src/templates/default/platforms/ios
+#   rm -rf "$SCRATCH" && mkdir -p "$SCRATCH/Generated" "$SCRATCH/Config"
+#   cp arktsx/sdk/cli/src/templates/runner/Runner.yml "$SCRATCH/Runner.yml"
+#   cp -R "$TEMPLATE/src" "$SCRATCH/src"
+#   cp -R "$TEMPLATE/Resources" "$SCRATCH/Resources"
+#   touch "$SCRATCH/Generated/ArktsGenerated.xcconfig"
+#   cp "$TEMPLATE/Config/"*.xcconfig "$SCRATCH/Config/"
+#   (cd "$SCRATCH" && xcodegen --spec Runner.yml --project .)
+#   cp -R "$SCRATCH/Runner.xcodeproj" <destination>
+#
+# SDK paths and the framework search paths that used to live in
+# platforms/ios/project.yml come from platforms/ios/Generated/ArktsGenerated.xcconfig,
+# written by `arkui3 build -p ios` (arktsx/sdk/cli/src/utils/ios-glue.ts).
+# App-owned settings — first of all the ArkTS entry class — live in the
+# checked-in platforms/ios/Config/{Debug,Release}.xcconfig, which include the
+# generated file (Flutter's Debug.xcconfig/Release.xcconfig pattern). The SDK
+# template ships `ARKUI3_APP_ENTRY = {{appEntryClass}}` and `arkui3 create`
+# replaces it; the committed demo/chat projects carry their own launcher class.
+name: Runner
+
+options:
+  deploymentTarget:
+    iOS: "16.3"
+  xcodeVersion: "14.0"
+
+settings:
+  base:
+    ARCHS: arm64
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_ENABLE_OBJC_ARC: "YES"
+    ONLY_ACTIVE_ARCH: "YES"
+    TARGETED_DEVICE_FAMILY: "1,2"
+  configs:
+    Debug:
+      GCC_OPTIMIZATION_LEVEL: "0"
+      MTL_ENABLE_DEBUG_INFO: INCLUDE_SOURCE
+    Release:
+      GCC_OPTIMIZATION_LEVEL: s
+      MTL_ENABLE_DEBUG_INFO: "NO"
+
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+
+targets:
+  Runner:
+    type: application
+    platform: iOS
+    sources:
+      - path: src
+        includes:
+          - "*.mm"
+          - "*.h"
+      - path: Resources
+        includes:
+          - "*.plist"
+    settings:
+      base:
+        INFOPLIST_FILE: Resources/Info.plist
+        PRODUCT_NAME: Runner
+        PRODUCT_BUNDLE_IDENTIFIER: com.arkui3.runner
+        CONFIGURATION_BUILD_DIR: "$(SRCROOT)/build/$(CONFIGURATION)-$(PLATFORM_NAME)"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - KOALA_IOS
+    dependencies:
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: Metal.framework
+      - sdk: QuartzCore.framework
+    scheme: {}
+    preBuildScripts:
+      - name: "Embed ArkTS assets"
+        script: |
+          bash "$SRCROOT/Generated/embed-arkts.sh"
+        basedOnDependencyAnalysis: false

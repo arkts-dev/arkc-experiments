@@ -1,0 +1,18 @@
+===CASE_DESCRIPTION_START===
+DateTimeInput component with date, time, and combined date-time modes. Uses full ISO 8601 datetime values (the renderer parses these with new Date()); partial formats like "14:30" throw and blank the surface.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","dtLabel1","datePicker","dtLabel2","timePicker","dtLabel3","dateTimePicker"],"gap":8},
+    {"id":"header","component":"Text","text":"Date & Time Input","variant":"H3"},
+    {"id":"dtLabel1","component":"Text","text":"Date picker:","variant":"Caption"},
+    {"id":"datePicker","component":"DateTimeInput","enableDate":true,"enableTime":false,"value":"2026-07-15T09:00:00.000Z"},
+    {"id":"dtLabel2","component":"Text","text":"Time picker:","variant":"Caption"},
+    {"id":"timePicker","component":"DateTimeInput","enableDate":false,"enableTime":true,"value":"2026-07-08T14:30:00.000Z"},
+    {"id":"dtLabel3","component":"Text","text":"Date & time picker:","variant":"Caption"},
+    {"id":"dateTimePicker","component":"DateTimeInput","enableDate":true,"enableTime":true,"value":"2026-07-08T09:00:00.000Z"}
+  ]}}
+]
+===CASE_JSON_END===

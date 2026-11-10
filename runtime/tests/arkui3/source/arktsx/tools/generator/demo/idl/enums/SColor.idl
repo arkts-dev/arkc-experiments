@@ -1,0 +1,9 @@
+package SColor;
+
+// Synthetic primary-colour enum used by S_AllEnum and S_WithEnum.
+dictionary SColor {
+    number RED = 0;
+    number GREEN = 1;
+    number BLUE = 2;
+    number ALPHA = 3;
+};

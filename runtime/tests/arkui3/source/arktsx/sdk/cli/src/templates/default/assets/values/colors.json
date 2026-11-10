@@ -1,0 +1,10 @@
+{
+    "accent": "#00FFFF",
+    "tip": "#2E7D32",
+    "light": {
+        "text": "#333333"
+    },
+    "dark": {
+        "text": "#CCCCCC"
+    }
+}

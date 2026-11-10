@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+hardlist:
+- name: "disallow_implicit_export"
+  paths:
+  - ".*/test/xts/acts/arkcompiler/arkts_module_test/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_noui/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_ux_five/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/.*"
+  - ".*/test/xts/acts/web/.*"
+
+- name: "explicit_export"
+  paths:
+  - ".*/developtools/.*"
+  - ".*/base/inputmethod/.*"
+  # - ".*/base/global/.*" Issue #34039
+  - ".*/base/hiviewdfx/.*"
+  - ".*/base/testfwk/.*"
+  # - ".*/base/security/certificate_manager/.*" Issue #34039
+  - ".*/base/security/access_token/.*"
+  - ".*/base/web/webview/.*"
+  - ".*/foundation/barrierfree/.*"
+  - ".*/foundation/ability/ability_runtime/.*"
+  - ".*/foundation/ability/dmsfwk/.*"
+  - ".*/foundation/ability/form_fwk/.*"
+  # - ".*/foundation/arkui/ace_engine/.*" Issue #34039
+  # - ".*/test/xts/acts/arkcompiler/arkts_module_test/.*" Issue #34039
+  - ".*/test/xts/acts/arkui/ace_c_arkui_test_api15_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_component_apilack_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_component_common_attrss/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_component_seven/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_noui/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_XNode/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_animation/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_commonAttrsDialog/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_commonAttrsLayout/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_commonAttrsOther/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_commonAttrsVisual/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_commonEvents/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_common_undefined_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_dialog/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_dialog_undefined_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_draw/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_imageText/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_information/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_keyboardShortcut/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_layout/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_modifier_noWear_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_modifier_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_navigation/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_navigation_undefined_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_parallel_static/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_performance/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_picker/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_platform/.*"
+  - ".*/test/xts/acts/arkui/ace_ets_module_ui/ace_ets_module_richeditor_undefined_static/.*"
+
+- name: "override_field"
+  paths:
+  - ".*/ability/ability_runtime/frameworks/ets/ets/.+\\.ets"
+  - ".*/ability/form_fwk/frameworks/ets/.+\\.ets"
+
+- name: "export_type_anno"
+  paths:
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin011_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/esbuiltin001_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/esbuiltin002_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtinsarraytest_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/json_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/map_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/number_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/regexp_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/set_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/sparsearray_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/string_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/typeArray_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/util_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/bitVector_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/stringDecoder_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/buffer_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/com_uri_standard_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/global_standard_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/stream_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/util_types_standard_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/base_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin003_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin005_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin006_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin007_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin008_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin009_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtinsupply_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/com_container_standard_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/com_url_standard_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/decmial_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/arkts_static/xml_standard_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/array_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin001_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin002_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin004_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/builtin010_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/dataview_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/builtin_static/date_standard_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/concurrency_static/message_test_static/.*"
+  - ".*/test/xts/acts/commonlibrary/ets_utils/utils_static/concurrency_static/promise_second_test_static/.*"
+  - ".*/test/xts/acts/account/.*"

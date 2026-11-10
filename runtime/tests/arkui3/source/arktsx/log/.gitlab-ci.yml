@@ -1,0 +1,11 @@
+test:log:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - build:native-workspace
+  script:
+    - cd arktsx/log
+    - npm run test:all

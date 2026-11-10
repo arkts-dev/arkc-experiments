@@ -1,0 +1,24 @@
+===CASE_DESCRIPTION_START===
+CheckBox component with different checked states. Demonstrates checkbox with data model binding.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","cb1","cb2","cb3","cb4"],"gap":8},
+    {"id":"header","component":"Text","text":"CheckBox Selection","variant":"H3"},
+    {"id":"cb1","component":"CheckBox","label":{"path":"/cb1/label"},"value":{"path":"/cb1/value"}},
+    {"id":"cb2","component":"CheckBox","label":{"path":"/cb2/label"},"value":{"path":"/cb2/value"}},
+    {"id":"cb3","component":"CheckBox","label":{"path":"/cb3/label"},"value":{"path":"/cb3/value"}},
+    {"id":"cb4","component":"CheckBox","label":{"path":"/cb4/label"},"value":{"path":"/cb4/value"}}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb1/label","value":"Subscribe to newsletter"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb1/value","value":true}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb2/label","value":"Enable notifications"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb2/value","value":false}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb3/label","value":"Dark mode"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb3/value","value":true}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb4/label","value":"Remember me"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/cb4/value","value":false}}
+]
+===CASE_JSON_END===

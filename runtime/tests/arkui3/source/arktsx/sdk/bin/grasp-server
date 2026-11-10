@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#
+# Invokes the koala-grasp MCP server. Path resolved relative to this script's
+# location — no environment variable required.
+#
+# Two layouts are supported:
+#   - dist:   <SDK_ROOT>/bin/  -> ../node_modules/koala-grasp/...
+#   - source: arktsx/sdk/bin/  -> ../../../node_modules/koala-grasp/...
+
+set -u
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+CANDIDATES=(
+  "$DIR/../node_modules/koala-grasp/dist/grasp-server.js"
+  "$DIR/../../../node_modules/koala-grasp/dist/grasp-server.js"
+)
+
+for candidate in "${CANDIDATES[@]}"; do
+  if [ -f "$candidate" ]; then
+    exec node "$candidate" "$@"
+  fi
+done
+
+echo "error: grasp-server.js not found near $DIR" >&2
+echo "       tried ../node_modules/koala-grasp/dist/grasp-server.js" >&2
+echo "            ../../../node_modules/koala-grasp/dist/grasp-server.js" >&2
+exit 2

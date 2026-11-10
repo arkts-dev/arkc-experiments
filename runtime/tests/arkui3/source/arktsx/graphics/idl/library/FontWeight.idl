@@ -1,0 +1,15 @@
+package FontWeight;
+
+dictionary FontWeight {
+    number INVISIBLE = 0;
+    number THIN = 100;
+    number EXTRA_LIGHT = 200;
+    number LIGHT = 300;
+    number NORMAL = 400;
+    number MEDIUM = 500;
+    number SEMI_BOLD = 600;
+    number BOLD = 700;
+    number EXTRA_BOLD = 800;
+    number BLACK = 900;
+    number EXTRA_BLACK = 1000;
+};

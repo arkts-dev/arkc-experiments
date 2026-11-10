@@ -1,0 +1,41 @@
+import * as app from "./inbox";
+import * as ui from "./platform-ui.dealui-pack";
+
+// @ui-root
+export view Inbox(state: app.InboxState): View {
+  ui.Root(spacing: ui.spaceMd) {
+    ui.Text(value: "INBOX", fontSize: 22, fontWeight: 700)
+    ui.Card(kind: "elevated") {
+      ui.Column(spacing: ui.spaceMd) {
+        ui.Input(value: state.query, accessibilityLabel: "Search inbox", onSubmit: action app.Search { query: payload })
+        ForEach(state.messages, message: app.Message, key: message.id) {
+          ui.Row(spacing: ui.spaceMd) {
+            ui.Column(spacing: ui.spaceXs, flowWeight: 1) {
+              ui.Text(value: message.from, fontSize: 16, fontWeight: 600)
+              ui.Text(value: message.subject, color: "#71717A")
+            }
+            When(message.unread) {
+              ui.TaskButton(text: "Open", variant: "outlined", accessibilityLabel: "Open " + message.subject, actionPayload: message.id, onClick: action app.Open { id: payload })
+            }
+          }
+        }
+      }
+    }
+    When(state.messages.length === 0) {
+      ui.Text(value: "No messages.")
+    }
+  }
+}
+
+state {
+  messages = [{ id: "m1", from: "Dana", subject: "Q3 roadmap", unread: true }, { id: "m2", from: "Kai", subject: "Design review", unread: true }, { id: "m3", from: "Priya", subject: "Offsite notes", unread: false }]
+  query = ""
+}
+
+update Search {
+  query = payload
+}
+
+update Open {
+  opened = payload
+}

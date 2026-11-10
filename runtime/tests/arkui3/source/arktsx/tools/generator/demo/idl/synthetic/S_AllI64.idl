@@ -1,0 +1,12 @@
+package S_AllI64;
+
+// TESTS: Only i64/u64 fields.
+// Expected buffer kind: Int64.  Every field costs exactly 1 slot (no splitting).
+// Total slots: 4.
+[DataClass]
+interface S_AllI64 {
+    attribute i64 f0;
+    attribute u64 f1;
+    attribute i64 f2;
+    attribute u64 f3;
+};

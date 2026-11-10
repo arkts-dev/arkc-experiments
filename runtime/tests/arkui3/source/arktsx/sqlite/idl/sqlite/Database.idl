@@ -1,0 +1,54 @@
+package SqliteDatabase;
+import SqliteStatement.SqliteStatement as SqliteStatement;
+
+// SQLite database handle.
+//
+// Wraps a sqlite3* connection. Created via static create(), then open()
+// with a path and flags. All other methods require an open database.
+//
+// Usage:
+//   const db = SqliteDatabase.create()
+//   db.open("mydb.sqlite", SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)
+//   const stmt = db.prepare("SELECT * FROM t")
+//   // use stmt...
+//   db.close()
+//
+[Entity=Class]
+interface SqliteDatabase {
+    // Create a new database state handle (does not open a file)
+    static SqliteDatabase create();
+
+    // Open a database file. Returns SQLITE_OK (0) on success.
+    // flags: bitmask of SQLITE_OPEN_READONLY / SQLITE_OPEN_READWRITE / SQLITE_OPEN_CREATE
+    i32 open(String path, i32 flags);
+
+    // Close the database connection. Safe to call multiple times.
+    void close();
+
+    // Execute one or more SQL statements (utility wrapper around sqlite3_exec).
+    // Returns SQLITE_OK on success, or a SQLite error code.
+    i32 exec(String sql);
+
+    // Prepare a SQL statement for execution.
+    // Returns a ready-to-use SqliteStatement handle, or undefined on error.
+    (SqliteStatement or undefined) prepare(String sql);
+
+    // Get the rowid of the last successful INSERT.
+    i64 lastInsertRowid();
+
+    // Get the number of rows modified by the last INSERT/UPDATE/DELETE.
+    i32 changes();
+
+    // Get the total number of changes since the database was opened.
+    i32 totalChanges();
+
+    // Get the last error message from the database connection.
+    String errmsg();
+
+    // Set a busy timeout in milliseconds (sqlite3_busy_timeout).
+    void setBusyTimeout(i32 ms);
+
+    // Return true if the database connection is in auto-commit mode
+    // (i.e. not inside a transaction).
+    boolean isAutoCommit();
+};

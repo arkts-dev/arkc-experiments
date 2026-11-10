@@ -1,0 +1,385 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "import_tests/packages",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 24,
+            "program": "import_several_2.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 47,
+            "program": "import_several_2.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "foo",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "import_several_2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 12,
+                "program": "import_several_2.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "foo",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "import_several_2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 12,
+                "program": "import_several_2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 9,
+              "program": "import_several_2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 12,
+              "program": "import_several_2.ets"
+            }
+          }
+        },
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "foo",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 14,
+                "program": "import_several_2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 17,
+                "program": "import_several_2.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "foo",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 14,
+                "program": "import_several_2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 17,
+                "program": "import_several_2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 14,
+              "program": "import_several_2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 17,
+              "program": "import_several_2.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "import_several_2.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 48,
+          "program": "import_several_2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "import_several_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "import_several_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "import_several_2.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "import_several_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "import_several_2.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "import_several_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "import_several_2.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "import_several_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "import_several_2.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "import_several_2.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "x",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "import_several_2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "import_several_2.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CallExpression",
+              "callee": {
+                "type": "Identifier",
+                "name": "foo",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 9,
+                    "program": "import_several_2.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 12,
+                    "program": "import_several_2.ets"
+                  }
+                }
+              },
+              "arguments": [
+                {
+                  "type": "NumberLiteral",
+                  "value": 3.14,
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 13,
+                      "program": "import_several_2.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 17,
+                      "program": "import_several_2.ets"
+                    }
+                  }
+                }
+              ],
+              "optional": false,
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 9,
+                  "program": "import_several_2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 18,
+                  "program": "import_several_2.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "import_several_2.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 18,
+                "program": "import_several_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "import_several_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "import_several_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "import_several_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "import_several_2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "import_several_2.ets"
+    },
+    "end": {
+      "line": 20,
+      "column": 1,
+      "program": "import_several_2.ets"
+    }
+  }
+}
+[import_several_2.ets:16:14] Warning W125428: 'foo' has already imported

@@ -1,0 +1,31 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+cases:
+  - {type: byte, val: 1285555,   exp_out: "Semantic error ESE1050320: 1285555 won't fit in a byte"}
+  - {type: short, val: 32768,    exp_out: "Semantic error ESE1050320: 32768 won't fit in a short"}
+  - {type: int, val: 2147483648, exp_out: "Semantic error ESE1050320: 2147483648 won't fit in a int"}
+  - {type: long, val: 9223372036854775808, exp_out: "Syntax error ESY0249: Invalid number."}
+
+  - {type: void, val: 1,  exp_out: "Semantic error ESE0326: Cannot cast number literal to 'undefined'"}
+
+  - {type: byte, val: "[1, 2]",   exp_out: "Semantic error ESE0326: Cannot cast array literal to 'Byte'"}
+  - {type: short, val: "[1, 2]",  exp_out: "Semantic error ESE0326: Cannot cast array literal to 'Short'"}
+  - {type: int, val: "[1, 2]",    exp_out: "Semantic error ESE0326: Cannot cast array literal to 'Int'"}
+  - {type: long, val: "[1, 2]",   exp_out: "Semantic error ESE0326: Cannot cast array literal to 'Long'"}
+  - {type: float, val: "[1, 2]",  exp_out: "Semantic error ESE0326: Cannot cast array literal to 'Float'"}
+  - {type: double, val: "[1, 2]", exp_out: "Semantic error ESE0326: Cannot cast array literal to 'Double'"}
+
+  - {type: NumE, val: 2, decl: 'enum NumE {A, B}', exp_out: "Semantic error ESE593373: Conversion from 'Int' to 'NumE' is not supported. Please use 'EnumType.fromValue(value)'"}
+  - {type: StrE, val: "'aaa'", decl: 'enum StrE {S1 = "abc", S2 = "bbb"}', exp_out: "Semantic error ESE593373: Conversion from '\\\"aaa\\\"' to 'StrE' is not supported. Please use 'EnumType.fromValue(value)'"}

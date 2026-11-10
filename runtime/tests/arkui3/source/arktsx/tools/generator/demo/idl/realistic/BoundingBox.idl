@@ -1,0 +1,12 @@
+package BoundingBox;
+import Vec3.Vec3 as Vec3;
+
+// Axis-aligned bounding box defined by two Vec3 corners.
+// TESTS: Nested DataClass fields (two of the same type).
+// Vec3 is referenced as a pointer field → Int64 buffer kind.
+// Expected buffer kind: Int64 (2 pointer slots).
+[DataClass]
+interface BoundingBox {
+    attribute Vec3 min;
+    attribute Vec3 max;
+};

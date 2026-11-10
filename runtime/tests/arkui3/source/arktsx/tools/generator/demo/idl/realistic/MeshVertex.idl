@@ -1,0 +1,14 @@
+package MeshVertex;
+import Vec3.Vec3 as Vec3;
+import Vec2.Vec2 as Vec2;
+
+// Triangle mesh vertex: position, normal, UV texture coordinate.
+// TESTS: Three nested DataClass fields of two different types.
+// All nested refs are pointer-sized → Int64 buffer.
+// Expected buffer kind: Int64 (3 pointer slots).
+[DataClass]
+interface MeshVertex {
+    attribute Vec3 position;
+    attribute Vec3 normal;
+    attribute Vec2 uv;
+};

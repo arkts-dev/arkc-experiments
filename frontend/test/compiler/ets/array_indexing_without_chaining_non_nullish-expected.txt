@@ -1,0 +1,551 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "array_indexing_without_chaining_non_nullish.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "array_indexing_without_chaining_non_nullish.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "array_indexing_without_chaining_non_nullish.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 11,
+            "program": "array_indexing_without_chaining_non_nullish.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "array_indexing_without_chaining_non_nullish.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 11,
+          "program": "array_indexing_without_chaining_non_nullish.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "array_indexing_without_chaining_non_nullish.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "array_indexing_without_chaining_non_nullish.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "arr",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Array",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "array_indexing_without_chaining_non_nullish.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "array_indexing_without_chaining_non_nullish.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "array_indexing_without_chaining_non_nullish.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "array_indexing_without_chaining_non_nullish.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "array_indexing_without_chaining_non_nullish.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "array_indexing_without_chaining_non_nullish.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 19,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 22,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "elem",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 9,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 12,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 18,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 12,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 18,
+                    "program": "array_indexing_without_chaining_non_nullish.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 12,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 18,
+                  "program": "array_indexing_without_chaining_non_nullish.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 21,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "array_indexing_without_chaining_non_nullish.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "array_indexing_without_chaining_non_nullish.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "array_indexing_without_chaining_non_nullish.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "array_indexing_without_chaining_non_nullish.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "array_indexing_without_chaining_non_nullish.ets"
+    },
+    "end": {
+      "line": 20,
+      "column": 1,
+      "program": "array_indexing_without_chaining_non_nullish.ets"
+    }
+  }
+}

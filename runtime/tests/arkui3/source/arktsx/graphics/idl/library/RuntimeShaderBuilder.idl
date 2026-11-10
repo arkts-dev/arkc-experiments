@@ -1,0 +1,11 @@
+package RuntimeShaderBuilder;
+
+import RuntimeEffect.RuntimeEffect as RuntimeEffect;
+
+[Entity=Class]
+interface RuntimeShaderBuilder {
+    static RuntimeShaderBuilder makeFromRuntimeEffect(RuntimeEffect effect);
+    this uniformInt(String name, i32 value);
+    this uniformFloat(String name, f32 value);
+    this uniformFloat2(String name, f32 value1, f32 value2);
+};

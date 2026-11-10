@@ -1,0 +1,8 @@
+package FilterQuality;
+
+dictionary FilterQuality {
+    number NONE = 0;
+    number LOW = 1;
+    number MEDIUM = 2;
+    number HIGH = 3;
+};

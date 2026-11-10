@@ -1,0 +1,1602 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./asyncfun_lambda_lib",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 20,
+            "program": "asyncfunc_lambda_main.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 43,
+            "program": "asyncfunc_lambda_main.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "AC",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "AC",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "asyncfunc_lambda_main.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 12,
+              "program": "asyncfunc_lambda_main.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "asyncfunc_lambda_main.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 43,
+          "program": "asyncfunc_lambda_main.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./asyncfun_lambda_lib",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 20,
+            "program": "asyncfunc_lambda_main.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 43,
+            "program": "asyncfunc_lambda_main.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "BC",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "BC",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 10,
+              "program": "asyncfunc_lambda_main.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 12,
+              "program": "asyncfunc_lambda_main.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "asyncfunc_lambda_main.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 43,
+          "program": "asyncfunc_lambda_main.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./asyncfun_lambda_lib",
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 20,
+            "program": "asyncfunc_lambda_main.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 43,
+            "program": "asyncfunc_lambda_main.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "CC",
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "CC",
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 10,
+              "program": "asyncfunc_lambda_main.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 12,
+              "program": "asyncfunc_lambda_main.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "asyncfunc_lambda_main.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 43,
+          "program": "asyncfunc_lambda_main.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./asyncfun_lambda_lib",
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 20,
+            "program": "asyncfunc_lambda_main.ets"
+          },
+          "end": {
+            "line": 19,
+            "column": 43,
+            "program": "asyncfunc_lambda_main.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "DC",
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "DC",
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 10,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 12,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 10,
+              "program": "asyncfunc_lambda_main.ets"
+            },
+            "end": {
+              "line": 19,
+              "column": 12,
+              "program": "asyncfunc_lambda_main.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "asyncfunc_lambda_main.ets"
+        },
+        "end": {
+          "line": 19,
+          "column": 43,
+          "program": "asyncfunc_lambda_main.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "asyncfunc_lambda_main.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "asyncfunc_lambda_main.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 16,
+                  "program": "asyncfunc_lambda_main.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 20,
+                  "program": "asyncfunc_lambda_main.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 16,
+                      "program": "asyncfunc_lambda_main.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 20,
+                      "program": "asyncfunc_lambda_main.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": true,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 24,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 31,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 32,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 36,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 31,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 37,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 24,
+                        "program": "asyncfunc_lambda_main.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 37,
+                        "program": "asyncfunc_lambda_main.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 24,
+                      "program": "asyncfunc_lambda_main.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 37,
+                      "program": "asyncfunc_lambda_main.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "aClass",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "AC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 17,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 19,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 17,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 19,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 17,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 19,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "AC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 26,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 28,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 26,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 28,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 26,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 28,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 22,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 31,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 31,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 31,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AwaitExpression",
+                        "argument": {
+                          "type": "CallExpression",
+                          "callee": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "aClass",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 11,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 17,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "foo",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 18,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 11,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 21,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "arguments": [],
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 11,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 23,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 5,
+                            "program": "asyncfunc_lambda_main.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 23,
+                            "program": "asyncfunc_lambda_main.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 24,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "bClass",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "BC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 17,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 19,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 17,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 19,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 17,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 19,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "BC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 26,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 28,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 26,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 28,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 26,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 28,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 22,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 31,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 31,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 31,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "bClass",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 5,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 11,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "bar",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 12,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 5,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 15,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 5,
+                            "program": "asyncfunc_lambda_main.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 17,
+                            "program": "asyncfunc_lambda_main.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 18,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "cClass",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "CC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 17,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 19,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 17,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 19,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 17,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 19,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "CC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 26,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 28,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 26,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 28,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 26,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 28,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 22,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 31,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 31,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 31,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "cClass",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 5,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 11,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "baz",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 12,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 5,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 15,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 20,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 24,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 28,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 30,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 16,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 30,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 16,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 30,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 5,
+                            "program": "asyncfunc_lambda_main.ets"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 31,
+                            "program": "asyncfunc_lambda_main.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 32,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "dClass",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "DC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 32,
+                                      "column": 17,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 32,
+                                      "column": 19,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 17,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 19,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 17,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 19,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "DC",
+                                  "loc": {
+                                    "start": {
+                                      "line": 32,
+                                      "column": 26,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 32,
+                                      "column": 28,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 26,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 28,
+                                    "program": "asyncfunc_lambda_main.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 26,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 28,
+                                  "program": "asyncfunc_lambda_main.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 22,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 31,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 9,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 31,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 31,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "dClass",
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 5,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 11,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foz",
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 12,
+                                "program": "asyncfunc_lambda_main.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 33,
+                              "column": 5,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 33,
+                              "column": 15,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 33,
+                            "column": 5,
+                            "program": "asyncfunc_lambda_main.ets"
+                          },
+                          "end": {
+                            "line": 33,
+                            "column": 17,
+                            "program": "asyncfunc_lambda_main.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 5,
+                          "program": "asyncfunc_lambda_main.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 18,
+                          "program": "asyncfunc_lambda_main.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 38,
+                      "program": "asyncfunc_lambda_main.ets"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 2,
+                      "program": "asyncfunc_lambda_main.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 16,
+                    "program": "asyncfunc_lambda_main.ets"
+                  },
+                  "end": {
+                    "line": 34,
+                    "column": 2,
+                    "program": "asyncfunc_lambda_main.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 16,
+                  "program": "asyncfunc_lambda_main.ets"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 2,
+                  "program": "asyncfunc_lambda_main.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "asyncfunc_lambda_main.ets"
+              },
+              "end": {
+                "line": 34,
+                "column": 2,
+                "program": "asyncfunc_lambda_main.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "asyncfunc_lambda_main.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "asyncfunc_lambda_main.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "asyncfunc_lambda_main.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "asyncfunc_lambda_main.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "asyncfunc_lambda_main.ets"
+    },
+    "end": {
+      "line": 35,
+      "column": 1,
+      "program": "asyncfunc_lambda_main.ets"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+test:diagram:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/diagram
+    - npm run test:all || (mkdir -p build/test-failures && cp -r /tmp/diagram-* build/test-failures/ && exit 1)
+  artifacts:
+    when: on_failure
+    paths:
+      - arktsx/diagram/build/test-failures/
+    expire_in: 7 days

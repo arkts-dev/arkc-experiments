@@ -1,0 +1,41 @@
+{
+    "name": "counter-golden",
+    "setup": {
+        "kind": "ets-app",
+        "app": "qa-counter",
+        "frameWidth": 300,
+        "frameHeight": 200
+    },
+    "steps": [
+        {
+            "name": "initial count",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "counter-label" },
+            "value": "Count: 0"
+        },
+        {
+            "name": "initial frame",
+            "expect": "toMatchGolden",
+            "golden": "initial-frame"
+        },
+        {
+            "name": "increment",
+            "action": "click",
+            "selector": { "kind": "testId", "value": "inc-button" }
+        },
+        {
+            "name": "count after click",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "counter-label" },
+            "value": "Count: 1"
+        },
+        {
+            "name": "frame after click",
+            "expect": "toMatchGolden",
+            "golden": "frame-after-click"
+        }
+    ],
+    "options": {
+        "timeoutFrames": 30
+    }
+}

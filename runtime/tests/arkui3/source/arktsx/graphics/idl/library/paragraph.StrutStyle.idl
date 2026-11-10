@@ -1,0 +1,18 @@
+package paragraph.StrutStyle;
+
+import FontStyle.FontStyleBase as FontStyleBase;
+
+[Entity=Class]
+interface StrutStyle {
+    constructor(pointer ptr);
+    attribute sequence<String> fontFamilies;
+    attribute FontStyleBase fontStyle;
+    attribute f32 fontSize;
+    attribute f32 height;
+    attribute f32 leading;
+    attribute boolean enabled;
+    attribute boolean heightForced;
+    attribute boolean heightOverridden;
+    static StrutStyle make();
+    boolean equals(StrutStyle other);
+};

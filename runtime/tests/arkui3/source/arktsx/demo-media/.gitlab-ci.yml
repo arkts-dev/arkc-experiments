@@ -1,0 +1,10 @@
+test:demo-media:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:arkts-workspace
+    - build:native-workspace
+  script:
+    - cd arktsx/demo-media
+    - npm run run:headless

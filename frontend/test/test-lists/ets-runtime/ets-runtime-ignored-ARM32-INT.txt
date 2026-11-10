@@ -1,0 +1,5 @@
+# panda#11502
+nullCoalesc.ets
+
+# test only for x64
+unboxing2_x64.ets

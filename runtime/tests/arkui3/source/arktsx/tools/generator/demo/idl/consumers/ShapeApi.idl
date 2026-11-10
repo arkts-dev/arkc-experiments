@@ -1,0 +1,95 @@
+package ShapeApi;
+import Vec2.Vec2 as Vec2;
+import Rect.Rect as Rect;
+
+// Consumer interface demonstrating auto-generated direct bindings to a C library.
+//
+// All methods share a single [NativePod] interface attribute: DataClass parameters
+// and return values are passed as flat Pod structs in the C ABI (Vec2_Pod,
+// Rect_Pod), with pack/unpack codec calls emitted by the generator — no manual
+// conversion in bridge code or native overrides is required for auto-generated
+// methods.
+//
+// Methods are grouped into three tiers to illustrate the full binding story:
+//
+//   Tier 1 — auto-generated (no per-method attribute):
+//     The generator emits a complete impl_* + KOALA_INTEROP_* entry point that
+//     calls ShapeApi_<Symbol>() directly.  The thin shape_c_api.cc adapter
+//     provides those symbols by delegating to the underlying shape_* C functions.
+//     No manual code beyond the adapter is needed.
+//
+//   Tier 2 — [NativeCustom], array-based:
+//     Methods that accept or return sequence<DataClass> cannot be auto-generated
+//     because sequences have no flat C-struct ABI equivalent.  The generator
+//     emits user_impl_* forward declarations; the bodies live in
+//     demo_native_overrides.cc and call the C library's array helper functions.
+//
+//   Tier 3 — [NativeCustom], IDL-only:
+//     These methods extend the API surface with convenience operations that have
+//     no direct counterpart in the C library.  Their user_impl_* bodies either
+//     combine multiple C calls (almostEqual) or are entirely self-contained
+//     computations (circumscribedRadius).  This illustrates that [NativeCustom]
+//     is also the right tool when the C library simply does not have the function
+//     you need.
+[NativePod]
+interface ShapeApi {
+    // ─── Tier 1: auto-generated — directly bound to the C library ───────────
+
+    // Euclidean distance between two points.
+    f32 distance(Vec2 a, Vec2 b);
+
+    // Arithmetic midpoint.
+    Vec2 midpoint(Vec2 a, Vec2 b);
+
+    // Linear interpolation: a + (b − a) × t.
+    Vec2 lerp(Vec2 a, Vec2 b, f32 t);
+
+    // Vector magnitude.
+    f32 vecLength(Vec2 v);
+
+    // Unit vector in the same direction; {0,0} for the zero vector.
+    Vec2 normalize(Vec2 v);
+
+    // Dot product.
+    f32 dot(Vec2 a, Vec2 b);
+
+    // Smallest normalised bounding box that contains both corner points.
+    Rect makeBounds(Vec2 topLeft, Vec2 bottomRight);
+
+    // True if two bounding boxes intersect or share an edge.
+    boolean boundsOverlap(Rect a, Rect b);
+
+    // Width × height.  Returns 0 for degenerate / negative-size boxes.
+    f32 boundsArea(Rect r);
+
+    // Clamp a point to lie inside or on the edge of the bounding box.
+    Vec2 clampPoint(Vec2 p, Rect bounds);
+
+    // ─── Tier 2: [NativeCustom] — array methods ──────────────────────────────
+
+    // Arithmetic mean of a sequence of points.
+    [NativeCustom]
+    Vec2 centroid(sequence<Vec2> points);
+
+    // Total length of a polyline (sum of segment lengths).
+    [NativeCustom]
+    f32 pathLength(sequence<Vec2> path);
+
+    // Resample a polyline so no segment exceeds maxSegLen.
+    [NativeCustom]
+    sequence<Vec2> densify(sequence<Vec2> path, f32 maxSegLen);
+
+    // ─── Tier 3: [NativeCustom] — IDL-only convenience methods ──────────────
+
+    // Fuzzy equality: true if the two points are within tolerance of each other.
+    // There is no shape_almost_equal in the C library; the user_impl_ body calls
+    // shape_distance() and compares the result against the tolerance threshold.
+    [NativeCustom]
+    boolean almostEqual(Vec2 a, Vec2 b, f32 tolerance);
+
+    // Half-diagonal of the bounding box: sqrt(w²+h²) / 2.
+    // Entirely self-contained — no C library call, just a formula on the Rect
+    // fields.  Shows that user_impl_* can be a standalone computation.
+    [NativeCustom]
+    f32 circumscribedRadius(Rect r);
+};

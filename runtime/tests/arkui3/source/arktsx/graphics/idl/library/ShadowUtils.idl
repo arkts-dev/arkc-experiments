@@ -1,0 +1,12 @@
+package ShadowUtils;
+
+import CanvasBase.CanvasBase as CanvasBase;
+import Path.Path as Path;
+import Point3.Point3 as Point3;
+
+[Entity=Class]
+interface ShadowUtils {
+    static void drawShadow(CanvasBase canvas, Path path, Point3 zPlaneParams, Point3 lightPos, f32 lightRadius, i32 ambientColor, i32 spotColor, boolean transparentOccluder, boolean geometricOnly);
+    static i32 computeTonalAmbientColor(i32 ambientColor, i32 spotColor);
+    static i32 computeTonalSpotColor(i32 ambientColor, i32 spotColor);
+};

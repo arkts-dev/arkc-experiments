@@ -1,0 +1,22 @@
+package S_OptionalFields;
+
+import Easing.Easing as Easing;
+
+// TESTS: DataClass with optional (nullable) fields.
+// Current native-buffer semantics use zero / false / first-enum sentinels.
+// That is enough to exercise codegen today, but it is not full presence tracking.
+// Future work should preserve explicit presence for every optional field kind.
+// Expected buffer kind: Int32.
+[DataClass]
+interface S_OptionalFields {
+    attribute i32            required;
+    optional attribute i32   maybe_int;
+    optional attribute f32   maybe_float;
+    optional attribute i64   maybe_big;
+    optional attribute boolean maybe_flag;
+    optional attribute Easing  maybe_easing;
+
+    // TODO: uncomment when optional nested DataClass fields preserve presence
+    // instead of materializing a zero-filled value view in native-buffer mode.
+    // optional attribute Vec2 maybe_vec;
+};

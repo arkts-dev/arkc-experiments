@@ -1,0 +1,26 @@
+package Rect;
+
+[DataClass]
+interface Rect {
+    attribute f32 left;
+    attribute f32 top;
+    attribute f32 right;
+    attribute f32 bottom;
+};
+
+[DataClass]
+interface RRect {
+    attribute f32 left;
+    attribute f32 top;
+    attribute f32 right;
+    attribute f32 bottom;
+
+    attribute f32 radii0;
+    attribute f32 radii1;
+    attribute f32 radii2;
+    attribute f32 radii3;
+    attribute f32 radii4;
+    attribute f32 radii5;
+    attribute f32 radii6;
+    attribute f32 radii7;
+};

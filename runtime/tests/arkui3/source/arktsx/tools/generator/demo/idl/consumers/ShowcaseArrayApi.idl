@@ -1,0 +1,78 @@
+package ShowcaseArrayApi;
+import Vec2.Vec2 as Vec2;
+import Vec3.Vec3 as Vec3;
+import Rect.Rect as Rect;
+import Color4f.Color4f as Color4f;
+import Transform2D.Transform2D as Transform2D;
+import MeshVertex.MeshVertex as MeshVertex;
+import AnimKeyframe.AnimKeyframe as AnimKeyframe;
+import BoundingBox.BoundingBox as BoundingBox;
+import LogEvent.LogEvent as LogEvent;
+
+// Consumer interface exercising sequence<DataClass> in every position.
+//
+// Patterns covered:
+//   - sequence<DataClass> as input only                    sumVec2s
+//   - sequence<DataClass> as return only                   makeGrid
+//   - DataClass + sequence<DataClass> in → sequence out    transformAll
+//   - sequence<DataClass> in → sequence<DataClass> out     packColors
+//   - sequence<DataClass> + single DataClass arg           filterRects
+//   - sequence<nested DataClass> return                    getMesh
+//   - sequence with mixed-buffer-kind DataClass            getKeyframes
+//   - sequence<DataClass> → primitive aggregation          totalVolume
+//   - multiple sequence<DataClass> args                    mergeBoxes
+//   - Out<sequence<DataClass>> out-parameter               batchLogEvents
+//   - Future: optional sequence<DataClass> input/return    sumMaybeVec2s / maybeGrid
+interface ShowcaseArrayApi {
+    // --- sequence<DataClass> as sole input ---
+    [NativeCustom]
+    Vec2 sumVec2s(sequence<Vec2> pts);
+
+    // --- sequence<DataClass> as sole return ---
+    [NativeCustom]
+    sequence<Vec2> makeGrid(i32 w, i32 h);
+
+    // --- single DataClass + sequence<DataClass> in → sequence out ---
+    [NativeCustom]
+    sequence<Vec2> transformAll(Transform2D t, sequence<Vec2> pts);
+
+    // --- sequence<DataClass> in + sequence<DataClass> out, same type ---
+    [NativeCustom]
+    sequence<Color4f> packColors(sequence<Color4f> cols);
+
+    // --- sequence<DataClass> + single DataClass arg → sequence return ---
+    [NativeCustom]
+    sequence<Rect> filterRects(sequence<Rect> rects, Rect clip);
+
+    // --- sequence of nested DataClass return ---
+    [NativeCustom]
+    sequence<MeshVertex> getMesh();
+
+    // --- sequence with Float64-buffer DataClass ---
+    [NativeCustom]
+    sequence<AnimKeyframe> getKeyframes();
+
+    // --- sequence<DataClass> → scalar aggregate ---
+    [NativeCustom]
+    f32 totalVolume(sequence<BoundingBox> boxes);
+
+    // --- two sequence<DataClass> args merged into one ---
+    [NativeCustom]
+    sequence<BoundingBox> mergeBoxes(sequence<BoundingBox> a, sequence<BoundingBox> b);
+
+    // --- Out<sequence<DataClass>> out-parameter ---
+    // TODO: Out<sequence<T>> is not yet supported by the generator.
+    // Workaround omitted: sequence<DataClass> return is already covered by makeGrid(), getKeyframes(), etc.
+    // void batchLogEvents(i32 count, Out<sequence<LogEvent>> events);
+
+    // --- future optional sequence<DataClass> coverage ---
+    // TODO: uncomment when `(sequence<DataClass> or undefined)` keeps pointer-array marshalling in generated native bridges.
+    // Vec2 sumMaybeVec2s((sequence<Vec2> or undefined) pts);
+    // (sequence<Vec2> or undefined) maybeGrid(boolean present, i32 w, i32 h);
+    // TODO: uncomment when method-level `optional sequence<T>` parameters are bridged correctly.
+    // Vec2 sumMaybeVec2sKw(optional sequence<Vec2> pts);
+
+    // --- sequence<Vec3> to exercise Float32 array ---
+    [NativeCustom]
+    sequence<Vec3> interpolatePath(sequence<Vec3> path, i32 steps);
+};

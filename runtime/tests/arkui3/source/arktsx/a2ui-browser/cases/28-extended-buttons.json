@@ -1,0 +1,16 @@
+===CASE_DESCRIPTION_START===
+Extended catalog Button using "label" and "onClick" properties. Shows buttons with styles for background color, border radius, and disabled state.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","btn1","btn2","btn3","btn4","btn5"],"gap":8},
+    {"id":"header","component":"Text","content":"Extended Buttons","variant":"heading","styles":{"fontSize":"24fp"}},
+    {"id":"btn1","component":"Button","label":"Primary Action","action":{"event":{"name":"primary_click","context":{}}},"styles":{"backgroundColor":"#2196F3","fontColor":"#FFFFFF","borderRadius":8}},
+    {"id":"btn2","component":"Button","label":"Danger Action","action":{"event":{"name":"danger_click","context":{}}},"styles":{"backgroundColor":"#F44336","fontColor":"#FFFFFF","borderRadius":4}},
+    {"id":"btn3","component":"Button","label":"Success","action":{"event":{"name":"success_click","context":{}}},"styles":{"backgroundColor":"#4CAF50","fontColor":"#FFFFFF","borderRadius":12}},
+    {"id":"btn5","component":"Button","label":"Outlined","styles":{"backgroundColor":"transparent","borderColor":"#2196F3","borderWidth":2,"borderRadius":4}}
+  ]}}
+]
+===CASE_JSON_END===

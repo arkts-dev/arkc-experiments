@@ -1,0 +1,11 @@
+test:utils:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - build:native-workspace
+  script:
+    - cd arktsx/utils
+    - npm run test:all

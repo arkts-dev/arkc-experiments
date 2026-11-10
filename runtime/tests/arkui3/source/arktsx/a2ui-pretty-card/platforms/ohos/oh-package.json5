@@ -1,0 +1,11 @@
+{
+  "name": "a2uiprettycard",
+  "version": "1.0.0",
+  "description": "A2UI pretty card — embeds an ArkUI3 app that renders an A2UI surface",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "arktsxcomponent": "file:./hars/arktsxcomponent.har"
+  }
+}

@@ -1,0 +1,1071 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 7,
+              "program": "cast_expressions5.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 8,
+              "program": "cast_expressions5.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 11,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 13,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 17,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 10,
+                "program": "cast_expressions5.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 17,
+                "program": "cast_expressions5.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "method",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 3,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 9,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "method",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 3,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 9,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 13,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 17,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "fn",
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 5,
+                              "program": "cast_expressions5.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 7,
+                              "program": "cast_expressions5.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "ThisExpression",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 8,
+                                  "program": "cast_expressions5.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 12,
+                                  "program": "cast_expressions5.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 13,
+                                  "program": "cast_expressions5.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 14,
+                                  "program": "cast_expressions5.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 8,
+                                "program": "cast_expressions5.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 14,
+                                "program": "cast_expressions5.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 5,
+                            "program": "cast_expressions5.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 15,
+                            "program": "cast_expressions5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "cast_expressions5.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 16,
+                          "program": "cast_expressions5.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 18,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 4,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 9,
+                    "program": "cast_expressions5.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 4,
+                    "program": "cast_expressions5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 9,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 4,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 3,
+                "program": "cast_expressions5.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 4,
+                "program": "cast_expressions5.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "method2",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 3,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "method2",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 3,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 10,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 14,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 18,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "ThisExpression",
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 12,
+                                  "program": "cast_expressions5.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 16,
+                                  "program": "cast_expressions5.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 17,
+                                  "program": "cast_expressions5.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 18,
+                                  "program": "cast_expressions5.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 12,
+                                "program": "cast_expressions5.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 18,
+                                "program": "cast_expressions5.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "toLong",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 19,
+                                "program": "cast_expressions5.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 25,
+                                "program": "cast_expressions5.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 12,
+                              "program": "cast_expressions5.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 25,
+                              "program": "cast_expressions5.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 12,
+                            "program": "cast_expressions5.ets"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 27,
+                            "program": "cast_expressions5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "cast_expressions5.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 28,
+                          "program": "cast_expressions5.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 4,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 10,
+                    "program": "cast_expressions5.ets"
+                  },
+                  "end": {
+                    "line": 31,
+                    "column": 4,
+                    "program": "cast_expressions5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 4,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 3,
+                "program": "cast_expressions5.ets"
+              },
+              "end": {
+                "line": 31,
+                "column": 4,
+                "program": "cast_expressions5.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "cast_expressions5.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "cast_expressions5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 9,
+            "program": "cast_expressions5.ets"
+          },
+          "end": {
+            "line": 32,
+            "column": 2,
+            "program": "cast_expressions5.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "cast_expressions5.ets"
+        },
+        "end": {
+          "line": 32,
+          "column": 2,
+          "program": "cast_expressions5.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "cast_expressions5.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "cast_expressions5.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "cast_expressions5.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "cast_expressions5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "cast_expressions5.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "cast_expressions5.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "globalLong",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 15,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 21,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "cast_expressions5.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 24,
+                "program": "cast_expressions5.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "fn",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "fn",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 12,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 16,
+                            "program": "cast_expressions5.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 20,
+                            "program": "cast_expressions5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 13,
+                          "program": "cast_expressions5.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 20,
+                          "program": "cast_expressions5.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 13,
+                        "program": "cast_expressions5.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 20,
+                        "program": "cast_expressions5.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 23,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 27,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Identifier",
+                        "name": "a",
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 10,
+                            "program": "cast_expressions5.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 11,
+                            "program": "cast_expressions5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 3,
+                          "program": "cast_expressions5.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 12,
+                          "program": "cast_expressions5.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 28,
+                      "program": "cast_expressions5.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "cast_expressions5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "cast_expressions5.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "cast_expressions5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "cast_expressions5.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "cast_expressions5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "cast_expressions5.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "cast_expressions5.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "cast_expressions5.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "cast_expressions5.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "cast_expressions5.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "cast_expressions5.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "cast_expressions5.ets"
+    },
+    "end": {
+      "line": 33,
+      "column": 1,
+      "program": "cast_expressions5.ets"
+    }
+  }
+}

@@ -1,0 +1,1069 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "a",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "test-object-expression.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 6,
+                "program": "test-object-expression.js"
+              }
+            }
+          },
+          "init": {
+            "type": "ObjectExpression",
+            "properties": [
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": true,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "get",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 6,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "Identifier",
+                  "name": "get",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 6,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 6,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": true,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "get",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 6,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 8,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 10,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 6,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 10,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 6,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 10,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 10,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "set",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 6,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "NumberLiteral",
+                  "value": 5,
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 8,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": true,
+                "key": {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 4,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 5,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "StringLiteral",
+                  "value": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 12,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 12,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "StringLiteral",
+                  "value": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 12,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 14,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 16,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 12,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 16,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 12,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 16,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "get",
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 16,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": true,
+                "key": {
+                  "type": "Identifier",
+                  "name": "b",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 9,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 12,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 14,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 10,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 14,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 14,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "get",
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 14,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "SpreadElement",
+                "argument": {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 6,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 7,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": true,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "NumberLiteral",
+                  "value": 42,
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 5,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 7,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 9,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 5,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 9,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 5,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 9,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 9,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "Identifier",
+                        "name": "a",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 9,
+                            "program": "test-object-expression.js"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 10,
+                            "program": "test-object-expression.js"
+                          }
+                        }
+                      }
+                    ],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 11,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 13,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 8,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 13,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 13,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "set",
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 13,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "true",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "NumberLiteral",
+                  "value": 5,
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 9,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 9,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "implements",
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 3,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 13,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "StringLiteral",
+                  "value": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 14,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 19,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 19,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 7,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "Identifier",
+                        "name": "b",
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 9,
+                            "program": "test-object-expression.js"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 10,
+                            "program": "test-object-expression.js"
+                          }
+                        }
+                      }
+                    ],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ExpressionStatement",
+                          "expression": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Super",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 12,
+                                  "program": "test-object-expression.js"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 17,
+                                  "program": "test-object-expression.js"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 18,
+                                  "program": "test-object-expression.js"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 19,
+                                  "program": "test-object-expression.js"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 12,
+                                "program": "test-object-expression.js"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 19,
+                                "program": "test-object-expression.js"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 12,
+                              "program": "test-object-expression.js"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 19,
+                              "program": "test-object-expression.js"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 11,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 20,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 8,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 20,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 8,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 20,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "set",
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 20,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              },
+              {
+                "type": "Property",
+                "method": true,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "f",
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 9,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 10,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": true,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 12,
+                          "program": "test-object-expression.js"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 14,
+                          "program": "test-object-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 10,
+                        "program": "test-object-expression.js"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 14,
+                        "program": "test-object-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 10,
+                      "program": "test-object-expression.js"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 14,
+                      "program": "test-object-expression.js"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 30,
+                    "column": 3,
+                    "program": "test-object-expression.js"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 14,
+                    "program": "test-object-expression.js"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "test-object-expression.js"
+              },
+              "end": {
+                "line": 31,
+                "column": 2,
+                "program": "test-object-expression.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 5,
+              "program": "test-object-expression.js"
+            },
+            "end": {
+              "line": 31,
+              "column": 2,
+              "program": "test-object-expression.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-object-expression.js"
+        },
+        "end": {
+          "line": 31,
+          "column": 2,
+          "program": "test-object-expression.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-object-expression.js"
+    },
+    "end": {
+      "line": 32,
+      "column": 1,
+      "program": "test-object-expression.js"
+    }
+  }
+}

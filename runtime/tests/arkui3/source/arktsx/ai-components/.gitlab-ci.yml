@@ -1,0 +1,12 @@
+test:ai-components:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/ai-components
+    - npm run test:all

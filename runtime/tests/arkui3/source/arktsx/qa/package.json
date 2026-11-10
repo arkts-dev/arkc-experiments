@@ -1,0 +1,32 @@
+{
+  "name": "@arktsx/qa",
+  "version": "0.0.1+devel",
+  "description": "UI QA toolkit: selectors, auto-wait, expectations, spec runner, golden diffs",
+  "license": "Apache-2.0",
+  "keywords": [],
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../persist && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl && npm run clean -C ../graphics && npm run clean -C ../http-client && npm run clean -C ../haptics && npm run clean -C ../framework",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../persist && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl && npm run compile -C ../graphics && npm run compile -C ../http-client && npm run compile -C ../haptics && npm run compile -C ../framework",
+    "compile:ets": "arkts build",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl && npm run copy -C ../graphics && npm run copy -C ../haptics",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- INSPECTOR ---": "",
+    "compile:inspector": "arkts build --target inspector",
+    "run:inspector": "LD_LIBRARY_PATH=../.packages arkts run inspector/main.ets --no-build",
+    "inspector:all": "npm run compile:all && npm run compile:inspector && npm run copy:deps && npm run run:inspector",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "test": "npm run test:all"
+  }
+}

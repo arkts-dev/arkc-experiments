@@ -1,0 +1,494 @@
+{
+    "copyright": [
+        "Copyright (c) 2025-2026 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 16,
+            "column": 10,
+            "endLine": 16,
+            "endColumn": 18,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 619,
+                    "end": 629,
+                    "replacementText": "",
+                    "line": 16,
+                    "column": 10,
+                    "endLine": 16,
+                    "endColumn": 18
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 16,
+            "column": 20,
+            "endLine": 16,
+            "endColumn": 30,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 629,
+                    "end": 641,
+                    "replacementText": "",
+                    "line": 16,
+                    "column": 20,
+                    "endLine": 16,
+                    "endColumn": 30
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 17,
+            "column": 10,
+            "endLine": 17,
+            "endColumn": 17,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 681,
+                    "end": 730,
+                    "replacementText": "",
+                    "line": 17,
+                    "column": 10,
+                    "endLine": 17,
+                    "endColumn": 17
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 9,
+            "endLine": 18,
+            "endColumn": 23,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 739,
+                    "end": 755,
+                    "replacementText": "",
+                    "line": 18,
+                    "column": 9,
+                    "endLine": 18,
+                    "endColumn": 23
+                },
+                {
+                    "start": 994,
+                    "end": 996,
+                    "replacementText": "taskpool",
+                    "line": 18,
+                    "column": 9,
+                    "endLine": 18,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 25,
+            "endLine": 18,
+            "endColumn": 41,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 753,
+                    "end": 771,
+                    "replacementText": "",
+                    "line": 18,
+                    "column": 25,
+                    "endLine": 18,
+                    "endColumn": 41
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 10,
+            "endLine": 19,
+            "endColumn": 23,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 813,
+                    "end": 828,
+                    "replacementText": "",
+                    "line": 19,
+                    "column": 10,
+                    "endLine": 19,
+                    "endColumn": 23
+                },
+                {
+                    "start": 1025,
+                    "end": 1027,
+                    "replacementText": "process",
+                    "line": 19,
+                    "column": 10,
+                    "endLine": 19,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 5,
+            "endLine": 25,
+            "endColumn": 36,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 5,
+            "endLine": 26,
+            "endColumn": 42,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 11,
+            "endLine": 27,
+            "endColumn": 21,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1102,
+                    "end": 1128,
+                    "replacementText": "AsyncLock",
+                    "line": 27,
+                    "column": 11,
+                    "endLine": 27,
+                    "endColumn": 21
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 44,
+            "endLine": 27,
+            "endColumn": 54,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1135,
+                    "end": 1161,
+                    "replacementText": "AsyncLock",
+                    "line": 27,
+                    "column": 44,
+                    "endLine": 27,
+                    "endColumn": 54
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 12,
+            "endLine": 28,
+            "endColumn": 14,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1176,
+                    "end": 1194,
+                    "replacementText": "AsyncLock",
+                    "line": 28,
+                    "column": 12,
+                    "endLine": 28,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 37,
+            "endLine": 28,
+            "endColumn": 39,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1201,
+                    "end": 1219,
+                    "replacementText": "AsyncLock",
+                    "line": 28,
+                    "column": 37,
+                    "endLine": 28,
+                    "endColumn": 39
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 10,
+            "endLine": 29,
+            "endColumn": 20,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1232,
+                    "end": 1258,
+                    "replacementText": "AsyncLock",
+                    "line": 29,
+                    "column": 10,
+                    "endLine": 29,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 39,
+            "endLine": 29,
+            "endColumn": 49,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1261,
+                    "end": 1287,
+                    "replacementText": "AsyncLock",
+                    "line": 29,
+                    "column": 39,
+                    "endLine": 29,
+                    "endColumn": 49
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 11,
+            "endLine": 30,
+            "endColumn": 13,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1315,
+                    "end": 1333,
+                    "replacementText": "AsyncLock",
+                    "line": 30,
+                    "column": 11,
+                    "endLine": 30,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 32,
+            "endLine": 30,
+            "endColumn": 34,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1336,
+                    "end": 1354,
+                    "replacementText": "AsyncLock",
+                    "line": 30,
+                    "column": 32,
+                    "endLine": 30,
+                    "endColumn": 34
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 5,
+            "endLine": 31,
+            "endColumn": 60,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 15,
+            "endLine": 31,
+            "endColumn": 42,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 15,
+            "endLine": 31,
+            "endColumn": 25,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1386,
+                    "end": 1413,
+                    "replacementText": "SendableLruCache",
+                    "line": 31,
+                    "column": 15,
+                    "endLine": 31,
+                    "endColumn": 25
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 5,
+            "endLine": 32,
+            "endColumn": 53,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 16,
+            "endLine": 32,
+            "endColumn": 35,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 16,
+            "endLine": 32,
+            "endColumn": 18,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1448,
+                    "end": 1467,
+                    "replacementText": "SendableLruCache",
+                    "line": 32,
+                    "column": 16,
+                    "endLine": 32,
+                    "endColumn": 18
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 34,
+            "endLine": 33,
+            "endColumn": 49,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 17,
+            "endLine": 34,
+            "endColumn": 26,
+            "problem": "NoNeedStdLibSendableContainer",
+            "autofix": [
+                {
+                    "start": 1555,
+                    "end": 1564,
+                    "replacementText": "Array",
+                    "line": 34,
+                    "column": 17,
+                    "endLine": 34,
+                    "endColumn": 26
+                }
+            ],
+            "suggest": "",
+            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 46,
+            "endLine": 34,
+            "endColumn": 55,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 9,
+            "endLine": 20,
+            "endColumn": 27,
+            "problem": "NoNeedStdLibSendableContainer",
+            "autofix": [
+                {
+                    "start": 874,
+                    "end": 935,
+                    "replacementText": "",
+                    "line": 20,
+                    "column": 9,
+                    "endLine": 20,
+                    "endColumn": 27
+                }
+            ],
+            "suggest": "",
+            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+            "severity": "ERROR"
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#
+# Invokes the arkui3 SDK CLI. Path resolved relative to this script's
+# location — no environment variable required.
+#
+# Two layouts are supported:
+#   - dist:   <SDK_ROOT>/bin/  -> ../arktsx/sdk/cli
+#   - source: arktsx/sdk/bin/  -> ../cli
+
+set -u
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+for candidate in "$DIR/../arktsx/sdk/cli" "$DIR/../cli"; do
+  if [ -d "$candidate" ]; then
+    exec node "$candidate" "$@"
+  fi
+done
+
+echo "error: arkui3 CLI not found near $DIR" >&2
+echo "       tried ../arktsx/sdk/cli and ../cli" >&2
+exit 2

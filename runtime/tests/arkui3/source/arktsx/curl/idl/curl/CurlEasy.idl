@@ -1,0 +1,53 @@
+package CurlEasy;
+import Curl.CurlCode as CurlCode;
+import Curl.Curl as Curl;
+
+interface CurlEasy {
+    // Handle management
+    static CurlEasy init();
+
+    [ForceContext]
+    void set_write_function_data(i32 callbackId);
+
+    void cleanup();
+    void reset();
+    CurlEasy duphandle();
+
+    // Option setting (multiple overloads for different types)
+    CurlCode setopt_int64(i32 option, i64 value);
+    CurlCode setopt_string(i32 option, String value);
+    CurlCode setopt_pointer(i32 option, pointer value);
+    [ForceContext]
+    CurlCode setopt_callback(i32 option, i32 callback); // Callback function pointer
+
+    // Convenience method for setting HTTP headers
+    CurlCode setopt_headers(sequence<String> headers);
+
+    // Performance
+    [ForceContext]
+    CurlCode perform();
+
+    // Socket operations
+    i32 send(buffer data, i32 offset, i32 size);
+    i32 recv(buffer data, i32 offset, i32 size);
+    i32 sendRaw(pointer data, i32 size);
+    i32 recvRaw(pointer data, i32 size);
+
+    CurlCode pause(i32 bitmask);
+
+    // Information retrieval
+    CurlCode getinfo(i32 info, pointer value);
+    String getinfo_string(i32 info);
+    i64 getinfo_long(i32 info);
+    CurlCode getinfo_double(i32 info, pointer value);
+    String get_received_data();
+
+    // URL encoding/decoding
+    static String escape(String string, i32 length);
+    static String unescape(String string, i32 length, pointer outlength);
+
+    // WebSocket operations (curl_ws_send / curl_ws_recv / curl_ws_meta)
+    i32 wsSend(pointer data, i32 size, i64 fragsize, i32 flags);
+    i32 wsRecv(pointer data, i32 size, pointer metaOut);
+    i32 wsMeta(pointer metaOut);
+};

@@ -1,0 +1,20 @@
+{
+  "name": "@arktsx/fetch",
+  "version": "0.0.1+devel",
+  "description": "Fetch API for ArkTS (wrapper around curl)",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf lib/generated build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl",
+    "compile:ets": "arkts build",
+    "all": "npm run compile:all"
+  }
+}

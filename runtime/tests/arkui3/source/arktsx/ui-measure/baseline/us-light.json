@@ -1,0 +1,1346 @@
+{
+  "schema": "ui-measure-baseline/1",
+  "profile": "us",
+  "theme": "light",
+  "cases": {
+    "00-hello-text": {
+      "status": "OK",
+      "composite": 0.6236,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.7143,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.7143, -1, 1, -1, -1, -1, 1, -1, -1, -1, 0, 0.0306, 0.0007, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "01-buttons": {
+      "status": "OK",
+      "composite": 0.6923,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.5536,
+        "churn": -1,
+        "color": 0.904,
+        "consistency": -1,
+        "contrast": 0.8,
+        "density": 0.8203,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.6667,
+        "symmetry": 0.069,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.6667, 0.8, 0.5536, 0.8203, -1, -1, -1, 0.904, -1, -1, -1, 0.069, 0.0674, 0.0554, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "02-images": {
+      "status": "OK",
+      "composite": 0.4918,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.0314,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.2,
+        "density": 0.6375,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5556,
+        "symmetry": 0.1053,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5556, 0.2, 0.0314, 0.6375, -1, -1, -1, 1, -1, -1, -1, 0.1053, 0.015, 0.0067, -1]
+      },
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "03-icons": {
+      "status": "OK",
+      "composite": 0.6988,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1111,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.6905,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 1, 0.1111, 1, -1, -1, -1, 1, -1, -1, -1, 0.6905, 0.0736, 0, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid"]
+    },
+    "04-row-column-layout": {
+      "status": "OK",
+      "composite": 0.7094,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1012,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.92,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5,
+        "symmetry": 0.3814,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5, 0.92, 0.1012, 1, -1, -1, -1, 1, -1, -1, -1, 0.3814, 0.0341, 0.001, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "05-weight-layout": {
+      "status": "OK",
+      "composite": 0.5005,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.75,
+        "density": 0.223,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.4,
+        "symmetry": 0.0556,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.4, 0.75, 0, 0.223, -1, -1, -1, 1, -1, -1, -1, 0.0556, 0.0069, 0.0003, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "06-list-with-template": {
+      "status": "OK",
+      "composite": 0.5375,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.8571,
+        "density": 0.1681,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.1042,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.8571, -1, 0.1681, -1, -1, -1, 1, -1, -1, -1, 0.1042, 0.0048, 0.0001, -1]
+      },
+      "gates": ["text-overflow on itemName", "text-overflow on itemName#2", "text-overflow on itemName#3", "text-overflow on itemName#4"],
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "spacing-on-grid", "text-overflow", "wcag-contrast"]
+    },
+    "07-divider-separator": {
+      "status": "OK",
+      "composite": 0.7489,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.6667,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.5,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 1, 0.6667, 1, -1, -1, -1, 1, -1, -1, -1, 0.5, 0.0232, 0, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid"]
+    },
+    "08-text-input": {
+      "status": "OK",
+      "composite": 0.485,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.3702,
+        "churn": -1,
+        "color": 0.8609,
+        "consistency": -1,
+        "contrast": 0.2,
+        "density": 0.8827,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.1667,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.2, 0.3702, 0.8827, -1, -1, -1, 0.8609, -1, -1, -1, 0.1667, 0.0867, 0.0762, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "09-checkbox": {
+      "status": "OK",
+      "composite": 0.8004,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 0.9675,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5,
+        "symmetry": 0.275,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5, 1, -1, 1, -1, -1, -1, 0.9675, -1, -1, -1, 0.275, 0.062, 0.0185, -1]
+      },
+      "violationRules": ["density-band", "mirror-symmetry", "spacing-on-grid"]
+    },
+    "10-choice-picker": {
+      "status": "OK",
+      "composite": 0.6675,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.0826,
+        "churn": -1,
+        "color": 0.9458,
+        "consistency": -1,
+        "contrast": 0.85,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.7391,
+        "symmetry": 0,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.7391, 0.85, 0.0826, 1, -1, -1, -1, 0.9458, -1, -1, -1, 0, 0.062, 0.0296, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "11-slider": {
+      "status": "OK",
+      "composite": 0.5625,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.0741,
+        "churn": -1,
+        "color": 0.9724,
+        "consistency": -1,
+        "contrast": 0.5,
+        "density": 0.6775,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.3,
+        "symmetry": 0.4324,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.3, 0.5, 0.0741, 0.6775, -1, -1, -1, 0.9724, -1, -1, -1, 0.4324, 0.0249, 0.0146, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "element-overlap", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "12-date-time-input": {
+      "status": "OK",
+      "composite": 0.7482,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.2203,
+        "churn": -1,
+        "color": 0.9757,
+        "consistency": -1,
+        "contrast": 0.7589,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.6232,
+        "symmetry": 0.6562,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.6232, 0.7589, 0.2203, 1, -1, -1, -1, 0.9757, -1, -1, -1, 0.6562, 0.0325, 0.0169, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "element-overlap", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "13-calendar": {
+      "status": "OK",
+      "composite": 0.7097,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1734,
+        "churn": -1,
+        "color": 0.9685,
+        "consistency": -1,
+        "contrast": 0.7857,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5882,
+        "symmetry": 0.4294,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5882, 0.7857, 0.1734, 1, -1, -1, -1, 0.9685, -1, -1, -1, 0.4294, 0.0254, 0.0173, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "element-overlap", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "14-stocks-chart": {
+      "status": "OK",
+      "composite": 0.6423,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.0584,
+        "churn": -1,
+        "color": 0.9143,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.2632,
+        "symmetry": 0.1528,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.2632, 1, 0.0584, 1, -1, -1, -1, 0.9143, -1, -1, -1, 0.1528, 0.0606, 0.0647, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid"]
+    },
+    "15-weather-forecast": {
+      "status": "OK",
+      "composite": 0.6284,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1875,
+        "churn": -1,
+        "color": 0.9931,
+        "consistency": -1,
+        "contrast": 0.05,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.96,
+        "symmetry": 0.3814,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.96, 0.05, 0.1875, 1, -1, -1, -1, 0.9931, -1, -1, -1, 0.3814, 0.1583, 0.1214, -1]
+      },
+      "gates": ["wcag-contrast on root", "wcag-contrast on root#2", "element-overlap on Root/Window[0]/Flow[0]/root/Flow[1]/Flow[0]/Flow[0]", "element-overlap on root"],
+      "violationRules": ["edge-alignment-pixel", "element-overlap", "mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "16-image-map": {
+      "status": "OK",
+      "composite": 0.4984,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.5,
+        "density": 0.4897,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.5, -1, 0.4897, -1, -1, -1, 1, -1, -1, -1, 0, 0.2876, 0.0004, -1]
+      },
+      "violationRules": ["density-band", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "17-interactive-map": {
+      "status": "OK",
+      "composite": 0.4546,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 0.9994,
+        "consistency": -1,
+        "contrast": 0.5,
+        "density": 0,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.2143,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.5, -1, 0, -1, -1, -1, 0.9994, -1, -1, -1, 0.2143, 0.47, 0.1592, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "18-tabs-navigation": {
+      "status": "OK",
+      "composite": 0.6328,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.2791,
+        "churn": -1,
+        "color": 0.8845,
+        "consistency": -1,
+        "contrast": 0.5,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.6667,
+        "symmetry": 0.1389,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.6667, 0.5, 0.2791, 1, -1, -1, -1, 0.8845, -1, -1, -1, 0.1389, 0.0933, 0.0582, -1]
+      },
+      "gates": ["wcag-contrast on root"],
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "19-cards": {
+      "status": "OK",
+      "composite": 0.5726,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.262,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.5714,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.175,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.5714, 0.262, 1, -1, -1, -1, 1, -1, -1, -1, 0.175, 0.0302, 0.0024, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "20-modal-dialog": {
+      "status": "OK",
+      "composite": 0.5663,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 0.8515,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 0.8495,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.6667, -1, 0.8495, -1, -1, -1, 0.8515, -1, -1, -1, 0, 0.0928, 0.0759, -1]
+      },
+      "violationRules": ["density-band", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "21-audio-player": {
+      "status": "OK",
+      "composite": 0.603,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 0.375,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 0.9461,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.3333,
+        "symmetry": 0.2778,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.3333, 0.6667, -1, 0.9461, -1, -1, -1, 0.375, -1, -1, -1, 0.2778, 0.0242, 0.3136, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "22-video-player": {
+      "status": "OK",
+      "composite": 0.5437,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 0.3084,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.25,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.6667, -1, 0.3084, -1, -1, -1, 1, -1, -1, -1, 0.25, 0.1555, 0.0005, -1]
+      },
+      "violationRules": ["density-band", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "23-data-binding": {
+      "status": "OK",
+      "composite": 0.6859,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.5462,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.5455,
+        "density": 0.9369,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5,
+        "symmetry": 0.3148,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5, 0.5455, 0.5462, 0.9369, -1, -1, -1, 1, -1, -1, -1, 0.3148, 0.0284, 0.0011, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "24-expressions": {
+      "status": "OK",
+      "composite": 0.6134,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 0.3145,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.25,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 1, -1, 0.3145, -1, -1, -1, 1, -1, -1, -1, 0.25, 0.0079, 0, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "spacing-on-grid"]
+    },
+    "25-server-actions": {
+      "status": "OK",
+      "composite": 0.5952,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.6421,
+        "churn": -1,
+        "color": 0.8694,
+        "consistency": -1,
+        "contrast": 0.4444,
+        "density": 0.8254,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.375,
+        "symmetry": 0.0556,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.375, 0.4444, 0.6421, 0.8254, -1, -1, -1, 0.8694, -1, -1, -1, 0.0556, 0.0832, 0.0775, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "26-local-functions": {
+      "status": "OK",
+      "composite": 0.6027,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.2,
+        "symmetry": 0.3333,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.2, 0.6667, 0, 1, -1, -1, -1, 1, -1, -1, -1, 0.3333, 0.0396, 0.0025, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "27-extended-text": {
+      "status": "OK",
+      "composite": 0.7009,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 0.9399,
+        "consistency": -1,
+        "contrast": 0.6,
+        "density": 0.6958,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": -1,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0],
+        "values": [1, 1, 0.6, 0, 0.6958, -1, -1, -1, 0.9399, -1, -1, -1, -1, 0.0747, 0.0362, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "ngo-balance", "wcag-contrast"]
+    },
+    "28-extended-buttons": {
+      "status": "OK",
+      "composite": 0.5606,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 0.6656,
+        "consistency": -1,
+        "contrast": 0.2,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.1667,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.2, 0, 1, -1, -1, -1, 0.6656, -1, -1, -1, 0.1667, 0.3508, 0.263, -1]
+      },
+      "violationRules": ["mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "29-extended-inputs": {
+      "status": "OK",
+      "composite": 0.7101,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.2597,
+        "churn": -1,
+        "color": 0.9315,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 0.9519,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.1739,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.6667, 0.2597, 0.9519, -1, -1, -1, 0.9315, -1, -1, -1, 0.1739, 0.0549, 0.0349, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "30-extended-radio-checkbox-select": {
+      "status": "OK",
+      "composite": 0.6657,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 0.9966,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 0.533,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.0303,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 1, 0, 0.533, -1, -1, -1, 0.9966, -1, -1, -1, 0.0303, 0.0122, 0.0113, -1]
+      },
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance"]
+    },
+    "31-extended-conditional-if": {
+      "status": "OK",
+      "composite": 0.7626,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 0.9599,
+        "consistency": -1,
+        "contrast": 0.6,
+        "density": 0.9536,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.1111,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.6, -1, 0.9536, -1, -1, -1, 0.9599, -1, -1, -1, 0.1111, 0.0297, 0.0617, -1]
+      },
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "wcag-contrast"]
+    },
+    "32-extended-image-stack-grid": {
+      "status": "OK",
+      "composite": 0.591,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 0,
+        "consistency": -1,
+        "contrast": 0.8333,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.2308,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.8333, 0, 1, -1, -1, -1, 0, -1, -1, -1, 0.2308, 0.3839, 0.5268, -1]
+      },
+      "gates": ["element-overlap on stackBg"],
+      "violationRules": ["edge-alignment-pixel", "element-overlap", "mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "33-extended-tabs-nav-web": {
+      "status": "OK",
+      "composite": 0.6751,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 0.4174,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.2105,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 1, 0, 0.4174, -1, -1, -1, 1, -1, -1, -1, 0.2105, 0.2154, 0.0002, -1]
+      },
+      "gates": ["element-overlap on Root/Window[0]/Flow[0]/root/tabsSection/Component[1]/Flow[0]/Flow[1]/Container[0]", "element-overlap on Root/Window[0]/Flow[0]/root/tabsSection/Component[1]/Flow[0]/Flow[1]/Container[0]/Scrollable[0]"],
+      "violationRules": ["density-band", "edge-alignment-pixel", "element-overlap", "mirror-symmetry", "ngo-balance"]
+    },
+    "34-extended-row-column-list": {
+      "status": "OK",
+      "composite": 0.6624,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.8333,
+        "density": 0.3769,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.375,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.8333, 0, 0.3769, -1, -1, -1, 1, -1, -1, -1, 0.375, 0.3558, 0.3122, -1]
+      },
+      "violationRules": ["density-band", "mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "35-surface-lifecycle": {
+      "status": "OK",
+      "composite": 0.7009,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 0.7176,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 0.8981,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5,
+        "symmetry": 0,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5, 1, -1, 0.8981, -1, -1, -1, 0.7176, -1, -1, -1, 0, 0.1567, 0.1411, -1]
+      },
+      "violationRules": ["density-band", "mirror-symmetry", "spacing-on-grid"]
+    },
+    "36-update-surface-theme": {
+      "status": "OK",
+      "composite": 0.881,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.25,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 1, -1, 1, -1, -1, -1, 1, -1, -1, -1, 0.25, 0.0472, 0, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry"]
+    },
+    "37-theme-container": {
+      "status": "OK",
+      "composite": 0.6077,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.5061,
+        "churn": -1,
+        "color": 0.9888,
+        "consistency": -1,
+        "contrast": 0.5714,
+        "density": 0.9928,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.2059,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.5714, 0.5061, 0.9928, -1, -1, -1, 0.9888, -1, -1, -1, 0.2059, 0.0275, 0.0139, -1]
+      },
+      "gates": ["wcag-contrast on l2", "wcag-contrast on d2"],
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "38-accessibility": {
+      "status": "OK",
+      "composite": 0.5348,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 0.9264,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.1111,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.6667, 0, 1, -1, -1, -1, 0.9264, -1, -1, -1, 0.1111, 0.0473, 0.0401, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "39-color-mode-theme": {
+      "status": "OK",
+      "composite": 0.6521,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": -1,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.6667,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.2,
+        "symmetry": 0.0417,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.2, 0.6667, -1, 1, -1, -1, -1, 1, -1, -1, -1, 0.0417, 0.0557, 0.0025, -1]
+      },
+      "violationRules": ["density-band", "margin-regularity", "mirror-symmetry", "spacing-on-grid", "wcag-contrast"]
+    },
+    "40-app-food-delivery": {
+      "status": "OK",
+      "composite": 0.5561,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1376,
+        "churn": -1,
+        "color": 0.9838,
+        "consistency": -1,
+        "contrast": 0.4054,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.2791,
+        "symmetry": 0.1322,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.2791, 0.4054, 0.1376, 1, -1, -1, -1, 0.9838, -1, -1, -1, 0.1322, 0.0308, 0.0108, -1]
+      },
+      "gates": ["wcag-contrast on root"],
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "41-app-dashboard": {
+      "status": "OK",
+      "composite": 0.5678,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1234,
+        "churn": -1,
+        "color": 0.9763,
+        "consistency": -1,
+        "contrast": 0.7168,
+        "density": 0,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.55,
+        "symmetry": 0.5635,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.55, 0.7168, 0.1234, 0, -1, -1, -1, 0.9763, -1, -1, -1, 0.5635, 0.1595, 0.1348, -1]
+      },
+      "gates": ["wcag-contrast on root"],
+      "violationRules": ["density-band", "edge-alignment-pixel", "element-overlap", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "42-app-extended-showcase": {
+      "status": "OK",
+      "composite": 0.6575,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.0069,
+        "churn": -1,
+        "color": 0.8126,
+        "consistency": -1,
+        "contrast": 0.8667,
+        "density": 0.7261,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.1275,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.8667, 0.0069, 0.7261, -1, -1, -1, 0.8126, -1, -1, -1, 0.1275, 0.114, 0.091, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "43-app-chat": {
+      "status": "OK",
+      "composite": 0.5062,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.5036,
+        "churn": -1,
+        "color": 0.9823,
+        "consistency": -1,
+        "contrast": 0.5,
+        "density": 0.2166,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.25,
+        "symmetry": 0.0926,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.25, 0.5, 0.5036, 0.2166, -1, -1, -1, 0.9823, -1, -1, -1, 0.0926, 0.0142, 0.0093, -1]
+      },
+      "gates": ["text-overflow on msgSender", "text-overflow on msgBody", "text-overflow on msgSender#2", "text-overflow on msgBody#2"],
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "text-overflow", "wcag-contrast"]
+    },
+    "44-data-model-manager": {
+      "status": "OK",
+      "composite": 0.4744,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.0957,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.4167,
+        "density": 0.3124,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.3846,
+        "symmetry": 0.1286,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.3846, 0.4167, 0.0957, 0.3124, -1, -1, -1, 1, -1, -1, -1, 0.1286, 0.0092, 0.0005, -1]
+      },
+      "gates": ["text-overflow on logText", "text-overflow on logText#2"],
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "text-overflow", "wcag-contrast"]
+    },
+    "45-svg-images": {
+      "status": "OK",
+      "composite": 0.5874,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.4421,
+        "churn": -1,
+        "color": 0.9875,
+        "consistency": -1,
+        "contrast": 0.0909,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.5652,
+        "symmetry": 0.175,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.5652, 0.0909, 0.4421, 1, -1, -1, -1, 0.9875, -1, -1, -1, 0.175, 0.1159, 0.0587, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "46-font-scale": {
+      "status": "OK",
+      "composite": 0.8402,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 1,
+        "density": 0.9934,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": -1,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0],
+        "values": [1, 1, 1, 0, 0.9934, -1, -1, -1, 1, -1, -1, -1, -1, 0.0563, 0, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "ngo-balance"]
+    },
+    "47-game-blocks": {
+      "status": "OK",
+      "composite": 0.6721,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1415,
+        "churn": -1,
+        "color": 0.9033,
+        "consistency": -1,
+        "contrast": 0.0278,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.8258,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.0278, 0.1415, 1, -1, -1, -1, 0.9033, -1, -1, -1, 0.8258, 0.0631, 0.1004, -1]
+      },
+      "gates": ["wcag-contrast on e0_0", "wcag-contrast on e0_1", "wcag-contrast on e0_2", "wcag-contrast on on0_3_2", "wcag-contrast on on0_4_2", "wcag-contrast on on0_5_2", "wcag-contrast on on0_6_2", "wcag-contrast on e0_7"],
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "ngo-balance", "wcag-contrast"]
+    },
+    "48-game-dino": {
+      "status": "OK",
+      "composite": 0.5942,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.1023,
+        "churn": -1,
+        "color": 0.8942,
+        "consistency": -1,
+        "contrast": 0.0727,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 1,
+        "symmetry": 0.2463,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 1, 0.0727, 0.1023, 1, -1, -1, -1, 0.8942, -1, -1, -1, 0.2463, 0.0916, 0.1193, -1]
+      },
+      "gates": ["wcag-contrast on w0_0", "wcag-contrast on w0_1", "wcag-contrast on w0_2", "wcag-contrast on w0_3", "wcag-contrast on w0_4", "wcag-contrast on w0_5", "wcag-contrast on w0_6", "wcag-contrast on w0_7"],
+      "violationRules": ["dead-space-band", "density-band", "edge-alignment-pixel", "margin-regularity", "mirror-symmetry", "ngo-balance", "wcag-contrast"]
+    },
+    "49-adaptive-grid": {
+      "status": "OK",
+      "composite": 0.5352,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.5769,
+        "density": 0.9015,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0,
+        "symmetry": 0.2556,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0, 0.5769, 0, 0.9015, -1, -1, -1, 1, -1, -1, -1, 0.2556, 0.2399, 0.1153, -1]
+      },
+      "violationRules": ["density-band", "edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    },
+    "50-grid-item": {
+      "status": "OK",
+      "composite": 0.5797,
+      "axes": {
+        "affordance": -1,
+        "alignment": 1,
+        "balance": 0.4022,
+        "churn": -1,
+        "color": 1,
+        "consistency": -1,
+        "contrast": 0.4286,
+        "density": 1,
+        "fit": -1,
+        "hierarchy": -1,
+        "spacing": 0.1364,
+        "symmetry": 0.1359,
+        "typography": -1
+      },
+      "featureVector": {
+        "version": 1,
+        "names": ["alignment", "spacing", "contrast", "balance", "density", "typography", "consistency", "churn", "color", "hierarchy", "affordance", "fit", "symmetry", "coverage", "meanSaturation", "neuralPrior"],
+        "mask": [1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0],
+        "values": [1, 0.1364, 0.4286, 0.4022, 1, -1, -1, -1, 1, -1, -1, -1, 0.1359, 0.2565, 0.1319, -1]
+      },
+      "gates": ["wcag-contrast on bbandd", "wcag-contrast on bfulld"],
+      "violationRules": ["edge-alignment-pixel", "mirror-symmetry", "ngo-balance", "spacing-on-grid", "wcag-contrast"]
+    }
+  }
+}

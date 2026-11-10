@@ -1,0 +1,271 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "x",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 6,
+            "program": "test_type_alias6.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 7,
+            "program": "test_type_alias6.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSPrimitiveType",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 10,
+            "program": "test_type_alias6.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 13,
+            "program": "test_type_alias6.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "test_type_alias6.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 13,
+          "program": "test_type_alias6.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "test_type_alias6.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "test_type_alias6.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "test_type_alias6.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "test_type_alias6.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "test_type_alias6.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "test_type_alias6.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "test_type_alias6.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "test_type_alias6.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "test_type_alias6.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "test_type_alias6.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "x",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "test_type_alias6.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "test_type_alias6.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 15.2,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 9,
+                  "program": "test_type_alias6.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "test_type_alias6.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "test_type_alias6.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 13,
+                "program": "test_type_alias6.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "test_type_alias6.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "test_type_alias6.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "test_type_alias6.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "test_type_alias6.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test_type_alias6.ets"
+    },
+    "end": {
+      "line": 18,
+      "column": 1,
+      "program": "test_type_alias6.ets"
+    }
+  }
+}
+[test_type_alias6.ets:17:5] Semantic error ESE0144: Type name 'x' used in the wrong context
+[test_type_alias6.ets:17:5] Semantic error ESE0351: Variable 'x' has already been declared.

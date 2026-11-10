@@ -1,0 +1,880 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "forUpdateCharType.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "forUpdateCharType.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "forUpdateCharType.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "forUpdateCharType.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "forUpdateCharType.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "forUpdateCharType.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "forUpdateCharType.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 22,
+                      "program": "forUpdateCharType.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "mystring",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "String",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 18,
+                                      "program": "forUpdateCharType.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 24,
+                                      "program": "forUpdateCharType.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 18,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 24,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 18,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 24,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "StringLiteral",
+                            "value": "",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 27,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 29,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "forUpdateCharType.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 29,
+                              "program": "forUpdateCharType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "forUpdateCharType.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 30,
+                          "program": "forUpdateCharType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ForUpdateStatement",
+                      "init": {
+                        "type": "VariableDeclaration",
+                        "declarations": [
+                          {
+                            "type": "VariableDeclarator",
+                            "id": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "typeAnnotation": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 15,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 19,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 12,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 13,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "init": {
+                              "type": "CharLiteral",
+                              "value": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 22,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 26,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 26,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "kind": "let",
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 8,
+                            "program": "forUpdateCharType.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 26,
+                            "program": "forUpdateCharType.ets"
+                          }
+                        }
+                      },
+                      "test": {
+                        "type": "BinaryExpression",
+                        "operator": "<=",
+                        "left": {
+                          "type": "CallExpression",
+                          "callee": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 28,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 29,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "compareTo",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 30,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 39,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 28,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 39,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "arguments": [
+                            {
+                              "type": "CharLiteral",
+                              "value": "d",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 40,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 44,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 28,
+                              "program": "forUpdateCharType.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 45,
+                              "program": "forUpdateCharType.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 49,
+                              "program": "forUpdateCharType.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 50,
+                              "program": "forUpdateCharType.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 28,
+                            "program": "forUpdateCharType.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 50,
+                            "program": "forUpdateCharType.ets"
+                          }
+                        }
+                      },
+                      "update": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "a",
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 52,
+                              "program": "forUpdateCharType.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 53,
+                              "program": "forUpdateCharType.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "CallExpression",
+                          "callee": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "BinaryExpression",
+                              "operator": "+",
+                              "left": {
+                                "type": "CallExpression",
+                                "callee": {
+                                  "type": "MemberExpression",
+                                  "object": {
+                                    "type": "Identifier",
+                                    "name": "a",
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 57,
+                                        "program": "forUpdateCharType.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 58,
+                                        "program": "forUpdateCharType.ets"
+                                      }
+                                    }
+                                  },
+                                  "property": {
+                                    "type": "Identifier",
+                                    "name": "toInt",
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 59,
+                                        "program": "forUpdateCharType.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 64,
+                                        "program": "forUpdateCharType.ets"
+                                      }
+                                    }
+                                  },
+                                  "computed": false,
+                                  "optional": false,
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 57,
+                                      "program": "forUpdateCharType.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 64,
+                                      "program": "forUpdateCharType.ets"
+                                    }
+                                  }
+                                },
+                                "arguments": [],
+                                "optional": false,
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 57,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 66,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "NumberLiteral",
+                                "value": 1,
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 69,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 70,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 56,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 71,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "toChar",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 72,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 78,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 56,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 78,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "arguments": [],
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 56,
+                              "program": "forUpdateCharType.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 80,
+                              "program": "forUpdateCharType.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 52,
+                            "program": "forUpdateCharType.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 80,
+                            "program": "forUpdateCharType.ets"
+                          }
+                        }
+                      },
+                      "body": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ExpressionStatement",
+                            "expression": {
+                              "type": "AssignmentExpression",
+                              "operator": "+=",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "mystring",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 5,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 13,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "Identifier",
+                                "name": "a",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 17,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 18,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 5,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 18,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 19,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 82,
+                            "program": "forUpdateCharType.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 4,
+                            "program": "forUpdateCharType.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 3,
+                          "program": "forUpdateCharType.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 4,
+                          "program": "forUpdateCharType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 3,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 10,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertEQ",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 11,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 19,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 3,
+                              "program": "forUpdateCharType.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 19,
+                              "program": "forUpdateCharType.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "mystring",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 20,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 28,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "StringLiteral",
+                            "value": "abcd",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 30,
+                                "program": "forUpdateCharType.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 36,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 3,
+                            "program": "forUpdateCharType.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 37,
+                            "program": "forUpdateCharType.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 3,
+                          "program": "forUpdateCharType.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 38,
+                          "program": "forUpdateCharType.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 23,
+                      "program": "forUpdateCharType.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "forUpdateCharType.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "forUpdateCharType.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "forUpdateCharType.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "forUpdateCharType.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "forUpdateCharType.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "forUpdateCharType.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "forUpdateCharType.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "forUpdateCharType.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "forUpdateCharType.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "forUpdateCharType.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "forUpdateCharType.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "forUpdateCharType.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "forUpdateCharType.ets"
+    }
+  }
+}

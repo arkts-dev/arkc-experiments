@@ -1,0 +1,25 @@
+{
+ "name": "yolov8-ui21",
+ "format": "ncnn",
+ "ncnn_version": "c189d88-r2",
+ "input": {
+  "w": 640,
+  "h": 640,
+  "c": 3,
+  "layout": "CHW",
+  "range": "0..1"
+ },
+ "preprocess": "square letterbox 640 (scaleup, center, pad 114), bilinear, /255; blob 'in0'",
+ "output": "(25,8400): rows 0-3 xywh in 640-space, rows 4-24 class sigmoids (21 UI classes); decode: xywh2xyxy + class-aware NMS conf .25 iou .5; blob 'out0'",
+ "source": "SPbU touch_target_size/yasirfaizahmed_yolov8 impl/best.pt",
+ "files": {
+  "model.param": {
+   "sha256": "fc32bd5605d66258b420e30fdacdc2f79a702e4b4850ad6e5ecab5471fda7fe6",
+   "bytes": 16555
+  },
+  "model.bin": {
+   "sha256": "44822feddce20316318f8bd5e993cda1d4d47290755dbeac85868668fa0938dd",
+   "bytes": 12140028
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+    "compileFiles": [
+        "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/harA/index.ets",
+        "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/harA/sub.ets"
+    ],
+    "packageName": "entry",
+    "moduleType": "shared",
+    "buildType": "build",
+    "buildMode": "Debug",
+    "moduleRootPath": "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/entry",
+    "sourceRoots": [
+        "./",
+        "src/main1/ets"
+    ],
+    "loaderOutPath": "./dist/out/entry",
+    "cachePath": "./dist/cache",
+    "enableDeclgenEts2Ts": false,
+    "declgenV1OutPath": "./dist/declgen/decl_ets1",
+    "declgenV2OutPath": "./dist/declgen/decl_ets2",
+    "declgenBridgeCodePath": "./dist/declgen/ets",
+    "hasMainModule": true,
+    "buildSdkPath": "${absolute_path_to_build_system}/test/mock_sdk/",
+
+    "dependencyModuleList": [
+        {
+            "packageName": "harA",
+            "moduleName": "harA",
+            "moduleType": "har",
+            "modulePath": "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/harA",
+            "sourceRoots": [
+                "./"
+            ],
+            "entryFile": "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/harA/index.ets",
+            "dependencies": [
+                "hspA"
+            ],
+            "language": "1.2"
+        },
+        {
+            "packageName": "hspA",
+            "moduleName": "hspA",
+            "moduleType": "shared",
+            "modulePath": "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/hspA",
+            "sourceRoots": [
+                "./"
+            ],
+            "entryFile": "${absolute_path_to_build_system}/test/e2e/demo_entry1.1_har1.2_hsp1.2/hspA/index.ets",
+            "language": "1.2"
+        }
+    ]
+}

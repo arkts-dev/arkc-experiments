@@ -1,0 +1,16 @@
+package EncodedImageFormat;
+
+dictionary EncodedImageFormat {
+    number BMP = 0;
+    number GIF = 1;
+    number ICO = 2;
+    number JPEG = 3;
+    number PNG = 4;
+    number WBMP = 5;
+    number WEBP = 6;
+    number PKM = 7;
+    number KTX = 8;
+    number ASTC = 9;
+    number DNG = 10;
+    number HEIF = 11;
+};

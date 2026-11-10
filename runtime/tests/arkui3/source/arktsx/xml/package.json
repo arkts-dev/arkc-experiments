@@ -1,0 +1,24 @@
+{
+  "name": "@arktsx/xml",
+  "version": "0.0.1+devel",
+  "description": "Pure ArkTS XML parser — DOM-style XmlElement tree with entity, CDATA and prolog handling",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "echo \"No deps\"",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "echo \"No deps\"",
+    "compile:ets": "arkts build",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "test": "npm run test:all"
+  }
+}

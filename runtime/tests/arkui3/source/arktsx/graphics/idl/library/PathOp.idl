@@ -1,0 +1,9 @@
+package PathOp;
+
+dictionary PathOp {
+    number DIFFERENCE = 0;
+    number INTERSECT = 1;
+    number UNION = 2;
+    number XOR = 3;
+    number REVERSE_DIFFERENCE = 4;
+};

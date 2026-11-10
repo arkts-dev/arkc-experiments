@@ -1,0 +1,112 @@
+package ShowcaseApi;
+import Vec2.Vec2 as Vec2;
+import Vec3.Vec3 as Vec3;
+import Vec4.Vec4 as Vec4;
+import Rect.Rect as Rect;
+import IRect.IRect as IRect;
+import Color.Color as Color;
+import Color4f.Color4f as Color4f;
+import Transform2D.Transform2D as Transform2D;
+import Timestamp.Timestamp as Timestamp;
+import GpuHandle.GpuHandle as GpuHandle;
+import BoundingBox.BoundingBox as BoundingBox;
+import AnimKeyframe.AnimKeyframe as AnimKeyframe;
+import LogEvent.LogEvent as LogEvent;
+
+// Consumer interface exercising every single-DataClass calling convention.
+//
+// Patterns covered:
+//   - DataClass in  → DataClass out (same type)           echoVec2
+//   - Two DataClass args, same type                        addVec2
+//   - Two different DataClass args → DataClass out         transformPoint
+//   - DataClass arg + Out<primitive> parameters            unpackRect
+//   - DataClass as Out parameter (out-return)              measureText
+//   - DataClass as sole return value                       getTimestamp
+//   - DataClass in + DataClass return (different types)    colorToVec4
+//   - DataClass + primitive mixed args                     lerp
+//   - i64-dominated DataClass return                       getGpuHandle
+//   - Two DataClass args → DataClass return (same type)    clampRect
+//   - DataClass args → primitive return                    rectContains
+//   - Pure primitive args → DataClass return               makeIRect
+//   - Cross-buffer-kind DataClass conversion               irectToRect
+//   - Mixed-kind DataClass (i64+i32+bool) return           getLogEvent
+//   - DataClass as void-return argument                    submitLogEvent
+//   - DataClass with f64 field return                      getKeyframe
+//   - Optional DataClass return                            optionalColor
+//   - Optional primitive return                            optionalCount
+//   - Optional DataClass input + return                    echoOptionalColor
+//   - Nested DataClass in and out                          echoNested
+[NativePod]
+interface ShowcaseApi {
+    // --- same-type round-trip ---
+    Vec2 echoVec2(Vec2 v);
+
+    // --- two same-type DataClass args ---
+    Vec2 addVec2(Vec2 a, Vec2 b);
+
+    // --- two different DataClass args → DataClass return ---
+    Vec2 transformPoint(Transform2D t, Vec2 p);
+
+    // --- DataClass + multiple Out<f32> parameters ---
+    void unpackRect(Rect r, Out<f32> left, Out<f32> top, Out<f32> right, Out<f32> bottom);
+
+    // --- DataClass as Out parameter (out-return) ---
+    // TODO: Out<DataClass> is not yet supported by the generator.
+    // Workaround omitted: (DataClass or undefined) return is already covered by optionalColor() below.
+    // boolean measureText(String text, Out<Rect> bounds);
+
+    // --- DataClass as sole return type ---
+    Timestamp getTimestamp();
+
+    // --- DataClass in → different DataClass return ---
+    Color4f colorToVec4(Color c);
+
+    // --- DataClass + primitive mixed args ---
+    Vec2 lerp(Vec2 a, Vec2 b, f32 t);
+
+    // --- i64-dominated DataClass return ---
+    GpuHandle getGpuHandle();
+
+    // --- two same-type DataClass args → same-type return ---
+    Rect clampRect(Rect r, Rect bounds);
+
+    // --- DataClass args → primitive return ---
+    boolean rectContains(Rect outer, Rect inner);
+
+    // --- pure primitive args → DataClass return ---
+    IRect makeIRect(i32 l, i32 t, i32 r, i32 b);
+
+    // --- cross-buffer-kind DataClass conversion (Int32 → Float32) ---
+    Rect irectToRect(IRect ir);
+
+    // --- mixed-kind DataClass (i64 + i32 + enum + bool) return ---
+    LogEvent getLogEvent();
+
+    // --- DataClass as void-return argument ---
+    void submitLogEvent(LogEvent ev);
+
+    // --- DataClass that contains an f64 field ---
+    AnimKeyframe getKeyframe(i32 idx);
+
+    // --- optional DataClass return ---
+    (Color4f or undefined) optionalColor(boolean present);
+
+    // --- optional primitive return ---
+    (i32 or undefined) optionalCount(boolean present, i32 base);
+
+    // --- optional DataClass input + optional return ---
+    (Color4f or undefined) echoOptionalColor((Color4f or undefined) color);
+
+    // --- future optional-input coverage ---
+    // TODO: uncomment when native consumer bridges preserve method-level `optional` parameters.
+    // i32 consumeOptionalCount(optional i32 value, i32 fallback);
+    // Color4f normalizeOptionalColor(optional Color4f color, f32 fallback);
+
+    // --- nested DataClass in and out ---
+    [NativeCustom]
+    BoundingBox echoNested(BoundingBox b);
+
+    // --- Vec3 and Vec4 touched at least once ---
+    Vec4 vec3ToHomogeneous(Vec3 v, f32 w);
+    Vec3 vec4ToVec3(Vec4 v);
+};

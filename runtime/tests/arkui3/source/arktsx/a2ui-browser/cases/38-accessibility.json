@@ -1,0 +1,17 @@
+===CASE_DESCRIPTION_START===
+Accessibility attributes on various components. Shows accessibility labels and descriptions on Image, Button, TextField and other interactive components.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","accImg","accBtn","accInput","accCheck"],"gap":12},
+    {"id":"header","component":"Text","text":"Accessibility Features","variant":"H3"},
+    {"id":"accImg","component":"Image","url":"resources/icons8-salad-94.png","variant":"smallFeature","accessibility":{"label":"Sample decorative image","description":"A local food icon demonstrating accessibility label and description support"}},
+    {"id":"accBtn","component":"Button","child":"accBtnL","variant":"primary","accessibility":{"label":"Submit form button","description":"Click to submit the current form data to the server"}},
+    {"id":"accBtnL","component":"Text","text":"Submit"},
+    {"id":"accInput","component":"TextField","label":"Enter email","value":"","accessibility":{"label":"Email input field","description":"Type your email address in this field"}},
+    {"id":"accCheck","component":"CheckBox","label":"I agree to terms","accessibility":{"label":"Terms agreement checkbox","description":"Check this box to agree to the terms and conditions"}}
+  ]}}
+]
+===CASE_JSON_END===

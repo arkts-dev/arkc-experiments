@@ -1,0 +1,846 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 17,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 106,
+            "problem": "ImportAfterStatement",
+            "suggest": "",
+            "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 17,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 106,
+            "problem": "InterOpImportJs",
+            "suggest": "",
+            "rule": "Importing directly from \"JS\" module is not supported (arkts-interop-js2s-import-js)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 1,
+            "endLine": 19,
+            "endColumn": 9,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 730,
+                    "end": 738,
+                    "replacementText": "foo.getProperty(\"name\")",
+                    "line": 19,
+                    "column": 1,
+                    "endLine": 19,
+                    "endColumn": 9
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 1,
+            "endLine": 20,
+            "endColumn": 17,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 739,
+                    "end": 755,
+                    "replacementText": "foo.setProperty(\"name\", ESValue.wrap(\"456\"))",
+                    "line": 20,
+                    "column": 1,
+                    "endLine": 20,
+                    "endColumn": 17
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 1,
+            "endLine": 21,
+            "endColumn": 16,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 756,
+                    "end": 771,
+                    "replacementText": "person.setProperty(\"age\", ESValue.wrap(23))",
+                    "line": 21,
+                    "column": 1,
+                    "endLine": 21,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 1,
+            "endLine": 22,
+            "endColumn": 21,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 772,
+                    "end": 792,
+                    "replacementText": "person.setProperty(\"male\", ESValue.wrap([2, 3]))",
+                    "line": 22,
+                    "column": 1,
+                    "endLine": 22,
+                    "endColumn": 21
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 1,
+            "endLine": 23,
+            "endColumn": 13,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 793,
+                    "end": 805,
+                    "replacementText": "foo.setProperty(\"age\", ESValue.wrap(12))",
+                    "line": 23,
+                    "column": 1,
+                    "endLine": 23,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 24,
+            "column": 5,
+            "endLine": 24,
+            "endColumn": 21,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 810,
+                    "end": 826,
+                    "replacementText": "foo.setProperty(\"name\", ESValue.wrap(\"456\"))",
+                    "line": 24,
+                    "column": 5,
+                    "endLine": 24,
+                    "endColumn": 21
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 24,
+            "column": 5,
+            "endLine": 24,
+            "endColumn": 13,
+            "problem": "InteropJsObjectConditionJudgment",
+            "autofix": [
+                {
+                    "replacementText": "foo.getProperty('name').toString()",
+                    "start": 810,
+                    "end": 818,
+                    "line": 24,
+                    "column": 5,
+                    "endLine": 24,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js2s-condition-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 5,
+            "endLine": 26,
+            "endColumn": 18,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 9,
+            "endLine": 26,
+            "endColumn": 18,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 855,
+                    "end": 864,
+                    "replacementText": "foo.instantiate()",
+                    "line": 26,
+                    "column": 9,
+                    "endLine": 26,
+                    "endColumn": 18
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 1,
+            "endLine": 27,
+            "endColumn": 11,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 865,
+                    "end": 875,
+                    "replacementText": "a.setProperty(\"age\", ESValue.wrap(12))",
+                    "line": 27,
+                    "column": 1,
+                    "endLine": 27,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 19,
+            "endLine": 29,
+            "endColumn": 63,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 895,
+                    "end": 939,
+                    "replacementText": "TestHelper.instantiate(ESValue.wrap(\"TEST_INSTANTIATE_JS_OBJECT\"))",
+                    "line": 29,
+                    "column": 19,
+                    "endLine": 29,
+                    "endColumn": 63
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 1,
+            "endLine": 33,
+            "endColumn": 33,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 941,
+                    "end": 1107,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\n    let machine = new Machine();\n    return machine.name === \"machine\"; // arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"machine.name === 'machine'\"))",
+                    "line": 30,
+                    "column": 1,
+                    "endLine": 33,
+                    "endColumn": 33
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 19,
+            "endLine": 31,
+            "endColumn": 32,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 984,
+                    "end": 997,
+                    "replacementText": "Machine.instantiate()",
+                    "line": 31,
+                    "column": 19,
+                    "endLine": 31,
+                    "endColumn": 32
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 12,
+            "endLine": 32,
+            "endColumn": 38,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1010,
+                    "end": 1036,
+                    "replacementText": "machine.getProperty(\"name\").areStrictlyEqual(\"machine\")",
+                    "line": 32,
+                    "column": 12,
+                    "endLine": 32,
+                    "endColumn": 38
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 12,
+            "endLine": 32,
+            "endColumn": 24,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1010,
+                    "end": 1022,
+                    "replacementText": "machine.getProperty(\"name\")",
+                    "line": 32,
+                    "column": 12,
+                    "endLine": 32,
+                    "endColumn": 24
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 1,
+            "endLine": 38,
+            "endColumn": 24,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 1110,
+                    "end": 1257,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\n    let user = new User(\"Bob\");\n    return user.id === \"Bob\"; // arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"user.id === 'Bob'\"))",
+                    "line": 35,
+                    "column": 1,
+                    "endLine": 38,
+                    "endColumn": 24
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 16,
+            "endLine": 36,
+            "endColumn": 31,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 1150,
+                    "end": 1165,
+                    "replacementText": "User.instantiate(ESValue.wrap(\"Bob\"))",
+                    "line": 36,
+                    "column": 16,
+                    "endLine": 36,
+                    "endColumn": 31
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 12,
+            "endLine": 37,
+            "endColumn": 29,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1178,
+                    "end": 1195,
+                    "replacementText": "user.getProperty(\"id\").areStrictlyEqual(\"Bob\")",
+                    "line": 37,
+                    "column": 12,
+                    "endLine": 37,
+                    "endColumn": 29
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 12,
+            "endLine": 37,
+            "endColumn": 19,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1178,
+                    "end": 1185,
+                    "replacementText": "user.getProperty(\"id\")",
+                    "line": 37,
+                    "column": 12,
+                    "endLine": 37,
+                    "endColumn": 19
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 40,
+            "column": 1,
+            "endLine": 43,
+            "endColumn": 21,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 1260,
+                    "end": 1389,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\nlet user = new User(10);\nreturn user.id === 10;// arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"user.id === 10\"))",
+                    "line": 40,
+                    "column": 1,
+                    "endLine": 43,
+                    "endColumn": 21
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 12,
+            "endLine": 41,
+            "endColumn": 24,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 1296,
+                    "end": 1308,
+                    "replacementText": "User.instantiate(ESValue.wrap(10))",
+                    "line": 41,
+                    "column": 12,
+                    "endLine": 41,
+                    "endColumn": 24
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 8,
+            "endLine": 42,
+            "endColumn": 22,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1317,
+                    "end": 1331,
+                    "replacementText": "user.getProperty(\"id\").areStrictlyEqual(10)",
+                    "line": 42,
+                    "column": 8,
+                    "endLine": 42,
+                    "endColumn": 22
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 8,
+            "endLine": 42,
+            "endColumn": 15,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1317,
+                    "end": 1324,
+                    "replacementText": "user.getProperty(\"id\")",
+                    "line": 42,
+                    "column": 8,
+                    "endLine": 42,
+                    "endColumn": 15
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 1,
+            "endLine": 48,
+            "endColumn": 23,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 1392,
+                    "end": 1536,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\n    let user = new User(123n);\n    return user.id === 123n; // arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"user.id === 123n\"))",
+                    "line": 45,
+                    "column": 1,
+                    "endLine": 48,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 46,
+            "column": 16,
+            "endLine": 46,
+            "endColumn": 30,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 1432,
+                    "end": 1446,
+                    "replacementText": "User.instantiate(ESValue.wrap(123n))",
+                    "line": 46,
+                    "column": 16,
+                    "endLine": 46,
+                    "endColumn": 30
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 47,
+            "column": 12,
+            "endLine": 47,
+            "endColumn": 28,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1459,
+                    "end": 1475,
+                    "replacementText": "user.getProperty(\"id\").areStrictlyEqual(123n)",
+                    "line": 47,
+                    "column": 12,
+                    "endLine": 47,
+                    "endColumn": 28
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 47,
+            "column": 12,
+            "endLine": 47,
+            "endColumn": 19,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1459,
+                    "end": 1466,
+                    "replacementText": "user.getProperty(\"id\")",
+                    "line": 47,
+                    "column": 12,
+                    "endLine": 47,
+                    "endColumn": 19
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 50,
+            "column": 1,
+            "endLine": 53,
+            "endColumn": 23,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 1539,
+                    "end": 1682,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\n    let user = new User(true);\n    return user.id === true;// arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"user.id === true\"))",
+                    "line": 50,
+                    "column": 1,
+                    "endLine": 53,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 51,
+            "column": 16,
+            "endLine": 51,
+            "endColumn": 30,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 1579,
+                    "end": 1593,
+                    "replacementText": "User.instantiate(ESValue.wrap(true))",
+                    "line": 51,
+                    "column": 16,
+                    "endLine": 51,
+                    "endColumn": 30
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 52,
+            "column": 12,
+            "endLine": 52,
+            "endColumn": 28,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1606,
+                    "end": 1622,
+                    "replacementText": "user.getProperty(\"id\").areStrictlyEqual(true)",
+                    "line": 52,
+                    "column": 12,
+                    "endLine": 52,
+                    "endColumn": 28
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 52,
+            "column": 12,
+            "endLine": 52,
+            "endColumn": 19,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1606,
+                    "end": 1613,
+                    "replacementText": "user.getProperty(\"id\")",
+                    "line": 52,
+                    "column": 12,
+                    "endLine": 52,
+                    "endColumn": 19
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 55,
+            "column": 1,
+            "endLine": 58,
+            "endColumn": 33,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 1685,
+                    "end": 1860,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\n    let machine = new Person(\"John\", 10);\n    return machine.name === \"machine\"; // arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"machine.name === 'machine'\"))",
+                    "line": 55,
+                    "column": 1,
+                    "endLine": 58,
+                    "endColumn": 33
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 19,
+            "endLine": 56,
+            "endColumn": 41,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 1728,
+                    "end": 1750,
+                    "replacementText": "Person.instantiate(ESValue.wrap(\"John\"), ESValue.wrap(10))",
+                    "line": 56,
+                    "column": 19,
+                    "endLine": 56,
+                    "endColumn": 41
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
+            "column": 12,
+            "endLine": 57,
+            "endColumn": 38,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1763,
+                    "end": 1789,
+                    "replacementText": "machine.getProperty(\"name\").areStrictlyEqual(\"machine\")",
+                    "line": 57,
+                    "column": 12,
+                    "endLine": 57,
+                    "endColumn": 38
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
+            "column": 12,
+            "endLine": 57,
+            "endColumn": 24,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1763,
+                    "end": 1775,
+                    "replacementText": "machine.getProperty(\"name\")",
+                    "line": 57,
+                    "column": 12,
+                    "endLine": 57,
+                    "endColumn": 24
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 1,
+            "endLine": 63,
+            "endColumn": 35,
+            "problem": "InteropCallObjectMethods",
+            "autofix": [
+                {
+                    "start": 1863,
+                    "end": 2035,
+                    "replacementText": "test_helper.invokeMethod(\"test\", ESValue.wrap(() => {\n    let employee = new Employee();\n    return employee.name === \"employee\"; // arkts-interop-js2s-access-js-prop\n}), ESValue.wrap(\"employee.name === 'employee'\"))",
+                    "line": 60,
+                    "column": 1,
+                    "endLine": 63,
+                    "endColumn": 35
+                }
+            ],
+            "suggest": "",
+            "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 61,
+            "column": 20,
+            "endLine": 61,
+            "endColumn": 34,
+            "problem": "InstantiatedJsOjbect",
+            "autofix": [
+                {
+                    "start": 1907,
+                    "end": 1921,
+                    "replacementText": "Employee.instantiate()",
+                    "line": 61,
+                    "column": 20,
+                    "endLine": 61,
+                    "endColumn": 34
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 12,
+            "endLine": 62,
+            "endColumn": 40,
+            "problem": "InteropEqualityJudgment",
+            "autofix": [
+                {
+                    "start": 1934,
+                    "end": 1962,
+                    "replacementText": "employee.getProperty(\"name\").areStrictlyEqual(\"employee\")",
+                    "line": 62,
+                    "column": 12,
+                    "endLine": 62,
+                    "endColumn": 40
+                }
+            ],
+            "suggest": "",
+            "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 12,
+            "endLine": 62,
+            "endColumn": 25,
+            "problem": "InteropObjectProperty",
+            "autofix": [
+                {
+                    "start": 1934,
+                    "end": 1947,
+                    "replacementText": "employee.getProperty(\"name\")",
+                    "line": 62,
+                    "column": 12,
+                    "endLine": 62,
+                    "endColumn": 25
+                }
+            ],
+            "suggest": "",
+            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+            "severity": "ERROR"
+        }
+    ]
+}

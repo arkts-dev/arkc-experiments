@@ -1,0 +1,620 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "instanceof_dyndecl_dynvalue.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 41,
+            "program": "instanceof_dyndecl_dynvalue.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10,
+              "program": "instanceof_dyndecl_dynvalue.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 11,
+              "program": "instanceof_dyndecl_dynvalue.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "instanceof_dyndecl_dynvalue.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 41,
+          "program": "instanceof_dyndecl_dynvalue.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests/modules/instanceof",
+        "loc": {
+          "start": {
+            "line": 21,
+            "column": 27,
+            "program": "instanceof_dyndecl_dynvalue.ets"
+          },
+          "end": {
+            "line": 21,
+            "column": 68,
+            "program": "instanceof_dyndecl_dynvalue.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "ADeclared",
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 10,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 19,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "ADeclared",
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 10,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 19,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 10,
+              "program": "instanceof_dyndecl_dynvalue.ets"
+            },
+            "end": {
+              "line": 21,
+              "column": 19,
+              "program": "instanceof_dyndecl_dynvalue.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 21,
+          "column": 1,
+          "program": "instanceof_dyndecl_dynvalue.ets"
+        },
+        "end": {
+          "line": 21,
+          "column": 68,
+          "program": "instanceof_dyndecl_dynvalue.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "instanceof_dyndecl_dynvalue.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "instanceof_dyndecl_dynvalue.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "instanceof_dyndecl_dynvalue.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "instanceof_dyndecl_dynvalue.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "instanceof_dyndecl_dynvalue.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "instanceof_dyndecl_dynvalue.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "fn",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "instanceof_dyndecl_dynvalue.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 12,
+                  "program": "instanceof_dyndecl_dynvalue.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "fn",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 12,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "o",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "ADeclared",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 16,
+                                "program": "instanceof_dyndecl_dynvalue.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 25,
+                                "program": "instanceof_dyndecl_dynvalue.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 16,
+                              "program": "instanceof_dyndecl_dynvalue.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 25,
+                              "program": "instanceof_dyndecl_dynvalue.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 16,
+                            "program": "instanceof_dyndecl_dynvalue.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 25,
+                            "program": "instanceof_dyndecl_dynvalue.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 13,
+                          "program": "instanceof_dyndecl_dynvalue.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 25,
+                          "program": "instanceof_dyndecl_dynvalue.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 13,
+                        "program": "instanceof_dyndecl_dynvalue.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 25,
+                        "program": "instanceof_dyndecl_dynvalue.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 28,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 35,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "BinaryExpression",
+                        "operator": "instanceof",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "o",
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 12,
+                              "program": "instanceof_dyndecl_dynvalue.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 13,
+                              "program": "instanceof_dyndecl_dynvalue.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "A",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 25,
+                                  "program": "instanceof_dyndecl_dynvalue.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 26,
+                                  "program": "instanceof_dyndecl_dynvalue.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 25,
+                                "program": "instanceof_dyndecl_dynvalue.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 26,
+                                "program": "instanceof_dyndecl_dynvalue.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 25,
+                              "program": "instanceof_dyndecl_dynvalue.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 26,
+                              "program": "instanceof_dyndecl_dynvalue.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 12,
+                            "program": "instanceof_dyndecl_dynvalue.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 26,
+                            "program": "instanceof_dyndecl_dynvalue.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "instanceof_dyndecl_dynvalue.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 27,
+                          "program": "instanceof_dyndecl_dynvalue.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 36,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 2,
+                      "program": "instanceof_dyndecl_dynvalue.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "instanceof_dyndecl_dynvalue.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 2,
+                    "program": "instanceof_dyndecl_dynvalue.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "instanceof_dyndecl_dynvalue.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 2,
+                  "program": "instanceof_dyndecl_dynvalue.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 1,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 2,
+                "program": "instanceof_dyndecl_dynvalue.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "instanceof_dyndecl_dynvalue.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "instanceof_dyndecl_dynvalue.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "instanceof_dyndecl_dynvalue.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "instanceof_dyndecl_dynvalue.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "instanceof_dyndecl_dynvalue.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "instanceof_dyndecl_dynvalue.ets"
+    }
+  }
+}
+[instanceof_dyndecl_dynvalue.ets:24:25] Semantic error ESE0371: Cannot find type 'A'.

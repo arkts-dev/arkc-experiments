@@ -1,0 +1,815 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./test-type-alias-call7",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 31,
+            "program": "test-type-alias-call8.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 56,
+            "program": "test-type-alias-call8.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "Callback",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 15,
+                "program": "test-type-alias-call8.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 23,
+                "program": "test-type-alias-call8.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "Callback",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 15,
+                "program": "test-type-alias-call8.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 23,
+                "program": "test-type-alias-call8.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 15,
+              "program": "test-type-alias-call8.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 23,
+              "program": "test-type-alias-call8.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-type-alias-call8.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 57,
+          "program": "test-type-alias-call8.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 7,
+              "program": "test-type-alias-call8.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 8,
+              "program": "test-type-alias-call8.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "callback",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 12,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ArrowFunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": true,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "n",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 37,
+                            "program": "test-type-alias-call8.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 40,
+                            "program": "test-type-alias-call8.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 34,
+                          "program": "test-type-alias-call8.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 40,
+                          "program": "test-type-alias-call8.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 34,
+                        "program": "test-type-alias-call8.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 40,
+                        "program": "test-type-alias-call8.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 0,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 45,
+                            "program": "test-type-alias-call8.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 46,
+                            "program": "test-type-alias-call8.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 1,
+                          "program": null
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 1,
+                          "program": null
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 33,
+                    "program": "test-type-alias-call8.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 46,
+                    "program": "test-type-alias-call8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 33,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 46,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Callback",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 22,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 30,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 22,
+                    "program": "test-type-alias-call8.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 30,
+                    "program": "test-type-alias-call8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 22,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 30,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 12,
+                "program": "test-type-alias-call8.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 46,
+                "program": "test-type-alias-call8.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "increment",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 21,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "increment",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 12,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 21,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "test-type-alias-call8.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 13,
+                                "program": "test-type-alias-call8.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "callback",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 14,
+                                "program": "test-type-alias-call8.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 22,
+                                "program": "test-type-alias-call8.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "test-type-alias-call8.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 22,
+                              "program": "test-type-alias-call8.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "NumberLiteral",
+                            "value": 1,
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 23,
+                                "program": "test-type-alias-call8.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 24,
+                                "program": "test-type-alias-call8.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 9,
+                            "program": "test-type-alias-call8.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 25,
+                            "program": "test-type-alias-call8.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 9,
+                          "program": "test-type-alias-call8.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 25,
+                          "program": "test-type-alias-call8.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 23,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 6,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 21,
+                    "program": "test-type-alias-call8.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 6,
+                    "program": "test-type-alias-call8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 21,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 6,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 12,
+                "program": "test-type-alias-call8.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 6,
+                "program": "test-type-alias-call8.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "test-type-alias-call8.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "test-type-alias-call8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 9,
+            "program": "test-type-alias-call8.ets"
+          },
+          "end": {
+            "line": 23,
+            "column": 2,
+            "program": "test-type-alias-call8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "test-type-alias-call8.ets"
+        },
+        "end": {
+          "line": 23,
+          "column": 2,
+          "program": "test-type-alias-call8.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "test-type-alias-call8.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "test-type-alias-call8.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "test-type-alias-call8.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "test-type-alias-call8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "test-type-alias-call8.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "test-type-alias-call8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "test-type-alias-call8.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "test-type-alias-call8.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "test-type-alias-call8.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "test-type-alias-call8.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "test-type-alias-call8.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "test-type-alias-call8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "test-type-alias-call8.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "test-type-alias-call8.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-type-alias-call8.ets"
+    },
+    "end": {
+      "line": 24,
+      "column": 1,
+      "program": "test-type-alias-call8.ets"
+    }
+  }
+}

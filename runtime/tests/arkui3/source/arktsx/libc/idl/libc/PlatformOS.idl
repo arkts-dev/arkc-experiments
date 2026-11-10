@@ -1,0 +1,10 @@
+package Libc;
+
+interface PlatformOS {
+    // Get current OS as integer: 0=Unknown, 1=OpenHarmony, 2=Harmony, 3=Android,
+    // 4=Linux, 5=Windows, 6=MacOS, 7=IOS, 8=Web
+    static i32 currentOS();
+    // Get system locale as BCP 47 tag (e.g. "en-US", "ar", "zh-Hans-CN").
+    // Returns "en-US" if the locale cannot be determined.
+    static String getSystemLocale();
+};

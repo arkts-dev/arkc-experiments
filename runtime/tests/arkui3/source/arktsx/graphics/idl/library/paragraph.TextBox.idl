@@ -1,0 +1,10 @@
+package paragraph.TextBox;
+
+import paragraph.Direction.Direction as Direction;
+import Rect.Rect as Rect;
+
+[DataClass]
+interface TextBox {
+    attribute Rect rect;
+    attribute Direction direction;
+};

@@ -1,0 +1,14 @@
+name: arktsx.a2ui-pretty-card
+version: 0.0.1+devel
+resolution: workspace
+
+assets:
+  - drawables/
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  arktsx.libc: "*"
+  arktsx.graphics: "*"
+  arktsx.ui: "*"

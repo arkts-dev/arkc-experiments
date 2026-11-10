@@ -1,0 +1,21 @@
+===CASE_DESCRIPTION_START===
+Color mode switching between light and dark themes. Demonstrates how surfaces handle light and dark color modes via the theming system.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"lightSurface","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"lightSurface","components":[
+    {"id":"root","component":"Column","children":["t1","t2","t3"],"gap":8},
+    {"id":"t1","component":"Text","text":"Light Mode Surface","variant":"H3"},
+    {"id":"t2","component":"Text","text":"Text renders with light theme colors","variant":"Body"},
+    {"id":"t3","component":"Text","text":"Background and text adapt to color mode","variant":"Caption"}
+  ]}},
+  {"version":"v0.9","createSurface":{"surfaceId":"darkSurface","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"darkSurface","components":[
+    {"id":"root","component":"Column","children":["d1","d2","d3"],"gap":8},
+    {"id":"d1","component":"Text","text":"Dark Mode Surface","variant":"H3"},
+    {"id":"d2","component":"Text","text":"Text renders with dark theme colors","variant":"Body"},
+    {"id":"d3","component":"Text","text":"Background and text adapt to color mode","variant":"Caption"}
+  ]}}
+]
+===CASE_JSON_END===

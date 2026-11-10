@@ -1,0 +1,558 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "lambdaExpressionWithoutBlockStatement.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "lambdaExpressionWithoutBlockStatement.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "lambdaExpressionWithoutBlockStatement.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "lambdaExpressionWithoutBlockStatement.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "lambdaExpressionWithoutBlockStatement.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 22,
+                      "program": "lambdaExpressionWithoutBlockStatement.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 12,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 15,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 10,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 10,
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 18,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 20,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 9,
+                              "program": "lambdaExpressionWithoutBlockStatement.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "lambdaExpressionWithoutBlockStatement.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 21,
+                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "y",
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 21,
+                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 12,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 21,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": true,
+                              "params": [],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 28,
+                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 31,
+                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ReturnStatement",
+                                    "argument": {
+                                      "type": "Identifier",
+                                      "name": "x",
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 35,
+                                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 36,
+                                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 1,
+                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 1,
+                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 24,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 36,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 24,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 36,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "lambdaExpressionWithoutBlockStatement.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 36,
+                              "program": "lambdaExpressionWithoutBlockStatement.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 37,
+                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 5,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "println",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 13,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 20,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 5,
+                              "program": "lambdaExpressionWithoutBlockStatement.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 20,
+                              "program": "lambdaExpressionWithoutBlockStatement.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "Identifier",
+                              "name": "y",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 21,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 22,
+                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 21,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 24,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 5,
+                            "program": "lambdaExpressionWithoutBlockStatement.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 25,
+                            "program": "lambdaExpressionWithoutBlockStatement.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 25,
+                          "program": "lambdaExpressionWithoutBlockStatement.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 23,
+                      "program": "lambdaExpressionWithoutBlockStatement.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "lambdaExpressionWithoutBlockStatement.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "lambdaExpressionWithoutBlockStatement.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "lambdaExpressionWithoutBlockStatement.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "lambdaExpressionWithoutBlockStatement.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "lambdaExpressionWithoutBlockStatement.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "lambdaExpressionWithoutBlockStatement.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "lambdaExpressionWithoutBlockStatement.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "lambdaExpressionWithoutBlockStatement.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "lambdaExpressionWithoutBlockStatement.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "lambdaExpressionWithoutBlockStatement.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "lambdaExpressionWithoutBlockStatement.ets"
+    }
+  }
+}

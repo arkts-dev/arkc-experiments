@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "outDir": "./build/abc",
+    "baseUrl": "./src/ets",
+    "package": "arktsx.sqlite",
+    "paths": {
+      "@koalaui/compat": [
+        "../../../../node_modules/@koalaui/compat/src/arkts"
+      ],
+      "@koalaui/common": [
+        "../../../../node_modules/@koalaui/common/src"
+      ],
+      "@koalaui/interop": [
+        "../../../../node_modules/@koalaui/interop/src/arkts"
+      ],
+      "@koalaui/harness": [
+        "../../../../node_modules/@koalaui/harness/src/arkts"
+      ],
+      "arktsx.utils": [
+        "../../../utils/src/ets"
+      ],
+      "arktsx.libc": [
+        "../../../libc/src/ets"
+      ],
+      "arktsx.io": [
+        "../../../io/src/ets"
+      ],
+      "arktsx.sqlite": [
+        "."
+      ]
+    }
+  },
+  "include": [
+    "./src/ets/**/*.ets"
+  ]
+}

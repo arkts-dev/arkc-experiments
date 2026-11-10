@@ -1,0 +1,131 @@
+# Copyright (c) 2025 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+cases:
+    - decl: |-
+          interface K {
+              meth(p: B, q: A, w: Object): A
+          }
+          interface I extends K {}
+          interface J extends I {
+              meth(p: A, q: Object, w: Object): Object // CTE: return type must be covariant
+          }
+      use: |-
+          return
+
+    # method returns 'this'
+    - decl: |-
+          interface K {
+              meth(p: B, q: A, w: Object): B  // CTE: Return type can be 'this' or supertype
+          }
+          interface I extends K {}
+          interface J extends I {
+              meth(p: B, q: A, w: Object): this
+          }
+      use: |-
+          return
+
+    # generics
+    - decl: |-
+          interface K {
+              meth<T extends B, U extends A, V extends Object>(p: T, q: U, w: V): A
+          }
+          interface I extends K {}
+          interface J extends I {
+              meth<T extends A, U extends Object, V extends A>(p: T, q: U, w: V): B  // CTE: Constraints must be contravariant
+          }
+      use: |-
+          return
+
+    # generic method returns 'this'
+    - decl: |-
+          interface K {
+              meth<T extends B, U extends A, V extends Object>(p: T, q: U, w: V): B // CTE: Return type can be 'this' or supertype
+          }
+          interface I extends K {}
+          interface J extends I {
+              meth<T extends A, U extends Object, V extends Any>(p: T, q: U, w: V): this
+          }
+      use: |-
+          return
+
+    # access modifier
+    - decl: |-
+          interface K {
+              meth(p: B, q: A, w: Object): A
+          }
+          interface I extends K {}
+          interface J extends I {
+              private meth(p: A, q: Object, w: Any): B {} // CTE: overridden method has weaker access privilege
+          }
+      use: |-
+          return
+
+    # No contravariance between input parameter types
+    - decl: |-
+          interface I {
+              foo(a: Any) {}
+          }
+          class C implements I {
+              override foo(a: Object) {}  // CTE: no overriding
+          }
+      use: |-
+          return
+
+    # No contravariance between input parameter types
+    - decl: |-
+          interface I {
+              foo(a: FixedArray<Any>) {}
+          }
+          class C implements I {
+              override foo(a: FixedArray<Object>) {}  // CTE: no overriding
+          }
+      use: |-
+          return
+
+    # No covariance between return types
+    - decl: |-
+          interface I {
+              foo(): Object { return 1 }
+          }
+          class C implements I {
+              override foo(): Any { return 2 }  // CTE: no overriding
+          }
+      use: |-
+          return
+
+    # No covariance between return types
+    - decl: |-
+          interface I {
+              foo(): FixedArray<Object> { return [1] }
+          }
+          class C implements I {
+              override foo(): FixedArray<Any> { return [2] }  // CTE: no overriding
+          }
+      use: |-
+          return
+
+    # Any and Object have different effective types: interface return type Object
+    # is NOT overridden by class return type Any (Any is covariant to Object) - CTE
+    - decl: |-
+          interface I {
+              foo(): Object { return 0 }
+          }
+          class Impl implements I {
+              foo(): Any { return 1 }
+          }
+          let i: I = new Impl
+      use: |-
+          let v = i.foo()
+          arktest.assertEQ(v, 0)

@@ -1,0 +1,22 @@
+===CASE_DESCRIPTION_START===
+Tabs component with multiple tab panels. Shows tab navigation with Row-based tab labels and child component switching.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","tabContent"],"gap":8},
+    {"id":"header","component":"Text","text":"Tab Navigation","variant":"H3"},
+    {"id":"tabContent","component":"Tabs","tabs":[{"title":"Profile","child":"panel1"},{"title":"Settings","child":"panel2"},{"title":"About","child":"panel3"}]},
+    {"id":"panel1","component":"Column","children":["p1t1","p1t2"],"gap":4},
+    {"id":"p1t1","component":"Text","text":"User Profile","variant":"H4"},
+    {"id":"p1t2","component":"Text","text":"Welcome to the profile tab. Here you can manage your personal information.","variant":"Body"},
+    {"id":"panel2","component":"Column","children":["p2t1","p2t2"],"gap":4},
+    {"id":"p2t1","component":"Text","text":"Application Settings","variant":"H4"},
+    {"id":"p2t2","component":"Text","text":"Configure your preferences, notifications, and privacy settings here.","variant":"Body"},
+    {"id":"panel3","component":"Column","children":["p3t1","p3t2"],"gap":4},
+    {"id":"p3t1","component":"Text","text":"About This App","variant":"H4"},
+    {"id":"p3t2","component":"Text","text":"Version 1.0.0. Built with A2UI framework.","variant":"Body"}
+  ]}}
+]
+===CASE_JSON_END===

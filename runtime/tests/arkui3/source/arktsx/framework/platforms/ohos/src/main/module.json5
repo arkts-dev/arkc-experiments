@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "arktsxcomponent",
+    "type": "har",
+    "description": "arktsxcomponent module",
+    "deviceTypes": [
+      "default"
+    ],
+    "installationFree": false
+  }
+}

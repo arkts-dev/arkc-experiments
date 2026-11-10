@@ -1,0 +1,4 @@
+option('curl_dir', type : 'string', value : '',
+    description : 'A path to curl prebuilt directory, with include and lib folders')
+option('version', type : 'string', value : '',
+    description : 'Curl version to link with')

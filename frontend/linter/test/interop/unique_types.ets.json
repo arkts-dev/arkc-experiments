@@ -1,0 +1,128 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 78,
+            "column": 7,
+            "endLine": 78,
+            "endColumn": 69,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 160,
+            "column": 7,
+            "endLine": 160,
+            "endColumn": 58,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 197,
+            "column": 52,
+            "endLine": 197,
+            "endColumn": 55,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 247,
+            "column": 54,
+            "endLine": 247,
+            "endColumn": 57,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 284,
+            "column": 7,
+            "endLine": 284,
+            "endColumn": 57,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 305,
+            "column": 7,
+            "endLine": 305,
+            "endColumn": 60,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 357,
+            "column": 7,
+            "endLine": 357,
+            "endColumn": 61,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 184,
+            "column": 3,
+            "endLine": 184,
+            "endColumn": 13,
+            "problem": "StrictDiagnostic",
+            "suggest": "Property 'myProperty' has no initializer and is not definitely assigned in the constructor.",
+            "rule": "Property 'myProperty' has no initializer and is not definitely assigned in the constructor.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 204,
+            "column": 11,
+            "endLine": 204,
+            "endColumn": 16,
+            "problem": "StrictDiagnostic",
+            "suggest": "Property '_name' has no initializer and is not definitely assigned in the constructor.",
+            "rule": "Property '_name' has no initializer and is not definitely assigned in the constructor.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 216,
+            "column": 11,
+            "endLine": 216,
+            "endColumn": 15,
+            "problem": "StrictDiagnostic",
+            "suggest": "Property '_age' has no initializer and is not definitely assigned in the constructor.",
+            "rule": "Property '_age' has no initializer and is not definitely assigned in the constructor.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 234,
+            "column": 5,
+            "endLine": 234,
+            "endColumn": 15,
+            "problem": "StrictDiagnostic",
+            "suggest": "Property 'myProperty' has no initializer and is not definitely assigned in the constructor.",
+            "rule": "Property 'myProperty' has no initializer and is not definitely assigned in the constructor.",
+            "severity": "ERROR"
+        }
+    ]
+}

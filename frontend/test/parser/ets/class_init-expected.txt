@@ -1,0 +1,551 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "class_init.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "class_init.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "x",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 17,
+                  "program": "class_init.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 18,
+                  "program": "class_init.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 20,
+                  "program": "class_init.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 23,
+                  "program": "class_init.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 17,
+                "program": "class_init.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 23,
+                "program": "class_init.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassStaticBlock",
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "<cctor>",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "class_init.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "class_init.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": true,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "C",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "class_init.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 6,
+                                "program": "class_init.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 7,
+                                "program": "class_init.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 8,
+                                "program": "class_init.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "class_init.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 8,
+                              "program": "class_init.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 2970,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 11,
+                              "program": "class_init.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 18,
+                              "program": "class_init.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "class_init.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 18,
+                            "program": "class_init.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "class_init.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 18,
+                          "program": "class_init.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 5,
+                      "program": "class_init.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "class_init.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 5,
+                    "program": "class_init.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 18,
+                    "program": "class_init.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "class_init.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 18,
+                  "program": "class_init.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 3,
+                "program": "class_init.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 4,
+                "program": "class_init.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "class_init.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "class_init.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "class_init.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "class_init.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "class_init.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "class_init.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "class_init.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "class_init.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "class_init.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "class_init.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "class_init.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 2,
+            "program": "class_init.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "class_init.ets"
+        },
+        "end": {
+          "line": 22,
+          "column": 2,
+          "program": "class_init.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "class_init.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "class_init.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "class_init.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "class_init.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "class_init.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "class_init.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "class_init.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "class_init.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "class_init.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "class_init.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "class_init.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "class_init.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "class_init.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "class_init.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "class_init.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "class_init.ets"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+package FrameInfo;
+
+import AnimationDisposalMethod.AnimationDisposalMethod as AnimationDisposalMethod;
+import BlendMode.BlendMode as BlendMode;
+import ColorAlphaType.ColorAlphaType as ColorAlphaType;
+import IRect.IRect as IRect;
+
+[Entity=Class]
+interface FrameInfo {
+    [Accessor=Getter]
+    attribute i32 requiredFrame;
+    [Accessor=Getter]
+    attribute i32 duration;
+    [Accessor=Getter]
+    attribute boolean fullyReceived;
+    [Accessor=Getter]
+    attribute ColorAlphaType alphaType;
+    [Accessor=Getter]
+    attribute boolean hasAlphaWithinBounds;
+    [Accessor=Getter]
+    attribute AnimationDisposalMethod disposalMethod;
+    [Accessor=Getter]
+    attribute BlendMode blendMode;
+    [Accessor=Getter]
+    attribute IRect frameRect;
+};

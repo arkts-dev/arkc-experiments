@@ -1,0 +1,70 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Av1Decoder;
+
+// AV1 video decoder over libgav1 (Apache-2.0 with an explicit patent grant —
+// the only codec vendored for Video Stage 1). Lives in its own package so the
+// heavy .so is loaded only when an app imports it; registration into the core
+// decoder registry happens in lib/index.ets (registerGav1Backend).
+//
+// decode() takes the raw OBU payload of one demuxer sample and writes a
+// complete RGBA frame into rgbaOut when one becomes ready. YUV -> RGBA
+// conversion happens natively, in this module, reading gav1's planes in
+// place (VideoTexture is RGBA-only; libyuv is BSD and stays out).
+//
+// Usage (worker thread only — see VideoPlayer):
+//   const d = Av1Decoder.create()
+//   d.configure(seqHeaderPtr, len, threadCount)   // 0 = VideoError.OK
+//   loop { d.decode(obuPtr, len, rgbaPtr, cap) }  // DecodeStatus
+//
+// Status codes (DecodeStatus in arktsx.video types.ets):
+//   0 FRAME_READY  — rgbaOut holds width*height*4 bytes
+//   1 NEED_MORE_INPUT — input accepted (never dropped), no frame out yet
+//   2 EOS — flush drained, nothing more buffered
+//   3 ERROR — see getLastErrorText()
+
+[Entity=Class]
+interface Av1Decoder {
+    // Create a new decoder instance
+    static Av1Decoder create();
+
+    // Configure from the codec config (IVF sequence header OBU / av1C payload).
+    // threadCount is accepted for forward compatibility but stage 1 always
+    // decodes single-threaded (non-frame-parallel; see the wrapper source) —
+    // any value is clamped to 1. Returns VideoError code.
+    i32 configure(pointer config, i32 length, i32 threadCount);
+
+    // Decode one sample's OBU payload; write an RGBA frame into rgbaOut when ready.
+    // Returns DecodeStatus code.
+    i32 decode(pointer obuData, i32 length, pointer rgbaOut, i32 capacityBytes);
+
+    // Drain frames buffered inside the decoder (after the last sample).
+    // Returns DecodeStatus code.
+    i32 flush(pointer rgbaOut, i32 capacityBytes);
+
+    // Drop pending state and return the decoder to idle (before a seek).
+    void flushToIdle();
+
+    // Coded dimensions of the last decoded frame (0 before the first frame).
+    i32 getWidth();
+    i32 getHeight();
+
+    // Human-readable text for the last failure ("" when none).
+    String getLastErrorText();
+
+    // Release all resources (also called by the finalizer)
+    void close();
+};

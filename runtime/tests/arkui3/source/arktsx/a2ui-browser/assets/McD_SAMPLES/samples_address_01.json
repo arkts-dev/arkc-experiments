@@ -1,0 +1,323 @@
+[
+  {
+    "version": "v0.9",
+    "createSurface": {
+      "surfaceId": "ui_surface",
+      "catalogId": "ohos.a2ui.extended.catalog",
+      "theme": {
+        "primaryColor": "#FF0A59F7"
+      }
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "styles": {
+            "borderRadius": 16,
+            "clip": true,
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF",
+            "height": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "title_col",
+            "addr_list"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_col",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "top": 12,
+              "bottom": 6
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 12,
+          "children": [
+            "title_row"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_row",
+          "component": "Row",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "right": 12
+            },
+            "width": "100%"
+          },
+          "itemMargin": 6,
+          "children": [
+            "title_icon",
+            "card_title"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_icon",
+          "component": "Image",
+          "styles": {
+            "width": 20,
+            "height": 20,
+            "borderRadius": 4,
+            "clip": true,
+            "flexShrink": 0,
+            "aspectRatio": 1,
+            "objectFit": "cover"
+          },
+          "src": "https://img.mcd.cn/gallery/e0d19c6f8d570a99.png"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "card_title",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": "麦当劳"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateDataModel": {
+      "surfaceId": "ui_surface",
+      "path": "/",
+      "value": {
+        "addresses": [
+          {
+            "addressId": "1036286190191990513306266480",
+            "fullAddress": "广东省东莞市博恒二路与大学路交叉口正南方向83米左右 三丫坡A区一号楼",
+            "contactDisplay": "小蔡 177****1990",
+            "showContact": "visible",
+            "showDivider": "visible"
+          },
+          {
+            "addressId": "1036311750191986261288559216",
+            "fullAddress": "广东省东莞市博恒二路与大学路交叉口正南方向83米左右 三丫坡A区一号楼",
+            "contactDisplay": "小蔡 177****1990",
+            "showContact": "visible",
+            "showDivider": "visible"
+          },
+          {
+            "addressId": "1036403980166897436384157808",
+            "fullAddress": "广东省东莞市博恒二路与大学路交叉口正南方向83米左右 三丫坡A区A区大门",
+            "contactDisplay": "小蔡 177****1990",
+            "showContact": "visible",
+            "showDivider": "visible"
+          },
+          {
+            "addressId": "1036139990138351711466765936",
+            "fullAddress": "广东省东莞市大学路8号 华为员工培训中心(三丫坡A区)A区",
+            "contactDisplay": "小蔡 177****1990",
+            "showContact": "visible",
+            "showDivider": "none"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr_list",
+          "component": "List",
+          "styles": {
+            "scrollBar": "off",
+            "visibility": "visible",
+            "width": "100%"
+          },
+          "children": {
+            "componentId": "addr",
+            "path": "/addresses"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "right": 12
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 0,
+          "children": [
+            "addr_body",
+            "addr_div"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr_body",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "top": 10,
+              "bottom": 10
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 4,
+          "children": [
+            "addr_full",
+            "addr_contact_wrap"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr_full",
+          "component": "Text",
+          "styles": {
+            "fontSize": 16,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "maxLines": 2,
+            "width": "100%",
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "fullAddress"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr_contact_wrap",
+          "component": "Row",
+          "styles": {
+            "visibility": {
+              "path": "showContact"
+            },
+            "width": "100%"
+          },
+          "children": [
+            "addr_contact"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr_contact",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#99000000",
+            "maxLines": 1,
+            "width": "100%",
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "contactDisplay"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "addr_div",
+          "component": "Divider",
+          "styles": {
+            "strokeWidth": 0.5,
+            "color": "#33000000",
+            "width": "100%",
+            "visibility": {
+              "path": "showDivider"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

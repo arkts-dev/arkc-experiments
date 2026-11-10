@@ -1,0 +1,656 @@
+[
+  {
+    "version": "v0.9",
+    "createSurface": {
+      "surfaceId": "ui_surface",
+      "catalogId": "ohos.a2ui.extended.catalog",
+      "theme": {
+        "primaryColor": "#FF0A59F7"
+      }
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "styles": {
+            "borderRadius": 16,
+            "clip": true,
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF",
+            "height": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "title_col",
+            "store_status",
+            "products_row",
+            "footer_divider_wrap",
+            "footer_pay_wrap"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_col",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "top": 12,
+              "bottom": 12
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 12,
+          "children": [
+            "title_row"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_row",
+          "component": "Row",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "right": 12
+            },
+            "width": "100%"
+          },
+          "itemMargin": 6,
+          "children": [
+            "title_icon",
+            "card_title"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_icon",
+          "component": "Image",
+          "styles": {
+            "width": 20,
+            "height": 20,
+            "borderRadius": 4,
+            "clip": true,
+            "flexShrink": 0,
+            "aspectRatio": 1,
+            "objectFit": "cover"
+          },
+          "src": "https://img.mcd.cn/gallery/e0d19c6f8d570a99.png"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "card_title",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": "麦当劳"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "store_status",
+          "component": "Row",
+          "styles": {
+            "alignItems": "top",
+            "padding": {
+              "left": 12,
+              "right": 12,
+              "bottom": 12
+            },
+            "width": "100%"
+          },
+          "itemMargin": 8,
+          "children": [
+            "store_info",
+            "order_status_wrap"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "store_info",
+          "component": "Column",
+          "styles": {
+            "width": "70%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 4,
+          "children": [
+            "store_name",
+            "store_address"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "store_name",
+          "component": "Text",
+          "styles": {
+            "fontSize": 16,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": "麦当劳南京徐庄路餐厅"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "store_address",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#99000000",
+            "maxLines": 1,
+            "visibility": "visible",
+            "textOverflow": "ellipsis"
+          },
+          "content": "玄武大道699-8号1幢102室"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "order_status_wrap",
+          "component": "Column",
+          "styles": {
+            "width": "30%",
+            "alignItems": "end",
+            "flexShrink": 0,
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "children": [
+            "order_status_red"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "order_status_red",
+          "component": "Text",
+          "styles": {
+            "fontSize": 14,
+            "fontWeight": 700,
+            "fontColor": "#FFD9121B",
+            "flexShrink": 0,
+            "textAlign": "end",
+            "maxLines": 1,
+            "visibility": "visible",
+            "textOverflow": "ellipsis"
+          },
+          "content": "订单待支付"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "products_row",
+          "component": "Row",
+          "styles": {
+            "width": "100%",
+            "justifyContent": "spaceBetween",
+            "padding": {
+              "left": 12,
+              "right": 12,
+              "bottom": 12
+            },
+            "visibility": "visible"
+          },
+          "children": [
+            "products_list",
+            "price_col"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateDataModel": {
+      "surfaceId": "ui_surface",
+      "path": "/",
+      "value": {
+        "products": [
+          {
+            "productName": "汉堡开心乐园餐",
+            "productImage": "https://menu-img.mcd.cn/pcm/prod/menu/ProductPool/product/MS_9900014719_320.png"
+          },
+          {
+            "productName": "鱼排堡开心乐园餐",
+            "productImage": "https://menu-img.mcd.cn/pcm/prod/menu/ProductPool/product/MS_9900014718_320.png"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "products_list",
+          "component": "List",
+          "styles": {
+            "listDirection": "horizontal",
+            "width": "80%",
+            "height": 78,
+            "scrollBar": "off",
+            "flexShrink": 0
+          },
+          "space": 8,
+          "children": {
+            "componentId": "prod",
+            "path": "/products"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "prod",
+          "component": "Column",
+          "styles": {
+            "width": 75,
+            "flexShrink": 0,
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 4,
+          "children": [
+            "prod_img",
+            "prod_name"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "prod_img",
+          "component": "Image",
+          "styles": {
+            "width": 75,
+            "aspectRatio": 1.334375,
+            "borderRadius": 8,
+            "clip": true,
+            "flexShrink": 0,
+            "objectFit": "cover"
+          },
+          "src": {
+            "path": "productImage"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "prod_name",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#E5000000",
+            "maxLines": 1,
+            "textAlign": "center",
+            "width": 75,
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "productName"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "price_col",
+          "component": "Column",
+          "styles": {
+            "width": "20%",
+            "alignItems": "end",
+            "flexShrink": 0,
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 4,
+          "children": [
+            "price_row",
+            "item_count"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "price_row",
+          "component": "Row",
+          "styles": {
+            "justifyContent": "end",
+            "width": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "price_sym",
+            "price_val"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "price_sym",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#E5000000",
+            "flexShrink": 0,
+            "margin": {
+              "top": 5,
+              "right": 2
+            },
+            "textOverflow": "ellipsis"
+          },
+          "content": "¥"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "price_val",
+          "component": "Text",
+          "styles": {
+            "fontSize": 16,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": "47.50"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "item_count",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#99000000",
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": "共2件"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "footer_divider_wrap",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "right": 12,
+              "bottom": 8
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "children": [
+            "footer_divider"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "footer_divider",
+          "component": "Divider",
+          "styles": {
+            "strokeWidth": 0.5,
+            "color": "#33000000",
+            "width": "100%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "footer_pay_wrap",
+          "component": "Row",
+          "styles": {
+            "justifyContent": "end",
+            "width": "100%",
+            "padding": {
+              "left": 12,
+              "right": 12,
+              "bottom": 12
+            },
+            "visibility": "visible"
+          },
+          "itemMargin": 8,
+          "children": [
+            "pay_hint_row"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pay_hint_row",
+          "component": "Row",
+          "styles": {
+            "justifyContent": "end",
+            "width": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "pay_hint_prefix",
+            "pay_hint_time",
+            "pay_hint_suffix"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pay_hint_prefix",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#99000000",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": "等待支付，请在 "
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pay_hint_time",
+          "component": "Text",
+          "styles": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "fontColor": "#FFD9121B",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": "21:01"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pay_hint_suffix",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#99000000",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": " 前完成支付"
+        }
+      ]
+    }
+  }
+]

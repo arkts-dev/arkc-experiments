@@ -1,0 +1,1447 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "boxingConversion3.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "boxingConversion3.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "primInt",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "boxingConversion3.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "boxingConversion3.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "primInt",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 21,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 24,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "boxingConversion3.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 24,
+                        "program": "boxingConversion3.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 27,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 31,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 32,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 2,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "boxingConversion3.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 2,
+                    "program": "boxingConversion3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "boxingConversion3.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 2,
+                  "program": "boxingConversion3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "boxingConversion3.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 2,
+                "program": "boxingConversion3.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "retRefShort",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "boxingConversion3.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 21,
+                  "program": "boxingConversion3.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "retRefShort",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 21,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 25,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 30,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 22,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 30,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 22,
+                        "program": "boxingConversion3.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 30,
+                        "program": "boxingConversion3.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Short",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 33,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 38,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 33,
+                        "program": "boxingConversion3.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 38,
+                        "program": "boxingConversion3.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 33,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 38,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "ETSNewClassInstanceExpression",
+                        "typeReference": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 16,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 21,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 16,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 21,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 16,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 21,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 22,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 23,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 12,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 25,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 25,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 39,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "boxingConversion3.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "boxingConversion3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "boxingConversion3.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "boxingConversion3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "boxingConversion3.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "boxingConversion3.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "boxingConversion3.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 14,
+                  "program": "boxingConversion3.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 10,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 14,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 18,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 22,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Byte",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 12,
+                                      "program": "boxingConversion3.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 16,
+                                      "program": "boxingConversion3.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 12,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 16,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 16,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 19,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 20,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 20,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 21,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Short",
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 12,
+                                      "program": "boxingConversion3.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 17,
+                                      "program": "boxingConversion3.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 12,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 17,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 17,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 20,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 21,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 21,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 22,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Char",
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 12,
+                                      "program": "boxingConversion3.ets"
+                                    },
+                                    "end": {
+                                      "line": 27,
+                                      "column": 16,
+                                      "program": "boxingConversion3.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 12,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 16,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 16,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CharLiteral",
+                            "value": "\u0002",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 19,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 26,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 9,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 26,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 27,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "primInt",
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 5,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 12,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 13,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 14,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 28,
+                            "column": 5,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 28,
+                            "column": 15,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 16,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "primInt",
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 5,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 12,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 13,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 14,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 5,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 15,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 16,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "primInt",
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 5,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 12,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "c",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 13,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 14,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toInt",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 15,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 20,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 13,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 20,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 13,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 22,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 5,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 23,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 24,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 31,
+                                  "column": 15,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "Identifier",
+                              "name": "retRefShort",
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 18,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 31,
+                                  "column": 29,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 31,
+                                    "column": 30,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 31,
+                                    "column": 31,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 18,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 32,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 9,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 32,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 33,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 18,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "Identifier",
+                              "name": "retRefShort",
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 21,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 32,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "Identifier",
+                                "name": "b",
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 33,
+                                    "program": "boxingConversion3.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 34,
+                                    "program": "boxingConversion3.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 21,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 35,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 9,
+                              "program": "boxingConversion3.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 35,
+                              "program": "boxingConversion3.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 5,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 36,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 23,
+                      "program": "boxingConversion3.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 2,
+                      "program": "boxingConversion3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 10,
+                    "program": "boxingConversion3.ets"
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 2,
+                    "program": "boxingConversion3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "boxingConversion3.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 2,
+                  "program": "boxingConversion3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 1,
+                "program": "boxingConversion3.ets"
+              },
+              "end": {
+                "line": 33,
+                "column": 2,
+                "program": "boxingConversion3.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "boxingConversion3.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "boxingConversion3.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "boxingConversion3.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "boxingConversion3.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "boxingConversion3.ets"
+    },
+    "end": {
+      "line": 34,
+      "column": 1,
+      "program": "boxingConversion3.ets"
+    }
+  }
+}

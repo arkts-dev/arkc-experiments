@@ -1,0 +1,45 @@
+===CASE_DESCRIPTION_START===
+Row and Column layout components demonstrating justify (start, center, end, spacebetween, spacearound, spaceevenly), align, gap and direction properties.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","demoSection","justifySection","alignSection"]},
+    {"id":"header","component":"Text","text":"Row & Column Layout","variant":"H3"},
+    {"id":"demoSection","component":"Column","children":["demoLabel","demoRow"],"gap":4},
+    {"id":"demoLabel","component":"Text","text":"Row with justify=center, gap=16","variant":"Caption"},
+    {"id":"demoRow","component":"Row","children":["d1","d2","d3","d4"],"justify":"center","align":"center","gap":16},
+    {"id":"d1","component":"Text","text":"A"},
+    {"id":"d2","component":"Text","text":"B"},
+    {"id":"d3","component":"Text","text":"C"},
+    {"id":"d4","component":"Text","text":"D"},
+    {"id":"justifySection","component":"Column","children":["justifyLabel","startRow","centerRow","endRow","betweenRow","aroundRow","evenRow"],"gap":8},
+    {"id":"justifyLabel","component":"Text","text":"Justify variants in Rows","variant":"Caption"},
+    {"id":"startRow","component":"Row","children":["js1","js2","js3"],"justify":"start","gap":8},
+    {"id":"js1","component":"Text","text":"start"},
+    {"id":"js2","component":"Text","text":"start"},
+    {"id":"js3","component":"Text","text":"start"},
+    {"id":"centerRow","component":"Row","children":["jc1","jc2","jc3"],"justify":"center","gap":8},
+    {"id":"jc1","component":"Text","text":"center"},
+    {"id":"jc2","component":"Text","text":"center"},
+    {"id":"jc3","component":"Text","text":"center"},
+    {"id":"endRow","component":"Row","children":["je1","je2","je3"],"justify":"end","gap":8},
+    {"id":"je1","component":"Text","text":"end"},
+    {"id":"je2","component":"Text","text":"end"},
+    {"id":"je3","component":"Text","text":"end"},
+    {"id":"betweenRow","component":"Row","children":["jb1","jb2","jb3"],"justify":"spacebetween","gap":8},
+    {"id":"jb1","component":"Text","text":"between"},
+    {"id":"jb2","component":"Text","text":"between"},
+    {"id":"jb3","component":"Text","text":"between"},
+    {"id":"aroundRow","component":"Row","children":["ja1","ja2","ja3"],"justify":"spacearound","gap":8},
+    {"id":"ja1","component":"Text","text":"around"},
+    {"id":"ja2","component":"Text","text":"around"},
+    {"id":"ja3","component":"Text","text":"around"},
+    {"id":"evenRow","component":"Row","children":["jv1","jv2","jv3"],"justify":"spaceevenly","gap":8},
+    {"id":"jv1","component":"Text","text":"evenly"},
+    {"id":"jv2","component":"Text","text":"evenly"},
+    {"id":"jv3","component":"Text","text":"evenly"}
+  ]}}
+]
+===CASE_JSON_END===

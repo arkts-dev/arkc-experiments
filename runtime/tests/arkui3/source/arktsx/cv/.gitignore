@@ -1,0 +1,7 @@
+# ncnn prebuilt archive fetched from nexus by subprojects/ncnn/get_prebuilt.mjs.
+# Only the subproject wrapper (meson.build, get_prebuilt.mjs, meson_options.txt)
+# is committed — the downloaded prebuilt/ tree is not.
+subprojects/ncnn/prebuilt/
+
+# Model weights fetched by `npm run vendor:models` (not committed).
+models/

@@ -1,0 +1,42 @@
+package Font;
+
+[Entity=Class]
+interface Font {
+    attribute boolean areBitmapsEmbedded;
+    attribute boolean areMetricsLinear;
+    attribute boolean isAutoHintingForced;
+    attribute boolean isSubpixel;
+    attribute boolean isEmboldened;
+    attribute boolean isBaselineSnapped;
+    attribute FontEdging edging;
+    attribute FontHinting hinting;
+    attribute (Typeface or undefined) typeface;
+    [Accessor=Getter]
+    attribute Typeface typefaceOrDefault;
+    attribute f32 size;
+    attribute f32 scaleX;
+    attribute f32 skewX;
+    [Accessor=Getter]
+    attribute FontMetrics metrics;
+    [Accessor=Getter]
+    attribute f32 spacing;
+    static Font makeDefault();
+    static Font makeTypeface((Typeface or undefined) typeface);
+    static Font makeTypefaceSize((Typeface or undefined) typeface, f32 size);
+    static Font makeTypefaceSizeScaleSkew((Typeface or undefined) typeface, f32 size, f32 scaleX, f32 skewX);
+    Font makeClone();
+    boolean equals(Font other);
+    buffer textToGlyphs(String text, optional i32 maxGlyphsCount);
+    buffer getUTF32Glyphs(buffer uniArr);
+    i32 getUTF32Glyph(i32 uni);
+    i32 getStringGlyphsCount(String str);
+    Rect measureText((String or undefined) str, optional Paint paint);
+    f32 measureTextWidth((String or undefined) str, optional Paint paint);
+    buffer getWidths(buffer glyphs);
+    sequence<Rect> getBounds(buffer glyphs, optional Paint paint);
+    sequence<Point> getPositions(buffer glyphs, optional Point start);
+    buffer getXPositions(buffer glyphs, optional f32 dx);
+    Path getPath(i32 glyph);
+    [NotExhaustive]
+    sequence<Path> getPaths(buffer glyphs);
+};

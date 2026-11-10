@@ -1,0 +1,9 @@
+package RSXForm;
+
+[DataClass]
+interface RSXform {
+    attribute f32 SCos;
+    attribute f32 SSin;
+    attribute f32 Tx;
+    attribute f32 Ty;
+};

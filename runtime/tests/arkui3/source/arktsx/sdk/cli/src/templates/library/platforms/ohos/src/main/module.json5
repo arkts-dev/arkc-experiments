@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "{{libraryName}}",
+    "type": "har",
+    "description": "{{packageName}} native module",
+    "deviceTypes": [
+      "default"
+    ],
+    "installationFree": false
+  }
+}

@@ -1,0 +1,521 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "a",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 6,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 5,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 6,
+              "program": "test-var-decl.js"
+            }
+          }
+        }
+      ],
+      "kind": "let",
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 17,
+          "column": 7,
+          "program": "test-var-decl.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "b",
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 18,
+                "column": 6,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 5,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 18,
+              "column": 6,
+              "program": "test-var-decl.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 18,
+          "column": 6,
+          "program": "test-var-decl.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "c",
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 7,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 19,
+                "column": 8,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": {
+            "type": "NumberLiteral",
+            "value": 1,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 11,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 19,
+                "column": 12,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 7,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 19,
+              "column": 12,
+              "program": "test-var-decl.js"
+            }
+          }
+        }
+      ],
+      "kind": "const",
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 19,
+          "column": 13,
+          "program": "test-var-decl.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "d1",
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 5,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 21,
+                "column": 7,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 5,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 21,
+              "column": 7,
+              "program": "test-var-decl.js"
+            }
+          }
+        },
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "d2",
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 10,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 21,
+                "column": 12,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 10,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 21,
+              "column": 12,
+              "program": "test-var-decl.js"
+            }
+          }
+        },
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "d3",
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 3,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 22,
+                "column": 5,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 3,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 22,
+              "column": 5,
+              "program": "test-var-decl.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 21,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 22,
+          "column": 5,
+          "program": "test-var-decl.js"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "Identifier",
+        "name": "d4",
+        "loc": {
+          "start": {
+            "line": 23,
+            "column": 1,
+            "program": "test-var-decl.js"
+          },
+          "end": {
+            "line": 23,
+            "column": 3,
+            "program": "test-var-decl.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 23,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 23,
+          "column": 3,
+          "program": "test-var-decl.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "e1",
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 5,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 25,
+                "column": 7,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": {
+            "type": "NumberLiteral",
+            "value": 2,
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 10,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 25,
+                "column": 11,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 25,
+              "column": 5,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 25,
+              "column": 11,
+              "program": "test-var-decl.js"
+            }
+          }
+        },
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "e2",
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 13,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 25,
+                "column": 15,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 25,
+              "column": 13,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 25,
+              "column": 15,
+              "program": "test-var-decl.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 25,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 25,
+          "column": 16,
+          "program": "test-var-decl.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "f1",
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 5,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 27,
+                "column": 7,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 27,
+              "column": 5,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 27,
+              "column": 7,
+              "program": "test-var-decl.js"
+            }
+          }
+        },
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "f2",
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 3,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 29,
+                "column": 5,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "init": {
+            "type": "NumberLiteral",
+            "value": 3,
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 8,
+                "program": "test-var-decl.js"
+              },
+              "end": {
+                "line": 29,
+                "column": 9,
+                "program": "test-var-decl.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 29,
+              "column": 3,
+              "program": "test-var-decl.js"
+            },
+            "end": {
+              "line": 29,
+              "column": 9,
+              "program": "test-var-decl.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 27,
+          "column": 1,
+          "program": "test-var-decl.js"
+        },
+        "end": {
+          "line": 30,
+          "column": 2,
+          "program": "test-var-decl.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-var-decl.js"
+    },
+    "end": {
+      "line": 31,
+      "column": 1,
+      "program": "test-var-decl.js"
+    }
+  }
+}

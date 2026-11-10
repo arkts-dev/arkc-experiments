@@ -1,0 +1,94 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package DeviceInfo;
+
+// Platform-agnostic device identification and capability queries.
+//
+// Returns compile-time or runtime values for device model, OS version,
+// SDK level, and form-factor checks (tablet, foldable).
+//
+// Path 1 (NDK direct): Uses platform-specific system calls.
+//   OHOS: sysconf / oh_device_info
+//   Android: __system_property_get via JNI
+//   Linux: /sys/class/dmi/id + uname
+
+[Entity=Class]
+interface DeviceInfo {
+    /** Device marketing name, e.g. "P60 Pro", "Pixel 9". Falls back to "Unknown". */
+    static String getModel();
+
+    /** Manufacturer name, e.g. "HUAWEI", "Google", "Unknown". */
+    static String getManufacturer();
+
+    /** OS version string, e.g. "5.0.0", "15". Falls back to "0". */
+    static String getOsVersion();
+
+    /** Numeric SDK/API level. OHOS: 26, Android: 36, Desktop: 0. */
+    static i32 getSdkVersion();
+
+    /** One of "ohos", "android", "linux", "macos", "windows", "unknown". */
+    static String getPlatform();
+
+    /** True if the device reports itself as a tablet. Heuristic: screen >= 7". */
+    static boolean isTablet();
+
+    /** True if the device has a foldable display. OHOS/Android only. */
+    static boolean isFoldable();
+
+    /**
+     * Platform context initialization — called once during startup by the
+     * facade (haptics pattern). On Android seeds the JNI VM cache and the
+     * Activity handle from the ForeignContext provided by the app shell;
+     * no-op elsewhere.
+     */
+    static void setForeignContext(pointer environment, pointer appContext);
+
+    // --- Device-level commands and environment (platform support varies;
+    // --- every method returns a DeviceResult-shaped answer or an
+    // --- unsupported/unknown sentinel, never throws).
+
+    /** System clipboard text; "" when empty or unreadable. */
+    static String getClipboardText();
+
+    /** Replace the system clipboard text. Returns a DeviceResult code. */
+    static i32 setClipboardText(String text);
+
+    /** BCP-47-ish locale of the device, e.g. "en-US" (best effort). */
+    static String getLocale();
+
+    /** IANA time zone id, e.g. "Europe/Moscow" (best effort). */
+    static String getTimeZone();
+
+    /**
+     * Keep the screen on (payment-QR display) or restore normal timeout.
+     * `windowId` is the ArkUI window id (0 is the main window on OHOS).
+     * Returns a DeviceResult code.
+     */
+    static i32 keepScreenOn(i32 windowId, boolean enabled);
+
+    /**
+     * Switch the camera torch on/off. No OHOS C-API exists, so OHOS returns
+     * the UNSUPPORTED code — support is a state, not an exception.
+     */
+    static i32 setTorch(boolean enabled);
+
+    /**
+     * Open the system screen with this app's permission settings (the
+     * recovery path after a denial). Android only for now; OHOS needs an
+     * ability-start bridge through the app shell. Returns a DeviceResult code.
+     */
+    static i32 openPermissionSettings();
+};

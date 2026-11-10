@@ -1,0 +1,8 @@
+package AnimationDisposalMethod;
+
+dictionary AnimationDisposalMethod {
+    number UNUSED = 0;
+    number KEEP = 1;
+    number RESTORE_BG_COLOR = 2;
+    number RESTORE_PREVIOUS = 3;
+};

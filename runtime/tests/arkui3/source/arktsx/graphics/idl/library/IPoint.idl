@@ -1,0 +1,7 @@
+package IPoint;
+
+[DataClass]
+interface IPoint {
+    attribute i32 x;
+    attribute i32 y;
+};

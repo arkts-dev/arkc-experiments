@@ -1,0 +1,3 @@
+#34755
+ets_tests/multiarray.ets
+ets_tests/lse_parameter_aliasing.ets

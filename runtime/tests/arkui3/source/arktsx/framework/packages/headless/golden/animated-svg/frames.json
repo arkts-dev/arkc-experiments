@@ -1,0 +1,126 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 500,
+        "height": 220
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 500,
+            "height": 220
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 115,
+                "y": 8,
+                "width": 270,
+                "height": 22
+              },
+              "text": "Animated SVG — frame by frame"
+            },
+            {
+              "id": "n_5",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 8,
+                "y": 38,
+                "width": 484,
+                "height": 174
+              },
+              "text": "Flow",
+              "foregroundColor": "182431",
+              "children": [
+                {
+                  "id": "n_6",
+                  "type": "image",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 8,
+                    "y": 50,
+                    "width": 150,
+                    "height": 150
+                  },
+                  "text": "Canvas",
+                  "foregroundColor": "182431"
+                },
+                {
+                  "id": "n_7",
+                  "type": "image",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 166,
+                    "y": 50,
+                    "width": 150,
+                    "height": 150
+                  },
+                  "text": "Canvas",
+                  "foregroundColor": "182431"
+                },
+                {
+                  "id": "n_8",
+                  "type": "image",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 324,
+                    "y": 50,
+                    "width": 150,
+                    "height": 150
+                  },
+                  "text": "Canvas",
+                  "foregroundColor": "182431"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

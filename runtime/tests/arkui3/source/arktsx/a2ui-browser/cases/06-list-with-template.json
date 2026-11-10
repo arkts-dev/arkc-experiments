@@ -1,0 +1,23 @@
+===CASE_DESCRIPTION_START===
+List component with ChildrenTemplate pattern. Creates a scrollable list of items from a data model array using a template component. Demonstrates data-driven lists.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","listLabel","shoppingList"]},
+    {"id":"header","component":"Text","text":"Shopping List","variant":"H3"},
+    {"id":"listLabel","component":"Text","text":"Items from data model:","variant":"Caption"},
+    {"id":"shoppingList","component":"List","children":{"componentId":"itemTemplate","path":"/items"}},
+    {"id":"itemTemplate","component":"Row","children":["itemIcon","itemName"],"gap":8},
+    {"id":"itemIcon","component":"Icon","name":"check"},
+    {"id":"itemName","component":"Text","text":{"path":"label"}}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/items/$$length","value":5}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/items/0/label","value":"Apples"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/items/1/label","value":"Bananas"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/items/2/label","value":"Milk"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/items/3/label","value":"Bread"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/items/4/label","value":"Eggs"}}
+]
+===CASE_JSON_END===

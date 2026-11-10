@@ -1,0 +1,24 @@
+===CASE_DESCRIPTION_START===
+Card components with headers, descriptions and actions. Shows cards used as containers for grouped content with consistent styling.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","card1","card2","card3"],"gap":12},
+    {"id":"header","component":"Text","text":"Cards","variant":"H3"},
+    {"id":"card1","component":"Card","child":"card1content","action":{"event":{"name":"card_click","context":{"id":"card1"}}}},
+    {"id":"card1content","component":"Column","children":["c1h","c1d"],"gap":4},
+    {"id":"c1h","component":"Text","text":"First Card","variant":"H4"},
+    {"id":"c1d","component":"Text","text":"This card has a title and description. Click it to trigger an action.","variant":"Caption"},
+    {"id":"card2","component":"Card","child":"card2content","action":{"event":{"name":"card_click","context":{"id":"card2"}}}},
+    {"id":"card2content","component":"Column","children":["c2h","c2d"],"gap":4},
+    {"id":"c2h","component":"Text","text":"Second Card","variant":"H4"},
+    {"id":"c2d","component":"Text","text":"Each card can contain different content structures.","variant":"Caption"},
+    {"id":"card3","component":"Card","child":"card3content"},
+    {"id":"card3content","component":"Column","children":["c3h","c3d"],"gap":4},
+    {"id":"c3h","component":"Text","text":"Third Card (no action)","variant":"H4"},
+    {"id":"c3d","component":"Text","text":"This card has no click action.","variant":"Caption"}
+  ]}}
+]
+===CASE_JSON_END===

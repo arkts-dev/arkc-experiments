@@ -1,0 +1,10 @@
+{
+  "runtime": "878c598f6c7d308535b3592cc7fced4968539632",
+  "frontend": "114db2240f4b59f51e92a4b9c0a7de47375a6e5e",
+  "arkui3": "08c05d34b6d71bcbaee8ec8216119a95dddad1b3",
+  "extraction": {
+    "runtime": "static_core",
+    "frontend": "ets2panda"
+  },
+  "coverage_options": "build-options.json"
+}

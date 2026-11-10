@@ -1,0 +1,99 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Location;
+
+// Cross-platform location service (Tier 3 "physical-world fitness" module).
+//
+// OHOS:   liblocation_ndk.so (OH_Location_* continuous locating).
+// Android: JNI -> LocationManager (GPS + network providers).
+// Linux:  simulated backend — a deterministic great-circle track between two
+//         waypoints, gated by ARKTSX_DEVICE_SIMULATE=1 (test fixture / qa).
+//
+// Event delivery follows the camera/audio Deferred Promise pattern: the native
+// side resolves waitForLocation() on every fix; the managed side then reads
+// the last fix through the getters below.
+//
+// Error modeling: hardware absence, a disabled location switch and missing
+// permission are *states*, not exceptions (roadmap requirement). They surface
+// through checkPermission()/isLocationEnabled()/getLastErrorCode().
+
+[Entity=Class]
+interface Location {
+    static Location create();
+
+    /** True (1) when the system location switch is on, 0 when off, -1 unknown. */
+    i32 isLocationEnabled();
+
+    /** App-level location permission: 1 granted, 0 denied, -1 unknown. */
+    i32 checkPermission();
+
+    /**
+     * Start continuous updates.
+     * intervalSec: report interval in seconds (>= 1).
+     * useScene: 0 = daily (low power), 1 = navigation, 2 = sport, 3 = transport.
+     * Returns a DeviceResult code (see device results in types.ets): 0 = started.
+     */
+    i32 startLocationUpdates(i32 intervalSec, i32 useScene);
+
+    /** Stop continuous updates. Returns DeviceResult code. */
+    i32 stopLocationUpdates();
+
+    /** True (1) while updates are active. */
+    i32 isUpdating();
+
+    /**
+     * Deferred Promise — resolved on the next location fix (or immediately
+     * if a fix newer than the last delivered one is already buffered).
+     * Rejected with a status string when the update stream ends.
+     */
+    [ForceContext]
+    Object waitForLocation();
+
+    /** Resolve/clean up a pending waitForLocation() from managed side (e.g. on stop). */
+    void unblockWaitForLocation();
+
+    // --- Last fix (valid after waitForLocation() resolves) ---
+
+    /** Latitude in degrees, WGS84. Range -90..90. */
+    f64 getLatitude();
+
+    /** Longitude in degrees, WGS84. Range -180..180. */
+    f64 getLongitude();
+
+    /** Altitude in meters, NaN when unavailable. */
+    f64 getAltitude();
+
+    /** Horizontal accuracy in meters, NaN when unavailable. */
+    f64 getAccuracy();
+
+    /** Speed in meters per second, NaN when unavailable. */
+    f64 getSpeed();
+
+    /** Heading in degrees (0..360), NaN when unavailable. */
+    f64 getDirection();
+
+    /** Fix timestamp: milliseconds since the Unix epoch. */
+    i64 getTimeForFix();
+
+    /** Source of the last fix: 1 = GNSS, 2 = network, 3 = indoor, 4 = RTK, 0 = unknown. */
+    i32 getSourceType();
+
+    /** Result code of the last operation. 0 = success; non-zero codes are platform result codes (e.g. OHOS Location_ResultCode). */
+    i32 getLastErrorCode();
+
+    /** Human-readable text for getLastErrorCode(), "" when the last operation succeeded. */
+    String getLastErrorText();
+};

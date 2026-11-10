@@ -1,0 +1,10 @@
+package paragraph.TypefaceFontProvider;
+
+import FontMgr.FontMgr as FontMgr;
+import Typeface.Typeface as Typeface;
+
+[Entity=Class]
+interface TypefaceFontProvider: [Extends] FontMgr {
+    static TypefaceFontProvider make();
+    void registerTypeface(Typeface typeface, optional String alias);
+};

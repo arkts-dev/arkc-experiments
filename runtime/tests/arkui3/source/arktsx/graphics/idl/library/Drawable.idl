@@ -1,0 +1,18 @@
+package Drawable;
+
+import CanvasBase.CanvasBase as CanvasBase;
+import Picture.Picture as Picture;
+import Rect.Rect as Rect;
+import Matrix33.Matrix33 as Matrix33;
+
+[Entity=Class]
+interface Drawable {
+    [Accessor=Getter]
+    attribute i32 generationId;
+    void draw(CanvasBase canvas, optional Matrix33 matrix);
+    Picture makePictureSnapshot();
+    void notifyDrawingChanged();
+    [Managed=false]
+    CanvasBase getOnDrawCanvas();
+    void setBounds(Rect bounds);
+};

@@ -1,0 +1,29 @@
+package Assembler;
+
+// Thin bridge over libarkassembler: turns pandasm (.pa) textual assembly into
+// an .abc bytecode file, held in memory. This is the runtime IR -> .abc writer.
+//
+// Usage:
+//   const asm = Assembler.create()
+//   const size = asm.assemble(".function any f() {\n  ...\n}")
+//   const buf = new DirectBuffer(size)
+//   asm.getOutput(buf.address(), size)
+//
+[Entity=Class]
+interface Assembler {
+    // Create a new assembler instance.
+    static Assembler create();
+
+    // Assemble pandasm (.pa) source into .abc bytes, held in the instance.
+    // Returns the byte size, or -1 on error (see lastError()).
+    i32 assemble(String paSource);
+
+    // Copy the last assembled .abc bytes into `output` (a DirectBuffer address).
+    // `capacity` must be the actual buffer length; at most min(size, capacity)
+    // bytes are copied. Returns the number of bytes written. Caller owns the
+    // backing store.
+    i32 getOutput(pointer output, i32 capacity);
+
+    // Last error message; empty after a successful assemble().
+    String lastError();
+};

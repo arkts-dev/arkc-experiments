@@ -1,0 +1,20 @@
+package paragraph.ParagraphBuilder;
+
+import paragraph.FontCollection.FontCollection as FontCollection;
+import paragraph.Paragraph.Paragraph as Paragraph;
+import paragraph.ParagraphStyle.ParagraphStyle as ParagraphStyle;
+import paragraph.PlaceholderStyle.PlaceholderStyle as PlaceholderStyle;
+import paragraph.TextStyle.TextStyle as TextStyle;
+
+[Entity=Class]
+interface ParagraphBuilder {
+    constructor(pointer ptr);
+    [Accessor=Getter]
+    attribute TextStyle style;
+    static ParagraphBuilder make(ParagraphStyle paragraphStyle, optional FontCollection fontCollection);
+    this pushStyle(TextStyle textStyle);
+    this popStyle();
+    this addText(String text);
+    this addPlaceholder(PlaceholderStyle style);
+    Paragraph build();
+};

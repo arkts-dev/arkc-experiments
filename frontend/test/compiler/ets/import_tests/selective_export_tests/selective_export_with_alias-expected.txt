@@ -1,0 +1,341 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "selective_export_with_alias.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "selective_export_with_alias.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "selective_export_with_alias.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "selective_export_with_alias.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "selective_export_with_alias.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "selective_export_with_alias.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "selective_export_with_alias.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "selective_export_with_alias.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "selective_export_with_alias.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "selective_export_with_alias.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "selective_export_with_alias.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "selective_export_with_alias.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "selective_export_with_alias.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "selective_export_with_alias.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "selective_export_with_alias.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 21,
+                      "program": "selective_export_with_alias.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 22,
+                      "program": "selective_export_with_alias.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 24,
+                      "program": "selective_export_with_alias.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "selective_export_with_alias.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 24,
+                    "program": "selective_export_with_alias.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "selective_export_with_alias.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 24,
+                  "program": "selective_export_with_alias.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "selective_export_with_alias.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 24,
+                "program": "selective_export_with_alias.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "msg",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "selective_export_with_alias.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "selective_export_with_alias.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "StringLiteral",
+              "value": "hello",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 11,
+                  "program": "selective_export_with_alias.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 18,
+                  "program": "selective_export_with_alias.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "selective_export_with_alias.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 18,
+                "program": "selective_export_with_alias.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "selective_export_with_alias.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "selective_export_with_alias.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "selective_export_with_alias.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "selective_export_with_alias.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "selective_export_with_alias.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "selective_export_with_alias.ets"
+    }
+  }
+}

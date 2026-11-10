@@ -1,0 +1,5 @@
+build
+build-native
+.arkts_tool
+node_modules
+lib/generated

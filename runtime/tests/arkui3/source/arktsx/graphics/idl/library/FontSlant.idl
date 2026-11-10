@@ -1,0 +1,7 @@
+package FontSlant;
+
+dictionary FontSlant {
+    number UPRIGHT = 0;
+    number ITALIC = 1;
+    number OBLIQUE = 2;
+};

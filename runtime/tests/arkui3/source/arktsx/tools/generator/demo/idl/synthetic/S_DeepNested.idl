@@ -1,0 +1,12 @@
+package S_DeepNested;
+import S_Nested.S_Nested as S_Nested;
+
+// TESTS: Three-level nesting.  S_DeepNested → S_Nested → S_AllF32.
+// Each nested DataClass is a pointer field.
+// Expected buffer kind: Int64.
+// Total slots: 2 (one i32 + one pointer).
+[DataClass]
+interface S_DeepNested {
+    attribute i32      tag;
+    attribute S_Nested child;
+};

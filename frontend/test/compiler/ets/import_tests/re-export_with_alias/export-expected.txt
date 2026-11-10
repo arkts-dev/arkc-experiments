@@ -1,0 +1,771 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "TestClass",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 14,
+              "program": "export.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 23,
+              "program": "export.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "test_method",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 5,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 16,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "test_method",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 5,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 16,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 20,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 24,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "export.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 16,
+                                "program": "export.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "print",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 17,
+                                "program": "export.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 22,
+                                "program": "export.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "export.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 22,
+                              "program": "export.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "StringLiteral",
+                            "value": "test_method\n",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 23,
+                                "program": "export.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 38,
+                                "program": "export.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 9,
+                            "program": "export.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 39,
+                            "program": "export.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 9,
+                          "program": "export.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 40,
+                          "program": "export.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 25,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 6,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 16,
+                    "program": "export.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 6,
+                    "program": "export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 16,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 5,
+                "program": "export.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 6,
+                "program": "export.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 25,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 25,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 25,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 25,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 25,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 25,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 25,
+                    "program": "export.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 25,
+                    "program": "export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 25,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 25,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 24,
+            "program": "export.ets"
+          },
+          "end": {
+            "line": 26,
+            "column": 2,
+            "program": "export.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "export.ets"
+        },
+        "end": {
+          "line": 26,
+          "column": 2,
+          "program": "export.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "export.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "export.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "export.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "export.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "export.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "test_var",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 20,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "String",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 22,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 28,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 22,
+                    "program": "export.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 28,
+                    "program": "export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 22,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 28,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 12,
+                "program": "export.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 31,
+                "program": "export.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "test_func",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 26,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "test_func",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 26,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 30,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 37,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "BooleanLiteral",
+                        "value": true,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 12,
+                            "program": "export.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 16,
+                            "program": "export.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "export.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 17,
+                          "program": "export.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 38,
+                      "program": "export.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 17,
+                    "program": "export.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "export.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "export.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "export.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "export.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "export.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "export.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "export.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "export.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "export.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "export.ets"
+    }
+  }
+}

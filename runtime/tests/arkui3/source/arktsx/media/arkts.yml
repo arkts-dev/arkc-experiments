@@ -1,0 +1,12 @@
+name: arktsx.media
+version: 0.0.1+devel
+resolution: workspace
+
+dependencies:
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  arktsx.ui: "*"
+  arktsx.audio-client: "*"
+  arktsx.video: "*"
+  arktsx.http-client: "*"

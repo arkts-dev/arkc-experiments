@@ -1,0 +1,183 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSDeclareFunction",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "bar",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 10,
+              "program": "test-function-overload2.ts"
+            },
+            "end": {
+              "line": 17,
+              "column": 13,
+              "program": "test-function-overload2.ts"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 1,
+            "program": "test-function-overload2.ts"
+          },
+          "end": {
+            "line": 17,
+            "column": 16,
+            "program": "test-function-overload2.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-function-overload2.ts"
+        },
+        "end": {
+          "line": 17,
+          "column": 16,
+          "program": "test-function-overload2.ts"
+        }
+      }
+    },
+    {
+      "type": "TSDeclareFunction",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "bar",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 10,
+              "program": "test-function-overload2.ts"
+            },
+            "end": {
+              "line": 18,
+              "column": 13,
+              "program": "test-function-overload2.ts"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 1,
+            "program": "test-function-overload2.ts"
+          },
+          "end": {
+            "line": 18,
+            "column": 16,
+            "program": "test-function-overload2.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "test-function-overload2.ts"
+        },
+        "end": {
+          "line": 18,
+          "column": 16,
+          "program": "test-function-overload2.ts"
+        }
+      }
+    },
+    {
+      "type": "FunctionDeclaration",
+      "function": {
+        "type": "ScriptFunction",
+        "id": {
+          "type": "Identifier",
+          "name": "foo",
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 10,
+              "program": "test-function-overload2.ts"
+            },
+            "end": {
+              "line": 19,
+              "column": 13,
+              "program": "test-function-overload2.ts"
+            }
+          }
+        },
+        "generator": false,
+        "async": false,
+        "expression": false,
+        "params": [],
+        "body": {
+          "type": "BlockStatement",
+          "statements": [],
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 16,
+              "program": "test-function-overload2.ts"
+            },
+            "end": {
+              "line": 19,
+              "column": 19,
+              "program": "test-function-overload2.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 1,
+            "program": "test-function-overload2.ts"
+          },
+          "end": {
+            "line": 19,
+            "column": 19,
+            "program": "test-function-overload2.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "test-function-overload2.ts"
+        },
+        "end": {
+          "line": 19,
+          "column": 19,
+          "program": "test-function-overload2.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-function-overload2.ts"
+    },
+    "end": {
+      "line": 19,
+      "column": 19,
+      "program": "test-function-overload2.ts"
+    }
+  }
+}

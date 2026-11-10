@@ -1,0 +1,283 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+warning:
+
+- name: ALREADY_EXPORTED
+  id: 685267
+  message: "Entity named '{}' is already exported"
+  strict: true
+  softlist: ["allow_reexport"]
+
+- name: ANNOTATION_UNUSED_GENERIC_ALIAS_WARN
+  id: 9
+  message: "Type alias generic parameter '{}' is not used in type annotation"
+
+- name: ASSIGN_TO_READONLY
+  id: 16
+  message: "Cannot assign to '{}' because it is a read-only property."
+
+- name: AWAIT_ASYNC_USAGE
+  id: 67
+  message: "Avoid using the awaitSync method unless it is absolutely necessary: please refer to its description in standard library documentation to make sure that you fully understand the implications and consequences."
+
+- name: BOOST_EQUALITY_STATEMENT
+  id: 4
+  message: "Boost Equality Statement. Change sides of binary expression."
+
+- name: CLASS_COMPOSITE_KEY_USE_STRING
+  id: 98268
+  message: "Key in class composite should be identifier, the use of strings as keys will be deprecated soon"
+
+- name: DEPRECATED_PUBLIC_API
+  id: 32597
+  message: "Call to public API '{}' is deprecated."
+
+- name: DIFFERENT_ENUM_EQUALITY
+  id: 65002
+  message: "Comparison of different enumeration types appears to be unintentional."
+
+- name: DUPLICATE_ALIAS
+  id: 32596
+  message: "'{}' is explicitly used with alias several times"
+
+- name: DUPLICATE_EXPORT_ALIASES
+  id: 73
+  message: "Duplicated export aliases for '{}'."
+  code_fix_ids: [FixRemoveDuplicateExportImport]
+
+- name: DUPLICATE_IMPORT
+  id: 125428
+  message: "'{}' has already imported"
+  code_fix_ids: [FixRemoveDuplicateExportImport]
+
+- name: DUPLICATE_SIGS
+  id: 12
+  message: "Detect duplicate signatures, use '{}{}' to replace"
+
+- name: EMPTY_EXPORT_SPECIFIER_LIST
+  id: 3614
+  message: "Nothing is exported."
+
+- name: EMPTY_SOURCE_FILE
+  id: 20000
+  message: "The source file '{}' is empty."
+
+- name: EQUALITY_EXPRESSION_ALWAYS_FALSE
+  id: 65001
+  message: "The equality expression is always false."
+
+- name: EQUALITY_EXPRESSION_ALWAYS_TRUE
+  id: 65000
+  message: "The equality expression is always true."
+
+- name: ERROR_NO_ENUM_MIXED_TYPES
+  id: 2501
+  message: "Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the
+    same type."
+  strict: true
+  softlist: ["allow_implicit_enum_long"]
+
+- name: EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO
+  id: 71336
+  strict: true
+  message: "Exported {} '{}' requires type annotation."
+  softlist: ["export_type_anno"]
+  hardlist: ["export_type_anno"]
+
+- name: EXTENSION_MISMATCH
+  id: 25
+  message: "Not matching extensions! Sourcefile: {}, Manual(used): {}"
+
+- name: EXTENSION_NONPUBLIC_COLLISION
+  id: 13
+  message: "The extension function '{}' has the same name with non-public method in class {}"
+
+- name: FINALLY_CANT_COMPLETE
+  id: 21
+  message: "Finally clause cannot complete normally"
+
+- name: FUNCTION_ASM_SIG_COLLISION
+  id: 22
+  message: "Function {} with this assembly signature already declared."
+
+- name: GENERIC_TYPE_CAST
+  id: 369037
+  message: "Cast expression `as {}` is type unsafe. 'ClassCastError' exception can be thrown at runtime"
+
+- name: GEN_STDLIB_DECLS
+  id: 2002
+  message: "A 'stdlib' source '{}' is resolved to a '.d.ets' file in '--gen-stdlib' mode. Please use '--arktsconfig=<panda_src>/plugins/ets/stdlib/stdconfig.json'"
+
+- name: GETTER_LOOP
+  id: 23
+  message: "Reading the value of the property inside its getter may lead to an endless loop."
+
+- name: IMPLICIT_BOXING_TO
+  id: 7
+  message: "Implicit Boxing to {}{}."
+
+- name: IMPLICIT_UNBOXING_TO
+  id: 8
+  message: "Implicit Unboxing to {}{}."
+
+- name: INCOMPATIBLE_TYPE_FOR_OVERRIDE
+  id: 52491
+  message: "{}{} in {} cannot override {}{} in {} because overriding type is not compatible with the base type."
+  strict: true
+  softlist: ["override_field_allowed"]
+
+- name: INITIALIZERS_IN_AMBIENT_CONTEXTS
+  id: 125125
+  message: "Initializers are not allowed in ambient contexts: {}"
+  strict: true
+  softlist: ["ambient_context_and_missing_type_annotation"]
+
+- name: INSTANCEOF_ALWAYS_KNOWN
+  id: 1001506
+  message: "the value of the instanceof expression is known at compile-time as {}"
+
+- name: INTERFACE_METHOD_COLLISION
+  id: 90187
+  message: "Method '{}' is declared in {} and {} interfaces."
+
+- name: INVALID_CAST
+  id: 326
+  message: "Attempting to cast type '{}' to '{}' can throw 'ClassCastError' exception at runtime"
+
+- name: MAYBE_FALLTHROUGH
+  id: 20
+  message: "Possible fall-through into case"
+
+- name: MAYBE_REASSIGNED
+  id: 17
+  message: "{} '{}' might already have been assigned."
+
+- name: MISSING_TYPE_ANNOTATION
+  id: 1111
+  message: "Missing type annotation for the '{}'."
+  strict: true
+  softlist: ["ambient_context_and_missing_type_annotation"]
+
+- name: NON_NULLISH_OPERAND
+  id: 15
+  message: "Operand of the {} expression is always non-nullish."
+
+- name: NO_OHMURL
+  id: 11
+  message: "'ohmUrl' for module '{}' wasn't specified"
+
+- name: NULLISH_CAST_TO_NONNULLISH
+  id: 304
+  message: "Possible cast of 'null' or 'undefined' to non-nullish type can throw 'ClassCastError' exception at runtime"
+
+- name: NULLISH_COALESCING_ALWAYS_LEFT
+  id: 971874
+  message: "result of the nullish-coalescing expression is equal to its left-hand-side expression value."
+
+- name: NULLISH_COALESCING_ALWAYS_RIGHT
+  id: 1068706
+  message: "result of the nullish-coalescing expression is equal to its right-hand-side expression value."
+
+- name: NULLISH_OPERAND
+  id: 14
+  message: "Operand of the {} expression is 'null' or 'undefined'."
+
+
+- name: OVERLOAD_UNREACHABLE_WARNING
+  id: 2323
+  message: "The order of entities in an overload set implies that the overloaded entity with the signature '{}' will never
+    be selected for a call, as the preceding entity with the signature '{}' prevails."
+
+- name: OVERRIDE_FIELD_MUST_HAVE_INITIALIZER
+  id: 1049305
+  message: "An overridden field '{}' must be initialized explicitly, either by using an initializer or in a constructor."
+  strict: true
+  softlist: ["override_field_init"]
+
+- name: PACKAGE_DEPRECATED_WARNING
+  id: 163154
+  message: "Consider do not use the keyword 'package'. This keyword will be deprecated soon"
+
+- name: PROHIBIT_TOP_LEVEL_STATEMENTS
+  id: 3
+  message: "Prohibit top-level statements."
+
+- name: REPLACE_ASYNC_FUNCTION_WITH_COROUTINE
+  id: 5
+  message: "Replace asynchronous function with coroutine."
+
+- name: REPLACE_LAMBDA_FUNCTION_WITH_REGULAR_FUNCTION
+  id: 6
+  message: "Replace the lambda function with a regular function."
+
+- name: REWRITE_OUTPUT_IN_CLI
+  id: 77069
+  message: "Output presented in config, used from cli args"
+
+- name: SETTER_LOOP
+  id: 24
+  message: "Assigning new value to the property inside its setter may lead to an endless loop."
+
+- name: SIMULTANEOUS_INCREMENTAL_OUTPUT
+  id: 19
+  message: "This output option has no effect in simultaneous incremental build."
+
+- name: SUGGEST_FINAL_MODIFIER_FOR_CLASS
+  id: 1
+  message: "Suggest 'final' modifier for class."
+
+- name: SUGGEST_FINAL_MODIFIER_FOR_METHOD
+  id: 2
+  message: "Suggest 'final' modifier for method."
+
+- name: THIS_OR_SUPER_IN_FIELD_INITIALIZER
+  id: 10
+  message: "The instance field initializer expression cannot use the {}."
+
+- name: TRIVIAL_CAST
+  id: 670214
+  message: "This cast can be excessive because it always succeeds"
+
+- name: UNREACHABLE_STMT
+  id: 26
+  message: "Unreachable statement."
+  code_fix_ids: [FixUnreachableCode]
+
+- name: UNSUPPORTED_CONST_ENUM
+  id: 440
+  message: "Const enum is not yet supported."
+  strict: true
+  softlist: ["allow_const_enum"]
+
+- name: USED_TYPE_IS_NOT_EXPORTED
+  id: 1236581
+  message: "Type '{}' used in export declaration(s) is not exported."
+  strict: true
+  softlist: ["allow_implicit_export"]
+  hardlist: ["disallow_implicit_export"]
+
+graveyard:
+- 18
+- 27
+- 28
+- 29
+- 30
+- 125
+- 153
+- 11567
+- 49710
+- 59220
+- 122948
+- 696291
+# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

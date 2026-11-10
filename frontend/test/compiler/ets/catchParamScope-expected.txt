@@ -1,0 +1,675 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "catchParamScope.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "catchParamScope.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "reject",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "catchParamScope.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "catchParamScope.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "reject",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "catchParamScope.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 16,
+                      "program": "catchParamScope.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "error",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Error",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 24,
+                                "program": "catchParamScope.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 29,
+                                "program": "catchParamScope.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 24,
+                              "program": "catchParamScope.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 29,
+                              "program": "catchParamScope.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "catchParamScope.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 29,
+                            "program": "catchParamScope.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 17,
+                          "program": "catchParamScope.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 29,
+                          "program": "catchParamScope.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 17,
+                        "program": "catchParamScope.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 29,
+                        "program": "catchParamScope.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 32,
+                      "program": "catchParamScope.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 36,
+                      "program": "catchParamScope.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 37,
+                      "program": "catchParamScope.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 2,
+                      "program": "catchParamScope.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "catchParamScope.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 2,
+                    "program": "catchParamScope.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "catchParamScope.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 2,
+                  "program": "catchParamScope.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "catchParamScope.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 2,
+                "program": "catchParamScope.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "catchParamScope.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 14,
+                  "program": "catchParamScope.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 10,
+                      "program": "catchParamScope.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 14,
+                      "program": "catchParamScope.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 18,
+                      "program": "catchParamScope.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 22,
+                      "program": "catchParamScope.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "fn",
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 19,
+                                    "program": "catchParamScope.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 23,
+                                    "program": "catchParamScope.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 13,
+                                  "program": "catchParamScope.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 23,
+                                  "program": "catchParamScope.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "catchParamScope.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 11,
+                                "program": "catchParamScope.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 30,
+                                    "program": "catchParamScope.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 34,
+                                    "program": "catchParamScope.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "TryStatement",
+                                    "block": {
+                                      "type": "BlockStatement",
+                                      "statements": [],
+                                      "loc": {
+                                        "start": {
+                                          "line": 21,
+                                          "column": 13,
+                                          "program": "catchParamScope.ets"
+                                        },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 10,
+                                          "program": "catchParamScope.ets"
+                                        }
+                                      }
+                                    },
+                                    "handler": [
+                                      {
+                                        "type": "CatchClause",
+                                        "body": {
+                                          "type": "BlockStatement",
+                                          "statements": [
+                                            {
+                                              "type": "ExpressionStatement",
+                                              "expression": {
+                                                "type": "CallExpression",
+                                                "callee": {
+                                                  "type": "Identifier",
+                                                  "name": "reject",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 23,
+                                                      "column": 13,
+                                                      "program": "catchParamScope.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 23,
+                                                      "column": 19,
+                                                      "program": "catchParamScope.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "arguments": [
+                                                  {
+                                                    "type": "Identifier",
+                                                    "name": "error",
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 23,
+                                                        "column": 20,
+                                                        "program": "catchParamScope.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 23,
+                                                        "column": 25,
+                                                        "program": "catchParamScope.ets"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "optional": false,
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 23,
+                                                    "column": 13,
+                                                    "program": "catchParamScope.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 23,
+                                                    "column": 26,
+                                                    "program": "catchParamScope.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 23,
+                                                  "column": 13,
+                                                  "program": "catchParamScope.ets"
+                                                },
+                                                "end": {
+                                                  "line": 23,
+                                                  "column": 27,
+                                                  "program": "catchParamScope.ets"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 25,
+                                              "program": "catchParamScope.ets"
+                                            },
+                                            "end": {
+                                              "line": 24,
+                                              "column": 10,
+                                              "program": "catchParamScope.ets"
+                                            }
+                                          }
+                                        },
+                                        "param": {
+                                          "type": "Identifier",
+                                          "name": "error",
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 18,
+                                              "program": "catchParamScope.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 23,
+                                              "program": "catchParamScope.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 11,
+                                            "program": "catchParamScope.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 10,
+                                            "program": "catchParamScope.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "finalizer": null,
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 9,
+                                        "program": "catchParamScope.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 10,
+                                        "program": "catchParamScope.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 38,
+                                    "program": "catchParamScope.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 6,
+                                    "program": "catchParamScope.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 26,
+                                  "program": "catchParamScope.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 6,
+                                  "program": "catchParamScope.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 26,
+                                "program": "catchParamScope.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 6,
+                                "program": "catchParamScope.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "catchParamScope.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 6,
+                              "program": "catchParamScope.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "catchParamScope.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 6,
+                          "program": "catchParamScope.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 23,
+                      "program": "catchParamScope.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 2,
+                      "program": "catchParamScope.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 10,
+                    "program": "catchParamScope.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 2,
+                    "program": "catchParamScope.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "catchParamScope.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 2,
+                  "program": "catchParamScope.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 1,
+                "program": "catchParamScope.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 2,
+                "program": "catchParamScope.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "catchParamScope.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "catchParamScope.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "catchParamScope.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "catchParamScope.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "catchParamScope.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "catchParamScope.ets"
+    }
+  }
+}

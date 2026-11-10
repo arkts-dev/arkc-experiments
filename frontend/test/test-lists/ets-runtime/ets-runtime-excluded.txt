@@ -1,0 +1,32 @@
+# The package keyword is not used anylonger
+# Issue: https://gitcode.com/openharmony/arkcompiler_ets_frontend/issues/8924
+mypackage/implicit_package_import_1.ets
+mypackage/implicit_package_import_2.ets
+
+# Deprecated operations on char #27402
+ArrayLiteral.ets
+MaxBoundInt.ets
+StringBase64.ets
+UpdateExpression.ets
+boxingConversions3.ets
+boxingConversions4.ets
+castSequence.ets
+char-type.ets
+explicit_cast_boxed_expressions.ets
+fieldImplicitCasting.ets
+implicit_cast_boxed_expressions.ets
+non-const-capture.ets
+string-builder.ets
+
+# TODO(dkofanov): deprecated package import
+mypackage/implicit_package_import_1.ets
+mypackage/implicit_package_import_2.ets
+
+#33867
+array_test2.ets
+first_match/array.ets
+first_match/generics.ets
+multi-array.ets
+newArrayCreationArrayType.ets
+notNullMultidimensionalArray.ets
+nullishTypeCodesamples.ets

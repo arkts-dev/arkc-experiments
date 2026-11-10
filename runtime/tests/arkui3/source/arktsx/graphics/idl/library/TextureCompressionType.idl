@@ -1,0 +1,9 @@
+package TextureCompressionType;
+
+dictionary TextureCompressionType {
+    [OriginalEnumMemberName=None]
+    number NONE = 0;
+    number ETC2_RGB8_UNORM = 1;
+    number BC1_RGB8_UNORM = 2;
+    number BC1_RGBA8_UNORM = 3;
+};

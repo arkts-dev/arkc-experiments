@@ -1,0 +1,7 @@
+// Runner build settings for this application. This file is checked in: edit it
+// freely, the CLI never rewrites it. `arkui3 build -p ios` regenerates the
+// included file from the app's package graph on every build.
+#include "../Generated/ArktsGenerated.xcconfig"
+
+// The ArkTS entry class the app launches at startup.
+ARKUI3_APP_ENTRY = arktsx.chat.main.ChatLauncher

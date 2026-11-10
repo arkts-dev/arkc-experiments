@@ -1,0 +1,41 @@
+{
+  "name": "@arktsx/device",
+  "version": "0.0.1+devel",
+  "description": "Cross-platform device services via native bridge for ArkTS (OHOS/Android/Linux)",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "idl2peer": "rimraf ./lib/generated && node ../tools/generator",
+    "// --- CLEAN ---": "",
+    "clean": "rimraf lib/generated build prebuilts",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../log && npm run clean -C ../io",
+    "// --- COMPILE ---": "",
+    "compile": "npm run idl2peer && npm run compile:native && npm run compile:ets",
+    "compile:ci": "npm run compile:native && npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../log && npm run compile -C ../io",
+    "compile:ets": "arkts build && npm run copy",
+    "compile:native": "node ../scripts/build-native.mjs .",
+    "compile:native:linux-x64": "node ../scripts/build-native.mjs . linux-x64",
+    "compile:native:linux-arm64": "node ../scripts/build-native.mjs . linux-arm64",
+    "compile:native:darwin-macos-arm64": "node ../scripts/build-native.mjs . darwin-macos-arm64",
+    "compile:native:darwin-macos-x64": "node ../scripts/build-native.mjs . darwin-macos-x64",
+    "compile:native:darwin-ios": "node ../scripts/build-native.mjs . darwin-ios",
+    "compile:native:darwin-ios-simulator-arm64": "node ../scripts/build-native.mjs . darwin-ios-simulator-arm64",
+    "compile:native:android-arm64": "node ../scripts/build-native.mjs . android-arm64",
+    "compile:native:android-x64": "node ../scripts/build-native.mjs . android-x64",
+    "compile:native:ohos-arm64": "node ../scripts/build-native.mjs . ohos-arm64",
+    "compile:native:ohos-arm32": "node ../scripts/build-native.mjs . ohos-arm32",
+    "compile:native:windows-x64": "node ../scripts/build-native.mjs . windows-x64",
+    "compile:native:cross": "node ../scripts/build-native.mjs . --all",
+    "// --- COPY ---": "",
+    "copy": "node ../scripts/stage-packages.mjs .",
+    "copy:deps": "npm run copy -C ../libc",
+    "// --- TEST ---": "",
+    "test:all": "ARKTSX_DEVICE_SIMULATE=1 arkui3 test",
+    "all": "npm run compile:all",
+    "test": "npm run test:all"
+  }
+}

@@ -1,0 +1,909 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "invalidInheritance3.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "invalidInheritance3.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ArrowFunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 39,
+                            "program": "invalidInheritance3.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 42,
+                            "program": "invalidInheritance3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 36,
+                          "program": "invalidInheritance3.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 42,
+                          "program": "invalidInheritance3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 36,
+                        "program": "invalidInheritance3.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 42,
+                        "program": "invalidInheritance3.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "b",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 47,
+                            "program": "invalidInheritance3.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 50,
+                            "program": "invalidInheritance3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 44,
+                          "program": "invalidInheritance3.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 50,
+                          "program": "invalidInheritance3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 44,
+                        "program": "invalidInheritance3.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 50,
+                        "program": "invalidInheritance3.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": null,
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 57,
+                          "program": "invalidInheritance3.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 63,
+                          "program": "invalidInheritance3.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 55,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 65,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 35,
+                    "program": "invalidInheritance3.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 65,
+                    "program": "invalidInheritance3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 35,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 65,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSFunctionType",
+              "params": [
+                {
+                  "type": "ETSParameterExpression",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "a",
+                    "typeAnnotation": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 12,
+                          "program": "invalidInheritance3.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 15,
+                          "program": "invalidInheritance3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 9,
+                        "program": "invalidInheritance3.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 15,
+                        "program": "invalidInheritance3.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 9,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 15,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "ETSParameterExpression",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "b",
+                    "typeAnnotation": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 20,
+                          "program": "invalidInheritance3.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 23,
+                          "program": "invalidInheritance3.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 17,
+                        "program": "invalidInheritance3.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 23,
+                        "program": "invalidInheritance3.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 17,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                }
+              ],
+              "returnType": {
+                "type": "ETSPrimitiveType",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 28,
+                    "program": "invalidInheritance3.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 32,
+                    "program": "invalidInheritance3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 32,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "invalidInheritance3.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 65,
+                "program": "invalidInheritance3.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "invalidInheritance3.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "invalidInheritance3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "invalidInheritance3.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "invalidInheritance3.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "invalidInheritance3.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "invalidInheritance3.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 7,
+              "program": "invalidInheritance3.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 8,
+              "program": "invalidInheritance3.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "A",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 17,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 18,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 17,
+                "program": "invalidInheritance3.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 18,
+                "program": "invalidInheritance3.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 17,
+              "program": "invalidInheritance3.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 18,
+              "program": "invalidInheritance3.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 5,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 6,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 1,
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 14,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 15,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 8,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 11,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 5,
+                "program": "invalidInheritance3.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 15,
+                "program": "invalidInheritance3.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 20,
+                    "program": "invalidInheritance3.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 20,
+                    "program": "invalidInheritance3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "invalidInheritance3.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 2,
+            "program": "invalidInheritance3.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "invalidInheritance3.ets"
+        },
+        "end": {
+          "line": 22,
+          "column": 2,
+          "program": "invalidInheritance3.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "invalidInheritance3.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "invalidInheritance3.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "invalidInheritance3.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "invalidInheritance3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "invalidInheritance3.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "invalidInheritance3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "invalidInheritance3.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "invalidInheritance3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "invalidInheritance3.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "invalidInheritance3.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "invalidInheritance3.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "invalidInheritance3.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "invalidInheritance3.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "invalidInheritance3.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "invalidInheritance3.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "invalidInheritance3.ets"
+    }
+  }
+}
+[invalidInheritance3.ets:21:5] Semantic error ESE52491: a in B cannot override a in A because overriding type is not compatible with the base type.

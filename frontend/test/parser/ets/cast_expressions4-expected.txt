@@ -1,0 +1,1249 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "cast_expressions4.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "cast_expressions4.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "cast_expressions4.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "cast_expressions4.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "cast_expressions4.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "cast_expressions4.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "cast_expressions4.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "cast_expressions4.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "cast_expressions4.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "cast_expressions4.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "widening_array_test",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "cast_expressions4.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 29,
+                  "program": "cast_expressions4.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "widening_array_test",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "cast_expressions4.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 29,
+                      "program": "cast_expressions4.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 33,
+                      "program": "cast_expressions4.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 37,
+                      "program": "cast_expressions4.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "ints",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "FixedArray",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 13,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 23,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 24,
+                                              "program": "cast_expressions4.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 27,
+                                              "program": "cast_expressions4.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 24,
+                                            "program": "cast_expressions4.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 27,
+                                            "program": "cast_expressions4.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 24,
+                                          "program": "cast_expressions4.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 27,
+                                          "program": "cast_expressions4.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 23,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 28,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 13,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 28,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 13,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 28,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrayExpression",
+                            "elements": [
+                              {
+                                "type": "ETSNewClassInstanceExpression",
+                                "typeReference": {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 36,
+                                          "program": "cast_expressions4.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 39,
+                                          "program": "cast_expressions4.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 36,
+                                        "program": "cast_expressions4.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 39,
+                                        "program": "cast_expressions4.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 36,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 39,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "arguments": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 32,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 42,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 31,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 42,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "cast_expressions4.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 42,
+                              "program": "cast_expressions4.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "cast_expressions4.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 43,
+                          "program": "cast_expressions4.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "objects",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "FixedArray",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 16,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 26,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Object",
+                                          "loc": {
+                                            "start": {
+                                              "line": 18,
+                                              "column": 27,
+                                              "program": "cast_expressions4.ets"
+                                            },
+                                            "end": {
+                                              "line": 18,
+                                              "column": 33,
+                                              "program": "cast_expressions4.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 18,
+                                            "column": 27,
+                                            "program": "cast_expressions4.ets"
+                                          },
+                                          "end": {
+                                            "line": 18,
+                                            "column": 33,
+                                            "program": "cast_expressions4.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 27,
+                                          "program": "cast_expressions4.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 33,
+                                          "program": "cast_expressions4.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 26,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 34,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 16,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 34,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 16,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 34,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 14,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "Identifier",
+                              "name": "ints",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 37,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 41,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "FixedArray",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 45,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 55,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Object",
+                                          "loc": {
+                                            "start": {
+                                              "line": 18,
+                                              "column": 56,
+                                              "program": "cast_expressions4.ets"
+                                            },
+                                            "end": {
+                                              "line": 18,
+                                              "column": 62,
+                                              "program": "cast_expressions4.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 18,
+                                            "column": 56,
+                                            "program": "cast_expressions4.ets"
+                                          },
+                                          "end": {
+                                            "line": 18,
+                                            "column": 62,
+                                            "program": "cast_expressions4.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 56,
+                                          "program": "cast_expressions4.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 62,
+                                          "program": "cast_expressions4.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 55,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 63,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 45,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 63,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 45,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 63,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 37,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 63,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 7,
+                              "program": "cast_expressions4.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 63,
+                              "program": "cast_expressions4.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 3,
+                          "program": "cast_expressions4.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 64,
+                          "program": "cast_expressions4.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "ints2",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "FixedArray",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 14,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 24,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 19,
+                                              "column": 25,
+                                              "program": "cast_expressions4.ets"
+                                            },
+                                            "end": {
+                                              "line": 19,
+                                              "column": 28,
+                                              "program": "cast_expressions4.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 19,
+                                            "column": 25,
+                                            "program": "cast_expressions4.ets"
+                                          },
+                                          "end": {
+                                            "line": 19,
+                                            "column": 28,
+                                            "program": "cast_expressions4.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 25,
+                                          "program": "cast_expressions4.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 28,
+                                          "program": "cast_expressions4.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 24,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 29,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 14,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 29,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 14,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 29,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "Identifier",
+                              "name": "objects",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 32,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 39,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "FixedArray",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 43,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 53,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 19,
+                                              "column": 54,
+                                              "program": "cast_expressions4.ets"
+                                            },
+                                            "end": {
+                                              "line": 19,
+                                              "column": 57,
+                                              "program": "cast_expressions4.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 19,
+                                            "column": 54,
+                                            "program": "cast_expressions4.ets"
+                                          },
+                                          "end": {
+                                            "line": 19,
+                                            "column": 57,
+                                            "program": "cast_expressions4.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 54,
+                                          "program": "cast_expressions4.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 57,
+                                          "program": "cast_expressions4.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 53,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 58,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 43,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 58,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 43,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 58,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 32,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 58,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 7,
+                              "program": "cast_expressions4.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 58,
+                              "program": "cast_expressions4.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 3,
+                          "program": "cast_expressions4.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 59,
+                          "program": "cast_expressions4.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "obj",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 10,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "Identifier",
+                              "name": "ints2",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 13,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 18,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 22,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 28,
+                                      "program": "cast_expressions4.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 22,
+                                    "program": "cast_expressions4.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 28,
+                                    "program": "cast_expressions4.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 22,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 28,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 13,
+                                "program": "cast_expressions4.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 28,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 7,
+                              "program": "cast_expressions4.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 28,
+                              "program": "cast_expressions4.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 3,
+                          "program": "cast_expressions4.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 29,
+                          "program": "cast_expressions4.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 38,
+                      "program": "cast_expressions4.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "cast_expressions4.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "cast_expressions4.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "cast_expressions4.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "cast_expressions4.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "cast_expressions4.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "cast_expressions4.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "cast_expressions4.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "cast_expressions4.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "cast_expressions4.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "cast_expressions4.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "cast_expressions4.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "cast_expressions4.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "cast_expressions4.ets"
+    }
+  }
+}
+[cast_expressions4.ets:18:37] Warning W670214: This cast can be excessive because it always succeeds
+[cast_expressions4.ets:21:13] Warning W670214: This cast can be excessive because it always succeeds

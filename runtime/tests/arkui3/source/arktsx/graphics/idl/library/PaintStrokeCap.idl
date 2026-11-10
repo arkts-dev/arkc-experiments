@@ -1,0 +1,7 @@
+package PaintStrokeCap;
+
+dictionary PaintStrokeCap {
+    number BUTT = 0;
+    number ROUND = 1;
+    number SQUARE = 2;
+};

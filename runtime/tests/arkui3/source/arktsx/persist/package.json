@@ -1,0 +1,26 @@
+{
+  "name": "@arktsx/persist",
+  "version": "0.0.1+devel",
+  "description": "Persistent states with string serialization",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean:all -C ../io && npm run clean:all -C ../sqlite",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../io && npm run compile -C ../sqlite",
+    "compile:ets": "arkts build",
+    "// --- COPY ---": "",
+    "copy:deps": "npm run copy:deps -C ../io && npm run copy -C ../sqlite && npm run copy:deps -C ../sqlite",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "test": "npm run test:all"
+  }
+}

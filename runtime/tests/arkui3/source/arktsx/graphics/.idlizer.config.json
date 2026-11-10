@@ -1,0 +1,20 @@
+{
+    "name": "arktsx.graphics",
+    "nativeModule": "framework.GraphicsNativeModule",
+    "generated": {
+        "output": "./lib/generated",
+        "outputReport": "./lib/generated",
+        "inheritedFinalizer": true
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ],
+        "ignore": [
+            "Finalizable.Finalizable"
+        ],
+        "custom": [
+            "Typeface.FontFamilyName"
+        ]
+    }
+}

@@ -1,0 +1,203 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 300
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 300
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 82,
+                "y": 16,
+                "width": 135,
+                "height": 24
+              },
+              "text": "Animation Test"
+            },
+            {
+              "id": "n_5",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 16,
+                "y": 48,
+                "width": 268,
+                "height": 43
+              },
+              "text": "Flow",
+              "foregroundColor": "182431",
+              "children": [
+                {
+                  "id": "n_6",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": true,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 16,
+                    "y": 48,
+                    "width": 268,
+                    "height": 24
+                  },
+                  "text": "Click to expand",
+                  "foregroundColor": "182431",
+                  "children": [
+                    {
+                      "id": "n_7",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 16,
+                        "y": 55,
+                        "width": 9,
+                        "height": 9
+                      },
+                      "children": [
+                        {
+                          "id": "n_8",
+                          "type": "image",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 16,
+                            "y": 55,
+                            "width": 9,
+                            "height": 9
+                          },
+                          "text": "Image"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_10",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 34,
+                        "y": 50,
+                        "width": 112,
+                        "height": 19
+                      },
+                      "text": "Click to expand"
+                    }
+                  ]
+                },
+                {
+                  "id": "n_11",
+                  "type": "group",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 16,
+                    "y": 72,
+                    "width": 268,
+                    "height": 19
+                  },
+                  "text": "AnimatedVisibility",
+                  "children": [
+                    {
+                      "id": "n_12",
+                      "type": "group",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 16,
+                        "y": -120,
+                        "width": 268,
+                        "height": 212
+                      },
+                      "text": "AnimatedVisibility",
+                      "children": [
+                        {
+                          "id": "n_13",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 16,
+                            "y": -120,
+                            "width": 268,
+                            "height": 212
+                          },
+                          "foregroundColor": "182431",
+                          "children": [
+                            {
+                              "id": "n_14",
+                              "type": "Component",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 34,
+                                "y": -120,
+                                "width": 250,
+                                "height": 212
+                              },
+                              "foregroundColor": "182431"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

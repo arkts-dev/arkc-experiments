@@ -1,0 +1,193 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "s",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "do_while_statement.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 6,
+                "program": "do_while_statement.ts"
+              }
+            }
+          },
+          "init": {
+            "type": "NumberLiteral",
+            "value": 0,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "do_while_statement.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 10,
+                "program": "do_while_statement.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 5,
+              "program": "do_while_statement.ts"
+            },
+            "end": {
+              "line": 16,
+              "column": 10,
+              "program": "do_while_statement.ts"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "do_while_statement.ts"
+        },
+        "end": {
+          "line": 16,
+          "column": 11,
+          "program": "do_while_statement.ts"
+        }
+      }
+    },
+    {
+      "type": "DoWhileStatement",
+      "body": {
+        "type": "ExpressionStatement",
+        "expression": {
+          "type": "UpdateExpression",
+          "operator": "++",
+          "prefix": false,
+          "argument": {
+            "type": "Identifier",
+            "name": "s",
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 4,
+                "program": "do_while_statement.ts"
+              },
+              "end": {
+                "line": 19,
+                "column": 5,
+                "program": "do_while_statement.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 4,
+              "program": "do_while_statement.ts"
+            },
+            "end": {
+              "line": 19,
+              "column": 7,
+              "program": "do_while_statement.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 4,
+            "program": "do_while_statement.ts"
+          },
+          "end": {
+            "line": 19,
+            "column": 8,
+            "program": "do_while_statement.ts"
+          }
+        }
+      },
+      "test": {
+        "type": "BinaryExpression",
+        "operator": "<",
+        "left": {
+          "type": "Identifier",
+          "name": "s",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 8,
+              "program": "do_while_statement.ts"
+            },
+            "end": {
+              "line": 20,
+              "column": 9,
+              "program": "do_while_statement.ts"
+            }
+          }
+        },
+        "right": {
+          "type": "NumberLiteral",
+          "value": 3,
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 12,
+              "program": "do_while_statement.ts"
+            },
+            "end": {
+              "line": 20,
+              "column": 13,
+              "program": "do_while_statement.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 8,
+            "program": "do_while_statement.ts"
+          },
+          "end": {
+            "line": 20,
+            "column": 13,
+            "program": "do_while_statement.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "do_while_statement.ts"
+        },
+        "end": {
+          "line": 20,
+          "column": 15,
+          "program": "do_while_statement.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "do_while_statement.ts"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "do_while_statement.ts"
+    }
+  }
+}

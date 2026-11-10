@@ -1,0 +1,20 @@
+package FontMetrics;
+
+[DataClass]
+interface FontMetrics {
+    attribute f32 top;
+    attribute f32 ascent;
+    attribute f32 descent;
+    attribute f32 bottom;
+    attribute f32 leading;
+    attribute f32 avgCharWidth;
+    attribute f32 maxCharWidth;
+    attribute f32 xMin;
+    attribute f32 xMax;
+    attribute f32 xHeight;
+    attribute f32 capHeight;
+    attribute f32 underlineThickness; // or undefined
+    attribute f32 underlinePosition; // or undefined
+    attribute f32 strikeoutThickness; // or undefined
+    attribute f32 strikeoutPosition; // or undefined
+};

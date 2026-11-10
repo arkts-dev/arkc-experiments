@@ -1,0 +1,44 @@
+/*
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+
+class B {
+  foo(a: int, b:int): void {
+
+  }
+
+  cb: (a: int, b: int) => void = this.foo;
+}
+
+class A extends B {
+  foo(a: int): void {
+
+  }
+
+  cb: (a: int) => void = this.foo;
+}
+
+function main(): void {
+  let instance = new A();
+  instance.cb(1);
+  instance.cb(1, 2);
+}
+
+
+/* @@? 22:34 Warning Warning W0010: The instance field initializer expression cannot use the this. */
+/* @@? 30:26 Warning Warning W0010: The instance field initializer expression cannot use the this. */
+/* @@? 30:31 Error Semantic error ESE0307: Overloaded method is used as value */
+/* @@? 36:3 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
+/* @@? 36:3 Error Semantic error ESE0127: No matching call signature for (Int, Int) */

@@ -1,0 +1,66 @@
+import * as app from "./tasks";
+import * as ui from "./platform-ui.dealui-pack";
+
+// A reusable, keyed row for one task. Pure function of its `task` param.
+view TaskRow(task: app.Task): View {
+  ui.Card() {
+    ui.Column(spacing: ui.spaceXs) {
+      ui.Text(value: task.title)
+
+      When(task.done) {
+        ui.Text(value: "done")
+        ui.TaskButton(
+          text: "Reopen",
+          accessibilityLabel: "Mark " + task.title + " pending",
+          actionPayload: task.id,
+          onClick: action app.ToggleTask { id: payload }
+        )
+      } Else {
+        ui.Text(value: "pending")
+        ui.TaskButton(
+          text: "Complete",
+          accessibilityLabel: "Mark " + task.title + " done",
+          actionPayload: task.id,
+          onClick: action app.ToggleTask { id: payload }
+        )
+      }
+
+      ui.TaskButton(
+          text: "Delete",
+        accessibilityLabel: "Delete " + task.title,
+        actionPayload: task.id,
+        onClick: action app.RemoveTask { id: payload }
+      )
+    }
+  }
+}
+
+// @ui-root
+export view Tasks(state: app.TasksState): View {
+  ui.Card() {
+    ui.Column(spacing: ui.spaceMd) {
+      ui.Text(value: "TASKS")
+      ui.IntText(value: state.remaining)
+
+      ui.Input(
+        value: "",
+        accessibilityLabel: "New task",
+        onSubmit: action app.AddTask { title: payload }
+      )
+
+      ui.Column(spacing: ui.spaceXs) {
+        ui.Button(text: "All", accessibilityLabel: "Show all", onClick: action app.SetFilter { value: "all" })
+        ui.Button(text: "Active", accessibilityLabel: "Show active", onClick: action app.SetFilter { value: "active" })
+        ui.Button(text: "Done", accessibilityLabel: "Show done", onClick: action app.SetFilter { value: "done" })
+      }
+
+      ForEach(state.visibleTasks, task: app.Task, key: task.id) {
+        TaskRow(task: task)
+      }
+
+      When(state.total === 0) {
+        ui.Text(value: "Nothing here yet — add a task above.")
+      }
+    }
+  }
+}

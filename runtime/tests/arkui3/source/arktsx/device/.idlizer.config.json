@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.device",
+    "nativeModule": "framework.DeviceNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

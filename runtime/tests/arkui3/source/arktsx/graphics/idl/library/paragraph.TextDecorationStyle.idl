@@ -1,0 +1,14 @@
+package paragraph.TextDecorationStyle;
+
+dictionary TextDecorationStyle {
+    [OriginalEnumMemberName=Solid]
+    number SOLID = 0;
+    [OriginalEnumMemberName=Double]
+    number DOUBLE = 1;
+    [OriginalEnumMemberName=Dotted]
+    number DOTTED = 2;
+    [OriginalEnumMemberName=Dashed]
+    number DASHED = 3;
+    [OriginalEnumMemberName=Wavy]
+    number WAVY = 4;
+};

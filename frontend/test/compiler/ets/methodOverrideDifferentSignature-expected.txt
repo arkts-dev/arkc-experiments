@@ -1,0 +1,1548 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 8,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 12,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 5,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 17,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 13,
+            "program": "methodOverrideDifferentSignature.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "methodOverrideDifferentSignature.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "A",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "methodOverrideDifferentSignature.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 12,
+            "program": "methodOverrideDifferentSignature.ets"
+          }
+        }
+      },
+      "extends": [],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "methodOverrideDifferentSignature.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "methodOverrideDifferentSignature.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 16,
+              "program": "methodOverrideDifferentSignature.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 17,
+              "program": "methodOverrideDifferentSignature.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 29,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 30,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 29,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 30,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 29,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 30,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 29,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 32,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 14,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 14,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 21,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 25,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 25,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 6,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 17,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 6,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 6,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 14,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 6,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 14,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 14,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 21,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 25,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 17,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 25,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 25,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 14,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "kind": "method",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "foo",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 14,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 17,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "a",
+                          "typeAnnotation": {
+                            "type": "ETSPrimitiveType",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 21,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 24,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 18,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 24,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 18,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 24,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "returnType": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 27,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 31,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 17,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 31,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 31,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 14,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 31,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 5,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 8,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "kind": "method",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "foo",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 8,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "b",
+                          "typeAnnotation": {
+                            "type": "ETSPrimitiveType",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 12,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 18,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 18,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 9,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 18,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "returnType": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 21,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 25,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 25,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 6,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 8,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 6,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 8,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 6,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 5,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 6,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 14,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 25,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 32,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 32,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 32,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 32,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 32,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 32,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 32,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 32,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 32,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 32,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 31,
+            "program": "methodOverrideDifferentSignature.ets"
+          },
+          "end": {
+            "line": 29,
+            "column": 2,
+            "program": "methodOverrideDifferentSignature.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "methodOverrideDifferentSignature.ets"
+        },
+        "end": {
+          "line": 29,
+          "column": 2,
+          "program": "methodOverrideDifferentSignature.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 31,
+              "column": 7,
+              "program": "methodOverrideDifferentSignature.ets"
+            },
+            "end": {
+              "line": 31,
+              "column": 8,
+              "program": "methodOverrideDifferentSignature.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "B",
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 18,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 31,
+                "column": 17,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 31,
+                "column": 18,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 31,
+              "column": 17,
+              "program": "methodOverrideDifferentSignature.ets"
+            },
+            "end": {
+              "line": 31,
+              "column": 18,
+              "program": "methodOverrideDifferentSignature.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 32,
+                  "column": 14,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 32,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 32,
+                      "column": 14,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 32,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 32,
+                      "column": 21,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 32,
+                      "column": 25,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 32,
+                      "column": 26,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 6,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 32,
+                    "column": 17,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 34,
+                    "column": 6,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 32,
+                  "column": 17,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 6,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 35,
+                      "column": 14,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 35,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "kind": "method",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "foo",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 14,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 17,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "a",
+                          "typeAnnotation": {
+                            "type": "ETSPrimitiveType",
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 21,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 24,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 35,
+                              "column": 18,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 24,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 35,
+                            "column": 18,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          },
+                          "end": {
+                            "line": 35,
+                            "column": 24,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "returnType": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 27,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 31,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 32,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        },
+                        "end": {
+                          "line": 37,
+                          "column": 6,
+                          "program": "methodOverrideDifferentSignature.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 35,
+                        "column": 17,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 37,
+                        "column": 6,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 35,
+                      "column": 17,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 6,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 35,
+                    "column": 14,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 6,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 32,
+                "column": 14,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 34,
+                "column": 6,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 20,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 20,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 20,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 20,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 20,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 20,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 31,
+                    "column": 20,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 31,
+                    "column": 20,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 20,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 20,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 31,
+            "column": 19,
+            "program": "methodOverrideDifferentSignature.ets"
+          },
+          "end": {
+            "line": 38,
+            "column": 2,
+            "program": "methodOverrideDifferentSignature.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 31,
+          "column": 1,
+          "program": "methodOverrideDifferentSignature.ets"
+        },
+        "end": {
+          "line": 38,
+          "column": 2,
+          "program": "methodOverrideDifferentSignature.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "methodOverrideDifferentSignature.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "methodOverrideDifferentSignature.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "methodOverrideDifferentSignature.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "methodOverrideDifferentSignature.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "methodOverrideDifferentSignature.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "methodOverrideDifferentSignature.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "methodOverrideDifferentSignature.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "methodOverrideDifferentSignature.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "methodOverrideDifferentSignature.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "methodOverrideDifferentSignature.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "methodOverrideDifferentSignature.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "methodOverrideDifferentSignature.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "methodOverrideDifferentSignature.ets"
+    },
+    "end": {
+      "line": 39,
+      "column": 1,
+      "program": "methodOverrideDifferentSignature.ets"
+    }
+  }
+}

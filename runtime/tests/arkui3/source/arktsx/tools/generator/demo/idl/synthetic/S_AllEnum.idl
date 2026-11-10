@@ -1,0 +1,13 @@
+package S_AllEnum;
+import SColor.SColor as SColor;
+
+// TESTS: Only enum fields.
+// Expected buffer kind: Int32 (enum → n4i in the voting stat).
+// Total slots: 4.
+[DataClass]
+interface S_AllEnum {
+    attribute SColor f0;
+    attribute SColor f1;
+    attribute SColor f2;
+    attribute SColor f3;
+};

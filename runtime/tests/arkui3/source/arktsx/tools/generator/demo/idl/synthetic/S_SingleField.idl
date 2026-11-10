@@ -1,0 +1,10 @@
+package S_SingleField;
+
+// TESTS: Minimal DataClass — exactly one field.
+// Exercises edge-case: codec with N=1, single getter/setter, single withX.
+// Expected buffer kind: Int32.
+// Total slots: 1.
+[DataClass]
+interface S_SingleField {
+    attribute i32 value;
+};

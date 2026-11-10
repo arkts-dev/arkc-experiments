@@ -1,0 +1,20 @@
+package PathEffect;
+
+import Path.Path as Path;
+import PathStyle.PathStyle as PathStyle;
+import Matrix33.Matrix33 as Matrix33;
+
+[Entity=Class]
+interface PathEffect {
+    static PathEffect makeSum(PathEffect first, PathEffect second);
+    static PathEffect makeCompose(PathEffect outer, PathEffect inner);
+    static PathEffect makePath1D(Path path, f32 advance, f32 phase, PathStyle style);
+    static PathEffect makePath2D(Matrix33 matrix, Path path);
+    static PathEffect makeLine2D(f32 width, Matrix33 matrix);
+    static PathEffect makeCorner(f32 radius);
+    // Primitive sequences marshal raw (no implicit length reaches native), so
+    // the element count is an explicit parameter. Skia returns null for an
+    // invalid dash path (fewer than 2 or odd intervals, non-positive sum).
+    static (PathEffect or undefined) makeDash(sequence<f32> intervals, i32 count, f32 phase);
+    static PathEffect makeDiscrete(f32 segLength, f32 dev, u32 seed);
+};

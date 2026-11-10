@@ -1,0 +1,12 @@
+package S_AllF64;
+
+// TESTS: Only f64 fields.
+// Expected buffer kind: Float64.  Every field costs exactly 1 slot.
+// Total slots: 4.
+[DataClass]
+interface S_AllF64 {
+    attribute f64 f0;
+    attribute f64 f1;
+    attribute f64 f2;
+    attribute f64 f3;
+};

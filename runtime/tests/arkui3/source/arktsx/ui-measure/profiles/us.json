@@ -1,0 +1,11 @@
+{
+  "profile": "us",
+  "intent": "",
+  "aestheticPreference": "Bold single-hero hierarchy: one dominant element per screen, an explicit strongly-styled primary action, generous whitespace, and high contrast; direct and confident over subtle.",
+  "theme": "light",
+  "layers": { "l0": true, "l1": true, "l2": false, "l3": false },
+  "judge": null,
+  "frame": { "width": 360, "height": 800 },
+  "ignoreGates": false,
+  "tolerance": { "score": 0.05 }
+}

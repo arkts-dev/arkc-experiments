@@ -1,0 +1,64 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Compress;
+
+// One-shot zlib primitives. Binary data crosses the boundary as `pointer` +
+// length (DirectBuffer.address()); lengths are byte counts.
+interface Compress {
+    // Upper bound on the deflated size of `sourceLength` input bytes.
+    // Safe for raw (-15), zlib (15) and gzip (31) windowBits.
+    static i64 compressBound(i64 sourceLength);
+
+    // One-shot deflate. windowBits selects the format: -15 raw (ZIP method 8),
+    // 15 zlib, 31 gzip. Returns bytes written to destination, or a negative
+    // zlib error code (see ZError). destination must hold compressBound() bytes.
+    static i64 deflate(pointer source, i64 sourceLength, pointer destination, i64 destinationLength, i32 level, i32 windowBits);
+
+    // One-shot inflate. windowBits selects the expected format (31 auto-detects
+    // zlib/gzip; -15 is raw). Returns bytes written, or a negative zlib error code.
+    static i64 inflate(pointer source, i64 sourceLength, pointer destination, i64 destinationLength, i32 windowBits);
+
+    // CRC-32 of `length` bytes at `data` (zlib crc32). Returned as a non-negative long.
+    static i64 crc32(pointer data, i64 length);
+
+    // zlib library version string.
+    static String version();
+};
+
+dictionary CompressionLevel {
+    number NO_COMPRESSION = 0;
+    number BEST_SPEED = 1;
+    number BEST_COMPRESSION = 9;
+    number DEFAULT_COMPRESSION = -1;
+};
+
+dictionary WindowBits {
+    number RAW = -15;
+    number ZLIB = 15;
+    number GZIP = 31;
+};
+
+dictionary ZError {
+    number Z_OK = 0;
+    number Z_STREAM_END = 1;
+    number Z_NEED_DICT = 2;
+    number Z_ERRNO = -1;
+    number Z_STREAM_ERROR = -2;
+    number Z_DATA_ERROR = -3;
+    number Z_MEM_ERROR = -4;
+    number Z_BUF_ERROR = -5;
+    number Z_VERSION_ERROR = -6;
+};

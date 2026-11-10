@@ -1,0 +1,34 @@
+# Build hook: declare this package's prebuilt native module.
+#
+# `arkui3 build` collects these through the package's hook output and copies them
+# into the directory each platform's package format expects. The library is
+# compiled by the package's own build — `npm run compile:native:<target>`, which
+# drives arktsx/scripts/build-native.mjs and installs into prebuilts/<target>/ —
+# never here; this file only says where it is.
+#
+# Paths are relative to the package root and use the prebuilts/ convention every
+# package shares. A declared library that has not been built is warned about and
+# skipped by consumers that tolerate it, and fails the build for those that
+# cannot (the iOS app build opts into failOnMissing). Architectures use node's
+# vocabulary — OHOS arm32 is `arm` — and Windows artifacts are .dll.
+#
+# Linux x64 declares two mutually exclusive variants, mirroring graphics'
+# headless/rosen pair: an untagged build takes the GLX module (needs an X
+# display at runtime), and a build that must render without one selects the
+# EGL-headless module with `--tag egl`. Both are built by this package —
+# `npm run compile:native:linux-x64` and `npm run compile:native:linux-x64:egl`,
+# which install to prebuilts/linux-x64/ and prebuilts/linux-x64/egl/.
+code_assets:
+  linux:
+    x64:
+      - id: scene
+        path: prebuilts/linux-x64/libSceneNativeModule.so
+        tags: [ "no-egl" ]
+      - id: scene
+        path: prebuilts/linux-x64/egl/libSceneNativeModule.so
+        tags: [ "egl" ]
+
+  ohos:
+    arm64:
+      - id: scene
+        path: prebuilts/ohos-arm64/libSceneNativeModule.so

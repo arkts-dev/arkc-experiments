@@ -1,0 +1,18 @@
+===CASE_DESCRIPTION_START===
+ChoicePicker component for dropdown/chips selection. Uses literal options array (ChoiceOption[] with {label,value}) — options are parsed at parse-time, not data-bound. Shows mutually-exclusive (radio) and multiple-selection variants in checkbox and chips display styles.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","t1","picker1","t2","picker2","t3","picker3"],"gap":8},
+    {"id":"header","component":"Text","text":"Choice Picker","variant":"H3"},
+    {"id":"t1","component":"Text","text":"Select country (chips, single):","variant":"Caption"},
+    {"id":"picker1","component":"ChoicePicker","options":[{"label":"USA","value":"usa"},{"label":"Canada","value":"canada"},{"label":"UK","value":"uk"},{"label":"Germany","value":"de"},{"label":"Japan","value":"jp"},{"label":"Australia","value":"au"}],"value":["usa"],"variant":"mutuallyExclusive","displayStyle":"chips"},
+    {"id":"t2","component":"Text","text":"Select languages (checkbox, multiple):","variant":"Caption"},
+    {"id":"picker2","component":"ChoicePicker","options":[{"label":"English","value":"en"},{"label":"Spanish","value":"es"},{"label":"French","value":"fr"},{"label":"German","value":"de"},{"label":"Chinese","value":"zh"},{"label":"Japanese","value":"ja"}],"value":["en","fr"],"variant":"multipleSelection","displayStyle":"checkbox"},
+    {"id":"t3","component":"Text","text":"Select theme (chips, single):","variant":"Caption"},
+    {"id":"picker3","component":"ChoicePicker","options":[{"label":"Light","value":"light"},{"label":"Dark","value":"dark"},{"label":"System","value":"system"},{"label":"High Contrast","value":"hc"}],"value":["light"],"variant":"mutuallyExclusive","displayStyle":"chips"}
+  ]}}
+]
+===CASE_JSON_END===

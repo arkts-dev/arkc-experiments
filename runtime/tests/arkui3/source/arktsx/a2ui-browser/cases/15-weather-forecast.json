@@ -1,0 +1,13 @@
+===CASE_DESCRIPTION_START===
+Weather component showing current conditions and an hourly forecast. The widget canvas only populates when fed temperature/condition/forecast data (the demo feeds all of these); with no data it draws an empty card.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","weather1"],"gap":8},
+    {"id":"header","component":"Text","text":"Weather Forecast","variant":"H3"},
+    {"id":"weather1","component":"Weather","location":"Shanghai","temperature":14.1,"unit":"C","condition":"foggy","humidity":91,"windSpeed":8.4,"windSpeedUnit":"km/h","pm25":50,"sunrise":"2026-07-09T05:00:00","sunset":"2026-07-09T19:00:00","forecastHours":["2026-07-09T05:00","2026-07-09T06:00","2026-07-09T07:00","2026-07-09T08:00","2026-07-09T09:00","2026-07-09T10:00","2026-07-09T11:00","2026-07-09T12:00"],"forecastHoursTemps":["11","12","12","13","15","15","16","17"],"forecastHoursConditions":["partly_cloudy","cloudy","rainy","stormy","snowy","foggy","windy","clear_night"]}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,744 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "type_a",
+        "loc": {
+          "start": {
+            "line": 15,
+            "column": 6,
+            "program": "generic_typealias_8.ets"
+          },
+          "end": {
+            "line": 15,
+            "column": 12,
+            "program": "generic_typealias_8.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSTypeReference",
+        "part": {
+          "type": "ETSTypeReferencePart",
+          "name": {
+            "type": "Identifier",
+            "name": "T",
+            "loc": {
+              "start": {
+                "line": 15,
+                "column": 18,
+                "program": "generic_typealias_8.ets"
+              },
+              "end": {
+                "line": 15,
+                "column": 19,
+                "program": "generic_typealias_8.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 15,
+              "column": 18,
+              "program": "generic_typealias_8.ets"
+            },
+            "end": {
+              "line": 15,
+              "column": 19,
+              "program": "generic_typealias_8.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 15,
+            "column": 18,
+            "program": "generic_typealias_8.ets"
+          },
+          "end": {
+            "line": 15,
+            "column": 19,
+            "program": "generic_typealias_8.ets"
+          }
+        }
+      },
+      "typeParameters": {
+        "type": "TSTypeParameterDeclaration",
+        "params": [
+          {
+            "type": "TSTypeParameter",
+            "name": {
+              "type": "Identifier",
+              "name": "T",
+              "loc": {
+                "start": {
+                  "line": 15,
+                  "column": 13,
+                  "program": "generic_typealias_8.ets"
+                },
+                "end": {
+                  "line": 15,
+                  "column": 14,
+                  "program": "generic_typealias_8.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 15,
+                "column": 13,
+                "program": "generic_typealias_8.ets"
+              },
+              "end": {
+                "line": 15,
+                "column": 15,
+                "program": "generic_typealias_8.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 15,
+            "column": 12,
+            "program": "generic_typealias_8.ets"
+          },
+          "end": {
+            "line": 15,
+            "column": 15,
+            "program": "generic_typealias_8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 15,
+          "column": 1,
+          "program": "generic_typealias_8.ets"
+        },
+        "end": {
+          "line": 15,
+          "column": 19,
+          "program": "generic_typealias_8.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "generic_typealias_8.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "generic_typealias_8.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "generic_typealias_8.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "generic_typealias_8.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "generic_typealias_8.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "generic_typealias_8.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "generic_typealias_8.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "generic_typealias_8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "generic_typealias_8.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "generic_typealias_8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "generic_typealias_8.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "generic_typealias_8.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "generic_typealias_8.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 11,
+            "program": "generic_typealias_8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "generic_typealias_8.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 11,
+          "program": "generic_typealias_8.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "generic_typealias_8.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "generic_typealias_8.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "generic_typealias_8.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "generic_typealias_8.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "generic_typealias_8.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 14,
+                      "program": "generic_typealias_8.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 18,
+                      "program": "generic_typealias_8.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 22,
+                      "program": "generic_typealias_8.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "type_a",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 12,
+                                      "program": "generic_typealias_8.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 18,
+                                      "program": "generic_typealias_8.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSUnionType",
+                                      "types": [
+                                        {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "Int",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 19,
+                                                  "column": 19,
+                                                  "program": "generic_typealias_8.ets"
+                                                },
+                                                "end": {
+                                                  "line": 19,
+                                                  "column": 22,
+                                                  "program": "generic_typealias_8.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 19,
+                                                "column": 19,
+                                                "program": "generic_typealias_8.ets"
+                                              },
+                                              "end": {
+                                                "line": 19,
+                                                "column": 22,
+                                                "program": "generic_typealias_8.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 19,
+                                              "column": 19,
+                                              "program": "generic_typealias_8.ets"
+                                            },
+                                            "end": {
+                                              "line": 19,
+                                              "column": 22,
+                                              "program": "generic_typealias_8.ets"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "B",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 19,
+                                                  "column": 25,
+                                                  "program": "generic_typealias_8.ets"
+                                                },
+                                                "end": {
+                                                  "line": 19,
+                                                  "column": 26,
+                                                  "program": "generic_typealias_8.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 19,
+                                                "column": 25,
+                                                "program": "generic_typealias_8.ets"
+                                              },
+                                              "end": {
+                                                "line": 19,
+                                                "column": 26,
+                                                "program": "generic_typealias_8.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 19,
+                                              "column": 25,
+                                              "program": "generic_typealias_8.ets"
+                                            },
+                                            "end": {
+                                              "line": 19,
+                                              "column": 26,
+                                              "program": "generic_typealias_8.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 19,
+                                          "program": "generic_typealias_8.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 26,
+                                          "program": "generic_typealias_8.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 18,
+                                      "program": "generic_typealias_8.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 27,
+                                      "program": "generic_typealias_8.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 12,
+                                    "program": "generic_typealias_8.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 27,
+                                    "program": "generic_typealias_8.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 12,
+                                  "program": "generic_typealias_8.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 27,
+                                  "program": "generic_typealias_8.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "generic_typealias_8.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 10,
+                                "program": "generic_typealias_8.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 34,
+                                      "program": "generic_typealias_8.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 35,
+                                      "program": "generic_typealias_8.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 34,
+                                    "program": "generic_typealias_8.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 35,
+                                    "program": "generic_typealias_8.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 34,
+                                  "program": "generic_typealias_8.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 35,
+                                  "program": "generic_typealias_8.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 30,
+                                "program": "generic_typealias_8.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 38,
+                                "program": "generic_typealias_8.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
+                              "program": "generic_typealias_8.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 38,
+                              "program": "generic_typealias_8.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "generic_typealias_8.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 38,
+                          "program": "generic_typealias_8.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 23,
+                      "program": "generic_typealias_8.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "generic_typealias_8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "generic_typealias_8.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "generic_typealias_8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "generic_typealias_8.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "generic_typealias_8.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "generic_typealias_8.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "generic_typealias_8.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "generic_typealias_8.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "generic_typealias_8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "generic_typealias_8.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "generic_typealias_8.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "generic_typealias_8.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "generic_typealias_8.ets"
+    }
+  }
+}

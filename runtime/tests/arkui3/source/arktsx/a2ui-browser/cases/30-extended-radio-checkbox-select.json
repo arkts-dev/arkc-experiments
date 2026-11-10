@@ -1,0 +1,23 @@
+===CASE_DESCRIPTION_START===
+Extended Radio, Checkbox, CheckboxGroup, and Select components. Shows form controls with styled options in the extended catalog.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","radioGroup","checkGroup","select1"],"gap":16,"styles":{"padding":16}},
+    {"id":"header","component":"Text","content":"Form Controls","variant":"heading","styles":{"fontSize":"24fp"}},
+    {"id":"radioGroup","component":"Column","children":["radioLabel","radio1","radio2","radio3"],"gap":8},
+    {"id":"radioLabel","component":"Text","content":"Select payment method:","variant":"body","styles":{"fontSize":"14fp"}},
+    {"id":"radio1","component":"Radio","group":"payment","value":"credit"},
+    {"id":"radio2","component":"Radio","group":"payment","value":"debit"},
+    {"id":"radio3","component":"Radio","group":"payment","value":"cash"},
+    {"id":"checkGroup","component":"Column","children":["checkLabel","cb1","cb2","cb3"],"gap":8},
+    {"id":"checkLabel","component":"Text","content":"Preferences:","variant":"body","styles":{"fontSize":"14fp"}},
+    {"id":"cb1","component":"Checkbox","label":"Email notifications"},
+    {"id":"cb2","component":"Checkbox","label":"SMS notifications"},
+    {"id":"cb3","component":"Checkbox","label":"Push notifications"},
+    {"id":"select1","component":"Select","value":"option1","styles":{"width":"100%","backgroundColor":"#F5F5F5","borderRadius":8,"padding":12}}
+  ]}}
+]
+===CASE_JSON_END===

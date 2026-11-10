@@ -1,0 +1,302 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 400
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": true,
+          "focusable": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 400
+          },
+          "text": "Scrollable",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 0,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 0"
+            },
+            {
+              "id": "n_5",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 23,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 1"
+            },
+            {
+              "id": "n_6",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 46,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 2"
+            },
+            {
+              "id": "n_7",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 69,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 3"
+            },
+            {
+              "id": "n_8",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 92,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 4"
+            },
+            {
+              "id": "n_9",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 115,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 5"
+            },
+            {
+              "id": "n_10",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 138,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 6"
+            },
+            {
+              "id": "n_11",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 161,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 7"
+            },
+            {
+              "id": "n_12",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 184,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 8"
+            },
+            {
+              "id": "n_13",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 127,
+                "y": 207,
+                "width": 46,
+                "height": 19
+              },
+              "text": "Item 9"
+            },
+            {
+              "id": "n_14",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 230,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 10"
+            },
+            {
+              "id": "n_15",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 253,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 11"
+            },
+            {
+              "id": "n_16",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 276,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 12"
+            },
+            {
+              "id": "n_17",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 299,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 13"
+            },
+            {
+              "id": "n_18",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 322,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 14"
+            },
+            {
+              "id": "n_19",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 345,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 15"
+            },
+            {
+              "id": "n_20",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 368,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 16"
+            },
+            {
+              "id": "n_21",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 122,
+                "y": 391,
+                "width": 55,
+                "height": 19
+              },
+              "text": "Item 17"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

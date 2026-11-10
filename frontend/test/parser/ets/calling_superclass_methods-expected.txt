@@ -1,0 +1,818 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Base",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 7,
+              "program": "calling_superclass_methods.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 11,
+              "program": "calling_superclass_methods.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 13,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 16,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 13,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 16,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 20,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 24,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 25,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 27,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 16,
+                    "program": "calling_superclass_methods.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 27,
+                    "program": "calling_superclass_methods.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 16,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 27,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 13,
+                "program": "calling_superclass_methods.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 27,
+                "program": "calling_superclass_methods.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 13,
+                    "program": "calling_superclass_methods.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 13,
+                    "program": "calling_superclass_methods.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 12,
+            "program": "calling_superclass_methods.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 2,
+            "program": "calling_superclass_methods.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "calling_superclass_methods.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 2,
+          "program": "calling_superclass_methods.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Derived",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 7,
+              "program": "calling_superclass_methods.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 14,
+              "program": "calling_superclass_methods.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "Base",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 23,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 27,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 23,
+                "program": "calling_superclass_methods.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 27,
+                "program": "calling_superclass_methods.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 23,
+              "program": "calling_superclass_methods.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 27,
+              "program": "calling_superclass_methods.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 21,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 24,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 21,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 24,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Super",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "calling_superclass_methods.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 14,
+                                "program": "calling_superclass_methods.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 15,
+                                "program": "calling_superclass_methods.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 18,
+                                "program": "calling_superclass_methods.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "calling_superclass_methods.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 18,
+                              "program": "calling_superclass_methods.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 9,
+                            "program": "calling_superclass_methods.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 20,
+                            "program": "calling_superclass_methods.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 9,
+                          "program": "calling_superclass_methods.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 21,
+                          "program": "calling_superclass_methods.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 27,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 6,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 24,
+                    "program": "calling_superclass_methods.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 6,
+                    "program": "calling_superclass_methods.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 24,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 21,
+                "program": "calling_superclass_methods.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 6,
+                "program": "calling_superclass_methods.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 29,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 29,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 29,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 29,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 29,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 29,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 29,
+                    "program": "calling_superclass_methods.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 29,
+                    "program": "calling_superclass_methods.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 29,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 29,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 28,
+            "program": "calling_superclass_methods.ets"
+          },
+          "end": {
+            "line": 26,
+            "column": 2,
+            "program": "calling_superclass_methods.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "calling_superclass_methods.ets"
+        },
+        "end": {
+          "line": 26,
+          "column": 2,
+          "program": "calling_superclass_methods.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "calling_superclass_methods.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "calling_superclass_methods.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "calling_superclass_methods.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "calling_superclass_methods.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "calling_superclass_methods.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "calling_superclass_methods.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "calling_superclass_methods.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "calling_superclass_methods.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "calling_superclass_methods.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "calling_superclass_methods.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "calling_superclass_methods.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "calling_superclass_methods.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "calling_superclass_methods.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "calling_superclass_methods.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "calling_superclass_methods.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "calling_superclass_methods.ets"
+    }
+  }
+}

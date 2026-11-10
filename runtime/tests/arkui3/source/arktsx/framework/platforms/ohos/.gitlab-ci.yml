@@ -1,0 +1,52 @@
+# Build the framework as an OHOS HAR package (platform library).
+# SDK is downloaded by prerequisites. Native .so come from build:ohos:native
+# and build:graphics:ohos instead of being rebuilt from source.
+
+build:ohos-platform-har:
+  extends: .build-ohos
+  needs:
+    - install:root
+    - build:ohos:native
+    - build:graphics:ohos
+    - build:native-workspace
+    - build:arkts-workspace
+  script:
+    - cd arktsx/framework/platforms/ohos
+    - npm run build:har:ci
+  artifacts:
+    when: always
+    paths:
+      - arktsx/framework/platforms/ohos/build/
+      - arktsx/framework/platforms/ohos/libs/
+      - arktsx/*/prebuilts/ohos-arm64/
+      # Skia prebuilt headers needed by downstream OHOS app builds
+      - arktsx/graphics/subprojects/skia/prebuilt/*/*/include/
+      - arktsx/graphics/subprojects/skia/prebuilt/*/*/modules/
+      - arktsx/graphics/subprojects/skia/prebuilt/*/*/third_party/
+    expire_in: 7 days
+  after_script:
+    - find arktsx -path '*/build/ohos-arm64/meson-logs/meson-log.txt' -ls
+
+build:ohos-platform-har:rosen:
+  extends: .build-ohos
+  needs:
+    - install:root
+    - build:ohos:native
+    - build:graphics:ohos
+    - build:native-workspace
+    - build:arkts-workspace
+  script:
+    - cd arktsx/framework/platforms/ohos
+    - npm run build:har:ci:rosen
+  artifacts:
+    when: always
+    paths:
+      - arktsx/framework/platforms/ohos/build/
+      - arktsx/framework/platforms/ohos/libs/
+      # Skia prebuilt headers needed by downstream OHOS app builds
+      - arktsx/graphics/subprojects/skia/prebuilt/*/*/include/
+      - arktsx/graphics/subprojects/skia/prebuilt/*/*/modules/
+      - arktsx/graphics/subprojects/skia/prebuilt/*/*/third_party/
+    expire_in: 7 days
+  after_script:
+    - find arktsx -path '*/build/ohos-arm64/meson-logs/meson-log.txt' -ls

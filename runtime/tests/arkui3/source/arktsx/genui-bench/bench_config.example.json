@@ -1,0 +1,7 @@
+{
+    "_comment": "Copy this to bench_config.json and fill in your paths. DO NOT commit bench_config.json (it is in .gitignore).",
+    "deepseekKeyPath": "../chat/deepseek.key",
+    "glmKeyPath": "./glm.key",
+    "promptDir": "./resources/prompts",
+    "outputDir": "./dfx_dumps"
+}

@@ -1,0 +1,7 @@
+package paragraph.TextIndent;
+
+[DataClass]
+interface TextIndent {
+    attribute f32 firstLine;
+    attribute f32 restLine;
+};

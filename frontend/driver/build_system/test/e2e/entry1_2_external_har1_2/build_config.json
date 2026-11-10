@@ -1,0 +1,38 @@
+{
+    "compileFiles": [
+        "${absolute_path_to_build_system}/test/e2e/entry1_2_external_har1_2/entry/index.ets",
+        "${absolute_path_to_build_system}/test/e2e/externalProject/har1_2/index.ets",
+        "${absolute_path_to_build_system}/test/e2e/externalProject/har1_2/Calc.ets"
+    ],
+    "packageName": "entry",
+    "moduleType": "shared",
+    "buildType": "build",
+    "buildMode": "Debug",
+    "moduleRootPath": "${absolute_path_to_build_system}/test/e2e/entry1_2_external_har1_2/entry/",
+    "sourceRoots": [
+        "./",
+        "src/main1/ets"
+    ],
+    "loaderOutPath": "./dist/cache/out",
+    "cachePath": "./dist/cache",
+    "es2pandaMode": 0,
+    "enableDeclgenEts2Ts": false,
+    "declgenV1OutPath": "./dist/declgen/decl_ets",
+    "declgenV2OutPath": "./dist/declgen/decl_ets2",
+    "hasMainModule": true,
+    "declgenBridgeCodePath": "./dist/declgen/ets",
+    "buildSdkPath": "${absolute_path_to_build_system}/test/mock_sdk/",
+    "dependencyModuleList": [
+        {
+            "packageName": "har1_2",
+            "moduleName": "har1_2",
+            "moduleType": "har",
+            "modulePath": "${absolute_path_to_build_system}/test/e2e/externalProject/har1_2",
+            "sourceRoots": [
+                "./"
+            ],
+            "entryFile": "${absolute_path_to_build_system}/test/e2e/externalProject/har1_2/index.ets",
+            "language": "1.2"
+        }
+    ]
+}

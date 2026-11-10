@@ -1,0 +1,11 @@
+name: arktsx.graphics
+version: 0.0.1+devel
+resolution: workspace
+
+# redirect configuration setup to smart-arkts.config.mjs. Reason is in `#handwritten` export
+enableExpertMode: true
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  arktsx.io: "*"

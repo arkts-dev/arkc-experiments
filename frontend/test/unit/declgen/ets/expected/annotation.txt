@@ -1,0 +1,8 @@
+'use static'
+
+export declare @interface Anno {}
+export declare class A {
+  constructor();
+
+}
+

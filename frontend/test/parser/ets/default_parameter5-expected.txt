@@ -1,0 +1,976 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "default_parameter5.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "default_parameter5.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "default_parameter5.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "default_parameter5.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "default_parameter5.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "default_parameter5.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 19,
+                      "program": "default_parameter5.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 23,
+                      "program": "default_parameter5.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "boo2",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 5,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "NumberLiteral",
+                            "value": 1,
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 11,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 13,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 5,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 14,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 15,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 1,
+                      "program": "default_parameter5.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 2,
+                      "program": "default_parameter5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "default_parameter5.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 2,
+                    "program": "default_parameter5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "default_parameter5.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 2,
+                  "program": "default_parameter5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "default_parameter5.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 2,
+                "program": "default_parameter5.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "boo2",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "default_parameter5.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 14,
+                  "program": "default_parameter5.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "boo2",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 10,
+                      "program": "default_parameter5.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 14,
+                      "program": "default_parameter5.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a0",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 20,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 23,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 15,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 23,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 15,
+                        "program": "default_parameter5.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 23,
+                        "program": "default_parameter5.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a1",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 30,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 33,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 25,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 33,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 25,
+                        "program": "default_parameter5.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 33,
+                        "program": "default_parameter5.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "gensym%%_1",
+                      "typeAnnotation": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 40,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 43,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 1,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 1,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 35,
+                        "program": "default_parameter5.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 55,
+                        "program": "default_parameter5.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 59,
+                      "program": "default_parameter5.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 62,
+                      "program": "default_parameter5.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a2",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 40,
+                                  "program": "default_parameter5.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 43,
+                                  "program": "default_parameter5.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 35,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 43,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BinaryExpression",
+                              "operator": "!==",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "gensym%%_1",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 35,
+                                    "program": "default_parameter5.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 55,
+                                    "program": "default_parameter5.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "UndefinedLiteral",
+                                "value": "undefined",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 35,
+                                    "program": "default_parameter5.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 55,
+                                    "program": "default_parameter5.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 35,
+                                  "program": "default_parameter5.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 55,
+                                  "program": "default_parameter5.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "gensym%%_1",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 35,
+                                  "program": "default_parameter5.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 55,
+                                  "program": "default_parameter5.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "CallExpression",
+                              "callee": {
+                                "type": "Identifier",
+                                "name": "boo2",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 46,
+                                    "program": "default_parameter5.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 50,
+                                    "program": "default_parameter5.ets"
+                                  }
+                                }
+                              },
+                              "arguments": [
+                                {
+                                  "type": "NumberLiteral",
+                                  "value": 1,
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 51,
+                                      "program": "default_parameter5.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 52,
+                                      "program": "default_parameter5.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "NumberLiteral",
+                                  "value": 2,
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 53,
+                                      "program": "default_parameter5.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 54,
+                                      "program": "default_parameter5.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 46,
+                                  "program": "default_parameter5.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 55,
+                                  "program": "default_parameter5.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 35,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 55,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 35,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 55,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 35,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 55,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "BinaryExpression",
+                        "operator": "+",
+                        "left": {
+                          "type": "BinaryExpression",
+                          "operator": "+",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "a0",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 12,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 14,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "a1",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 17,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 19,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 12,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 19,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "Identifier",
+                          "name": "a2",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 22,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 24,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 17,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 24,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 25,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 1,
+                      "program": "default_parameter5.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "default_parameter5.ets"
+                    }
+                  }
+                },
+                "annotations": [
+                  {
+                    "expr_": {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "TSQualifiedName",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "__es2panda_internal__arkruntime_import_alias_annotation",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 10,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 2,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "OptionalParametersAnnotation",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 10,
+                                "program": "default_parameter5.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 2,
+                                "program": "default_parameter5.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 10,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 2,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 10,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 2,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 10,
+                          "program": "default_parameter5.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 2,
+                          "program": "default_parameter5.ets"
+                        }
+                      }
+                    },
+                    "properties": [
+                      {
+                        "type": "ClassProperty",
+                        "key": {
+                          "type": "Identifier",
+                          "name": "minArgCount",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 10,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 2,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "NumberLiteral",
+                          "value": 2,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 10,
+                              "program": "default_parameter5.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 2,
+                              "program": "default_parameter5.ets"
+                            }
+                          }
+                        },
+                        "static": false,
+                        "readonly": false,
+                        "declare": false,
+                        "optional": false,
+                        "computed": false,
+                        "definite": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 10,
+                            "program": "default_parameter5.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 2,
+                            "program": "default_parameter5.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 10,
+                        "program": "default_parameter5.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 2,
+                        "program": "default_parameter5.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 10,
+                    "program": "default_parameter5.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "default_parameter5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "default_parameter5.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "default_parameter5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 1,
+                "program": "default_parameter5.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "default_parameter5.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "default_parameter5.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "default_parameter5.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "default_parameter5.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "default_parameter5.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "default_parameter5.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "default_parameter5.ets"
+    }
+  }
+}

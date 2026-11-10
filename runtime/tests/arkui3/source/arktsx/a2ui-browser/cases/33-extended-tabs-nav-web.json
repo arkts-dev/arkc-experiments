@@ -1,0 +1,32 @@
+===CASE_DESCRIPTION_START===
+Extended Tabs, TabContent, NavContainer, and Web components. Shows tab navigation, page navigation container, and embedded Web viewer in the extended catalog.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","tabsSection","navSection","webSection"],"gap":16,"styles":{"padding":16}},
+    {"id":"header","component":"Text","content":"Tabs, Nav & Web","variant":"heading","styles":{"fontSize":"24fp"}},
+    {"id":"tabsSection","component":"Column","children":["tabsLabel","extTabs"],"gap":4},
+    {"id":"tabsLabel","component":"Text","content":"Tabs component:","variant":"body"},
+    {"id":"extTabs","component":"Tabs","scrollable":true,"tabIndex":0,"children":["tab1","tab2","tab3"],"styles":{"width":"100%"}},
+    {"id":"tab1","component":"TabContent","children":["tab1Content"]},
+    {"id":"tab1Content","component":"Column","children":["tab1Text"],"gap":4,"styles":{"padding":12}},
+    {"id":"tab1Text","component":"Text","content":"Home tab content","variant":"body"},
+    {"id":"tab2","component":"TabContent","children":["tab2Content"]},
+    {"id":"tab2Content","component":"Column","children":["tab2Text"],"gap":4,"styles":{"padding":12}},
+    {"id":"tab2Text","component":"Text","content":"Profile tab content","variant":"body"},
+    {"id":"tab3","component":"TabContent","children":["tab3Content"]},
+    {"id":"tab3Content","component":"Column","children":["tab3Text"],"gap":4,"styles":{"padding":12}},
+    {"id":"tab3Text","component":"Text","content":"Settings tab content","variant":"body"},
+    {"id":"navSection","component":"Column","children":["navLabel","nav1"],"gap":4},
+    {"id":"navLabel","component":"Text","content":"NavContainer (page stack):","variant":"body"},
+    {"id":"nav1","component":"NavContainer","children":["page1","page2"],"currentIndex":0,"styles":{"width":"100%","backgroundColor":"#FFF8E1","borderRadius":8,"padding":12}},
+    {"id":"page1","component":"Text","content":"Page 1 — Main screen content goes here","variant":"body"},
+    {"id":"page2","component":"Text","content":"Page 2 — Detail screen","variant":"body"},
+    {"id":"webSection","component":"Column","children":["webLabel","web1"],"gap":4},
+    {"id":"webLabel","component":"Text","content":"Web component:","variant":"body"},
+    {"id":"web1","component":"Web","src":"https://example.com","styles":{"width":"100%","height":200,"borderRadius":4}}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,631 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "voidAsTypeArg.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "voidAsTypeArg.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "voidAsTypeArg.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "voidAsTypeArg.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 14,
+                            "program": "voidAsTypeArg.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "voidAsTypeArg.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 14,
+                          "program": "voidAsTypeArg.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 16,
+                          "program": "voidAsTypeArg.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 16,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 19,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 21,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "voidAsTypeArg.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 21,
+                    "program": "voidAsTypeArg.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "voidAsTypeArg.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 21,
+                  "program": "voidAsTypeArg.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "voidAsTypeArg.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 21,
+                "program": "voidAsTypeArg.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo2",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "voidAsTypeArg.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 14,
+                  "program": "voidAsTypeArg.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo2",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 10,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 14,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 15,
+                            "program": "voidAsTypeArg.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 16,
+                            "program": "voidAsTypeArg.ets"
+                          }
+                        }
+                      },
+                      "default": {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 19,
+                            "program": "voidAsTypeArg.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "voidAsTypeArg.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 15,
+                          "program": "voidAsTypeArg.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 24,
+                          "program": "voidAsTypeArg.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 14,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 24,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 27,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 29,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 10,
+                    "program": "voidAsTypeArg.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 29,
+                    "program": "voidAsTypeArg.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "voidAsTypeArg.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 29,
+                  "program": "voidAsTypeArg.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 1,
+                "program": "voidAsTypeArg.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 29,
+                "program": "voidAsTypeArg.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "voidAsTypeArg.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "voidAsTypeArg.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 14,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 5,
+                              "program": "voidAsTypeArg.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 8,
+                              "program": "voidAsTypeArg.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "typeParameters": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 9,
+                                  "program": "voidAsTypeArg.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 13,
+                                  "program": "voidAsTypeArg.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 8,
+                              "program": "voidAsTypeArg.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 14,
+                              "program": "voidAsTypeArg.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 5,
+                            "program": "voidAsTypeArg.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 16,
+                            "program": "voidAsTypeArg.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "voidAsTypeArg.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 16,
+                          "program": "voidAsTypeArg.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo2",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "voidAsTypeArg.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "voidAsTypeArg.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "typeParameters": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [],
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "voidAsTypeArg.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 11,
+                              "program": "voidAsTypeArg.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "voidAsTypeArg.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 13,
+                            "program": "voidAsTypeArg.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "voidAsTypeArg.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 13,
+                          "program": "voidAsTypeArg.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "voidAsTypeArg.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "voidAsTypeArg.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "voidAsTypeArg.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "voidAsTypeArg.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "voidAsTypeArg.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "voidAsTypeArg.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "voidAsTypeArg.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "voidAsTypeArg.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "voidAsTypeArg.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "voidAsTypeArg.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "voidAsTypeArg.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "voidAsTypeArg.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "voidAsTypeArg.ets"
+    },
+    "end": {
+      "line": 22,
+      "column": 1,
+      "program": "voidAsTypeArg.ets"
+    }
+  }
+}

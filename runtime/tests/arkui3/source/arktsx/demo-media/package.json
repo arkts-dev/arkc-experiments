@@ -1,0 +1,34 @@
+{
+  "name": "@arktsx/media-demo",
+  "version": "0.0.1+devel",
+  "description": "Demo application for the @arktsx/media package components",
+  "main": "lib/main.js",
+  "lib": "lib/lib.js",
+  "files": [
+    "lib/*.js"
+  ],
+  "license": "Apache-2.0",
+  "keywords": [],
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl && npm run clean -C ../graphics && npm run clean -C ../http-client && npm run clean -C ../framework && npm run clean -C ../video && npm run clean -C ../audio-client && npm run clean -C ../media",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl && npm run compile -C ../graphics && npm run compile -C ../http-client && npm run compile -C ../framework && npm run compile -C ../video && npm run compile -C ../audio-client && npm run compile -C ../media",
+    "compile:ets": "arkts build -o ../.packages/demo-media.abc",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl && npm run copy -C ../graphics && npm run copy -C ../audio",
+    "// --- RUN ---": "",
+    "run": "GRASP_PROXY=${GRASP_PROXY:-arkts-demo-media@localhost:4001} LD_LIBRARY_PATH=../.packages arkts run lib/main.ets --no-build",
+    "run:headless": "HEADLESS=1 LD_LIBRARY_PATH=../.packages arkts run lib/mainWithView.ets --no-build",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all && npm run run",
+    "demo": "npm run all"
+  }
+}

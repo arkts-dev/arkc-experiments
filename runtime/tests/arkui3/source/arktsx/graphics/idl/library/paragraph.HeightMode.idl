@@ -1,0 +1,8 @@
+package paragraph.HeightMode;
+
+dictionary HeightMode {
+    number ALL = 0;
+    number DISABLE_FIRST_ASCENT = 1;
+    number DISABLE_LAST_DESCENT = 2;
+    number DISABLE_ALL = 3;
+};

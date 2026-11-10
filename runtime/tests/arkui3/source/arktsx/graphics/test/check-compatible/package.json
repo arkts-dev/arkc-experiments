@@ -1,0 +1,17 @@
+{
+  "name": "check-compatible",
+  "version": "1.5.12+devel",
+  "description": "",
+  "main": "lib/check-compatible.js",
+  "bin": "lib/check-compatible.js",
+  "scripts": {
+    "clean": "rimraf out lib",
+    "compile": "tsc -p .",
+    "check-compatible": "npm run compile && node ./lib/checkBridgeCompatible.js ../../lib/generated/framework.ets ../../src/cpp/"
+  },
+  "keywords": [],
+  "dependencies": {
+  },
+  "devDependencies": {
+  }
+}

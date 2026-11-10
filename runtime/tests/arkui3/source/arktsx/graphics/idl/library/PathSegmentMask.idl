@@ -1,0 +1,8 @@
+package PathSegmentMask;
+
+dictionary PathSegmentMask {
+    number LINE = 1;
+    number QUAD = 2;
+    number CONIC = 4;
+    number CUBIC = 8;
+};

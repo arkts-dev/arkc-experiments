@@ -1,0 +1,27 @@
+===CASE_DESCRIPTION_START===
+Extended Image, Stack, and Grid components. Shows image with src and styles, stack overlays, and grid layout in the extended catalog.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","imageSection","stackSection","gridSection"],"gap":16,"styles":{"padding":16}},
+    {"id":"header","component":"Text","content":"Image, Stack, Grid","variant":"heading","styles":{"fontSize":"24fp"}},
+    {"id":"imageSection","component":"Column","children":["imgLabel","extImg"],"gap":4},
+    {"id":"imgLabel","component":"Text","content":"Styled Image:","variant":"body"},
+    {"id":"extImg","component":"Image","src":"resources/cat.jpg","styles":{"width":200,"height":120,"borderRadius":8}},
+    {"id":"stackSection","component":"Column","children":["stackLabel","stack1"],"gap":4},
+    {"id":"stackLabel","component":"Text","content":"Stack (overlay):","variant":"body"},
+    {"id":"stack1","component":"Stack","children":["stackBg","stackFg"]},
+    {"id":"stackBg","component":"Text","content":"Background","styles":{"backgroundColor":"#E0E0E0","padding":32,"borderRadius":8}},
+    {"id":"stackFg","component":"Text","content":"Foreground","styles":{"backgroundColor":"#2196F3","fontColor":"#FFFFFF","padding":8,"borderRadius":4}},
+    {"id":"gridSection","component":"Column","children":["gridLabel","grid1"],"gap":4},
+    {"id":"gridLabel","component":"Text","content":"Grid Layout:","variant":"body"},
+    {"id":"grid1","component":"Grid","children":["g1","g2","g3","g4"],"styles":{"width":"100%"}},
+    {"id":"g1","component":"Text","content":"Tile 1","styles":{"backgroundColor":"#FFCDD2","padding":16,"borderRadius":4}},
+    {"id":"g2","component":"Text","content":"Tile 2","styles":{"backgroundColor":"#C8E6C9","padding":16,"borderRadius":4}},
+    {"id":"g3","component":"Text","content":"Tile 3","styles":{"backgroundColor":"#BBDEFB","padding":16,"borderRadius":4}},
+    {"id":"g4","component":"Text","content":"Tile 4","styles":{"backgroundColor":"#FFF9C4","padding":16,"borderRadius":4}}
+  ]}}
+]
+===CASE_JSON_END===

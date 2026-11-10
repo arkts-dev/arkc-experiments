@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "a2uiprettycard",
+    "type": "har",
+    "description": "a2uiprettycard module",
+    "deviceTypes": [
+      "default"
+    ],
+    "installationFree": false
+  }
+}

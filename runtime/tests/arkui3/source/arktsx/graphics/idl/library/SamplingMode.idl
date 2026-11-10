@@ -1,0 +1,15 @@
+package SamplingMode;
+
+dictionary SamplingModeKind {
+    [OriginalEnumMemberName=FilterMipmap]
+    number FILTER_MIPMAP = 0;
+    [OriginalEnumMemberName=CubicResampler]
+    number CUBIC_RESAMPLER = 1;
+};
+
+[DataClass]
+interface SamplingMode {
+    attribute SamplingModeKind mode;
+    attribute f32 b;
+    attribute f32 c;
+};

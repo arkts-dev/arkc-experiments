@@ -1,0 +1,433 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "import_tests/check_exported_3",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 22,
+            "program": "check_exported_2.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 53,
+            "program": "check_exported_2.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportNamespaceSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "all",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 13,
+                "program": "check_exported_2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 16,
+                "program": "check_exported_2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 8,
+              "program": "check_exported_2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 16,
+              "program": "check_exported_2.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "check_exported_2.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 54,
+          "program": "check_exported_2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "check_exported_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "check_exported_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "check_exported_2.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "check_exported_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "check_exported_2.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "check_exported_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "check_exported_2.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "check_exported_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "check_exported_2.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "check_exported_2.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "check_exported_2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "check_exported_2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "check_exported_2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "check_exported_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 24,
+                      "program": "check_exported_2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 27,
+                      "program": "check_exported_2.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "all",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "check_exported_2.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "check_exported_2.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "bar",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 16,
+                                "program": "check_exported_2.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 19,
+                                "program": "check_exported_2.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 12,
+                              "program": "check_exported_2.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 19,
+                              "program": "check_exported_2.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 12,
+                            "program": "check_exported_2.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 21,
+                            "program": "check_exported_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "check_exported_2.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 22,
+                          "program": "check_exported_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 28,
+                      "program": "check_exported_2.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "check_exported_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 17,
+                    "program": "check_exported_2.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "check_exported_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "check_exported_2.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "check_exported_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "check_exported_2.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "check_exported_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "check_exported_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "check_exported_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "check_exported_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "check_exported_2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "check_exported_2.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "check_exported_2.ets"
+    }
+  }
+}

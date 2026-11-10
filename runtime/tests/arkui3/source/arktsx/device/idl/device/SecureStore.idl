@@ -1,0 +1,73 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package SecureStore;
+
+// Hardware-backed secret protection: generate a non-exportable AES key in
+// the platform keymaster under an alias, then encrypt/decrypt text through
+// it. The key material never leaves secure storage — callers hold only the
+// ciphertext (hex-encoded so it round-trips through the string IDL types).
+//
+// This is the keystore half of the security story: payment-grade signing
+// (RSA/ECDSA over request bodies) builds on the same aliases later. Bulk
+// binary follows the DirectBuffer+pointer convention once needed; text
+// first because every wallet secret (tokens, refresh secrets, card hints)
+// is a short string.
+//
+// OHOS:   libhuks_ndk.z.so — HUKS AES-256-GCM key generation and
+//         crypt (hardware-backed when the device provides a TEE).
+// Android: JNI -> AndroidKeyStore via DeviceBridge (AES/GCM/NoPadding,
+//         StrongBox when available).
+// Linux:  simulated backend gated by ARKTSX_DEVICE_SIMULATE=1 — a
+//         process-local obfuscation key, NOT secure, for tests only.
+//
+// Error modeling: operations return DeviceResult codes; a wrong-alias or
+// corrupted-ciphertext decrypt returns INVALID_PARAM with detail in
+// getLastErrorText(), never an exception.
+
+[Entity=Class]
+interface SecureStore {
+    static SecureStore create();
+
+    /**
+     * Generate (or replace) the AES key stored under `keyAlias`.
+     * Returns a DeviceResult code.
+     */
+    i32 generateKey(String keyAlias);
+
+    /** 1 when a key exists under `keyAlias`. */
+    i32 hasKey(String keyAlias);
+
+    /** Remove the key. Returns a DeviceResult code; missing key is OK. */
+    i32 deleteKey(String keyAlias);
+
+    /**
+     * Encrypt `plainText` with the key under `keyAlias`. Returns hex-encoded
+     * ciphertext, or "" with a DeviceResult recorded in getLastResult().
+     */
+    String encryptText(String keyAlias, String plainText);
+
+    /**
+     * Decrypt hex `cipherText` produced by encryptText with the same alias.
+     * Returns the plaintext, or "" with a DeviceResult recorded.
+     */
+    String decryptText(String keyAlias, String cipherText);
+
+    /** DeviceResult code of the last operation. */
+    i32 getLastResult();
+
+    /** Platform detail for the last failure, e.g. "HUKS error 12345". */
+    String getLastErrorText();
+};

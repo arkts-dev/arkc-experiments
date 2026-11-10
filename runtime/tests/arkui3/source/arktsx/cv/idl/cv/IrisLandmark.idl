@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package IrisLandmark;
+
+// MediaPipe iris-landmark model on ncnn. Given a 64x64 eye crop, regresses 5
+// iris points (center + 4 edge points) as (x, y, z) triplets. Point 0 is the
+// iris center, in crop coordinates.
+[Entity=Class]
+interface IrisLandmark {
+    static IrisLandmark create();
+    // Load the model from mmap'd memory. Returns 0 on success.
+    i32 load(pointer paramData, i32 paramLen, pointer binData, i32 binLen);
+    // Estimate iris landmarks from an eye region. pixelData is an interleaved
+    // RGB (channels=3) or RGBA (channels=4) frame; eyeX/eyeY is the eye center
+    // and eyeRadius half the square crop side, both in pixels. Writes 228 float32
+    // (71 eye contour points + 5 iris points, each x, y, z) into outIris (912
+    // bytes). outLen is the outIris buffer size in bytes, checked before writing.
+    // Returns 0 on success.
+    i32 estimate(pointer pixelData, i32 width, i32 height, i32 channels,
+                 i32 eyeX, i32 eyeY, i32 eyeRadius, pointer outIris, i32 outLen);
+    void close();
+};

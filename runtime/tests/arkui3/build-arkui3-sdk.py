@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Assemble the pinned development SDK around existing Ark artifacts; never rebuild Ark."""
+import argparse, hashlib, json, os, pathlib, shlex, shutil, stat, subprocess, zipfile
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+BASE = ROOT / 'build'
+VERSION = '0.4.13'
+SHA256 = 'cc90f675841ba2835aa51e9d8e2edd5020f64fd91343c5b4d3cda80d6fdb87f9'
+BOOT = BASE / ('arkui3-sdk-' + VERSION)
+SDK = BASE / 'arkui3-sdk-local'
+REPO = pathlib.Path(__file__).resolve().parent / 'source'
+
+def digest(file):
+    h=hashlib.sha256()
+    with open(file,'rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''): h.update(chunk)
+    return h.hexdigest()
+
+def link(src,dest):
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    if dest.is_symlink():
+        if dest.resolve()==src.resolve(): return
+        # Only replace our previous SDK links.
+        if not str(dest.resolve()).startswith(str(BASE)+'/'): raise RuntimeError('Foreign symlink: '+str(dest))
+        dest.unlink()
+    elif dest.exists(): raise RuntimeError('Refusing to replace '+str(dest))
+    dest.symlink_to(src)
+
+def adapt_runtime_exit_status(sdk):
+    """The pinned CLI must report a signalled runtime child as a failure."""
+    path = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/arkts/dist/arkts.cjs'
+    text = path.read_text()
+    begin = text.index('function runCommand(bin, args, opts) {')
+    end = text.index('\n/**', begin)
+    body = text[begin:end]
+    old = 'const exitCode = code !== null && code !== void 0 ? code : 0;'
+    new = 'const exitCode = code !== null && code !== void 0 ? code : 1;'
+    if body.count(old) == 1:
+        body = body.replace(old, new)
+        path.write_text(text[:begin] + body + text[end:])
+    elif body.count(new) != 1:
+        raise RuntimeError('Unexpected pinned SDK runtime exit handling: ' + str(path))
+    # Exercise the shipped helper itself, including a child that dies by signal.
+    probe = r'''
+const child_process$5 = require('node:child_process');
+const runCommand = require('node:vm').runInNewContext(
+    process.argv[1] + '; runCommand', {child_process$5});
+(async () => {
+    const logger = {stderr: process.stderr};
+    const cases = [['process.exit(0)', 0], ['process.exit(7)', 7],
+                   ["process.kill(process.pid, 'SIGTERM')", 1]];
+    for (const [source, expected] of cases) {
+        const result = await runCommand(process.execPath, ['-e', source], {logger});
+        if (result.exitCode !== expected) {
+            throw new Error('SDK child exit mismatch: ' + JSON.stringify(result));
+        }
+    }
+})().catch(error => { console.error(error); process.exitCode = 1; });
+'''
+    subprocess.run(['node', '-e', probe, body], check=True)
+    return str(path.relative_to(sdk))
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--clean',action='store_true',help='Re-extract the cached archive and reassemble the development SDK')
+    args=ap.parse_args()
+    BASE.mkdir(exist_ok=True)
+    archive=BASE/('arkui3-sdk-'+VERSION+'.zip')
+    if not archive.exists():
+        subprocess.run(['curl','-fL','--retry','3','https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/arkui3-sdk/'+VERSION+'/arkui3-sdk-linux-x64.zip','-o',str(archive)+'.download'],check=True)
+        pathlib.Path(str(archive)+'.download').rename(archive)
+    if digest(archive)!=SHA256: raise RuntimeError('Pinned SDK archive SHA256 mismatch')
+    if args.clean:
+        for p in (SDK,BOOT):
+            if p.is_symlink(): raise RuntimeError('Unexpected SDK symlink: '+str(p))
+            if p.exists(): shutil.rmtree(p)
+    if not BOOT.exists():
+        staging=BASE/('arkui3-sdk-'+VERSION+'.extracting')
+        if staging.exists(): shutil.rmtree(staging)
+        staging.mkdir()
+        with zipfile.ZipFile(archive) as z:
+            for item in z.infolist():
+                target=(staging/item.filename).resolve()
+                if not target.is_relative_to(staging.resolve()): raise RuntimeError('Unsafe archive member')
+                mode=item.external_attr>>16
+                if stat.S_ISLNK(mode):
+                    link_target=z.read(item).decode('utf8')
+                    if not (target.parent/link_target).resolve().is_relative_to(staging.resolve()):
+                        raise RuntimeError('Unsafe archive symlink')
+                    target.parent.mkdir(parents=True,exist_ok=True)
+                    target.symlink_to(link_target)
+                else:
+                    z.extract(item,staging)
+                    if mode and not item.is_dir(): target.chmod(mode&0o777)
+        staging.rename(BOOT)
+    nested=BOOT/'node_modules/@idlizer/ui2abc/dest/node_modules'
+    for package,version in [('@koalaui/libarkts','1.5.0-dev.78036-10034'),('@panda/sdk','1.5.0-dev.78036')]:
+        actual=json.loads((nested/package/'package.json').read_text())['version']
+        if actual!=version: raise RuntimeError('Unexpected '+package+' version '+actual)
+    adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
+    subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
+    SDK.mkdir(exist_ok=True)
+    for rel in ['bin','arktsx/sdk/cli']:
+        destination=SDK/rel
+        if not destination.exists(): shutil.copytree(BOOT/rel,destination)
+    for rel in ['node_modules','packages','arktsx/tools','third-party','scripts']:
+        if (BOOT/rel).exists(): link(BOOT/rel,SDK/rel)
+    link(SDK/'node_modules',REPO/'node_modules')
+    # Bootstrap generated source bindings and native assets, retaining source ownership.
+    generated=[]
+    for manifest in REPO.rglob('arkts.yml'):
+        if any(p in ('.git','node_modules','.arkts_tool','platforms','prebuilts') for p in manifest.relative_to(REPO).parts): continue
+        # Only a top-level scalar package name is needed; the inventory handles full YAML.
+        names=[line.split(':',1)[1].strip().strip('"\x27') for line in manifest.read_text().splitlines() if line.startswith('name:')]
+        if not names: continue
+        name=names[0].lstrip('@').replace('/','-')
+        source=BOOT/'packages'/name
+        if not source.exists(): continue
+        if (source/'prebuilts').exists():
+            dest=manifest.parent/'prebuilts'
+            if not dest.exists() or dest.is_symlink(): link(source/'prebuilts',dest)
+        gen=source/'lib/generated'
+        dest=manifest.parent/'lib/generated'
+        if gen.exists():
+            if dest.is_symlink():
+                if not str(dest.resolve()).startswith(str(BASE)+'/'): raise RuntimeError('Foreign generated source link')
+                dest.unlink()
+            if not dest.exists(): shutil.copytree(gen,dest)
+            generated.append(str(dest.relative_to(REPO)))
+    rc=REPO/'.apmrc'
+    desired='cache: '+str(BASE/'arkts-cache')+'\nregistry: https://nexus.cn.bz-openlab.ru:10443/repository/arkts-npm/\n'
+    if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')
+    rc.write_text(desired)
+    build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'cov'))).resolve()
+    artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
+    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'runtime_exit_status_adapter':adapted_runtime_exit}
+    (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    tools=SDK/'build-tools'
+    tools.mkdir(exist_ok=True)
+    search_path=os.pathsep.join(p for p in os.environ.get('PATH','').split(os.pathsep) if pathlib.Path(p).resolve()!=tools.resolve())
+    ninja=shutil.which('ninja',path=search_path)
+    if not ninja: raise RuntimeError('Install ninja-build on the host')
+    wrapper=tools/'ninja'
+    wrapper.write_text('#!/bin/sh\nexec '+shlex.quote(ninja)+' -j"${BUILD_JOBS:-24}" "$@"\n')
+    wrapper.chmod(0o755)
+    env='source '+shlex.quote(str(ROOT/'build/arkui3-toolchain/env.sh'))+'\n'
+    env+='export ARKUI3_SDK_ROOT='+shlex.quote(str(SDK))+'\n'
+    env+='export PATH='+shlex.quote(str(tools)+':'+str(SDK/'bin'))+':"$PATH"\n'
+    (SDK/'env.sh').write_text(env)
+    print('Development SDK ready:',SDK)
+    print('Reused Ark artifacts; no Ark build command was invoked.')
+if __name__=='__main__': main()

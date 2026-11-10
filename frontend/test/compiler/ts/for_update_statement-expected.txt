@@ -1,0 +1,370 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "b",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "for_update_statement.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 6,
+                "program": "for_update_statement.ts"
+              }
+            }
+          },
+          "init": {
+            "type": "NumberLiteral",
+            "value": 0,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "for_update_statement.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 10,
+                "program": "for_update_statement.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 5,
+              "program": "for_update_statement.ts"
+            },
+            "end": {
+              "line": 16,
+              "column": 10,
+              "program": "for_update_statement.ts"
+            }
+          }
+        }
+      ],
+      "kind": "let",
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "for_update_statement.ts"
+        },
+        "end": {
+          "line": 16,
+          "column": 10,
+          "program": "for_update_statement.ts"
+        }
+      }
+    },
+    {
+      "type": "ForUpdateStatement",
+      "init": {
+        "type": "VariableDeclaration",
+        "declarations": [
+          {
+            "type": "VariableDeclarator",
+            "id": {
+              "type": "Identifier",
+              "name": "i",
+              "typeAnnotation": {
+                "type": "TSNumberKeyword",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 13,
+                    "program": "for_update_statement.ts"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 19,
+                    "program": "for_update_statement.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "for_update_statement.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 11,
+                  "program": "for_update_statement.ts"
+                }
+              }
+            },
+            "init": {
+              "type": "NumberLiteral",
+              "value": 1,
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 22,
+                  "program": "for_update_statement.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 23,
+                  "program": "for_update_statement.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 10,
+                "program": "for_update_statement.ts"
+              },
+              "end": {
+                "line": 18,
+                "column": 23,
+                "program": "for_update_statement.ts"
+              }
+            }
+          }
+        ],
+        "kind": "let",
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 6,
+            "program": "for_update_statement.ts"
+          },
+          "end": {
+            "line": 18,
+            "column": 23,
+            "program": "for_update_statement.ts"
+          }
+        }
+      },
+      "test": {
+        "type": "BinaryExpression",
+        "operator": "<",
+        "left": {
+          "type": "Identifier",
+          "name": "i",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 25,
+              "program": "for_update_statement.ts"
+            },
+            "end": {
+              "line": 18,
+              "column": 26,
+              "program": "for_update_statement.ts"
+            }
+          }
+        },
+        "right": {
+          "type": "NumberLiteral",
+          "value": 10,
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 29,
+              "program": "for_update_statement.ts"
+            },
+            "end": {
+              "line": 18,
+              "column": 31,
+              "program": "for_update_statement.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 25,
+            "program": "for_update_statement.ts"
+          },
+          "end": {
+            "line": 18,
+            "column": 31,
+            "program": "for_update_statement.ts"
+          }
+        }
+      },
+      "update": {
+        "type": "UpdateExpression",
+        "operator": "++",
+        "prefix": false,
+        "argument": {
+          "type": "Identifier",
+          "name": "i",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 33,
+              "program": "for_update_statement.ts"
+            },
+            "end": {
+              "line": 18,
+              "column": 34,
+              "program": "for_update_statement.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 33,
+            "program": "for_update_statement.ts"
+          },
+          "end": {
+            "line": 18,
+            "column": 36,
+            "program": "for_update_statement.ts"
+          }
+        }
+      },
+      "body": {
+        "type": "BlockStatement",
+        "statements": [
+          {
+            "type": "ExpressionStatement",
+            "expression": {
+              "type": "AssignmentExpression",
+              "operator": "=",
+              "left": {
+                "type": "Identifier",
+                "name": "b",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 4,
+                    "program": "for_update_statement.ts"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 5,
+                    "program": "for_update_statement.ts"
+                  }
+                }
+              },
+              "right": {
+                "type": "BinaryExpression",
+                "operator": "+",
+                "left": {
+                  "type": "Identifier",
+                  "name": "b",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 8,
+                      "program": "for_update_statement.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 9,
+                      "program": "for_update_statement.ts"
+                    }
+                  }
+                },
+                "right": {
+                  "type": "Identifier",
+                  "name": "i",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 12,
+                      "program": "for_update_statement.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 13,
+                      "program": "for_update_statement.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 8,
+                    "program": "for_update_statement.ts"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 13,
+                    "program": "for_update_statement.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 4,
+                  "program": "for_update_statement.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 13,
+                  "program": "for_update_statement.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 4,
+                "program": "for_update_statement.ts"
+              },
+              "end": {
+                "line": 19,
+                "column": 13,
+                "program": "for_update_statement.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 38,
+            "program": "for_update_statement.ts"
+          },
+          "end": {
+            "line": 20,
+            "column": 2,
+            "program": "for_update_statement.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "for_update_statement.ts"
+        },
+        "end": {
+          "line": 20,
+          "column": 2,
+          "program": "for_update_statement.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "for_update_statement.ts"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "for_update_statement.ts"
+    }
+  }
+}

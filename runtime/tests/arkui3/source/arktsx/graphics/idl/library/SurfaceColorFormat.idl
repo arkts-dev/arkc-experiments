@@ -1,0 +1,25 @@
+package SurfaceColorFormat;
+
+dictionary SurfaceColorFormat {
+    number UNKNOWN = 0;
+    number ALPHA_8 = 1;
+    number RGB_565 = 2;
+    number ARGB_4444 = 3;
+    number RGBA_8888 = 4;
+    [OriginalEnumMemberName=RGB_888x]
+    number RGB_888X = 5;
+    number BGRA_8888 = 6;
+    number RGBA_1010102 = 7;
+    [OriginalEnumMemberName=RGB_101010x]
+    number RGB_101010X = 8;
+    number GRAY_8 = 9;
+    number RGBA_F16_NORM = 10;
+    number RGBA_F16 = 11;
+    number RGBA_F32 = 12;
+    number R8G8_UNORM = 13;
+    number A16_FLOAT = 14;
+    number R16G16_FLOAT = 15;
+    number A16_UNORM = 16;
+    number R16G16_UNORM = 17;
+    number R16G16B16A16_UNORM = 18;
+};

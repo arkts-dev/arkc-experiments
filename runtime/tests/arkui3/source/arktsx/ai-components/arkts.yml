@@ -1,0 +1,23 @@
+name: arktsx.ai-components
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  lib: {}
+  demo: {}
+  test: {}
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.ui: "*"
+  arktsx.llm: "*"
+  arktsx.http-client: "*"
+  arktsx.io: "*"
+  arktsx.a2ui: "*"
+  arktsx.translate: "*"
+  arktsx.audio-client: "*"
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034

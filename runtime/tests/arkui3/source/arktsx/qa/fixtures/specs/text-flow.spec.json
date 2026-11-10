@@ -1,0 +1,44 @@
+{
+    "name": "text-flow",
+    "setup": {
+        "kind": "ets-app",
+        "app": "qa-text",
+        "frameWidth": 300,
+        "frameHeight": 200
+    },
+    "steps": [
+        {
+            "name": "field starts empty",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "echo-label" },
+            "value": "Echo: "
+        },
+        {
+            "name": "type hello",
+            "action": "type",
+            "selector": { "kind": "testId", "value": "echo-field" },
+            "value": "hello"
+        },
+        {
+            "name": "echo shows typed text",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "echo-label" },
+            "value": "Echo: hello"
+        },
+        {
+            "name": "retype full text",
+            "action": "type",
+            "selector": { "kind": "testId", "value": "echo-field" },
+            "value": "hello world"
+        },
+        {
+            "name": "echo shows full text",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "echo-label" },
+            "value": "Echo: hello world"
+        }
+    ],
+    "options": {
+        "timeoutFrames": 30
+    }
+}

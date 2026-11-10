@@ -1,0 +1,6 @@
+package ClipMode;
+
+dictionary ClipMode {
+    number DIFFERENCE = 0;
+    number INTERSECT = 1;
+};

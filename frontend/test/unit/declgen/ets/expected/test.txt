@@ -1,0 +1,12 @@
+'use static'
+
+import * as f from "./export";
+
+export declare @interface Anno {
+  prop: Number = 1;
+}
+export declare class C {
+  public prop: Number;
+  constructor();
+
+}

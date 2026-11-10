@@ -1,0 +1,72 @@
+===CASE_DESCRIPTION_START===
+AdaptiveGrid component: a responsive grid that fits as many equal-sized cells per row as the available width allows (CSS repeat(auto-fill, minmax(minCellWidth, 1fr))). Demonstrates a vertical card gallery (minCellWidth 160) plus a horizontal chip grid (direction=horizontal, minCellHeight 56). Resize the window to watch cells reflow.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","caption","gridLabel","grid","hLabel","hgrid"],"gap":12},
+    {"id":"header","component":"Text","text":"Adaptive Grid","variant":"H3"},
+    {"id":"caption","component":"Text","text":"Resize the window — cells reflow to fit the available width.","variant":"Caption"},
+
+    {"id":"gridLabel","component":"Text","text":"Vertical grid · minCellWidth 160 · gap 12","variant":"Caption"},
+    {"id":"grid","component":"AdaptiveGrid","minCellWidth":160,"columnsGap":12,"rowsGap":12,"children":["g1","g2","g3","g4","g5","g6","g7","g8"]},
+
+    {"id":"g1","component":"Card","child":"g1c","backgroundColor":"#D6EAF8"},
+    {"id":"g1c","component":"Column","children":["g1t","g1d"],"gap":4},
+    {"id":"g1t","component":"Text","text":"Card 01","variant":"H4"},
+    {"id":"g1d","component":"Text","text":"A cell that wraps to the next row when space runs out.","variant":"Caption"},
+
+    {"id":"g2","component":"Card","child":"g2c","backgroundColor":"#D5F5E3"},
+    {"id":"g2c","component":"Column","children":["g2t","g2d"],"gap":4},
+    {"id":"g2t","component":"Text","text":"Card 02","variant":"H4"},
+    {"id":"g2d","component":"Text","text":"Equal-sized cells adapt their column count.","variant":"Caption"},
+
+    {"id":"g3","component":"Card","child":"g3c","backgroundColor":"#FCF3CF"},
+    {"id":"g3c","component":"Column","children":["g3t","g3d"],"gap":4},
+    {"id":"g3t","component":"Text","text":"Card 03","variant":"H4"},
+    {"id":"g3d","component":"Text","text":"No fixed templates — the minimum cell drives the layout.","variant":"Caption"},
+
+    {"id":"g4","component":"Card","child":"g4c","backgroundColor":"#FADBD8"},
+    {"id":"g4c","component":"Column","children":["g4t","g4d"],"gap":4},
+    {"id":"g4t","component":"Text","text":"Card 04","variant":"H4"},
+    {"id":"g4d","component":"Text","text":"Leftover width is distributed evenly across columns.","variant":"Caption"},
+
+    {"id":"g5","component":"Card","child":"g5c","backgroundColor":"#E8DAEF"},
+    {"id":"g5c","component":"Column","children":["g5t","g5d"],"gap":4},
+    {"id":"g5t","component":"Text","text":"Card 05","variant":"H4"},
+    {"id":"g5d","component":"Text","text":"Widen the window and more columns appear.","variant":"Caption"},
+
+    {"id":"g6","component":"Card","child":"g6c","backgroundColor":"#FDEBD0"},
+    {"id":"g6c","component":"Column","children":["g6t","g6d"],"gap":4},
+    {"id":"g6t","component":"Text","text":"Card 06","variant":"H4"},
+    {"id":"g6d","component":"Text","text":"Narrow it and cells drop to the next row.","variant":"Caption"},
+
+    {"id":"g7","component":"Card","child":"g7c","backgroundColor":"#D1F2EB"},
+    {"id":"g7c","component":"Column","children":["g7t","g7d"],"gap":4},
+    {"id":"g7t","component":"Text","text":"Card 07","variant":"H4"},
+    {"id":"g7d","component":"Text","text":"Great for galleries, dashboards, and card walls.","variant":"Caption"},
+
+    {"id":"g8","component":"Card","child":"g8c","backgroundColor":"#EBDEF0"},
+    {"id":"g8c","component":"Column","children":["g8t","g8d"],"gap":4},
+    {"id":"g8t","component":"Text","text":"Card 08","variant":"H4"},
+    {"id":"g8d","component":"Text","text":"A child joins cells via the common property columnSpan or rowSpan.","variant":"Caption"},
+
+    {"id":"hLabel","component":"Text","text":"Horizontal grid · minCellHeight 56 · gap 8","variant":"Caption"},
+    {"id":"hgrid","component":"AdaptiveGrid","direction":"horizontal","minCellHeight":56,"columnsGap":8,"rowsGap":8,"children":["h1","h2","h3","h4","h5","h6"]},
+
+    {"id":"h1","component":"Card","child":"h1c","backgroundColor":"#AED6F1"},
+    {"id":"h1c","component":"Text","text":"Chip A","variant":"Body"},
+    {"id":"h2","component":"Card","child":"h2c","backgroundColor":"#A9DFBF"},
+    {"id":"h2c","component":"Text","text":"Chip B","variant":"Body"},
+    {"id":"h3","component":"Card","child":"h3c","backgroundColor":"#F9E79F"},
+    {"id":"h3c","component":"Text","text":"Chip C","variant":"Body"},
+    {"id":"h4","component":"Card","child":"h4c","backgroundColor":"#F5B7B1"},
+    {"id":"h4c","component":"Text","text":"Chip D","variant":"Body"},
+    {"id":"h5","component":"Card","child":"h5c","backgroundColor":"#D7BDE2"},
+    {"id":"h5c","component":"Text","text":"Chip E","variant":"Body"},
+    {"id":"h6","component":"Card","child":"h6c","backgroundColor":"#F0B27A"},
+    {"id":"h6c","component":"Text","text":"Chip F","variant":"Body"}
+  ]}}
+]
+===CASE_JSON_END===

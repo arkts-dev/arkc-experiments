@@ -1,0 +1,24 @@
+===CASE_DESCRIPTION_START===
+ThemeContainer component for scoped theming within a surface. Shows nested theme containers with different color schemes wrapping content.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","lightContainer","darkContainer","customContainer"],"gap":16},
+    {"id":"header","component":"Text","text":"Theme Container","variant":"H3"},
+    {"id":"lightContainer","component":"ThemeContainer","child":"lightContent","theme":{"name":"Light","colors":{"primary":"#2196F3","text":{"onBackground":"#1565C0","disabled":"#64B5F6"}}}},
+    {"id":"lightContent","component":"Column","children":["l1","l2"],"gap":4},
+    {"id":"l1","component":"Text","text":"Light Theme","variant":"H4"},
+    {"id":"l2","component":"Text","text":"Content in light mode","variant":"Caption"},
+    {"id":"darkContainer","component":"ThemeContainer","child":"darkContent","theme":{"name":"Dark","colors":{"primary":"#009688","text":{"onBackground":"#00695C","disabled":"#4DB6AC"}}}},
+    {"id":"darkContent","component":"Column","children":["d1","d2"],"gap":4},
+    {"id":"d1","component":"Text","text":"Dark Theme","variant":"H4"},
+    {"id":"d2","component":"Text","text":"Content in dark mode","variant":"Caption"},
+    {"id":"customContainer","component":"ThemeContainer","child":"customContent","theme":{"name":"Custom","colors":{"primary":"#E91E63","text":{"onBackground":"#C2185B","disabled":"#F06292"}}}},
+    {"id":"customContent","component":"Column","children":["c1","c2"],"gap":4},
+    {"id":"c1","component":"Text","text":"Custom Theme","variant":"H4"},
+    {"id":"c2","component":"Text","text":"Pink themed content","variant":"Caption"}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,936 @@
+{
+  "id": "n_408",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_409",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_410",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "text": "Container",
+          "backgroundColor": "ffffff",
+          "foregroundColor": "333333",
+          "children": [
+            {
+              "id": "n_411",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 40,
+                "y": 40,
+                "width": 1200,
+                "height": 640
+              },
+              "text": "Flow",
+              "foregroundColor": "333333",
+              "children": [
+                {
+                  "id": "n_412",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 40,
+                    "y": 40,
+                    "width": 1200,
+                    "height": 117
+                  },
+                  "text": "Flow",
+                  "foregroundColor": "333333",
+                  "children": [
+                    {
+                      "id": "n_413",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 544,
+                        "y": 40,
+                        "width": 192,
+                        "height": 19
+                      },
+                      "text": "Flow",
+                      "foregroundColor": "333333",
+                      "children": [
+                        {
+                          "id": "n_415",
+                          "type": "text",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 598,
+                            "y": 40,
+                            "width": 138,
+                            "height": 19
+                          },
+                          "text": "PROJECT TEAM",
+                          "backgroundColor": "c7000b"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_416",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 526,
+                        "y": 69,
+                        "width": 227,
+                        "height": 47
+                      },
+                      "text": "Project roles",
+                      "backgroundColor": "333333"
+                    },
+                    {
+                      "id": "n_417",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 464,
+                        "y": 126,
+                        "width": 351,
+                        "height": 31
+                      },
+                      "text": "Abbreviations and headcount",
+                      "backgroundColor": "666666"
+                    }
+                  ]
+                },
+                {
+                  "id": "n_418",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 40,
+                    "y": 177,
+                    "width": 1200,
+                    "height": 503
+                  },
+                  "text": "Container",
+                  "foregroundColor": "333333",
+                  "children": [
+                    {
+                      "id": "n_419",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 40,
+                        "y": 177,
+                        "width": 1200,
+                        "height": 503
+                      },
+                      "text": "Flow",
+                      "foregroundColor": "333333",
+                      "children": [
+                        {
+                          "id": "n_420",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 120,
+                            "y": 312,
+                            "width": 1040,
+                            "height": 232
+                          },
+                          "text": "Flow",
+                          "foregroundColor": "333333",
+                          "children": [
+                            {
+                              "id": "n_421",
+                              "type": "Component",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 522,
+                                "y": 312,
+                                "width": 236,
+                                "height": 77
+                              },
+                              "text": "Container",
+                              "backgroundColor": "c7000b",
+                              "foregroundColor": "333333",
+                              "children": [
+                                {
+                                  "id": "n_422",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 536,
+                                    "y": 322,
+                                    "width": 208,
+                                    "height": 57
+                                  },
+                                  "text": "Flow",
+                                  "foregroundColor": "333333",
+                                  "children": [
+                                    {
+                                      "id": "n_423",
+                                      "type": "text",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 536,
+                                        "y": 322,
+                                        "width": 208,
+                                        "height": 26
+                                      },
+                                      "text": "Joint Project Team",
+                                      "backgroundColor": "ffffff"
+                                    },
+                                    {
+                                      "id": "n_424",
+                                      "type": "text",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 536,
+                                        "y": 351,
+                                        "width": 208,
+                                        "height": 19
+                                      },
+                                      "text": "Delivery",
+                                      "backgroundColor": "ffffffd8"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "id": "n_426",
+                              "type": "Component",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 120,
+                                "y": 401,
+                                "width": 1040,
+                                "height": 143
+                              },
+                              "text": "Flow",
+                              "foregroundColor": "333333",
+                              "children": [
+                                {
+                                  "id": "n_427",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 120,
+                                    "y": 401,
+                                    "width": 260,
+                                    "height": 143
+                                  },
+                                  "text": "Flow",
+                                  "foregroundColor": "333333",
+                                  "children": [
+                                    {
+                                      "id": "n_432",
+                                      "type": "Component",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 132,
+                                        "y": 414,
+                                        "width": 236,
+                                        "height": 130
+                                      },
+                                      "text": "Flow",
+                                      "foregroundColor": "333333",
+                                      "children": [
+                                        {
+                                          "id": "n_433",
+                                          "type": "Component",
+                                          "visible": true,
+                                          "clickable": false,
+                                          "focusable": false,
+                                          "bounds": {
+                                            "x": 132,
+                                            "y": 414,
+                                            "width": 236,
+                                            "height": 130
+                                          },
+                                          "text": "Container",
+                                          "backgroundColor": "f8e0e2",
+                                          "foregroundColor": "333333",
+                                          "children": [
+                                            {
+                                              "id": "n_434",
+                                              "type": "Component",
+                                              "visible": true,
+                                              "clickable": false,
+                                              "focusable": false,
+                                              "bounds": {
+                                                "x": 146,
+                                                "y": 424,
+                                                "width": 208,
+                                                "height": 110
+                                              },
+                                              "text": "Flow",
+                                              "foregroundColor": "333333",
+                                              "children": [
+                                                {
+                                                  "id": "n_435",
+                                                  "type": "Component",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 146,
+                                                    "y": 424,
+                                                    "width": 208,
+                                                    "height": 20
+                                                  },
+                                                  "text": "Flow",
+                                                  "foregroundColor": "333333",
+                                                  "children": [
+                                                    {
+                                                      "id": "n_436",
+                                                      "type": "Component",
+                                                      "visible": true,
+                                                      "clickable": false,
+                                                      "focusable": false,
+                                                      "bounds": {
+                                                        "x": 146,
+                                                        "y": 424,
+                                                        "width": 37,
+                                                        "height": 20
+                                                      },
+                                                      "text": "Container",
+                                                      "backgroundColor": "c7000b1e",
+                                                      "foregroundColor": "333333",
+                                                      "children": [
+                                                        {
+                                                          "id": "n_437",
+                                                          "type": "text",
+                                                          "visible": true,
+                                                          "clickable": false,
+                                                          "focusable": false,
+                                                          "bounds": {
+                                                            "x": 154,
+                                                            "y": 426,
+                                                            "width": 21,
+                                                            "height": 16
+                                                          },
+                                                          "text": "AR",
+                                                          "backgroundColor": "c7000b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "id": "n_438",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 146,
+                                                    "y": 447,
+                                                    "width": 208,
+                                                    "height": 26
+                                                  },
+                                                  "text": "Account",
+                                                  "backgroundColor": "c7000b"
+                                                },
+                                                {
+                                                  "id": "n_439",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 146,
+                                                    "y": 476,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "Account Responsible",
+                                                  "backgroundColor": "666666"
+                                                },
+                                                {
+                                                  "id": "n_441",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 146,
+                                                    "y": 515,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "2",
+                                                  "backgroundColor": "c7000b"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "n_442",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 380,
+                                    "y": 401,
+                                    "width": 260,
+                                    "height": 143
+                                  },
+                                  "text": "Flow",
+                                  "foregroundColor": "333333",
+                                  "children": [
+                                    {
+                                      "id": "n_447",
+                                      "type": "Component",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 392,
+                                        "y": 414,
+                                        "width": 236,
+                                        "height": 130
+                                      },
+                                      "text": "Flow",
+                                      "foregroundColor": "333333",
+                                      "children": [
+                                        {
+                                          "id": "n_448",
+                                          "type": "Component",
+                                          "visible": true,
+                                          "clickable": false,
+                                          "focusable": false,
+                                          "bounds": {
+                                            "x": 392,
+                                            "y": 414,
+                                            "width": 236,
+                                            "height": 130
+                                          },
+                                          "text": "Container",
+                                          "backgroundColor": "f8e0e2",
+                                          "foregroundColor": "333333",
+                                          "children": [
+                                            {
+                                              "id": "n_449",
+                                              "type": "Component",
+                                              "visible": true,
+                                              "clickable": false,
+                                              "focusable": false,
+                                              "bounds": {
+                                                "x": 406,
+                                                "y": 424,
+                                                "width": 208,
+                                                "height": 110
+                                              },
+                                              "text": "Flow",
+                                              "foregroundColor": "333333",
+                                              "children": [
+                                                {
+                                                  "id": "n_450",
+                                                  "type": "Component",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 406,
+                                                    "y": 424,
+                                                    "width": 208,
+                                                    "height": 20
+                                                  },
+                                                  "text": "Flow",
+                                                  "foregroundColor": "333333",
+                                                  "children": [
+                                                    {
+                                                      "id": "n_451",
+                                                      "type": "Component",
+                                                      "visible": true,
+                                                      "clickable": false,
+                                                      "focusable": false,
+                                                      "bounds": {
+                                                        "x": 406,
+                                                        "y": 424,
+                                                        "width": 35,
+                                                        "height": 20
+                                                      },
+                                                      "text": "Container",
+                                                      "backgroundColor": "c7000b1e",
+                                                      "foregroundColor": "333333",
+                                                      "children": [
+                                                        {
+                                                          "id": "n_452",
+                                                          "type": "text",
+                                                          "visible": true,
+                                                          "clickable": false,
+                                                          "focusable": false,
+                                                          "bounds": {
+                                                            "x": 414,
+                                                            "y": 426,
+                                                            "width": 19,
+                                                            "height": 16
+                                                          },
+                                                          "text": "SR",
+                                                          "backgroundColor": "c7000b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "id": "n_453",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 406,
+                                                    "y": 447,
+                                                    "width": 208,
+                                                    "height": 26
+                                                  },
+                                                  "text": "Solution",
+                                                  "backgroundColor": "c7000b"
+                                                },
+                                                {
+                                                  "id": "n_454",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 406,
+                                                    "y": 476,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "Solution Responsible",
+                                                  "backgroundColor": "666666"
+                                                },
+                                                {
+                                                  "id": "n_456",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 406,
+                                                    "y": 515,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "3",
+                                                  "backgroundColor": "c7000b"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "n_457",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 640,
+                                    "y": 401,
+                                    "width": 260,
+                                    "height": 143
+                                  },
+                                  "text": "Flow",
+                                  "foregroundColor": "333333",
+                                  "children": [
+                                    {
+                                      "id": "n_462",
+                                      "type": "Component",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 652,
+                                        "y": 414,
+                                        "width": 236,
+                                        "height": 130
+                                      },
+                                      "text": "Flow",
+                                      "foregroundColor": "333333",
+                                      "children": [
+                                        {
+                                          "id": "n_463",
+                                          "type": "Component",
+                                          "visible": true,
+                                          "clickable": false,
+                                          "focusable": false,
+                                          "bounds": {
+                                            "x": 652,
+                                            "y": 414,
+                                            "width": 236,
+                                            "height": 130
+                                          },
+                                          "text": "Container",
+                                          "backgroundColor": "f8e0e2",
+                                          "foregroundColor": "333333",
+                                          "children": [
+                                            {
+                                              "id": "n_464",
+                                              "type": "Component",
+                                              "visible": true,
+                                              "clickable": false,
+                                              "focusable": false,
+                                              "bounds": {
+                                                "x": 666,
+                                                "y": 424,
+                                                "width": 208,
+                                                "height": 110
+                                              },
+                                              "text": "Flow",
+                                              "foregroundColor": "333333",
+                                              "children": [
+                                                {
+                                                  "id": "n_465",
+                                                  "type": "Component",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 666,
+                                                    "y": 424,
+                                                    "width": 208,
+                                                    "height": 20
+                                                  },
+                                                  "text": "Flow",
+                                                  "foregroundColor": "333333",
+                                                  "children": [
+                                                    {
+                                                      "id": "n_466",
+                                                      "type": "Component",
+                                                      "visible": true,
+                                                      "clickable": false,
+                                                      "focusable": false,
+                                                      "bounds": {
+                                                        "x": 666,
+                                                        "y": 424,
+                                                        "width": 35,
+                                                        "height": 20
+                                                      },
+                                                      "text": "Container",
+                                                      "backgroundColor": "c7000b1e",
+                                                      "foregroundColor": "333333",
+                                                      "children": [
+                                                        {
+                                                          "id": "n_467",
+                                                          "type": "text",
+                                                          "visible": true,
+                                                          "clickable": false,
+                                                          "focusable": false,
+                                                          "bounds": {
+                                                            "x": 674,
+                                                            "y": 426,
+                                                            "width": 19,
+                                                            "height": 16
+                                                          },
+                                                          "text": "FR",
+                                                          "backgroundColor": "c7000b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "id": "n_468",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 666,
+                                                    "y": 447,
+                                                    "width": 208,
+                                                    "height": 26
+                                                  },
+                                                  "text": "Fulfillment",
+                                                  "backgroundColor": "c7000b"
+                                                },
+                                                {
+                                                  "id": "n_469",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 666,
+                                                    "y": 476,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "Fulfillment Responsible",
+                                                  "backgroundColor": "666666"
+                                                },
+                                                {
+                                                  "id": "n_471",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 666,
+                                                    "y": 515,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "2",
+                                                  "backgroundColor": "c7000b"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "n_472",
+                                  "type": "Component",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 900,
+                                    "y": 401,
+                                    "width": 260,
+                                    "height": 143
+                                  },
+                                  "text": "Flow",
+                                  "foregroundColor": "333333",
+                                  "children": [
+                                    {
+                                      "id": "n_477",
+                                      "type": "Component",
+                                      "visible": true,
+                                      "clickable": false,
+                                      "focusable": false,
+                                      "bounds": {
+                                        "x": 912,
+                                        "y": 414,
+                                        "width": 236,
+                                        "height": 130
+                                      },
+                                      "text": "Flow",
+                                      "foregroundColor": "333333",
+                                      "children": [
+                                        {
+                                          "id": "n_478",
+                                          "type": "Component",
+                                          "visible": true,
+                                          "clickable": false,
+                                          "focusable": false,
+                                          "bounds": {
+                                            "x": 912,
+                                            "y": 414,
+                                            "width": 236,
+                                            "height": 130
+                                          },
+                                          "text": "Container",
+                                          "backgroundColor": "e0edf9",
+                                          "foregroundColor": "333333",
+                                          "children": [
+                                            {
+                                              "id": "n_479",
+                                              "type": "Component",
+                                              "visible": true,
+                                              "clickable": false,
+                                              "focusable": false,
+                                              "bounds": {
+                                                "x": 926,
+                                                "y": 424,
+                                                "width": 208,
+                                                "height": 110
+                                              },
+                                              "text": "Flow",
+                                              "foregroundColor": "333333",
+                                              "children": [
+                                                {
+                                                  "id": "n_480",
+                                                  "type": "Component",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 926,
+                                                    "y": 424,
+                                                    "width": 208,
+                                                    "height": 20
+                                                  },
+                                                  "text": "Flow",
+                                                  "foregroundColor": "333333",
+                                                  "children": [
+                                                    {
+                                                      "id": "n_481",
+                                                      "type": "Component",
+                                                      "visible": true,
+                                                      "clickable": false,
+                                                      "focusable": false,
+                                                      "bounds": {
+                                                        "x": 926,
+                                                        "y": 424,
+                                                        "width": 34,
+                                                        "height": 20
+                                                      },
+                                                      "text": "Container",
+                                                      "backgroundColor": "0066cc1e",
+                                                      "foregroundColor": "333333",
+                                                      "children": [
+                                                        {
+                                                          "id": "n_482",
+                                                          "type": "text",
+                                                          "visible": true,
+                                                          "clickable": false,
+                                                          "focusable": false,
+                                                          "bounds": {
+                                                            "x": 934,
+                                                            "y": 426,
+                                                            "width": 18,
+                                                            "height": 16
+                                                          },
+                                                          "text": "PS",
+                                                          "backgroundColor": "0066cc"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "id": "n_483",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 926,
+                                                    "y": 447,
+                                                    "width": 208,
+                                                    "height": 26
+                                                  },
+                                                  "text": "Platform",
+                                                  "backgroundColor": "0066cc"
+                                                },
+                                                {
+                                                  "id": "n_484",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 926,
+                                                    "y": 476,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "Platform Support",
+                                                  "backgroundColor": "666666"
+                                                },
+                                                {
+                                                  "id": "n_486",
+                                                  "type": "text",
+                                                  "visible": true,
+                                                  "clickable": false,
+                                                  "focusable": false,
+                                                  "bounds": {
+                                                    "x": 926,
+                                                    "y": 515,
+                                                    "width": 208,
+                                                    "height": 19
+                                                  },
+                                                  "text": "1",
+                                                  "backgroundColor": "0066cc"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

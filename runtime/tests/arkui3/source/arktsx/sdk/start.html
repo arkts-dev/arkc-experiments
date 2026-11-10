@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start with ArkUI3</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --accent-ink: #0d1117;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; line-height: 1.25; }
+  .tag { color: var(--muted); margin: 0 0 26px; font-size: .95rem; }
+  .step { margin: 0 0 18px; }
+  .step .n {
+    display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink); font-weight: 700;
+    text-align: center; line-height: 26px; font-size: .9rem; margin-right: 8px;
+  }
+  .step .what { color: var(--muted); margin: 4px 0 8px 34px; font-size: .92rem; }
+  .cmd {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin: 4px 0 4px 34px;
+    font: .82rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all; color: var(--text);
+  }
+  .cmd b { color: var(--accent); font-weight: 600; }
+  button.copy {
+    position: absolute; top: 8px; right: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--accent); border-radius: 6px;
+    padding: 4px 10px; font: .78rem/1.2 inherit; cursor: pointer;
+  }
+  button.copy:active { background: var(--accent); color: var(--accent-ink); }
+  .agent {
+    margin: 28px 0 0; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 10px; background: var(--surface); padding: 14px 16px;
+  }
+  .agent h2 { font-size: 1.02rem; margin: 0 0 8px; }
+  .agent p { margin: 0 0 8px; color: var(--muted); font-size: .92rem; }
+  .agent .say { color: var(--text); font-style: italic; }
+  .links { margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .links a {
+    color: var(--accent); text-decoration: none; border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 14px; font-size: .88rem;
+  }
+  .req { color: var(--muted); font-size: .84rem; margin-top: 26px; }
+  footer { color: var(--muted); font-size: .8rem; margin-top: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ArkUI3 — from zero to a running app</h1>
+  <p class="tag">The agent-first UI framework. Native on OpenHarmony, Android, iOS, Linux.</p>
+
+  <div class="agent" style="margin-top:0">
+    <h2>Scanning from a phone?</h2>
+    <p>You develop on the desktop — so take the command with you. Tap once, paste on your desktop (self-chat, mail, synced clipboard):</p>
+    <div class="cmd" style="margin-left:0" id="c0">curl -fsSL <b>https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh</b> -o /tmp/arkui3.sh && bash /tmp/arkui3.sh
+      <button class="copy" data-copy="curl -fsSL https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh -o /tmp/arkui3.sh && bash /tmp/arkui3.sh">copy</button>
+    </div>
+    <p>…or the one sentence for your AI agent:</p>
+    <div class="cmd" style="margin-left:0">Install the arkui3 SDK from https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh and create + run a demo app.
+      <button class="copy" data-copy="Install the arkui3 SDK from https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh and create + run a demo app.">copy</button>
+    </div>
+    <p style="margin-top:12px"><a id="mailto" href="#">✉ Email me these commands</a></p>
+  </div>
+
+  <div class="step">
+    <span class="n">1</span><strong>Install the SDK</strong> (Linux or macOS, Node.js ≥ 18)
+    <div class="cmd" id="c1">curl -fsSL <b>https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh</b> -o /tmp/arkui3.sh && bash /tmp/arkui3.sh
+      <button class="copy" data-copy="curl -fsSL https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh -o /tmp/arkui3.sh && bash /tmp/arkui3.sh">copy</button>
+    </div>
+    <p class="what">Installs to <code>~/.arkui3</code>, puts <code>arkui3</code> on your PATH (<code>~/.local/bin</code>).</p>
+  </div>
+
+  <div class="step">
+    <span class="n">2</span><strong>Create your app</strong>
+    <div class="cmd">arkui3 create my-app && cd my-app
+      <button class="copy" data-copy="arkui3 create my-app && cd my-app">copy</button>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="n">3</span><strong>Run it</strong>
+    <div class="cmd">arkui3 run -p linux&nbsp;&nbsp;<span style="color:var(--muted)"># also: -p android, -p ohos</span>
+      <button class="copy" data-copy="arkui3 run -p linux">copy</button>
+    </div>
+  </div>
+
+  <div class="agent">
+    <h2>Have an AI agent?</h2>
+    <p>Fastest path — one sentence in Claude Code (or your agent of choice):</p>
+    <p class="say">“Install the arkui3 SDK from https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh and create + run a demo app.”</p>
+    <p>The agent runs the install, scaffolds, builds and verifies — you watch.</p>
+  </div>
+
+  <div class="links">
+    <a href="https://gitee.com/rri_opensource/arkui3">Source &amp; quickstart</a>
+    <a href="https://gitee.com/rri_opensource/arkui3/wikis/Welcome%20to%20the%20arkui3">Docs &amp; wiki</a>
+    <a href="https://gitee.com/rri_opensource/apps/pull/59">Example app (PR)</a>
+  </div>
+
+  <p class="req">Requirements: Linux (x64/arm64) or macOS (arm64), Node.js ≥ 18, unzip.</p>
+  <footer>arkui3 — a framework agents can build, run, and see.</footer>
+</main>
+<script>
+  document.querySelectorAll("button.copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-copy");
+      function done(ok) { b.textContent = ok ? "copied!" : "select + copy"; setTimeout(function () { b.textContent = "copy"; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+  });
+  (function () {
+    var cmds = "Install ArkUI3 SDK:\n\ncurl -fsSL https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh -o /tmp/arkui3.sh && bash /tmp/arkui3.sh\n\narkui3 create my-app && cd my-app\narkui3 run -p linux\n\nOr tell your AI agent:\nInstall the arkui3 SDK from https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/install.sh and create + run a demo app.";
+    var a = document.getElementById("mailto");
+    a.href = "mailto:?subject=" + encodeURIComponent("ArkUI3 quickstart") + "&body=" + encodeURIComponent(cmds);
+  })();
+</script>
+</body>
+</html>

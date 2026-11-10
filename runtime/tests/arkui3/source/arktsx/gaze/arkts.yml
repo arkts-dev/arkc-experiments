@@ -1,0 +1,27 @@
+name: arktsx.gaze
+version: 0.0.1+devel
+resolution: workspace
+
+# Asset directories (relative to the package's assets/) bundled into platform
+# apps. `models` is materialized at build time from ../cv/models — Android: the
+# gradle copyGazeModels task; OHOS: platforms/ohos/scripts/stage-models.mjs
+# before `arkui3 build -p ohos`, which packs the entries into the rawfile
+# assets.zip (extracted at startup to filesDir/assets, ARKUI3_ASSETS_DIR).
+assets:
+  - models
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.ui: "*"
+  arktsx.cv: "*"
+  arktsx.io: "*"
+  arktsx.camera: "*"
+  arktsx.graphics: "*"
+  arktsx.libc: "*"
+  # Avatar mirror (lib/mirror.ets) and gaze demo (lib/main.ets) live in the
+  # default target, so their deps must be regular dependencies.
+  arktsx.video: "*"
+  arktsx.audio: "*"

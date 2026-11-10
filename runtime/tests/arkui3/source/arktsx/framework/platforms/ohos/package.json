@@ -1,0 +1,28 @@
+{
+  "name": "arkui3-ohos",
+  "version": "0.1.0",
+  "description": "ArkUI3 OHOS launcher application",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf har-builder/.hvigor .cxx build  libs src/main/resources/rawfile",
+    "// --- BUILD ---": "",
+    "prerequisites": "npm run download -C ../../../tools/ohos && npm run compile -C ../../../tools/ohos && npm run compile -C ../../../sdk/cli",
+    "bundle:libs": "node scripts/bundle_libs.mjs --bundle-libs",
+    "bundle:libs:rosen": "node scripts/bundle_libs.mjs --bundle-libs",
+    "build:har": "npm run prerequisites && npm run bundle:libs && cd har-builder && node ../../../../tools/ohos/dist/oh-tool.mjs build -t har",
+    "build:har:rosen": "npm run prerequisites && npm run bundle:libs:rosen && cd har-builder && GRAPHICS_ENGINE=rosen node ../../../../tools/ohos/dist/oh-tool.mjs build -t har",
+    "build:har:ci": "npm run bundle:libs && cd har-builder && node ../../../../tools/ohos/dist/oh-tool.mjs build -t har",
+    "build:har:ci:rosen": "npm run bundle:libs && cd har-builder && GRAPHICS_ENGINE=rosen node ../../../../tools/ohos/dist/oh-tool.mjs build -t har",
+    "// --- ALL ---": "",
+    "all": "npm run clean && npm run build:har",
+    "all:rosen": "npm run clean && npm run build:har:rosen",
+    "clean:ndk": "rimraf NdkDrawing/.hvigor NdkDrawing/oh_modules NdkDrawing/generated NdkDrawing/entry/build NdkDrawing/entry/oh_modules NdkDrawing/entry/.cxx NdkDrawing/entry/libs NdkDrawing/entry/src/main/resources/rawfile",
+    "build:ndk": "cd NdkDrawing && node ../../../../tools/ohos/dist/oh-tool.mjs build",
+    "uninstall:ndk": "cd NdkDrawing && node ../../../../tools/ohos/dist/oh-tool.mjs run -u",
+    "run:ndk": "cd NdkDrawing && node ../../../../tools/ohos/dist/oh-tool.mjs run -i -r",
+    "all:ndk": "npm run clean:ndk && npm run build:ndk && npm run uninstall:ndk && npm run run:ndk"
+  }
+}

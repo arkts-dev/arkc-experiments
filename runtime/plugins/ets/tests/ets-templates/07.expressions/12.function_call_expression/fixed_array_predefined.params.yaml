@@ -1,0 +1,85 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+types:
+  # predefined value types: double, float, long, int, short, byte, boolean, char
+  - type: |-
+      double
+    init: "1.0"
+    change: "1.5"
+
+  - type: |-
+      float
+    init: "1.0f"
+    change: "2.5f"
+
+  - type: |-
+      long
+    init: "1"
+    change: "9223372036854775807"
+
+  - type: |-
+      int
+    init: "1"
+    change: "2147483647"
+
+  - type: |-
+      short
+    init: "1"
+    change: "32767"
+
+  - type: |-
+      byte
+    init: "1"
+    change: "127"
+
+  - type: |-
+      boolean
+    init: "true"
+    change: "false"
+
+  - type: |-
+      char
+    init: "c'c'"
+    change: "c'x'"
+
+  - type: |-
+      string
+    init: "\"abc\""
+    change: "\"efg\""
+
+  - type: |-
+      bigint
+    init: "5n"
+    change: "127n"
+
+  - type: |-
+      Object
+    init: "5n"
+    change: "\"abc\""
+
+  - type: |-
+      Any
+    init: "\"efg\""
+    change: "null"
+
+  - type: |-
+      null
+    init: "null"
+    change: "null"
+
+  - type: |-
+      undefined
+    init: "undefined"
+    change: "undefined"

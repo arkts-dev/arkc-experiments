@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.haptics",
+    "nativeModule": "framework.HapticsNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

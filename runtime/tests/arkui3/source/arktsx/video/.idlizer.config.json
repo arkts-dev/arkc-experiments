@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.video",
+    "nativeModule": "framework.VideoNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

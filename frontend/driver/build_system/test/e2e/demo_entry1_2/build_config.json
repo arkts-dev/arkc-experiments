@@ -1,0 +1,25 @@
+{
+    "compileFiles": [
+        "${absolute_path_to_build_system}/test/e2e/demo_entry1_2/entry/index.ets"
+    ],
+    "packageName": "entry",
+    "moduleType": "shared",
+    "buildType": "build",
+    "buildMode": "Debug",
+    "moduleRootPath": "${absolute_path_to_build_system}/test/e2e/demo_entry1_2/entry/",
+    "sourceRoots": [
+        "./",
+        "src/main1/ets"
+    ],
+    "loaderOutPath": "./dist",
+    "cachePath": "./dist/cache",
+    "es2pandaMode": 0,
+    "enableDeclgenEts2Ts": false,
+    "declgenV1OutPath": "./dist/declgen/decl_ets",
+    "declgenV2OutPath": "./dist/declgen/decl_ets2",
+    "declgenBridgeCodePath": "./dist/declgen/ets",
+    "buildSdkPath": "${absolute_path_to_build_system}/test/mock_sdk/",
+    "dependencyModuleList": [],
+    "hasMainModule": true,
+    "projectRootPath": "${absolute_path_to_build_system}/test/e2e/demo_entry1_2"
+}

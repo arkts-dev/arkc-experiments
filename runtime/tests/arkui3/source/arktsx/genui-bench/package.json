@@ -1,0 +1,21 @@
+{
+  "name": "genui-bench",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl && npm run clean -C ../graphics && npm run clean -C ../framework && npm run clean -C ../http-client && npm run clean -C ../llm && npm run clean -C ../a2ui",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl && npm run compile -C ../graphics && npm run compile -C ../framework && npm run compile -C ../http-client && npm run compile -C ../llm && npm run compile -C ../a2ui && npm run copy:deps",
+    "compile:ets": "arkts build -o ../.packages/genuibench.abc",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl && npm run copy -C ../graphics",
+    "// --- RUN (локально на Linux, без OHOS-устройства) ---": "",
+    "run": "LD_LIBRARY_PATH=../.packages arkts run lib/main.ets --no-build",
+    "all": "npm run compile:all && npm run run"
+  }
+}

@@ -1,0 +1,94 @@
+Team actively uses  and creates AI tools from the end of 2025. On the first stage it was used for particular development tasks speed up.
+Later solid set of processes,skills, practices and tools was built to speed up overall OHOS development, verification and integration process.
+
+skill to automatically fix ACE engine failed tests. 
+https://gitcode.com/openharmony/arkui_ace_engine/tree/master/.claude/skills/capi-test-fixer
+merged to master
+
+skill/tools for native tests generation and code quality verification. 
+https://gitcode.com/openharmony/arkui_ace_engine/tree/master/.claude/skills/capi-test-naming-verifier
+https://gitcode.com/openharmony/arkui_ace_engine/blob/master/test/unittest/capi/regenerate_ut.sh
+merged to master
+
+xts tests execution and regression finding tool. made with AI. sped up generated code verification and integration to OHOS
+https://gitcode.com/ilyaerokhin/arkui_utils/tree/master/xts_compare
+used during 1.2 project delivery
+
+E2E ArkUI API tests generator and runner. made with AI. allows to generate attribute based tests for ArkUI components
+https://gitee.com/maksimovnikita/e2e_testing/blob/master/docs/ARCHITECTURE.md
+used during 1.2 project delivery
+
+skills for NDK methods migration to C-API backend. 
+https://gitcode.com/openharmony/arkui_ace_engine/pull/82922
+https://gitcode.com/openharmony/arkui_ace_engine/pull/82772
+Roughly 3–4× speedup, driven mainly by: template-based batch code generation, automated review reducing rework, and accelerated CI/test loops.
+like 20+ in one PR with 10K+ native code LOCs changes https://gitcode.com/openharmony/arkui_ace_engine/pull/83947
+used during native API unification development. 
+
+During components new API development demo apps took significant time. Without real app developer can't see the real effect
+With AI coding practises demo app development costs cut from days to almost zero. Considering more than 2000 newly developed API's, it is significant saving
+
+GRASP is actively used in OHOS UI development. It gives hands and eyes to the AI agent so design, development and verification are available for agents.
+With Simulator (Previewer) and Emulator(Qemu) whole development cycle goes directly on build machine, saving time costs. 
+This set of tools allowed to design, implement and fully proof feasibility of visual tests framework for the OHOS 1.1 solution. Visualt tests framework allows to creat real renderer tests with quick execution, as well as gives AI agent capabilities to verify real rendering inside OHOS app code
+
+GRASP, ArkUI3 vault and agent centric processes allowed to develop OHOS launcher cards which are fully A2UI generatable with the OHOS GenUI engine support.
+Ability to easily verify UI content and behaviour allows engineer to focus on product valuable things, not routine timewaste. 
+
+_______________________________________________
+обновления
+
+апдейт 1
+
+что нужно изменить
+слайд 2
+- тайтл делаем AI in OHOS Development: Efficiency gains
+- меняем основные блоки:
+1. вместо NDK → C-API migration пишем "C-API development and verification"
+вместо "3–4× speedup on migration work" пишем "3–4× speedup development work"
+вместо ссылок на ПРы внизу пишем 2000+ API covered
+2. вместо "20+ components in one PR" пишем "Skill based development"
+вместо "10K+ native LOC changed
+Classic effort: man-years
+With AI skills: weeks" пишем
+"NDK migration to C-API for 20 components
+Classic effort: man-monthes
+With AI skills: weeks"
+вместо PR 83947 пишем ACE master has our skills
+3. вместо "A demo shows the real effect
+Cost cut from days → ~zero
+2000+ newly developed APIs
+Significant saving across them all" пишем "Demo app development is inevitable cost since demo shows real effect. We cut it from days to almost zero"
+вместо 2000+ API пишем "Valuable for ACE 100+ components"
+
+слайд 3
+- тайтл делаем AI in OHOS Development: AI toolkit in production
+- сабтайтл "built and used by the team · everything for OHOS production"
+- блок 5 NDK → C-API skills убираем
+- блок 6 нужно добавить больше информации. слишком кратко. 
+- блок 3 внизу убираем ilyaerokhin/
+- блок 4 убираем внизу maksimovnikita/
+
+для всех слайдов убираем нумерацию сверху и снизу
+
+
+нужно приготовить 2е версии слайдов. одну на английском с учетом моих замечаний. и одну на английском и китайском, чтобы показывать многоязычной аудитории
+
+апдейт 2
+общее
+- основной тайтл презентации не переведен
+- на слайдах 2 и 3 в блоках достаточно свободного места чтобы добавить больше текстовой информации для понимания контекста
+
+слайд 3. обновляем для обоих версий.
+-из блока 5 убираем информацию об A2UI. и переделываем информацию с упором на visual test framework. даем больше информации чтобы было понятно.
+GRASP is actively used in OHOS UI development. It gives hands and eyes to the AI agent so design, development and verification are available for agents.
+With Previewer and Emulator whole development cycle goes directly on build machine, saving time costs. 
+This set of tools allowed to design, implement and fully proof feasibility of visual tests framework for the OHOS 1.1 solution. Visualt tests framework allows to creat real renderer tests with quick execution, as well as gives AI agent capabilities to verify real rendering inside OHOS app code
+
+-создаем отдельный блок про это
+GRASP, ArkUI3 vault and agent centric processes allowed to develop OHOS launcher cards which are fully A2UI generatable with the OHOS GenUI engine support.
+Ability to easily verify UI content and behaviour allows engineer to focus on product valuable things, not routine timewaste. 
+
+- меняем порядок блоков. 
+1 и 2 как есть. 3й GRASP 4й Visual tests 5й XTS regression tool 6й E2E test generator
+

@@ -1,0 +1,11 @@
+build:generator:
+  stage: install
+  extends: .npm-job
+  interruptible: false
+  needs: []
+  script:
+    - npm run setup:generator
+  artifacts:
+    paths:
+      - arktsx/tools/generator/build
+    expire_in: 7 days

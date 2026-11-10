@@ -1,0 +1,6 @@
+package paragraph.Direction;
+
+dictionary Direction {
+    number RTL = 0;
+    number LTR = 1;
+};

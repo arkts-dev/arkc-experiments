@@ -1,0 +1,20 @@
+package PathSegment;
+
+import PathVerb.PathVerb as PathVerb;
+import Point.Point as Point;
+
+[DataClass]
+interface PathSegmentPoints {
+    attribute Point point1;
+    attribute Point point2;
+    attribute Point point3;
+    attribute Point point4;
+};
+
+[DataClass]
+interface PathSegment {
+    attribute PathVerb verb;
+    attribute PathSegmentPoints points;
+    attribute f32 conicWeight;
+    attribute boolean isCloseLine;
+};

@@ -1,0 +1,22 @@
+# Canary: verifies OHOS-target compilation succeeds. No downstream consumer.
+build:webview:ohos:
+  extends: .build-ohos
+  needs:
+    - install:root
+    - generate
+  script:
+    - cd arktsx/webview
+    - npm run compile:ohos
+
+test:webview:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/webview
+    - npm run test:all

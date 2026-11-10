@@ -1,0 +1,35 @@
+/**
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef PLUGINS_ETS_RUNTIME_ASM_DEFINES_DEFINES_H
+#define PLUGINS_ETS_RUNTIME_ASM_DEFINES_DEFINES_H
+
+#include "plugins/ets/runtime/ets_coroutine.h"
+#include "plugins/ets/runtime/ets_execution_context_wrapper.h"
+#include "plugins/ets/runtime/ets_platform_types_irtoc_offsets.h"
+#include "plugins/ets/runtime/ets_vm.h"
+#include "plugins/ets/runtime/types/ets_arraybuffer.h"
+#include "plugins/ets/runtime/types/ets_async_context.h"
+#include "plugins/ets/runtime/types/ets_bigint.h"
+#include "plugins/ets/runtime/types/ets_std_core_array.h"
+#include "plugins/ets/runtime/types/ets_typed_arrays.h"
+#include "plugins/ets/runtime/types/ets_typed_unsigned_arrays.h"
+#include "plugins/ets/runtime/types/ets_map.h"
+#include "plugins/ets/runtime/types/ets_set.h"
+#include "plugins/ets/runtime/types/ets_taskpool.h"
+#include "plugins/ets/runtime/types/ets_base_enum.h"
+#include "plugins/ets/runtime/intrinsics/helpers/ets_to_string_cache.h"
+
+#endif  // PLUGINS_ETS_RUNTIME_ASM_DEFINES_DEFINES_H

@@ -1,0 +1,1451 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "literals.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "literals.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "literals.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "literals.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit00",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 16,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit01",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 18,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 18,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit03",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "StringLiteral",
+              "value": "string",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 23,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 23,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit04",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 11,
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 21,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 21,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit05",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 3.14159,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 24,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 24,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit06",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 1e-06,
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 21,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 21,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit07",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 1e-06,
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 21,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 21,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit08",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": -1e-06,
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 22,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 22,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit09",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CharLiteral",
+              "value": "a",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 19,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 19,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit10",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CharLiteral",
+              "value": "a",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 24,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 24,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit11",
+              "loc": {
+                "start": {
+                  "line": 28,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "BooleanLiteral",
+              "value": true,
+              "loc": {
+                "start": {
+                  "line": 28,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 19,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 28,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 28,
+                "column": 19,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit12",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "BooleanLiteral",
+              "value": false,
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 20,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 29,
+                "column": 20,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit13",
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NullLiteral",
+              "value": null,
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 19,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 30,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 30,
+                "column": 19,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit14",
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 123.45,
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 22,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 31,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 31,
+                "column": 22,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit15",
+              "loc": {
+                "start": {
+                  "line": 32,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 32,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 1.2345e+12,
+              "loc": {
+                "start": {
+                  "line": 32,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 32,
+                  "column": 25,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 32,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 32,
+                "column": 25,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit16",
+              "loc": {
+                "start": {
+                  "line": 33,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": -123.45,
+              "loc": {
+                "start": {
+                  "line": 33,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 23,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 33,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 33,
+                "column": 23,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit17",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": -1.2345e+12,
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 26,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 34,
+                "column": 26,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit18",
+              "loc": {
+                "start": {
+                  "line": 35,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 35,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ArrayExpression",
+              "elements": [],
+              "loc": {
+                "start": {
+                  "line": 35,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 35,
+                  "column": 17,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 35,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 35,
+                "column": 17,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit19",
+              "loc": {
+                "start": {
+                  "line": 36,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ArrayExpression",
+              "elements": [
+                {
+                  "type": "NumberLiteral",
+                  "value": 1,
+                  "loc": {
+                    "start": {
+                      "line": 36,
+                      "column": 16,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 17,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "NumberLiteral",
+                  "value": 2,
+                  "loc": {
+                    "start": {
+                      "line": 36,
+                      "column": 18,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 19,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "NumberLiteral",
+                  "value": 3,
+                  "loc": {
+                    "start": {
+                      "line": 36,
+                      "column": 20,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 21,
+                      "program": "literals.ets"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 36,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 22,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 36,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 36,
+                "column": 22,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit20",
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 37,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ArrayExpression",
+              "elements": [
+                {
+                  "type": "StringLiteral",
+                  "value": "1",
+                  "loc": {
+                    "start": {
+                      "line": 37,
+                      "column": 16,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 19,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "StringLiteral",
+                  "value": "2",
+                  "loc": {
+                    "start": {
+                      "line": 37,
+                      "column": 20,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 23,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "StringLiteral",
+                  "value": "3",
+                  "loc": {
+                    "start": {
+                      "line": 37,
+                      "column": 24,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 27,
+                      "program": "literals.ets"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 37,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 37,
+                  "column": 28,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 37,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 37,
+                "column": 28,
+                "program": "literals.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lit21",
+              "loc": {
+                "start": {
+                  "line": 38,
+                  "column": 7,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 38,
+                  "column": 12,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ArrayExpression",
+              "elements": [
+                {
+                  "type": "NumberLiteral",
+                  "value": 1,
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 16,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 19,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "NumberLiteral",
+                  "value": 2,
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 20,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 23,
+                      "program": "literals.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "NumberLiteral",
+                  "value": 3,
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 24,
+                      "program": "literals.ets"
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 27,
+                      "program": "literals.ets"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 38,
+                  "column": 15,
+                  "program": "literals.ets"
+                },
+                "end": {
+                  "line": 38,
+                  "column": 28,
+                  "program": "literals.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 38,
+                "column": 7,
+                "program": "literals.ets"
+              },
+              "end": {
+                "line": 38,
+                "column": 28,
+                "program": "literals.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "literals.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "literals.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "literals.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "literals.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "literals.ets"
+    },
+    "end": {
+      "line": 40,
+      "column": 1,
+      "program": "literals.ets"
+    }
+  }
+}
+[literals.ets:35:15] Semantic error ESE0301: Can't resolve array type

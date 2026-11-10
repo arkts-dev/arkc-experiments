@@ -1,0 +1,55 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Manifest for describing third party dependencies for ARK Runtime.
+
+# Please use following format:
+# * Blank lines are allowed and ignored
+# * One component record per line
+# * Fields in a record are separated by comma (,) without surrounding whitespaces
+# * Record format: lib_name,lib_repo,commit_type,commit_id,patch_mode,submodule_mode
+# ** Whitespaces are not allowed in lib_name
+# ** All URL-unsafe characters in lib_repo should be %-escaped
+# ** commit_type should be one of: branch, tag, commit
+# ** commit_id designates a branch / tag name to clone (passed as is to git clone --branch ...)
+#    If commit_type is commit, commit_id must be a commit hash
+# ** patch_mode should be one of: no_patches, with_patches
+# ** submodule_mode should be one of: no_submodules, with_submodules:submodule1:submodule2:...
+
+
+# ARK common:
+googletest,https://github.com/google/googletest,commit,b796f7d44681514f58a683a3a71ff17c94edb0c1,with_patches,no_submodules
+utils_native,https://gitcode.com/openharmony/utils_native,commit,0041291980cbd457946e2fea1ace2cadad59dd2d,no_patches,no_submodules
+zlib,https://gitcode.com/openharmony/third_party_zlib,commit,6b2dbf9acee62bf0badabe1b19d52e319cf79b2b,no_patches,no_submodules
+benchmark,https://gitcode.com/openharmony/third_party_benchmark,commit,5faba6ee35097749e98f8cd76943efc47456885c,no_patches,no_submodules
+
+# ARK compiler:
+asmjit,https://github.com/asmjit/asmjit,commit,8474400e82c3ea65bd828761539e5d9b25f6bd83,with_patches,no_submodules
+elfio,https://gitcode.com/openharmony/third_party_elfio,commit,5b75e8d5fa6b8e02615247c11cc892d9babafd57,no_patches,no_submodules
+vixl,https://gitcode.com/openharmony/third_party_vixl.git,commit,4d97e1c9709bf2e5701c38b38f65d29836eedaf2,no_patches,no_submodules
+zydis,https://github.com/zyantific/zydis,commit,4022f22f9280650082a9480519c86a6e2afde2f3,with_patches,no_submodules
+flatbuffers,https://gitcode.com/openharmony/third_party_flatbuffers,commit,78c421102b2a29c0adc89fd082d0349500946278,no_patches,no_submodules
+
+# ARK bytecode verifier:
+rapidcheck,https://github.com/emil-e/rapidcheck,commit,8fafda42e732164db58003e542196e94a28481f9,with_patches,with_submodules:extras/gtest
+
+# ARK tooling:
+asio,https://github.com/chriskohlhoff/asio,commit,c465349fa5cd91a64bb369f5131ceacab2c0c1c3,no_patches,no_submodules
+websocketpp,https://github.com/zaphoyd/websocketpp,commit,56123c87598f8b1dd471be83ca841ceae07f95ba,no_patches,no_submodules
+openssl,https://gitcode.com/openharmony/third_party_openssl,commit,7a3787690157e85b8cf8563591d8b770b928b88e,no_patches,no_submodules
+arkcompiler/toolchain,https://gitcode.com/openharmony/arkcompiler_toolchain,commit,a69502ef3d4dbcf81b3a7154bf0004cb3d85ffb7,no_patches,no_submodules
+
+# ARK plugins:
+icu,https://gitcode.com/openharmony/third_party_icu,commit,aa60fceebee24eac5714368d17395c5de482db99,no_patches,no_submodules
+typescript,https://gitcode.com/openharmony/third_party_typescript,commit,9b7b4eb90991d54b88318ea68eb6dc1f9e3b24e9,no_patches,no_submodules
+pcre2,https://gitcode.com/openharmony/third_party_pcre2,commit,8198c58b31b2c68c86f035d5ac2e6b1d1f5814e7,no_patches,no_submodules

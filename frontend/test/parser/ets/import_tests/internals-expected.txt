@@ -1,0 +1,671 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "__memo_context_type",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 13,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 32,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSTypeReference",
+        "part": {
+          "type": "ETSTypeReferencePart",
+          "name": {
+            "type": "Identifier",
+            "name": "Test",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 35,
+                "program": "internals.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 39,
+                "program": "internals.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 35,
+              "program": "internals.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 39,
+              "program": "internals.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 35,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 39,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "internals.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 39,
+          "program": "internals.ets"
+        }
+      }
+    },
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "__context",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 13,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 22,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSTypeReference",
+        "part": {
+          "type": "ETSTypeReferencePart",
+          "name": {
+            "type": "Identifier",
+            "name": "Test",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 25,
+                "program": "internals.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 29,
+                "program": "internals.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 25,
+              "program": "internals.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 29,
+              "program": "internals.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 25,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 29,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "internals.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 29,
+          "program": "internals.ets"
+        }
+      }
+    },
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "name",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "internals.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "internals.ets"
+                }
+              }
+            },
+            "kind": "get",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "name",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 5,
+                      "program": "internals.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 9,
+                      "program": "internals.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "internals.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 18,
+                          "program": "internals.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 5,
+                        "program": "internals.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "internals.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 5,
+                      "program": "internals.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "internals.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 5,
+                    "program": "internals.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 18,
+                    "program": "internals.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "internals.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 18,
+                  "program": "internals.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "name",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 5,
+                      "program": "internals.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 9,
+                      "program": "internals.ets"
+                    }
+                  }
+                },
+                "kind": "set",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "name",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "internals.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 9,
+                          "program": "internals.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "name",
+                          "typeAnnotation": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 5,
+                                    "program": "internals.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 18,
+                                    "program": "internals.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 5,
+                                  "program": "internals.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 18,
+                                  "program": "internals.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "internals.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 18,
+                                "program": "internals.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "internals.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 18,
+                              "program": "internals.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "internals.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 18,
+                            "program": "internals.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 5,
+                        "program": "internals.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "internals.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 5,
+                      "program": "internals.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "internals.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 5,
+                    "program": "internals.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 18,
+                    "program": "internals.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "internals.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 18,
+                "program": "internals.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 23,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 21,
+            "column": 2,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "Test",
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 18,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 19,
+            "column": 22,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "extends": [],
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "internals.ets"
+        },
+        "end": {
+          "line": 21,
+          "column": 2,
+          "program": "internals.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "internals.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "internals.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "internals.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "internals.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "internals.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "internals.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "internals.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "internals.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "internals.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "internals.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "internals.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "internals.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "internals.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "internals.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "internals.ets"
+    },
+    "end": {
+      "line": 22,
+      "column": 1,
+      "program": "internals.ets"
+    }
+  }
+}

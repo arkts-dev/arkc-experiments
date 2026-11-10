@@ -1,0 +1,39 @@
+name: arktsx.deal-ui
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  lib: {}
+  demo: {}
+  test: {}
+  screens: {}
+
+dependencies:
+  # The compiled tier: `lib/compile.ets` lowers DEAL logic to the capability
+  # compiler's AST. That is the point of the compiled tier — an app carries the
+  # compiler — so this is a dependency of the library, not of a demo target.
+  arktsx.capability: "*"
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.ui: "*"
+  arktsx.graphics: "*"
+  # The library, not a demo: `std/time` is part of DEAL's standard library, and
+  # the only clock is libc's. A standard module an embedder has to opt into would
+  # not be a standard module.
+  arktsx.libc: "*"
+  # Also the library, not a demo: `lib/versions.ets` keeps the saved screens and
+  # `lib/deal-modules.ets` reads source modules, both under the app's storage
+  # directory. (The capability store reads and writes there too, but it belongs
+  # to `@arktsx/capability`, which carries its own dependency.)
+  arktsx.io: "*"
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034
+  # Demo targets only: the playground's self-check reads its own screen through
+  # qa's selector engine (a dump of the live tree, queried in-process).
+  arktsx.qa: "*"
+  # Demo-only: the aesthetics measurement overlay (L0/L1/L2/L3 cascade)
+  # and the LLM that writes .dealui views from an app idea.
+  arktsx.aesthetics: "*"
+  arktsx.llm: "*"

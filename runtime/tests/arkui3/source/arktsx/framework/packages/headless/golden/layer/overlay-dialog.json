@@ -1,0 +1,197 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 300
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 400,
+            "height": 300
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 165,
+                "y": 0,
+                "width": 70,
+                "height": 17
+              },
+              "text": "Base Layer"
+            }
+          ]
+        },
+        {
+          "id": "n_5",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 400,
+            "height": 300
+          },
+          "children": [
+            {
+              "id": "n_6",
+              "type": "group",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 400,
+                "height": 300
+              },
+              "text": "Surface",
+              "foregroundColor": "182431",
+              "children": [
+                {
+                  "id": "n_7",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 400,
+                    "height": 300
+                  },
+                  "text": "Container",
+                  "backgroundColor": "000000b4",
+                  "foregroundColor": "182431",
+                  "children": [
+                    {
+                      "id": "n_8",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 100,
+                        "y": 101,
+                        "width": 200,
+                        "height": 97
+                      },
+                      "text": "Container",
+                      "backgroundColor": "ffffff",
+                      "foregroundColor": "182431",
+                      "children": [
+                        {
+                          "id": "n_9",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 116,
+                            "y": 117,
+                            "width": 168,
+                            "height": 65
+                          },
+                          "text": "Flow",
+                          "foregroundColor": "182431",
+                          "children": [
+                            {
+                              "id": "n_10",
+                              "type": "text",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 153,
+                                "y": 117,
+                                "width": 94,
+                                "height": 17
+                              },
+                              "text": "Overlay Dialog",
+                              "backgroundColor": "000000"
+                            },
+                            {
+                              "id": "n_11",
+                              "type": "Component",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 116,
+                                "y": 146,
+                                "width": 168,
+                                "height": 36
+                              },
+                              "text": "Container",
+                              "backgroundColor": "0000ff",
+                              "foregroundColor": "182431",
+                              "children": [
+                                {
+                                  "id": "n_12",
+                                  "type": "text",
+                                  "visible": true,
+                                  "clickable": false,
+                                  "focusable": false,
+                                  "bounds": {
+                                    "x": 190,
+                                    "y": 156,
+                                    "width": 19,
+                                    "height": 16
+                                  },
+                                  "text": "OK",
+                                  "backgroundColor": "ffffff"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

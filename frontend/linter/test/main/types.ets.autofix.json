@@ -1,0 +1,746 @@
+{
+    "copyright": [
+        "Copyright (c) 2022-2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 17,
+            "column": 15,
+            "endLine": 17,
+            "endColumn": 18,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 15,
+            "endLine": 18,
+            "endColumn": 21,
+            "problem": "SymbolType",
+            "suggest": "",
+            "rule": "\"Symbol()\" API is not supported (arkts-no-symbol)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 20,
+            "endLine": 19,
+            "endColumn": 27,
+            "problem": "UnknownType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 18,
+            "endLine": 26,
+            "endColumn": 19,
+            "problem": "ObjectLiteralNoContextType",
+            "autofix": [
+                {
+                    "start": 610,
+                    "end": 610,
+                    "replacementText": "interface GeneratedObjectLiteralInterface_1 {\n    name: string;\n    idx: number;\n    handler: string;\n}\n",
+                    "line": 26,
+                    "column": 18,
+                    "endLine": 26,
+                    "endColumn": 19
+                },
+                {
+                    "start": 829,
+                    "end": 829,
+                    "replacementText": ": GeneratedObjectLiteralInterface_1",
+                    "line": 26,
+                    "column": 18,
+                    "endLine": 26,
+                    "endColumn": 19
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 16,
+            "endLine": 32,
+            "endColumn": 17,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 969,
+                    "end": 1007,
+                    "replacementText": "interface Point {\n    x: number;\n    y: number;\n}",
+                    "line": 32,
+                    "column": 16,
+                    "endLine": 32,
+                    "endColumn": 17
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 15,
+            "endLine": 34,
+            "endColumn": 25,
+            "problem": "IndexedAccessType",
+            "suggest": "",
+            "rule": "Indexed access types are not supported (arkts-no-aliases-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 24,
+            "endLine": 36,
+            "endColumn": 31,
+            "problem": "UnknownType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 20,
+            "endLine": 37,
+            "endColumn": 23,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 43,
+            "column": 3,
+            "endLine": 43,
+            "endColumn": 11,
+            "problem": "LocalFunction",
+            "autofix": [
+                {
+                    "start": 1235,
+                    "end": 1313,
+                    "replacementText": "let isNumber: (x: any) => x is number = (x: any): x is number => {\n    return typeof x === 'number';\n};",
+                    "line": 43,
+                    "column": 3,
+                    "endLine": 43,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "Nested functions are not supported (arkts-no-nested-funcs)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 43,
+            "column": 24,
+            "endLine": 43,
+            "endColumn": 27,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 43,
+            "column": 30,
+            "endLine": 43,
+            "endColumn": 41,
+            "problem": "IsOperator",
+            "suggest": "",
+            "rule": "Type guarding is supported with \"instanceof\" and \"as\" (arkts-no-is)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 26,
+            "endLine": 54,
+            "endColumn": 27,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 1405,
+                    "end": 1570,
+                    "replacementText": "interface ComputedPropertyT {\n    a: string; // String-like name\n    5: string; // Number-like name\n    [c]: string; // String-like name\n    [d]: string; // Number-like name\n}",
+                    "line": 54,
+                    "column": 26,
+                    "endLine": 54,
+                    "endColumn": 27
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 3,
+            "endLine": 56,
+            "endColumn": 4,
+            "problem": "LiteralAsPropertyName",
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
+            "column": 3,
+            "endLine": 57,
+            "endColumn": 6,
+            "problem": "ComputedPropertyName",
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 58,
+            "column": 3,
+            "endLine": 58,
+            "endColumn": 6,
+            "problem": "ComputedPropertyName",
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 3,
+            "endLine": 62,
+            "endColumn": 4,
+            "problem": "LiteralAsPropertyName",
+            "autofix": [
+                {
+                    "replacementText": "__2",
+                    "start": 1604,
+                    "end": 1605,
+                    "line": 67,
+                    "column": 3,
+                    "endLine": 67,
+                    "endColumn": 4
+                },
+                {
+                    "replacementText": "__2",
+                    "start": 1684,
+                    "end": 1685,
+                    "line": 67,
+                    "column": 3,
+                    "endLine": 67,
+                    "endColumn": 4
+                }
+            ],
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 67,
+            "column": 3,
+            "endLine": 67,
+            "endColumn": 4,
+            "problem": "LiteralAsPropertyName",
+            "autofix": [
+                {
+                    "replacementText": "__2",
+                    "start": 1604,
+                    "end": 1605,
+                    "line": 67,
+                    "column": 3,
+                    "endLine": 67,
+                    "endColumn": 4
+                },
+                {
+                    "replacementText": "__2",
+                    "start": 1684,
+                    "end": 1685,
+                    "line": 67,
+                    "column": 3,
+                    "endLine": 67,
+                    "endColumn": 4
+                }
+            ],
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 3,
+            "endLine": 68,
+            "endColumn": 8,
+            "problem": "LiteralAsPropertyName",
+            "autofix": [
+                {
+                    "replacementText": "Two",
+                    "start": 1617,
+                    "end": 1622,
+                    "line": 68,
+                    "column": 3,
+                    "endLine": 68,
+                    "endColumn": 8
+                },
+                {
+                    "replacementText": "Two",
+                    "start": 1696,
+                    "end": 1701,
+                    "line": 68,
+                    "column": 3,
+                    "endLine": 68,
+                    "endColumn": 8
+                }
+            ],
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 19,
+            "endLine": 71,
+            "endColumn": 20,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 1710,
+                    "end": 1758,
+                    "replacementText": "interface Dictionary {\n    [key: string]: unknown;\n}",
+                    "line": 71,
+                    "column": 19,
+                    "endLine": 71,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 72,
+            "column": 3,
+            "endLine": 72,
+            "endColumn": 26,
+            "problem": "IndexMember",
+            "suggest": "",
+            "rule": "Indexed signatures are not supported (arkts-no-indexed-signatures)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 72,
+            "column": 18,
+            "endLine": 72,
+            "endColumn": 25,
+            "problem": "UnknownType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 32,
+            "endLine": 76,
+            "endColumn": 35,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 77,
+            "column": 11,
+            "endLine": 77,
+            "endColumn": 13,
+            "problem": "InOperator",
+            "suggest": "",
+            "rule": "\"in\" operator is not supported (arkts-no-in)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 78,
+            "column": 5,
+            "endLine": 78,
+            "endColumn": 14,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 92,
+            "column": 22,
+            "endLine": 92,
+            "endColumn": 29,
+            "problem": "IntersectionType",
+            "suggest": "",
+            "rule": "Use inheritance instead of intersection types (arkts-no-intersection-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 94,
+            "column": 28,
+            "endLine": 94,
+            "endColumn": 29,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 1999,
+                    "end": 2083,
+                    "replacementText": "interface DescribableFunction {\n    description: string;\n    (someArg: number): boolean;\n}",
+                    "line": 94,
+                    "column": 28,
+                    "endLine": 94,
+                    "endColumn": 29
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 96,
+            "column": 3,
+            "endLine": 96,
+            "endColumn": 30,
+            "problem": "CallSignature",
+            "suggest": "",
+            "rule": "Use \"class\" instead of a type with call signature (arkts-no-call-signatures)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 111,
+            "column": 19,
+            "endLine": 111,
+            "endColumn": 20,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 2405,
+                    "end": 2405,
+                    "replacementText": "interface GeneratedTypeLiteralInterface_1 {\n    x: 2;\n}\n",
+                    "line": 111,
+                    "column": 19,
+                    "endLine": 111,
+                    "endColumn": 20
+                },
+                {
+                    "start": 2423,
+                    "end": 2431,
+                    "replacementText": "GeneratedTypeLiteralInterface_1",
+                    "line": 111,
+                    "column": 19,
+                    "endLine": 111,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 112,
+            "column": 12,
+            "endLine": 112,
+            "endColumn": 13,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 2436,
+                    "end": 2436,
+                    "replacementText": "interface GeneratedTypeLiteralInterface_2 {\n    y: string;\n}\n",
+                    "line": 112,
+                    "column": 12,
+                    "endLine": 112,
+                    "endColumn": 13
+                },
+                {
+                    "start": 2447,
+                    "end": 2460,
+                    "replacementText": "GeneratedTypeLiteralInterface_2",
+                    "line": 112,
+                    "column": 12,
+                    "endLine": 112,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 112,
+            "column": 35,
+            "endLine": 112,
+            "endColumn": 36,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 2436,
+                    "end": 2436,
+                    "replacementText": "interface GeneratedTypeLiteralInterface_3 {\n    y: 'constant';\n}\n",
+                    "line": 112,
+                    "column": 35,
+                    "endLine": 112,
+                    "endColumn": 36
+                },
+                {
+                    "start": 2470,
+                    "end": 2487,
+                    "replacementText": "GeneratedTypeLiteralInterface_3",
+                    "line": 112,
+                    "column": 35,
+                    "endLine": 112,
+                    "endColumn": 36
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 116,
+            "column": 9,
+            "endLine": 116,
+            "endColumn": 10,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 2543,
+                    "end": 2543,
+                    "replacementText": "interface GeneratedTypeLiteralInterface_4 {\n    z: boolean;\n}\n",
+                    "line": 116,
+                    "column": 9,
+                    "endLine": 116,
+                    "endColumn": 10
+                },
+                {
+                    "start": 2551,
+                    "end": 2565,
+                    "replacementText": "GeneratedTypeLiteralInterface_4",
+                    "line": 116,
+                    "column": 9,
+                    "endLine": 116,
+                    "endColumn": 10
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 116,
+            "column": 25,
+            "endLine": 116,
+            "endColumn": 26,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 9,
+            "endLine": 119,
+            "endColumn": 21,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 15,
+            "endLine": 119,
+            "endColumn": 21,
+            "problem": "TypeAssertion",
+            "autofix": [
+                {
+                    "start": 2630,
+                    "end": 2636,
+                    "replacementText": "1 as any",
+                    "line": 119,
+                    "column": 15,
+                    "endLine": 119,
+                    "endColumn": 21
+                }
+            ],
+            "suggest": "",
+            "rule": "Only \"as T\" syntax is supported for type casts (arkts-as-casts)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 16,
+            "endLine": 119,
+            "endColumn": 19,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 120,
+            "column": 20,
+            "endLine": 120,
+            "endColumn": 77,
+            "problem": "TypeAssertion",
+            "autofix": [
+                {
+                    "start": 2657,
+                    "end": 2714,
+                    "replacementText": "document.getElementById('main_canvas') as HTMLCanvasElement",
+                    "line": 120,
+                    "column": 20,
+                    "endLine": 120,
+                    "endColumn": 77
+                }
+            ],
+            "suggest": "",
+            "rule": "Only \"as T\" syntax is supported for type casts (arkts-as-casts)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 124,
+            "column": 13,
+            "endLine": 124,
+            "endColumn": 14,
+            "problem": "ObjectLiteralNoContextType",
+            "autofix": [
+                {
+                    "start": 2719,
+                    "end": 2719,
+                    "replacementText": "interface GeneratedObjectLiteralInterface_2 {\n    a: number;\n    b: string;\n}\n",
+                    "line": 124,
+                    "column": 13,
+                    "endLine": 124,
+                    "endColumn": 14
+                },
+                {
+                    "start": 2765,
+                    "end": 2765,
+                    "replacementText": ": GeneratedObjectLiteralInterface_2",
+                    "line": 124,
+                    "column": 13,
+                    "endLine": 124,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 125,
+            "column": 3,
+            "endLine": 125,
+            "endColumn": 9,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 126,
+            "column": 15,
+            "endLine": 126,
+            "endColumn": 21,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 128,
+            "column": 12,
+            "endLine": 128,
+            "endColumn": 15,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 138,
+            "column": 3,
+            "endLine": 138,
+            "endColumn": 11,
+            "problem": "LocalFunction",
+            "autofix": [
+                {
+                    "start": 3075,
+                    "end": 3192,
+                    "replacementText": "let arrayFunc: <T extends object>(array: Array<T>) => Array<string> = <T extends object>(array: Array<T>): Array<string> => {\n    return array.map((x) => x.toString());\n};",
+                    "line": 138,
+                    "column": 3,
+                    "endLine": 138,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "Nested functions are not supported (arkts-no-nested-funcs)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 157,
+            "column": 5,
+            "endLine": 157,
+            "endColumn": 23,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 106,
+            "column": 3,
+            "endLine": 106,
+            "endColumn": 6,
+            "problem": "StrictDiagnostic",
+            "suggest": "Property 'val' has no initializer and is not definitely assigned in the constructor.",
+            "rule": "Property 'val' has no initializer and is not definitely assigned in the constructor.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 148,
+            "column": 3,
+            "endLine": 148,
+            "endColumn": 4,
+            "problem": "StrictDiagnostic",
+            "suggest": "Type 'undefined' is not assignable to type 'string'.",
+            "rule": "Type 'undefined' is not assignable to type 'string'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 149,
+            "column": 18,
+            "endLine": 149,
+            "endColumn": 27,
+            "problem": "StrictDiagnostic",
+            "suggest": "Argument of type 'undefined' is not assignable to parameter of type 'string'.",
+            "rule": "Argument of type 'undefined' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 150,
+            "column": 17,
+            "endLine": 150,
+            "endColumn": 26,
+            "problem": "StrictDiagnostic",
+            "suggest": "Argument of type 'undefined' is not assignable to parameter of type 'number'.",
+            "rule": "Argument of type 'undefined' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
+        }
+    ]
+}

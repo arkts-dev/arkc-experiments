@@ -1,0 +1,22 @@
+package Data;
+
+[Entity=Class]
+interface Data {
+    [Accessor=Getter]
+    attribute i32 size;
+    buffer bytes(optional i32 offset, optional i32 length);
+    boolean copyBytes(buffer srcBytes, optional i32 dstOffset);
+    boolean equals(Data other);
+    static Data makeFromBytes(buffer bytes, optional i32 offset, optional i32 length);
+    static Data makeWithoutCopy(pointer memoryAddr, i32 length);
+    static Data makeFromMalloc(pointer memoryAddr, i32 length);
+    static (Data or undefined) makeFromFileName(String path);
+    static (Data or undefined) makeFromMappedFile(String path);
+    [NotExhaustive]
+    static (Data or undefined) makeFromString(String str);
+    Data makeSubset(i32 offset, i32 length);
+    static Data makeEmpty();
+    static Data makeUninitialized(i32 length);
+    static Data makeZeroInitialized(i32 length);
+    pointer writableData();
+};

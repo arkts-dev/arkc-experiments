@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Assemble the arkui3 SDK for distribution
+# Depends on all packages that ship in the SDK
+# SDK assembly packs Linux artifacts — does not need OHOS SDK or DEVECO_SDK_HOME.
+# Extends .npm-job directly rather than .build-ohos to avoid pulling the OHOS
+# cache (1+ GB) and setting up cross-compilation variables.
+build:arkui3-sdk:
+  extends: .build-ohos
+  needs:
+    - generate
+    - build:native-workspace
+    - build:graphics:ohos
+    - build:arkts-workspace
+    - build:ohos:native
+    - build:android:native
+  script:
+    - npm run compile -C arktsx/sdk/cli
+    - npm run compile -C arktsx/sdk/ohos-plugin
+    - npm i -C arktsx/tools/resource-plugin && npm run compile -C arktsx/tools/resource-plugin
+    - npm run build:har:ci -C arktsx/framework/platforms/ohos
+    - npx --no arkts build -p arktsx/utils
+    - node arktsx/sdk/sdk.mjs --skip-build --skip-archive
+  artifacts:
+    paths:
+      - arkui3-sdk-linux-x64/
+    expire_in: 2 days
+
+.test-arkui3-sdk:
+  stage: test
+  extends: .test
+  needs:
+    - build:arkui3-sdk
+  script:
+    - SDK=$CI_PROJECT_DIR/arkui3-sdk-linux-x64
+    - node $SDK/arktsx/sdk/cli/dist/arkui3 --version
+    - export TEST_DIR=/tmp/sdktest-sdk-${CI_PIPELINE_ID}
+    - trap 'rm -rf "$TEST_DIR"' EXIT
+    - mkdir -p "$TEST_DIR" && cd "$TEST_DIR"
+    - node $SDK/arktsx/sdk/cli/dist/arkui3 create hello
+    - cd hello
+
+test:arkui3-sdk:linux:
+  extends: .test-arkui3-sdk
+  script:
+    - !reference [.test-arkui3-sdk, script]
+    - node $SDK/arktsx/sdk/cli/dist/arkui3 build -p linux
+    # Bundle layout: platforms/linux/build/<arch>/<mode>/bundle/{<binary>,lib/,assets/}
+    - test -f platforms/linux/build/x64/debug/bundle/assets/abc/arkui3.abc
+    - test -x platforms/linux/build/x64/debug/bundle/hello
+
+test:arkui3-sdk:ohos:
+  extends: .test-arkui3-sdk
+  script:
+    - !reference [.test-arkui3-sdk, script]
+    - node $SDK/arktsx/sdk/cli/dist/arkui3 download -p ohos
+    - node $SDK/arktsx/sdk/cli/dist/arkui3 build -p ohos
+    - HAP=platforms/ohos/entry/build/default/outputs/default/entry-default-unsigned.hap
+    - node $CI_PROJECT_DIR/scripts/check-hap-assets.mjs "$HAP" resources/rawfile/assets.zip assets
+
+clone:solveme:
+  stage: test
+  needs: []
+  script:
+    - git clone --depth 1 https://gitcode.com/rri_opensource/apps solveme-app
+  artifacts:
+    paths:
+      - solveme-app/arkui3/solveme
+    expire_in: 1 day
+
+# Test the SDK against a real external app — solveme from rri_opensource/apps.
+.test-arkui3-sdk-solveme:
+  stage: test
+  extends: .test
+  allow_failure: true
+  needs:
+    - build:arkui3-sdk
+    - clone:solveme
+  script:
+    - SDK=$CI_PROJECT_DIR/arkui3-sdk-linux-x64
+    - node $SDK/arktsx/sdk/cli/dist/arkui3 --version
+    - cd $CI_PROJECT_DIR/solveme-app/arkui3/solveme
+
+test:arkui3-sdk:solveme:linux:
+  extends: .test-arkui3-sdk-solveme
+  script:
+    - !reference [.test-arkui3-sdk-solveme, script]
+    - ARKSDK_HOME=$SDK bash scripts/arkui3 build -p linux
+
+# The CLI should re-use the CI-cached OpenHarmony SDK and command-line tools versions.
+test:arkui3-sdk:solveme:ohos:
+  extends: .test-arkui3-sdk-solveme
+  script:
+    - !reference [.test-arkui3-sdk-solveme, script]
+    - ARKSDK_HOME=$SDK bash scripts/arkui3 download -p ohos
+    - ARKSDK_HOME=$SDK bash scripts/arkui3 build -p ohos
+
+# Publish the SDK to Nexus (manual trigger)
+# OPENLAB_USERNAME and OPENLAB_PASSWORD are expected as masked CI/CD variables
+publish:arkui3-sdk:
+  stage: package
+  extends: .npm-job
+  interruptible: false
+  needs:
+    - build:arkui3-sdk
+    - test:arkui3-sdk:linux
+    - test:arkui3-sdk:ohos
+  script:
+    - node arktsx/sdk/sdk.mjs --skip-build --skip-assemble -p
+  rules:
+    - when: manual
+      allow_failure: true

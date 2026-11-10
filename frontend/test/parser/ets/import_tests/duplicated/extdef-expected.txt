@@ -1,0 +1,623 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./classdef",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 20,
+            "program": "extdef.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 32,
+            "program": "extdef.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "Demo",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "extdef.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 13,
+                "program": "extdef.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "Demo",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "extdef.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 13,
+                "program": "extdef.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 9,
+              "program": "extdef.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 13,
+              "program": "extdef.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "extdef.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 32,
+          "program": "extdef.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "extdef.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "extdef.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "extdef.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "extdef.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "extdef.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "extdef.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "extdef.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "extdef.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "extdef.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "extdef.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "getDate",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "extdef.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 24,
+                  "program": "extdef.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "getDate",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "extdef.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 24,
+                      "program": "extdef.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 28,
+                      "program": "extdef.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 32,
+                      "program": "extdef.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Demo",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 13,
+                                      "program": "extdef.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 17,
+                                      "program": "extdef.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 13,
+                                    "program": "extdef.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 17,
+                                    "program": "extdef.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 13,
+                                  "program": "extdef.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 17,
+                                  "program": "extdef.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "extdef.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 10,
+                                "program": "extdef.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Demo",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 24,
+                                      "program": "extdef.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 28,
+                                      "program": "extdef.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 24,
+                                    "program": "extdef.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 28,
+                                    "program": "extdef.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 24,
+                                  "program": "extdef.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 28,
+                                  "program": "extdef.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 20,
+                                "program": "extdef.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 31,
+                                "program": "extdef.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
+                              "program": "extdef.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 31,
+                              "program": "extdef.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "extdef.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 31,
+                          "program": "extdef.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "extdef.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 12,
+                                "program": "extdef.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "println",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "extdef.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 20,
+                                "program": "extdef.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "extdef.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 20,
+                              "program": "extdef.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "StringLiteral",
+                            "value": "2",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 21,
+                                "program": "extdef.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 24,
+                                "program": "extdef.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "extdef.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 25,
+                            "program": "extdef.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "extdef.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 25,
+                          "program": "extdef.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 32,
+                      "program": "extdef.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "extdef.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 17,
+                    "program": "extdef.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "extdef.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "extdef.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "extdef.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "extdef.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "extdef.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "extdef.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "extdef.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "extdef.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "extdef.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "extdef.ets"
+    },
+    "end": {
+      "line": 22,
+      "column": 1,
+      "program": "extdef.ets"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+package svg.SVGDOM;
+
+import svg.SVGSVG.SVGSVG as SVGSVG;
+import CanvasBase.CanvasBase as CanvasBase;
+import Data.Data as Data;
+
+[DataClass]
+interface SVGDOMSize {
+    attribute f32 w;
+    attribute f32 h;
+};
+
+[Entity=Class]
+interface SVGDOM {
+    [Accessor=Getter, NotExhaustive]
+    attribute SVGSVG root;
+    [Accessor=Getter, NotExhaustive]
+    attribute SVGDOMSize containerSize;
+    [Throws, NotExhaustive]
+    static SVGDOM makeFromData(Data data);
+    [NotExhaustive]
+    void setContainerSize(f32 width, f32 height);
+    [NotExhaustive]
+    void render(CanvasBase canvas);
+};

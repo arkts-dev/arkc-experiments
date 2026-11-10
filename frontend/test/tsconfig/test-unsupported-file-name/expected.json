@@ -1,0 +1,5 @@
+{
+    "returncode": 1,
+    "stdout": "Fatal error F0044: Module name 'test:2' contains invalid characters: ':'\n",
+    "stderr": ""
+}

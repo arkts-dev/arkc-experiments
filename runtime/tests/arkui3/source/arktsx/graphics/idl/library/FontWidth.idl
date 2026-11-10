@@ -1,0 +1,13 @@
+package FontWidth;
+
+dictionary FontWidth {
+    number ULTRA_CONDENSED = 1;
+    number EXTRA_CONDENSED = 2;
+    number CONDENSED = 3;
+    number SEMI_CONDENSED = 4;
+    number NORMAL = 5;
+    number SEMI_EXPANDED = 6;
+    number EXPANDED = 7;
+    number EXTRA_EXPANDED = 8;
+    number ULTRA_EXPANDED = 9;
+};

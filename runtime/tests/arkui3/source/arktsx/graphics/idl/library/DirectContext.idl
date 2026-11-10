@@ -1,0 +1,16 @@
+package DirectContext;
+
+[Entity=Class]
+interface DirectContext {
+    static DirectContext makeGL();
+    DirectContext makeGLWithInterface();
+    [NotExhaustive]
+    static DirectContext makeMetal(pointer devicePtr, pointer queuePtr);
+    [NotExhaustive]
+    static DirectContext makeDirect3D(pointer adapterPtr, pointer devicePtr, pointer queuePtr);
+    static DirectContext makeMock();
+    void flush();
+    void submit(boolean syncCpu);
+    void reset(i32 flags);
+    void abandon(i32 flags);
+};

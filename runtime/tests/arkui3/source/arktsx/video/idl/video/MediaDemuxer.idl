@@ -1,0 +1,101 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package MediaDemuxer;
+
+// In-memory media container demuxer (Video Stage 1, pure Apache-2.0).
+//
+// Whole file lives in a DirectBuffer owned by ArkTS; open() sniffs the
+// container (DKIF -> IVF, offset-4 'ftyp' -> MP4/ISOBMFF) and the demuxer
+// keeps a non-owning view of that memory — the buffer must outlive the
+// demuxer. Demuxers are hand-written C++ with no third-party code; codecs
+// live behind the decoder registry (see lib/decoder-registry.ets).
+//
+// Usage (worker thread only — see VideoPlayer):
+//   const d = MediaDemuxer.create()
+//   d.open(dataPtr, length)        // 0 = VideoError.OK
+//   d.getTrackCount() / getTrack*  // per-track metadata
+//   d.getTrackConfig(...)          // codec config (IVF sequence header / av1C)
+//   loop { d.readSample(track, sampleOut, cap, infoOut) }  // until SampleStatus.EOS
+//
+// readSample fills infoOut, an int32[8] array:
+//   [0]    sizeBytes  — sample bytes copied into sampleOut
+//   [1..2] ptsUs      — presentation timestamp, microseconds (i64 lo/hi)
+//   [3..4] dtsUs      — decode timestamp, microseconds (i64 lo/hi)
+//   [5]    flags      — bit0 keyframe, bit1 config-part
+//   [6..7] reserved
+//
+// Errors are states, not exceptions (roadmap requirement): methods return
+// VideoError codes (see lib/types.ets) and getLastError() carries text.
+
+[Entity=Class]
+interface MediaDemuxer {
+    // Create a new demuxer instance
+    static MediaDemuxer create();
+
+    // Open and sniff a container from memory. data must stay alive until close.
+    // Returns VideoError code: 0 = OK, 1 = UNSUPPORTED_CONTAINER, ...
+    i32 open(pointer data, i64 length);
+
+    // Container name: "ivf", "mp4", or "" when not opened.
+    String getContainerName();
+
+    // Number of tracks (0 when not opened).
+    i32 getTrackCount();
+
+    // Track kind: TrackKind value (0 unknown, 1 video, 2 audio); -1 = bad index.
+    i32 getTrackKind(i32 track);
+
+    // Track codec: MediaCodec value (1 = AV1, 2 = MP3, 3 = PCM...); -1 = bad index.
+    i32 getTrackCodec(i32 track);
+
+    // Coded track dimensions in pixels (video tracks; 0 otherwise).
+    i32 getTrackWidth(i32 track);
+    i32 getTrackHeight(i32 track);
+
+    // Audio track format (0 when not applicable).
+    i32 getTrackSampleRate(i32 track);
+    i32 getTrackChannels(i32 track);
+
+    // Track timescale: ticks per second used by container timestamps.
+    // Returns -1 = bad index.
+    i64 getTrackTimescale(i32 track);
+
+    // Track duration in microseconds; -1 = bad index / unknown.
+    i64 getTrackDurationUs(i32 track);
+
+    // Copy codec config (IVF sequence header OBU / MP4 av1C box) into configOut.
+    // Returns bytes copied, or negative VideoError code.
+    i32 getTrackConfig(i32 track, pointer configOut, i32 capacityBytes);
+
+    // Read the next sample of a track into sampleOut and fill infoOut (int32[8]).
+    // Returns SampleStatus: 0 OK, 1 EOS, 2 ERROR (see getLastError),
+    // 3 BUFFER_TOO_SMALL (sample not consumed; retry with a larger buffer).
+    i32 readSample(i32 track, pointer sampleOut, i32 capacityBytes, pointer infoOut);
+
+    // Seek track to the keyframe with pts <= targetUs (microseconds).
+    // Returns the actual landing ptsUs, or a negative VideoError code.
+    i64 seekTrack(i32 track, i64 targetUs);
+
+    // Rewind a track to its first sample.
+    // Returns VideoError code.
+    i32 resetTrack(i32 track);
+
+    // Human-readable text for the last failed operation ("" when none).
+    String getLastError();
+
+    // Release all resources (also called by the finalizer)
+    void close();
+};

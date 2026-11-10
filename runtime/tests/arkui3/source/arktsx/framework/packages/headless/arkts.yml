@@ -1,0 +1,6 @@
+name: arktsx.ui.test.headless
+version: 0.0.1+devel
+resolution: workspace
+dependencies:
+  arktsx.ui: "*"
+  "@koalaui/harness": 1.5.0-dev.78036-10034

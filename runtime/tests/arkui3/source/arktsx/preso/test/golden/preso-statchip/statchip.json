@@ -1,0 +1,66 @@
+{
+  "id": "n_78",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_79",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_80",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 520,
+            "y": 346,
+            "width": 240,
+            "height": 27
+          },
+          "text": "Container",
+          "backgroundColor": "c7000b",
+          "foregroundColor": "333333",
+          "children": [
+            {
+              "id": "n_81",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 530,
+                "y": 350,
+                "width": 220,
+                "height": 19
+              },
+              "text": "~10x efficiency improvement",
+              "backgroundColor": "ffffff"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

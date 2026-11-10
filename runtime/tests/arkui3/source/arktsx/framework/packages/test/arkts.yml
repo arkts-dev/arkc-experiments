@@ -1,0 +1,6 @@
+name: arktsx.ui.test
+version: 0.0.1+devel
+resolution: workspace
+dependencies:
+  arktsx.ui.test.headless:
+    path: ../headless

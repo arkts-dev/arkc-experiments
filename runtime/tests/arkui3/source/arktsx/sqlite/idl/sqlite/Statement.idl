@@ -1,0 +1,67 @@
+package SqliteStatement;
+
+// A single prepared SQL statement.
+//
+// Wraps a sqlite3_stmt*.
+// Created by SqliteDatabase.prepare() which returns the raw peer pointer.
+// The managed layer wraps it via the public constructor.
+//
+// Usage:
+//   // native handle from Database.prepare() → wrap in constructor
+//   const stmt = new SqliteStatement(rawPtr, true)
+//   stmt.bindInt(1, 42)
+//   while (stmt.step() == 100) { ... }  // SQLITE_ROW
+//   stmt.finalize()
+//
+[Entity=Class]
+interface SqliteStatement {
+    // Compile a SQL statement from a string.
+    // Returns SQLITE_OK (0) on success, or a SQLite error code.
+    i32 prepare(String sql);
+
+    // Evaluate the prepared statement.
+    // Returns SQLITE_ROW (100) if a row is ready, SQLITE_DONE (101) if finished,
+    // or an error code.
+    i32 step();
+
+    // Reset the prepared statement so it can be re-executed.
+    // Bindings are preserved.
+    void reset();
+
+    // Finalize (destroy) the prepared statement. Safe to call multiple times.
+    void finalize();
+
+    // Get last error message from the database connection.
+    String errmsg();
+
+    // ---- Parameter binding (1-based indices) ----
+
+    void bindNull(i32 index);
+    void bindInt(i32 index, i64 value);
+    void bindDouble(i32 index, f64 value);
+    void bindText(i32 index, String value);
+    i32 bindBlob(i32 index, pointer data, i32 length);
+
+    // ---- Column introspection (0-based indices) ----
+
+    i32 columnCount();
+    i32 columnType(i32 index);
+    i64 columnInt(i32 index);
+    f64 columnDouble(i32 index);
+    String columnText(i32 index);
+    i32 columnBytes(i32 index);
+    // Get raw blob data pointer. Valid until next step() or reset().
+    // Caller must copy the data before then.
+    pointer columnBlob(i32 index);
+    String columnName(i32 index);
+    String columnDeclaredType(i32 index);
+    String columnTableName(i32 index);
+    String columnDatabaseName(i32 index);
+
+    // ---- Statement introspection ----
+
+    boolean isReadOnly();
+    String getSql();
+    i32 paramCount();
+    String paramName(i32 index);
+};

@@ -1,0 +1,8 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "A2UI Browser — samples mobile demo" },
+    { "name": "EntryAbility_desc", "value": "A2UI samples browser" },
+    { "name": "EntryAbility_label", "value": "A2UI Samples" },
+    { "name": "app_name", "value": "A2UI Samples" }
+  ]
+}

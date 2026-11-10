@@ -1,0 +1,21 @@
+===CASE_DESCRIPTION_START===
+TextField component with different input variants. Uses the required "label" field (shown as placeholder) and "variant" for the password field. The "placeholder"/"type" properties are not parsed — without "label" the field is skipped.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","nameLabel","nameInput","emailLabel","emailInput","searchLabel","searchInput","passwordLabel","passwordInput","output"],"gap":8},
+    {"id":"header","component":"Text","text":"Text Input Fields","variant":"H3"},
+    {"id":"nameLabel","component":"Text","text":"Full Name:","variant":"Caption"},
+    {"id":"nameInput","component":"TextField","label":"Enter your name...","value":"John Doe"},
+    {"id":"emailLabel","component":"Text","text":"Email:","variant":"Caption"},
+    {"id":"emailInput","component":"TextField","label":"you@example.com","value":""},
+    {"id":"searchLabel","component":"Text","text":"Search:","variant":"Caption"},
+    {"id":"searchInput","component":"TextField","label":"Search...","value":""},
+    {"id":"passwordLabel","component":"Text","text":"Password:","variant":"Caption"},
+    {"id":"passwordInput","component":"TextField","label":"Enter password...","variant":"obscured","value":""},
+    {"id":"output","component":"Text","text":"Use Tab to navigate between fields","variant":"Caption"}
+  ]}}
+]
+===CASE_JSON_END===

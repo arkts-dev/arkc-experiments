@@ -1,0 +1,240 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 7,
+              "program": "test-class-async-method.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 8,
+              "program": "test-class-async-method.js"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "constructor": {
+          "type": "MethodDefinition",
+          "key": {
+            "type": "Identifier",
+            "name": "constructor",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 10,
+                "program": "test-class-async-method.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 10,
+                "program": "test-class-async-method.js"
+              }
+            }
+          },
+          "kind": "constructor",
+          "static": false,
+          "optional": false,
+          "computed": false,
+          "value": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": null,
+              "generator": false,
+              "async": false,
+              "expression": false,
+              "params": [],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 10,
+                    "program": "test-class-async-method.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 10,
+                    "program": "test-class-async-method.js"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "test-class-async-method.js"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "test-class-async-method.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 10,
+                "program": "test-class-async-method.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 10,
+                "program": "test-class-async-method.js"
+              }
+            }
+          },
+          "overloads": [],
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": null
+            }
+          }
+        },
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "async",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 16,
+                  "program": "test-class-async-method.js"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 21,
+                  "program": "test-class-async-method.js"
+                }
+              }
+            },
+            "kind": "method",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": true,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 24,
+                      "program": "test-class-async-method.js"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 26,
+                      "program": "test-class-async-method.js"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 21,
+                    "program": "test-class-async-method.js"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 26,
+                    "program": "test-class-async-method.js"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 21,
+                  "program": "test-class-async-method.js"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 26,
+                  "program": "test-class-async-method.js"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 3,
+                "program": "test-class-async-method.js"
+              },
+              "end": {
+                "line": 18,
+                "column": 26,
+                "program": "test-class-async-method.js"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 9,
+            "program": "test-class-async-method.js"
+          },
+          "end": {
+            "line": 19,
+            "column": 2,
+            "program": "test-class-async-method.js"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-class-async-method.js"
+        },
+        "end": {
+          "line": 19,
+          "column": 2,
+          "program": "test-class-async-method.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-class-async-method.js"
+    },
+    "end": {
+      "line": 20,
+      "column": 1,
+      "program": "test-class-async-method.js"
+    }
+  }
+}

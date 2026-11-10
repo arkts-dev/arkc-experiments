@@ -1,0 +1,19 @@
+package S_AllI8;
+
+// TESTS: Only i8/u8 fields — triggers the Int8 buffer path.
+// Expected buffer kind: Int8.  Every field costs exactly 1 byte slot.
+// Total slots: 6.
+//
+// TODO: i8/u8 are not yet wired into the code emitter (only into buffer-kind
+// voting in structs.ts).  Uncomment the body below once the generator handles
+// them as method/attribute types.
+// No workaround: the Int8 buffer path can only be reached via i8/u8 fields.
+// [DataClass]
+// interface S_AllI8 {
+//     attribute i8  f0;
+//     attribute u8  f1;
+//     attribute i8  f2;
+//     attribute u8  f3;
+//     attribute i8  f4;
+//     attribute u8  f5;
+// };

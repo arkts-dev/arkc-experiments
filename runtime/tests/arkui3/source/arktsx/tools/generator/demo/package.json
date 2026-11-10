@@ -1,0 +1,48 @@
+{
+  "name": "arktsx-generator-demo",
+  "version": "0.0.1+devel",
+  "description": "Generator coverage demo",
+  "devDependencies": {
+    "rimraf": "^6.0.1",
+    "@idlizer/ui2abc": "1.5.0-dev.78036-10034"
+  },
+  "dependencies": {
+    "@koalaui/common": "1.5.0-dev.78036-10034",
+    "@koalaui/compat": "1.5.0-dev.78036-10034",
+    "@koalaui/interop": "1.5.0-dev.78036-10034",
+    "@koalaui/harness": "1.5.0-dev.78036-10034",
+    "@arktsx/utils": "file:../../../utils"
+  },
+  "files": [
+    "build/**/*.abc",
+    "build/**/*.so",
+    "src/**/*"
+  ],
+  "arkts": {
+    "exports": {
+      "arktsx.generator.demo": "src/ets"
+    },
+    "bin": "build/demo.abc"
+  },
+  "scripts": {
+    "// --- CODEGEN ---": "",
+    "idl2peer": "rimraf ./src/ets/generated && node ../../generator",
+    "// --- CLEAN ---": "",
+    "clean": "rimraf src/ets/generated build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "echo 'No dependencies to clean'",
+    "// --- COMPILE ---": "",
+    "compile": "npm run idl2peer && npm run compile:native && npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "echo 'No dependencies to compile'",
+    "compile:native": "meson setup build/native --reconfigure && meson compile -C build/native && meson install -C build/native",
+    "compile:ets": "arkts build",
+    "// --- TEST ---": "",
+    "compile:test": "arkts build -t test",
+    "run:test": "LD_LIBRARY_PATH=./build arkts run test/index.test.ets --no-build",
+    "test:all": "npm run compile:all && npm run compile:test && npm run run:test",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run test:all",
+    "test": "npm run test:all"
+  }
+}

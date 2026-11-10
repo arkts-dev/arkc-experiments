@@ -1,0 +1,23 @@
+===CASE_DESCRIPTION_START===
+Slider component with min, max, step and data binding. Shows multiple sliders controlling different value ranges with live data model updates.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","vLabel1","slider1","vLabel2","slider2","vLabel3","slider3","valueDisplay"],"gap":8},
+    {"id":"header","component":"Text","text":"Slider Controls","variant":"H3"},
+    {"id":"vLabel1","component":"Text","text":"Volume:","variant":"Caption"},
+    {"id":"slider1","component":"Slider","min":0,"max":100,"value":{"path":"/volume"},"label":"Volume"},
+    {"id":"vLabel2","component":"Text","text":"Brightness:","variant":"Caption"},
+    {"id":"slider2","component":"Slider","min":0,"max":100,"value":{"path":"/brightness"},"label":"Brightness"},
+    {"id":"vLabel3","component":"Text","text":"Zoom:","variant":"Caption"},
+    {"id":"slider3","component":"Slider","min":1,"max":10,"value":{"path":"/zoom"},"label":"Zoom"},
+    {"id":"valueDisplay","component":"Text","text":{"path":"/display"},"variant":"Caption"}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/volume","value":75}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/brightness","value":50}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/zoom","value":2}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/display","value":"Volume: 75 | Brightness: 50 | Zoom: 2x"}}
+]
+===CASE_JSON_END===

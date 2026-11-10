@@ -1,0 +1,31 @@
+===CASE_DESCRIPTION_START===
+Weight/flex-grow layout demonstration. Shows how weight distributes available space proportionally in Rows and Columns.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","ex1","rw1","ex2","rw2","ex3","rw3","ex4","cw1"]},
+    {"id":"header","component":"Text","text":"Weight Distribution","variant":"H3"},
+    {"id":"ex1","component":"Text","text":"Equal weights (1:1:1)","variant":"Caption"},
+    {"id":"rw1","component":"Row","children":["rw1a","rw1b","rw1c"],"justify":"stretch"},
+    {"id":"rw1a","component":"Text","text":"One","weight":1},
+    {"id":"rw1b","component":"Text","text":"Two","weight":1},
+    {"id":"rw1c","component":"Text","text":"Three","weight":1},
+    {"id":"ex2","component":"Text","text":"Emphasized (2:1:1)","variant":"Caption"},
+    {"id":"rw2","component":"Row","children":["rw2a","rw2b","rw2c"],"justify":"stretch"},
+    {"id":"rw2a","component":"Text","text":"Main","weight":2},
+    {"id":"rw2b","component":"Text","text":"Side","weight":1},
+    {"id":"rw2c","component":"Text","text":"Side","weight":1},
+    {"id":"ex3","component":"Text","text":"Extreme (3:1:2)","variant":"Caption"},
+    {"id":"rw3","component":"Row","children":["rw3a","rw3b","rw3c"],"justify":"stretch"},
+    {"id":"rw3a","component":"Text","text":"Large","weight":3},
+    {"id":"rw3b","component":"Text","text":"Small","weight":1},
+    {"id":"rw3c","component":"Text","text":"Medium","weight":2},
+    {"id":"ex4","component":"Text","text":"Weight in Columns (1:1)","variant":"Caption"},
+    {"id":"cw1","component":"Column","children":["cw1a","cw1b"],"justify":"stretch"},
+    {"id":"cw1a","component":"Text","text":"Top 50%","weight":1},
+    {"id":"cw1b","component":"Text","text":"Bottom 50%","weight":1}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,10 @@
+package ImageInfo;
+
+import ColorInfo.ColorInfo as ColorInfo;
+
+[DataClass]
+interface ImageInfo {
+    attribute ColorInfo colorInfo;
+    attribute i32 width;
+    attribute i32 height;
+};

@@ -1,0 +1,15 @@
+{
+    "compilerOptions": {
+        "baseUrl": "../../",
+        "paths": {
+            "std": [
+                "ets/stdlib/std"
+            ]
+        },
+        "outDir": "../cache"
+    },
+    "files" : [
+        "./api/@ohos.buffer.ets",
+        "./arkts/@arkts.math.Decimal.ets"
+    ]
+}

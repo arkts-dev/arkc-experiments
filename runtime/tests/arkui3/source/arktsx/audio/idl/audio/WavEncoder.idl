@@ -1,0 +1,36 @@
+package WavEncoder;
+
+// Stream-oriented WAV encoder.
+//
+// Takes PCM s16le input and produces WAV output incrementally.
+// For streaming: write PCM chunks as they arrive from an audio capture
+// device, then flush to finalize the WAV with correct size headers.
+//
+// Usage:
+//   create() -> open(sampleRate, channels) ->
+//   while (have PCM data) { write(pcmData, length) -> readWav(output, capacity) } ->
+//   flush(output, capacity) -> close()
+//
+[Entity=Class]
+interface WavEncoder {
+    // Create a new encoder instance
+    static WavEncoder create();
+
+    // Initialize encoder with given format. Returns 0 on success.
+    i32 open(i32 sampleRate, i32 channels);
+
+    // Feed PCM s16le interleaved data into encoder.
+    // Returns number of bytes consumed.
+    i32 write(pointer pcmData, i32 length);
+
+    // Read encoded WAV data from output buffer.
+    // Returns number of WAV bytes written to output (0 = need more PCM input or flush).
+    i32 readWav(pointer output, i32 capacity);
+
+    // Flush remaining WAV data and finalize the stream (writes data chunk size).
+    // Returns number of final WAV bytes written to output.
+    i32 flush(pointer output, i32 capacity);
+
+    // Release encoder resources
+    void close();
+};

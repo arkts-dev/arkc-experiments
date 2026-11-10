@@ -1,0 +1,16 @@
+package FontVariation;
+
+[DataClass]
+interface FontVariation {
+    attribute i32 tag;
+    attribute f32 value;
+};
+
+[DataClass]
+interface FontVariationAxis {
+    attribute i32 tag;
+    attribute f32 minValue;
+    attribute f32 defaultValue;
+    attribute f32 maxValue;
+    attribute boolean hidden;
+};

@@ -1,0 +1,65 @@
+package Surface;
+
+import BackendRenderTarget.BackendRenderTarget as BackendRenderTarget;
+import Bitmap.Bitmap as Bitmap;
+import CanvasBase.CanvasBase as CanvasBase;
+import ColorSpace.ColorSpace as ColorSpace;
+import ColorType.ColorType as ColorType;
+import ContentChangeMode.ContentChangeMode as ContentChangeMode;
+import Data.Data as Data;
+import DirectContext.DirectContext as DirectContext;
+import Image.Image as Image;
+import ImageInfo.ImageInfo as ImageInfo;
+import IRect.IRect as IRect;
+import Paint.Paint as Paint;
+import Pixmap.Pixmap as Pixmap;
+import RecordingContext.RecordingContext as RecordingContext;
+import SurfaceOrigin.SurfaceOrigin as SurfaceOrigin;
+import SurfaceProps.SurfaceProps as SurfaceProps;
+
+[Entity=Class]
+interface Surface {
+    [Accessor=Getter, Managed=false]
+    attribute CanvasBase canvas;
+    [Accessor=Getter]
+    attribute i32 width;
+    [Accessor=Getter]
+    attribute i32 height;
+    [Accessor=Getter]
+    attribute boolean unique;
+    [Accessor=Getter]
+    attribute ImageInfo imageInfo;
+    [Accessor=Getter, Managed=false]
+    attribute (RecordingContext or undefined) recordingContext;
+    [Throws]
+    static Surface makeRasterDirect(ImageInfo info, Data pixels, i32 rowBytes, optional SurfaceProps surfaceProps);
+    [Throws]
+    static Surface makeRasterDirectWithPixmap(Pixmap pixmap, optional SurfaceProps surfaceProps);
+    [Throws]
+    static Surface makeRaster(ImageInfo info, i32 rowBytes, /* optional */ (SurfaceProps or undefined) surfaceProps);
+    [Throws]
+    static Surface makeRasterN32Premul(i32 width, i32 height);
+    [Throws]
+    static Surface makeFromBackendRenderTarget(DirectContext context, BackendRenderTarget renderTarget, SurfaceOrigin surfaceOrigin, ColorType colorType, optional ColorSpace colorSpace, optional SurfaceProps surfaceProps);
+    [Throws]
+    static Surface makeFromMTKView(DirectContext context, pointer mtkViewPtr, SurfaceOrigin surfaceOrigin, i32 sampleCount, ColorType colorType, optional ColorSpace colorSpace, optional SurfaceProps surfaceProps);
+    [Throws]
+    static Surface makeRenderTarget(DirectContext context, boolean budgeted, ImageInfo info, i32 sampleCount, SurfaceOrigin surfaceOrigin, (SurfaceProps or undefined) surfaceProps, optional boolean shouldCreateWithMips);
+    [Throws]
+    static Surface makeNull(i32 width, i32 height);
+    Image makeImageSnapshot();
+    [Throws]
+    Image makeImageSnapshotR(IRect rect);
+    i32 generationId();
+    boolean readPixelsToPixmap(Pixmap pixmap, i32 srcX, i32 srcY);
+    boolean readPixels(Bitmap bitmap, i32 srcX, i32 srcY);
+    void writePixelsFromPixmap(Pixmap pixmap, i32 dstX, i32 dstY);
+    void writePixels(Bitmap bitmap, i32 dstX, i32 dstY);
+    void flushAndSubmit(boolean syncCpu);
+    void flush();
+    Surface makeSurface(i32 width, i32 height);
+    Surface makeSurfaceI(ImageInfo info);
+    void draw(CanvasBase canvas, f32 x, f32 y, optional Paint paint);
+    (Pixmap or undefined) peekPixels();
+    void notifyContentWillChange(ContentChangeMode mode);
+};

@@ -1,0 +1,30 @@
+# One build produces both OHOS backends: skia at the prefix root and rosen in
+# rosen/ (see arktsx/graphics/meson.build). CI verifies the OHOS-target
+# compilation and ships the pair, which downstream app jobs select with
+# `--tag rosen` when they build a ROSEN app.
+build:graphics:ohos:
+  extends: .build-ohos
+  script:
+    - cd arktsx/graphics
+    - npm run compile:native:ohos-arm64
+  artifacts:
+    paths:
+      - arktsx/graphics/prebuilts/ohos-arm64/
+      # Skia headers:
+      - "arktsx/graphics/subprojects/skia/prebuilt/*/*/include"
+      - "arktsx/graphics/subprojects/skia/prebuilt/*/*/modules"
+      - "arktsx/graphics/subprojects/skia/prebuilt/*/*/third_party"
+    expire_in: 7 days
+
+test:graphics:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/graphics
+    - npm run test:all

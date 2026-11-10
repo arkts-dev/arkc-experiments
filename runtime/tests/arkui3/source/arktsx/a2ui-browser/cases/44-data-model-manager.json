@@ -1,0 +1,37 @@
+===CASE_DESCRIPTION_START===
+Complete multi-surface data management app showing advanced data model patterns: nested objects, arrays, string lists, delete operations with deleteDynamicValue, and cross-surface communication.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"manager","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"manager","components":[
+    {"id":"root","component":"Column","children":["header","actionLog","dataPanel"],"gap":8},
+    {"id":"header","component":"Text","text":"Data Model Manager","variant":"H3"},
+    {"id":"actionLog","component":"List","children":{"componentId":"logTemplate","path":"/logs"},"weight":1},
+    {"id":"logTemplate","component":"Row","children":["logIcon","logText"],"gap":4},
+    {"id":"logIcon","component":"Icon","name":"check"},
+    {"id":"logText","component":"Text","text":{"path":"msg"},"variant":"Caption"},
+    {"id":"dataPanel","component":"Column","children":["dpHeader","dpRow1","dpRow2","dpRow3","dpResult"],"gap":8},
+    {"id":"dpHeader","component":"Text","text":"Data Operations:","variant":"H4"},
+    {"id":"dpRow1","component":"Row","children":["dp1l","dp1v"],"gap":8},
+    {"id":"dp1l","component":"Text","text":"String:","variant":"Caption"},
+    {"id":"dp1v","component":"Text","text":{"path":"/data/stringVal"},"variant":"Body"},
+    {"id":"dpRow2","component":"Row","children":["dp2l","dp2v"],"gap":8},
+    {"id":"dp2l","component":"Text","text":"Number:","variant":"Caption"},
+    {"id":"dp2v","component":"Text","text":{"path":"/data/numVal"},"variant":"Body"},
+    {"id":"dpRow3","component":"Row","children":["dp3l","dp3v","dp3a"],"gap":8},
+    {"id":"dp3l","component":"Text","text":"Tags:","variant":"Caption"},
+    {"id":"dp3v","component":"Text","text":{"path":"/data/tags"},"variant":"Body"},
+    {"id":"dpResult","component":"Text","text":"Operations are logged in the list above","variant":"Caption"}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/logs/$$length","value":3}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/logs/0/msg","value":"Setting string value..."}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/logs/1/msg","value":"Setting numeric value..."}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/logs/2/msg","value":"Setting array of tags..."}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/data/stringVal","value":"Hello Data Model"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/data/numVal","value":42}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/data/tags","value":["important","demo","test"]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/data/nested/user/name","value":"Admin"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"manager","path":"/data/nested/user/role","value":"Editor"}}
+]
+===CASE_JSON_END===

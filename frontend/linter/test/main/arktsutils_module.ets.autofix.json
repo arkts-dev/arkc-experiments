@@ -1,0 +1,132 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 27,
+            "column": 26,
+            "endLine": 27,
+            "endColumn": 31,
+            "problem": "LimitedStdLibNoASON",
+            "autofix": [
+                {
+                    "start": 980,
+                    "end": 990,
+                    "replacementText": "JSON",
+                    "line": 27,
+                    "column": 26,
+                    "endLine": 27,
+                    "endColumn": 31
+                }
+            ],
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 18,
+            "endLine": 29,
+            "endColumn": 33,
+            "problem": "LimitedStdLibNoASON",
+            "autofix": [
+                {
+                    "start": 1023,
+                    "end": 1043,
+                    "replacementText": "JSON",
+                    "line": 29,
+                    "column": 18,
+                    "endLine": 29,
+                    "endColumn": 33
+                }
+            ],
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 18,
+            "endLine": 31,
+            "endColumn": 31,
+            "problem": "LimitedStdLibNoASON",
+            "autofix": [
+                {
+                    "start": 1076,
+                    "end": 1094,
+                    "replacementText": "JSON",
+                    "line": 31,
+                    "column": 18,
+                    "endLine": 31,
+                    "endColumn": 31
+                }
+            ],
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 26,
+            "endLine": 33,
+            "endColumn": 41,
+            "problem": "LimitedStdLibNoASON",
+            "autofix": [
+                {
+                    "start": 1135,
+                    "end": 1155,
+                    "replacementText": "JSON",
+                    "line": 33,
+                    "column": 26,
+                    "endLine": 33,
+                    "endColumn": 41
+                }
+            ],
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 22,
+            "endLine": 35,
+            "endColumn": 32,
+            "problem": "LimitedStdLibNoASON",
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 33,
+            "endLine": 37,
+            "endColumn": 43,
+            "problem": "LimitedStdLibNoASON",
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 23,
+            "endLine": 39,
+            "endColumn": 33,
+            "problem": "LimitedStdLibNoASON",
+            "suggest": "",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
+            "severity": "ERROR"
+        }
+    ]
+}

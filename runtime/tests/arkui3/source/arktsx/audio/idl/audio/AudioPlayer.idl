@@ -1,0 +1,63 @@
+package AudioPlayer;
+
+// Pure PCM output device with ring buffer.
+//
+// Managed code pushes PCM (s16le) data via write().
+// Miniaudio callback pulls from ring buffer — no managed code on audio thread.
+//
+// Usage:
+//   create() -> open(sampleRate, channels) -> play() -> write(pcmData) loop -> stop()
+//
+[Entity=Class]
+interface AudioPlayer {
+    // Create a new audio player instance
+    static AudioPlayer create();
+
+    // Open device with given format. Must be called before play/write.
+    // ringBufferSizeBytes defaults to ~1 second of PCM if 0.
+    i32 open(i32 sampleRate, i32 channels, i32 ringBufferSizeBytes);
+
+    // Push PCM s16le data into the ring buffer.
+    // Returns number of bytes actually written (may be < length if buffer full).
+    i32 write(pointer data, i32 length);
+
+    // Start or resume playback
+    i32 play();
+    // Pause playback (resumable via play())
+    void pause();
+    // Stop playback and release all resources
+    void stop();
+
+    // Set playback volume (0.0 to 1.0)
+    void setVolume(f32 volume);
+
+    // Query state
+    boolean isPlaying();
+
+    // Free space in ring buffer (bytes available for write)
+    i32 available();
+    // Bytes currently buffered waiting to play
+    i32 buffered();
+    // Current playback position in seconds
+    f64 getPosition();
+
+    // --- Playback-paced waiting (Deferred Promise pattern) ---
+    // Audio callback resolves Promise when ring buffer is running low.
+    // Managed side: await player.needData()
+
+    // Returns a Promise resolved by audio callback when more data is needed.
+    // "callback" attribute marks this as a context-based interop (KVMContext).
+    [ForceContext]
+    Object needData();
+    // Resolve pending needData from managed side (e.g. on stop).
+    void unblockNeedData();
+
+    // --- Device enumeration ---
+
+    // Get number of available playback devices
+    static i32 getDeviceCount();
+    // Get device name by index
+    static String getDeviceName(i32 index);
+    // Select playback device by index. Call before open(). -1 = default.
+    void selectDevice(i32 index);
+};

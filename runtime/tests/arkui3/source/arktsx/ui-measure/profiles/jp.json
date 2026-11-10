@@ -1,0 +1,11 @@
+{
+  "profile": "jp",
+  "intent": "",
+  "aestheticPreference": "Ma (intentional whitespace): muted, harmonized palettes, fine alignment precision, and subtle typographic hierarchy; economy and calm, every element must earn its place.",
+  "theme": "light",
+  "layers": { "l0": true, "l1": true, "l2": false, "l3": false },
+  "judge": null,
+  "frame": { "width": 360, "height": 800 },
+  "ignoreGates": false,
+  "tolerance": { "score": 0.05 }
+}

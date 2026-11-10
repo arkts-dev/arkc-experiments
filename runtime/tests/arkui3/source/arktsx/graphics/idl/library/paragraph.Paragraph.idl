@@ -1,0 +1,50 @@
+package paragraph.Paragraph;
+
+import CanvasBase.CanvasBase as CanvasBase;
+import IRange.IRange as IRange;
+import Paint.Paint as Paint;
+import paragraph.Alignment.Alignment as Alignment;
+import paragraph.LineMetrics.LineMetrics as LineMetrics;
+import paragraph.RectHeightMode.RectHeightMode as RectHeightMode;
+import paragraph.RectWidthMode.RectWidthMode as RectWidthMode;
+import paragraph.TextBox.TextBox as TextBox;
+
+[Entity=Class]
+interface Paragraph {
+    [Accessor=Getter]
+    attribute f32 maxWidth;
+    [Accessor=Getter]
+    attribute f32 height;
+    [Accessor=Getter]
+    attribute f32 minIntrinsicWidth;
+    [Accessor=Getter]
+    attribute f32 maxIntrinsicWidth;
+    [Accessor=Getter]
+    attribute f32 alphabeticBaseline;
+    [Accessor=Getter]
+    attribute f32 ideographicBaseline;
+    [Accessor=Getter]
+    attribute f32 longestLine;
+    [Accessor=Getter]
+    attribute boolean didExceedMaxLines;
+    [Accessor=Getter]
+    attribute boolean measured;
+    [Accessor=Getter]
+    attribute sequence<TextBox> rectsForPlaceholders;
+    [Accessor=Getter]
+    attribute sequence<LineMetrics> lineMetrics;
+    [Accessor=Getter]
+    attribute i32 lineNumber;
+    [Accessor=Getter]
+    attribute i32 unresolvedGlyphsCount;
+    this layout(f32 width);
+    this paint(CanvasBase canvas, f32 x, f32 y);
+    sequence<TextBox> getRectsForRange(i32 start, i32 end, RectHeightMode rectHeightStyle, RectWidthMode rectWidthStyle);
+    i32 getGlyphPositionAtCoordinate(f32 dx, f32 dy);
+    IRange getWordBoundary(i32 offset);
+    this markDirty();
+    this updateAlignment(Alignment textAlignment);
+    this updateFontSize(i32 from, i32 to, f32 fontSize);
+    this updateForegroundPaint(i32 from, i32 to, (Paint or undefined) paint);
+    this updateBackgroundPaint(i32 from, i32 to, (Paint or undefined) paint);
+};

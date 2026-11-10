@@ -1,0 +1,11 @@
+package PathVerb;
+
+dictionary PathVerb {
+    number MOVE = 0;
+    number LINE = 1;
+    number QUAD = 2;
+    number CONIC = 3;
+    number CUBIC = 4;
+    number CLOSE = 5;
+    number DONE = 6;
+};

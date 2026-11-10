@@ -1,0 +1,27 @@
+# Canary: verifies OHOS-target compilation succeeds. No downstream consumer.
+build:http-client:ohos:
+  extends: .build-gen
+  script:
+    - cd arktsx/http-client
+    - npm run compile:ohos
+
+test:http-client:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/http-client
+    - npm run compile:test
+    - |
+      trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+      npm run ws:server &   # unified server: /echo /fragmentation /creative /race on :8080
+      # Wait for the server to start, up to 30s
+      for i in $(seq 1 30); do
+        if node -e "require('net').createConnection({port:8080},()=>process.exit(0))" 2>/dev/null; then break; fi
+        sleep 1
+      done
+      npm run run:test

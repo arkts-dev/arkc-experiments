@@ -1,0 +1,959 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamicLambdaJSValueCast.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamicLambdaJSValueCast.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamicLambdaJSValueCast.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamicLambdaJSValueCast.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamicLambdaJSValueCast.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamicLambdaJSValueCast.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamicLambdaJSValueCast.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamicLambdaJSValueCast.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "dynamicLambdaJSValueCast.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "dynamicLambdaJSValueCast.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 20,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "JSValue",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 12,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 19,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 12,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 19,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 12,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 19,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 10,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "x",
+                                    "typeAnnotation": {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 26,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 29,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 23,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 29,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 23,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 29,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 32,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 35,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ReturnStatement",
+                                    "argument": {
+                                      "type": "BinaryExpression",
+                                      "operator": "*",
+                                      "left": {
+                                        "type": "Identifier",
+                                        "name": "x",
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 48,
+                                            "program": "dynamicLambdaJSValueCast.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 49,
+                                            "program": "dynamicLambdaJSValueCast.ets"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "Identifier",
+                                        "name": "x",
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 52,
+                                            "program": "dynamicLambdaJSValueCast.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 53,
+                                            "program": "dynamicLambdaJSValueCast.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 48,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 53,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 41,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 54,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 39,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 56,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 22,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 56,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 22,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 56,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 9,
+                              "program": "dynamicLambdaJSValueCast.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 56,
+                              "program": "dynamicLambdaJSValueCast.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 56,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f1",
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "x",
+                                    "typeAnnotation": {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 17,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 20,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 14,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 20,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 14,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 20,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 25,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 28,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 13,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 28,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 11,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "Identifier",
+                              "name": "f",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 31,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 32,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "x",
+                                    "typeAnnotation": {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 40,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 43,
+                                          "program": "dynamicLambdaJSValueCast.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 37,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 43,
+                                        "program": "dynamicLambdaJSValueCast.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 37,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 43,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 48,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 51,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 36,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 51,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 31,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 51,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "dynamicLambdaJSValueCast.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 51,
+                              "program": "dynamicLambdaJSValueCast.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 52,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "res",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "CallExpression",
+                              "callee": {
+                                "type": "Identifier",
+                                "name": "f1",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 15,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 17,
+                                    "program": "dynamicLambdaJSValueCast.ets"
+                                  }
+                                }
+                              },
+                              "arguments": [
+                                {
+                                  "type": "NumberLiteral",
+                                  "value": 5,
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 18,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 19,
+                                      "program": "dynamicLambdaJSValueCast.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 15,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 20,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 24,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 27,
+                                  "program": "dynamicLambdaJSValueCast.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 27,
+                                "program": "dynamicLambdaJSValueCast.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
+                              "program": "dynamicLambdaJSValueCast.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 27,
+                              "program": "dynamicLambdaJSValueCast.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 27,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Identifier",
+                        "name": "res",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 12,
+                            "program": "dynamicLambdaJSValueCast.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 15,
+                            "program": "dynamicLambdaJSValueCast.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 16,
+                          "program": "dynamicLambdaJSValueCast.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 21,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "dynamicLambdaJSValueCast.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "dynamicLambdaJSValueCast.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "dynamicLambdaJSValueCast.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "dynamicLambdaJSValueCast.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "dynamicLambdaJSValueCast.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "dynamicLambdaJSValueCast.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "dynamicLambdaJSValueCast.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamicLambdaJSValueCast.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamicLambdaJSValueCast.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamicLambdaJSValueCast.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamicLambdaJSValueCast.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "dynamicLambdaJSValueCast.ets"
+    },
+    "end": {
+      "line": 22,
+      "column": 1,
+      "program": "dynamicLambdaJSValueCast.ets"
+    }
+  }
+}
+[dynamicLambdaJSValueCast.ets:17:22] Semantic error ESE0318: Type '((p1: Int) => Int)' cannot be assigned to type 'JSValue'
+[dynamicLambdaJSValueCast.ets:18:31] Warning W0326: Attempting to cast type 'JSValue' to '((p1: Int) => Int)' can throw 'ClassCastError' exception at runtime
+[dynamicLambdaJSValueCast.ets:19:15] Warning W670214: This cast can be excessive because it always succeeds

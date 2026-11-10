@@ -1,0 +1,13 @@
+package S_AllBool;
+
+// TESTS: Only boolean fields.
+// Expected buffer kind: Int32 (bool is NOT byte-width in the voting algorithm —
+// it counts as n4i, not n1, because the generator stores it in one 4-byte slot).
+// Total slots: 4.
+[DataClass]
+interface S_AllBool {
+    attribute boolean f0;
+    attribute boolean f1;
+    attribute boolean f2;
+    attribute boolean f3;
+};

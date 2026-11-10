@@ -1,0 +1,802 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "lambda.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "lambda.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambda.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "lambda.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "lambda.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "lambda.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "callback",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "str",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "String",
+                                    "loc": {
+                                      "start": {
+                                        "line": 16,
+                                        "column": 30,
+                                        "program": "lambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 16,
+                                        "column": 36,
+                                        "program": "lambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 30,
+                                      "program": "lambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 36,
+                                      "program": "lambda.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 30,
+                                    "program": "lambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 36,
+                                    "program": "lambda.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 25,
+                                  "program": "lambda.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 36,
+                                  "program": "lambda.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 25,
+                                "program": "lambda.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 36,
+                                "program": "lambda.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 41,
+                              "program": "lambda.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 45,
+                              "program": "lambda.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "lambda.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 45,
+                            "program": "lambda.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 14,
+                          "program": "lambda.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 45,
+                          "program": "lambda.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 14,
+                        "program": "lambda.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 45,
+                        "program": "lambda.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 48,
+                      "program": "lambda.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 52,
+                      "program": "lambda.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "callback",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 5,
+                              "program": "lambda.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 13,
+                              "program": "lambda.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "StringLiteral",
+                            "value": "Hello",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "lambda.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 21,
+                                "program": "lambda.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "lambda.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 22,
+                            "program": "lambda.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "lambda.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 23,
+                          "program": "lambda.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 53,
+                      "program": "lambda.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 2,
+                      "program": "lambda.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "lambda.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 2,
+                    "program": "lambda.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambda.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 2,
+                  "program": "lambda.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "lambda.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 2,
+                "program": "lambda.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "lambda.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 14,
+                  "program": "lambda.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "lambda.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 14,
+                      "program": "lambda.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "lambda.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 22,
+                      "program": "lambda.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 5,
+                              "program": "lambda.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 8,
+                              "program": "lambda.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "str",
+                                    "typeAnnotation": {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "String",
+                                          "loc": {
+                                            "start": {
+                                              "line": 21,
+                                              "column": 15,
+                                              "program": "lambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 21,
+                                              "column": 21,
+                                              "program": "lambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 21,
+                                            "column": 15,
+                                            "program": "lambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 21,
+                                            "column": 21,
+                                            "program": "lambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 21,
+                                          "column": 15,
+                                          "program": "lambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 21,
+                                          "column": 21,
+                                          "program": "lambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 10,
+                                        "program": "lambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 21,
+                                        "program": "lambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 10,
+                                      "program": "lambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 21,
+                                      "program": "lambda.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 24,
+                                    "program": "lambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 28,
+                                    "program": "lambda.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ExpressionStatement",
+                                    "expression": {
+                                      "type": "CallExpression",
+                                      "callee": {
+                                        "type": "MemberExpression",
+                                        "object": {
+                                          "type": "Identifier",
+                                          "name": "console",
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 9,
+                                              "program": "lambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 16,
+                                              "program": "lambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "property": {
+                                          "type": "Identifier",
+                                          "name": "println",
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 17,
+                                              "program": "lambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 24,
+                                              "program": "lambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "computed": false,
+                                        "optional": false,
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 9,
+                                            "program": "lambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 24,
+                                            "program": "lambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "arguments": [
+                                        {
+                                          "type": "Identifier",
+                                          "name": "str",
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 25,
+                                              "program": "lambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 28,
+                                              "program": "lambda.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "optional": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 9,
+                                          "program": "lambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 29,
+                                          "program": "lambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 9,
+                                        "program": "lambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 30,
+                                        "program": "lambda.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 32,
+                                    "program": "lambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 6,
+                                    "program": "lambda.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 9,
+                                  "program": "lambda.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 6,
+                                  "program": "lambda.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "lambda.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 6,
+                                "program": "lambda.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 5,
+                            "program": "lambda.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 7,
+                            "program": "lambda.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "lambda.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 8,
+                          "program": "lambda.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 23,
+                      "program": "lambda.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "lambda.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "lambda.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "lambda.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "lambda.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "lambda.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "lambda.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "lambda.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "lambda.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "lambda.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "lambda.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "lambda.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "lambda.ets"
+    },
+    "end": {
+      "line": 26,
+      "column": 1,
+      "program": "lambda.ets"
+    }
+  }
+}

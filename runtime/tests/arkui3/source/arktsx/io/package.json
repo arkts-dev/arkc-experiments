@@ -1,0 +1,30 @@
+{
+  "name": "@arktsx/io",
+  "version": "0.0.1+devel",
+  "description": "High-level file system operations for ArkTS",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../log && npm run clean -C ../libc",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../log && npm run compile -C ../libc",
+    "compile:ets": "arkts build",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- DEMO ---": "",
+    "compile:demo": "arkts build --target demo",
+    "run:demo": "LD_LIBRARY_PATH=../.packages arkts run demo/src/ets/demo.ets --no-build",
+    "demo:all": "npm run compile:demo && npm run run:demo",
+    "all": "npm run demo:all",
+    "test": "npm run test:all",
+    "demo": "npm run demo:all"
+  }
+}

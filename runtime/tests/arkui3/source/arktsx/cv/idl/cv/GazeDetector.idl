@@ -1,0 +1,40 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package GazeDetector;
+
+// Appearance-based gaze estimator (L2CS-Net-class) running on ncnn.
+//
+// Unlike the geometric EyeTracker (which only sees SCRFD's 5 landmarks and so
+// measures head pose, not gaze), this model regresses the eye-in-head gaze
+// direction from a face crop: pitch/yaw angles in degrees. Feeding it the same
+// face box that SCRFD already produces gives a true gaze estimate.
+//
+// The model-specific constants (input size, normalization, softmax-bin decode)
+// live in src/cpp/GazeDetector.cc and MUST match the exported model.
+[Entity=Class]
+interface GazeDetector {
+    static GazeDetector create();
+    // Load the gaze model from mmap'd memory. Returns 0 on success.
+    // The weights buffer must stay mapped for the lifetime of the session.
+    i32 load(pointer paramData, i32 paramLen, pointer binData, i32 binLen);
+    // Estimate gaze pitch/yaw from a face box in an interleaved RGB (channels=3)
+    // or RGBA (channels=4) image. faceX/Y/W/H is the SCRFD face box in pixels.
+    // Writes 3 float32 (pitch, yaw in degrees, confidence in [0,1]) into outGaze (12 bytes).
+    // Returns 0 on success, -1 on error.
+    i32 estimate(pointer pixelData, i32 width, i32 height, i32 channels,
+                 i32 faceX, i32 faceY, i32 faceW, i32 faceH, pointer outGaze);
+    void close();
+};

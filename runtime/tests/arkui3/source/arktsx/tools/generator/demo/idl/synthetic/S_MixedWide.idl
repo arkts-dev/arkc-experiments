@@ -1,0 +1,12 @@
+package S_MixedWide;
+
+// TESTS: Mix of i32 (1 slot) and i64 (2 slots in Int32 buffer).
+// Expected buffer kind: Int32 (i32 can be stored exactly; i64 occupies 2 slots).
+// Total slots: i32_a(1) + i64_a(2) + i32_b(1) + i64_b(2) = 6 Int32 slots.
+[DataClass]
+interface S_MixedWide {
+    attribute i32 i32_a;
+    attribute i64 i64_a;
+    attribute i32 i32_b;
+    attribute i64 i64_b;
+};

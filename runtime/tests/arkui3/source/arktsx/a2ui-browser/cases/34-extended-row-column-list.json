@@ -1,0 +1,31 @@
+===CASE_DESCRIPTION_START===
+Extended Row, Column, and List components with styles. Shows styled layout containers with background colors, padding, borders, and spacing.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","rowSection","colSection","listSection"],"gap":16,"styles":{"padding":16}},
+    {"id":"header","component":"Text","content":"Extended Layouts","variant":"heading","styles":{"fontSize":"24fp"}},
+    {"id":"rowSection","component":"Column","children":["rowLabel","extRow"],"gap":4},
+    {"id":"rowLabel","component":"Text","content":"Styled Row:","variant":"body"},
+    {"id":"extRow","component":"Row","children":["rowItem1","rowItem2","rowItem3"],"styles":{"backgroundColor":"#F3E5F5","borderRadius":8,"padding":12,"width":"100%"},"gap":8},
+    {"id":"rowItem1","component":"Text","content":"Item A","styles":{"backgroundColor":"#CE93D8","padding":8,"borderRadius":4}},
+    {"id":"rowItem2","component":"Text","content":"Item B","styles":{"backgroundColor":"#BA68C8","padding":8,"borderRadius":4}},
+    {"id":"rowItem3","component":"Text","content":"Item C","styles":{"backgroundColor":"#AB47BC","padding":8,"borderRadius":4}},
+    {"id":"colSection","component":"Column","children":["colLabel","extCol"],"gap":4},
+    {"id":"colLabel","component":"Text","content":"Styled Column:","variant":"body"},
+    {"id":"extCol","component":"Column","children":["colItem1","colItem2"],"styles":{"backgroundColor":"#E8F5E9","borderRadius":8,"padding":12,"width":"100%"},"gap":8},
+    {"id":"colItem1","component":"Text","content":"Row 1 in column","styles":{"backgroundColor":"#A5D6A7","padding":8,"borderRadius":4}},
+    {"id":"colItem2","component":"Text","content":"Row 2 in column","styles":{"backgroundColor":"#81C784","padding":8,"borderRadius":4}},
+    {"id":"listSection","component":"Column","children":["listLabel","extList"],"gap":4},
+    {"id":"listLabel","component":"Text","content":"Styled List:","variant":"body"},
+    {"id":"extList","component":"List","children":["listItem1","listItem2","listItem3","listItem4","listItem5"],"styles":{"width":"100%","backgroundColor":"#FFF3E0","borderRadius":8,"padding":8}},
+    {"id":"listItem1","component":"Text","content":"List item 1","styles":{"padding":8}},
+    {"id":"listItem2","component":"Text","content":"List item 2","styles":{"padding":8}},
+    {"id":"listItem3","component":"Text","content":"List item 3","styles":{"padding":8}},
+    {"id":"listItem4","component":"Text","content":"List item 4","styles":{"padding":8}},
+    {"id":"listItem5","component":"Text","content":"List item 5","styles":{"padding":8}}
+  ]}}
+]
+===CASE_JSON_END===

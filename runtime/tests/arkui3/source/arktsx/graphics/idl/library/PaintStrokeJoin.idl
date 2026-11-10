@@ -1,0 +1,7 @@
+package PaintStrokeJoin;
+
+dictionary PaintStrokeJoin {
+    number MITER = 0;
+    number ROUND = 1;
+    number BEVEL = 2;
+};

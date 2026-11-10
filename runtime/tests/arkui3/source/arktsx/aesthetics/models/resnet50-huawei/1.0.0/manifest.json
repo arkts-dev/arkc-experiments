@@ -1,0 +1,25 @@
+{
+ "name": "resnet50-huawei",
+ "format": "ncnn",
+ "ncnn_version": "c189d88-r2",
+ "input": {
+  "w": 224,
+  "h": 224,
+  "c": 3,
+  "layout": "CHW",
+  "range": "0..1"
+ },
+ "preprocess": "PIL-equivalent NEAREST resize to 224x224 RGB, /255; input blob 'in0'",
+ "output": "sigmoid probability (single logit), blob 'out0'",
+ "source": "SPbU aesthetics/guidelines_agents_ResNet50 impl/Huawei.keras (sha256 see logs/keras_sha256.txt)",
+ "files": {
+  "model.param": {
+   "sha256": "0c2fe963d4347d2f38203ea48bc4483cedd448d1b7b9f22ea93dde1e6a13d5a5",
+   "bytes": 9688
+  },
+  "model.bin": {
+   "sha256": "fedaa3689f4f1db2d56b69f91fc4a290eade1fef948d7861cd8a5f297885a52b",
+   "bytes": 93934300
+  }
+ }
+}

@@ -1,0 +1,50 @@
+package paragraph.TextStyle;
+
+import FontMetrics.FontMetrics as FontMetrics;
+import FontStyle.FontStyleBase as FontStyleBase;
+import Paint.Paint as Paint;
+import Typeface.Typeface as Typeface;
+import paragraph.TextDecorationStyle.TextDecorationStyle as TextDecorationStyle;
+
+[Entity=Class]
+interface TextStyle {
+    constructor(pointer ptr);
+    attribute i32 color;
+    attribute (Paint or undefined) foreground;
+    attribute (Paint or undefined) background;
+    [Accessor=Getter]
+    attribute FontStyleBase fontStyle;
+    [Accessor=Getter]
+    attribute i32 shadowsCount;
+    [Accessor=Getter]
+    attribute i32 fontFeaturesSize;
+    attribute f32 fontSize;
+    [Accessor=Getter]
+    attribute sequence<String> fontFamilies;
+    [Accessor=Getter]
+    attribute f32 height;
+    attribute f32 baselineShift;
+    attribute f32 letterSpacing;
+    attribute f32 wordSpacing;
+    attribute Typeface typeface;
+    attribute String locale;
+    attribute i32 baselineMode;
+    [Accessor=Getter]
+    attribute FontMetrics fontMetrics;
+    [Accessor=Getter]
+    attribute boolean placeholder;
+    static TextStyle make();
+    boolean equals(TextStyle other);
+    void getDecorationStyle(buffer res);
+    void setDecorationStyle(boolean underline, boolean overline, boolean lineThrough, boolean gaps, i32 color, TextDecorationStyle style, f32 thicknessMultiplier);
+    this setFontStyle(FontStyleBase fontStyle);
+    void getShadows(buffer res);
+    void addShadow(i32 color, f32 offsetX, f32 offsetY, f32 blurSigma);
+    this clearShadows();
+    buffer getFontFeatures(buffer resultArr);
+    void addFontFeature(String nameStr, i32 value);
+    void clearFontFeatures();
+    this setFontFamilies(sequence<String> families);
+    void setHeight(boolean isOverride, f32 height);
+    void setPlaceholder();
+};

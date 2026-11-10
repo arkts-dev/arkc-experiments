@@ -1,0 +1,15 @@
+package FontStyleSet;
+
+import FontStyle.FontStyleBase as FontStyleBase;
+import Typeface.Typeface as Typeface;
+
+[Entity=Class]
+interface FontStyleSet {
+    [Accessor=Getter]
+    attribute i32 count;
+    static FontStyleSet makeEmpty();
+    FontStyleBase getStyle(i32 index);
+    String getStyleName(i32 index);
+    (Typeface or undefined) getTypeface(i32 index);
+    (Typeface or undefined) matchStyle(FontStyleBase style);
+};

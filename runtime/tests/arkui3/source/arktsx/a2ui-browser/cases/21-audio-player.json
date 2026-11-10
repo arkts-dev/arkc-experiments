@@ -1,0 +1,14 @@
+===CASE_DESCRIPTION_START===
+AudioPlayer component for playing audio. Shows inline audio player with play/pause controls and an audio URL.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","desc","audio1"],"gap":8},
+    {"id":"header","component":"Text","text":"Audio Player","variant":"H3"},
+    {"id":"desc","component":"Text","text":"Inline audio player with play/pause","variant":"Caption"},
+    {"id":"audio1","component":"AudioPlayer","url":"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3","description":"Sample audio track"}
+  ]}}
+]
+===CASE_JSON_END===

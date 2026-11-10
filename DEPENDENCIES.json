@@ -1,0 +1,121 @@
+[
+  {
+    "name": "googletest",
+    "url": "https://github.com/google/googletest",
+    "commit": "b796f7d44681514f58a683a3a71ff17c94edb0c1",
+    "patches": "with_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "utils_native",
+    "url": "https://gitcode.com/openharmony/utils_native",
+    "commit": "0041291980cbd457946e2fea1ace2cadad59dd2d",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "zlib",
+    "url": "https://gitcode.com/openharmony/third_party_zlib",
+    "commit": "6b2dbf9acee62bf0badabe1b19d52e319cf79b2b",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "benchmark",
+    "url": "https://gitcode.com/openharmony/third_party_benchmark",
+    "commit": "5faba6ee35097749e98f8cd76943efc47456885c",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "asmjit",
+    "url": "https://github.com/asmjit/asmjit",
+    "commit": "8474400e82c3ea65bd828761539e5d9b25f6bd83",
+    "patches": "with_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "elfio",
+    "url": "https://gitcode.com/openharmony/third_party_elfio",
+    "commit": "5b75e8d5fa6b8e02615247c11cc892d9babafd57",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "vixl",
+    "url": "https://gitcode.com/openharmony/third_party_vixl.git",
+    "commit": "4d97e1c9709bf2e5701c38b38f65d29836eedaf2",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "zydis",
+    "url": "https://github.com/zyantific/zydis",
+    "commit": "4022f22f9280650082a9480519c86a6e2afde2f3",
+    "patches": "with_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "flatbuffers",
+    "url": "https://gitcode.com/openharmony/third_party_flatbuffers",
+    "commit": "78c421102b2a29c0adc89fd082d0349500946278",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "rapidcheck",
+    "url": "https://github.com/emil-e/rapidcheck",
+    "commit": "8fafda42e732164db58003e542196e94a28481f9",
+    "patches": "with_patches",
+    "submodules": "with_submodules:extras/gtest"
+  },
+  {
+    "name": "asio",
+    "url": "https://github.com/chriskohlhoff/asio",
+    "commit": "c465349fa5cd91a64bb369f5131ceacab2c0c1c3",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "websocketpp",
+    "url": "https://github.com/zaphoyd/websocketpp",
+    "commit": "56123c87598f8b1dd471be83ca841ceae07f95ba",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "openssl",
+    "url": "https://gitcode.com/openharmony/third_party_openssl",
+    "commit": "7a3787690157e85b8cf8563591d8b770b928b88e",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "arkcompiler/toolchain",
+    "url": "https://gitcode.com/openharmony/arkcompiler_toolchain",
+    "commit": "a69502ef3d4dbcf81b3a7154bf0004cb3d85ffb7",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "icu",
+    "url": "https://gitcode.com/openharmony/third_party_icu",
+    "commit": "aa60fceebee24eac5714368d17395c5de482db99",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "typescript",
+    "url": "https://gitcode.com/openharmony/third_party_typescript",
+    "commit": "9b7b4eb90991d54b88318ea68eb6dc1f9e3b24e9",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  },
+  {
+    "name": "pcre2",
+    "url": "https://gitcode.com/openharmony/third_party_pcre2",
+    "commit": "8198c58b31b2c68c86f035d5ac2e6b1d1f5814e7",
+    "patches": "no_patches",
+    "submodules": "no_submodules"
+  }
+]

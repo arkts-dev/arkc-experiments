@@ -1,0 +1,36 @@
+{
+    "compileFiles": [
+        "${absolute_path_to_build_system}/test/e2e/entry1_2_external_har1_1/entry/index.ets"
+    ],
+    "packageName": "entry",
+    "moduleType": "shared",
+    "buildType": "build",
+    "buildMode": "Debug",
+    "moduleRootPath": "${absolute_path_to_build_system}/test/e2e/entry1_2_external_har1_1/entry/",
+    "sourceRoots": [
+        "./",
+        "src/main1/ets"
+    ],
+    "loaderOutPath": "./dist",
+    "cachePath": "./dist/cache",
+    "enableDeclgenEts2Ts": false,
+    "declgenV1OutPath": "./dist/declgen/decl_ets",
+    "declgenBridgeCodePath": "./dist/declgen/ets",
+    "declgenV2OutPath": "./dist/declgen/decl_ets2",
+    "hasMainModule": true,
+    "buildSdkPath": "${absolute_path_to_build_system}/test/mock_sdk/",
+    "dependencyModuleList": [
+        {
+            "packageName": "har1_1",
+            "moduleName": "har1_1",
+            "moduleType": "har",
+            "modulePath": "${absolute_path_to_build_system}/test/e2e/externalProject/har1_1",
+            "sourceRoots": [
+                "./"
+            ],
+            "entryFile": "${absolute_path_to_build_system}/test/e2e/externalProject/har1_1/index.ets",
+            "language": "1.1",
+            "declFilesPath": "${absolute_path_to_build_system}/test/e2e/externalProject/har1_1/decl-fileInfo.json"
+        }
+    ]
+}

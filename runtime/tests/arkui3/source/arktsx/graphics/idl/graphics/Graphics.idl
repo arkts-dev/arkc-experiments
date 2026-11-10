@@ -1,0 +1,46 @@
+package Graphics;
+import Picture.Picture as Picture;
+import IRect.IRect as IRect;
+import Data.Data as Data;
+
+interface Graphics {
+    [ForceContext]
+    static void setPlatformAPI();
+    static pointer createRedrawerPeer(boolean headless);
+    static pointer getFrame(pointer peer, String title, i32 width, i32 height, i32 flags, i32 placement, i32 x, i32 y);
+    static pointer initRedrawer(f32 scale, pointer peerPtr, pointer framePtr);
+    static void abandonRedrawer(pointer peerPtr);
+    static pointer getDirectContext(pointer dataPtr);
+    static pointer getRedrawerPeer(pointer dataPtr);
+    static pointer getRedrawerFrame(pointer dataPtr);
+    [ForceContext]
+    static boolean checkEvents(pointer data, i32 timeoutUs);
+    [ForceContext]
+    static void pokeEvents(pointer data);
+    static Object drawPictureAsync(Picture picture, pointer data);
+    static void drawPictureSync(Picture picture, pointer data);
+    static Object drawPictureWithDamageAsync(Picture picture, pointer data, boolean fullRedraw, sequence<IRect> damage);
+    static void drawPictureWithDamageSync(Picture picture, pointer data, boolean fullRedraw, sequence<IRect> damage);
+    static void unrefPicture(Picture picture);
+    static Object captureRetainedAsync(pointer dataPtr);
+    static Data takeCapturedData(pointer dataPtr, boolean asJpeg);
+    static void setCallbacks(pointer peer, sequence<i32> callbacks);
+    static void exit(i32 code);
+    static f32 getContentScale(pointer peerPtr, pointer framePtr);
+    static f32 closeFrame(pointer peerPtr, pointer framePtr);
+    static String getClipboardText(pointer data);
+    static void setClipboardText(pointer data, String text);
+    static void setClipboardData(pointer data, pointer bytes, i32 length, String mimeType);
+    static void softKeyboard(pointer peer, boolean show);
+    static void commitInput(pointer peer);
+    static void setCursor(pointer peer, pointer framePtr, i32 cursor);
+    static void setWindowIcon(pointer peer, pointer framePtr, pointer pixels, i32 width, i32 height);
+    static void setAppId(pointer peer, String appId);
+    static void sendRequest(pointer peer, pointer framePtr, i32 request, i32 data1, i32 data2);
+    static void setClearColor(i32 color);
+    static void a11ySendEvent(i32 eventType);
+};
+
+interface PlatformOS {
+    static i32 currentOS();
+};

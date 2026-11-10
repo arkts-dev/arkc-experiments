@@ -1,0 +1,22 @@
+name: arktsx.websearch
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  lib: {}
+  test: {}
+  demo: {}
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  arktsx.http-client: "*"
+  arktsx.io: "*"
+  arktsx.xml: "*"
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034
+  arktsx.libc: "*"
+  # Demo-only (CLI argument parsing): never resolvable from the lib target,
+  # so the websearch library cannot depend on arktsx.cli.
+  arktsx.cli: "*"

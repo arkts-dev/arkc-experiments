@@ -1,0 +1,31 @@
+build:qa:
+  extends: .build-gen
+  script:
+    - cd arktsx/qa
+    - npm run compile
+    # The inspector is a separate build target — compile it too so its UI
+    # code cannot rot unverified (it changed on most commits of this branch).
+    - npm run compile:inspector
+  artifacts:
+    paths:
+      - arktsx/qa/build/
+    expire_in: 7 days
+
+test:qa:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:qa
+    - build:native-workspace
+  script:
+    - cd arktsx/qa
+    - npm run test:all
+  artifacts:
+    when: on_failure
+    paths:
+      - arktsx/qa/build/reports/
+    expire_in: 7 days

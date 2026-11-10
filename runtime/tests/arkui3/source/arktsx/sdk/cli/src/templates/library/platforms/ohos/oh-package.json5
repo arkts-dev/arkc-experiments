@@ -1,0 +1,9 @@
+{
+  "name": "{{libraryName}}",
+  "version": "1.0.0",
+  "description": "{{packageName}} native module for ArkUI3",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}

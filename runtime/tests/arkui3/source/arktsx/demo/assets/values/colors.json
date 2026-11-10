@@ -1,0 +1,22 @@
+{
+    "app": "#0000FF",
+    "light": {
+        "primary": "#FF6200",
+        "secondary": "#0066FF",
+        "background": "#FFFFFF",
+        "surface": "#F5F5F5",
+        "text": "#333333",
+        "textSecondary": "#666666"
+    },
+    "dark": {
+        "primary": "#FF6200",
+        "secondary": "#0066FF",
+        "background": "#1A1A1A",
+        "surface": "#2D2D2D",
+        "text": "#FFFFFF",
+        "textSecondary": "#CCCCCC"
+    },
+    "transparent": "#00000000",
+    "shadow": "#40000000",
+    "overlay": "#80000000"
+}

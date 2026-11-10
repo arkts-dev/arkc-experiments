@@ -1,0 +1,562 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "dynamic_instanceof_error.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 41,
+            "program": "dynamic_instanceof_error.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic_instanceof_error.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic_instanceof_error.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic_instanceof_error.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic_instanceof_error.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10,
+              "program": "dynamic_instanceof_error.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 11,
+              "program": "dynamic_instanceof_error.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "dynamic_instanceof_error.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 41,
+          "program": "dynamic_instanceof_error.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic_instanceof_error.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic_instanceof_error.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamic_instanceof_error.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "dynamic_instanceof_error.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamic_instanceof_error.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "dynamic_instanceof_error.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamic_instanceof_error.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "dynamic_instanceof_error.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamic_instanceof_error.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "dynamic_instanceof_error.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "dynamic_instanceof_error.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 13,
+                  "program": "dynamic_instanceof_error.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "dynamic_instanceof_error.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 13,
+                      "program": "dynamic_instanceof_error.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 17,
+                      "program": "dynamic_instanceof_error.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 21,
+                      "program": "dynamic_instanceof_error.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 7,
+                                "program": "dynamic_instanceof_error.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 8,
+                                "program": "dynamic_instanceof_error.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 42,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 11,
+                                "program": "dynamic_instanceof_error.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "dynamic_instanceof_error.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 7,
+                              "program": "dynamic_instanceof_error.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 13,
+                              "program": "dynamic_instanceof_error.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 3,
+                          "program": "dynamic_instanceof_error.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 14,
+                          "program": "dynamic_instanceof_error.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 7,
+                                "program": "dynamic_instanceof_error.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 8,
+                                "program": "dynamic_instanceof_error.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "BinaryExpression",
+                            "operator": "instanceof",
+                            "left": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 11,
+                                  "program": "dynamic_instanceof_error.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 12,
+                                  "program": "dynamic_instanceof_error.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 24,
+                                      "program": "dynamic_instanceof_error.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 25,
+                                      "program": "dynamic_instanceof_error.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 24,
+                                    "program": "dynamic_instanceof_error.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 25,
+                                    "program": "dynamic_instanceof_error.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 24,
+                                  "program": "dynamic_instanceof_error.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 25,
+                                  "program": "dynamic_instanceof_error.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 11,
+                                "program": "dynamic_instanceof_error.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 25,
+                                "program": "dynamic_instanceof_error.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 7,
+                              "program": "dynamic_instanceof_error.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 25,
+                              "program": "dynamic_instanceof_error.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 3,
+                          "program": "dynamic_instanceof_error.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 26,
+                          "program": "dynamic_instanceof_error.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 22,
+                      "program": "dynamic_instanceof_error.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 2,
+                      "program": "dynamic_instanceof_error.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "dynamic_instanceof_error.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 2,
+                    "program": "dynamic_instanceof_error.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "dynamic_instanceof_error.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 2,
+                  "program": "dynamic_instanceof_error.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "dynamic_instanceof_error.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 2,
+                "program": "dynamic_instanceof_error.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic_instanceof_error.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic_instanceof_error.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic_instanceof_error.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic_instanceof_error.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "dynamic_instanceof_error.ets"
+    },
+    "end": {
+      "line": 26,
+      "column": 1,
+      "program": "dynamic_instanceof_error.ets"
+    }
+  }
+}
+[dynamic_instanceof_error.ets:24:11] Warning W1001506: the value of the instanceof expression is known at compile-time as true
+[dynamic_instanceof_error.ets:24:24] Semantic error ESE0371: Cannot find type 'A'.

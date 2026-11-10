@@ -1,0 +1,480 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "break.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "break.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "break.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 6,
+                  "program": "break.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Array",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "break.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "break.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "break.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "break.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "break.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "break.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "break.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "break.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "break.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "break.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "break.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 16,
+                "program": "break.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "break.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 14,
+                  "program": "break.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 10,
+                      "program": "break.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 14,
+                      "program": "break.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 18,
+                      "program": "break.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 22,
+                      "program": "break.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ForOfStatement",
+                      "await": false,
+                      "left": {
+                        "type": "VariableDeclaration",
+                        "declarations": [
+                          {
+                            "type": "VariableDeclarator",
+                            "id": {
+                              "type": "Identifier",
+                              "name": "v",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 12,
+                                  "program": "break.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 13,
+                                  "program": "break.ets"
+                                }
+                              }
+                            },
+                            "init": null,
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "break.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 13,
+                                "program": "break.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "kind": "let",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 8,
+                            "program": "break.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 13,
+                            "program": "break.ets"
+                          }
+                        }
+                      },
+                      "right": {
+                        "type": "Identifier",
+                        "name": "a",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 17,
+                            "program": "break.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 18,
+                            "program": "break.ets"
+                          }
+                        }
+                      },
+                      "body": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "IfStatement",
+                            "test": {
+                              "type": "BinaryExpression",
+                              "operator": "==",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "v",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 9,
+                                    "program": "break.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 10,
+                                    "program": "break.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "NumberLiteral",
+                                "value": 2,
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 14,
+                                    "program": "break.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 15,
+                                    "program": "break.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 9,
+                                  "program": "break.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 15,
+                                  "program": "break.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "BreakStatement",
+                              "label": null,
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 17,
+                                  "program": "break.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 23,
+                                  "program": "break.ets"
+                                }
+                              }
+                            },
+                            "alternate": null,
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 5,
+                                "program": "break.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 23,
+                                "program": "break.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 20,
+                            "program": "break.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 4,
+                            "program": "break.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 3,
+                          "program": "break.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 4,
+                          "program": "break.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "break.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "break.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 10,
+                    "program": "break.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "break.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "break.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "break.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 1,
+                "program": "break.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "break.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "break.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "break.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "break.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "break.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "break.ets"
+    },
+    "end": {
+      "line": 22,
+      "column": 1,
+      "program": "break.ets"
+    }
+  }
+}

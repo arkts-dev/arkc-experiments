@@ -1,0 +1,31 @@
+package Platform;
+dictionary OS {
+    [OriginalEnumMemberName=Unknown]
+    number UNKNOWN = 0;
+    [OriginalEnumMemberName=OpenHarmony]
+    number OPEN_HARMONY = 1;
+    [OriginalEnumMemberName=Harmony]
+    number HARMONY = 2;
+    [OriginalEnumMemberName=Android]
+    number ANDROID = 3;
+    [OriginalEnumMemberName=Linux]
+    number LINUX = 4;
+    [OriginalEnumMemberName=Windows]
+    number WINDOWS = 5;
+    [OriginalEnumMemberName=MacOS]
+    number MAC_OS = 6;
+    number IOS = 7;
+    [OriginalEnumMemberName=Web]
+    number WEB = 8;
+};
+dictionary CPU {
+    [OriginalEnumMemberName=Wasm32]
+    number WASM_32 = 0;
+    number X64 = 1;
+    [OriginalEnumMemberName=Arm32]
+    number ARM_32 = 2;
+    [OriginalEnumMemberName=Arm64]
+    number ARM_64 = 3;
+    [OriginalEnumMemberName=Unknown]
+    number UNKNOWN = 4;
+};

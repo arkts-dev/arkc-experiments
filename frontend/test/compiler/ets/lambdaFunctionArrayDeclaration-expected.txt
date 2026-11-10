@@ -1,0 +1,630 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "lambdaFunctionArrayDeclaration.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "lambdaFunctionArrayDeclaration.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambdaFunctionArrayDeclaration.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "lambdaFunctionArrayDeclaration.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "lambdaFunctionArrayDeclaration.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "lambdaFunctionArrayDeclaration.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "lambdaFunctionArrayDeclaration.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 21,
+                      "program": "lambdaFunctionArrayDeclaration.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "src14",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Array",
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 1,
+                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSFunctionType",
+                                      "params": [
+                                        {
+                                          "type": "ETSParameterExpression",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "x",
+                                            "typeAnnotation": {
+                                              "type": "ETSTypeReference",
+                                              "part": {
+                                                "type": "ETSTypeReferencePart",
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Char",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 1,
+                                                      "column": 3,
+                                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 1,
+                                                      "column": 3,
+                                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 1,
+                                                    "column": 3,
+                                                    "program": "lambdaFunctionArrayDeclaration.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 1,
+                                                    "column": 3,
+                                                    "program": "lambdaFunctionArrayDeclaration.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 1,
+                                                  "column": 3,
+                                                  "program": "lambdaFunctionArrayDeclaration.ets"
+                                                },
+                                                "end": {
+                                                  "line": 1,
+                                                  "column": 3,
+                                                  "program": "lambdaFunctionArrayDeclaration.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 1,
+                                                "column": 3,
+                                                "program": "lambdaFunctionArrayDeclaration.ets"
+                                              },
+                                              "end": {
+                                                "line": 1,
+                                                "column": 3,
+                                                "program": "lambdaFunctionArrayDeclaration.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "lambdaFunctionArrayDeclaration.ets"
+                                            },
+                                            "end": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "lambdaFunctionArrayDeclaration.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "returnType": {
+                                        "type": "ETSPrimitiveType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 1,
+                                            "column": 3,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          },
+                                          "end": {
+                                            "line": 1,
+                                            "column": 3,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 1,
+                                          "column": 3,
+                                          "program": "lambdaFunctionArrayDeclaration.ets"
+                                        },
+                                        "end": {
+                                          "line": 1,
+                                          "column": 3,
+                                          "program": "lambdaFunctionArrayDeclaration.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 1,
+                                    "program": "lambdaFunctionArrayDeclaration.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "lambdaFunctionArrayDeclaration.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 33,
+                                  "program": "lambdaFunctionArrayDeclaration.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 35,
+                                  "program": "lambdaFunctionArrayDeclaration.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "lambdaFunctionArrayDeclaration.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "lambdaFunctionArrayDeclaration.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrayExpression",
+                            "elements": [
+                              {
+                                "type": "ArrowFunctionExpression",
+                                "function": {
+                                  "type": "ScriptFunction",
+                                  "id": null,
+                                  "generator": false,
+                                  "async": false,
+                                  "expression": false,
+                                  "params": [
+                                    {
+                                      "type": "ETSParameterExpression",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "p",
+                                        "typeAnnotation": {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "Char",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 17,
+                                                  "column": 43,
+                                                  "program": "lambdaFunctionArrayDeclaration.ets"
+                                                },
+                                                "end": {
+                                                  "line": 17,
+                                                  "column": 47,
+                                                  "program": "lambdaFunctionArrayDeclaration.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 17,
+                                                "column": 43,
+                                                "program": "lambdaFunctionArrayDeclaration.ets"
+                                              },
+                                              "end": {
+                                                "line": 17,
+                                                "column": 47,
+                                                "program": "lambdaFunctionArrayDeclaration.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 43,
+                                              "program": "lambdaFunctionArrayDeclaration.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 47,
+                                              "program": "lambdaFunctionArrayDeclaration.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 40,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 47,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 40,
+                                          "program": "lambdaFunctionArrayDeclaration.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 47,
+                                          "program": "lambdaFunctionArrayDeclaration.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "returnType": {
+                                    "type": "ETSPrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 50,
+                                        "program": "lambdaFunctionArrayDeclaration.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 54,
+                                        "program": "lambdaFunctionArrayDeclaration.ets"
+                                      }
+                                    }
+                                  },
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ReturnStatement",
+                                        "argument": {
+                                          "type": "Identifier",
+                                          "name": "p",
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 67,
+                                              "program": "lambdaFunctionArrayDeclaration.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 68,
+                                              "program": "lambdaFunctionArrayDeclaration.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 60,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 69,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 58,
+                                        "program": "lambdaFunctionArrayDeclaration.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 71,
+                                        "program": "lambdaFunctionArrayDeclaration.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 39,
+                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 71,
+                                      "program": "lambdaFunctionArrayDeclaration.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 39,
+                                    "program": "lambdaFunctionArrayDeclaration.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 71,
+                                    "program": "lambdaFunctionArrayDeclaration.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 38,
+                                "program": "lambdaFunctionArrayDeclaration.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 72,
+                                "program": "lambdaFunctionArrayDeclaration.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "lambdaFunctionArrayDeclaration.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 72,
+                              "program": "lambdaFunctionArrayDeclaration.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "lambdaFunctionArrayDeclaration.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 73,
+                          "program": "lambdaFunctionArrayDeclaration.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 0,
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 10,
+                            "program": "lambdaFunctionArrayDeclaration.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 11,
+                            "program": "lambdaFunctionArrayDeclaration.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 3,
+                          "program": "lambdaFunctionArrayDeclaration.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 12,
+                          "program": "lambdaFunctionArrayDeclaration.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 22,
+                      "program": "lambdaFunctionArrayDeclaration.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 2,
+                      "program": "lambdaFunctionArrayDeclaration.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "lambdaFunctionArrayDeclaration.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 2,
+                    "program": "lambdaFunctionArrayDeclaration.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambdaFunctionArrayDeclaration.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 2,
+                  "program": "lambdaFunctionArrayDeclaration.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "lambdaFunctionArrayDeclaration.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 2,
+                "program": "lambdaFunctionArrayDeclaration.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "lambdaFunctionArrayDeclaration.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "lambdaFunctionArrayDeclaration.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "lambdaFunctionArrayDeclaration.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "lambdaFunctionArrayDeclaration.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "lambdaFunctionArrayDeclaration.ets"
+    },
+    "end": {
+      "line": 20,
+      "column": 1,
+      "program": "lambdaFunctionArrayDeclaration.ets"
+    }
+  }
+}

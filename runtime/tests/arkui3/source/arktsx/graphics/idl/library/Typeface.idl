@@ -1,0 +1,53 @@
+package Typeface;
+
+import Data.Data as Data;
+import FontStyle.FontStyleBase as FontStyleBase;
+import FontVariation.FontVariation as FontVariation;
+import FontVariation.FontVariationAxis as FontVariationAxis;
+import Rect.Rect as Rect;
+
+[Entity=Class]
+interface Typeface {
+    [Accessor=Getter]
+    attribute FontStyleBase fontStyle;
+    [Accessor=Getter]
+    attribute boolean isFixedPitch;
+    [Accessor=Getter]
+    attribute i32 variationsCount;
+    [Accessor=Getter]
+    attribute i32 variationAxesCount;
+    [Accessor=Getter]
+    attribute i32 uniqueId;
+    [Accessor=Getter]
+    attribute i32 glyphsCount;
+    [Accessor=Getter]
+    attribute i32 tablesCount;
+    [Accessor=Getter]
+    attribute i32 tableTagsCount;
+    [Accessor=Getter]
+    attribute i32 unitsPerEm;
+    [Accessor=Getter]
+    attribute boolean isKerningSupported;
+    [Accessor=Getter]
+    attribute (String or undefined) familyName;
+    [Accessor=Getter]
+    attribute sequence<String> fontFamilies;
+    [Accessor=Getter]
+    attribute Rect bounds;
+    sequence<FontVariation> getVariations();
+    sequence<FontVariationAxis> getVariationAxes();
+    boolean equals(Typeface other);
+    static Typeface makeDefault();
+    static Typeface makeFromName(String name, FontStyleBase style);
+    static (Typeface or undefined) makeFromFile(String path, optional i32 index);
+    static Typeface makeFromData(Data data, optional i32 index);
+    static Typeface makeClone(Typeface typeface, sequence<FontVariation> variations, optional i32 collectionIndex);
+    buffer getUTF32Glyphs(buffer uni);
+    i32 getUTF32Glyph(i32 uni);
+    buffer getStringGlyphs(String str);
+    buffer getTableTags();
+    // sequence<String> getTableTagsAsString();
+    i32 getTableSize(i32 tag);
+    (Data or undefined) getTableData(i32 tag);
+    buffer getKerningPairAdjustments(buffer glyphIds);
+};

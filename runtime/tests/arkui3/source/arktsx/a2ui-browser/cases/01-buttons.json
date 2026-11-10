@@ -1,0 +1,30 @@
+===CASE_DESCRIPTION_START===
+Buttons with variants (Primary, Default, Borderless) and a server action. Demonstrates child component pattern, weight distribution, and event handling.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","primaryRow","defaultRow","borderlessRow"]},
+    {"id":"header","component":"Text","text":"Button Variants","variant":"H3"},
+    {"id":"lblPrimary","component":"Text","text":"Primary"},
+    {"id":"primaryRow","component":"Row","children":["lblPrimary","btn1","btn2"],"gap":8,"weight":1},
+    {"id":"btn1","component":"Button","child":"btn1Label","variant":"primary","action":{"event":{"name":"click","context":{"id":"btn1","type":"primary"}}}},
+    {"id":"btn1Label","component":"Text","text":"Save"},
+    {"id":"btn2","component":"Button","child":"btn2Label","variant":"primary","action":{"event":{"name":"click","context":{"id":"btn2","type":"primary"}}}},
+    {"id":"btn2Label","component":"Text","text":"Submit"},
+    {"id":"lblDefault","component":"Text","text":"Default"},
+    {"id":"defaultRow","component":"Row","children":["lblDefault","btn3","btn4"],"gap":8,"weight":1},
+    {"id":"btn3","component":"Button","child":"btn3Label","variant":"default","action":{"event":{"name":"cancel","context":{"id":"btn3"}}}},
+    {"id":"btn3Label","component":"Text","text":"Cancel"},
+    {"id":"btn4","component":"Button","child":"btn4Label","variant":"default"},
+    {"id":"btn4Label","component":"Text","text":"Close"},
+    {"id":"lblBorderless","component":"Text","text":"Borderless"},
+    {"id":"borderlessRow","component":"Row","children":["lblBorderless","btn5","btn6"],"gap":8,"weight":1},
+    {"id":"btn5","component":"Button","child":"btn5Label","variant":"borderless"},
+    {"id":"btn5Label","component":"Text","text":"Learn more"},
+    {"id":"btn6","component":"Button","child":"btn6Label","variant":"borderless"},
+    {"id":"btn6Label","component":"Text","text":"Skip"}
+  ]}}
+]
+===CASE_JSON_END===

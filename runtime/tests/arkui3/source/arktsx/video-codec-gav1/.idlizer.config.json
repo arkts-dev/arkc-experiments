@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.video-codec-gav1",
+    "nativeModule": "framework.VideoCodecGav1NativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

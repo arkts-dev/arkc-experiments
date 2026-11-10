@@ -1,0 +1,55 @@
+package Image;
+
+import Data.Data as Data;
+import EncodedImageFormat.EncodedImageFormat as EncodedImageFormat;
+import FilterTileMode.FilterTileMode as FilterTileMode;
+import Bitmap.Bitmap as Bitmap;
+import ImageInfo.ImageInfo as ImageInfo;
+import Pixmap.Pixmap as Pixmap;
+import SamplingMode.SamplingMode as SamplingMode;
+import Shader.Shader as Shader;
+import DirectContext.DirectContext as DirectContext;
+import ImageGenerator.ImageGenerator as ImageGenerator;
+import TextureCompressionType.TextureCompressionType as TextureCompressionType;
+import Picture.Picture as Picture;
+import Matrix33.Matrix33 as Matrix33;
+
+[Entity=Class]
+interface Image {
+    // [Optional]
+    // optional attribute ImageInfo imageInfoCache;
+    [Accessor=Getter]
+    attribute ImageInfo imageInfo;
+    static Image makeRaster(ImageInfo imageInfo, buffer bytes, i32 rowBytes);
+    static Image makeRasterData(ImageInfo imageInfo, Data data, i32 rowBytes);
+    static Image makeFromBitmap(Bitmap bitmap);
+    static Image makeFromPixmap(Pixmap pixmap);
+    static Image makeFromPicture(Picture picture, i32 width, i32 height, optional Matrix33 matrix);
+    static Image makeFromEncoded((buffer or undefined) bytes);
+    // [Throws]
+    // static Image makeFromData(Data data);
+    [Throws]
+    static Image makeFromEncodedData(Data data);
+    [Throws]
+    static Image makeFromGenerator(ImageGenerator generator);
+    [Throws]
+    static Image makeRasterFromCompressed(Data data, u32 width, u32 height, TextureCompressionType compressionType);
+    [Throws]
+    static Image makeTextureFromCompressed(DirectContext context, Data data, u32 width, u32 height, TextureCompressionType compressionType);
+    [Deprecated]
+    (Data or undefined) encodeToData(optional EncodedImageFormat format, optional i32 quality);
+    /**
+     * Encode image directly into a pre-allocated buffer.
+     * Returns number of bytes written, -1 on encoding error, -2 if buffer too small.
+     */
+    [NotExhaustive]
+    i32 encodeToBuffer(EncodedImageFormat format, i32 quality, pointer dest, i32 destSize);
+    [Throws, NotExhaustive]
+    static Data encodeRgbaToJpeg(pointer rgbaPtr, i32 width, i32 height, i32 quality);
+    Shader makeShader(optional Matrix33 localMatrix, optional FilterTileMode tmx, optional FilterTileMode tmy, optional SamplingMode sampling);
+    Image makeRasterImage();
+    boolean peekPixelsToPixmap(Pixmap pixmap);
+    boolean readPixelsBitmap(DirectContext context, Bitmap bitmap, i32 srcX, i32 srcY, boolean cache);
+    boolean readPixelsPixmap(Pixmap pixmap, i32 srcX, i32 srcY, boolean cache);
+    boolean scalePixels(Pixmap pixmap, SamplingMode samplingOptions, boolean cache);
+};

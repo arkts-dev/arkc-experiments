@@ -1,0 +1,10 @@
+package paragraph.Alignment;
+
+dictionary Alignment {
+    number LEFT = 0;
+    number RIGHT = 1;
+    number CENTER = 2;
+    number JUSTIFY = 3;
+    number START = 4;
+    number END = 5;
+};

@@ -1,0 +1,10 @@
+package NetworkAddr;
+
+// IPv4 address + port number.
+// Port is stored as i32 (IDL has no u16 native slot today; u16 votes n4i anyway).
+// Expected buffer kind: Int32 (2 slots).
+[DataClass]
+interface NetworkAddr {
+    attribute i32 ipv4;
+    attribute i32 port;
+};

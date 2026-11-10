@@ -1,0 +1,77 @@
+export class Task {
+  id: int = 0;
+  title: string = "";
+  done: boolean = false;
+}
+
+export class TasksState {
+  tasks: Task[] = [];
+  visibleTasks: Task[] = [];
+  filter: string = "all";
+  remaining: int = 0;
+  total: int = 0;
+}
+
+export class SetFilter { value: string = ""; }
+export class AddTask { title: string = ""; }
+export class ToggleTask { id: int = 0; }
+export class RemoveTask { id: int = 0; }
+
+function matches(task: Task, filter: string): boolean {
+  return filter === "all" || (filter === "active" && !task.done) || (filter === "done" && task.done);
+}
+
+function copy(tasks: Task[]): Task[] {
+  let result: Task[] = [];
+  for (let task: Task of tasks) { result[result.length] = { id: task.id, title: task.title, done: task.done }; }
+  return result;
+}
+
+function refresh(tasks: Task[], filter: string): TasksState {
+  let visibleTasks: Task[] = [];
+  let remaining: int = 0;
+  for (let task: Task of tasks) {
+    if (matches(task, filter)) { visibleTasks[visibleTasks.length] = task; }
+    if (!task.done) { remaining = remaining + 1; }
+  }
+  return { tasks: tasks, visibleTasks: visibleTasks, filter: filter, remaining: remaining, total: tasks.length };
+}
+
+export function initialState(): TasksState {
+  let first: Task = { id: 1, title: "Write the view", done: true };
+  let second: Task = { id: 2, title: "Wire the updates", done: false };
+  let third: Task = { id: 3, title: "Add an effect", done: false };
+  let tasks: Task[] = [first, second, third];
+  return refresh(tasks, "all");
+}
+
+// @ui-update
+export function setFilter(state: TasksState, action: SetFilter): TasksState {
+  return refresh(state.tasks, action.value);
+}
+
+// @ui-update
+export function addTask(state: TasksState, action: AddTask): TasksState {
+  let next: Task[] = copy(state.tasks);
+  next[next.length] = { id: next.length + 1, title: action.title, done: false };
+  return refresh(next, state.filter);
+}
+
+// @ui-update
+export function toggleTask(state: TasksState, action: ToggleTask): TasksState {
+  let next: Task[] = [];
+  for (let task: Task of state.tasks) {
+    if (task.id === action.id) { next[next.length] = { id: task.id, title: task.title, done: !task.done }; }
+    else { next[next.length] = task; }
+  }
+  return refresh(next, state.filter);
+}
+
+// @ui-update
+export function removeTask(state: TasksState, action: RemoveTask): TasksState {
+  let next: Task[] = [];
+  for (let task: Task of state.tasks) {
+    if (task.id !== action.id) { next[next.length] = task; }
+  }
+  return refresh(next, state.filter);
+}

@@ -1,0 +1,5 @@
+name: root
+workspace:
+  - arktsx/*
+  - arktsx/framework/packages/*
+  - arktsx/demo/packages/*

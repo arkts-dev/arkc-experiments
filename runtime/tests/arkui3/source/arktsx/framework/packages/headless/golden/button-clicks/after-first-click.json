@@ -1,0 +1,82 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 300
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 400,
+            "height": 300
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 133,
+                "y": 0,
+                "width": 134,
+                "height": 42
+              },
+              "text": "Clicks: 1",
+              "backgroundColor": "0377f4",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_5",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 163,
+                    "y": 9,
+                    "width": 74,
+                    "height": 24
+                  },
+                  "text": "Clicks: 1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

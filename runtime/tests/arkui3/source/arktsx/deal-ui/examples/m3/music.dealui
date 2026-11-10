@@ -1,0 +1,43 @@
+import * as app from "./music";
+import * as ui from "./platform-ui.dealui-pack";
+
+// @ui-root
+export view Player(state: app.PlayerState): View {
+  ui.Root(spacing: ui.spaceLg) {
+    ui.Text(value: "NOW PLAYING", fontSize: 20, fontWeight: 700)
+    ui.Card(kind: "inverse") {
+      ui.Column(spacing: ui.spaceMd) {
+        ui.Text(value: state.title, fontSize: 24, fontWeight: 700)
+        ui.Text(value: state.artist)
+        ui.Text(value: "Track 1 of 3")
+      }
+    }
+    ui.Card(kind: "elevated") {
+      ui.Row(spacing: ui.spaceLg) {
+        ui.Button(text: "Like", icon: "Heart", variant: "outlined", accessibilityLabel: "Toggle like", onClick: action app.ToggleLike {})
+        ui.Button(text: "Next", icon: "ArrowRight", variant: "filled", accessibilityLabel: "Skip to next track", onClick: action app.Next {})
+      }
+    }
+    ui.Card(kind: "secondary") {
+      ui.Column(spacing: ui.spaceXs) {
+        ui.Text(value: "Up next", fontSize: 14, fontWeight: 600)
+        ui.Text(value: "Save Your Tears", color: "#71717A")
+      }
+    }
+  }
+}
+
+state {
+  title = "Blinding Lights"
+  artist = "The Weeknd"
+  position = 84
+  liked = false
+}
+
+update ToggleLike {
+  liked = !liked
+}
+
+update Next {
+  position = 0
+}

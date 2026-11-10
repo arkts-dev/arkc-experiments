@@ -1,0 +1,282 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1500,
+        "height": 1000
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1500,
+            "height": 1000
+          },
+          "text": "Flow",
+          "backgroundColor": "f0f2f5",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 12,
+                "y": 12,
+                "width": 1476,
+                "height": 232
+              },
+              "text": "Container",
+              "backgroundColor": "ffffff",
+              "foregroundColor": "182431",
+              "children": [
+                {
+                  "id": "n_5",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 28,
+                    "y": 28,
+                    "width": 1444,
+                    "height": 200
+                  },
+                  "text": "AdaptiveGrid",
+                  "foregroundColor": "182431",
+                  "children": [
+                    {
+                      "id": "n_6",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 28,
+                        "y": 28,
+                        "width": 476,
+                        "height": 200
+                      },
+                      "text": "TileCardArea",
+                      "children": [
+                        {
+                          "id": "n_7",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 28,
+                            "y": 28,
+                            "width": 476,
+                            "height": 200
+                          },
+                          "text": "Container",
+                          "backgroundColor": "4682b4",
+                          "foregroundColor": "182431",
+                          "children": [
+                            {
+                              "id": "n_8",
+                              "type": "text",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 245,
+                                "y": 117,
+                                "width": 41,
+                                "height": 22
+                              },
+                              "text": "Hero",
+                              "backgroundColor": "ffffff"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_9",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 512,
+                        "y": 28,
+                        "width": 234,
+                        "height": 96
+                      },
+                      "text": "TileCardArea",
+                      "children": [
+                        {
+                          "id": "n_10",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 512,
+                            "y": 28,
+                            "width": 234,
+                            "height": 96
+                          },
+                          "text": "Container",
+                          "backgroundColor": "c8d2e1",
+                          "foregroundColor": "182431",
+                          "children": [
+                            {
+                              "id": "n_11",
+                              "type": "text",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 624,
+                                "y": 67,
+                                "width": 10,
+                                "height": 17
+                              },
+                              "text": "A",
+                              "backgroundColor": "2f4f4f"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_12",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 754,
+                        "y": 28,
+                        "width": 234,
+                        "height": 96
+                      },
+                      "text": "TileCardArea",
+                      "children": [
+                        {
+                          "id": "n_13",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 754,
+                            "y": 28,
+                            "width": 234,
+                            "height": 96
+                          },
+                          "text": "Container",
+                          "backgroundColor": "96c8aa",
+                          "foregroundColor": "182431",
+                          "children": [
+                            {
+                              "id": "n_14",
+                              "type": "text",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 866,
+                                "y": 67,
+                                "width": 10,
+                                "height": 17
+                              },
+                              "text": "B",
+                              "backgroundColor": "2f4f4f"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_15",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 996,
+                        "y": 28,
+                        "width": 476,
+                        "height": 96
+                      },
+                      "text": "TileCardArea",
+                      "children": [
+                        {
+                          "id": "n_16",
+                          "type": "Component",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 996,
+                            "y": 28,
+                            "width": 476,
+                            "height": 96
+                          },
+                          "text": "Container",
+                          "backgroundColor": "f0c882",
+                          "foregroundColor": "182431",
+                          "children": [
+                            {
+                              "id": "n_17",
+                              "type": "text",
+                              "visible": true,
+                              "clickable": false,
+                              "focusable": false,
+                              "bounds": {
+                                "x": 1213,
+                                "y": 67,
+                                "width": 42,
+                                "height": 17
+                              },
+                              "text": "Footer",
+                              "backgroundColor": "2f4f4f"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,0 +1,79 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Biometric;
+
+// Device-credential confirmation for payment-grade actions: fingerprint,
+// face, or the device PIN/pattern — whatever the user enrolled, presented
+// by the platform's own prompt so the app never touches raw biometrics.
+//
+// OHOS:   the user_auth C-API is not exposed to native code, so the module
+//         reports UNSUPPORTED honestly (isSupported() == 0) until a bridge
+//         through the app shell exists. Calls still model states, not
+//         exceptions.
+// Android: JNI -> KeyguardManager via DeviceBridge: isDeviceSecure for
+//         enrollment, createConfirmDeviceCredentialIntent for the prompt
+//         (covers fingerprint/face/PIN uniformly, no androidx dependency).
+//         The result arrives through the activity's onActivityResult, so
+//         the shell must forward it (Arkui3Activity does).
+// Linux:  simulated backend gated by ARKTSX_DEVICE_SIMULATE=1 — prompt()
+//         succeeds immediately; tests override via setSimOutcome().
+//
+// Error modeling: BiometricOutcome codes (SUCCESS/FAILED/CANCELED/
+// LOCKED_OUT/UNSUPPORTED). A locked-out sensor after repeated failures
+// surfaces as LOCKED_OUT, not an exception.
+
+[Entity=Class]
+interface Biometric {
+    static Biometric create();
+
+    /** 1 when the platform bridge exists and can prompt at all. */
+    i32 isSupported();
+
+    /**
+     * 1 when the user has any device credential enrolled (fingerprint, face,
+     * PIN/pattern), 0 when none, -1 unknown.
+     */
+    i32 isEnrolled();
+
+    /**
+     * Show the system credential prompt with `reason` as its title.
+     * Returns a DeviceResult code; OK means waitForPrompt() will resolve
+     * with the user's answer. Only one prompt may be in flight.
+     */
+    i32 prompt(String reason);
+
+    /** Cancel an in-flight prompt where the platform allows it. */
+    i32 cancelPrompt();
+
+    /** 1 while a prompt is showing. */
+    i32 isPrompting();
+
+    /** Outcome of the last completed prompt as a BiometricOutcome code. */
+    i32 getLastOutcome();
+
+    /** Deferred Promise resolved when the prompt completes or is canceled. */
+    [ForceContext]
+    Object waitForPrompt();
+
+    /** Resolve/clean up a pending waitForPrompt() from managed side. */
+    void unblockWaitForPrompt();
+
+    /** Platform detail for the last failure. */
+    String getLastErrorText();
+
+    /** Simulation hook (ARKTSX_DEVICE_SIMULATE=1 only): force the next outcome. */
+    void setSimOutcome(i32 outcome);
+};

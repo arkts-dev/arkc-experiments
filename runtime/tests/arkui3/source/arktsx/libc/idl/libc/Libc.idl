@@ -1,0 +1,129 @@
+package Libc;
+
+// Standard file descriptors
+dictionary StdFd {
+    number STDIN_FILENO = 0;
+    number STDOUT_FILENO = 1;
+    number STDERR_FILENO = 2;
+};
+
+// Standard I/O modes (for fopen)
+dictionary StdioMode {
+    String READ = "r";
+    String WRITE = "w";
+    String APPEND = "a";
+    String READ_PLUS = "r+";
+    String WRITE_PLUS = "w+";
+    String APPEND_PLUS = "a+";
+    String READ_BINARY = "rb";
+    String WRITE_BINARY = "wb";
+    String APPEND_BINARY = "ab";
+    String READ_PLUS_BINARY = "r+b";
+    String WRITE_PLUS_BINARY = "w+b";
+    String APPEND_PLUS_BINARY = "a+b";
+};
+
+interface Libc {
+    // Get current errno value
+    static i32 errno();
+    // Get error message for errno
+    static String strerror(i32 errnum);
+    // Get error message for current errno
+    static String strerror_current();
+    // Get environment variable value
+    static String getenv(String name);
+    // Get current process ID
+    static i32 getpid();
+    [ForceContext]
+    static void usleep(i32 us);
+    // Create a pipe (UNIX domain)
+    static i32 pipe(Out<i32> readfd, Out<i32> writefd);
+    // Poll on file descriptors
+    [ForceContext]
+    static i32 poll(pointer fds, i32 nfds, i32 timeout_ms);
+    // Get current time in microseconds since epoch
+    static i64 gettimeofday_us();
+    // Execute command via shell, capture stdout into buffer, return exit code
+    static i32 exec(String command, pointer stdout_buf, i32 stdout_buf_size, Out<i32> stdout_written);
+    // Execute command via system() — no pipe, returns immediately with &. Use for background commands.
+    static i32 spawn(String command);
+    // fork/exec a command as a non-detached child (dies with the parent); returns the child pid.
+    static i32 forkExec(String command);
+    // Fork+exec command with stdout redirected to a pipe. Returns read-end fd, or -1 on error.
+    // Use pipeClose(fd) to close and reap the child process.
+    static i32 pipeExec(String command);
+    // Close pipe fd and terminate the child process started by pipeExec.
+    static i32 pipeClose(i32 fd);
+    // Set fd to non-blocking mode (O_NONBLOCK). Returns 0 on success, -1 on error.
+    static i32 setNonBlocking(i32 fd);
+    // Read from raw fd into pointer. Returns bytes read, 0 on EOF, -1 on error/EAGAIN.
+    static i64 readFd(i32 fd, pointer buf, i64 count);
+    // Base64 encode raw memory buffer, returns encoded string
+    static String base64Encode(pointer data, i32 length);
+    // Base64 decode string into buffer, returns decoded byte count or -1 on error
+    static i32 base64Decode(String base64, pointer out_buf, i32 buf_size);
+    // Create a unique temporary file. Template should end with XXXXXX (e.g. "/tmp/camera.XXXXXX").
+    // Returns the generated file path, or empty string on failure.
+    static String mktemp(String template);
+    // Exit current process with given code
+    static void exit(i32 code);
+    // Install handlers for SIGSEGV and SIGBUS to catch crashes
+    static void initCrashHandlers();
+    // Data to array buffer
+    static buffer dataToArrayBuffer(pointer data, i32 offset, i32 length);
+    // Array buffer to string.
+    static String bufferToString(buffer data, i32 offset, i32 length, (Out<i32> or undefined) usedBytes);
+    static String directBufferToString(pointer data, i32 dataLength, i32 offset, i32 length, (Out<i32> or undefined) usedBytes);
+    // Array buffer to string.
+    static void stringToBuffer(String string, buffer data, i32 offset, i32 length);
+    // Array buffer to data.
+    static i32 stringToData(String string, pointer data, i32 offset, i32 length);
+    // Memory copy utility
+    static void memoryCopy(pointer destination, i32 destinationLength, pointer source, i32 sourceLength);
+    /// Buffer copy
+    static void bufferCopy(pointer destination, i32 destinationLength, buffer source, i32 sourceOffset, i32 sourceLength);
+    // Memory access
+    static i32 bufferReadI8(pointer buffer, i32 offset);
+    static void bufferWriteI8(pointer buffer, i32 offset, i32 value);
+    static i32 bufferReadI16(pointer buffer, i32 offset);
+    static void bufferWriteI16(pointer buffer, i32 offset, i32 value);
+    static i32 bufferReadI32(pointer buffer, i32 offset);
+    static void bufferWriteI32(pointer buffer, i32 offset, i32 value);
+    static f32 bufferReadF32(pointer buffer, i32 offset);
+    static void bufferWriteF32(pointer buffer, i32 offset, f32 value);
+    static f64 bufferReadF64(pointer buffer, i32 offset);
+    static void bufferWriteF64(pointer buffer, i32 offset, f64 value);
+    // Get current process RSS (Resident Set Size) in kilobytes.
+    // Reads from /proc/self/status on Linux, returns 0 on other platforms.
+    static i64 getProcessMemoryRSS();
+
+    // Open a shared library. Returns handle (pointer) or null on error.
+    // Use dlerror() to get the error message on failure.
+    [ForceContext]
+    static pointer dlopen(String filename, i32 flags);
+    // Look up a symbol in a shared library. Returns pointer or null on error.
+    // Use dlerror() to get the error message on failure.
+    [ForceContext]
+    static pointer dlsym(pointer handle, String symbol);
+    // Close a shared library handle. Returns 0 on success, non-zero on error.
+    static i32 dlclose(pointer handle);
+    // Return error message from last dlopen/dlsym/dlclose call.
+    // Returns empty string if no error. Note: calling dlerror() clears the error state.
+    static String dlerror();
+    // Call a native function pointer (from dlsym) with (argc, argv) string convention.
+    // The native function signature must be: const char* fn(int argc, const char* argv[]);
+    // Returns the function's result, or undefined if fn is null or the function returned null.
+    [ForceContext]
+    static (String or undefined) callStringArrayFn(pointer fn, sequence<String> args);
+};
+
+// dlopen flags for dynamic library loading
+dictionary DlopenFlags {
+    number RTLD_LAZY = 0x00001;
+    number RTLD_NOW = 0x00002;
+    number RTLD_NOLOAD = 0x00004;
+    number RTLD_DEEPBIND = 0x00008;
+    number RTLD_GLOBAL = 0x00100;
+    number RTLD_LOCAL = 0x00000;
+    number RTLD_NODELETE = 0x01000;
+};

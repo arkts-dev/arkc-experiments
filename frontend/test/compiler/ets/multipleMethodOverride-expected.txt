@@ -1,0 +1,1262 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 13,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 24,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 25,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 6,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 6,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 13,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 6,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "multipleMethodOverride.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 2,
+            "program": "multipleMethodOverride.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "multipleMethodOverride.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 2,
+          "program": "multipleMethodOverride.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 7,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 8,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "A",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 17,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 18,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 17,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 18,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 17,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 18,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 21,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 24,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 21,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 24,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 28,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 32,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 32,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 6,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 24,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 6,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 24,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 21,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 6,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 19,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 19,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 18,
+            "program": "multipleMethodOverride.ets"
+          },
+          "end": {
+            "line": 27,
+            "column": 2,
+            "program": "multipleMethodOverride.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "multipleMethodOverride.ets"
+        },
+        "end": {
+          "line": 27,
+          "column": 2,
+          "program": "multipleMethodOverride.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 29,
+              "column": 7,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 29,
+              "column": 8,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "B",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 17,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 18,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 17,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 29,
+                "column": 18,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 29,
+              "column": 17,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 29,
+              "column": 18,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 19,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 19,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 19,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 29,
+            "column": 18,
+            "program": "multipleMethodOverride.ets"
+          },
+          "end": {
+            "line": 31,
+            "column": 2,
+            "program": "multipleMethodOverride.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 29,
+          "column": 1,
+          "program": "multipleMethodOverride.ets"
+        },
+        "end": {
+          "line": 31,
+          "column": 2,
+          "program": "multipleMethodOverride.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "D",
+          "loc": {
+            "start": {
+              "line": 33,
+              "column": 7,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 33,
+              "column": 8,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "C",
+              "loc": {
+                "start": {
+                  "line": 33,
+                  "column": 17,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 18,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 33,
+                "column": 17,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 33,
+                "column": 18,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 33,
+              "column": 17,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 33,
+              "column": 18,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 21,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 24,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 34,
+                      "column": 21,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 24,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 34,
+                      "column": 28,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 32,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 34,
+                      "column": 33,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 6,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 34,
+                    "column": 24,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 36,
+                    "column": 6,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 34,
+                  "column": 24,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 6,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 34,
+                "column": 21,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 36,
+                "column": 6,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 33,
+                  "column": 20,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 20,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 33,
+                      "column": 20,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 20,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 33,
+                      "column": 20,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 20,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 33,
+                    "column": 20,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 20,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 33,
+                  "column": 20,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 20,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 33,
+            "column": 19,
+            "program": "multipleMethodOverride.ets"
+          },
+          "end": {
+            "line": 37,
+            "column": 2,
+            "program": "multipleMethodOverride.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 33,
+          "column": 1,
+          "program": "multipleMethodOverride.ets"
+        },
+        "end": {
+          "line": 37,
+          "column": 2,
+          "program": "multipleMethodOverride.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "multipleMethodOverride.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "multipleMethodOverride.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "multipleMethodOverride.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "multipleMethodOverride.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "multipleMethodOverride.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "multipleMethodOverride.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "multipleMethodOverride.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "multipleMethodOverride.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "multipleMethodOverride.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "multipleMethodOverride.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "multipleMethodOverride.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "multipleMethodOverride.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "multipleMethodOverride.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "multipleMethodOverride.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "multipleMethodOverride.ets"
+    },
+    "end": {
+      "line": 38,
+      "column": 1,
+      "program": "multipleMethodOverride.ets"
+    }
+  }
+}

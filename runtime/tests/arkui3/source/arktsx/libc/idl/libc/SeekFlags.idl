@@ -1,0 +1,8 @@
+package Libc;
+
+// Seek flags (from unistd.h)
+dictionary SeekFlags {
+    number SEEK_SET = 0;
+    number SEEK_CUR = 1;
+    number SEEK_END = 2;
+};

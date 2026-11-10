@@ -1,0 +1,28 @@
+===CASE_DESCRIPTION_START===
+Calendar component with a selected date and event markers. The grid only renders when an events array (day -> entries) is provided; without it only the header shows.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","calendar1"],"gap":8},
+    {"id":"header","component":"Text","text":"Calendar","variant":"H3"},
+    {"id":"calendar1","component":"Calendar","selectedDate":"2026-07-08T00:00:00.000Z","events":[
+      {"date":"2026-07-08T00:00:00.000Z","entries":[
+        {"startTime":540,"endTime":600,"description":"Morning standup","optional":""},
+        {"startTime":720,"endTime":780,"description":"Lunch with team","optional":""}
+      ]},
+      {"date":"2026-07-10T00:00:00.000Z","entries":[
+        {"startTime":600,"endTime":660,"description":"Design review","optional":""}
+      ]},
+      {"date":"2026-07-15T00:00:00.000Z","entries":[
+        {"startTime":900,"endTime":960,"description":"Project demo","optional":""},
+        {"startTime":1020,"endTime":1080,"description":"Release planning","optional":""}
+      ]},
+      {"date":"2026-07-22T00:00:00.000Z","entries":[
+        {"startTime":660,"endTime":720,"description":"1:1 with manager","optional":""}
+      ]}
+    ]}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,419 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "TTT",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 6,
+            "program": "main_entry_point_8.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 9,
+            "program": "main_entry_point_8.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSTypeReference",
+        "part": {
+          "type": "ETSTypeReferencePart",
+          "name": {
+            "type": "Identifier",
+            "name": "string",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 12,
+                "program": "main_entry_point_8.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 18,
+                "program": "main_entry_point_8.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 12,
+              "program": "main_entry_point_8.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 18,
+              "program": "main_entry_point_8.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 12,
+            "program": "main_entry_point_8.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 18,
+            "program": "main_entry_point_8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "main_entry_point_8.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 18,
+          "program": "main_entry_point_8.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "main_entry_point_8.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "main_entry_point_8.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "main_entry_point_8.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "main_entry_point_8.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "main_entry_point_8.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 14,
+                      "program": "main_entry_point_8.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "i",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "FixedArray",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 19,
+                                "program": "main_entry_point_8.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 29,
+                                "program": "main_entry_point_8.ets"
+                              }
+                            }
+                          },
+                          "typeParams": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "TTT",
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 30,
+                                        "program": "main_entry_point_8.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 33,
+                                        "program": "main_entry_point_8.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 30,
+                                      "program": "main_entry_point_8.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 33,
+                                      "program": "main_entry_point_8.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 30,
+                                    "program": "main_entry_point_8.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 33,
+                                    "program": "main_entry_point_8.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 29,
+                                "program": "main_entry_point_8.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 34,
+                                "program": "main_entry_point_8.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 19,
+                              "program": "main_entry_point_8.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 34,
+                              "program": "main_entry_point_8.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 19,
+                            "program": "main_entry_point_8.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 34,
+                            "program": "main_entry_point_8.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 15,
+                          "program": "main_entry_point_8.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 34,
+                          "program": "main_entry_point_8.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 15,
+                        "program": "main_entry_point_8.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 34,
+                        "program": "main_entry_point_8.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 37,
+                      "program": "main_entry_point_8.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 41,
+                      "program": "main_entry_point_8.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": null,
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "main_entry_point_8.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 12,
+                          "program": "main_entry_point_8.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 42,
+                      "program": "main_entry_point_8.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "main_entry_point_8.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "main_entry_point_8.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "main_entry_point_8.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "main_entry_point_8.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "main_entry_point_8.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "main_entry_point_8.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "main_entry_point_8.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "main_entry_point_8.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "main_entry_point_8.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "main_entry_point_8.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "main_entry_point_8.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "main_entry_point_8.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "main_entry_point_8.ets"
+    }
+  }
+}

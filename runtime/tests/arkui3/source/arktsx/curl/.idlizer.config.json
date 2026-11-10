@@ -1,0 +1,12 @@
+{
+    "name": "arktsx.curl",
+    "nativeModule": "framework.CurlNativeModule",
+    "generated": {
+        "output": "./lib/generated"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ]
+    }
+}

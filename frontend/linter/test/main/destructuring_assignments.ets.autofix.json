@@ -1,0 +1,878 @@
+{
+    "copyright": [
+        "Copyright (c) 2023-2024 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 18,
+            "column": 5,
+            "endLine": 18,
+            "endColumn": 9,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 11,
+            "endLine": 18,
+            "endColumn": 16,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 2,
+            "endLine": 19,
+            "endColumn": 44,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructObj_1 = { a: 100, b: 200, s: 'bar' }",
+                    "start": 697,
+                    "end": 741,
+                    "line": 19,
+                    "column": 2,
+                    "endLine": 19,
+                    "endColumn": 44
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructObj_1.a;\nb = GeneratedDestructObj_1.b;\ns = GeneratedDestructObj_1.s;\n",
+                    "start": 742,
+                    "end": 742,
+                    "line": 19,
+                    "column": 2,
+                    "endLine": 19,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 16,
+            "endLine": 19,
+            "endColumn": 17,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 2,
+            "endLine": 20,
+            "endColumn": 18,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 16,
+            "endLine": 20,
+            "endColumn": 17,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 2,
+            "endLine": 21,
+            "endColumn": 33,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 7,
+            "endLine": 21,
+            "endColumn": 14,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 2,
+            "endLine": 22,
+            "endColumn": 56,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructObj_2 = { a: 1, b: { c: 3, d: 'baz' } }",
+                    "start": 841,
+                    "end": 897,
+                    "line": 22,
+                    "column": 2,
+                    "endLine": 22,
+                    "endColumn": 56
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructObj_2.a;\n({ c, d: s } = GeneratedDestructObj_2.b);\n",
+                    "start": 898,
+                    "end": 898,
+                    "line": 22,
+                    "column": 2,
+                    "endLine": 22,
+                    "endColumn": 56
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 26,
+            "endLine": 22,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 37,
+            "endLine": 22,
+            "endColumn": 38,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 2,
+            "endLine": 23,
+            "endColumn": 56,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 12,
+            "endLine": 23,
+            "endColumn": 19,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 26,
+            "endLine": 23,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 10,
+            "endLine": 26,
+            "endColumn": 11,
+            "problem": "ObjectLiteralNoContextType",
+            "autofix": [
+                {
+                    "start": 978,
+                    "end": 978,
+                    "replacementText": "interface GeneratedObjectLiteralInterface_1 {\n    a: number;\n    b: number;\n}\n",
+                    "line": 26,
+                    "column": 10,
+                    "endLine": 26,
+                    "endColumn": 11
+                },
+                {
+                    "start": 1010,
+                    "end": 1024,
+                    "replacementText": "({ a: 1, b: 2 } as GeneratedObjectLiteralInterface_1)",
+                    "line": 26,
+                    "column": 10,
+                    "endLine": 26,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 2,
+            "endLine": 28,
+            "endColumn": 24,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructObj_3 = getObject()",
+                    "start": 1028,
+                    "end": 1052,
+                    "line": 28,
+                    "column": 2,
+                    "endLine": 28,
+                    "endColumn": 24
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructObj_3.a;\nb = GeneratedDestructObj_3.b;\n",
+                    "start": 1053,
+                    "end": 1053,
+                    "line": 28,
+                    "column": 2,
+                    "endLine": 28,
+                    "endColumn": 24
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 1,
+            "endLine": 31,
+            "endColumn": 25,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructArray_1",
+                    "start": 1088,
+                    "end": 1097,
+                    "line": 31,
+                    "column": 1,
+                    "endLine": 31,
+                    "endColumn": 25
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructArray_1[0];\nb = GeneratedDestructArray_1[1];\nc = GeneratedDestructArray_1[2];\n",
+                    "start": 1113,
+                    "end": 1113,
+                    "line": 31,
+                    "column": 1,
+                    "endLine": 31,
+                    "endColumn": 25
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 1,
+            "endLine": 32,
+            "endColumn": 15,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 1,
+            "endLine": 33,
+            "endColumn": 58,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructArray_2",
+                    "start": 1130,
+                    "end": 1160,
+                    "line": 33,
+                    "column": 1,
+                    "endLine": 33,
+                    "endColumn": 58
+                },
+                {
+                    "replacementText": "\n[a1, a2] = GeneratedDestructArray_2[0];\n[b1, b2] = GeneratedDestructArray_2[1];\n[c1, c2] = GeneratedDestructArray_2[2];\n",
+                    "start": 1188,
+                    "end": 1188,
+                    "line": 33,
+                    "column": 1,
+                    "endLine": 33,
+                    "endColumn": 58
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 1,
+            "endLine": 34,
+            "endColumn": 16,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructArray_3",
+                    "start": 1191,
+                    "end": 1197,
+                    "line": 34,
+                    "column": 1,
+                    "endLine": 34,
+                    "endColumn": 16
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructArray_3[0];\nb = GeneratedDestructArray_3[1];\n",
+                    "start": 1207,
+                    "end": 1207,
+                    "line": 34,
+                    "column": 1,
+                    "endLine": 34,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 1,
+            "endLine": 35,
+            "endColumn": 39,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 8,
+            "endLine": 35,
+            "endColumn": 15,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 1,
+            "endLine": 36,
+            "endColumn": 42,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 1,
+            "endLine": 37,
+            "endColumn": 46,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 12,
+            "endLine": 37,
+            "endColumn": 19,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 40,
+            "column": 1,
+            "endLine": 40,
+            "endColumn": 17,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 1,
+            "endLine": 41,
+            "endColumn": 21,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 5,
+            "endLine": 41,
+            "endColumn": 12,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 1,
+            "endLine": 44,
+            "endColumn": 20,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructArray_4",
+                    "start": 1505,
+                    "end": 1511,
+                    "line": 44,
+                    "column": 1,
+                    "endLine": 44,
+                    "endColumn": 20
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructArray_4[0];\nb = GeneratedDestructArray_4[1];\n",
+                    "start": 1525,
+                    "end": 1525,
+                    "line": 44,
+                    "column": 1,
+                    "endLine": 44,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 47,
+            "column": 1,
+            "endLine": 47,
+            "endColumn": 16,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 50,
+            "column": 1,
+            "endLine": 50,
+            "endColumn": 23,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 53,
+            "column": 30,
+            "endLine": 53,
+            "endColumn": 31,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 1705,
+                    "end": 1705,
+                    "replacementText": "interface GeneratedTypeLiteralInterface_1 {\n    e: number;\n}\n",
+                    "line": 53,
+                    "column": 30,
+                    "endLine": 53,
+                    "endColumn": 31
+                },
+                {
+                    "start": 1734,
+                    "end": 1747,
+                    "replacementText": "GeneratedTypeLiteralInterface_1",
+                    "line": 53,
+                    "column": 30,
+                    "endLine": 53,
+                    "endColumn": 31
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 53,
+            "column": 45,
+            "endLine": 53,
+            "endColumn": 46,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 1,
+            "endLine": 54,
+            "endColumn": 51,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 29,
+            "endLine": 54,
+            "endColumn": 50,
+            "problem": "ArrayLiteralNoContextType",
+            "suggest": "",
+            "rule": "Array literals must contain elements of only inferrable types (arkts-no-noninferrable-arr-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 30,
+            "endLine": 54,
+            "endColumn": 31,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 41,
+            "endLine": 54,
+            "endColumn": 42,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 55,
+            "column": 1,
+            "endLine": 55,
+            "endColumn": 42,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 55,
+            "column": 18,
+            "endLine": 55,
+            "endColumn": 22,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 1,
+            "endLine": 56,
+            "endColumn": 38,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 8,
+            "endLine": 56,
+            "endColumn": 19,
+            "problem": "SpreadOperator",
+            "suggest": "",
+            "rule": "It is possible to spread only arrays or classes derived from arrays into the rest parameter or array literals (arkts-no-spread)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 23,
+            "endLine": 56,
+            "endColumn": 38,
+            "problem": "ArrayLiteralNoContextType",
+            "suggest": "",
+            "rule": "Array literals must contain elements of only inferrable types (arkts-no-noninferrable-arr-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 30,
+            "endLine": 56,
+            "endColumn": 31,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 58,
+            "column": 2,
+            "endLine": 58,
+            "endColumn": 41,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructObj_4 = { a: 1, b: [2, 3] }",
+                    "start": 1917,
+                    "end": 1958,
+                    "line": 58,
+                    "column": 2,
+                    "endLine": 58,
+                    "endColumn": 41
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructObj_4.a;\n[c, d] = GeneratedDestructObj_4.b;\n",
+                    "start": 1959,
+                    "end": 1959,
+                    "line": 58,
+                    "column": 2,
+                    "endLine": 58,
+                    "endColumn": 41
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 58,
+            "column": 22,
+            "endLine": 58,
+            "endColumn": 23,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 59,
+            "column": 2,
+            "endLine": 65,
+            "endColumn": 44,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructObj_5 = { a: 10, b: { s: 'foo', c: [30, 40] } }",
+                    "start": 1970,
+                    "end": 2056,
+                    "line": 59,
+                    "column": 2,
+                    "endLine": 65,
+                    "endColumn": 44
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructObj_5.a;\n({\n    s,\n    c: [d, f],\n  } = GeneratedDestructObj_5.b);\n",
+                    "start": 2057,
+                    "end": 2057,
+                    "line": 59,
+                    "column": 2,
+                    "endLine": 65,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 5,
+            "endLine": 65,
+            "endColumn": 6,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 17,
+            "endLine": 65,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 2,
+            "endLine": 68,
+            "endColumn": 48,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 20,
+            "endLine": 68,
+            "endColumn": 21,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 2,
+            "endLine": 69,
+            "endColumn": 60,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 30,
+            "endLine": 69,
+            "endColumn": 31,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 41,
+            "endLine": 69,
+            "endColumn": 42,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 2,
+            "endLine": 70,
+            "endColumn": 45,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 26,
+            "endLine": 70,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 2,
+            "endLine": 77,
+            "endColumn": 44,
+            "problem": "DestructuringAssignment",
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 77,
+            "column": 5,
+            "endLine": 77,
+            "endColumn": 6,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 77,
+            "column": 17,
+            "endLine": 77,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 87,
+            "column": 2,
+            "endLine": 87,
+            "endColumn": 23,
+            "problem": "DestructuringAssignment",
+            "autofix": [
+                {
+                    "replacementText": "let GeneratedDestructObj_6 = new C()",
+                    "start": 2507,
+                    "end": 2530,
+                    "line": 87,
+                    "column": 2,
+                    "endLine": 87,
+                    "endColumn": 23
+                },
+                {
+                    "replacementText": "\na = GeneratedDestructObj_6.a;\nb = GeneratedDestructObj_6.b;\ns = GeneratedDestructObj_6.s;\n",
+                    "start": 2531,
+                    "end": 2531,
+                    "line": 87,
+                    "column": 2,
+                    "endLine": 87,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring assignment is not supported (arkts-no-destruct-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 2,
+            "endLine": 32,
+            "endColumn": 3,
+            "problem": "StrictDiagnostic",
+            "suggest": "Type 'undefined' is not assignable to type 'number'.",
+            "rule": "Type 'undefined' is not assignable to type 'number'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 5,
+            "endLine": 32,
+            "endColumn": 6,
+            "problem": "StrictDiagnostic",
+            "suggest": "Type 'undefined' is not assignable to type 'number'.",
+            "rule": "Type 'undefined' is not assignable to type 'number'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 8,
+            "endLine": 32,
+            "endColumn": 9,
+            "problem": "StrictDiagnostic",
+            "suggest": "Type 'undefined' is not assignable to type 'number'.",
+            "rule": "Type 'undefined' is not assignable to type 'number'.",
+            "severity": "ERROR"
+        }
+    ]
+}

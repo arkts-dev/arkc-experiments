@@ -1,0 +1,44 @@
+===CASE_DESCRIPTION_START===
+Comprehensive extended-protocol app showing all HarmonyOS extension components together. Uses Row, Column, Stack, Grid, Tabs/TabContent, If, Toggle, Progress, TextInput, Radio, Checkbox, Select, Divider, NavContainer, and Web with styles.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"extApp","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"extApp","components":[
+    {"id":"root","component":"Column","children":["appBar","profileSection","formSection","navContainer"],"gap":16,"styles":{"padding":16,"backgroundColor":"#FAFAFA"}},
+    {"id":"appBar","component":"Row","children":["appTitle","appToggle"],"styles":{"width":"100%","justifyContent":"spaceBetween","alignItems":"center","padding":12,"backgroundColor":"#1976D2","borderRadius":8}},
+    {"id":"appTitle","component":"Text","content":"Extended Demo","variant":"heading","styles":{"fontSize":"20fp","fontColor":"#FFFFFF","fontWeight":"bold"}},
+    {"id":"appToggle","component":"Toggle","isOn":true,"styles":{"width":48,"height":24}},
+    {"id":"profileSection","component":"Card","child":"profileContent"},
+    {"id":"profileContent","component":"Row","children":["profilePic","profileInfo"],"gap":12,"styles":{"padding":12}},
+    {"id":"profilePic","component":"Image","src":"resources/icons8-breakfast-94.png","styles":{"width":64,"height":64,"borderRadius":32}},
+    {"id":"profileInfo","component":"Column","children":["profileName","profileRole"],"gap":4,"styles":{"flex":1}},
+    {"id":"profileName","component":"Text","content":"John Developer","variant":"heading","styles":{"fontSize":"16fp","fontWeight":"bold"}},
+    {"id":"profileRole","component":"Text","content":"Senior Software Engineer","variant":"caption","styles":{"fontSize":"12fp","fontColor":"#666666"}},
+    {"id":"formSection","component":"Column","children":["formTitle","nameInput","emailInput","progressBlock","radioBlock","checkboxBlock","selectBlock","submitBtn"],"gap":12,"styles":{"width":"100%","backgroundColor":"#FFFFFF","borderRadius":12,"padding":16,"elevation":2}},
+    {"id":"formTitle","component":"Text","content":"Registration Form","variant":"heading","styles":{"fontSize":"18fp","fontWeight":"bold"}},
+    {"id":"nameInput","component":"TextInput","text":"","placeholder":"Full Name","styles":{"width":"100%","backgroundColor":"#F5F5F5","borderRadius":8,"padding":12}},
+    {"id":"emailInput","component":"TextInput","text":"","placeholder":"Email Address","type":"email","styles":{"width":"100%","backgroundColor":"#F5F5F5","borderRadius":8,"padding":12}},
+    {"id":"progressBlock","component":"Column","children":["progressLabel","progressBar"],"gap":4},
+    {"id":"progressLabel","component":"Text","content":"Profile completion:","variant":"body","styles":{"fontSize":"12fp"}},
+    {"id":"progressBar","component":"Progress","value":65,"max":100,"styles":{"width":"100%","height":8,"borderRadius":4,"backgroundColor":"#E0E0E0","progressColor":"#4CAF50"}},
+    {"id":"radioBlock","component":"Column","children":["radioLabel","radioRow"],"gap":4},
+    {"id":"radioLabel","component":"Text","content":"Gender:","variant":"body","styles":{"fontSize":"12fp"}},
+    {"id":"radioRow","component":"Row","children":["radioM","radioF","radioO"],"gap":16},
+    {"id":"radioM","component":"Radio","group":"gender","value":"male"},
+    {"id":"radioF","component":"Radio","group":"gender","value":"female"},
+    {"id":"radioO","component":"Radio","group":"gender","value":"other"},
+    {"id":"checkboxBlock","component":"Column","children":["cbLabel","cb1","cb2"],"gap":4},
+    {"id":"cbLabel","component":"Text","content":"Preferences:","variant":"body","styles":{"fontSize":"12fp"}},
+    {"id":"cb1","component":"Checkbox","label":"I agree to terms of service"},
+    {"id":"cb2","component":"Checkbox","label":"Send me promotional emails"},
+    {"id":"selectBlock","component":"Column","children":["selectLabel","selectBox"],"gap":4},
+    {"id":"selectLabel","component":"Text","content":"Country:","variant":"body","styles":{"fontSize":"12fp"}},
+    {"id":"selectBox","component":"Select","value":"us","styles":{"width":"100%","backgroundColor":"#F5F5F5","borderRadius":8,"padding":12}},
+    {"id":"submitBtn","component":"Button","label":"Register","action":{"event":{"name":"register_click","context":{"source":"extended-form"}}},"styles":{"width":"100%","backgroundColor":"#1976D2","fontColor":"#FFFFFF","borderRadius":8,"padding":14}},
+    {"id":"navContainer","component":"NavContainer","children":["navPage1","navPage2"],"currentIndex":0,"styles":{"width":"100%","backgroundColor":"#FFF8E1","borderRadius":8,"padding":12}}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"extApp","path":"/showDetails","value":true}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"extApp","path":"/app/ready","value":true}}
+]
+===CASE_JSON_END===

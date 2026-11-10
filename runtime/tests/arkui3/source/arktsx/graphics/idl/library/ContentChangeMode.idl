@@ -1,0 +1,6 @@
+package ContentChangeMode;
+
+dictionary ContentChangeMode {
+    number DISCARD = 0;
+    number RETAIN = 1;
+};

@@ -1,0 +1,34 @@
+package CurlMulti;
+import Curl.CurlMCode as CurlMCode;
+import CurlEasy.CurlEasy as CurlEasy;
+import CurlMsg.CurlMsg as CurlMsg;
+
+interface CurlMulti {
+    // Handle management
+    static CurlMulti init();
+    CurlMCode cleanup();
+
+    // Easy handle management
+    CurlMCode add_handle(CurlEasy easy);
+    CurlMCode remove_handle(CurlEasy easy);
+
+    // Performance
+    [ForceContext]
+    CurlMCode perform(Out<i32> running_handles);
+
+    // Polling/waiting
+    CurlMCode wait(pointer extra_fds, i32 extra_nfds, i32 timeout_ms, Out<i32> ret);
+    CurlMCode poll(pointer extra_fds, i32 extra_nfds, i32 timeout_ms, Out<i32> ret);
+    CurlMCode wakeup();
+
+    // Socket operations
+    CurlMCode socket_action(i32 sockfd, i32 ev_bitmask, Out<i32> running_handles);
+    CurlMCode assign(i32 sockfd, pointer sockptr);
+
+    // Info reading
+    (CurlMsg or undefined) info_read(Out<i32> msgs_in_queue);
+
+    // Option setting
+    CurlMCode setopt_int64(i32 option, i64 value);
+    CurlMCode setopt(i32 option, pointer value);
+};

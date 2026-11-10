@@ -1,0 +1,12 @@
+# Line-ending policy for the SDK bin/ proxy scripts.
+#
+# The bash proxy must keep LF endings — CRLF would break the shebang on
+# Unix checkouts. The .bat proxy must keep CRLF endings so cmd.exe parses
+# labels and multi-line constructs correctly on Windows.
+
+bin/android-bundle-resources     text eol=lf
+bin/android-bundle-resources.bat text eol=crlf
+bin/arkts                        text eol=lf
+bin/arkts.bat                    text eol=crlf
+bin/arkui3                       text eol=lf
+bin/arkui3.bat                   text eol=crlf

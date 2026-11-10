@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "target": "esnext",
+        "lib": ["esnext"],
+        "module": "CommonJS",
+        "moduleResolution": "node",
+        "sourceMap": true,
+        "noEmitOnError": true,
+        "strict": true,
+        "removeComments": false,
+        "outDir": "lib",
+        "rootDir": "src",
+        "types": ["node"]
+    },
+    "include": ["src"]
+}

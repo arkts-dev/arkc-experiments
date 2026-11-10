@@ -1,0 +1,480 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "a",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "member_expression_9.ts"
+              },
+              "end": {
+                "line": 17,
+                "column": 6,
+                "program": "member_expression_9.ts"
+              }
+            }
+          },
+          "init": {
+            "type": "ObjectExpression",
+            "properties": [
+              {
+                "type": "Property",
+                "method": false,
+                "shorthand": false,
+                "computed": false,
+                "key": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 10,
+                      "program": "member_expression_9.ts"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 13,
+                      "program": "member_expression_9.ts"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "ObjectExpression",
+                  "properties": [
+                    {
+                      "type": "Property",
+                      "method": false,
+                      "shorthand": false,
+                      "computed": false,
+                      "key": {
+                        "type": "Identifier",
+                        "name": "bar",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 17,
+                            "program": "member_expression_9.ts"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "member_expression_9.ts"
+                          }
+                        }
+                      },
+                      "value": {
+                        "type": "ObjectExpression",
+                        "properties": [
+                          {
+                            "type": "Property",
+                            "method": false,
+                            "shorthand": false,
+                            "computed": false,
+                            "key": {
+                              "type": "Identifier",
+                              "name": "baz",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 24,
+                                  "program": "member_expression_9.ts"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 27,
+                                  "program": "member_expression_9.ts"
+                                }
+                              }
+                            },
+                            "value": {
+                              "type": "NumberLiteral",
+                              "value": 5,
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 30,
+                                  "program": "member_expression_9.ts"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 31,
+                                  "program": "member_expression_9.ts"
+                                }
+                              }
+                            },
+                            "kind": "init",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 24,
+                                "program": "member_expression_9.ts"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 31,
+                                "program": "member_expression_9.ts"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "member_expression_9.ts"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 32,
+                            "program": "member_expression_9.ts"
+                          }
+                        }
+                      },
+                      "kind": "init",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "member_expression_9.ts"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 32,
+                          "program": "member_expression_9.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "member_expression_9.ts"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 33,
+                      "program": "member_expression_9.ts"
+                    }
+                  }
+                },
+                "kind": "init",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 10,
+                    "program": "member_expression_9.ts"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 33,
+                    "program": "member_expression_9.ts"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "member_expression_9.ts"
+              },
+              "end": {
+                "line": 17,
+                "column": 34,
+                "program": "member_expression_9.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 5,
+              "program": "member_expression_9.ts"
+            },
+            "end": {
+              "line": 17,
+              "column": 34,
+              "program": "member_expression_9.ts"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "member_expression_9.ts"
+        },
+        "end": {
+          "line": 17,
+          "column": 35,
+          "program": "member_expression_9.ts"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "b",
+            "typeAnnotation": {
+              "type": "TSNumberKeyword",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "member_expression_9.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "member_expression_9.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "member_expression_9.ts"
+              },
+              "end": {
+                "line": 18,
+                "column": 6,
+                "program": "member_expression_9.ts"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 5,
+              "program": "member_expression_9.ts"
+            },
+            "end": {
+              "line": 18,
+              "column": 6,
+              "program": "member_expression_9.ts"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "member_expression_9.ts"
+        },
+        "end": {
+          "line": 18,
+          "column": 15,
+          "program": "member_expression_9.ts"
+        }
+      }
+    },
+    {
+      "type": "ExpressionStatement",
+      "expression": {
+        "type": "AssignmentExpression",
+        "operator": "=",
+        "left": {
+          "type": "Identifier",
+          "name": "b",
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 1,
+              "program": "member_expression_9.ts"
+            },
+            "end": {
+              "line": 19,
+              "column": 2,
+              "program": "member_expression_9.ts"
+            }
+          }
+        },
+        "right": {
+          "type": "ChainExpression",
+          "expression": {
+            "type": "MemberExpression",
+            "object": {
+              "type": "MemberExpression",
+              "object": {
+                "type": "MemberExpression",
+                "object": {
+                  "type": "Identifier",
+                  "name": "a",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 5,
+                      "program": "member_expression_9.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 6,
+                      "program": "member_expression_9.ts"
+                    }
+                  }
+                },
+                "property": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 7,
+                      "program": "member_expression_9.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 10,
+                      "program": "member_expression_9.ts"
+                    }
+                  }
+                },
+                "computed": false,
+                "optional": false,
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 5,
+                    "program": "member_expression_9.ts"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 10,
+                    "program": "member_expression_9.ts"
+                  }
+                }
+              },
+              "property": {
+                "type": "Identifier",
+                "name": "bar",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 12,
+                    "program": "member_expression_9.ts"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 15,
+                    "program": "member_expression_9.ts"
+                  }
+                }
+              },
+              "computed": false,
+              "optional": true,
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "member_expression_9.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 15,
+                  "program": "member_expression_9.ts"
+                }
+              }
+            },
+            "property": {
+              "type": "Identifier",
+              "name": "baz",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 16,
+                  "program": "member_expression_9.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 19,
+                  "program": "member_expression_9.ts"
+                }
+              }
+            },
+            "computed": false,
+            "optional": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "member_expression_9.ts"
+              },
+              "end": {
+                "line": 19,
+                "column": 19,
+                "program": "member_expression_9.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 5,
+              "program": "member_expression_9.ts"
+            },
+            "end": {
+              "line": 19,
+              "column": 19,
+              "program": "member_expression_9.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 1,
+            "program": "member_expression_9.ts"
+          },
+          "end": {
+            "line": 19,
+            "column": 19,
+            "program": "member_expression_9.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "member_expression_9.ts"
+        },
+        "end": {
+          "line": 19,
+          "column": 20,
+          "program": "member_expression_9.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "member_expression_9.ts"
+    },
+    "end": {
+      "line": 20,
+      "column": 1,
+      "program": "member_expression_9.ts"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+fatal:
+
+- name: ASSIGN_PROFILE_INFO_FAILED
+  id: 23
+  message: "AssignProfileInfo failed"
+
+- name: COMPILE_FAILED
+  id: 21
+  message: "Failed to compile from {} to {}"
+
+- name: DUMP_ETS_INVALID_EXT
+  id: 8
+  message: "--dump-ets-src-* option is valid only with ETS extension"
+
+- name: EMIT_FAILED
+  id: 22
+  message: "Failed to emit binary data: {}"
+
+- name: EMPTY_IMPORT_PATH
+  id: 15
+  message: "Import path cannot be empty"
+
+- name: EVAL_MODE_NOT_SINGLE_INPUT
+  id: 5
+  message: "When compiling with --debugger-eval-mode single input file must be provided"
+
+- name: FILE_RUNTIME_NAME_CLASH
+  id: 18
+  message: "Files '{}' and '{}' have the same runtime name '{}'"
+
+- name: GENERATE_DYNAMIC_DECLARATIONS
+  id: 24
+  message: "--output-dets and --output-ets options must be set together."
+
+- name: IMPORT_CANT_FIND_PREFIX
+  id: 16
+  message: "Can't find prefix for '{}' in {}"
+
+- name: INVALID_ARKTSCONFIG
+  id: 13
+  message: "Invalid ArkTsConfig: {}"
+
+- name: JS_UNSUPPORTED
+  id: 11
+  message: "js extension is not supported within current build"
+
+- name: MISSING_OUTPUT_FILE
+  id: 25
+  message: "Output file path must be specified."
+
+- name: MODULE_INVALID_EXT
+  id: 7
+  message: "--module is not supported for this extension."
+
+- name: NO_CACHE_DIRECTORY
+  id: 27
+  message: "No cache directory in arktsconfig {}."
+
+- name: NO_INPUT
+  id: 3
+  message: "No files to compile"
+
+- name: OPEN_FAILED
+  id: 2
+  message: "Failed to open file: {}"
+
+- name: OPEN_FAILED_ARKTSCONF
+  id: 12
+  message: "Failed to open arktsconfig: {}"
+
+- name: OPEN_FOLDER_FAILED
+  id: 17
+  message: "Cannot open folder: {}"
+
+- name: PLUGIN_LOAD_FAILED
+  id: 4
+  message: "Failed to load plugin {}"
+
+- name: PROJECT_EXT_NOT_ETS
+  id: 9
+  message: "Error: only '--extension=ets' is supported for project compilation mode."
+
+- name: PROJ_COMP_WITH_OUTPUT
+  id: 6
+  message: "When compiling in project mode --output key is not needed"
+
+- name: SIMULTANEOUSLY_MARK_FAILED
+  id: 26
+  message: "Simultaneous compilation does not work because of an input file path error."
+
+- name: SOURCE_OUTSIDE_ETS_PATH
+  id: 20
+  message: "Source file {} outside ets-path"
+
+- name: TBD1
+  id: 1
+  message: .
+
+- name: UNKNOWN_EXT
+  id: 10
+  message: "Unknown extension of sourcefile, set the '--extension' option or change the file extension (available options:
+    js, ts, as, ets)"
+
+- name: UNRESOLVED_MODULE
+  id: 14
+  message: "Unresolved module name for path: '{}'"
+
+- name: UNSUPPORTED_FILE_NAME
+  id: 44
+  message: "Module name '{}' contains invalid characters: ':'"
+
+- name: UNSUPPORTED_IMPORT_WITH_METADATA
+  id: 64778
+  message: "Importing module with metadata recorded is not supported yet: '{}'"
+
+- name: UNSUPPORTED_PATH
+  id: 19
+  message: "Not supported path: {}"
+
+graveyard: []
+# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

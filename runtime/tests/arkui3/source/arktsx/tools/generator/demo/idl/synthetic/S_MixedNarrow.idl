@@ -1,0 +1,20 @@
+package S_MixedNarrow;
+
+// TESTS: Mix of narrow integer types — all n4i in voting → Int32 buffer.
+// Expected buffer kind: Int32 (n4i wins).
+// Total slots: 5 x Int32.
+//
+// TODO: i8 is not yet wired into the code emitter.  Original first field was:
+//     attribute i8   byte_val;
+// Uncomment and remove the i16 workaround below once i8 is supported.
+// Workaround: extra i16 field — i16 is n4i just like i8 in the voting, so
+// the Int32 buffer-kind result is identical.
+[DataClass]
+interface S_MixedNarrow {
+    // attribute i8   byte_val;  // TODO: uncomment when i8 is supported
+    attribute i16  byte_val;    // workaround: i16 preserves n4i vote
+    attribute i16  short_val;
+    attribute i32  int_val;
+    attribute u16  ushort_val;
+    attribute u32  uint_val;
+};

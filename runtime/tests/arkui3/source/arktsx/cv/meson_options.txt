@@ -1,0 +1,10 @@
+option('vm_kind', type : 'string', value: '',
+    description : 'VM type')
+option('ndk_dir', type : 'string', value : '',
+    description : 'A path to NDK root')
+option('jdk_dir', type : 'string', value : '',
+    description : 'A path to JDK root')
+option('oh_sk_log_to_file', type : 'string', value: 'false',
+       description : 'OHOS log to file')
+option('inference_backend', type: 'combo', choices: ['ncnn', 'none'], value: 'ncnn',
+       description: 'On-device neural inference runtime. Swappable without changing the ArkTS API.')

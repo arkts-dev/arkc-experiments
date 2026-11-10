@@ -1,0 +1,8 @@
+package ColorChannel;
+
+dictionary ColorChannel {
+    number R = 0;
+    number G = 1;
+    number B = 2;
+    number A = 3;
+};

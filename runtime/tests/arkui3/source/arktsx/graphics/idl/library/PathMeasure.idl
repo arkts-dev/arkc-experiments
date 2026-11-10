@@ -1,0 +1,23 @@
+package PathMeasure;
+
+import Path.Path as Path;
+import RSXForm.RSXform as RSXform;
+import Point.Point as Point;
+import Matrix33.Matrix33 as Matrix33;
+
+[Entity=Class]
+interface PathMeasure {
+    [Accessor=Getter]
+    attribute f32 length;
+    [Accessor=Getter]
+    attribute boolean closed;
+    static PathMeasure make();
+    static PathMeasure makePath(Path path, boolean forceClosed, optional f32 resScale);
+    void setPath(Path path, boolean forceClosed);
+    (Point or undefined) getPosition(f32 distance);
+    (Point or undefined) getTangent(f32 distance);
+    (RSXform or undefined) getRSXform(f32 distance);
+    (Matrix33 or undefined) getMatrix(f32 distance, boolean getPosition, boolean getTangent);
+    (Path or undefined) getSegment(f32 startD, f32 endD, boolean startWithMoveTo);
+    boolean nextContour();
+};

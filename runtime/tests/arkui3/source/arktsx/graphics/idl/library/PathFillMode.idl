@@ -1,0 +1,8 @@
+package PathFillMode;
+
+dictionary PathFillMode {
+    number WINDING = 0;
+    number EVEN_ODD = 1;
+    number INVERSE_WINDING = 2;
+    number INVERSE_EVEN_ODD = 3;
+};

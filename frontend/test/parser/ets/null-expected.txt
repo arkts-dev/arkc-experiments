@@ -1,0 +1,2314 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "cls",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "null.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 10,
+              "program": "null.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 12,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "null.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "null.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "null.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 13,
+            "program": "null.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "null.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 13,
+          "program": "null.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "null.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "null.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "b",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSUnionType",
+              "types": [
+                {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "cls",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 9,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 12,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 9,
+                        "program": "null.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 12,
+                        "program": "null.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 9,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 12,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                {
+                  "type": "ETSNullType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 15,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 19,
+                      "program": "null.ets"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 9,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 19,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "null.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 22,
+                "program": "null.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "cls",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 9,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 12,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 9,
+                    "program": "null.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 12,
+                    "program": "null.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 9,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 12,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "null.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 15,
+                "program": "null.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 13,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 10,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 13,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "arg",
+                      "typeAnnotation": {
+                        "type": "ETSUnionType",
+                        "types": [
+                          {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "cls",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 19,
+                                    "program": "null.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 22,
+                                    "program": "null.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 19,
+                                  "program": "null.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 22,
+                                  "program": "null.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 19,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 22,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "ETSNullType",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 25,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 19,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 29,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 14,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 29,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 14,
+                        "program": "null.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 29,
+                        "program": "null.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 33,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 37,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 38,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 10,
+                    "program": "null.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "null.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 1,
+                "program": "null.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "null.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 14,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 10,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 14,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 18,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 22,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 8,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 11,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 12,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 8,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "c",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 11,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 12,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "typeAnnotation": {
+                              "type": "ETSUnionType",
+                              "types": [
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "cls",
+                                      "loc": {
+                                        "start": {
+                                          "line": 28,
+                                          "column": 13,
+                                          "program": "null.ets"
+                                        },
+                                        "end": {
+                                          "line": 28,
+                                          "column": 16,
+                                          "program": "null.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 13,
+                                        "program": "null.ets"
+                                      },
+                                      "end": {
+                                        "line": 28,
+                                        "column": 16,
+                                        "program": "null.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 13,
+                                      "program": "null.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 16,
+                                      "program": "null.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ETSNullType",
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 19,
+                                      "program": "null.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 23,
+                                      "program": "null.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 13,
+                                  "program": "null.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 23,
+                                  "program": "null.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 10,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 26,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 30,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 9,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 30,
+                              "program": "null.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 31,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "cls",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 13,
+                                      "program": "null.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 16,
+                                      "program": "null.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 13,
+                                    "program": "null.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 16,
+                                    "program": "null.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 13,
+                                  "program": "null.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 16,
+                                  "program": "null.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 10,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "cls",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 23,
+                                      "program": "null.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 26,
+                                      "program": "null.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 23,
+                                    "program": "null.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 26,
+                                    "program": "null.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 23,
+                                  "program": "null.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 26,
+                                  "program": "null.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 19,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 29,
+                              "program": "null.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 29,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 8,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 10,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 31,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 31,
+                            "column": 11,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 12,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 8,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "f",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 10,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 32,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 32,
+                            "column": 11,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 12,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 34,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 8,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 13,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 34,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 34,
+                            "column": 14,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 15,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 35,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 8,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "cls",
+                                  "loc": {
+                                    "start": {
+                                      "line": 35,
+                                      "column": 13,
+                                      "program": "null.ets"
+                                    },
+                                    "end": {
+                                      "line": 35,
+                                      "column": 16,
+                                      "program": "null.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 35,
+                                    "column": 13,
+                                    "program": "null.ets"
+                                  },
+                                  "end": {
+                                    "line": 35,
+                                    "column": 16,
+                                    "program": "null.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 13,
+                                  "program": "null.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 16,
+                                  "program": "null.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 9,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 19,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 35,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 35,
+                            "column": 19,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 20,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertEQ",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 37,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 37,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 23,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 25,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 37,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 37,
+                            "column": 30,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 37,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 37,
+                          "column": 31,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 38,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 38,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertNE",
+                            "loc": {
+                              "start": {
+                                "line": 38,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 38,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 38,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 38,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "c",
+                            "loc": {
+                              "start": {
+                                "line": 38,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 38,
+                                "column": 23,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 38,
+                                "column": 25,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 38,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 38,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 38,
+                            "column": 30,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 31,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertNE",
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 26,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "Identifier",
+                            "name": "c",
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 28,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 39,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 39,
+                            "column": 30,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 31,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertEQ",
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 40,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 40,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 23,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 25,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 40,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 40,
+                            "column": 30,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 40,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 40,
+                          "column": 31,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertNE",
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "f",
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 23,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 25,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 29,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 41,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 41,
+                            "column": 30,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 41,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 41,
+                          "column": 31,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertEQ",
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 42,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 42,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 23,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 25,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 26,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 42,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 42,
+                            "column": 27,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 42,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 42,
+                          "column": 28,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 43,
+                                "column": 5,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 43,
+                                "column": 12,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertEQ",
+                            "loc": {
+                              "start": {
+                                "line": 43,
+                                "column": 13,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 43,
+                                "column": 21,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 43,
+                              "column": 5,
+                              "program": "null.ets"
+                            },
+                            "end": {
+                              "line": 43,
+                              "column": 21,
+                              "program": "null.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 43,
+                                "column": 22,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 43,
+                                "column": 26,
+                                "program": "null.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NullLiteral",
+                            "value": null,
+                            "loc": {
+                              "start": {
+                                "line": 43,
+                                "column": 28,
+                                "program": "null.ets"
+                              },
+                              "end": {
+                                "line": 43,
+                                "column": 32,
+                                "program": "null.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 43,
+                            "column": 5,
+                            "program": "null.ets"
+                          },
+                          "end": {
+                            "line": 43,
+                            "column": 33,
+                            "program": "null.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 43,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 43,
+                          "column": 34,
+                          "program": "null.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": null,
+                      "loc": {
+                        "start": {
+                          "line": 45,
+                          "column": 5,
+                          "program": "null.ets"
+                        },
+                        "end": {
+                          "line": 45,
+                          "column": 12,
+                          "program": "null.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 23,
+                      "program": "null.ets"
+                    },
+                    "end": {
+                      "line": 46,
+                      "column": 2,
+                      "program": "null.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 10,
+                    "program": "null.ets"
+                  },
+                  "end": {
+                    "line": 46,
+                    "column": 2,
+                    "program": "null.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "null.ets"
+                },
+                "end": {
+                  "line": 46,
+                  "column": 2,
+                  "program": "null.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 1,
+                "program": "null.ets"
+              },
+              "end": {
+                "line": 46,
+                "column": 2,
+                "program": "null.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "null.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "null.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "null.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "null.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "null.ets"
+    },
+    "end": {
+      "line": 47,
+      "column": 1,
+      "program": "null.ets"
+    }
+  }
+}

@@ -1,0 +1,840 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Baz",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 7,
+              "program": "test-class-constructor.ts"
+            },
+            "end": {
+              "line": 17,
+              "column": 10,
+              "program": "test-class-constructor.ts"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "constructor": {
+          "type": "MethodDefinition",
+          "key": {
+            "type": "Identifier",
+            "name": "constructor",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "test-class-constructor.ts"
+              },
+              "end": {
+                "line": 20,
+                "column": 16,
+                "program": "test-class-constructor.ts"
+              }
+            }
+          },
+          "kind": "constructor",
+          "static": false,
+          "optional": false,
+          "computed": false,
+          "value": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": null,
+              "generator": false,
+              "async": false,
+              "expression": false,
+              "params": [
+                {
+                  "type": "Identifier",
+                  "name": "s",
+                  "typeAnnotation": {
+                    "type": "TSStringKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 21,
+                        "program": "test-class-constructor.ts"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 27,
+                        "program": "test-class-constructor.ts"
+                      }
+                    }
+                  },
+                  "optional": true,
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 17,
+                      "program": "test-class-constructor.ts"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "test-class-constructor.ts"
+                    }
+                  }
+                },
+                {
+                  "type": "Identifier",
+                  "name": "n",
+                  "typeAnnotation": {
+                    "type": "TSNumberKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 33,
+                        "program": "test-class-constructor.ts"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 39,
+                        "program": "test-class-constructor.ts"
+                      }
+                    }
+                  },
+                  "optional": true,
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 29,
+                      "program": "test-class-constructor.ts"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 30,
+                      "program": "test-class-constructor.ts"
+                    }
+                  }
+                }
+              ],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [
+                  {
+                    "type": "ExpressionStatement",
+                    "expression": {
+                      "type": "AssignmentExpression",
+                      "operator": "=",
+                      "left": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 13,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "s",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 14,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 15,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 9,
+                            "program": "test-class-constructor.ts"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 15,
+                            "program": "test-class-constructor.ts"
+                          }
+                        }
+                      },
+                      "right": {
+                        "type": "LogicalExpression",
+                        "operator": "||",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "s",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 18,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 19,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "StringLiteral",
+                          "value": "",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 23,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 25,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 18,
+                            "program": "test-class-constructor.ts"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 25,
+                            "program": "test-class-constructor.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 9,
+                          "program": "test-class-constructor.ts"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 25,
+                          "program": "test-class-constructor.ts"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 9,
+                        "program": "test-class-constructor.ts"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 26,
+                        "program": "test-class-constructor.ts"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ExpressionStatement",
+                    "expression": {
+                      "type": "AssignmentExpression",
+                      "operator": "=",
+                      "left": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 13,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "n",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 14,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 15,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 9,
+                            "program": "test-class-constructor.ts"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 15,
+                            "program": "test-class-constructor.ts"
+                          }
+                        }
+                      },
+                      "right": {
+                        "type": "LogicalExpression",
+                        "operator": "||",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "n",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 18,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 19,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 23,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 24,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 18,
+                            "program": "test-class-constructor.ts"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 24,
+                            "program": "test-class-constructor.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 9,
+                          "program": "test-class-constructor.ts"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 24,
+                          "program": "test-class-constructor.ts"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 9,
+                        "program": "test-class-constructor.ts"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 25,
+                        "program": "test-class-constructor.ts"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ExpressionStatement",
+                    "expression": {
+                      "type": "CallExpression",
+                      "callee": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 13,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "f",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 14,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 15,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 9,
+                            "program": "test-class-constructor.ts"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 15,
+                            "program": "test-class-constructor.ts"
+                          }
+                        }
+                      },
+                      "arguments": [],
+                      "optional": false,
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 9,
+                          "program": "test-class-constructor.ts"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 17,
+                          "program": "test-class-constructor.ts"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 9,
+                        "program": "test-class-constructor.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 18,
+                        "program": "test-class-constructor.ts"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 41,
+                    "program": "test-class-constructor.ts"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 6,
+                    "program": "test-class-constructor.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 16,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 6,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 16,
+                "program": "test-class-constructor.ts"
+              },
+              "end": {
+                "line": 24,
+                "column": 6,
+                "program": "test-class-constructor.ts"
+              }
+            }
+          },
+          "overloads": [],
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 5,
+              "program": "test-class-constructor.ts"
+            },
+            "end": {
+              "line": 24,
+              "column": 6,
+              "program": "test-class-constructor.ts"
+            }
+          }
+        },
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "s",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TSStringKeyword",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "test-class-constructor.ts"
+              },
+              "end": {
+                "line": 18,
+                "column": 6,
+                "program": "test-class-constructor.ts"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "n",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TSNumberKeyword",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 8,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 14,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "test-class-constructor.ts"
+              },
+              "end": {
+                "line": 19,
+                "column": 6,
+                "program": "test-class-constructor.ts"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "f",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 5,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "kind": "method",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": null,
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "TSVoidKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 10,
+                      "program": "test-class-constructor.ts"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 14,
+                      "program": "test-class-constructor.ts"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "UpdateExpression",
+                        "operator": "++",
+                        "prefix": false,
+                        "argument": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "test-class-constructor.ts"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 13,
+                                "program": "test-class-constructor.ts"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "n",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 14,
+                                "program": "test-class-constructor.ts"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 15,
+                                "program": "test-class-constructor.ts"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "test-class-constructor.ts"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 15,
+                              "program": "test-class-constructor.ts"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 9,
+                            "program": "test-class-constructor.ts"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 17,
+                            "program": "test-class-constructor.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 9,
+                          "program": "test-class-constructor.ts"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 18,
+                          "program": "test-class-constructor.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 15,
+                      "program": "test-class-constructor.ts"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 6,
+                      "program": "test-class-constructor.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 6,
+                    "program": "test-class-constructor.ts"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 6,
+                    "program": "test-class-constructor.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "test-class-constructor.ts"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 6,
+                  "program": "test-class-constructor.ts"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 5,
+                "program": "test-class-constructor.ts"
+              },
+              "end": {
+                "line": 27,
+                "column": 6,
+                "program": "test-class-constructor.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 11,
+            "program": "test-class-constructor.ts"
+          },
+          "end": {
+            "line": 28,
+            "column": 2,
+            "program": "test-class-constructor.ts"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-class-constructor.ts"
+        },
+        "end": {
+          "line": 28,
+          "column": 2,
+          "program": "test-class-constructor.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-class-constructor.ts"
+    },
+    "end": {
+      "line": 29,
+      "column": 1,
+      "program": "test-class-constructor.ts"
+    }
+  }
+}

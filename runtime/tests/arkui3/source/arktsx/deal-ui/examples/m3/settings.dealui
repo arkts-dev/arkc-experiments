@@ -1,0 +1,45 @@
+import * as app from "./settings";
+import * as ui from "./platform-ui.dealui-pack";
+
+// @ui-root
+export view Settings(state: app.SettingsState): View {
+  ui.Root(spacing: ui.spaceLg) {
+    ui.Text(value: "ACCOUNT SETTINGS", fontSize: 22, fontWeight: 700)
+    ui.Card(kind: "elevated") {
+      ui.Column(spacing: ui.spaceMd) {
+        ui.Text(value: "Profile", fontSize: 16, fontWeight: 600)
+        ui.Text(value: state.displayName)
+        ui.Text(value: state.email, color: "#71717A")
+        ui.Button(text: "Save changes", variant: "filled", accessibilityLabel: "Save profile changes", onClick: action app.SaveProfile {})
+        ui.Button(text: "Reset", variant: "outlined", accessibilityLabel: "Reset profile to defaults", onClick: action app.ResetProfile {})
+        ui.Button(text: "Sign out", variant: "text", accessibilityLabel: "Sign out of the account", onClick: action app.SignOut {})
+      }
+    }
+    ui.Card(kind: "outlined") {
+      ui.Column(spacing: ui.spaceMd) {
+        ui.Text(value: "Notifications", fontSize: 16, fontWeight: 600)
+        ui.Text(value: state.notifications, color: "#71717A")
+      }
+    }
+  }
+}
+
+state {
+  displayName = "Alex Rivera"
+  email = "alex@example.com"
+  notifications = "on"
+}
+
+update SaveProfile {
+  displayName = state.displayName
+  email = state.email
+}
+
+update ResetProfile {
+  displayName = "Alex Rivera"
+  email = "alex@example.com"
+}
+
+update SignOut {
+  displayName = ""
+}

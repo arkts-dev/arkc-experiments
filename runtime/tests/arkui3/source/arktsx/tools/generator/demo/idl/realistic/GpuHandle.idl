@@ -1,0 +1,10 @@
+package GpuHandle;
+
+// Opaque GPU resource handle: 64-bit handle + 32-bit generation counter.
+// Exercises i64 field in an otherwise Int32-leaning class.
+// Expected buffer kind: Int32 (3 slots: handle=2, generation=1).
+[DataClass]
+interface GpuHandle {
+    attribute i64 handle;
+    attribute i32 generation;
+};

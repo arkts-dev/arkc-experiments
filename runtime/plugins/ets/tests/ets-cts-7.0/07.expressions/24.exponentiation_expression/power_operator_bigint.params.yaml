@@ -1,0 +1,59 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+cases:
+  - description: "Basic BigInt power operation"
+    val1: "10"
+    val2: "2"
+    expected: "100"
+
+  - description: "Large BigInt power operation"
+    val1: "2"
+    val2: "50"
+    expected: "1125899906842624"
+
+  - description: "BigInt with zero exponent"
+    val1: "123456789"
+    val2: "0"
+    expected: "1"
+
+  - description: "BigInt zero base"
+    val1: "0"
+    val2: "5"
+    expected: "0"
+
+  - description: "BigInt one base"
+    val1: "1"
+    val2: "100"
+    expected: "1"
+
+  - description: "BigInt exponent one"
+    val1: "42"
+    val2: "1"
+    expected: "42"
+
+  - description: "BigInt 0n ** 0n equals 1n"
+    val1: "0"
+    val2: "0"
+    expected: "1"
+
+  - description: "BigInt negative base even exponent"
+    val1: "-2"
+    val2: "4"
+    expected: "16"
+
+  - description: "BigInt negative base odd exponent"
+    val1: "-3"
+    val2: "3"
+    expected: "-27"

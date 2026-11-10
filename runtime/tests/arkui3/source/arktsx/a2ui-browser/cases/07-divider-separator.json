@@ -1,0 +1,18 @@
+===CASE_DESCRIPTION_START===
+Divider component used as separator between content sections. Shows horizontal dividers with different visual contexts.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["t1","d1","t2","d2","t3","d3","t4"]},
+    {"id":"t1","component":"Text","text":"Section one: Introduction","variant":"Body"},
+    {"id":"d1","component":"Divider"},
+    {"id":"t2","component":"Text","text":"Section two: Details","variant":"Body"},
+    {"id":"d2","component":"Divider"},
+    {"id":"t3","component":"Text","text":"Section three: Pricing","variant":"H4"},
+    {"id":"d3","component":"Divider"},
+    {"id":"t4","component":"Text","text":"Section four: Conclusion","variant":"Body"}
+  ]}}
+]
+===CASE_JSON_END===

@@ -1,0 +1,98 @@
+{
+  "id": "n_487",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_488",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_489",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 293,
+            "width": 1280,
+            "height": 134
+          },
+          "text": "Container",
+          "backgroundColor": "161a26",
+          "foregroundColor": "ebf0f8",
+          "children": [
+            {
+              "id": "n_490",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 24,
+                "y": 317,
+                "width": 1232,
+                "height": 86
+              },
+              "text": "Flow",
+              "foregroundColor": "ebf0f8",
+              "children": [
+                {
+                  "id": "n_491",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 576,
+                    "y": 317,
+                    "width": 127,
+                    "height": 33
+                  },
+                  "text": "Panel title",
+                  "backgroundColor": "ebf0f8"
+                },
+                {
+                  "id": "n_492",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 561,
+                    "y": 374,
+                    "width": 158,
+                    "height": 29
+                  },
+                  "text": "The card body",
+                  "backgroundColor": "ffffff"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

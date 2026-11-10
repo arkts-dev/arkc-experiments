@@ -1,0 +1,10 @@
+package LogLevel;
+
+// Severity level enum used by LogEvent.
+dictionary LogLevel {
+    number DEBUG = 0;
+    number INFO = 1;
+    number WARN = 2;
+    number ERROR = 3;
+    number FATAL = 4;
+};

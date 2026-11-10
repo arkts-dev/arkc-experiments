@@ -1,0 +1,1728 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "NativeModule",
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 7,
+              "program": "globalVarInLambdaInStatic.ets"
+            },
+            "end": {
+              "line": 21,
+              "column": 19,
+              "program": "globalVarInLambdaInStatic.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "MethodeOfClass",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 5,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "MethodeOfClass",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 5,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "n",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 23,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 29,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 23,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 29,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 23,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 29,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 20,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 29,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 20,
+                        "program": "globalVarInLambdaInStatic.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 29,
+                        "program": "globalVarInLambdaInStatic.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 31,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 35,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 36,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 38,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 19,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 38,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 19,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 38,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 5,
+                "program": "globalVarInLambdaInStatic.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 38,
+                "program": "globalVarInLambdaInStatic.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 21,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 21,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 21,
+            "column": 20,
+            "program": "globalVarInLambdaInStatic.ets"
+          },
+          "end": {
+            "line": 23,
+            "column": 2,
+            "program": "globalVarInLambdaInStatic.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 21,
+          "column": 1,
+          "program": "globalVarInLambdaInStatic.ets"
+        },
+        "end": {
+          "line": 23,
+          "column": 2,
+          "program": "globalVarInLambdaInStatic.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "NativeString",
+          "loc": {
+            "start": {
+              "line": 29,
+              "column": 7,
+              "program": "globalVarInLambdaInStatic.ets"
+            },
+            "end": {
+              "line": 29,
+              "column": 19,
+              "program": "globalVarInLambdaInStatic.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "MethodeOfStatic",
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 12,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 27,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "MethodeOfStatic",
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 12,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 27,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "globalFunction",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 9,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 23,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [
+                                {
+                                  "type": "ETSParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "len",
+                                    "typeAnnotation": {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "number",
+                                          "loc": {
+                                            "start": {
+                                              "line": 31,
+                                              "column": 30,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            },
+                                            "end": {
+                                              "line": 31,
+                                              "column": 36,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 31,
+                                            "column": 30,
+                                            "program": "globalVarInLambdaInStatic.ets"
+                                          },
+                                          "end": {
+                                            "line": 31,
+                                            "column": 36,
+                                            "program": "globalVarInLambdaInStatic.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 31,
+                                          "column": 30,
+                                          "program": "globalVarInLambdaInStatic.ets"
+                                        },
+                                        "end": {
+                                          "line": 31,
+                                          "column": 36,
+                                          "program": "globalVarInLambdaInStatic.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 31,
+                                        "column": 25,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      },
+                                      "end": {
+                                        "line": 31,
+                                        "column": 36,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 31,
+                                      "column": 25,
+                                      "program": "globalVarInLambdaInStatic.ets"
+                                    },
+                                    "end": {
+                                      "line": 31,
+                                      "column": 36,
+                                      "program": "globalVarInLambdaInStatic.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "returnType": {
+                                "type": "ETSPrimitiveType",
+                                "loc": {
+                                  "start": {
+                                    "line": 31,
+                                    "column": 38,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  },
+                                  "end": {
+                                    "line": 31,
+                                    "column": 42,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ExpressionStatement",
+                                    "expression": {
+                                      "type": "CallExpression",
+                                      "callee": {
+                                        "type": "MemberExpression",
+                                        "object": {
+                                          "type": "CallExpression",
+                                          "callee": {
+                                            "type": "Identifier",
+                                            "name": "nativeModule",
+                                            "loc": {
+                                              "start": {
+                                                "line": 32,
+                                                "column": 13,
+                                                "program": "globalVarInLambdaInStatic.ets"
+                                              },
+                                              "end": {
+                                                "line": 32,
+                                                "column": 25,
+                                                "program": "globalVarInLambdaInStatic.ets"
+                                              }
+                                            }
+                                          },
+                                          "arguments": [],
+                                          "optional": false,
+                                          "loc": {
+                                            "start": {
+                                              "line": 32,
+                                              "column": 13,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            },
+                                            "end": {
+                                              "line": 32,
+                                              "column": 27,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            }
+                                          }
+                                        },
+                                        "property": {
+                                          "type": "Identifier",
+                                          "name": "MethodeOfClass",
+                                          "loc": {
+                                            "start": {
+                                              "line": 32,
+                                              "column": 28,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            },
+                                            "end": {
+                                              "line": 32,
+                                              "column": 42,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            }
+                                          }
+                                        },
+                                        "computed": false,
+                                        "optional": false,
+                                        "loc": {
+                                          "start": {
+                                            "line": 32,
+                                            "column": 13,
+                                            "program": "globalVarInLambdaInStatic.ets"
+                                          },
+                                          "end": {
+                                            "line": 32,
+                                            "column": 42,
+                                            "program": "globalVarInLambdaInStatic.ets"
+                                          }
+                                        }
+                                      },
+                                      "arguments": [
+                                        {
+                                          "type": "Identifier",
+                                          "name": "len",
+                                          "loc": {
+                                            "start": {
+                                              "line": 32,
+                                              "column": 43,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            },
+                                            "end": {
+                                              "line": 32,
+                                              "column": 46,
+                                              "program": "globalVarInLambdaInStatic.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "optional": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 32,
+                                          "column": 13,
+                                          "program": "globalVarInLambdaInStatic.ets"
+                                        },
+                                        "end": {
+                                          "line": 32,
+                                          "column": 47,
+                                          "program": "globalVarInLambdaInStatic.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 32,
+                                        "column": 13,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      },
+                                      "end": {
+                                        "line": 32,
+                                        "column": 48,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 31,
+                                    "column": 46,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 10,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 24,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 10,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 24,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 10,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 31,
+                            "column": 9,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          },
+                          "end": {
+                            "line": 33,
+                            "column": 11,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 9,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 12,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 30,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 6,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 30,
+                    "column": 27,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 34,
+                    "column": 6,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 27,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 34,
+                  "column": 6,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 30,
+                "column": 12,
+                "program": "globalVarInLambdaInStatic.ets"
+              },
+              "end": {
+                "line": 34,
+                "column": 6,
+                "program": "globalVarInLambdaInStatic.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 21,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 21,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 21,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 21,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 29,
+            "column": 20,
+            "program": "globalVarInLambdaInStatic.ets"
+          },
+          "end": {
+            "line": 35,
+            "column": 2,
+            "program": "globalVarInLambdaInStatic.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 29,
+          "column": 1,
+          "program": "globalVarInLambdaInStatic.ets"
+        },
+        "end": {
+          "line": 35,
+          "column": 2,
+          "program": "globalVarInLambdaInStatic.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "globalVarInLambdaInStatic.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "globalVarInLambdaInStatic.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "globalVarInLambdaInStatic.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "globalVarInLambdaInStatic.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "globalFunction",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 24,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "globalFunction",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 24,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "exec",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "len",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "number",
+                                    "loc": {
+                                      "start": {
+                                        "line": 16,
+                                        "column": 37,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      },
+                                      "end": {
+                                        "line": 16,
+                                        "column": 43,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 37,
+                                      "program": "globalVarInLambdaInStatic.ets"
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 43,
+                                      "program": "globalVarInLambdaInStatic.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 37,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 43,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 32,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 43,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 32,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 43,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 47,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 51,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 31,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 51,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 25,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 51,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 25,
+                        "program": "globalVarInLambdaInStatic.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 51,
+                        "program": "globalVarInLambdaInStatic.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "length",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 17,
+                                      "program": "globalVarInLambdaInStatic.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 23,
+                                      "program": "globalVarInLambdaInStatic.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 17,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 23,
+                                    "program": "globalVarInLambdaInStatic.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 17,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 23,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 0,
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 26,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 27,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 9,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 27,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 28,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "exec",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 5,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "length",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 16,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 5,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 17,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 18,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 52,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 2,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 2,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 2,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "globalVarInLambdaInStatic.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 2,
+                "program": "globalVarInLambdaInStatic.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "nativeModule",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 10,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 22,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "nativeModule",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 10,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 22,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "NativeModule",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 26,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 38,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 26,
+                        "program": "globalVarInLambdaInStatic.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 38,
+                        "program": "globalVarInLambdaInStatic.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 26,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 38,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "ETSNewClassInstanceExpression",
+                        "typeReference": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "NativeModule",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 16,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 28,
+                                  "program": "globalVarInLambdaInStatic.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 16,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 28,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 16,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 28,
+                              "program": "globalVarInLambdaInStatic.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 12,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 31,
+                            "program": "globalVarInLambdaInStatic.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 31,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 39,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 2,
+                      "program": "globalVarInLambdaInStatic.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 10,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 2,
+                    "program": "globalVarInLambdaInStatic.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 10,
+                  "program": "globalVarInLambdaInStatic.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "globalVarInLambdaInStatic.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 1,
+                "program": "globalVarInLambdaInStatic.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "globalVarInLambdaInStatic.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "globalVarInLambdaInStatic.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "globalVarInLambdaInStatic.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "globalVarInLambdaInStatic.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "globalVarInLambdaInStatic.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "globalVarInLambdaInStatic.ets"
+    },
+    "end": {
+      "line": 36,
+      "column": 1,
+      "program": "globalVarInLambdaInStatic.ets"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+--- # list of literals
+literals:
+- literal: '""'
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"what are you"'
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"what are you\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"@#$%^&*()_+-=`~\"\\|[]{}/?.>,<\\"' # special chars
+  exp_out: |
+    "Semantic error ESE38251: Type '\"@#$%^&*()_+-=`~\"\\|[]{}/?.>,<\\\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"\xff\xfe\xac 1\x003\x00,\x005\x006\x00"' # unicode
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"ÿþ¬ 13,56\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"\u{A123}"' # utf 16
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"ꄣ\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"\u{00000068}\u{00000065}\u{0000006c}\u{0000006c}\u{0000006f}"' # utf32
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"hello\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"\u{D800}"' # surrogate start
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"\u{DC01}"' # surrogate end
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"\"' cannot be used on the right hand side of an 'instanceof' expression"
+- literal: '"\u{DBFF}\u{DFFF}"' # surrogate full
+  exp_out: |-
+    "Semantic error ESE38251: Type '\"\"' cannot be used on the right hand side of an 'instanceof' expression"

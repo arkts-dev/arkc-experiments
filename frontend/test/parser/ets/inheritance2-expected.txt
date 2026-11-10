@@ -1,0 +1,1525 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "inheritance2.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "inheritance2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "inheritance2.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 11,
+            "program": "inheritance2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "inheritance2.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 11,
+          "program": "inheritance2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 7,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 8,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "A",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 17,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 18,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 17,
+                "program": "inheritance2.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 18,
+                "program": "inheritance2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 17,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 18,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "inheritance2.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "inheritance2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 19,
+            "program": "inheritance2.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 21,
+            "program": "inheritance2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "inheritance2.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 21,
+          "program": "inheritance2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 7,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 8,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "B",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 18,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 17,
+                "program": "inheritance2.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 18,
+                "program": "inheritance2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 17,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 18,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 20,
+                    "program": "inheritance2.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 20,
+                    "program": "inheritance2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 19,
+            "program": "inheritance2.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 21,
+            "program": "inheritance2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "inheritance2.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 21,
+          "program": "inheritance2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "D",
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 7,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 19,
+              "column": 8,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "C",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 17,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 18,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 17,
+                "program": "inheritance2.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 18,
+                "program": "inheritance2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 17,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 19,
+              "column": 18,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 20,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 20,
+                    "program": "inheritance2.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 20,
+                    "program": "inheritance2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 19,
+            "program": "inheritance2.ets"
+          },
+          "end": {
+            "line": 19,
+            "column": 21,
+            "program": "inheritance2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "inheritance2.ets"
+        },
+        "end": {
+          "line": 19,
+          "column": 21,
+          "program": "inheritance2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "inheritance2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "inheritance2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 14,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 10,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 14,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 18,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 22,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "D",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 13,
+                                      "program": "inheritance2.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 14,
+                                      "program": "inheritance2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 13,
+                                    "program": "inheritance2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 14,
+                                    "program": "inheritance2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 13,
+                                  "program": "inheritance2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 14,
+                                  "program": "inheritance2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 10,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "D",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 21,
+                                      "program": "inheritance2.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 22,
+                                      "program": "inheritance2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 21,
+                                    "program": "inheritance2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 22,
+                                    "program": "inheritance2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 21,
+                                  "program": "inheritance2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 22,
+                                  "program": "inheritance2.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 17,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 25,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "inheritance2.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 25,
+                              "program": "inheritance2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 5,
+                          "program": "inheritance2.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 25,
+                          "program": "inheritance2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "C",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 13,
+                                      "program": "inheritance2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 14,
+                                      "program": "inheritance2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 13,
+                                    "program": "inheritance2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 14,
+                                    "program": "inheritance2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "inheritance2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 14,
+                                  "program": "inheritance2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 10,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 17,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 18,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "inheritance2.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 18,
+                              "program": "inheritance2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "inheritance2.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 19,
+                          "program": "inheritance2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B",
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 13,
+                                      "program": "inheritance2.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 14,
+                                      "program": "inheritance2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 13,
+                                    "program": "inheritance2.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 14,
+                                    "program": "inheritance2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 13,
+                                  "program": "inheritance2.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 14,
+                                  "program": "inheritance2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 10,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 17,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 18,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "inheritance2.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 18,
+                              "program": "inheritance2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "inheritance2.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 19,
+                          "program": "inheritance2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 13,
+                                      "program": "inheritance2.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 14,
+                                      "program": "inheritance2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 13,
+                                    "program": "inheritance2.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 14,
+                                    "program": "inheritance2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 13,
+                                  "program": "inheritance2.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 14,
+                                  "program": "inheritance2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 17,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 18,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "inheritance2.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 18,
+                              "program": "inheritance2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "inheritance2.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 19,
+                          "program": "inheritance2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "o",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 13,
+                                      "program": "inheritance2.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 19,
+                                      "program": "inheritance2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 13,
+                                    "program": "inheritance2.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 19,
+                                    "program": "inheritance2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 13,
+                                  "program": "inheritance2.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 19,
+                                  "program": "inheritance2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 22,
+                                "program": "inheritance2.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 23,
+                                "program": "inheritance2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "inheritance2.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 23,
+                              "program": "inheritance2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "inheritance2.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 24,
+                          "program": "inheritance2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 23,
+                      "program": "inheritance2.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 2,
+                      "program": "inheritance2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 10,
+                    "program": "inheritance2.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 2,
+                    "program": "inheritance2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 10,
+                  "program": "inheritance2.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "inheritance2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 1,
+                "program": "inheritance2.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "inheritance2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "inheritance2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "inheritance2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "inheritance2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "inheritance2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "inheritance2.ets"
+    },
+    "end": {
+      "line": 28,
+      "column": 1,
+      "program": "inheritance2.ets"
+    }
+  }
+}

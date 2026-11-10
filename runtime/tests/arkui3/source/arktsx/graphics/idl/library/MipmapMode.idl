@@ -1,0 +1,7 @@
+package MipmapMode;
+
+dictionary MipmapMode {
+    number NONE = 0;
+    number NEAREST = 1;
+    number LINEAR = 2;
+};

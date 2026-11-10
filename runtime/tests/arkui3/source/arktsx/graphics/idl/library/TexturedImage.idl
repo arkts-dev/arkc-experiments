@@ -1,0 +1,20 @@
+package TexturedImage;
+
+import NativeRenderer.NativeRenderer as NativeRenderer;
+import Surface.Surface as Surface;
+
+[Entity=Class]
+interface TexturedImage {
+    [NotExhaustive]
+    attribute i32 width;
+    [NotExhaustive]
+    attribute i32 height;
+    [Accessor=Getter, NotExhaustive]
+    attribute (Surface or undefined) surface;
+    [NotExhaustive]
+    static TexturedImage MakeSoftware(i32 width, i32 height, NativeRenderer nativeRenderer);
+    [NotExhaustive]
+    static TexturedImage MakeGL(i32 width, i32 height, pointer context, pointer window, NativeRenderer nativeRenderer);
+    [NotExhaustive]
+    void draw();
+};

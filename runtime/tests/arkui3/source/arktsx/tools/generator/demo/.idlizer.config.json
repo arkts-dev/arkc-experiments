@@ -1,0 +1,23 @@
+{
+    "name": "arktsx.generator.demo",
+    "nativeModule": "demo.GeneratorDemoNativeModule",
+    "generated": {
+        "output": "./src/ets/generated",
+        "outputReport": "./src/ets/generated",
+        "dataClassBackend": "native-buffer",
+        "nativeOutput": "./src/cpp/generated",
+        "nativeInteropHeader": "../demo-interop.h",
+        "nativeBindingMode": "direct"
+    },
+    "declarations": {
+        "source": [
+            "./idl"
+        ],
+        "ignore": [
+            "Finalizable.Finalizable",
+            "i64",
+            "i32",
+            "pointer"
+        ]
+    }
+}

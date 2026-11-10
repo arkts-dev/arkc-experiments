@@ -1,0 +1,54 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package InferenceSession;
+
+// Swappable on-device neural inference runtime. The concrete runtime (ncnn by
+// default) is an implementation detail behind this interface; select it via the
+// meson `inference_backend` option (ncnn | onnx | none) without changing the
+// ArkTS API. Tensors are float32, passed zero-copy as pointer + byteCount.
+[Entity=Class]
+interface InferenceSession {
+    static InferenceSession create();
+    // Select GPU (Vulkan) or CPU execution for this session. 1 = GPU when a
+    // Vulkan device is available (the default), 0 = force CPU. Must be called
+    // before loadParam/loadModel. Some graphs (e.g. Cellpose, whose style path
+    // has no Vulkan implementation) crash on the Vulkan backend; callers pass 0
+    // for those.
+    void setUseGpu(i32 useGpu);
+    // Limit CPU inference to `numThreads` threads. 1 = single-threaded, which is
+    // deterministic (ncnn's default multi-threaded float reduction is not
+    // reproducible across runs). Must be called before the first setInput (the
+    // extractor snapshots the thread count when it is created). 0 or negative
+    // leaves the ncnn default (all cores).
+    void setNumThreads(i32 numThreads);
+    // Enable/disable ncnn CPU fp16 paths (packed storage + arithmetic), which
+    // are ON by default. fp16 halves memory but drifts classifier scores and
+    // makes packed multi-thread reductions non-reproducible; parity-converted
+    // models (aesthetics guideline ensemble, YOLOv8 UI detector) require the
+    // fp32 path — they pass 0. Must be called before loadParam/loadModel.
+    void setFp16(i32 useFp16);
+    // Load model graph (param text) from memory. Returns 0 on success.
+    i32 loadParam(pointer data, i32 byteCount);
+    // Load model weights from memory. Returns 0 on success.
+    i32 loadModel(pointer data, i32 byteCount);
+    // Fill the first input blob with float32 data of the given shape.
+    // Returns 0 on success.
+    i32 setInput(pointer data, i32 width, i32 height, i32 channels);
+    // Run inference and copy the first output blob into the caller buffer.
+    // Returns bytes written, or -1 on error.
+    i32 run(pointer output, i32 capacity);
+    void close();
+};

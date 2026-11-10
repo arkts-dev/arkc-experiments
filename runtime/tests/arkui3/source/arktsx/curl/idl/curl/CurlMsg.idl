@@ -1,0 +1,14 @@
+package CurlMsg;
+import CurlEasy.CurlEasy as CurlEasy;
+
+interface CurlMsg {
+    // Get message type (CURLMSG_DONE, etc.)
+    i32 get_msg();
+
+    // Get easy handle pointer (CURL*)
+    [Managed=false]
+    CurlEasy get_easy_handle();
+
+    // Get result (CURLcode)
+    i32 get_result();
+};

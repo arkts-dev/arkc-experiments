@@ -1,0 +1,4162 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "conditionalExpressionType.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "conditionalExpressionType.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constantCases",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 23,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constantCases",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 23,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 27,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 31,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Int",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 20,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 23,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toChar",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 24,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 30,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 20,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 100,
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 31,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 34,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 35,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 35,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 36,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "first",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": true,
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 21,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 68,
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 30,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 30,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 31,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 50,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 22,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 22,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 23,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "sec",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 12,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 15,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 20,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "b",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 23,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 68,
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 27,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 29,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 15,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 29,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 29,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 30,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Short",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 13,
+                                      "program": "conditionalExpressionType.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 18,
+                                      "program": "conditionalExpressionType.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 13,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 18,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 18,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 721,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 24,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 24,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 25,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "third",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": true,
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 419,
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 31,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 31,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 31,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 32,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Int",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 20,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 23,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toChar",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 24,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 30,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 20,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 3,
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 31,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 32,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 33,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 33,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 34,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "fourth",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 15,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 18,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 23,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 26,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 27,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 665,
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 33,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 18,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 33,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 33,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 34,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Byte",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 13,
+                                      "program": "conditionalExpressionType.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 17,
+                                      "program": "conditionalExpressionType.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 13,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 17,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 88,
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 22,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 22,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 23,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "fifth",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": true,
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 21,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 665,
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 31,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 31,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 31,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 32,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 18,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 20,
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 23,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 23,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 24,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "sixth",
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": true,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 21,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 665419,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 34,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 34,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 33,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 33,
+                              "column": 34,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 35,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "g",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 19,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 40,
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 22,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 24,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 35,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 24,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 25,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "seventh",
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 16,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 19,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "g",
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 27,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "NumberLiteral",
+                              "value": 30,
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 31,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 33,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 19,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 33,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 36,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 33,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 36,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 36,
+                          "column": 34,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 31,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 2,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "conditionalExpressionType.ets"
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 2,
+                    "program": "conditionalExpressionType.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 37,
+                  "column": 2,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "conditionalExpressionType.ets"
+              },
+              "end": {
+                "line": 37,
+                "column": 2,
+                "program": "conditionalExpressionType.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "unboxingCases",
+              "loc": {
+                "start": {
+                  "line": 39,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 39,
+                  "column": 23,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "unboxingCases",
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 10,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 23,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 27,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 31,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Char",
+                                  "loc": {
+                                    "start": {
+                                      "line": 40,
+                                      "column": 13,
+                                      "program": "conditionalExpressionType.ets"
+                                    },
+                                    "end": {
+                                      "line": 40,
+                                      "column": 17,
+                                      "program": "conditionalExpressionType.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 40,
+                                    "column": 13,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 40,
+                                    "column": 17,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 40,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 40,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CharLiteral",
+                            "value": "k",
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 24,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 40,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 40,
+                              "column": 24,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 40,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 40,
+                          "column": 25,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 41,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 41,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CharLiteral",
+                            "value": "l",
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 24,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 24,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 41,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 41,
+                          "column": 25,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "first",
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": true,
+                              "loc": {
+                                "start": {
+                                  "line": 42,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 42,
+                                  "column": 21,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 42,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 42,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "b",
+                              "loc": {
+                                "start": {
+                                  "line": 42,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 42,
+                                  "column": 29,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 29,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 42,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 42,
+                              "column": 29,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 42,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 42,
+                          "column": 30,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 44,
+                                      "column": 13,
+                                      "program": "conditionalExpressionType.ets"
+                                    },
+                                    "end": {
+                                      "line": 44,
+                                      "column": 16,
+                                      "program": "conditionalExpressionType.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 44,
+                                    "column": 13,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 44,
+                                    "column": 16,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 44,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 44,
+                                  "column": 16,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 44,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 44,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 11,
+                            "loc": {
+                              "start": {
+                                "line": 44,
+                                "column": 19,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 44,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 44,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 44,
+                              "column": 21,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 44,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 44,
+                          "column": 22,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 45,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 45,
+                                  "column": 16,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 10,
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 19,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 45,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 45,
+                              "column": 21,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 45,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 45,
+                          "column": 22,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "sec",
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 12,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 46,
+                                  "column": 15,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 46,
+                                  "column": 20,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 46,
+                                  "column": 23,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 46,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "b",
+                              "loc": {
+                                "start": {
+                                  "line": 46,
+                                  "column": 27,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 46,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 15,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 28,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 46,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 46,
+                              "column": 28,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 46,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 46,
+                          "column": 29,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 31,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 47,
+                      "column": 2,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 39,
+                    "column": 10,
+                    "program": "conditionalExpressionType.ets"
+                  },
+                  "end": {
+                    "line": 47,
+                    "column": 2,
+                    "program": "conditionalExpressionType.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 39,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 47,
+                  "column": 2,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 39,
+                "column": 1,
+                "program": "conditionalExpressionType.ets"
+              },
+              "end": {
+                "line": 47,
+                "column": 2,
+                "program": "conditionalExpressionType.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "dominantNumericCases",
+              "loc": {
+                "start": {
+                  "line": 49,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 49,
+                  "column": 30,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "dominantNumericCases",
+                  "loc": {
+                    "start": {
+                      "line": 49,
+                      "column": 10,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 49,
+                      "column": 30,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 49,
+                      "column": 34,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 49,
+                      "column": 38,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 50,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 50,
+                                  "column": 19,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 22,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 25,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 50,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 50,
+                              "column": 25,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 50,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 50,
+                          "column": 26,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 51,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 51,
+                                  "column": 18,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 25,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 51,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 51,
+                              "column": 25,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 51,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 51,
+                          "column": 26,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 52,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 52,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 52,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 52,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 52,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 52,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 52,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 52,
+                              "column": 21,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 52,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 52,
+                          "column": 22,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "d",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 53,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 53,
+                                  "column": 16,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 53,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 53,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 53,
+                                "column": 19,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 53,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 53,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 53,
+                              "column": 20,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 53,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 53,
+                          "column": 21,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Short",
+                                  "loc": {
+                                    "start": {
+                                      "line": 54,
+                                      "column": 13,
+                                      "program": "conditionalExpressionType.ets"
+                                    },
+                                    "end": {
+                                      "line": 54,
+                                      "column": 18,
+                                      "program": "conditionalExpressionType.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 54,
+                                    "column": 13,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 54,
+                                    "column": 18,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 18,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 54,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 54,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 54,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 54,
+                                "column": 22,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 54,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 54,
+                              "column": 22,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 54,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 54,
+                          "column": 23,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "f",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 55,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 55,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 55,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 55,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 55,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 55,
+                                "column": 21,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 55,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 55,
+                              "column": 21,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 55,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 55,
+                          "column": 22,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "g",
+                            "typeAnnotation": {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 56,
+                                  "column": 13,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 56,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 56,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 56,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "MemberExpression",
+                              "object": {
+                                "type": "Identifier",
+                                "name": "Int",
+                                "loc": {
+                                  "start": {
+                                    "line": 56,
+                                    "column": 20,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 56,
+                                    "column": 23,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "property": {
+                                "type": "Identifier",
+                                "name": "toChar",
+                                "loc": {
+                                  "start": {
+                                    "line": 56,
+                                    "column": 24,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 56,
+                                    "column": 30,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              },
+                              "computed": false,
+                              "optional": false,
+                              "loc": {
+                                "start": {
+                                  "line": 56,
+                                  "column": 20,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 56,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "arguments": [
+                              {
+                                "type": "NumberLiteral",
+                                "value": 2,
+                                "loc": {
+                                  "start": {
+                                    "line": 56,
+                                    "column": 31,
+                                    "program": "conditionalExpressionType.ets"
+                                  },
+                                  "end": {
+                                    "line": 56,
+                                    "column": 32,
+                                    "program": "conditionalExpressionType.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 56,
+                                "column": 20,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 56,
+                                "column": 33,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 56,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 56,
+                              "column": 33,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 56,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 56,
+                          "column": 34,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "first",
+                            "loc": {
+                              "start": {
+                                "line": 58,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 58,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 58,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 58,
+                                  "column": 22,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "a",
+                              "loc": {
+                                "start": {
+                                  "line": 58,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 58,
+                                  "column": 26,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "b",
+                              "loc": {
+                                "start": {
+                                  "line": 58,
+                                  "column": 29,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 58,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 58,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 58,
+                                "column": 30,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 58,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 58,
+                              "column": 30,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 58,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 58,
+                          "column": 31,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "sec",
+                            "loc": {
+                              "start": {
+                                "line": 59,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 59,
+                                "column": 12,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 59,
+                                  "column": 15,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 59,
+                                  "column": 20,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "b",
+                              "loc": {
+                                "start": {
+                                  "line": 59,
+                                  "column": 23,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 59,
+                                  "column": 24,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 59,
+                                  "column": 27,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 59,
+                                  "column": 28,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 59,
+                                "column": 15,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 59,
+                                "column": 28,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 59,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 59,
+                              "column": 28,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 59,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 59,
+                          "column": 29,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "third",
+                            "loc": {
+                              "start": {
+                                "line": 60,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 60,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 60,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 60,
+                                  "column": 22,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 60,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 60,
+                                  "column": 26,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "d",
+                              "loc": {
+                                "start": {
+                                  "line": 60,
+                                  "column": 29,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 60,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 60,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 60,
+                                "column": 30,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 60,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 60,
+                              "column": 30,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 60,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 60,
+                          "column": 31,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "fourth",
+                            "loc": {
+                              "start": {
+                                "line": 61,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 61,
+                                "column": 15,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 61,
+                                  "column": 18,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 61,
+                                  "column": 23,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "d",
+                              "loc": {
+                                "start": {
+                                  "line": 61,
+                                  "column": 26,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 61,
+                                  "column": 27,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "e",
+                              "loc": {
+                                "start": {
+                                  "line": 61,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 61,
+                                  "column": 31,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 61,
+                                "column": 18,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 61,
+                                "column": 31,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 61,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 61,
+                              "column": 31,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 61,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 61,
+                          "column": 32,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "fifth",
+                            "loc": {
+                              "start": {
+                                "line": 62,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 62,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 22,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "e",
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 26,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "f",
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 29,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 62,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 62,
+                                "column": 30,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 62,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 62,
+                              "column": 30,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 62,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 62,
+                          "column": 31,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "sixth",
+                            "loc": {
+                              "start": {
+                                "line": 63,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 63,
+                                "column": 14,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 63,
+                                  "column": 17,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 63,
+                                  "column": 22,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "f",
+                              "loc": {
+                                "start": {
+                                  "line": 63,
+                                  "column": 25,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 63,
+                                  "column": 26,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "Identifier",
+                              "name": "g",
+                              "loc": {
+                                "start": {
+                                  "line": 63,
+                                  "column": 29,
+                                  "program": "conditionalExpressionType.ets"
+                                },
+                                "end": {
+                                  "line": 63,
+                                  "column": 30,
+                                  "program": "conditionalExpressionType.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 63,
+                                "column": 17,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 63,
+                                "column": 30,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 63,
+                              "column": 9,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 63,
+                              "column": 30,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 63,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 63,
+                          "column": 31,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 49,
+                      "column": 38,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 64,
+                      "column": 2,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 49,
+                    "column": 10,
+                    "program": "conditionalExpressionType.ets"
+                  },
+                  "end": {
+                    "line": 64,
+                    "column": 2,
+                    "program": "conditionalExpressionType.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 49,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 64,
+                  "column": 2,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 49,
+                "column": 1,
+                "program": "conditionalExpressionType.ets"
+              },
+              "end": {
+                "line": 64,
+                "column": 2,
+                "program": "conditionalExpressionType.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 66,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 66,
+                  "column": 14,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 66,
+                      "column": 10,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 66,
+                      "column": 14,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 66,
+                      "column": 18,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 66,
+                      "column": 22,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "constantCases",
+                          "loc": {
+                            "start": {
+                              "line": 67,
+                              "column": 5,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 67,
+                              "column": 18,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 67,
+                            "column": 5,
+                            "program": "conditionalExpressionType.ets"
+                          },
+                          "end": {
+                            "line": 67,
+                            "column": 20,
+                            "program": "conditionalExpressionType.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 67,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 67,
+                          "column": 21,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "unboxingCases",
+                          "loc": {
+                            "start": {
+                              "line": 68,
+                              "column": 5,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 68,
+                              "column": 18,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 68,
+                            "column": 5,
+                            "program": "conditionalExpressionType.ets"
+                          },
+                          "end": {
+                            "line": 68,
+                            "column": 20,
+                            "program": "conditionalExpressionType.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 68,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 68,
+                          "column": 21,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "dominantNumericCases",
+                          "loc": {
+                            "start": {
+                              "line": 69,
+                              "column": 5,
+                              "program": "conditionalExpressionType.ets"
+                            },
+                            "end": {
+                              "line": 69,
+                              "column": 25,
+                              "program": "conditionalExpressionType.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 69,
+                            "column": 5,
+                            "program": "conditionalExpressionType.ets"
+                          },
+                          "end": {
+                            "line": 69,
+                            "column": 27,
+                            "program": "conditionalExpressionType.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 69,
+                          "column": 5,
+                          "program": "conditionalExpressionType.ets"
+                        },
+                        "end": {
+                          "line": 69,
+                          "column": 28,
+                          "program": "conditionalExpressionType.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 66,
+                      "column": 23,
+                      "program": "conditionalExpressionType.ets"
+                    },
+                    "end": {
+                      "line": 70,
+                      "column": 2,
+                      "program": "conditionalExpressionType.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 66,
+                    "column": 10,
+                    "program": "conditionalExpressionType.ets"
+                  },
+                  "end": {
+                    "line": 70,
+                    "column": 2,
+                    "program": "conditionalExpressionType.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 66,
+                  "column": 10,
+                  "program": "conditionalExpressionType.ets"
+                },
+                "end": {
+                  "line": 70,
+                  "column": 2,
+                  "program": "conditionalExpressionType.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 66,
+                "column": 1,
+                "program": "conditionalExpressionType.ets"
+              },
+              "end": {
+                "line": 70,
+                "column": 2,
+                "program": "conditionalExpressionType.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "conditionalExpressionType.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "conditionalExpressionType.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "conditionalExpressionType.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "conditionalExpressionType.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "conditionalExpressionType.ets"
+    },
+    "end": {
+      "line": 71,
+      "column": 1,
+      "program": "conditionalExpressionType.ets"
+    }
+  }
+}

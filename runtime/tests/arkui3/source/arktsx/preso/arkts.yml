@@ -1,0 +1,39 @@
+name: arktsx.preso
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  lib: {}
+  demo: {}
+  player: {}
+  creator: {}
+  test: {}
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  "@koalaui/harness": 1.5.0-dev.78036-10034
+  arktsx.cli: "*"
+  arktsx.compress: "*"
+  arktsx.ui: "*"
+  arktsx.graphics: "*"
+  arktsx.diagram: "*"
+  arktsx.io: "*"
+  arktsx.libc: "*"
+  arktsx.utils: "*"
+  arktsx.xml: "*"
+  arktsx.aesthetics: "*"
+  arktsx.video: "*"
+  arktsx.audio-client: "*"
+# devDependencies apply to non-lib targets only: the codec backend is a demo
+# target need (registerGav1Backend in demo/main.ets), never a preso library
+# dependency — the shipped lib must not pull the 3.1 MB codec into consumers.
+# Same rule for the AI showcase stack (arktsx.ai-components → llm → curl):
+# only demo/ai-showcase.ets uses it — keeping it out of `dependencies:` stops
+# every deck consumer from inheriting the whole LLM closure.
+devDependencies:
+  arktsx.video-codec-gav1: "*"
+  arktsx.http-client: "*"
+  arktsx.ai-components: "*"

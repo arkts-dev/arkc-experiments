@@ -1,0 +1,228 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 16,
+            "column": 1,
+            "endLine": 16,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 636,
+                    "replacementText": "import { m } from 'module'",
+                    "line": 16,
+                    "column": 1,
+                    "endLine": 16,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 1,
+            "endLine": 18,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 638,
+                    "end": 673,
+                    "replacementText": "import { a, b } from 'module1'",
+                    "line": 18,
+                    "column": 1,
+                    "endLine": 18,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 1,
+            "endLine": 21,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 703,
+                    "end": 742,
+                    "replacementText": "import {worker} from '@kit.ArkTS';",
+                    "line": 21,
+                    "column": 1,
+                    "endLine": 21,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 1,
+            "endLine": 23,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 772,
+                    "end": 805,
+                    "replacementText": "import {harTest} from \"har1\"",
+                    "line": 23,
+                    "column": 1,
+                    "endLine": 23,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 1,
+            "endLine": 25,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 833,
+                    "end": 862,
+                    "replacementText": "import {add} from \"hsp1\"",
+                    "line": 25,
+                    "column": 1,
+                    "endLine": 25,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 12,
+            "endLine": 27,
+            "endColumn": 16,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 901,
+                    "end": 953,
+                    "replacementText": "import {WorkerEventListener} from '@kit.ArkTS';",
+                    "line": 27,
+                    "column": 12,
+                    "endLine": 27,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 1,
+            "endLine": 29,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 981,
+                    "end": 1042,
+                    "replacementText": "import /* test */ {WorkerEventTarget} from '@kit.ArkTS';",
+                    "line": 29,
+                    "column": 1,
+                    "endLine": 29,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 12,
+            "endLine": 31,
+            "endColumn": 16,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 1081,
+                    "end": 1163,
+                    "replacementText": "import /* test */  /* test */ {WorkerOptions} /* test */  from '@kit.ArkTS';",
+                    "line": 31,
+                    "column": 12,
+                    "endLine": 31,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 1,
+            "endLine": 33,
+            "endColumn": 5,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 1191,
+                    "end": 1236,
+                    "replacementText": "import {worker as wk} from '@kit.ArkTS';",
+                    "line": 33,
+                    "column": 1,
+                    "endLine": 33,
+                    "endColumn": 5
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 12,
+            "endLine": 35,
+            "endColumn": 16,
+            "problem": "ImportLazyIdentifier",
+            "autofix": [
+                {
+                    "start": 1275,
+                    "end": 1386,
+                    "replacementText": "import /* test */\n// (arkts-no-lazy-import)\n/* test */ {worker as ttt} /* test */  from '@kit.ArkTS';",
+                    "line": 35,
+                    "column": 12,
+                    "endLine": 35,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Lazy import is not supported(arkts-no-lazy-import)",
+            "severity": "ERROR"
+        }
+    ]
+}

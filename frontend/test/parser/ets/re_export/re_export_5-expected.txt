@@ -1,0 +1,327 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ETSReExportDeclaration",
+      "ets_import_declarations": {
+        "type": "ImportDeclaration",
+        "source": {
+          "type": "StringLiteral",
+          "value": "./export",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 15,
+              "program": "re_export_5.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 25,
+              "program": "re_export_5.ets"
+            }
+          }
+        },
+        "specifiers": [
+          {
+            "type": "ImportNamespaceSpecifier",
+            "local": {
+              "type": "Identifier",
+              "name": "",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 8,
+                "program": "re_export_5.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 14,
+                "program": "re_export_5.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 1,
+            "program": "re_export_5.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 25,
+            "program": "re_export_5.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "re_export_5.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 25,
+          "program": "re_export_5.ets"
+        }
+      }
+    },
+    {
+      "type": "ETSReExportDeclaration",
+      "ets_import_declarations": {
+        "type": "ImportDeclaration",
+        "source": {
+          "type": "StringLiteral",
+          "value": "./export_2",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 15,
+              "program": "re_export_5.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 27,
+              "program": "re_export_5.ets"
+            }
+          }
+        },
+        "specifiers": [
+          {
+            "type": "ImportNamespaceSpecifier",
+            "local": {
+              "type": "Identifier",
+              "name": "",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 8,
+                "program": "re_export_5.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 14,
+                "program": "re_export_5.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 1,
+            "program": "re_export_5.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 27,
+            "program": "re_export_5.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "re_export_5.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 27,
+          "program": "re_export_5.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "re_export_5.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "re_export_5.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "re_export_5.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "re_export_5.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "re_export_5.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "re_export_5.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "re_export_5.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "re_export_5.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "re_export_5.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "re_export_5.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "re_export_5.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "re_export_5.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "re_export_5.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "re_export_5.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "re_export_5.ets"
+    },
+    "end": {
+      "line": 18,
+      "column": 1,
+      "program": "re_export_5.ets"
+    }
+  }
+}

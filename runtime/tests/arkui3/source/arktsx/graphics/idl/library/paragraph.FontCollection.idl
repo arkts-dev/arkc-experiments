@@ -1,0 +1,29 @@
+package paragraph.FontCollection;
+
+import FontMgr.FontMgr as FontMgr;
+import FontStyle.FontStyleBase as FontStyleBase;
+import paragraph.ParagraphCache.ParagraphCache as ParagraphCache;
+import Typeface.Typeface as Typeface;
+
+[Entity=Class]
+interface FontCollection {
+    constructor();
+    [Accessor=Getter]
+    attribute i32 fontManagersCount;
+    [Accessor=Getter]
+    attribute (FontMgr or undefined) fallbackManager;
+    [Accessor=Setter]
+    attribute boolean enableFallback;
+    [Accessor=Getter]
+    attribute ParagraphCache paragraphCache;
+    static FontCollection make();
+    void setAssetFontManager(FontMgr fontManager);
+    void setDynamicFontManager(FontMgr fontManager);
+    void setTestFontManager(FontMgr fontManager);
+    void setDefaultFontManager(FontMgr fontManager, optional String defaultFamilyName);
+    void setDefaultFontManager_(FontMgr fontManager);
+    sequence<Typeface> findTypefaces((sequence<String> or undefined) familyNames, FontStyleBase fontStyle);
+    (Typeface or undefined) defaultFallbackChar(i32 unicode, FontStyleBase fontStyle, optional String locale);
+    (Typeface or undefined) defaultFallback();
+    void clearCaches();
+};

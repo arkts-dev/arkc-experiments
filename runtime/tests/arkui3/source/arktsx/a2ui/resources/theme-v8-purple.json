@@ -1,0 +1,46 @@
+{
+  "name": "V8 Purple",
+  "description": "A2UI v0.9 Renderer Theme - Purple color scheme",
+  "colors": {
+    "primary": "#9e8555",
+    "text": {
+      "primary": "#FFFFFF",
+      "disabled": "#8b8b8b"
+    },
+    "background": {
+      "primary": "#FFFFFF"
+    }
+  },
+  "typography": {
+    "fontFamily": "'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
+    "fontWeight": {
+      "h1": "300",
+      "caption": "800"
+    },
+    "lineHeight": {
+    }
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "xl": "24px",
+    "xxl": "32px",
+    "textMargin": "4px",
+    "cardPadding": "16px",
+    "buttonPadding": "8px 16px",
+    "inputPadding": "8px 12px"
+  },
+  "borders": {
+    "radius": {
+      "xs": "2px",
+      "sm": "4px",
+      "md": "6px",
+      "lg": "8px",
+      "xl": "12px",
+      "xxl": "8px",
+      "card": "0px"
+    }
+  }
+}

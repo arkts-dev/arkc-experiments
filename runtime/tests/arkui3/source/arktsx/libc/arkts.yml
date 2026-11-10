@@ -1,0 +1,16 @@
+name: arktsx.libc
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  demo: {}
+  lib: {}
+  test: {}
+
+dependencies:
+  arktsx.utils: "*"
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034

@@ -1,0 +1,28 @@
+{
+  "name": "@arktsx/llm",
+  "version": "0.0.1+devel",
+  "description": "LLM client abstractions and implementations for ArkTS",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf lib/generated build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl && npm run clean -C ../http-client",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:ohos": "npm run compile:ets:ohos",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl && npm run compile -C ../http-client",
+    "compile:ets": "arkts build",
+    "compile:ets:ohos": "arkts build --platform ohos",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- DEMO ---": "(demo sources not yet available)",
+    "all": "npm run test:all",
+    "test": "npm run test:all"
+  }
+}

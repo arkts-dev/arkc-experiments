@@ -1,0 +1,228 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 24,
+            "column": 9,
+            "endLine": 24,
+            "endColumn": 22,
+            "problem": "DollarBindingNotSupported",
+            "autofix": [
+                {
+                    "start": 749,
+                    "end": 755,
+                    "replacementText": "this.count",
+                    "line": 24,
+                    "column": 9,
+                    "endLine": 24,
+                    "endColumn": 22
+                }
+            ],
+            "suggest": "",
+            "rule": "\"${variable}\" for decorator binding is not supported (arkui-link-decorator-passing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 9,
+            "endLine": 27,
+            "endColumn": 19,
+            "problem": "DollarBindingNotSupported",
+            "autofix": [
+                {
+                    "start": 798,
+                    "end": 801,
+                    "replacementText": "this.$$",
+                    "line": 27,
+                    "column": 9,
+                    "endLine": 27,
+                    "endColumn": 19
+                }
+            ],
+            "suggest": "",
+            "rule": "\"${variable}\" for decorator binding is not supported (arkui-link-decorator-passing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 16,
+            "column": 2,
+            "endLine": 16,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Component\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 4,
+            "endLine": 18,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"State\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 4,
+            "endLine": 19,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"State\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 5,
+            "endLine": 22,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Column\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 2,
+            "endLine": 33,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Component\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 4,
+            "endLine": 35,
+            "endColumn": 8,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Link\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 38,
+            "column": 5,
+            "endLine": 38,
+            "endColumn": 8,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Row\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 7,
+            "endLine": 39,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport {\n  Component,\n  State,\n  Column,\n  Link,\n  Row,\n  Text,\n} from '@kit.ArkUI';",
+                    "line": 39,
+                    "column": 7,
+                    "endLine": 39,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Text\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}

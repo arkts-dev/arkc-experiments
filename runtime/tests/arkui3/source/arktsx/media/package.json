@@ -1,0 +1,20 @@
+{
+  "name": "@arktsx/media",
+  "version": "0.0.1+devel",
+  "description": "Unified media module for ArkTS — combines audio and video capabilities",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf lib/generated build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl && npm run clean -C ../graphics && npm run clean -C ../http-client && npm run clean -C ../framework && npm run clean -C ../audio-client && npm run clean -C ../video",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl && npm run compile -C ../graphics && npm run compile -C ../http-client && npm run compile -C ../framework && npm run compile -C ../audio-client && npm run compile -C ../video",
+    "compile:ets": "arkts build",
+    "all": "npm run compile:all"
+  }
+}

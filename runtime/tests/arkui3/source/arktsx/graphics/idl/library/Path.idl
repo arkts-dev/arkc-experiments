@@ -1,0 +1,85 @@
+package Path;
+
+[Entity=Class]
+interface Path {
+    attribute PathFillMode fillMode;
+    [Accessor=Getter]
+    attribute boolean convex;
+    [Accessor=Getter]
+    attribute boolean empty;
+    [Accessor=Getter]
+    attribute boolean lastContourClosed;
+    [Accessor=Getter]
+    attribute boolean finite;
+    attribute boolean volatile;
+    [Accessor=Getter]
+    attribute i32 pointsCount;
+    [Accessor=Getter]
+    attribute i32 countVerbs;
+    attribute Point lastPoint;
+    [Accessor=Getter]
+    attribute i32 segmentMasks;
+    [Accessor=Getter]
+    attribute i32 generationId;
+    [Accessor=Getter]
+    attribute boolean valid;
+    static Path make();
+    // Returns null when SkParsePath::FromSVGString fails to parse `str`.
+    static (Path or undefined) makeFromSVGString(String str);
+    static boolean equals(Path lp, Path rp);
+    boolean isInterpolatable(Path p);
+    Path makeLerp(Path p, f32 weight);
+    boolean isOval(optional Rect r);
+    boolean isRRect(optional RRect r);
+    this reset();
+    this rewind();
+    static boolean isLineDegenerate(Point p1, Point p2, boolean exact);
+    static boolean isQuadDegenerate(Point p1, Point p2, Point p3, boolean exact);
+    static boolean isCubicDegenerate(Point p1, Point p2, Point p3, Point p4, boolean exact);
+    boolean maybeGetAsLine(optional sequence<Point> p);
+    Point getPoint(i32 index);
+    sequence<Point> getPoints(optional i32 max);
+    buffer getVerbs(optional i32 max);
+    i32 approximateBytesUsed();
+    this swap(Path p);
+    this getBounds(Rect r);
+    this updateBoundsCache();
+    this computeTightBounds(Rect r);
+    boolean conservativelyContainsRect(Rect r);
+    void incReserve(i32 extraPtCount);
+    this moveTo(f32 x, f32 y);
+    void rMoveTo(f32 dx, f32 dy);
+    this lineTo(f32 x, f32 y);
+    this rLineTo(f32 dx, f32 dy);
+    this quadTo(f32 x1, f32 y1, f32 x2, f32 y2);
+    this rQuadTo(f32 dx1, f32 dy1, f32 dx2, f32 dy2);
+    this conicTo(f32 x1, f32 y1, f32 x2, f32 y2, f32 weight);
+    this rConicTo(f32 dx1, f32 dy1, f32 dx2, f32 dy2, f32 w);
+    this cubicTo(Point p1, Point p2, Point p3);
+    this rCubicTo(f32 dx1, f32 dy1, f32 dx2, f32 dy2, f32 dx3, f32 dy3);
+    this arcTo(Rect r, f32 startAngle, f32 sweepAngle, boolean forceMoveTo);
+    this tangentArcTo(Rect r, f32 radius);
+    this ellipticalArcTo(f32 rx, f32 ry, f32 xAxisRotate, i32 size, i32 direction, f32 x, f32 y);
+    this rEllipticalArcTo(f32 rx, f32 ry, f32 xAxisRotate, i32 size, i32 direction, f32 dx, f32 dy);
+    this closePath();
+    static sequence<Point> convertConicToQuads(Point p1, Point p2, Point p3, f32 w, i32 pow2);
+    boolean isRect(optional Rect r);
+    this addRect(Rect rect, optional PathDirection dir, optional i32 start);
+    this addOval(Rect r, optional PathDirection dirInt, optional i32 start);
+    this addCircle(f32 x, f32 y, f32 r, optional PathDirection dirInt);
+    this addArc(Rect r, f32 startAngle, f32 sweepAngle);
+    this addRRect(RRect rrect, optional PathDirection dir, optional i32 start);
+    this addPoly(sequence<Point> points, boolean close);
+    this addPath(Path p, boolean extend);
+    this addPathOffset(Path p, f32 dx, f32 dy, boolean extend);
+    this addPathTransform(Path p, Matrix33 m, boolean extend);
+    this reverseAddPath(Path p);
+    this offset(f32 dx, f32 dy, Path p);
+    this transform(Matrix33 m, Path pdst, boolean pcBool);
+    boolean contains(f32 x, f32 y);
+    this dump();
+    this dumpHex();
+    buffer serializeToBytes();
+    static Path makeCombining(Path p1, Path p2, PathOp op);
+    static Path makeFromBytes(buffer src);
+};

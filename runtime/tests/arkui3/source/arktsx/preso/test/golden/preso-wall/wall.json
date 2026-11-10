@@ -1,0 +1,92 @@
+{
+  "id": "n_45",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_46",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_47",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "text": "Flow",
+          "foregroundColor": "333333",
+          "children": [
+            {
+              "id": "n_48",
+              "type": "image",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 0,
+                "y": 260,
+                "width": 90,
+                "height": 200
+              },
+              "text": "Image"
+            },
+            {
+              "id": "n_49",
+              "type": "image",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 97,
+                "y": 260,
+                "width": 90,
+                "height": 200
+              },
+              "text": "Image"
+            },
+            {
+              "id": "n_50",
+              "type": "image",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 194,
+                "y": 260,
+                "width": 90,
+                "height": 200
+              },
+              "text": "Image"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

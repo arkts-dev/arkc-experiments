@@ -1,0 +1,88 @@
+// The platform pack: the surface every deal-ui screen is written against.
+//
+// One file, deliberately. Each example used to carry its own copy of this — six
+// copies that agreed on the twelve components and disagreed on their props — so
+// "what can a screen say" had six answers and no single place to add a
+// thirteenth. This is that place.
+//
+// Nothing reads this file at run time: a `.dealui` source's imports are parsed
+// and discarded, and the renderer resolves `ui.Card(…)` by name from its own
+// registry (`lib/renderer.ets`). The pack is the *declaration* of the surface —
+// what a writer (a person or a model) is entitled to use, and what a checker can
+// diagnose against. That is why a name may be declared here before it renders:
+// stating the surface first is what lets a repair loop report the gap
+// (`unknownIconText` on screen) instead of a screen that cannot be written at all.
+//
+// The examples under `examples/<name>/platform-ui.dealui-pack` are vendored copies
+// of the upstream `../deal-ui/examples` and are kept byte-identical to them, so
+// they are left as they are; a new screen should be written against this pack.
+
+// --- tokens ----------------------------------------------------------------
+//
+// Resolved by the renderer at the theme level: `spacing: ui.spaceMd` becomes 16.
+
+export token spaceXs: Space = { value: 8 };
+export token spaceSm: Space = { value: 12 };
+export token spaceMd: Space = { value: 16 };
+export token spaceLg: Space = { value: 24 };
+export token spaceXl: Space = { value: 32 };
+
+// --- the twelve the platform has always had -------------------------------
+
+export class Space { value: int = 0; }
+
+export class RootProps { padding?: int; align?: string; valign?: string; spacing?: Space; focusIntent: string = ""; focusRevision: int = 0; }
+export class ColumnProps { padding?: int; align?: string; valign?: string; spacing?: Space; }
+export class RowProps { spacing?: Space; padding?: int; align?: string; valign?: string; }
+export class CardProps { padding?: int; color?: string; }
+export class TextProps { color?: string; fontSize?: int; fontWeight?: int; letterSpacing?: double; align?: string; value: string = ""; focusId?: string; }
+export class IntTextProps { color?: string; fontSize?: int; fontWeight?: int; letterSpacing?: double; align?: string; value: int = 0; }
+export class ButtonProps { variant?: string; width?: int; height?: int; text: string = ""; icon?: string; actionPayload: int = 0; onClick?: Action; accessibilityLabel?: string; focusId?: string; }
+export class TaskButtonProps { variant?: string; width?: int; height?: int; text: string = ""; icon?: string; actionPayload: int = 0; onClick?: Action; accessibilityLabel?: string; }
+export class InputProps { value: string = ""; onChange?: Action; onSubmit?: Action; onBlur?: Action; accessibilityLabel?: string; }
+export class IconProps { name: string = ""; size: int = 20; color?: string; }
+export class ModalProps { spacing?: Space; accessibilityLabel: string = ""; accessibilityDescription: string = ""; focusId?: string; scopeRevision: int = 0; scopeInterval: int = 1000; onScopeTick?: Action; onEscape?: Action; }
+export class EmptyProps {}
+
+export component Root(props: RootProps): View { children optional; token spacing; capability "renderer.swing.column"; }
+export component Column(props: ColumnProps): View { children optional; token spacing; capability "renderer.swing.column"; }
+export component Row(props: RowProps): View { children optional; token spacing; capability "renderer.swing.row"; }
+export component Card(props: CardProps): View { children optional; capability "renderer.swing.card"; }
+export component Text(props: TextProps): View { capability "renderer.swing.text"; }
+export component IntText(props: IntTextProps): View { capability "renderer.swing.text"; }
+export component Button(props: ButtonProps): View { event onClick; accessibility accessibilityLabel; capability "renderer.swing.button"; }
+export component TaskButton(props: TaskButtonProps): View { event onClick; accessibility accessibilityLabel; capability "renderer.swing.button"; }
+export component Input(props: InputProps): View { event onChange; event onSubmit; event onBlur; accessibility accessibilityLabel; capability "renderer.swing.input"; }
+export component Icon(props: IconProps): View { capability "renderer.swing.icon"; }
+export component Modal(props: ModalProps): View { children optional; event onScopeTick(payload: int); event onEscape; accessibility accessibilityLabel; token spacing; capability "renderer.swing.modal"; }
+
+// `ui.Theme(accent: …)` is spelled in the language rather than declared here: the
+// renderer splices it as a wrapper around the root view and re-seeds the palette,
+// so it is grammar, not a component with props.
+
+// --- the tranche: content, structure and interaction ------------------------
+//
+// The first four are implemented in the renderer today; the rest are declared and
+// not yet drawn, which is the honest state of the surface rather than a claim.
+
+export class DividerProps { axis?: string; thickness?: int; color?: string; }
+export class SpacerProps { width?: int; height?: int; color?: string; }
+export class ProgressBarProps { value: int = 0; color?: string; height?: int; }
+export class ImageProps { source: string = ""; width?: int; height?: int; fit?: string; accessibilityLabel?: string; }
+export class CheckboxProps { checked: boolean = false; label: string = ""; color?: string; actionPayload: int = 0; onChange?: Action; accessibilityLabel?: string; }
+export class ToggleProps { on: boolean = false; label: string = ""; onChange?: Action; accessibilityLabel?: string; }
+export class SliderProps { value: int = 0; min: int = 0; max: int = 100; onChange?: Action; accessibilityLabel?: string; }
+export class TabsProps { selected: string = ""; labels: string = ""; onChange?: Action; }
+export class GraphProps { series: string = ""; min: int = 0; max: int = 100; color?: string; }
+export class QRCodeProps { value: string = ""; size?: int; }
+
+export component Divider(props: DividerProps): View { capability "renderer.swing.divider"; }
+export component Spacer(props: SpacerProps): View { capability "renderer.swing.spacer"; }
+export component ProgressBar(props: ProgressBarProps): View { capability "renderer.swing.progressbar"; }
+export component Image(props: ImageProps): View { accessibility accessibilityLabel; capability "renderer.swing.image"; }
+export component Checkbox(props: CheckboxProps): View { event onChange; accessibility accessibilityLabel; capability "renderer.swing.checkbox"; }
+export component Toggle(props: ToggleProps): View { event onChange; accessibility accessibilityLabel; capability "renderer.swing.toggle"; }
+export component Slider(props: SliderProps): View { event onChange; accessibility accessibilityLabel; capability "renderer.swing.slider"; }
+export component Tabs(props: TabsProps): View { event onChange; capability "renderer.swing.tabs"; }
+export component Graph(props: GraphProps): View { capability "renderer.swing.graph"; }
+export component QRCode(props: QRCodeProps): View { capability "renderer.swing.qrcode"; }

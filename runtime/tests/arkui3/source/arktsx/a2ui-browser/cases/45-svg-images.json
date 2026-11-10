@@ -1,0 +1,41 @@
+===CASE_DESCRIPTION_START===
+SVGImage component rendering inline SVGs via NanoSVG. Demonstrates basic shapes (rect, circle), polygon+polyline (triangle, star), grouped shapes with opacity, stroke+fill combinations, and icon-style SVGs at various sizes. Uses the standard A2UI catalog where SVGImage is registered.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","section1","basicRow","section2","shapesRow","section3","groupRow","section4","strokeRow","section5","iconsRow"],"gap":12},
+
+    {"id":"header","component":"Text","text":"SVGImage — Inline SVG Rendering","variant":"H2"},
+
+    {"id":"section1","component":"Text","text":"Basic Shapes (rect + circle)","variant":"Caption"},
+    {"id":"basicRow","component":"Row","children":["section1","svgRect","svgCircle"],"gap":8,"weight":1},
+    {"id":"svgRect","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><rect x=\"8\" y=\"8\" width=\"48\" height=\"48\" rx=\"8\" fill=\"#FF6B6B\"/></svg>","width":64,"height":64},
+    {"id":"svgCircle","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#4ECDC4\"/></svg>","width":64,"height":64},
+
+    {"id":"section2","component":"Text","text":"Polygon & Polyline — Triangle + Star","variant":"Caption"},
+    {"id":"shapesRow","component":"Row","children":["section2","svgTriangle","svgStar"],"gap":8,"weight":1},
+    {"id":"svgTriangle","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><polygon points=\"32,4 4,60 60,60\" fill=\"#FFE66D\"/></svg>","width":64,"height":64},
+    {"id":"svgStar","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><polyline points=\"32,2 40,22 62,22 46,36 52,56 32,46 12,56 18,36 2,22 24,22\" fill=\"#FF6B6B\" stroke=\"#C0392B\" stroke-width=\"1.5\"/></svg>","width":64,"height":64},
+
+    {"id":"section3","component":"Text","text":"Grouped Shapes with Opacity","variant":"Caption"},
+    {"id":"groupRow","component":"Row","children":["section3","svgGroup"],"gap":8,"weight":1},
+    {"id":"svgGroup","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"64\"><g opacity=\"0.9\"><rect x=\"2\" y=\"12\" width=\"40\" height=\"40\" rx=\"6\" fill=\"#6C5CE7\"/><circle cx=\"42\" cy=\"32\" r=\"20\" fill=\"#A29BFE\"/><rect x=\"58\" y=\"8\" width=\"44\" height=\"20\" rx=\"4\" fill=\"#FD79A8\" opacity=\"0.7\"/><rect x=\"62\" y=\"32\" width=\"40\" height=\"24\" rx=\"4\" fill=\"#74B9FF\" opacity=\"0.8\"/></g></svg>","width":140,"height":64},
+
+    {"id":"section4","component":"Text","text":"Stroke + Fill Combinations","variant":"Caption"},
+    {"id":"strokeRow","component":"Row","children":["section4","svgStroke1","svgStroke2","svgStroke3"],"gap":8,"weight":1},
+    {"id":"svgStroke1","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"56\" height=\"56\"><circle cx=\"28\" cy=\"28\" r=\"22\" fill=\"#DFE6E9\" stroke=\"#0984E3\" stroke-width=\"3\"/></svg>","width":56,"height":56},
+    {"id":"svgStroke2","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"56\" height=\"56\"><rect x=\"6\" y=\"6\" width=\"44\" height=\"44\" rx=\"10\" fill=\"#DFE6E9\" stroke=\"#00B894\" stroke-width=\"3\"/></svg>","width":56,"height":56},
+    {"id":"svgStroke3","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"56\" height=\"56\"><ellipse cx=\"28\" cy=\"28\" rx=\"24\" ry=\"18\" fill=\"#DFE6E9\" stroke=\"#E17055\" stroke-width=\"3\"/></svg>","width":56,"height":56},
+
+    {"id":"section5","component":"Text","text":"Icon-Size SVGs (24-48dp)","variant":"Caption"},
+    {"id":"iconsRow","component":"Row","children":["section5","svgHome","svgHeart","svgGear","svgPlay","svgSearch"],"gap":8,"weight":1},
+    {"id":"svgHome","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#2D3436\" d=\"M12 3L4 9v12h5v-7h6v7h5V9z\"/></svg>","width":32,"height":32},
+    {"id":"svgHeart","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#D63031\" d=\"M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z\"/></svg>","width":32,"height":32},
+    {"id":"svgGear","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#636E72\" d=\"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z\"/></svg>","width":32,"height":32},
+    {"id":"svgPlay","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#00B894\" d=\"M8 5v14l11-7z\"/></svg>","width":32,"height":32},
+    {"id":"svgSearch","component":"SVGImage","svgContent":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#0984E3\" d=\"M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/></svg>","width":32,"height":32}
+  ]}}
+]
+===CASE_JSON_END===

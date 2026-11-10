@@ -1,0 +1,12 @@
+package Rect;
+
+// Axis-aligned floating-point rectangle.
+// Mirror of the real arktsx.graphics Rect DataClass.
+// Expected buffer kind: Float32 (4 slots).
+[DataClass]
+interface Rect {
+    attribute f32 left;
+    attribute f32 top;
+    attribute f32 right;
+    attribute f32 bottom;
+};

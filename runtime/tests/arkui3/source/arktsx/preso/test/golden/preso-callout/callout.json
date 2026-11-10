@@ -1,0 +1,115 @@
+{
+  "id": "n_493",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_494",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_495",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "text": "Container",
+          "backgroundColor": "322b56",
+          "foregroundColor": "ebf0f8",
+          "children": [
+            {
+              "id": "n_496",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 24,
+                "y": 24,
+                "width": 1232,
+                "height": 672
+              },
+              "text": "Flow",
+              "foregroundColor": "ebf0f8",
+              "children": [
+                {
+                  "id": "n_498",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 54,
+                    "y": 331,
+                    "width": 1202,
+                    "height": 57
+                  },
+                  "text": "Flow",
+                  "foregroundColor": "ebf0f8",
+                  "children": [
+                    {
+                      "id": "n_499",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 642,
+                        "y": 331,
+                        "width": 25,
+                        "height": 18
+                      },
+                      "text": "Tip",
+                      "backgroundColor": "c5b5ff"
+                    },
+                    {
+                      "id": "n_500",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 516,
+                        "y": 357,
+                        "width": 278,
+                        "height": 31
+                      },
+                      "text": "A note for the audience",
+                      "backgroundColor": "c5b5ff"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

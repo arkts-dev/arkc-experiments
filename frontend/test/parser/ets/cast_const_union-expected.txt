@@ -1,0 +1,650 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "cast_const_union.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "cast_const_union.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "s",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "cast_const_union.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 6,
+                  "program": "cast_const_union.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Double",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 9,
+                      "program": "cast_const_union.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 15,
+                      "program": "cast_const_union.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 9,
+                    "program": "cast_const_union.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 15,
+                    "program": "cast_const_union.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "cast_const_union.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 15,
+                  "program": "cast_const_union.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "cast_const_union.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 18,
+                "program": "cast_const_union.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "cast_const_union.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "cast_const_union.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "cast_const_union.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 14,
+                      "program": "cast_const_union.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c",
+                            "typeAnnotation": {
+                              "type": "ETSUnionType",
+                              "types": [
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Float",
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 15,
+                                          "program": "cast_const_union.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 20,
+                                          "program": "cast_const_union.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 15,
+                                        "program": "cast_const_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 20,
+                                        "program": "cast_const_union.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 15,
+                                      "program": "cast_const_union.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 20,
+                                      "program": "cast_const_union.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Double",
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 23,
+                                          "program": "cast_const_union.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 29,
+                                          "program": "cast_const_union.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 23,
+                                        "program": "cast_const_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 29,
+                                        "program": "cast_const_union.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 23,
+                                      "program": "cast_const_union.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 29,
+                                      "program": "cast_const_union.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 32,
+                                          "program": "cast_const_union.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 38,
+                                          "program": "cast_const_union.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 32,
+                                        "program": "cast_const_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 38,
+                                        "program": "cast_const_union.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 32,
+                                      "program": "cast_const_union.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 38,
+                                      "program": "cast_const_union.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 15,
+                                  "program": "cast_const_union.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 38,
+                                  "program": "cast_const_union.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 11,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "Identifier",
+                            "name": "s",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 41,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 42,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 11,
+                              "program": "cast_const_union.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 42,
+                              "program": "cast_const_union.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "const",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "cast_const_union.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 42,
+                          "program": "cast_const_union.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arktest",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 12,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "assertEQ",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 21,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "cast_const_union.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 21,
+                              "program": "cast_const_union.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "Identifier",
+                              "name": "c",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 22,
+                                  "program": "cast_const_union.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 23,
+                                  "program": "cast_const_union.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 27,
+                                      "program": "cast_const_union.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 33,
+                                      "program": "cast_const_union.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 27,
+                                    "program": "cast_const_union.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 33,
+                                    "program": "cast_const_union.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 27,
+                                  "program": "cast_const_union.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 33,
+                                  "program": "cast_const_union.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 22,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 33,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "NumberLiteral",
+                            "value": -1.1e-20,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 35,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 43,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "cast_const_union.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 44,
+                            "program": "cast_const_union.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "cast_const_union.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 45,
+                          "program": "cast_const_union.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "cast_const_union.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "cast_const_union.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "cast_const_union.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "cast_const_union.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "cast_const_union.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "cast_const_union.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "cast_const_union.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "cast_const_union.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "cast_const_union.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "cast_const_union.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "cast_const_union.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "cast_const_union.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "cast_const_union.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 2,
+      "program": "cast_const_union.ets"
+    }
+  }
+}
+[cast_const_union.ets:20:22] Warning W670214: This cast can be excessive because it always succeeds

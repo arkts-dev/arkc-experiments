@@ -1,0 +1,11 @@
+package Color4f;
+
+// Floating-point RGBA colour (each channel in [0, 1]).
+// Expected buffer kind: Float32 (4 slots).
+[DataClass]
+interface Color4f {
+    attribute f32 r;
+    attribute f32 g;
+    attribute f32 b;
+    attribute f32 a;
+};

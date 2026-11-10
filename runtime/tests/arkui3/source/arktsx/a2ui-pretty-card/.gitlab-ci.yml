@@ -1,0 +1,24 @@
+build:a2ui-pretty-card:
+  extends: .build-ohos-app
+  needs:
+    - generate
+    - build:ohos-platform-har
+  script:
+    - cd arktsx/a2ui-pretty-card
+    - npm run build:har:ci
+  artifacts:
+    paths:
+      - arktsx/a2ui-pretty-card/platforms/ohos/build/
+    expire_in: 7 days
+
+build:a2ui-pretty-card:app:
+  extends: .build-ohos-app
+  needs:
+    - build:a2ui-pretty-card
+  script:
+    - cd arktsx/a2ui-pretty-card
+    - npm run build:app
+  artifacts:
+    paths:
+      - arktsx/a2ui-pretty-card/app/entry/build/default/outputs/default/entry-default-signed.hap
+    expire_in: 7 days

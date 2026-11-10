@@ -1,0 +1,2094 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 23,
+              "column": 7,
+              "program": "null_coalescing_generic_1.ets"
+            },
+            "end": {
+              "line": 23,
+              "column": 8,
+              "program": "null_coalescing_generic_1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "null_coalescing_generic_1.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "null_coalescing_generic_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 23,
+            "column": 9,
+            "program": "null_coalescing_generic_1.ets"
+          },
+          "end": {
+            "line": 23,
+            "column": 11,
+            "program": "null_coalescing_generic_1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 23,
+          "column": 1,
+          "program": "null_coalescing_generic_1.ets"
+        },
+        "end": {
+          "line": 23,
+          "column": 11,
+          "program": "null_coalescing_generic_1.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "null_coalescing_generic_1.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "null_coalescing_generic_1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "null_coalescing_generic_1.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "null_coalescing_generic_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "null_coalescing_generic_1.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "null_coalescing_generic_1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "data",
+                      "typeAnnotation": {
+                        "type": "ETSUnionType",
+                        "types": [
+                          {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 11,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 12,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 11,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 12,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "ETSUndefinedType",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 24,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 11,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 24,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 24,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 5,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 24,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "exec",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "pointer",
+                              "typeAnnotation": {
+                                "type": "ETSUnionType",
+                                "types": [
+                                  {
+                                    "type": "ETSTypeReference",
+                                    "part": {
+                                      "type": "ETSTypeReferencePart",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "C",
+                                        "loc": {
+                                          "start": {
+                                            "line": 18,
+                                            "column": 21,
+                                            "program": "null_coalescing_generic_1.ets"
+                                          },
+                                          "end": {
+                                            "line": 18,
+                                            "column": 22,
+                                            "program": "null_coalescing_generic_1.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 21,
+                                          "program": "null_coalescing_generic_1.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 22,
+                                          "program": "null_coalescing_generic_1.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 21,
+                                        "program": "null_coalescing_generic_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 22,
+                                        "program": "null_coalescing_generic_1.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "ETSUndefinedType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 25,
+                                        "program": "null_coalescing_generic_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 34,
+                                        "program": "null_coalescing_generic_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 21,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 34,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 12,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 34,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 34,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "R",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 39,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 40,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 39,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 40,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 39,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 40,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 11,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 40,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 40,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 5,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 40,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "R",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 4,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 4,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 5,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 4,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 5,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "C",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 14,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "constraint": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Uint8Array",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 24,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 34,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 24,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 34,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 34,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 14,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 35,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "R",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 36,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 37,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 36,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 38,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 38,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "exec",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 12,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 16,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "LogicalExpression",
+                            "operator": "??",
+                            "left": {
+                              "type": "Identifier",
+                              "name": "data",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 17,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 21,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "UndefinedLiteral",
+                              "value": "undefined",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 25,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 34,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 17,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 34,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 12,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 35,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 36,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 6,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "null_coalescing_generic_1.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "null_coalescing_generic_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "null_coalescing_generic_1.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "null_coalescing_generic_1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 13,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 13,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "data",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 35,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 36,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 35,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 36,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 35,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 36,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 29,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 36,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 29,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 36,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 39,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 43,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 14,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 15,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "constraint": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Int",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 24,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 27,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 24,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 27,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 24,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 27,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 14,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 28,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 13,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 28,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c_class",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "C",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 18,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 19,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 18,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 19,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 18,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 19,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 16,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "C",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 26,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 27,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 26,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 27,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 26,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 27,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 22,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 30,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 30,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 30,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "myvar",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 16,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 22,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 16,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 22,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 16,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 22,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 14,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "LogicalExpression",
+                            "operator": "??",
+                            "left": {
+                              "type": "Identifier",
+                              "name": "data",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 25,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 29,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "Identifier",
+                              "name": "c_class",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 33,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 40,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 25,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 40,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 40,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 41,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 44,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 2,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 10,
+                    "program": "null_coalescing_generic_1.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 2,
+                    "program": "null_coalescing_generic_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 1,
+                "program": "null_coalescing_generic_1.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "null_coalescing_generic_1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "baz",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 13,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "baz",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 10,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 13,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a0",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 33,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 34,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 33,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 34,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 33,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 34,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 29,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 34,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 29,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 34,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Integral",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 37,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 45,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 37,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 45,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 37,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 45,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 14,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 15,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "constraint": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Int",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 24,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 27,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 24,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 27,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 24,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 27,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 14,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 28,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 13,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 28,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "myval",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Short",
+                                  "loc": {
+                                    "start": {
+                                      "line": 30,
+                                      "column": 16,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 30,
+                                      "column": 21,
+                                      "program": "null_coalescing_generic_1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 16,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 21,
+                                    "program": "null_coalescing_generic_1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 16,
+                                  "program": "null_coalescing_generic_1.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 21,
+                                  "program": "null_coalescing_generic_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 9,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 14,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "NumberLiteral",
+                            "value": 2,
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 24,
+                                "program": "null_coalescing_generic_1.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 25,
+                                "program": "null_coalescing_generic_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 9,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 25,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 26,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "LogicalExpression",
+                        "operator": "??",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "a0",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 12,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 14,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "Identifier",
+                          "name": "myval",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 18,
+                              "program": "null_coalescing_generic_1.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 23,
+                              "program": "null_coalescing_generic_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 31,
+                            "column": 12,
+                            "program": "null_coalescing_generic_1.ets"
+                          },
+                          "end": {
+                            "line": 31,
+                            "column": 23,
+                            "program": "null_coalescing_generic_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 5,
+                          "program": "null_coalescing_generic_1.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 24,
+                          "program": "null_coalescing_generic_1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 46,
+                      "program": "null_coalescing_generic_1.ets"
+                    },
+                    "end": {
+                      "line": 32,
+                      "column": 2,
+                      "program": "null_coalescing_generic_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 10,
+                    "program": "null_coalescing_generic_1.ets"
+                  },
+                  "end": {
+                    "line": 32,
+                    "column": 2,
+                    "program": "null_coalescing_generic_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 10,
+                  "program": "null_coalescing_generic_1.ets"
+                },
+                "end": {
+                  "line": 32,
+                  "column": 2,
+                  "program": "null_coalescing_generic_1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 1,
+                "program": "null_coalescing_generic_1.ets"
+              },
+              "end": {
+                "line": 32,
+                "column": 2,
+                "program": "null_coalescing_generic_1.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "null_coalescing_generic_1.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "null_coalescing_generic_1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "null_coalescing_generic_1.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "null_coalescing_generic_1.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "null_coalescing_generic_1.ets"
+    },
+    "end": {
+      "line": 33,
+      "column": 1,
+      "program": "null_coalescing_generic_1.ets"
+    }
+  }
+}
+[null_coalescing_generic_1.ets:26:25] Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.
+[null_coalescing_generic_1.ets:31:12] Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.

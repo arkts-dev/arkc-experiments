@@ -1,0 +1,55 @@
+.demo-deps: &demo-deps
+  - install:root
+  - generate
+  - build:arkts-workspace
+  - build:native-workspace
+
+build:demo:linux:
+  extends: .build-gen
+  needs: *demo-deps
+  script:
+    - cd arktsx/demo
+    - npm run compile -C ../sdk/cli
+    - npm i -C ../tools/resource-plugin && npm run compile -C ../tools/resource-plugin
+    - npx arkui3 build -p linux
+
+build:demo:ohos:
+  extends: .build-ohos-app
+  script:
+    - cd arktsx/demo
+    - npm run compile
+    - npx arkui3 build -p ohos
+  artifacts:
+    paths:
+      # App .abc, toolchain state and launcher app, reused by build:demo:ohos:aot
+      - arktsx/demo/build/ohos/
+      - arktsx/demo/.arkts_tool/
+      - arktsx/demo/platforms/ohos/
+    expire_in: 7 days
+
+build:demo:ohos:aot:
+  extends: .build-ohos-app
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=4096"
+  needs:
+    - generate
+    - build:ohos-platform-har
+    - build:demo:ohos
+  script:
+    - cd arktsx/demo
+    # .abc and launcher state come from build:demo:ohos artifacts
+    - npx arkui3 build -p ohos --aot
+    # Fails the job if AOT produced no images (bundleAot ignores compile failures)
+    - ls platforms/ohos/entry/libs/arm64-v8a/*.an.so
+
+test:demo:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - generate
+    - build:arkts-workspace
+    - build:native-workspace
+  script:
+    - cd arktsx/demo
+    - npm run run:headless

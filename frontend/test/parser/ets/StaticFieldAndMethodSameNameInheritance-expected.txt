@@ -1,0 +1,941 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 9,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 9,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 12,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 21,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 12,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 23,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 23,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 7,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 8,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "A",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 17,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 18,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 17,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 18,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 17,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 18,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 5,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 10,
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 16,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 18,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "number",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 7,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 13,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 7,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 13,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 7,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 13,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 2,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 18,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 20,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 20,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 2,
+            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+        },
+        "end": {
+          "line": 22,
+          "column": 2,
+          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 14,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 10,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 14,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 18,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 22,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 5,
+                                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 6,
+                                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 7,
+                                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 5,
+                              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 10,
+                              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 5,
+                            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 12,
+                            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 12,
+                          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ETSNewClassInstanceExpression",
+                          "typeReference": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "B",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 9,
+                                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 10,
+                                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 9,
+                                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 10,
+                                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                              }
+                            }
+                          },
+                          "arguments": [],
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 5,
+                              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 13,
+                              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 13,
+                              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 16,
+                              "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 5,
+                            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 16,
+                            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 16,
+                          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 23,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 2,
+                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 10,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 2,
+                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 1,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "StaticFieldAndMethodSameNameInheritance.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "StaticFieldAndMethodSameNameInheritance.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+    },
+    "end": {
+      "line": 28,
+      "column": 1,
+      "program": "StaticFieldAndMethodSameNameInheritance.ets"
+    }
+  }
+}

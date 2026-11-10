@@ -1,0 +1,13 @@
+package TextBlobBuilder;
+
+[Entity=Class]
+interface TextBlobBuilder {
+    static TextBlobBuilder make();
+    (TextBlob or undefined) build();
+    void appendRun(Font font, buffer glyphsArr, f32 x, f32 y, (Rect or undefined) bounds);
+    // void appendRunText(Font font, String text, f32 x, f32 y, optional Rect bounds);
+    void appendRunPosH(Font font, buffer glyphsArr, buffer xposArr, f32 y, (Rect or undefined) bounds);
+    // void appendRunTextPosH(Font font, String text, buffer xposArr, f32 y, optional Rect bounds);
+    void appendRunPos(Font font, buffer glyphsArr, buffer posArr, (Rect or undefined) bounds);
+    // void appendRunTextPos(Font font, String text, buffer posArr, optional Rect bounds);
+};

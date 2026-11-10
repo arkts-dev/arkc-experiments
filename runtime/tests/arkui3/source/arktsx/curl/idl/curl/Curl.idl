@@ -1,0 +1,246 @@
+package Curl;
+
+// Error codes (complete list from libcurl)
+dictionary CurlCode {
+    number CURLE_OK = 0;
+    number CURLE_UNSUPPORTED_PROTOCOL = 1;
+    number CURLE_FAILED_INIT = 2;
+    number CURLE_URL_MALFORMAT = 3;
+    number CURLE_NOT_BUILT_IN = 4;
+    number CURLE_COULDNT_RESOLVE_PROXY = 5;
+    number CURLE_COULDNT_RESOLVE_HOST = 6;
+    number CURLE_COULDNT_CONNECT = 7;
+    number CURLE_WEIRD_SERVER_REPLY = 8;
+    number CURLE_REMOTE_ACCESS_DENIED = 9;
+    number CURLE_FTP_ACCEPT_FAILED = 10;
+    number CURLE_FTP_WEIRD_PASS_REPLY = 11;
+    number CURLE_FTP_ACCEPT_TIMEOUT = 12;
+    number CURLE_FTP_WEIRD_PASV_REPLY = 13;
+    number CURLE_FTP_WEIRD_227_FORMAT = 14;
+    number CURLE_FTP_CANT_GET_HOST = 15;
+    number CURLE_HTTP2 = 16;
+    number CURLE_FTP_COULDNT_SET_TYPE = 17;
+    number CURLE_PARTIAL_FILE = 18;
+    number CURLE_FTP_COULDNT_RETR_FILE = 19;
+    number CURLE_OBSOLETE20 = 20;
+    number CURLE_QUOTE_ERROR = 21;
+    number CURLE_HTTP_RETURNED_ERROR = 22;
+    number CURLE_WRITE_ERROR = 23;
+    number CURLE_OBSOLETE24 = 24;
+    number CURLE_UPLOAD_FAILED = 25;
+    number CURLE_READ_ERROR = 26;
+    number CURLE_OUT_OF_MEMORY = 27;
+    number CURLE_OPERATION_TIMEDOUT = 28;
+    number CURLE_OBSOLETE29 = 29;
+    number CURLE_FTP_PORT_FAILED = 30;
+    number CURLE_FTP_COULDNT_USE_REST = 31;
+    number CURLE_OBSOLETE32 = 32;
+    number CURLE_RANGE_ERROR = 33;
+    number CURLE_HTTP_POST_ERROR = 34;
+    number CURLE_SSL_CONNECT_ERROR = 35;
+    number CURLE_BAD_DOWNLOAD_RESUME = 36;
+    number CURLE_FILE_COULDNT_READ_FILE = 37;
+    number CURLE_LDAP_CANNOT_BIND = 38;
+    number CURLE_LDAP_SEARCH_FAILED = 39;
+    number CURLE_OBSOLETE40 = 40;
+    number CURLE_FUNCTION_NOT_FOUND = 41;
+    number CURLE_ABORTED_BY_CALLBACK = 42;
+    number CURLE_BAD_FUNCTION_ARGUMENT = 43;
+    number CURLE_OBSOLETE44 = 44;
+    number CURLE_INTERFACE_FAILED = 45;
+    number CURLE_OBSOLETE46 = 46;
+    number CURLE_TOO_MANY_REDIRECTS = 47;
+    number CURLE_UNKNOWN_OPTION = 48;
+    number CURLE_SETOPT_OPTION_SYNTAX = 49;
+    number CURLE_OBSOLETE50 = 50;
+    number CURLE_OBSOLETE51 = 51;
+    number CURLE_GOT_NOTHING = 52;
+    number CURLE_SSL_ENGINE_NOTFOUND = 53;
+    number CURLE_SSL_ENGINE_SETFAILED = 54;
+    number CURLE_SEND_ERROR = 55;
+    number CURLE_RECV_ERROR = 56;
+    number CURLE_OBSOLETE57 = 57;
+    number CURLE_SSL_CERTPROBLEM = 58;
+    number CURLE_SSL_CIPHER = 59;
+    number CURLE_PEER_FAILED_VERIFICATION = 60;
+    number CURLE_BAD_CONTENT_ENCODING = 61;
+    number CURLE_OBSOLETE62 = 62;
+    number CURLE_FILESIZE_EXCEEDED = 63;
+    number CURLE_USE_SSL_FAILED = 64;
+    number CURLE_SEND_FAIL_REWIND = 65;
+    number CURLE_SSL_ENGINE_INITFAILED = 66;
+    number CURLE_LOGIN_DENIED = 67;
+    number CURLE_TFTP_NOTFOUND = 68;
+    number CURLE_TFTP_PERM = 69;
+    number CURLE_REMOTE_DISK_FULL = 70;
+    number CURLE_TFTP_ILLEGAL = 71;
+    number CURLE_TFTP_UNKNOWNID = 72;
+    number CURLE_REMOTE_FILE_EXISTS = 73;
+    number CURLE_TFTP_NOSUCHUSER = 74;
+    number CURLE_OBSOLETE75 = 75;
+    number CURLE_OBSOLETE76 = 76;
+    number CURLE_SSL_CACERT_BADFILE = 77;
+    number CURLE_REMOTE_FILE_NOT_FOUND = 78;
+    number CURLE_SSH = 79;
+    number CURLE_SSL_SHUTDOWN_FAILED = 80;
+    number CURLE_AGAIN = 81;
+    number CURLE_SSL_CRL_BADFILE = 82;
+    number CURLE_SSL_ISSUER_ERROR = 83;
+    number CURLE_FTP_PRET_FAILED = 84;
+    number CURLE_RTSP_CSEQ_ERROR = 85;
+    number CURLE_RTSP_SESSION_ERROR = 86;
+    number CURLE_FTP_BAD_FILE_LIST = 87;
+    number CURLE_CHUNK_FAILED = 88;
+    number CURLE_NO_CONNECTION_AVAILABLE = 89;
+    number CURLE_SSL_PINNEDPUBKEYNOTMATCH = 90;
+    number CURLE_SSL_INVALIDCERTSTATUS = 91;
+    number CURLE_HTTP2_STREAM = 92;
+    number CURLE_RECURSIVE_API_CALL = 93;
+    number CURLE_AUTH_ERROR = 94;
+    number CURLE_HTTP3 = 95;
+    number CURLE_QUIC_CONNECT_ERROR = 96;
+    number CURLE_PROXY = 97;
+    number CURLE_SSL_CLIENTCERT = 98;
+    number CURLE_UNRECOVERABLE_POLL = 99;
+};
+
+
+dictionary CurlMCode {
+    number CURLM_CALL_MULTI_PERFORM = -1;
+    number CURLM_OK = 0;
+    number CURLM_BAD_HANDLE = 1;
+    number CURLM_BAD_EASY_HANDLE = 2;
+    number CURLM_OUT_OF_MEMORY = 3;
+    number CURLM_INTERNAL_ERROR = 4;
+    number CURLM_BAD_SOCKET = 5;
+    number CURLM_UNKNOWN_OPTION = 6;
+    number CURLM_ADDED_ALREADY = 7;
+    number CURLM_RECURSIVE_API_CALL = 8;
+    number CURLM_WAKEUP_FAILURE = 9;
+    number CURLM_BAD_FUNCTION_ARGUMENT = 10;
+    number CURLM_ABORTED_BY_CALLBACK = 11;
+    number CURLM_UNRECOVERABLE_POLL = 12;
+    number CURLM_LAST = 13;
+};
+
+
+dictionary CurlSHCode {
+    number CURLSHE_OK = 0;
+    number CURLSHE_BAD_OPTION = 1;
+    number CURLSHE_IN_USE = 2;
+    number CURLSHE_INVALID = 3;
+    number CURLSHE_NOMEM = 4;
+    number CURLSHE_NOT_BUILT_IN = 5;
+    number CURLSHE_LAST = 6;
+};
+
+// CURLMsg message types
+dictionary CurlMsgType {
+    number CURLMSG_NONE = 0;
+    number CURLMSG_DONE = 1;
+    // Add other message types if needed
+};
+
+// Option constants for curl_easy_setopt()
+dictionary CurlOption {
+    // Basic options
+    number URL = 10002;
+
+    // Callback options
+    number WRITEFUNCTION = 20011;
+    number READFUNCTION = 20012;
+    number PROGRESSFUNCTION = 20056;
+    number HEADERFUNCTION = 20079;
+    number DEBUGFUNCTION = 20094;
+
+    // Callback control options
+    number VERBOSE = 41;
+    number NOPROGRESS = 43;
+
+    // Connection options
+    number TIMEOUT = 13;
+    number CONNECTTIMEOUT = 78;
+    number FOLLOWLOCATION = 52;
+    number MAXREDIRS = 68;
+    number FAILONERROR = 45;
+
+    // SSL options
+    number SSL_VERIFYPEER = 64;
+    number SSL_VERIFYHOST = 81;
+
+    // POST request options
+    number POST = 47;
+    number POSTFIELDS = 10015;
+    number POSTFIELDSIZE = 60;
+    number POSTFIELDSIZE_LARGE = 12020;
+    number UPLOAD = 46;
+    number INFILESIZE_LARGE = 30115;
+    number CUSTOMREQUEST = 10036;
+
+    // HTTP headers
+    number HTTPHEADER = 10023;
+
+    // HTTP version
+    number HTTP_VERSION = 84;
+
+    // HTTP header options
+    number USERAGENT = 10018;
+    number REFERER = 10016;
+    number COOKIE = 10022;
+    number COOKIEFILE = 10031;
+    number COOKIEJAR = 10082;
+
+    // Raw socket options
+    number CONNECT_ONLY = 141;
+    number TCP_NODELAY = 121;
+    number TCP_KEEPALIVE = 213;
+    number TCP_KEEPIDLE = 214;
+    number TCP_KEEPINTVL = 215;
+
+    // Proxy options
+    number PROXY = 10004;
+    number PROXYPORT = 59;
+    number PROXYTYPE = 101;
+    number PROXYUSERPWD = 10006;
+    number NOPROXY = 10077;
+    number PROXYTIMEOUT = 261;
+    number PROXY_CONNECTTIMEOUT = 360;
+
+    // WebSocket options
+    number WS_OPTIONS = 320;
+};
+
+// Info constants for curl_easy_getinfo()
+dictionary CurlInfo {
+    number EFFECTIVE_URL = 1048577;
+    number RESPONSE_CODE = 2097154;
+    number ACTIVESOCKET = 5242924;
+};
+
+// WebSocket frame flags (from curl/websockets.h)
+dictionary CurlWS {
+    number TEXT = 1;
+    number BINARY = 2;
+    number CONT = 4;
+    number CLOSE = 8;
+    number PING = 16;
+    number OFFSET = 32;
+    number PONG = 64;
+    number RAW_MODE = 1;
+};
+
+// Common interface for utility functions
+interface Curl {
+    static String version();
+    static String strerror(i32 code);
+    static String mstrerror(i32 code);
+    static String shstrerror(i32 code);
+
+    // Global initialization/cleanup
+    static i32 global_init(i32 flags);
+    static void global_cleanup();
+
+    // URL encoding/decoding
+    static String escape(String string, i32 length);
+    static String unescape(String string, i32 length, optional pointer outlength);
+};

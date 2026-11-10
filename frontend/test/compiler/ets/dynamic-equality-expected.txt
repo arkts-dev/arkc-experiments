@@ -1,0 +1,590 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 19,
+            "program": "dynamic-equality.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 41,
+            "program": "dynamic-equality.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic-equality.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic-equality.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10,
+                "program": "dynamic-equality.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 11,
+                "program": "dynamic-equality.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10,
+              "program": "dynamic-equality.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 11,
+              "program": "dynamic-equality.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "dynamic-equality.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 41,
+          "program": "dynamic-equality.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic-equality.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "dynamic-equality.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "dynamic-equality.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 14,
+                  "program": "dynamic-equality.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "dynamic-equality.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 14,
+                      "program": "dynamic-equality.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 18,
+                      "program": "dynamic-equality.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 21,
+                      "program": "dynamic-equality.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "dynamic-equality.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 10,
+                                "program": "dynamic-equality.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "Identifier",
+                              "name": "A",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "dynamic-equality.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 14,
+                                  "program": "dynamic-equality.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "dynamic-equality.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 16,
+                                "program": "dynamic-equality.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "dynamic-equality.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 16,
+                              "program": "dynamic-equality.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "dynamic-equality.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 17,
+                          "program": "dynamic-equality.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "dynamic-equality.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 10,
+                                "program": "dynamic-equality.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "CallExpression",
+                            "callee": {
+                              "type": "Identifier",
+                              "name": "A",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 13,
+                                  "program": "dynamic-equality.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 14,
+                                  "program": "dynamic-equality.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 13,
+                                "program": "dynamic-equality.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 16,
+                                "program": "dynamic-equality.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "dynamic-equality.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 16,
+                              "program": "dynamic-equality.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "dynamic-equality.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 17,
+                          "program": "dynamic-equality.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "BinaryExpression",
+                        "operator": "===",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "a",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "dynamic-equality.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 10,
+                              "program": "dynamic-equality.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "Identifier",
+                          "name": "b",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 15,
+                              "program": "dynamic-equality.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 16,
+                              "program": "dynamic-equality.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 9,
+                            "program": "dynamic-equality.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 16,
+                            "program": "dynamic-equality.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "NumberLiteral",
+                              "value": 1,
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 16,
+                                  "program": "dynamic-equality.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 17,
+                                  "program": "dynamic-equality.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "dynamic-equality.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 18,
+                                "program": "dynamic-equality.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 18,
+                            "program": "dynamic-equality.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 6,
+                            "program": "dynamic-equality.ets"
+                          }
+                        }
+                      },
+                      "alternate": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "NumberLiteral",
+                              "value": 2,
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 16,
+                                  "program": "dynamic-equality.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 17,
+                                  "program": "dynamic-equality.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 9,
+                                "program": "dynamic-equality.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 18,
+                                "program": "dynamic-equality.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 12,
+                            "program": "dynamic-equality.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 6,
+                            "program": "dynamic-equality.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "dynamic-equality.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 6,
+                          "program": "dynamic-equality.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 22,
+                      "program": "dynamic-equality.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 2,
+                      "program": "dynamic-equality.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "dynamic-equality.ets"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 2,
+                    "program": "dynamic-equality.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "dynamic-equality.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 2,
+                  "program": "dynamic-equality.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "dynamic-equality.ets"
+              },
+              "end": {
+                "line": 30,
+                "column": 2,
+                "program": "dynamic-equality.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic-equality.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "dynamic-equality.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic-equality.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "dynamic-equality.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "dynamic-equality.ets"
+    },
+    "end": {
+      "line": 31,
+      "column": 1,
+      "program": "dynamic-equality.ets"
+    }
+  }
+}
+[dynamic-equality.ets:23:13] Semantic error ESE0143: Unresolved reference A
+[dynamic-equality.ets:24:13] Semantic error ESE0143: Unresolved reference A

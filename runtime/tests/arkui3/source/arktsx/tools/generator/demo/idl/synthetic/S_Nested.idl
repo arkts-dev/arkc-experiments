@@ -1,0 +1,12 @@
+package S_Nested;
+import S_AllF32.S_AllF32 as S_AllF32;
+
+// TESTS: DataClass that embeds another DataClass as a field.
+// The nested field is carried as a pointer (reference), which is n8p.
+// Expected buffer kind: Int64 (the pointer field dominates).
+// Total slots: 3 (i32 slot + pointer slot for the nested ref).
+[DataClass]
+interface S_Nested {
+    attribute i32     id;
+    attribute S_AllF32 inner;
+};

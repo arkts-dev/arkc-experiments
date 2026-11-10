@@ -1,0 +1,15 @@
+'use static'
+
+export declare namespace ns {
+
+  export namespace ns1 {
+
+  }
+
+  export class Cl {
+    constructor();
+
+  }
+
+}
+

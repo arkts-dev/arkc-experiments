@@ -1,0 +1,33 @@
+name: arktsx.ui.demo
+version: 0.0.1+devel
+resolution: workspace
+
+assets:
+  - drawables/
+  - fonts/
+  - raw/
+  - strings/
+  - values/
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.libc: "*"
+  arktsx.device: "*"
+  arktsx.io: "*"
+  arktsx.http-client: "*"
+  arktsx.graphics: "*"
+  arktsx.haptics: "*"
+  arktsx.ui: "*"
+  arktsx.a2ui: "*"
+  arktsx.video: "*"
+  arktsx.video-codec-gav1: "*"
+  arktsx.llm: "*"
+  arktsx.audio-client: "*"
+  arktsx.camera: "*"
+  arktsx.media: "*"
+  arktsx.qr: "*"
+  arktsx.utils: "*"
+  arktsx.webview: "*"

@@ -1,0 +1,560 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./B2",
+        "loc": {
+          "start": {
+            "line": 24,
+            "column": 21,
+            "program": "D2.ets"
+          },
+          "end": {
+            "line": 24,
+            "column": 27,
+            "program": "D2.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportNamespaceSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "BB",
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 13,
+                "program": "D2.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 15,
+                "program": "D2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 24,
+              "column": 8,
+              "program": "D2.ets"
+            },
+            "end": {
+              "line": 24,
+              "column": 15,
+              "program": "D2.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 24,
+          "column": 1,
+          "program": "D2.ets"
+        },
+        "end": {
+          "line": 24,
+          "column": 27,
+          "program": "D2.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./C2",
+        "loc": {
+          "start": {
+            "line": 25,
+            "column": 21,
+            "program": "D2.ets"
+          },
+          "end": {
+            "line": 25,
+            "column": 27,
+            "program": "D2.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportNamespaceSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "CC",
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 13,
+                "program": "D2.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 15,
+                "program": "D2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 25,
+              "column": 8,
+              "program": "D2.ets"
+            },
+            "end": {
+              "line": 25,
+              "column": 15,
+              "program": "D2.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 25,
+          "column": 1,
+          "program": "D2.ets"
+        },
+        "end": {
+          "line": 25,
+          "column": 27,
+          "program": "D2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "D2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "D2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "D2.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 14,
+                  "program": "D2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 10,
+                      "program": "D2.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 14,
+                      "program": "D2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 3,
+                                "program": "D2.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 10,
+                                "program": "D2.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "log",
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 11,
+                                "program": "D2.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 14,
+                                "program": "D2.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 3,
+                              "program": "D2.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 14,
+                              "program": "D2.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "CC",
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 15,
+                                  "program": "D2.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 17,
+                                  "program": "D2.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "COO",
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 18,
+                                  "program": "D2.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 21,
+                                  "program": "D2.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 15,
+                                "program": "D2.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 21,
+                                "program": "D2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 28,
+                            "column": 3,
+                            "program": "D2.ets"
+                          },
+                          "end": {
+                            "line": 28,
+                            "column": 22,
+                            "program": "D2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 3,
+                          "program": "D2.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 23,
+                          "program": "D2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 3,
+                                "program": "D2.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 10,
+                                "program": "D2.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "log",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 11,
+                                "program": "D2.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 14,
+                                "program": "D2.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 3,
+                              "program": "D2.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 14,
+                              "program": "D2.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "BB",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 15,
+                                  "program": "D2.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 17,
+                                  "program": "D2.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "BOO",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 18,
+                                  "program": "D2.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 21,
+                                  "program": "D2.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 15,
+                                "program": "D2.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 21,
+                                "program": "D2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 3,
+                            "program": "D2.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 22,
+                            "program": "D2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 3,
+                          "program": "D2.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 23,
+                          "program": "D2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 17,
+                      "program": "D2.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 2,
+                      "program": "D2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 10,
+                    "program": "D2.ets"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 2,
+                    "program": "D2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "D2.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 2,
+                  "program": "D2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 1,
+                "program": "D2.ets"
+              },
+              "end": {
+                "line": 30,
+                "column": 2,
+                "program": "D2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "D2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "D2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "D2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "D2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "D2.ets"
+    },
+    "end": {
+      "line": 31,
+      "column": 1,
+      "program": "D2.ets"
+    }
+  }
+}

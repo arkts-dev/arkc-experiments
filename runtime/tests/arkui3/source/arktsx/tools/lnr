@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+/** ln -sf with relative symlinks (portable replacement for ln -sfr). */
+
+const fs = require("fs");
+const path = require("path");
+
+const args = process.argv.slice(2);
+
+// Parse optional -f and -s flags
+let i = 0;
+let force = false;
+while (i < args.length && args[i].startsWith("-")) {
+  if (args[i] === "-f") force = true;
+  else if (args[i] === "-s") { /* ignore, always symbolic */ }
+  i++;
+}
+
+if (args.length - i < 2) {
+  console.error(`Usage: ${process.argv[1]} [-f] [-s] <source> <target>`);
+  process.exit(1);
+}
+
+const source = args[i];
+const target = args[i + 1];
+
+let linkPath;
+if (target.endsWith("/") || (fs.existsSync(target) && fs.statSync(target).isDirectory())) {
+  linkPath = path.join(target, path.basename(source));
+} else {
+  linkPath = target;
+}
+
+const linkDir = path.dirname(path.resolve(linkPath));
+const sourceAbs = path.resolve(source);
+const relSource = path.relative(linkDir, sourceAbs);
+
+if (fs.existsSync(linkPath)) fs.unlinkSync(linkPath);
+
+fs.mkdirSync(linkDir, { recursive: true });
+fs.symlinkSync(relSource, linkPath);
+console.log(`${linkPath} -> ${relSource}`);

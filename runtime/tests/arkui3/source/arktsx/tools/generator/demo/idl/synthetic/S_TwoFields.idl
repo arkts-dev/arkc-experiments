@@ -1,0 +1,10 @@
+package S_TwoFields;
+
+// TESTS: Two-field DataClass with heterogeneous types.
+// One i32 field and one i64 field — codec must handle both widths.
+// Expected buffer kind: Int32 (3 slots total: i32 takes 1, i64 takes 2).
+[DataClass]
+interface S_TwoFields {
+    attribute i32 small;
+    attribute i64 big;
+};

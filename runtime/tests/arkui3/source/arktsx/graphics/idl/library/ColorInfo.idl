@@ -1,0 +1,12 @@
+package ColorInfo;
+
+import ColorSpace.ColorSpace as ColorSpace;
+import ColorType.ColorType as ColorType;
+import ColorAlphaType.ColorAlphaType as ColorAlphaType;
+
+[DataClass]
+interface ColorInfo {
+    attribute ColorType colorType;
+    attribute ColorAlphaType alphaType;
+    optional attribute ColorSpace colorSpace;
+};

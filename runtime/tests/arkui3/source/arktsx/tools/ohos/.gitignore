@@ -1,0 +1,5 @@
+/sdk*
+/tools*
+/oh-tool-*.tgz
+/latest.version
+/helloworld/

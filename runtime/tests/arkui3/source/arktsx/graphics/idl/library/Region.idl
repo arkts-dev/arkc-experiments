@@ -1,0 +1,47 @@
+package Region;
+
+import IRect.IRect as IRect;
+import Path.Path as Path;
+
+dictionary RegionOp {
+    number DIFFERENCE = 0;
+    number INTERSECT = 1;
+    number UNION = 2;
+    number XOR = 3;
+    number REVERSE_DIFFERENCE = 4;
+    number REPLACE = 5;
+};
+
+[Entity=Class]
+interface Region {
+    [Accessor=Getter]
+    attribute boolean isEmpty;
+    [Accessor=Getter]
+    attribute boolean isRect;
+    [Accessor=Getter]
+    attribute boolean isComplex;
+    static Region make();
+    boolean set(Region region);
+    IRect getBounds();
+    i32 computeRegionComplexity();
+    boolean getBoundaryPath(Path path);
+    boolean setEmpty();
+    boolean setRect(IRect rect);
+    boolean setRects(sequence<IRect> rects);
+    boolean setRegion(Region region);
+    boolean setPath(Path path, Region clip);
+    boolean intersectsIRect(IRect rect);
+    boolean intersectsRegion(Region region);
+    boolean containsIPoint(i32 x, i32 y);
+    boolean containsIRect(IRect rect);
+    boolean containsRegion(Region region);
+    boolean quickContains(IRect rect);
+    boolean quickRejectIRect(IRect rect);
+    boolean quickRejectRegion(Region region);
+    void translate(i32 dx, i32 dy);
+    boolean opIRect(IRect rect, RegionOp op);
+    boolean opRegion(Region region, RegionOp op);
+    boolean opIRectRegion(IRect rect, Region region, RegionOp op);
+    boolean opRegionIRect(Region region, IRect rect, RegionOp op);
+    boolean opRegionRegion(Region regionA, Region regionB, RegionOp op);
+};

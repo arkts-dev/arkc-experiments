@@ -1,0 +1,38 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package FrameOpsSession;
+
+// Reusable owner for stateful frame ops: holds the flood-fill work buffer so
+// it is allocated once and reused across calls, then released with the
+// session, instead of being pinned in thread-local or module-level storage.
+// Backs the ArkTS FrameOpsSession facade in lib/frame-ops.ets. Not
+// thread-safe: create one session per worker thread.
+[Entity=Class]
+interface FrameOpsSession {
+    static FrameOpsSession create();
+    // Connected-component labeling (4-connectivity) over a binary mask
+    // (width*height bytes, 1 = foreground). Consumes the mask in place:
+    // every labeled pixel is zeroed, so the mask is all zeros after the call.
+    // Writes up to maxBlobs int32 records (x, y, area, minX, minY, maxX, maxY)
+    // into outBlobs and returns the number written. Invalid input (null or
+    // misaligned outBlobs, non-positive dimensions or maxBlobs, more than
+    // 2^24 pixels) returns 0 with no records written.
+    i32 connectedComponents(pointer maskData, i32 width, i32 height, i32 maxBlobs, pointer outBlobs);
+    // Release the flood-fill work buffer immediately (up to 64 MiB after a 4K
+    // frame) instead of waiting for the finalizer. The session stays usable:
+    // the buffer regrows on the next call.
+    void close();
+};

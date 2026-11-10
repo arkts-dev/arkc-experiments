@@ -1,0 +1,24 @@
+===CASE_DESCRIPTION_START===
+Extended TextInput, Toggle, Progress components with labels and styled controls. Shows text input fields, toggle switches in both states, and progress bars (linear and circular) with descriptions.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","inputSection","toggleSection","progressSection"],"gap":16,"styles":{"padding":16}},
+    {"id":"header","component":"Text","content":"Inputs & Controls","variant":"heading","styles":{"fontSize":"24fp"}},
+    {"id":"inputSection","component":"Column","children":["inputSecLabel","input1","input2"],"gap":8,"styles":{"width":"100%"}},
+    {"id":"inputSecLabel","component":"Text","content":"Text Input Fields","variant":"subtitle","styles":{"fontSize":"14fp","fontWeight":"bold"}},
+    {"id":"input1","component":"TextInput","text":"","placeholder":"Full Name","styles":{"width":"100%","backgroundColor":"#F5F5F5","borderRadius":8,"padding":12}},
+    {"id":"input2","component":"TextInput","text":"","placeholder":"Search...","type":"search","maxLength":50,"styles":{"width":"100%","borderWidth":1,"borderColor":"#2196F3","borderRadius":8,"padding":10}},
+    {"id":"toggleSection","component":"Column","children":["toggleSecLabel","toggle1","toggle2"],"gap":8,"styles":{"width":"100%"}},
+    {"id":"toggleSecLabel","component":"Text","content":"Toggle Switches","variant":"subtitle","styles":{"fontSize":"14fp","fontWeight":"bold"}},
+    {"id":"toggle1","component":"Toggle","isOn":true,"label":"Wi-Fi","styles":{"width":48,"height":24}},
+    {"id":"toggle2","component":"Toggle","isOn":false,"label":"Bluetooth","styles":{"width":48,"height":24}},
+    {"id":"progressSection","component":"Column","children":["progressSecLabel","prog1","prog2"],"gap":8,"styles":{"width":"100%"}},
+    {"id":"progressSecLabel","component":"Text","content":"Progress Indicators","variant":"subtitle","styles":{"fontSize":"14fp","fontWeight":"bold"}},
+    {"id":"prog1","component":"Progress","value":65,"max":100,"styles":{"width":"100%","height":8,"borderRadius":4}},
+    {"id":"prog2","component":"Progress","value":30,"max":100,"variant":"circular","styles":{"width":48,"height":48}}
+  ]}}
+]
+===CASE_JSON_END===

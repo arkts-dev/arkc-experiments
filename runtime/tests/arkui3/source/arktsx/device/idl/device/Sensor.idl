@@ -1,0 +1,141 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Sensor;
+
+// Motion and environment sensors with discovery (Tier 3 "physical-world
+// fitness" module, alongside Location).
+//
+// OHOS:   libohsensor.so — OH_Sensor_GetInfos discovery, subscribe by type.
+//         Accelerometer/gyroscope/pedometer need install-time permission
+//         declarations in the app's module.json5 (ohos.permission.ACCELEROMETER
+//         etc.); denial surfaces as PERMISSION_DENIED below, never a throw.
+// Android: JNI -> SensorManager via DeviceBridge (no runtime permission for
+//         motion/environment sensors).
+// Linux:  simulated backend — six deterministic sensors, gated by
+//         ARKTSX_DEVICE_SIMULATE=1 (test fixture / qa).
+//
+// Event delivery extends the Location deferred-promise pattern to multiple
+// concurrent streams: one "doorbell" deferred (waitForSensorEvent) is resolved
+// when any active sensor has an undelivered sample; the managed side then
+// reads each type's version counter and last sample through the getters below.
+// The per-type versions also give late subscribers the buffered last sample
+// through the fast path.
+//
+// Type codes are OURS (see SensorType in lib/sensors.ets), never the
+// platform's: a future iOS backend maps them onto CoreMotion probes without
+// an API break, and iOS's lack of a sensor-enumeration API is why
+// isSensorAvailable(typeId) exists — discovery there is synthesized from
+// per-type probes.
+//
+// Error modeling: hardware absence and denied permissions are *states*, not
+// exceptions (roadmap requirement). They surface through isSensorAvailable()
+// and the DeviceResult codes returned by startSensor().
+
+[Entity=Class]
+interface Sensor {
+    static Sensor create();
+
+    /**
+     * Number of sensors on the device. The discovery list is a snapshot taken
+     * on the first query and cached (sensors are not hot-pluggable).
+     */
+    i32 getSensorCount();
+
+    // --- Discovery getters; index in [0, getSensorCount()) ---
+
+    /** Sensor display name, e.g. "lsm6dso-accel". */
+    String getSensorName(i32 index);
+
+    /** Our SensorType code (lib/sensors.ets); 255 = OTHER (present but not subscribable). */
+    i32 getSensorType(i32 index);
+
+    /** Raw platform type code (Android TYPE_* / OHOS Sensor_Type), informational. */
+    i32 getSensorPlatformType(i32 index);
+
+    /** Vendor name. */
+    String getSensorVendor(i32 index);
+
+    /** Smallest change the sensor can report, in the type's unit. */
+    f64 getSensorResolution(i32 index);
+
+    /** Slowest supported sampling rate in Hz; 0 when unknown. */
+    f64 getSensorMinRateHz(i32 index);
+
+    /** Fastest supported sampling rate in Hz; 0 when unknown (onemode sensors). */
+    f64 getSensorMaxRateHz(i32 index);
+
+    /**
+     * Per-type availability probe: 1 when a sensor of this type exists (and
+     * the platform can reach it), 0 when absent, -1 unknown. On iOS this is
+     * the discovery primitive — no enumeration API exists there.
+     */
+    i32 isSensorAvailable(i32 typeId);
+
+    // --- Subscriptions (one per type; first rate wins, restart to change) ---
+
+    /**
+     * Start a subscription. rateHz: requested sampling rate (>= 1; platforms
+     * treat it as a hint). Returns a DeviceResult code (see types.ets):
+     * 0 = started (or already active).
+     */
+    i32 startSensor(i32 typeId, i32 rateHz);
+
+    /** Stop a subscription. Pending managed waiters reject. Returns DeviceResult. */
+    i32 stopSensor(i32 typeId);
+
+    /** True (1) while a subscription is active for this type. */
+    i32 isSensorActive(i32 typeId);
+
+    // --- Event doorbell (Deferred Promise, camera/audio pattern) ---
+
+    /**
+     * Resolved on the next sample of any active type (or immediately if one
+     * is already buffered and undelivered). The managed facade then polls
+     * getSensorVersion() per subscribed type to find which streams fired.
+     */
+    [ForceContext]
+    Object waitForSensorEvent();
+
+    /** Resolve/clean up a pending waitForSensorEvent() from managed side. */
+    void unblockWaitForSensorEvent();
+
+    // --- Last sample per type (valid once getSensorVersion() > 0) ---
+
+    /** Monotonic version counter, bumped on every delivered sample. */
+    i32 getSensorVersion(i32 typeId);
+
+    /** Number of values in the last sample (3 for motion sensors, 1 for scalars). */
+    i32 getSensorValueCount(i32 typeId);
+
+    /** Value at index of the last sample; 0.0 when never sampled. Axis units
+     *  follow the type: rad/s, m/s^2, µT, hPa, lux, cm, degrees. */
+    f64 getSensorValue(i32 typeId, i32 index);
+
+    /** Last sample timestamp: nanoseconds on a monotonic platform clock
+     *  (since boot). Use deltas, not wall-clock arithmetic. */
+    i64 getSensorTimestamp(i32 typeId);
+
+    /** Accuracy of the last sample: -1 unknown, 0 unreliable, 1 low, 2 medium, 3 high. */
+    i32 getSensorAccuracy(i32 typeId);
+
+    // --- Diagnostics ---
+
+    /** Result code of the last operation. 0 = success; non-zero codes are DeviceResult values. */
+    i32 getLastErrorCode();
+
+    /** Human-readable text for getLastErrorCode(), "" when the last operation succeeded. */
+    String getLastErrorText();
+};

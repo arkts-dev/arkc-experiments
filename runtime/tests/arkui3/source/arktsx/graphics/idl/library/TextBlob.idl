@@ -1,0 +1,43 @@
+package TextBlob;
+
+[Entity=Class]
+interface TextBlob {
+    [Accessor=Getter]
+    attribute Rect bounds;
+    [Accessor=Getter]
+    attribute i32 uniqueId;
+    [Accessor=Getter]
+    attribute i32 glyphsLength;
+    [Accessor=Getter]
+    attribute buffer glyphs;
+    [Accessor=Getter]
+    attribute i32 positionsLength;
+    [Accessor=Getter]
+    attribute buffer positions;
+    [Accessor=Getter]
+    attribute i32 clustersLength;
+    i32 getInterceptsLength(f32 lower, f32 upper, optional Paint paint);
+    buffer getIntercepts(f32 lower, f32 upper, optional Paint paint);
+    static TextBlob makeFromString(String str, Font font);
+    static TextBlob makeFromPosH(buffer glyphs, buffer xpos, f32 ypos, Font font);
+    static TextBlob makeFromPos(buffer glyphs, buffer pos, Font font);
+    Data serializeToData();
+    static TextBlob makeFromData(Data data);
+    buffer getClusters();
+    Rect getTightBounds();
+    Rect getBlockBounds();
+    (f32 or undefined) getFirstBaseline();
+    (f32 or undefined) getLastBaseline();
+};
+
+[Entity=Class]
+interface TextBlobIter {
+    [Accessor=Getter]
+    attribute (Typeface or undefined) typeface;
+    [Accessor=Getter]
+    attribute i32 glyphCount;
+    static TextBlobIter create(TextBlob textBlob);
+    boolean fetch();
+    boolean hasNext();
+    buffer getGlyphs(optional i32 max);
+};

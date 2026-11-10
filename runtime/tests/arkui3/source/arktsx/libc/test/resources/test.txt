@@ -1,0 +1,5 @@
+Hello, world!
+This is a test file for libc I/O operations.
+Line 2.
+Line 3.
+EOF

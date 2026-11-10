@@ -1,0 +1,172 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 400
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 400
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 93,
+                "y": 0,
+                "width": 114,
+                "height": 17
+              },
+              "text": "Scrollbar E2E Test"
+            },
+            {
+              "id": "n_5",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 0,
+                "y": 17,
+                "width": 300,
+                "height": 341
+              },
+              "text": "Container",
+              "foregroundColor": "182431",
+              "children": [
+                {
+                  "id": "n_6",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": true,
+                  "focusable": true,
+                  "bounds": {
+                    "x": 0,
+                    "y": 17,
+                    "width": 300,
+                    "height": 341
+                  },
+                  "text": "Scrollable",
+                  "foregroundColor": "182431",
+                  "children": [
+                    {
+                      "id": "n_7",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 21,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 0 - text content here"
+                    },
+                    {
+                      "id": "n_8",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 44,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 1 - text content here"
+                    },
+                    {
+                      "id": "n_9",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 56,
+                        "y": 67,
+                        "width": 188,
+                        "height": 19
+                      },
+                      "text": "Item 2 - text content here"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "n_39",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 81,
+                "y": 358,
+                "width": 138,
+                "height": 42
+              },
+              "text": "Count: 3",
+              "backgroundColor": "0377f4",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_40",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 111,
+                    "y": 367,
+                    "width": 78,
+                    "height": 24
+                  },
+                  "text": "Count: 3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

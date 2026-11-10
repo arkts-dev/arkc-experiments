@@ -1,0 +1,6 @@
+package FilterMode;
+
+dictionary FilterMode {
+    number NEAREST = 0;
+    number LINEAR = 1;
+};

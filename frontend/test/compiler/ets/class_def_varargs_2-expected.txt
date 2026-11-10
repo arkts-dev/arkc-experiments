@@ -1,0 +1,747 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "class_def_varargs_2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "class_def_varargs_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "class_def_varargs_2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "class_def_varargs_2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "class_def_varargs_2.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "class_def_varargs_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "rest parameter": {
+                      "type": "RestElement",
+                      "argument": {
+                        "type": "Identifier",
+                        "name": "items",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 21,
+                            "program": "class_def_varargs_2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 26,
+                            "program": "class_def_varargs_2.ets"
+                          }
+                        }
+                      },
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Array",
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": "class_def_varargs_2.ets"
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "class_def_varargs_2.ets"
+                              }
+                            }
+                          },
+                          "typeParams": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "program": "class_def_varargs_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "program": "class_def_varargs_2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "class_def_varargs_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "class_def_varargs_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "class_def_varargs_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "class_def_varargs_2.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "class_def_varargs_2.ets"
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "class_def_varargs_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "program": "class_def_varargs_2.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "class_def_varargs_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 34,
+                            "program": "class_def_varargs_2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 36,
+                            "program": "class_def_varargs_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "class_def_varargs_2.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 36,
+                          "program": "class_def_varargs_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 17,
+                        "program": "class_def_varargs_2.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 36,
+                        "program": "class_def_varargs_2.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 37,
+                      "program": "class_def_varargs_2.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 39,
+                      "program": "class_def_varargs_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "class_def_varargs_2.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 39,
+                    "program": "class_def_varargs_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "class_def_varargs_2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 39,
+                  "program": "class_def_varargs_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "class_def_varargs_2.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 39,
+                "program": "class_def_varargs_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "class_def_varargs_2.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "class_def_varargs_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "class_def_varargs_2.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "class_def_varargs_2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "class_def_varargs_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "class_def_varargs_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "class_def_varargs_2.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 14,
+                  "program": "class_def_varargs_2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "class_def_varargs_2.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 14,
+                      "program": "class_def_varargs_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "a",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "class_def_varargs_2.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 10,
+                                "program": "class_def_varargs_2.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 17,
+                                      "program": "class_def_varargs_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 18,
+                                      "program": "class_def_varargs_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 17,
+                                    "program": "class_def_varargs_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 18,
+                                    "program": "class_def_varargs_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 17,
+                                  "program": "class_def_varargs_2.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 18,
+                                  "program": "class_def_varargs_2.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 13,
+                                "program": "class_def_varargs_2.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 19,
+                                "program": "class_def_varargs_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "class_def_varargs_2.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 19,
+                              "program": "class_def_varargs_2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "class_def_varargs_2.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 19,
+                          "program": "class_def_varargs_2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "a",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 5,
+                              "program": "class_def_varargs_2.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 6,
+                              "program": "class_def_varargs_2.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ETSNewClassInstanceExpression",
+                          "typeReference": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 13,
+                                    "program": "class_def_varargs_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 14,
+                                    "program": "class_def_varargs_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 13,
+                                  "program": "class_def_varargs_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 14,
+                                  "program": "class_def_varargs_2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 13,
+                                "program": "class_def_varargs_2.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 14,
+                                "program": "class_def_varargs_2.ets"
+                              }
+                            }
+                          },
+                          "arguments": [
+                            {
+                              "type": "NumberLiteral",
+                              "value": 1,
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 15,
+                                  "program": "class_def_varargs_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 16,
+                                  "program": "class_def_varargs_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "NumberLiteral",
+                              "value": 2,
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 18,
+                                  "program": "class_def_varargs_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 19,
+                                  "program": "class_def_varargs_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "NumberLiteral",
+                              "value": 3,
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 21,
+                                  "program": "class_def_varargs_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 22,
+                                  "program": "class_def_varargs_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "class_def_varargs_2.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 2,
+                              "program": "class_def_varargs_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 5,
+                            "program": "class_def_varargs_2.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 2,
+                            "program": "class_def_varargs_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 5,
+                          "program": "class_def_varargs_2.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 2,
+                          "program": "class_def_varargs_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 17,
+                      "program": "class_def_varargs_2.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 2,
+                      "program": "class_def_varargs_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "class_def_varargs_2.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 2,
+                    "program": "class_def_varargs_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "class_def_varargs_2.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 2,
+                  "program": "class_def_varargs_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "class_def_varargs_2.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 2,
+                "program": "class_def_varargs_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "class_def_varargs_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "class_def_varargs_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "class_def_varargs_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "class_def_varargs_2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "class_def_varargs_2.ets"
+    },
+    "end": {
+      "line": 24,
+      "column": 1,
+      "program": "class_def_varargs_2.ets"
+    }
+  }
+}

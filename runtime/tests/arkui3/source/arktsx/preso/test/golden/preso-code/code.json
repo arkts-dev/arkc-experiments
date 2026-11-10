@@ -1,0 +1,160 @@
+{
+  "id": "n_501",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_502",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_503",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 307,
+            "width": 1280,
+            "height": 106
+          },
+          "text": "Container",
+          "backgroundColor": "161a26",
+          "foregroundColor": "ebf0f8",
+          "children": [
+            {
+              "id": "n_504",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 24,
+                "y": 331,
+                "width": 1232,
+                "height": 58
+              },
+              "text": "Flow",
+              "foregroundColor": "ebf0f8",
+              "children": [
+                {
+                  "id": "n_505",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 614,
+                    "y": 331,
+                    "width": 52,
+                    "height": 18
+                  },
+                  "text": "ARKTS",
+                  "backgroundColor": "787878"
+                },
+                {
+                  "id": "n_506",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 24,
+                    "y": 361,
+                    "width": 1232,
+                    "height": 28
+                  },
+                  "text": "Flow",
+                  "foregroundColor": "ebf0f8",
+                  "children": [
+                    {
+                      "id": "n_507",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 24,
+                        "y": 361,
+                        "width": 73,
+                        "height": 28
+                      },
+                      "text": "const",
+                      "backgroundColor": "589cff"
+                    },
+                    {
+                      "id": "n_508",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 97,
+                        "y": 361,
+                        "width": 217,
+                        "height": 28
+                      },
+                      "text": " deck = deckOf(",
+                      "backgroundColor": "ebf0f8"
+                    },
+                    {
+                      "id": "n_509",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 314,
+                        "y": 361,
+                        "width": 87,
+                        "height": 28
+                      },
+                      "text": "\"talk\"",
+                      "backgroundColor": "9678ff"
+                    },
+                    {
+                      "id": "n_510",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 401,
+                        "y": 361,
+                        "width": 73,
+                        "height": 28
+                      },
+                      "text": ", [])",
+                      "backgroundColor": "ebf0f8"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,0 +1,26 @@
+package svg.SVGLengthUnit;
+
+dictionary SVGLengthUnit {
+    [OriginalEnumMemberName=Unknown]
+    number UNKNOWN = 0;
+    [OriginalEnumMemberName=Number]
+    number NUMBER = 1;
+    [OriginalEnumMemberName=Percentage]
+    number PERCENTAGE = 2;
+    [OriginalEnumMemberName=Ems]
+    number EMS = 3;
+    [OriginalEnumMemberName=Exs]
+    number EXS = 4;
+    [OriginalEnumMemberName=Px]
+    number PX = 5;
+    [OriginalEnumMemberName=Cm]
+    number CM = 6;
+    [OriginalEnumMemberName=Mm]
+    number MM = 7;
+    [OriginalEnumMemberName=In]
+    number IN = 8;
+    [OriginalEnumMemberName=Pt]
+    number PT = 9;
+    [OriginalEnumMemberName=Pc]
+    number PC = 10;
+};

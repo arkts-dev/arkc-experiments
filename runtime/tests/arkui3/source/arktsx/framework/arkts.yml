@@ -1,0 +1,19 @@
+name: arktsx.ui
+version: 0.0.1+devel
+resolution: workspace
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.utils: "*"
+  arktsx.xml: "*"
+  arktsx.persist: "*"
+  arktsx.libc: "*"
+  arktsx.io: "*"
+  arktsx.http-client: "*"
+  arktsx.graphics: "*"
+  arktsx.haptics: "*"
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034

@@ -1,0 +1,10 @@
+package Timestamp;
+
+// High-resolution timestamp: seconds (i64) + nanoseconds (i32).
+// Mixed-width Int32 DataClass: i64 occupies 2 Int32 slots, i32 occupies 1.
+// Expected buffer kind: Int32 (3 slots total).
+[DataClass]
+interface Timestamp {
+    attribute i64 sec;
+    attribute i32 nsec;
+};

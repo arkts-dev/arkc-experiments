@@ -1,0 +1,45 @@
+package SqliteErrorCode;
+
+// SQLite primary result codes.
+// See https://sqlite.org/rescode.html for full reference.
+dictionary SqliteErrorCode {
+    i32 SQLITE_OK = 0;
+    i32 SQLITE_ERROR = 1;
+    i32 SQLITE_INTERNAL = 2;
+    i32 SQLITE_PERM = 3;
+    i32 SQLITE_ABORT = 4;
+    i32 SQLITE_BUSY = 5;
+    i32 SQLITE_LOCKED = 6;
+    i32 SQLITE_NOMEM = 7;
+    i32 SQLITE_READONLY = 8;
+    i32 SQLITE_INTERRUPT = 9;
+    i32 SQLITE_IOERR = 10;
+    i32 SQLITE_CORRUPT = 11;
+    i32 SQLITE_NOTFOUND = 12;
+    i32 SQLITE_FULL = 13;
+    i32 SQLITE_CANTOPEN = 14;
+    i32 SQLITE_PROTOCOL = 15;
+    i32 SQLITE_EMPTY = 16;
+    i32 SQLITE_SCHEMA = 17;
+    i32 SQLITE_TOOBIG = 18;
+    i32 SQLITE_CONSTRAINT = 19;
+    i32 SQLITE_MISMATCH = 20;
+    i32 SQLITE_MISUSE = 21;
+    i32 SQLITE_NOLFS = 22;
+    i32 SQLITE_AUTH = 23;
+    i32 SQLITE_FORMAT = 24;
+    i32 SQLITE_RANGE = 25;
+    i32 SQLITE_NOTADB = 26;
+
+    // Extended constraint codes (primary | extended<<8)
+    i32 SQLITE_CONSTRAINT_UNIQUE = 2067;
+    i32 SQLITE_CONSTRAINT_PRIMARYKEY = 1555;
+    i32 SQLITE_CONSTRAINT_FOREIGNKEY = 787;
+    i32 SQLITE_CONSTRAINT_CHECK = 3091;
+    i32 SQLITE_CONSTRAINT_TRIGGER = 2579;
+    i32 SQLITE_CONSTRAINT_NOTNULL = 1555;
+
+    // Step result codes
+    i32 SQLITE_ROW = 100;
+    i32 SQLITE_DONE = 101;
+};

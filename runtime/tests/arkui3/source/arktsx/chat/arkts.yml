@@ -1,0 +1,41 @@
+name: arktsx.chat
+version: 0.0.1+devel
+resolution: workspace
+
+# Asset directories (relative to the package's assets/) bundled into platform
+# apps. `models` is materialized at Android build time from ../cv/models by the
+# gradle copyChatModels task; the runtime extracts it to
+# files/models and the camera view resolves it via ARKUI3_ASSETS_DIR.
+assets:
+  - models
+
+targets:
+  lib: {}
+  test: {}
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.libc: "*"
+  arktsx.io: "*"
+  arktsx.http-client: "*"
+  arktsx.graphics: "*"
+  arktsx.ui: "*"
+  arktsx.a2ui: "*"
+  arktsx.a2ui.billboard: "*"
+  arktsx.llm: "*"
+  arktsx.video: "*"
+  arktsx.audio-client: "*"
+  arktsx.camera: "*"
+  arktsx.cv: "*"
+  arktsx.gaze: "*"
+  arktsx.media: "*"
+  arktsx.qr: "*"
+  arktsx.utils: "*"
+  arktsx.preso: "*"
+  arktsx.persist: "*"
+  arktsx.device: "*"
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034

@@ -1,0 +1,8 @@
+package Point3;
+
+[DataClass]
+interface Point3 {
+    attribute f32 x;
+    attribute f32 y;
+    attribute f32 z;
+};

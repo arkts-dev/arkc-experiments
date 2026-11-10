@@ -1,0 +1,26 @@
+package Shader;
+
+import BlendMode.BlendMode as BlendMode;
+import Color4f.Color4f as Color4f;
+import ColorFilter.ColorFilter as ColorFilter;
+import ColorSpace.ColorSpace as ColorSpace;
+import GradientStyle.GradientStyle as GradientStyle;
+
+[Entity=Class]
+interface Shader {
+    Shader makeWithColorFilter(ColorFilter filter);
+    static Shader makeLinearGradient(f32 x0, f32 y0, f32 x1, f32 y1, buffer colorsArray, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeLinearGradientCS(f32 x0, f32 y0, f32 x1, f32 y1, sequence<Color4f> colors, (ColorSpace or undefined) colorSpace, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeRadialGradient(f32 x, f32 y, f32 r, buffer colorsArray, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeRadialGradientCS(f32 x, f32 y, f32 r, sequence<Color4f> colors, (ColorSpace or undefined) colorSpace, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeTwoPointConicalGradient(f32 x0, f32 y0, f32 r0, f32 x1, f32 y1, f32 r1, buffer colorsArray, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeTwoPointConicalGradientCS(f32 x0, f32 y0, f32 r0, f32 x1, f32 y1, f32 r1, sequence<Color4f> colors, (ColorSpace or undefined) colorSpace, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeSweepGradient(f32 x, f32 y, f32 start, f32 end, buffer colorsArray, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeSweepGradientCS(f32 x, f32 y, f32 start, f32 end, sequence<Color4f> colors, (ColorSpace or undefined) colorSpace, (buffer or undefined) posArray, GradientStyle style);
+    static Shader makeEmpty();
+    static Shader makeColor(i32 color);
+    static Shader makeColorCS(Color4f color, (ColorSpace or undefined) colorSpace);
+    static Shader makeBlend(BlendMode mode, Shader dst, Shader src);
+    static Shader makeFractalNoise(f32 baseFrequencyX, f32 baseFrequencyY, i32 numOctaves, f32 seed, i32 tileW, i32 tileH);
+    static Shader makeTurbulence(f32 baseFrequencyX, f32 baseFrequencyY, i32 numOctaves, f32 seed, i32 tileW, i32 tileH);
+};

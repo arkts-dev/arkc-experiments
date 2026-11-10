@@ -1,0 +1,4 @@
+option('glfw_dir', type : 'string', value : '',
+    description : 'A path to GLFW prebuilt directory, with include and out folders')
+option('version', type : 'string', value : '',
+    description : 'GLFW version to link with')

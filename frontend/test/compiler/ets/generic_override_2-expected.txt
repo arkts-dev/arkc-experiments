@@ -1,0 +1,3064 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "then",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 9,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "then",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 9,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "onFulfilled",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "value",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 46,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 47,
+                                        "program": "generic_override_2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 46,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 47,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 46,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 47,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 39,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 47,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 39,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 47,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSUnionType",
+                          "types": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "U",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 52,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 53,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 52,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 53,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 52,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 53,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "PL",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 54,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 56,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "U",
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 57,
+                                              "program": "generic_override_2.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 58,
+                                              "program": "generic_override_2.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 57,
+                                            "program": "generic_override_2.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 58,
+                                            "program": "generic_override_2.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 57,
+                                          "program": "generic_override_2.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 58,
+                                          "program": "generic_override_2.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 56,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 59,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 54,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 59,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 54,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 59,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 52,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 59,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 38,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 59,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 24,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 59,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 24,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 59,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "onRejected",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "error",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Any",
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 34,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 37,
+                                        "program": "generic_override_2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 34,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 37,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 34,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 37,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 27,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 37,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 27,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 37,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSUnionType",
+                          "types": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "E",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 42,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 43,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 42,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 43,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 42,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 43,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "PL",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 44,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 46,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "E",
+                                          "loc": {
+                                            "start": {
+                                              "line": 18,
+                                              "column": 47,
+                                              "program": "generic_override_2.ets"
+                                            },
+                                            "end": {
+                                              "line": 18,
+                                              "column": 48,
+                                              "program": "generic_override_2.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 18,
+                                            "column": 47,
+                                            "program": "generic_override_2.ets"
+                                          },
+                                          "end": {
+                                            "line": 18,
+                                            "column": 48,
+                                            "program": "generic_override_2.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 47,
+                                          "program": "generic_override_2.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 48,
+                                          "program": "generic_override_2.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 46,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 49,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 44,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 49,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 44,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 49,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 42,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 49,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 26,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 49,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 13,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 49,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 13,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 49,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "PL",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 52,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 54,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSUnionType",
+                          "types": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "U",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 55,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 56,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 55,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 56,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 55,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 56,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "E",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 57,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 58,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 57,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 58,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 57,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 58,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 55,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 58,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 54,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 59,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 52,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 59,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 52,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 59,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "U",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 10,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 11,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 10,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 12,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "E",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 13,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 14,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "default": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "never",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 17,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 22,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 17,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 22,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 17,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 22,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 13,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 23,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 9,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "annotations": [
+                  {
+                    "expr_": {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "TSQualifiedName",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "__es2panda_internal__arkruntime_import_alias_annotation",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 5,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 59,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "OptionalParametersAnnotation",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 5,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 59,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 5,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 59,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 59,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 59,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "properties": [
+                      {
+                        "type": "ClassProperty",
+                        "key": {
+                          "type": "Identifier",
+                          "name": "minArgCount",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 5,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 59,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 5,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 59,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "static": false,
+                        "readonly": false,
+                        "declare": false,
+                        "optional": false,
+                        "computed": false,
+                        "definite": false,
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 59,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 5,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 59,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 5,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 59,
+                    "program": "generic_override_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 59,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "generic_override_2.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 60,
+                "program": "generic_override_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 17,
+            "program": "generic_override_2.ets"
+          },
+          "end": {
+            "line": 19,
+            "column": 2,
+            "program": "generic_override_2.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "PL",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "generic_override_2.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 13,
+            "program": "generic_override_2.ets"
+          }
+        }
+      },
+      "extends": [],
+      "typeParameters": {
+        "type": "TSTypeParameterDeclaration",
+        "params": [
+          {
+            "type": "TSTypeParameter",
+            "name": {
+              "type": "Identifier",
+              "name": "T",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 15,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 14,
+                "program": "generic_override_2.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 16,
+                "program": "generic_override_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 13,
+            "program": "generic_override_2.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 16,
+            "program": "generic_override_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "generic_override_2.ets"
+        },
+        "end": {
+          "line": 19,
+          "column": 2,
+          "program": "generic_override_2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "P",
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 7,
+              "program": "generic_override_2.ets"
+            },
+            "end": {
+              "line": 21,
+              "column": 8,
+              "program": "generic_override_2.ets"
+            }
+          }
+        },
+        "typeParameters": {
+          "type": "TSTypeParameterDeclaration",
+          "params": [
+            {
+              "type": "TSTypeParameter",
+              "name": {
+                "type": "Identifier",
+                "name": "T",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 9,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 10,
+                    "program": "generic_override_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 9,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 11,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            }
+          ],
+          "loc": {
+            "start": {
+              "line": 21,
+              "column": 8,
+              "program": "generic_override_2.ets"
+            },
+            "end": {
+              "line": 21,
+              "column": 11,
+              "program": "generic_override_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "PL",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 23,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 25,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 26,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 27,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 26,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 27,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 26,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 27,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 25,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 28,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 23,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 28,
+                    "program": "generic_override_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 23,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 28,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 23,
+                "program": "generic_override_2.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 30,
+                "program": "generic_override_2.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "then",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 5,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 9,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "then",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 5,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 9,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "onFulfilled",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "value",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 46,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 47,
+                                        "program": "generic_override_2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 46,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 47,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 46,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 47,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 39,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 47,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 39,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 47,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSUnionType",
+                          "types": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "U",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 52,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 53,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 52,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 53,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 52,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 53,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "PL",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 54,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 56,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "U",
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 57,
+                                              "program": "generic_override_2.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 58,
+                                              "program": "generic_override_2.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 57,
+                                            "program": "generic_override_2.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 58,
+                                            "program": "generic_override_2.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 57,
+                                          "program": "generic_override_2.ets"
+                                        },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 58,
+                                          "program": "generic_override_2.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 56,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 59,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 54,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 59,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 54,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 59,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 52,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 59,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 38,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 59,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 24,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 59,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 24,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 59,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "onRejected",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "error",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Any",
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 34,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 37,
+                                        "program": "generic_override_2.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 34,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 37,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 34,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 37,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 27,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 37,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 27,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 37,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSUnionType",
+                          "types": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "E",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 42,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 43,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 42,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 43,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 42,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 43,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "PL",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 44,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 46,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "E",
+                                          "loc": {
+                                            "start": {
+                                              "line": 23,
+                                              "column": 47,
+                                              "program": "generic_override_2.ets"
+                                            },
+                                            "end": {
+                                              "line": 23,
+                                              "column": 48,
+                                              "program": "generic_override_2.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 23,
+                                            "column": 47,
+                                            "program": "generic_override_2.ets"
+                                          },
+                                          "end": {
+                                            "line": 23,
+                                            "column": 48,
+                                            "program": "generic_override_2.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 23,
+                                          "column": 47,
+                                          "program": "generic_override_2.ets"
+                                        },
+                                        "end": {
+                                          "line": 23,
+                                          "column": 48,
+                                          "program": "generic_override_2.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 46,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 49,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 44,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 49,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 44,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 49,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 42,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 49,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 26,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 49,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 13,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 49,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 13,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 49,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "PL",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 52,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 54,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSUnionType",
+                          "types": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "U",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 55,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 56,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 55,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 56,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 55,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 56,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "E",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 57,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 58,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 57,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 58,
+                                    "program": "generic_override_2.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 57,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 58,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 55,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 58,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 54,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 59,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 52,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 59,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 52,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 59,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "typeParameters": {
+                  "type": "TSTypeParameterDeclaration",
+                  "params": [
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "U",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 10,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 11,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 10,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 12,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "TSTypeParameter",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "E",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 13,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 14,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "default": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "never",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 17,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 22,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 17,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 22,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 17,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 22,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 13,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 23,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 9,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 23,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "ETSNewClassInstanceExpression",
+                        "typeReference": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "P",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 20,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            "typeParams": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "ETSUnionType",
+                                  "types": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "U",
+                                          "loc": {
+                                            "start": {
+                                              "line": 24,
+                                              "column": 22,
+                                              "program": "generic_override_2.ets"
+                                            },
+                                            "end": {
+                                              "line": 24,
+                                              "column": 23,
+                                              "program": "generic_override_2.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 22,
+                                            "program": "generic_override_2.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 23,
+                                            "program": "generic_override_2.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 22,
+                                          "program": "generic_override_2.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 23,
+                                          "program": "generic_override_2.ets"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "E",
+                                          "loc": {
+                                            "start": {
+                                              "line": 24,
+                                              "column": 24,
+                                              "program": "generic_override_2.ets"
+                                            },
+                                            "end": {
+                                              "line": 24,
+                                              "column": 25,
+                                              "program": "generic_override_2.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 24,
+                                            "program": "generic_override_2.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 25,
+                                            "program": "generic_override_2.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 24,
+                                          "program": "generic_override_2.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 25,
+                                          "program": "generic_override_2.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 22,
+                                      "program": "generic_override_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 25,
+                                      "program": "generic_override_2.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "generic_override_2.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 26,
+                                  "program": "generic_override_2.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 20,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 26,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 20,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 26,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 16,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 6,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 9,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 6,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 60,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 6,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "annotations": [
+                  {
+                    "expr_": {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "TSQualifiedName",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "__es2panda_internal__arkruntime_import_alias_annotation",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 6,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "OptionalParametersAnnotation",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 6,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 6,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 9,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 6,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 9,
+                          "program": "generic_override_2.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 6,
+                          "program": "generic_override_2.ets"
+                        }
+                      }
+                    },
+                    "properties": [
+                      {
+                        "type": "ClassProperty",
+                        "key": {
+                          "type": "Identifier",
+                          "name": "minArgCount",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 6,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "generic_override_2.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 6,
+                              "program": "generic_override_2.ets"
+                            }
+                          }
+                        },
+                        "static": false,
+                        "readonly": false,
+                        "declare": false,
+                        "optional": false,
+                        "computed": false,
+                        "definite": false,
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 9,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 6,
+                            "program": "generic_override_2.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 9,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 6,
+                        "program": "generic_override_2.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 9,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 6,
+                    "program": "generic_override_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 9,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 6,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 5,
+                "program": "generic_override_2.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 6,
+                "program": "generic_override_2.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 30,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 30,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 30,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 30,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 30,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 30,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 30,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 30,
+                    "program": "generic_override_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 30,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 30,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 21,
+            "column": 29,
+            "program": "generic_override_2.ets"
+          },
+          "end": {
+            "line": 26,
+            "column": 2,
+            "program": "generic_override_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 21,
+          "column": 1,
+          "program": "generic_override_2.ets"
+        },
+        "end": {
+          "line": 26,
+          "column": 2,
+          "program": "generic_override_2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "generic_override_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "generic_override_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "generic_override_2.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "generic_override_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "generic_override_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "generic_override_2.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "generic_override_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "generic_override_2.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "generic_override_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "generic_override_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "generic_override_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "generic_override_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "generic_override_2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "generic_override_2.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "generic_override_2.ets"
+    }
+  }
+}

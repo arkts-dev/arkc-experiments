@@ -1,0 +1,880 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ABC",
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 7,
+              "program": "global_const_vars3.ets"
+            },
+            "end": {
+              "line": 19,
+              "column": 10,
+              "program": "global_const_vars3.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "date",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 21,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 25,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Date",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 27,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 31,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 27,
+                    "program": "global_const_vars3.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 31,
+                    "program": "global_const_vars3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 27,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 31,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 21,
+                "program": "global_const_vars3.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 31,
+                "program": "global_const_vars3.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 5,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 16,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 5,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 16,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "global_const_vars3.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "global_const_vars3.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "date",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 14,
+                                "program": "global_const_vars3.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 18,
+                                "program": "global_const_vars3.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "global_const_vars3.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 18,
+                              "program": "global_const_vars3.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ETSNewClassInstanceExpression",
+                          "typeReference": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Date",
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 25,
+                                    "program": "global_const_vars3.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 29,
+                                    "program": "global_const_vars3.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 25,
+                                  "program": "global_const_vars3.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 29,
+                                  "program": "global_const_vars3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 25,
+                                "program": "global_const_vars3.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 29,
+                                "program": "global_const_vars3.ets"
+                              }
+                            }
+                          },
+                          "arguments": [],
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 21,
+                              "program": "global_const_vars3.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 32,
+                              "program": "global_const_vars3.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 9,
+                            "program": "global_const_vars3.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 32,
+                            "program": "global_const_vars3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 9,
+                          "program": "global_const_vars3.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 32,
+                          "program": "global_const_vars3.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 6,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 16,
+                    "program": "global_const_vars3.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 6,
+                    "program": "global_const_vars3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 16,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 6,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 5,
+                "program": "global_const_vars3.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 6,
+                "program": "global_const_vars3.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 12,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 16,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 12,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 16,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 20,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 24,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 25,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 27,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 16,
+                    "program": "global_const_vars3.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 27,
+                    "program": "global_const_vars3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 16,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 27,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 12,
+                "program": "global_const_vars3.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 27,
+                "program": "global_const_vars3.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 19,
+            "column": 11,
+            "program": "global_const_vars3.ets"
+          },
+          "end": {
+            "line": 27,
+            "column": 2,
+            "program": "global_const_vars3.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "global_const_vars3.ets"
+        },
+        "end": {
+          "line": 27,
+          "column": 2,
+          "program": "global_const_vars3.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "global_const_vars3.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "global_const_vars3.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "global_const_vars3.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "global_const_vars3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "global_const_vars3.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "global_const_vars3.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 7,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 8,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 2,
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 7,
+                "program": "global_const_vars3.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 17,
+                "program": "global_const_vars3.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "dae",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 7,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ETSNewClassInstanceExpression",
+              "typeReference": {
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Date",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 23,
+                        "program": "global_const_vars3.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 27,
+                        "program": "global_const_vars3.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 27,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "global_const_vars3.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 27,
+                    "program": "global_const_vars3.ets"
+                  }
+                }
+              },
+              "arguments": [],
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 19,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 30,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Date",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 12,
+                      "program": "global_const_vars3.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "global_const_vars3.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 12,
+                    "program": "global_const_vars3.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "global_const_vars3.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "global_const_vars3.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "global_const_vars3.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 7,
+                "program": "global_const_vars3.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 30,
+                "program": "global_const_vars3.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "global_const_vars3.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "global_const_vars3.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "global_const_vars3.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "global_const_vars3.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "global_const_vars3.ets"
+    },
+    "end": {
+      "line": 28,
+      "column": 1,
+      "program": "global_const_vars3.ets"
+    }
+  }
+}

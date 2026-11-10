@@ -1,0 +1,33 @@
+package paragraph.ParagraphStyle;
+
+import paragraph.Alignment.Alignment as Alignment;
+import paragraph.Direction.Direction as Direction;
+import paragraph.HeightMode.HeightMode as HeightMode;
+import paragraph.StrutStyle.StrutStyle as StrutStyle;
+import paragraph.TextIndent.TextIndent as TextIndent;
+import paragraph.TextStyle.TextStyle as TextStyle;
+
+[Entity=Class]
+interface ParagraphStyle {
+    constructor(pointer ptr);
+    attribute StrutStyle strutStyle;
+    attribute TextStyle textStyle;
+    attribute Direction direction;
+    attribute Alignment alignment;
+    [Accessor=Getter]
+    attribute Alignment effectiveAlignment;
+    attribute i32 maxLinesCount;
+    [Accessor=Getter]
+    attribute boolean unlimitedLines;
+    attribute String ellipsis;
+    [Accessor=Getter]
+    attribute boolean ellipsized;
+    attribute f32 height;
+    attribute HeightMode heightMode;
+    [Accessor=Getter]
+    attribute boolean hintingEnabled;
+    attribute TextIndent textIndent;
+    static ParagraphStyle make();
+    boolean equals(ParagraphStyle other);
+    void disableHinting();
+};

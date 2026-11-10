@@ -1,0 +1,12 @@
+oh-package-lock.json5
+/node_modules
+/.idea
+**/build
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+/libs
+**/.hvigor

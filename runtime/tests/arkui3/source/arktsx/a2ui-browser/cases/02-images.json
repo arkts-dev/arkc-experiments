@@ -1,0 +1,25 @@
+===CASE_DESCRIPTION_START===
+Image component with variants (Icon, Avatar, SmallFeature, Header) using LOCAL bundled images (remote URLs do not load in the renderer). Demonstrates variant, fit, and accessibility attributes.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","iconRow","avatarRow","featureRow","headerRow"],"gap":12},
+    {"id":"header","component":"Text","text":"Image Variants","variant":"H3"},
+    {"id":"iconLabel","component":"Text","text":"Icon (local PNG)","variant":"Caption"},
+    {"id":"iconRow","component":"Row","children":["iconLabel","imgIcon"],"gap":8,"weight":1},
+    {"id":"imgIcon","component":"Image","url":"resources/icons8-pizza-94.png","variant":"icon","fit":"cover"},
+    {"id":"avatarLabel","component":"Text","text":"Avatars (local PNGs)","variant":"Caption"},
+    {"id":"avatarRow","component":"Row","children":["avatarLabel","imgAvatar1","imgAvatar2"],"gap":8,"weight":1},
+    {"id":"imgAvatar1","component":"Image","url":"resources/icons8-sushi-94.png","variant":"avatar","fit":"cover","accessibility":{"label":"Food avatar 1"}},
+    {"id":"imgAvatar2","component":"Image","url":"resources/icons8-dessert-94.png","variant":"avatar","fit":"cover","accessibility":{"label":"Food avatar 2"}},
+    {"id":"featureLabel","component":"Text","text":"Feature (local JPG)","variant":"Caption"},
+    {"id":"featureRow","component":"Row","children":["featureLabel","imgFeature"],"gap":8,"weight":1},
+    {"id":"imgFeature","component":"Image","url":"resources/cat.jpg","variant":"mediumFeature","fit":"contain"},
+    {"id":"headerLabel","component":"Text","text":"Header image (local JPG)","variant":"Caption"},
+    {"id":"headerRow","component":"Row","children":["headerLabel","imgHeader"],"gap":8,"weight":1},
+    {"id":"imgHeader","component":"Image","url":"resources/cat.jpg","variant":"header","fit":"cover"}
+  ]}}
+]
+===CASE_JSON_END===

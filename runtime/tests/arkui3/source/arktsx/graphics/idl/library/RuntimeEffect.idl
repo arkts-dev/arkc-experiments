@@ -1,0 +1,20 @@
+package RuntimeEffect;
+
+import Blender.Blender as Blender;
+import ColorFilter.ColorFilter as ColorFilter;
+import Data.Data as Data;
+import Shader.Shader as Shader;
+import Matrix33.Matrix33 as Matrix33;
+
+typedef Children = (sequence<(Shader or ColorFilter or Blender)> or undefined);
+
+[Entity=Class]
+interface RuntimeEffect {
+    static RuntimeEffect makeForShader(String sksl);
+    static RuntimeEffect makeForColorFilter(String sksl);
+    static RuntimeEffect makeForBlender(String sksl);
+
+    (Shader or undefined) makeShaderInternal((Data or undefined) uniform, buffer childrenPointers, (Matrix33 or undefined) matrix);
+    (ColorFilter or undefined) makeColorFilterInternal((Data or undefined) unirorm, optional buffer childrenPointers);
+    (Blender or undefined) makeBlenderInternal((Data or undefined) uniform, optional buffer childrenPointers);
+};

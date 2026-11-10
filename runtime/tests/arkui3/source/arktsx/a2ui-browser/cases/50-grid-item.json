@@ -1,0 +1,78 @@
+===CASE_DESCRIPTION_START===
+Grid cell spans inside AdaptiveGrid: children carry the common properties columnSpan/rowSpan and are wrapped in grid cells implicitly. Demonstrates a right join (columnSpan 2 featured tile), a row of joins (columnSpan 3 banner + columnSpan 4 full-width band), and a rowSpan 2 side rail. Plain children keep occupying single cells. Resize the window — joins reflow with the column count.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","caption","s1Label","s1","s2Label","s2","s3Label","s3"],"gap":12},
+    {"id":"header","component":"Text","text":"Grid Cell Spans","variant":"H3"},
+    {"id":"caption","component":"Text","text":"Children join cells via the common properties columnSpan and rowSpan — no wrapper component.","variant":"Caption"},
+
+    {"id":"s1Label","component":"Text","text":"Right join · columnSpan 2 on the Card · minCellWidth 140","variant":"Caption"},
+    {"id":"s1","component":"AdaptiveGrid","minCellWidth":140,"columnsGap":8,"rowsGap":8,"children":["a1","a2","afeatured"]},
+
+    {"id":"a1","component":"Card","child":"a1c","backgroundColor":"#D6EAF8"},
+    {"id":"a1c","component":"Column","children":["a1t","a1d"],"gap":4},
+    {"id":"a1t","component":"Text","text":"Cell 01","variant":"H4"},
+    {"id":"a1d","component":"Text","text":"One cell.","variant":"Caption"},
+
+    {"id":"a2","component":"Card","child":"a2c","backgroundColor":"#D5F5E3"},
+    {"id":"a2c","component":"Column","children":["a2t","a2d"],"gap":4},
+    {"id":"a2t","component":"Text","text":"Cell 02","variant":"H4"},
+    {"id":"a2d","component":"Text","text":"Also one cell.","variant":"Caption"},
+
+    {"id":"afeatured","component":"Card","columnSpan":2,"child":"afec","backgroundColor":"#F9E79F"},
+    {"id":"afec","component":"Column","children":["afet","afed"],"gap":4},
+    {"id":"afet","component":"Text","text":"Featured","variant":"H4"},
+    {"id":"afed","component":"Text","text":"columnSpan 2 joins two cells.","variant":"Caption"},
+
+    {"id":"s2Label","component":"Text","text":"Row of joins · columnSpan 3 and 4","variant":"Caption"},
+    {"id":"s2","component":"AdaptiveGrid","minCellWidth":140,"columnsGap":8,"rowsGap":8,"children":["bbandc","bfullc","b1"]},
+
+    {"id":"bbandc","component":"Card","columnSpan":3,"child":"bbandcc","backgroundColor":"#AED6F1"},
+    {"id":"bbandcc","component":"Column","children":["bbandt","bbandd"],"gap":4},
+    {"id":"bbandt","component":"Text","text":"Banner","variant":"H4"},
+    {"id":"bbandd","component":"Text","text":"columnSpan 3.","variant":"Caption"},
+
+    {"id":"bfullc","component":"Card","columnSpan":4,"child":"bfullcc","backgroundColor":"#A9DFBF"},
+    {"id":"bfullcc","component":"Column","children":["bfullt","bfulld"],"gap":4},
+    {"id":"bfullt","component":"Text","text":"Full-width band","variant":"H4"},
+    {"id":"bfulld","component":"Text","text":"columnSpan 4 wraps to its own row.","variant":"Caption"},
+
+    {"id":"b1","component":"Card","child":"b1c","backgroundColor":"#F5B7B1"},
+    {"id":"b1c","component":"Column","children":["b1t","b1d"],"gap":4},
+    {"id":"b1t","component":"Text","text":"Cell 01","variant":"H4"},
+    {"id":"b1d","component":"Text","text":"Plain single cell after the joins.","variant":"Caption"},
+
+    {"id":"s3Label","component":"Text","text":"Side rail · rowSpan 2 on the Card","variant":"Caption"},
+    {"id":"s3","component":"AdaptiveGrid","minCellWidth":140,"columnsGap":8,"rowsGap":8,"children":["railc","c1","c2","c3","c4"]},
+
+    {"id":"railc","component":"Card","rowSpan":2,"child":"railcc","backgroundColor":"#E8DAEF"},
+    {"id":"railcc","component":"Column","children":["railt","raild1","raild2"],"gap":4},
+    {"id":"railt","component":"Text","text":"Rail","variant":"H4"},
+    {"id":"raild1","component":"Text","text":"rowSpan 2: occupies two rows.","variant":"Caption"},
+    {"id":"raild2","component":"Text","text":"Its height distributes over both rows.","variant":"Caption"},
+
+    {"id":"c1","component":"Card","child":"c1cc","backgroundColor":"#FDEBD0"},
+    {"id":"c1cc","component":"Column","children":["c1t","c1d"],"gap":4},
+    {"id":"c1t","component":"Text","text":"Cell 01","variant":"H4"},
+    {"id":"c1d","component":"Text","text":"Sits beside the rail.","variant":"Caption"},
+
+    {"id":"c2","component":"Card","child":"c2cc","backgroundColor":"#D1F2EB"},
+    {"id":"c2cc","component":"Column","children":["c2t","c2d"],"gap":4},
+    {"id":"c2t","component":"Text","text":"Cell 02","variant":"H4"},
+    {"id":"c2d","component":"Text","text":"First-fit placement.","variant":"Caption"},
+
+    {"id":"c3","component":"Card","child":"c3cc","backgroundColor":"#EBDEF0"},
+    {"id":"c3cc","component":"Column","children":["c3t","c3d"],"gap":4},
+    {"id":"c3t","component":"Text","text":"Cell 03","variant":"H4"},
+    {"id":"c3d","component":"Text","text":"Second row begins.","variant":"Caption"},
+
+    {"id":"c4","component":"Card","child":"c4cc","backgroundColor":"#FADBD8"},
+    {"id":"c4cc","component":"Column","children":["c4t","c4d"],"gap":4},
+    {"id":"c4t","component":"Text","text":"Cell 04","variant":"H4"},
+    {"id":"c4d","component":"Text","text":"The rail still spans.","variant":"Caption"}
+  ]}}
+]
+===CASE_JSON_END===

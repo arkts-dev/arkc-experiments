@@ -1,0 +1,11 @@
+test:oh-tool:
+  stage: test
+  extends: .build-ohos
+  needs:
+    - install:root
+  allow_failure: true
+  script:
+    - cd arktsx/tools/ohos/test && bash test-oh-tool.sh
+  rules:
+    - changes:
+        - arktsx/tools/ohos/**/*

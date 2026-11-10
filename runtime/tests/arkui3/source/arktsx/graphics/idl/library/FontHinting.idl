@@ -1,0 +1,8 @@
+package FontHinting;
+
+dictionary FontHinting {
+    number NONE = 0;
+    number SLIGHT = 1;
+    number NORMAL = 2;
+    number FULL = 3;
+};

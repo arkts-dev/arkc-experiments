@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Harmony Assist"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "Camera access is needed to capture and display camera preview"
+    },
+    {
+      "name": "mic_permission_reason",
+      "value": "Microphone access is needed for voice recording"
+    },
+    {
+      "name": "pasteboard_permission_reason",
+      "value": "Clipboard access is needed for copy and paste"
+    },
+    {
+      "name": "location_permission_reason",
+      "value": "Location access is needed to show your current position"
+    }
+  ]
+}

@@ -1,0 +1,647 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "ifs.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "ifs.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "ifs.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "ifs.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "ifs.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "ifs.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "ifs.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "ifs.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "ifs.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "ifs.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "ifs.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "ifs.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "ifs.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "ifs.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "ifs.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 20,
+                      "program": "ifs.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "BooleanLiteral",
+                        "value": false,
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "ifs.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 12,
+                            "program": "ifs.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "ReturnStatement",
+                        "argument": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 21,
+                              "program": "ifs.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 22,
+                              "program": "ifs.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 14,
+                            "program": "ifs.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "ifs.ets"
+                          }
+                        }
+                      },
+                      "alternate": null,
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "ifs.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 23,
+                          "program": "ifs.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "BooleanLiteral",
+                        "value": false,
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 7,
+                            "program": "ifs.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 12,
+                            "program": "ifs.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "ReturnStatement",
+                        "argument": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 21,
+                              "program": "ifs.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 22,
+                              "program": "ifs.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 14,
+                            "program": "ifs.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 23,
+                            "program": "ifs.ets"
+                          }
+                        }
+                      },
+                      "alternate": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "IfStatement",
+                            "test": {
+                              "type": "BooleanLiteral",
+                              "value": false,
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 9,
+                                  "program": "ifs.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 14,
+                                  "program": "ifs.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "ReturnStatement",
+                              "argument": {
+                                "type": "NumberLiteral",
+                                "value": 2,
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 23,
+                                    "program": "ifs.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 24,
+                                    "program": "ifs.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 16,
+                                  "program": "ifs.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 25,
+                                  "program": "ifs.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "IfStatement",
+                              "test": {
+                                "type": "BooleanLiteral",
+                                "value": false,
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 11,
+                                    "program": "ifs.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 16,
+                                    "program": "ifs.ets"
+                                  }
+                                }
+                              },
+                              "consequent": {
+                                "type": "ReturnStatement",
+                                "argument": {
+                                  "type": "NumberLiteral",
+                                  "value": 3,
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 25,
+                                      "program": "ifs.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 26,
+                                      "program": "ifs.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 18,
+                                    "program": "ifs.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 27,
+                                    "program": "ifs.ets"
+                                  }
+                                }
+                              },
+                              "alternate": {
+                                "type": "IfStatement",
+                                "test": {
+                                  "type": "BooleanLiteral",
+                                  "value": false,
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 16,
+                                      "program": "ifs.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 21,
+                                      "program": "ifs.ets"
+                                    }
+                                  }
+                                },
+                                "consequent": {
+                                  "type": "ReturnStatement",
+                                  "argument": {
+                                    "type": "NumberLiteral",
+                                    "value": 4,
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 30,
+                                        "program": "ifs.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 31,
+                                        "program": "ifs.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 23,
+                                      "program": "ifs.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 32,
+                                      "program": "ifs.ets"
+                                    }
+                                  }
+                                },
+                                "alternate": {
+                                  "type": "ReturnStatement",
+                                  "argument": {
+                                    "type": "NumberLiteral",
+                                    "value": 5,
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 19,
+                                        "program": "ifs.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 20,
+                                        "program": "ifs.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 12,
+                                      "program": "ifs.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 21,
+                                      "program": "ifs.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 12,
+                                    "program": "ifs.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 21,
+                                    "program": "ifs.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 7,
+                                  "program": "ifs.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "ifs.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "ifs.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 21,
+                                "program": "ifs.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 8,
+                            "program": "ifs.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 4,
+                            "program": "ifs.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 3,
+                          "program": "ifs.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 4,
+                          "program": "ifs.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 21,
+                      "program": "ifs.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 2,
+                      "program": "ifs.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "ifs.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 2,
+                    "program": "ifs.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "ifs.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 2,
+                  "program": "ifs.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "ifs.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 2,
+                "program": "ifs.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "ifs.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "ifs.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "ifs.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "ifs.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "ifs.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "ifs.ets"
+    }
+  }
+}

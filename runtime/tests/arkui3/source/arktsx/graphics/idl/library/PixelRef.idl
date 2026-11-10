@@ -1,0 +1,17 @@
+package PixelRef;
+
+[Entity=Class]
+interface PixelRef {
+    [Accessor=Getter]
+    attribute i32 width;
+    [Accessor=Getter]
+    attribute i32 height;
+    [Accessor=Getter]
+    attribute u32 rowBytes;
+    [Accessor=Getter]
+    attribute u32 generationId;
+    [Accessor=Getter]
+    attribute boolean immutable;
+    void notifyPixelsChanged();
+    void setImmutable();
+};

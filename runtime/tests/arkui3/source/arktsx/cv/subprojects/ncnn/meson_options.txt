@@ -1,0 +1,6 @@
+option('ncnn_dir', type : 'string', value : '',
+    description : 'A path to ncnn prebuilt directory, with include and lib folders')
+option('version', type : 'string', value : '',
+    description : 'ncnn version to link with')
+option('build_type', type : 'combo', choices : ['Debug', 'Release'], value : 'Release',
+    description : 'ncnn build type')

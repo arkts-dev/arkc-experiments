@@ -1,0 +1,46 @@
+package Pixmap;
+
+import ColorAlphaType.ColorAlphaType as ColorAlphaType;
+import ColorSpace.ColorSpace as ColorSpace;
+import ColorType.ColorType as ColorType;
+import ImageInfo.ImageInfo as ImageInfo;
+import IRect.IRect as IRect;
+import SamplingMode.SamplingMode as SamplingMode;
+
+[Entity=Class]
+interface Pixmap {
+    // [Optional]
+    // optional attribute ImageInfo imageInfoCache;
+    // [Optional]
+    // optional attribute Data bytes;
+    [Accessor=Setter]
+    attribute (ColorSpace or undefined) colorSpace;
+    [Accessor=Getter]
+    attribute ImageInfo info;
+    // [Accessor=Getter]
+    // attribute (Data or undefined) bytesData;
+    [Accessor=Getter]
+    attribute i32 rowBytes;
+    [Accessor=Getter]
+    attribute pointer addr;
+    [Accessor=Getter]
+    attribute i32 rowBytesAsPixels;
+    static Pixmap makeNull();
+    static Pixmap make(i32 width, i32 height, ColorType colorType, ColorAlphaType alphaType, (ColorSpace or undefined) colorSpace, buffer bytesArray, i32 rowBytes);
+    // static Pixmap makeWithInfo(ImageInfo imageInfo, buffer bytesArray, i32 rowBytes);
+    void reset();
+    void resetWithInfo(ImageInfo imageInfo, buffer bytesArray, i32 rowBytes);
+    boolean extractSubset(Pixmap subset, IRect rect);
+    i32 computeByteSize();
+    boolean computeIsOpaque();
+    u32 getColor(i32 x, i32 y);
+    f32 getAlphaF(i32 x, i32 y);
+    pointer getAddrAt(i32 x, i32 y);
+    boolean readPixels(ImageInfo dstImageInfo, buffer dstPixels, i32 dstRowBytes);
+    boolean readPixelsFromPoint(ImageInfo dstImageInfo, buffer dstPixels, i32 dstRowBytes, i32 srcX, i32 srcY);
+    boolean readPixelsToPixmap(Pixmap dstPixmap);
+    boolean readPixelsToPixmapFromPoint(Pixmap dstPixmap, i32 srcX, i32 srcY);
+    boolean scalePixels(Pixmap dstPixmap, SamplingMode samplingMode);
+    boolean erase(u32 color);
+    boolean eraseSubset(u32 color, IRect subset);
+};

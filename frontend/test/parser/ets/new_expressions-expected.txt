@@ -1,0 +1,448 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Base",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 7,
+              "program": "new_expressions.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 11,
+              "program": "new_expressions.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "new_expressions.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 16,
+                  "program": "new_expressions.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 5,
+                      "program": "new_expressions.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 16,
+                      "program": "new_expressions.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 19,
+                      "program": "new_expressions.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 6,
+                      "program": "new_expressions.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 16,
+                    "program": "new_expressions.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 6,
+                    "program": "new_expressions.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 16,
+                  "program": "new_expressions.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 6,
+                  "program": "new_expressions.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "new_expressions.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 6,
+                "program": "new_expressions.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 12,
+            "program": "new_expressions.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 2,
+            "program": "new_expressions.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "new_expressions.ets"
+        },
+        "end": {
+          "line": 22,
+          "column": 2,
+          "program": "new_expressions.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "new_expressions.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "new_expressions.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "new_expressions.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 14,
+                  "program": "new_expressions.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 10,
+                      "program": "new_expressions.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 14,
+                      "program": "new_expressions.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 18,
+                      "program": "new_expressions.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 22,
+                      "program": "new_expressions.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 7,
+                                "program": "new_expressions.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 8,
+                                "program": "new_expressions.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Base",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 15,
+                                      "program": "new_expressions.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 19,
+                                      "program": "new_expressions.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 15,
+                                    "program": "new_expressions.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 19,
+                                    "program": "new_expressions.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 15,
+                                  "program": "new_expressions.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 19,
+                                  "program": "new_expressions.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 11,
+                                "program": "new_expressions.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 22,
+                                "program": "new_expressions.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 7,
+                              "program": "new_expressions.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 22,
+                              "program": "new_expressions.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 3,
+                          "program": "new_expressions.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 22,
+                          "program": "new_expressions.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 23,
+                      "program": "new_expressions.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 2,
+                      "program": "new_expressions.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 10,
+                    "program": "new_expressions.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 2,
+                    "program": "new_expressions.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 10,
+                  "program": "new_expressions.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 2,
+                  "program": "new_expressions.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 1,
+                "program": "new_expressions.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 2,
+                "program": "new_expressions.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "new_expressions.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "new_expressions.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "new_expressions.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "new_expressions.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "new_expressions.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "new_expressions.ets"
+    }
+  }
+}

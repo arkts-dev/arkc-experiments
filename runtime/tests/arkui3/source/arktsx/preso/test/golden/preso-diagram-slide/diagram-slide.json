@@ -1,0 +1,164 @@
+{
+  "id": "n_290",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_291",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_292",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "text": "Container",
+          "backgroundColor": "0b0d14",
+          "foregroundColor": "ebf0f8",
+          "children": [
+            {
+              "id": "n_293",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 88,
+                "y": 88,
+                "width": 1104,
+                "height": 544
+              },
+              "text": "Flow",
+              "foregroundColor": "ebf0f8",
+              "children": [
+                {
+                  "id": "n_294",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 88,
+                    "y": 88,
+                    "width": 1104,
+                    "height": 106
+                  },
+                  "text": "Flow",
+                  "foregroundColor": "ebf0f8",
+                  "children": [
+                    {
+                      "id": "n_295",
+                      "type": "Component",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 547,
+                        "y": 88,
+                        "width": 186,
+                        "height": 18
+                      },
+                      "text": "Flow",
+                      "foregroundColor": "ebf0f8",
+                      "children": [
+                        {
+                          "id": "n_297",
+                          "type": "text",
+                          "visible": true,
+                          "clickable": false,
+                          "focusable": false,
+                          "bounds": {
+                            "x": 601,
+                            "y": 88,
+                            "width": 132,
+                            "height": 18
+                          },
+                          "text": "ARKTSX.PRESO",
+                          "backgroundColor": "589cff"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n_298",
+                      "type": "text",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 380,
+                        "y": 130,
+                        "width": 520,
+                        "height": 64
+                      },
+                      "text": "From source to stage",
+                      "backgroundColor": "ebf0f8"
+                    }
+                  ]
+                },
+                {
+                  "id": "n_299",
+                  "type": "Component",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 88,
+                    "y": 242,
+                    "width": 1104,
+                    "height": 390
+                  },
+                  "text": "Container",
+                  "foregroundColor": "ebf0f8",
+                  "children": [
+                    {
+                      "id": "n_300",
+                      "type": "image",
+                      "visible": true,
+                      "clickable": false,
+                      "focusable": false,
+                      "bounds": {
+                        "x": 88,
+                        "y": 242,
+                        "width": 1104,
+                        "height": 390
+                      },
+                      "text": "Canvas",
+                      "foregroundColor": "ebf0f8"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

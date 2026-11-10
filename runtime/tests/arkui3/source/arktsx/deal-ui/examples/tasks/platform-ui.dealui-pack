@@ -1,0 +1,27 @@
+export class Space { value: int = 0; }
+export class TextProps { color?: string; fontSize?: int; fontWeight?: int; letterSpacing?: double; align?: string; value: string = ""; }
+export class IntTextProps { color?: string; fontSize?: int; fontWeight?: int; letterSpacing?: double; align?: string; value: int = 0; }
+export class ButtonProps { variant?: string; width?: int; text: string = ""; icon?: string; onClick?: Action; accessibilityLabel?: string; }
+export class TaskButtonProps { variant?: string; width?: int; text: string = ""; icon?: string; actionPayload: int = 0; onClick?: Action; accessibilityLabel?: string; }
+export class InputProps { value: string = ""; onSubmit?: Action; accessibilityLabel?: string; }
+export class ColumnProps { padding?: int; align?: string; valign?: string; spacing?: Space; }
+export class CardProps { padding?: int; color?: string; }
+export class EmptyProps {}
+export class IconProps { name: string = ""; size: int = 20; color?: string; }
+export class RowProps { spacing?: Space; padding?: int; align?: string; valign?: string; }
+
+export component Text(props: TextProps): View { capability "renderer.swing.text"; }
+export component IntText(props: IntTextProps): View { capability "renderer.swing.intText"; }
+export component Button(props: ButtonProps): View { event onClick; accessibility accessibilityLabel; capability "renderer.swing.button"; }
+export component TaskButton(props: TaskButtonProps): View { event onClick(payload: int); accessibility accessibilityLabel; capability "renderer.swing.button"; }
+export component Input(props: InputProps): View { event onSubmit(payload: string); accessibility accessibilityLabel; capability "renderer.swing.input"; }
+export component Column(props: ColumnProps): View { children optional; token spacing; capability "renderer.swing.column"; }
+export component Card(props: CardProps): View { children optional; capability "renderer.swing.card"; }
+export component Icon(props: IconProps): View { capability "renderer.swing.icon"; }
+export component Row(props: RowProps): View { children optional; token spacing; capability "renderer.swing.row"; }
+
+export token spaceXs: Space = { value: 8 };
+export token spaceSm: Space = { value: 12 };
+export token spaceMd: Space = { value: 16 };
+export token spaceLg: Space = { value: 24 };
+export token spaceXl: Space = { value: 32 };

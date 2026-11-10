@@ -1,0 +1,10 @@
+name: arktsx.xml
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  lib: {}
+  test: {}
+
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034

@@ -1,0 +1,244 @@
+{
+  "id": "n_1",
+  "type": "Component",
+  "visible": false,
+  "clickable": false,
+  "focusable": false,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+  },
+  "children": [
+    {
+      "id": "n_2",
+      "type": "Component",
+      "visible": true,
+      "clickable": true,
+      "focusable": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 220
+      },
+      "text": "Window",
+      "backgroundColor": "ffffff",
+      "children": [
+        {
+          "id": "n_3",
+          "type": "Component",
+          "visible": true,
+          "clickable": false,
+          "focusable": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 220
+          },
+          "text": "Flow",
+          "foregroundColor": "182431",
+          "children": [
+            {
+              "id": "n_4",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 51,
+                "y": 0,
+                "width": 198,
+                "height": 17
+              },
+              "text": "ProgressBar Value Change Test"
+            },
+            {
+              "id": "n_5",
+              "type": "Component",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 0,
+                "y": 17,
+                "width": 300,
+                "height": 20
+              },
+              "text": "Container",
+              "foregroundColor": "182431",
+              "layoutErrors": [
+                "child #6 Canvas 268x8 at 16,23 does not fit into parent #5 Component 300x20 at 0,17 content box 269x5: top 2px bottom 2px"
+              ],
+              "children": [
+                {
+                  "id": "n_6",
+                  "type": "image",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 16,
+                    "y": 23,
+                    "width": 268,
+                    "height": 8
+                  },
+                  "text": "Canvas",
+                  "foregroundColor": "182431",
+                  "layoutErrors": [
+                    "node #6 Canvas 268x8 at 16,23 exceeds the constraints offered by its parent #5 Component 300x20 at 0,17: height 8 > 4"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "n_7",
+              "type": "text",
+              "visible": true,
+              "clickable": false,
+              "focusable": false,
+              "bounds": {
+                "x": 128,
+                "y": 37,
+                "width": 44,
+                "height": 15
+              },
+              "text": "Value: 0"
+            },
+            {
+              "id": "n_8",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 100,
+                "y": 52,
+                "width": 99,
+                "height": 42
+              },
+              "text": "25%",
+              "backgroundColor": "007dff",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_9",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 130,
+                    "y": 61,
+                    "width": 39,
+                    "height": 24
+                  },
+                  "text": "25%"
+                }
+              ]
+            },
+            {
+              "id": "n_10",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 100,
+                "y": 94,
+                "width": 99,
+                "height": 42
+              },
+              "text": "50%",
+              "backgroundColor": "007dff",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_11",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 130,
+                    "y": 103,
+                    "width": 39,
+                    "height": 24
+                  },
+                  "text": "50%"
+                }
+              ]
+            },
+            {
+              "id": "n_12",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 100,
+                "y": 136,
+                "width": 99,
+                "height": 42
+              },
+              "text": "75%",
+              "backgroundColor": "007dff",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_13",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 130,
+                    "y": 145,
+                    "width": 39,
+                    "height": 24
+                  },
+                  "text": "75%"
+                }
+              ]
+            },
+            {
+              "id": "n_14",
+              "type": "button",
+              "visible": true,
+              "clickable": true,
+              "focusable": true,
+              "bounds": {
+                "x": 95,
+                "y": 178,
+                "width": 110,
+                "height": 42
+              },
+              "text": "100%",
+              "backgroundColor": "007dff",
+              "foregroundColor": "ffffff",
+              "children": [
+                {
+                  "id": "n_15",
+                  "type": "text",
+                  "visible": true,
+                  "clickable": false,
+                  "focusable": false,
+                  "bounds": {
+                    "x": 125,
+                    "y": 187,
+                    "width": 50,
+                    "height": 24
+                  },
+                  "text": "100%"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

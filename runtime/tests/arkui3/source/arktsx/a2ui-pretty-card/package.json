@@ -1,0 +1,49 @@
+{
+  "name": "@arktsx/a2ui-pretty-card",
+  "version": "0.0.1+devel",
+  "description": "A2UI pretty card app, packaged as an OHOS HAR exporting A2UIPrettyCard",
+  "main": "lib/main.js",
+  "lib": "lib/lib.js",
+  "files": [
+    "lib/*.js"
+  ],
+  "license": "Apache-2.0",
+  "keywords": [],
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../libc && npm run clean -C ../graphics && npm run clean -C ../framework",
+    "clean:ohos": "rimraf platforms/ohos/har-builder/.hvigor platforms/ohos/.cxx platforms/ohos/build platforms/ohos/oh_modules platforms/ohos/src/main/resources/rawfile build/ohos app/.hvigor app/oh_modules app/entry/build app/entry/oh_modules",
+    "// --- RESOURCE PLUGIN ---": "",
+    "res:clean": "rm -rf lib/res",
+    "res:install": "npm i --prefix ../tools/resource-plugin",
+    "res:build": "npm run compile --prefix ../tools/resource-plugin",
+    "res:gen": "node ../tools/resource-plugin/dist/cli.js -i assets -o lib/res -l default --locales default,en-US",
+    "res:all": "npm run res:install && npm run res:build && npm run res:gen",
+    "// --- COMPILE ---": "",
+    "compile": "npm run res:all && npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../libc && npm run compile -C ../graphics && npm run compile -C ../framework",
+    "compile:ets": "arkts build -o ../.packages/a2ui-pretty-card.abc",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../graphics",
+    "// --- RUN ---": "",
+    "run": "LD_LIBRARY_PATH=../.packages arkts run lib/main.ets --no-build",
+    "all": "npm run compile:all && npm run run",
+    "demo": "npm run all",
+    "// --- OHOS HAR ---": "",
+    "build:arktsxcomponent": "npm run build:har -C ../framework/platforms/ohos",
+    "bundle:libs": "node platforms/ohos/scripts/bundle_libs.mjs",
+    "build:har": "npm run build:arktsxcomponent && npm run bundle:libs && arkui3 build -p ohos -t har",
+    "build:har:ci": "npm run bundle:libs && arkui3 build -p ohos -t har",
+    "// --- OHOS APP ---": "",
+    "build:app": "node ../tools/ohos/dist/oh-tool.mjs build -p app",
+    "run:app": "node ../tools/ohos/dist/oh-tool.mjs run -p app -i -r",
+    "stop:app": "node ../tools/ohos/dist/oh-tool.mjs run -p app -s",
+    "app:all": "npm run build:har && npm run build:app && npm run run:app"
+  }
+}

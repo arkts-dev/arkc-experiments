@@ -1,0 +1,30 @@
+import st from "@ohos.lang.interop";
+@Component
+export declare class UIComponent {
+    @State
+    public a: string;
+    @Trace
+    public b: string;
+    @Link
+    public num: number;
+    constructor();
+}
+export declare interface IState {
+    @State
+    num: string;
+    var: number;
+}
+@Component
+export declare class UIComponent1 {
+    @StorageProp("language")
+    public language: string;
+    @LocalStorageProp("userName")
+    public userName: string;
+    @StorageLink("theme")
+    public theme: string;
+    @LocalStorageLink("counter")
+    public counter: number;
+    @Prop
+    public userName1: string;
+    constructor();
+}

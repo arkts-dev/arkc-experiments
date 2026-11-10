@@ -1,0 +1,1002 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "proxy_method.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "proxy_method.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "met",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "proxy_method.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "proxy_method.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "met",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "proxy_method.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 8,
+                      "program": "proxy_method.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "s",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 18,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 12,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 18,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 12,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 18,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 9,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 18,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 9,
+                        "program": "proxy_method.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "proxy_method.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "q",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 24,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 30,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 24,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 30,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 24,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 30,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 20,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 30,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 20,
+                        "program": "proxy_method.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 30,
+                        "program": "proxy_method.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 16,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "log",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 17,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 20,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 9,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 20,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "BinaryExpression",
+                            "operator": "+",
+                            "left": {
+                              "type": "StringLiteral",
+                              "value": "met ",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 21,
+                                  "program": "proxy_method.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 27,
+                                  "program": "proxy_method.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "Identifier",
+                              "name": "s",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 30,
+                                  "program": "proxy_method.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 31,
+                                  "program": "proxy_method.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 21,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 31,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 9,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 32,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 9,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 32,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 31,
+                      "program": "proxy_method.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 6,
+                      "program": "proxy_method.ets"
+                    }
+                  }
+                },
+                "annotations": [
+                  {
+                    "expr_": {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "TSQualifiedName",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "__es2panda_internal__arkruntime_import_alias_annotation",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 8,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 6,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "OptionalParametersAnnotation",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 8,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 6,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 6,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 8,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 6,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 8,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 6,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    },
+                    "properties": [
+                      {
+                        "type": "ClassProperty",
+                        "key": {
+                          "type": "Identifier",
+                          "name": "minArgCount",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 6,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 6,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "static": false,
+                        "readonly": false,
+                        "declare": false,
+                        "optional": false,
+                        "computed": false,
+                        "definite": false,
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 8,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 6,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 8,
+                        "program": "proxy_method.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 6,
+                        "program": "proxy_method.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 8,
+                    "program": "proxy_method.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 6,
+                    "program": "proxy_method.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "proxy_method.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "proxy_method.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "proxy_method.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 6,
+                "program": "proxy_method.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "proxy_method.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "proxy_method.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "proxy_method.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "proxy_method.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "proxy_method.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "proxy_method.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "proxy_method.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "proxy_method.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "proxy_method.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "proxy_method.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "proxy_method.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 2,
+            "program": "proxy_method.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "proxy_method.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 2,
+          "program": "proxy_method.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "proxy_method.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "proxy_method.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "proxy_method.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 14,
+                  "program": "proxy_method.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "proxy_method.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 14,
+                      "program": "proxy_method.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 9,
+                                      "program": "proxy_method.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 10,
+                                      "program": "proxy_method.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 9,
+                                    "program": "proxy_method.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 10,
+                                    "program": "proxy_method.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 9,
+                                  "program": "proxy_method.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 10,
+                                  "program": "proxy_method.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 5,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "met",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 16,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 5,
+                              "program": "proxy_method.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 16,
+                              "program": "proxy_method.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "StringLiteral",
+                            "value": "S",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 17,
+                                "program": "proxy_method.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 20,
+                                "program": "proxy_method.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 5,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 21,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 21,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 17,
+                      "program": "proxy_method.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "proxy_method.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "proxy_method.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "proxy_method.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "proxy_method.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "proxy_method.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "proxy_method.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "proxy_method.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "proxy_method.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "proxy_method.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "proxy_method.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "proxy_method.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "proxy_method.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "proxy_method.ets"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@arktsx/capability",
+  "version": "0.0.1+devel",
+  "description": "Runtime extension generator: a small typed language compiled in-process to .abc and loaded reflectively",
+  "license": "Apache-2.0",
+  "keywords": [],
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../io && npm run clean -C ../assembler",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../io && npm run compile -C ../assembler",
+    "compile:ets": "arkts build -o build/arktsx_capability.abc",
+    "// --- TEST ---": "",
+    "test:all": "LD_LIBRARY_PATH=../../third-party/assembler/prebuilt/a034e743/Release-linux-x64/lib arkui3 test",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "test": "npm run test:all",
+    "// --- DEMO ---": "",
+    "compile:demo": "arkts build --target demo",
+    "run:demo": "LD_LIBRARY_PATH=../../third-party/assembler/prebuilt/a034e743/Release-linux-x64/lib arkts run demo/selfextend.ets --no-build",
+    "demo:all": "npm run compile:all && npm run compile:demo && npm run run:demo",
+    "demo": "npm run demo:all"
+  }
+}

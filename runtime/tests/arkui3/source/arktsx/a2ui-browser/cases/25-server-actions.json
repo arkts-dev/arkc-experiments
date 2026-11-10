@@ -1,0 +1,29 @@
+===CASE_DESCRIPTION_START===
+Server action events with context data. Shows buttons that trigger server actions carrying context data like IDs and values from the data model.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","desc","btnRow1","btnRow2","btnRow3","logged"],"gap":8},
+    {"id":"header","component":"Text","text":"Server Actions","variant":"H3"},
+    {"id":"desc","component":"Text","text":"Buttons with different server action contexts","variant":"Caption"},
+    {"id":"btnRow1","component":"Row","children":["btn1","btn2"],"gap":8},
+    {"id":"btn1","component":"Button","child":"btn1l","variant":"primary","action":{"event":{"name":"save","context":{"itemId":"doc-1","action":"save"}}}},
+    {"id":"btn1l","component":"Text","text":"Save"},
+    {"id":"btn2","component":"Button","child":"btn2l","variant":"default","action":{"event":{"name":"delete","context":{"itemId":"doc-1","confirm":true}}}},
+    {"id":"btn2l","component":"Text","text":"Delete"},
+    {"id":"btnRow2","component":"Row","children":["btn3","btn4"],"gap":8},
+    {"id":"btn3","component":"Button","child":"btn3l","variant":"primary","action":{"event":{"name":"action_vote","context":{"itemId":"post-1","vote":"up"}}}},
+    {"id":"btn3l","component":"Text","text":"Vote Up"},
+    {"id":"btn4","component":"Button","child":"btn4l","variant":"default","action":{"event":{"name":"action_vote","context":{"itemId":"post-1","vote":"down"}}}},
+    {"id":"btn4l","component":"Text","text":"Vote Down"},
+    {"id":"btnRow3","component":"Row","children":["btn5","btn6"],"gap":8},
+    {"id":"btn5","component":"Button","child":"btn5l","variant":"primary","action":{"event":{"name":"navigate","context":{"to":"/settings","transition":"slide"}}}},
+    {"id":"btn5l","component":"Text","text":"Settings"},
+    {"id":"btn6","component":"Button","child":"btn6l","variant":"default","action":{"event":{"name":"navigate","context":{"to":"/help","transition":"fade"}}}},
+    {"id":"btn6l","component":"Text","text":"Help"},
+    {"id":"logged","component":"Text","text":"Actions send context data to the server","variant":"Caption"}
+  ]}}
+]
+===CASE_JSON_END===

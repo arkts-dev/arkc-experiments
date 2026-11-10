@@ -1,0 +1,42 @@
+===CASE_DESCRIPTION_START===
+Icon component rendering built-in SVG icons. Demonstrates all named icons available in the A2UI icon library.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","row1","row2","row3","row4","row5"]},
+    {"id":"header","component":"Text","text":"Built-in Icons","variant":"H3"},
+    {"id":"row1","component":"Row","children":["icApp","icChat","icCheck","icClose","icDelete"],"gap":12,"justify":"spacearound"},
+    {"id":"icApp","component":"Icon","name":"app"},
+    {"id":"icChat","component":"Icon","name":"chat"},
+    {"id":"icCheck","component":"Icon","name":"check"},
+    {"id":"icClose","component":"Icon","name":"close"},
+    {"id":"icDelete","component":"Icon","name":"delete"},
+    {"id":"row2","component":"Row","children":["icEdit","icEmail","icFace","icFile","icFolder"],"gap":12,"justify":"spacearound"},
+    {"id":"icEdit","component":"Icon","name":"edit"},
+    {"id":"icEmail","component":"Icon","name":"email"},
+    {"id":"icFace","component":"Icon","name":"face"},
+    {"id":"icFile","component":"Icon","name":"file"},
+    {"id":"icFolder","component":"Icon","name":"folder"},
+    {"id":"row3","component":"Row","children":["icHelp","icHome","icInfo","icLike","icLink"],"gap":12,"justify":"spacearound"},
+    {"id":"icHelp","component":"Icon","name":"help"},
+    {"id":"icHome","component":"Icon","name":"home"},
+    {"id":"icInfo","component":"Icon","name":"info"},
+    {"id":"icLike","component":"Icon","name":"like"},
+    {"id":"icLink","component":"Icon","name":"link"},
+    {"id":"row4","component":"Row","children":["icList","icLocation","icLock","icMail","icMenu"],"gap":12,"justify":"spacearound"},
+    {"id":"icList","component":"Icon","name":"list"},
+    {"id":"icLocation","component":"Icon","name":"location"},
+    {"id":"icLock","component":"Icon","name":"lock"},
+    {"id":"icMail","component":"Icon","name":"mail"},
+    {"id":"icMenu","component":"Icon","name":"menu"},
+    {"id":"row5","component":"Row","children":["icMore","icMusic","icPhone","icSearch","icSettings"],"gap":12,"justify":"spacearound"},
+    {"id":"icMore","component":"Icon","name":"more"},
+    {"id":"icMusic","component":"Icon","name":"music"},
+    {"id":"icPhone","component":"Icon","name":"phone"},
+    {"id":"icSearch","component":"Icon","name":"search"},
+    {"id":"icSettings","component":"Icon","name":"settings"}
+  ]}}
+]
+===CASE_JSON_END===

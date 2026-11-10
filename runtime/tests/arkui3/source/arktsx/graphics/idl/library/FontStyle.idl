@@ -1,0 +1,10 @@
+package FontStyle;
+
+import FontSlant.FontSlant as FontSlant;
+
+[DataClass]
+interface FontStyleBase {
+    attribute i32 weight;
+    attribute i32 width;
+    attribute FontSlant slant;
+};

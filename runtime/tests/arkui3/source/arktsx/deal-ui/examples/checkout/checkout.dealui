@@ -1,0 +1,34 @@
+import * as app from "./checkout";
+import * as ui from "./platform-ui.dealui-pack";
+
+// @ui-root
+export view Checkout(state: app.CheckoutState): View {
+  ui.Card() {
+    ui.Column(spacing: ui.spaceMd) {
+      ui.Text(value: "CHECKOUT")
+      ui.Text(value: state.route)
+      When(state.route === "checkout/contact") {
+        ui.Text(value: "Contact")
+        ui.Input(value: state.email, accessibilityLabel: "Email address", onChange: action app.EditEmail { value: payload }, onBlur: action app.TouchEmail {})
+        When(state.touched && !state.valid) { ui.Text(value: state.guardMessage) } Else { ui.Text(value: "Contact information is ready") }
+        ui.Button(text: "Continue to payment", accessibilityLabel: "Continue to payment", onClick: action app.Continue {})
+      } Else {
+        When(state.route === "checkout/payment") {
+          ui.Text(value: "Payment")
+          ui.Text(value: state.email)
+        } Else {
+          ui.Text(value: "Checkout closed")
+        }
+      }
+      ui.Button(text: "Back", accessibilityLabel: "Go back", onClick: action app.Back {})
+      ui.Button(text: "Leave checkout", accessibilityLabel: "Leave checkout", onClick: action app.RequestLeave {})
+      When(state.leavePending) {
+        ui.Text(value: state.guardMessage)
+        ui.Button(text: "Discard and leave", accessibilityLabel: "Discard changes and leave checkout", onClick: action app.ConfirmLeave {})
+        ui.Button(text: "Stay in checkout", accessibilityLabel: "Cancel leaving checkout", onClick: action app.CancelLeave {})
+      } Else {
+        ui.Text(value: state.guardMessage)
+      }
+    }
+  }
+}

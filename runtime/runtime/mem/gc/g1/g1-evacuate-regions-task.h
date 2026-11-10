@@ -1,0 +1,44 @@
+/**
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#ifndef PANDA_RUNTIME_MEM_GC_G1_G1_EVACUATE_REGIONS_TASK_H
+#define PANDA_RUNTIME_MEM_GC_G1_G1_EVACUATE_REGIONS_TASK_H
+
+#include "runtime/mem/gc/workers/gc_workers_tasks.h"
+
+namespace ark::mem {
+
+template <typename Ref>
+class GCEvacuateRegionsTaskStack;
+
+template <typename Ref>
+class G1EvacuateRegionsTask : public GCWorkersTask {
+public:
+    using StackType = GCEvacuateRegionsTaskStack<Ref>;
+    explicit G1EvacuateRegionsTask(StackType *markingStack)
+        : GCWorkersTask(GCWorkersTaskTypes::TASK_EVACUATE_REGIONS, markingStack)
+    {
+    }
+
+    DEFAULT_COPY_SEMANTIC(G1EvacuateRegionsTask);
+    DEFAULT_MOVE_SEMANTIC(G1EvacuateRegionsTask);
+    ~G1EvacuateRegionsTask() = default;
+
+    StackType *GetMarkingStack() const
+    {
+        return static_cast<StackType *>(storage_);
+    }
+};
+}  // namespace ark::mem
+#endif

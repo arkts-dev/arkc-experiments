@@ -1,0 +1,223 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "Dollar_dollar_4.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "Dollar_dollar_4.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "Dollar_dollar_4.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "Dollar_dollar_4.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "Dollar_dollar_4.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "Dollar_dollar_4.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "Dollar_dollar_4.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "Dollar_dollar_4.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "Dollar_dollar_4.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "Dollar_dollar_4.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "$a$aa$$",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "Dollar_dollar_4.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 12,
+                  "program": "Dollar_dollar_4.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 5,
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 15,
+                  "program": "Dollar_dollar_4.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "Dollar_dollar_4.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "Dollar_dollar_4.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 16,
+                "program": "Dollar_dollar_4.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "Dollar_dollar_4.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "Dollar_dollar_4.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "Dollar_dollar_4.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "Dollar_dollar_4.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "Dollar_dollar_4.ets"
+    },
+    "end": {
+      "line": 17,
+      "column": 1,
+      "program": "Dollar_dollar_4.ets"
+    }
+  }
+}

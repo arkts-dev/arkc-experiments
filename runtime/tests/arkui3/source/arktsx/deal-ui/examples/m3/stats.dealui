@@ -1,0 +1,45 @@
+import * as app from "./stats";
+import * as ui from "./platform-ui.dealui-pack";
+
+// @ui-root
+export view Stats(state: app.StatsState): View {
+  ui.Root(spacing: ui.spaceMd) {
+    ui.Text(value: "ACTIVITY", fontSize: 22, fontWeight: 700)
+    ui.Card(kind: "primary") {
+      ui.Column(spacing: ui.spaceXs) {
+        ui.Text(value: "Steps", fontSize: 14, fontWeight: 600)
+        ui.IntText(value: state.steps)
+      }
+    }
+    ui.Card(kind: "secondary") {
+      ui.Column(spacing: ui.spaceXs) {
+        ui.Text(value: "Distance", fontSize: 14, fontWeight: 600)
+        ui.IntText(value: state.distance)
+      }
+    }
+    ui.Card(kind: "tertiary") {
+      ui.Column(spacing: ui.spaceXs) {
+        ui.Text(value: "Calories", fontSize: 14, fontWeight: 600)
+        ui.IntText(value: state.calories)
+      }
+    }
+    ui.Card(kind: "elevated") {
+      ui.Column(spacing: ui.spaceMd) {
+        ui.Text(value: "Daily goal", fontSize: 14, fontWeight: 600)
+        ui.IntText(value: state.goal)
+        ui.Button(text: "Refresh", variant: "outlined", accessibilityLabel: "Refresh activity stats", onClick: action app.Refresh {})
+      }
+    }
+  }
+}
+
+state {
+  steps = 8432
+  distance = 6.2
+  calories = 412
+  goal = 10000
+}
+
+update Refresh {
+  steps = steps
+}

@@ -1,0 +1,122 @@
+{
+  "name": "Soft Purple",
+  "description": "Soft purple theme with extra large border radius",
+  "colors": {
+    "primary": "#9e8cd5",
+    "primaryVariant": "#81a1f1",
+    "secondary": "#d49164",
+    "secondaryVariant": "#ef8e4d",
+    "success": "#4CAF50",
+    "warning": "#ffc267",
+    "error": "#ff837a",
+    "info": "#2196F3",
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#AAAAAA",
+      "background": "#cdc9c9",
+      "disabled": "#454545"
+    },
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#F9F7F3",
+      "surface": "#ffffd9",
+      "disabled": "#454545"
+    },
+    "border": {
+      "primary": "#EDEAE3",
+      "pressed": "#D4CFC5",
+      "hover": "#B8B1A5",
+      "focus": "#9e8cd5"
+    }
+  },
+  "typography": {
+    "fontFamily": "'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
+    "fontSize": {
+      "h1": "1.6rem",
+      "h2": "1.26rem",
+      "h3": "0.84rem",
+      "h4": "0.85rem",
+      "h5": "0.8rem",
+      "body": "0.9rem",
+      "caption": "0.75rem"
+    },
+    "fontWeight": {
+      "h1": "300",
+      "h2": "400",
+      "h3": "500",
+      "h4": "600",
+      "h5": "700",
+      "body": "800",
+      "caption": "800"
+    },
+    "lineHeight": {
+      "h1": "1.4",
+      "h2": "1.4",
+      "h3": "1.4",
+      "h4": "1.4",
+      "h5": "1.4",
+      "body": "1.4",
+      "caption": "1.4"
+    },
+    "letterSpacing": {
+      "h1": "1",
+      "h2": "1",
+      "h3": "1",
+      "h4": "1",
+      "h5": "1",
+      "body": "1",
+      "caption": "1"
+    }
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "xl": "24px",
+    "xxl": "32px",
+    "textMargin": "4px",
+    "cardPadding": "16px",
+    "buttonPadding": "8px 16px",
+    "inputPadding": "8px 12px"
+  },
+  "borders": {
+    "radius": {
+      "xs": "2px",
+      "sm": "4px",
+      "md": "6px",
+      "lg": "8px",
+      "xl": "10px",
+      "xxl": "24px",
+      "full": "9999px",
+      "card": "0px"
+    },
+    "width": {
+      "thin": "1px",
+      "medium": "2px",
+      "thick": "3px"
+    }
+  },
+  "shadows": {
+    "xs": "0 1px 2px rgba(0, 0, 0, 0.05)",
+    "sm": "0 2px 4px rgba(0, 0, 0, 0.1)",
+    "md": "0 4px 8px rgba(0, 0, 0, 0.15)",
+    "lg": "0 8px 16px rgba(0, 0, 0, 0.2)",
+    "xl": "0 12px 24px rgba(0, 0, 0, 0.25)",
+    "xxl": "0 20px 35px rgba(0, 0, 0, 0.3)"
+  },
+  "transitions": {
+    "duration": {
+      "fast": "150ms",
+      "base": "250ms",
+      "slow": "350ms"
+    },
+    "easing": {
+      "linear": "linear",
+      "ease": "ease",
+      "easeIn": "ease-in",
+      "easeOut": "ease-out",
+      "easeInOut": "ease-in-out"
+    }
+  }
+}

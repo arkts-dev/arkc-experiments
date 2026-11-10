@@ -1,0 +1,1114 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "default_parameter_implicitly_typed_return_void.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "default_parameter_implicitly_typed_return_void.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 13,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 13,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "t",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 17,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 23,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 17,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 23,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 17,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 23,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 14,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 23,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 14,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "gensym%%_1",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 29,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 35,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 29,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 35,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 29,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 35,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 1,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 1,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 25,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 47,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "gensym%%_2",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 52,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 58,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 52,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 58,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 52,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 58,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 1,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 1,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 49,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 70,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 29,
+                                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 35,
+                                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 29,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 35,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 29,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 35,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 25,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 35,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BinaryExpression",
+                              "operator": "!==",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "gensym%%_1",
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 25,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 47,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "UndefinedLiteral",
+                                "value": "undefined",
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 25,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 47,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 25,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 47,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "gensym%%_1",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 25,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 47,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "StringLiteral",
+                              "value": "default",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 38,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 47,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 25,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 47,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 25,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 47,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 25,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 47,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "y",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 52,
+                                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 58,
+                                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 52,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 58,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 52,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 58,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 49,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 58,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ConditionalExpression",
+                            "test": {
+                              "type": "BinaryExpression",
+                              "operator": "!==",
+                              "left": {
+                                "type": "Identifier",
+                                "name": "gensym%%_2",
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 49,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 70,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "UndefinedLiteral",
+                                "value": "undefined",
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 49,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 70,
+                                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 49,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 70,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "consequent": {
+                              "type": "Identifier",
+                              "name": "gensym%%_2",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 49,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 70,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "alternate": {
+                              "type": "StringLiteral",
+                              "value": "another",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 61,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 70,
+                                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 49,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 70,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 49,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 70,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 49,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 70,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 72,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 2,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    }
+                  }
+                },
+                "annotations": [
+                  {
+                    "expr_": {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "TSQualifiedName",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "__es2panda_internal__arkruntime_import_alias_annotation",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 10,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 2,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "OptionalParametersAnnotation",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 10,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 2,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 10,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 2,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 10,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 2,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 10,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 2,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "properties": [
+                      {
+                        "type": "ClassProperty",
+                        "key": {
+                          "type": "Identifier",
+                          "name": "minArgCount",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 10,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 2,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 10,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 2,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "static": false,
+                        "readonly": false,
+                        "declare": false,
+                        "optional": false,
+                        "computed": false,
+                        "definite": false,
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 10,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 2,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 10,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 2,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 2,
+                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 2,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "default_parameter_implicitly_typed_return_void.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 2,
+                "program": "default_parameter_implicitly_typed_return_void.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 14,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 14,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 22,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 5,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 8,
+                              "program": "default_parameter_implicitly_typed_return_void.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "StringLiteral",
+                            "value": "Something",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 20,
+                                "program": "default_parameter_implicitly_typed_return_void.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 5,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 21,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 22,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 22,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "default_parameter_implicitly_typed_return_void.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "default_parameter_implicitly_typed_return_void.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "default_parameter_implicitly_typed_return_void.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "default_parameter_implicitly_typed_return_void.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "default_parameter_implicitly_typed_return_void.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "default_parameter_implicitly_typed_return_void.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "default_parameter_implicitly_typed_return_void.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "default_parameter_implicitly_typed_return_void.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "default_parameter_implicitly_typed_return_void.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "default_parameter_implicitly_typed_return_void.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "default_parameter_implicitly_typed_return_void.ets"
+    }
+  }
+}

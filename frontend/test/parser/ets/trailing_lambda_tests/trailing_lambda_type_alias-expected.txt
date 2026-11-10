@@ -1,0 +1,540 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "myfun",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 6,
+            "program": "trailing_lambda_type_alias.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 11,
+            "program": "trailing_lambda_type_alias.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSFunctionType",
+        "params": [],
+        "returnType": {
+          "type": "ETSPrimitiveType",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 20,
+              "program": "trailing_lambda_type_alias.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 24,
+              "program": "trailing_lambda_type_alias.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 14,
+            "program": "trailing_lambda_type_alias.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 24,
+            "program": "trailing_lambda_type_alias.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "trailing_lambda_type_alias.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 24,
+          "program": "trailing_lambda_type_alias.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "trailing_lambda_type_alias.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "trailing_lambda_type_alias.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "trailing_lambda_type_alias.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "trailing_lambda_type_alias.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "trailing_lambda_type_alias.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "trailing_lambda_type_alias.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "c",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "myfun",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 17,
+                                "program": "trailing_lambda_type_alias.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 22,
+                                "program": "trailing_lambda_type_alias.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 17,
+                              "program": "trailing_lambda_type_alias.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 22,
+                              "program": "trailing_lambda_type_alias.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 17,
+                            "program": "trailing_lambda_type_alias.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 22,
+                            "program": "trailing_lambda_type_alias.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 14,
+                          "program": "trailing_lambda_type_alias.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 22,
+                          "program": "trailing_lambda_type_alias.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 14,
+                        "program": "trailing_lambda_type_alias.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "trailing_lambda_type_alias.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 25,
+                      "program": "trailing_lambda_type_alias.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 29,
+                      "program": "trailing_lambda_type_alias.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "c",
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 5,
+                              "program": "trailing_lambda_type_alias.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 6,
+                              "program": "trailing_lambda_type_alias.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 5,
+                            "program": "trailing_lambda_type_alias.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 8,
+                            "program": "trailing_lambda_type_alias.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "trailing_lambda_type_alias.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 9,
+                          "program": "trailing_lambda_type_alias.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 30,
+                      "program": "trailing_lambda_type_alias.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "trailing_lambda_type_alias.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "trailing_lambda_type_alias.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "trailing_lambda_type_alias.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "trailing_lambda_type_alias.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "trailing_lambda_type_alias.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "trailing_lambda_type_alias.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "trailing_lambda_type_alias.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "trailing_lambda_type_alias.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 14,
+                  "program": "trailing_lambda_type_alias.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 10,
+                      "program": "trailing_lambda_type_alias.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 14,
+                      "program": "trailing_lambda_type_alias.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 18,
+                      "program": "trailing_lambda_type_alias.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 22,
+                      "program": "trailing_lambda_type_alias.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "foo",
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 5,
+                              "program": "trailing_lambda_type_alias.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 8,
+                              "program": "trailing_lambda_type_alias.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 5,
+                            "program": "trailing_lambda_type_alias.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 14,
+                            "program": "trailing_lambda_type_alias.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 5,
+                          "program": "trailing_lambda_type_alias.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 15,
+                          "program": "trailing_lambda_type_alias.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 23,
+                      "program": "trailing_lambda_type_alias.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 2,
+                      "program": "trailing_lambda_type_alias.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "trailing_lambda_type_alias.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 2,
+                    "program": "trailing_lambda_type_alias.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 10,
+                  "program": "trailing_lambda_type_alias.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 2,
+                  "program": "trailing_lambda_type_alias.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 1,
+                "program": "trailing_lambda_type_alias.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 2,
+                "program": "trailing_lambda_type_alias.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "trailing_lambda_type_alias.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "trailing_lambda_type_alias.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "trailing_lambda_type_alias.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "trailing_lambda_type_alias.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "trailing_lambda_type_alias.ets"
+    },
+    "end": {
+      "line": 26,
+      "column": 1,
+      "program": "trailing_lambda_type_alias.ets"
+    }
+  }
+}

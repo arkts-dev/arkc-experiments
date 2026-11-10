@@ -1,0 +1,8 @@
+option('vm_kind', type : 'string', value: '',
+    description : 'VM type')
+option('ndk_dir', type : 'string', value: '',
+    description : 'Android NDK directory')
+option('jdk_dir', type : 'string', value: '',
+    description : 'JDK directory')
+option('oh_sk_log_to_file', type : 'string', value: 'false',
+    description : 'OHOS log to file')

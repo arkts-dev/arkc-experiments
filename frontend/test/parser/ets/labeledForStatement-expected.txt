@@ -1,0 +1,1266 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "labeledForStatement.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "labeledForStatement.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "labeledForStatement.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "labeledForStatement.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "labeledForStatement.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "labeledForStatement.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "labeledForStatement.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "labeledForStatement.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "labeledForStatement.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "labeledForStatement.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "labeledForTest01",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "labeledForStatement.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 26,
+                  "program": "labeledForStatement.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "labeledForTest01",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "labeledForStatement.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 26,
+                      "program": "labeledForStatement.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 30,
+                      "program": "labeledForStatement.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 34,
+                      "program": "labeledForStatement.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "LabelledStatement",
+                      "label": {
+                        "type": "Identifier",
+                        "name": "label1",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 3,
+                            "program": "labeledForStatement.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 9,
+                            "program": "labeledForStatement.ets"
+                          }
+                        }
+                      },
+                      "body": {
+                        "type": "ForUpdateStatement",
+                        "init": {
+                          "type": "VariableDeclaration",
+                          "declarations": [
+                            {
+                              "type": "VariableDeclarator",
+                              "id": {
+                                "type": "Identifier",
+                                "name": "i",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 12,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 13,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "init": {
+                                "type": "NumberLiteral",
+                                "value": 0,
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 16,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 17,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 12,
+                                  "program": "labeledForStatement.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 17,
+                                  "program": "labeledForStatement.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "kind": "let",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 8,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 17,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "test": {
+                          "type": "BinaryExpression",
+                          "operator": "<",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "i",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 19,
+                                "program": "labeledForStatement.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 20,
+                                "program": "labeledForStatement.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "NumberLiteral",
+                            "value": 10,
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 23,
+                                "program": "labeledForStatement.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 25,
+                                "program": "labeledForStatement.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 19,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 25,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "update": {
+                          "type": "UpdateExpression",
+                          "operator": "++",
+                          "prefix": true,
+                          "argument": {
+                            "type": "Identifier",
+                            "name": "i",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 29,
+                                "program": "labeledForStatement.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 30,
+                                "program": "labeledForStatement.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 27,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 30,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "body": {
+                          "type": "BlockStatement",
+                          "statements": [
+                            {
+                              "type": "IfStatement",
+                              "test": {
+                                "type": "BinaryExpression",
+                                "operator": ">",
+                                "left": {
+                                  "type": "Identifier",
+                                  "name": "i",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 9,
+                                      "program": "labeledForStatement.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 10,
+                                      "program": "labeledForStatement.ets"
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "type": "NumberLiteral",
+                                  "value": 0,
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 13,
+                                      "program": "labeledForStatement.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 14,
+                                      "program": "labeledForStatement.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 9,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 14,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "consequent": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "ContinueStatement",
+                                    "label": {
+                                      "type": "Identifier",
+                                      "name": "label1",
+                                      "loc": {
+                                        "start": {
+                                          "line": 20,
+                                          "column": 16,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 20,
+                                          "column": 22,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 20,
+                                        "column": 7,
+                                        "program": "labeledForStatement.ets"
+                                      },
+                                      "end": {
+                                        "line": 20,
+                                        "column": 23,
+                                        "program": "labeledForStatement.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 16,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 6,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "alternate": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "BreakStatement",
+                                    "label": {
+                                      "type": "Identifier",
+                                      "name": "label1",
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 13,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 19,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 7,
+                                        "program": "labeledForStatement.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 20,
+                                        "program": "labeledForStatement.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 12,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 6,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 5,
+                                  "program": "labeledForStatement.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 6,
+                                  "program": "labeledForStatement.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 32,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 4,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 3,
+                            "program": "labeledForStatement.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 4,
+                            "program": "labeledForStatement.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "labeledForStatement.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 4,
+                          "program": "labeledForStatement.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "LabelledStatement",
+                      "label": {
+                        "type": "Identifier",
+                        "name": "label2",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 3,
+                            "program": "labeledForStatement.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 9,
+                            "program": "labeledForStatement.ets"
+                          }
+                        }
+                      },
+                      "body": {
+                        "type": "ForUpdateStatement",
+                        "init": {
+                          "type": "VariableDeclaration",
+                          "declarations": [
+                            {
+                              "type": "VariableDeclarator",
+                              "id": {
+                                "type": "Identifier",
+                                "name": "i",
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 12,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 13,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "init": {
+                                "type": "NumberLiteral",
+                                "value": 0,
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 16,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 17,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 12,
+                                  "program": "labeledForStatement.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 17,
+                                  "program": "labeledForStatement.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "kind": "let",
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 8,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 17,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "test": {
+                          "type": "BinaryExpression",
+                          "operator": "<",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "i",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 19,
+                                "program": "labeledForStatement.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 20,
+                                "program": "labeledForStatement.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "NumberLiteral",
+                            "value": 10,
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 23,
+                                "program": "labeledForStatement.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 25,
+                                "program": "labeledForStatement.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 19,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 25,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "update": {
+                          "type": "UpdateExpression",
+                          "operator": "++",
+                          "prefix": true,
+                          "argument": {
+                            "type": "Identifier",
+                            "name": "i",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 29,
+                                "program": "labeledForStatement.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 30,
+                                "program": "labeledForStatement.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 27,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 30,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "body": {
+                          "type": "BlockStatement",
+                          "statements": [
+                            {
+                              "type": "ForUpdateStatement",
+                              "init": {
+                                "type": "VariableDeclaration",
+                                "declarations": [
+                                  {
+                                    "type": "VariableDeclarator",
+                                    "id": {
+                                      "type": "Identifier",
+                                      "name": "j",
+                                      "loc": {
+                                        "start": {
+                                          "line": 28,
+                                          "column": 14,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 28,
+                                          "column": 15,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "init": {
+                                      "type": "NumberLiteral",
+                                      "value": 0,
+                                      "loc": {
+                                        "start": {
+                                          "line": 28,
+                                          "column": 18,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 28,
+                                          "column": 19,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 14,
+                                        "program": "labeledForStatement.ets"
+                                      },
+                                      "end": {
+                                        "line": 28,
+                                        "column": 19,
+                                        "program": "labeledForStatement.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "kind": "let",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 10,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 19,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "test": {
+                                "type": "BinaryExpression",
+                                "operator": "<",
+                                "left": {
+                                  "type": "Identifier",
+                                  "name": "j",
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 21,
+                                      "program": "labeledForStatement.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 22,
+                                      "program": "labeledForStatement.ets"
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "type": "NumberLiteral",
+                                  "value": 10,
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 25,
+                                      "program": "labeledForStatement.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 27,
+                                      "program": "labeledForStatement.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 21,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 27,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "update": {
+                                "type": "UpdateExpression",
+                                "operator": "++",
+                                "prefix": true,
+                                "argument": {
+                                  "type": "Identifier",
+                                  "name": "j",
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 31,
+                                      "program": "labeledForStatement.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 32,
+                                      "program": "labeledForStatement.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 29,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 32,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "IfStatement",
+                                    "test": {
+                                      "type": "LogicalExpression",
+                                      "operator": "||",
+                                      "left": {
+                                        "type": "BinaryExpression",
+                                        "operator": ">",
+                                        "left": {
+                                          "type": "Identifier",
+                                          "name": "j",
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 11,
+                                              "program": "labeledForStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 12,
+                                              "program": "labeledForStatement.ets"
+                                            }
+                                          }
+                                        },
+                                        "right": {
+                                          "type": "NumberLiteral",
+                                          "value": 0,
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 15,
+                                              "program": "labeledForStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 16,
+                                              "program": "labeledForStatement.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 29,
+                                            "column": 11,
+                                            "program": "labeledForStatement.ets"
+                                          },
+                                          "end": {
+                                            "line": 29,
+                                            "column": 16,
+                                            "program": "labeledForStatement.ets"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "BinaryExpression",
+                                        "operator": ">",
+                                        "left": {
+                                          "type": "Identifier",
+                                          "name": "i",
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 20,
+                                              "program": "labeledForStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 21,
+                                              "program": "labeledForStatement.ets"
+                                            }
+                                          }
+                                        },
+                                        "right": {
+                                          "type": "NumberLiteral",
+                                          "value": 1,
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 24,
+                                              "program": "labeledForStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 25,
+                                              "program": "labeledForStatement.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 29,
+                                            "column": 20,
+                                            "program": "labeledForStatement.ets"
+                                          },
+                                          "end": {
+                                            "line": 29,
+                                            "column": 25,
+                                            "program": "labeledForStatement.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 29,
+                                          "column": 15,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 29,
+                                          "column": 25,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "consequent": {
+                                      "type": "BlockStatement",
+                                      "statements": [
+                                        {
+                                          "type": "ContinueStatement",
+                                          "label": {
+                                            "type": "Identifier",
+                                            "name": "label2",
+                                            "loc": {
+                                              "start": {
+                                                "line": 30,
+                                                "column": 18,
+                                                "program": "labeledForStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 30,
+                                                "column": 24,
+                                                "program": "labeledForStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 30,
+                                              "column": 9,
+                                              "program": "labeledForStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 30,
+                                              "column": 25,
+                                              "program": "labeledForStatement.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 29,
+                                          "column": 27,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 31,
+                                          "column": 8,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "alternate": {
+                                      "type": "BlockStatement",
+                                      "statements": [
+                                        {
+                                          "type": "BreakStatement",
+                                          "label": {
+                                            "type": "Identifier",
+                                            "name": "label2",
+                                            "loc": {
+                                              "start": {
+                                                "line": 32,
+                                                "column": 15,
+                                                "program": "labeledForStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 32,
+                                                "column": 21,
+                                                "program": "labeledForStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 32,
+                                              "column": 9,
+                                              "program": "labeledForStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 32,
+                                              "column": 22,
+                                              "program": "labeledForStatement.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 31,
+                                          "column": 14,
+                                          "program": "labeledForStatement.ets"
+                                        },
+                                        "end": {
+                                          "line": 33,
+                                          "column": 8,
+                                          "program": "labeledForStatement.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 29,
+                                        "column": 7,
+                                        "program": "labeledForStatement.ets"
+                                      },
+                                      "end": {
+                                        "line": 33,
+                                        "column": 8,
+                                        "program": "labeledForStatement.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 34,
+                                    "program": "labeledForStatement.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 6,
+                                    "program": "labeledForStatement.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 5,
+                                  "program": "labeledForStatement.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 6,
+                                  "program": "labeledForStatement.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 32,
+                              "program": "labeledForStatement.ets"
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 4,
+                              "program": "labeledForStatement.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 3,
+                            "program": "labeledForStatement.ets"
+                          },
+                          "end": {
+                            "line": 35,
+                            "column": 4,
+                            "program": "labeledForStatement.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 3,
+                          "program": "labeledForStatement.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 4,
+                          "program": "labeledForStatement.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 35,
+                      "program": "labeledForStatement.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 2,
+                      "program": "labeledForStatement.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "labeledForStatement.ets"
+                  },
+                  "end": {
+                    "line": 36,
+                    "column": 2,
+                    "program": "labeledForStatement.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "labeledForStatement.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 2,
+                  "program": "labeledForStatement.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "labeledForStatement.ets"
+              },
+              "end": {
+                "line": 36,
+                "column": 2,
+                "program": "labeledForStatement.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "labeledForStatement.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "labeledForStatement.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "labeledForStatement.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "labeledForStatement.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "labeledForStatement.ets"
+    },
+    "end": {
+      "line": 37,
+      "column": 1,
+      "program": "labeledForStatement.ets"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+package Mp3Decoder;
+
+// Chunk-based MP3 decoder using dr_mp3.
+//
+// Three usage modes:
+//
+// 1. File mode (decode from file on demand):
+//    create() -> initFile(path) -> decode(output, capacity) loop
+//
+// 2. Memory mode (decode from complete buffer):
+//    create() -> initMemory(data, length) -> decode(output, capacity) loop
+//
+// 3. Streaming mode (decode from ByteStream incrementally):
+//    create() -> initStreaming() ->
+//    while (have data) { feed(chunk, len) -> decode(output, capacity) } ->
+//    finishStreaming() -> decode remaining
+//
+[Entity=Class]
+interface Mp3Decoder {
+    // Create a new decoder instance
+    static Mp3Decoder create();
+
+    // Initialize from file path. Returns 0 on success.
+    i32 initFile(String path);
+    // Initialize from memory buffer. Returns 0 on success.
+    i32 initMemory(pointer data, i32 length);
+    // Initialize in streaming mode. Feed MP3 data incrementally via feed().
+    // Returns 0 on success.
+    i32 initStreaming();
+
+    // Feed raw MP3 bytes for streaming mode. Accumulates in internal buffer.
+    // Call before decode() to provide data for the decoder to consume.
+    // Returns number of bytes accepted.
+    i32 feed(pointer data, i32 length);
+    // Signal that no more data will be fed. Call after last feed().
+    void finishStreaming();
+
+    // Decode next chunk of PCM s16le into output buffer.
+    // Returns number of frames decoded (0 = need more data or end of stream).
+    // Each frame = channels * 2 bytes (s16le).
+    i32 decode(pointer output, i32 capacityBytes);
+
+    // Stream properties (available after any init method)
+    i32 getSampleRate();
+    i32 getChannels();
+    // Duration in seconds (may be 0.0 for VBR streams)
+    f64 getDuration();
+
+    // Seek to absolute position in seconds
+    void seekTo(f64 seconds);
+    // Seek by offset in seconds (negative = backwards)
+    void seekBy(f64 seconds);
+
+    // True when decoder has reached end of stream
+    boolean isFinished();
+};

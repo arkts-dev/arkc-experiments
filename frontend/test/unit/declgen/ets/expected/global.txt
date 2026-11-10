@@ -1,0 +1,8 @@
+'use static'
+
+export declare const P: number;
+
+export declare function foo(): void;
+
+export default declare function baz(): void;
+

@@ -1,0 +1,86 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Scene;
+
+// Backend-neutral 3D scene-graph surface. The managed side owns one Scene per
+// SceneView; nodes are i32 handles (Filament entities on the first backend) and
+// all transforms/colors are f32.
+//
+// Conventions:
+//   * Quaternions are passed as (x, y, z, w).
+//   * Colors are linear RGB(A).
+//   * Light types: 0 = directional, 1 = point, 2 = spot.
+//
+// This interface names scene concepts (Scene, node, light, camera), not a
+// particular engine, so a second backend can be swapped in behind the same
+// ArkTS surface. The first implementation is Filament (OpenGL, Linux x64 and
+// OHOS arm64).
+//
+// Usage:
+//   create(w, h) -> createNode() -> setNodePosition/Rotation/Scale(...) ->
+//   addLight(...) -> setCamera...(...) -> setClearColor(...) ->
+//   render(buf, cap) -> resize(w, h)
+//
+// Named SceneGraph (not Scene) so the ArkTS facade can own the ergonomic
+// `Scene` name; this is the low-level native binding it wraps.
+[Entity=Class]
+interface SceneGraph {
+    static SceneGraph create(i32 width, i32 height);
+
+    i32 createNode();
+    void destroyNode(i32 node);
+
+    void setNodePosition(i32 node, f32 x, f32 y, f32 z);
+    void setNodeRotation(i32 node, f32 x, f32 y, f32 z, f32 w); // quaternion (x,y,z,w)
+    void setNodeScale(i32 node, f32 x, f32 y, f32 z);
+    // Reparents `node` under `parent`. parent = 0 attaches to the scene root.
+    void setNodeParent(i32 node, i32 parent);
+
+    void addLight(i32 node, i32 type, f32 intensity, f32 r, f32 g, f32 b);
+    // Updates an existing light (created via addLight) on `node` so intensity
+    // and color can be animated without recreating the component.
+    void setLightIntensity(i32 node, f32 intensity);
+    void setLightColor(i32 node, f32 r, f32 g, f32 b);
+
+    void setCameraPosition(f32 x, f32 y, f32 z);
+    void setCameraRotation(f32 x, f32 y, f32 z, f32 w); // quaternion (x,y,z,w)
+    void setCameraProjection(f32 fovY, f32 near, f32 far);
+    void setCameraLookAt(f32 ex, f32 ey, f32 ez, f32 cx, f32 cy, f32 cz, f32 ux, f32 uy, f32 uz);
+
+    // Loads a glTF model (GLB, self-contained) from a filesystem path onto
+    // `node`. Returns a model handle (>= 0) or -1 on failure.
+    i32 loadModel(i32 node, String source);
+    void destroyModel(i32 model);
+
+    // Creates a procedural primitive on `node` (0 = cube, 1 = cone,
+    // 2 = cylinder, 3 = sphere), replacing any existing renderable.
+    void createPrimitive(i32 node, i32 type);
+
+    // Sets the PBR material parameters of a primitive's renderable. Color is
+    // sRGB in [0, 1]; metallic and roughness are linear in [0, 1].
+    void setPrimitiveMaterial(i32 node, f32 r, f32 g, f32 b, f32 metallic, f32 roughness);
+
+    // Scales the ambient (IBL irradiance) contribution. 0 disables ambient.
+    void setEnvironmentIntensity(f32 intensity);
+
+    void setClearColor(f32 r, f32 g, f32 b, f32 a);
+
+    // Renders one frame into `output` (RGBA8, width*height*4 bytes). Returns
+    // the number of bytes written, or < 0 on failure.
+    i32 render(pointer output, i32 capacity);
+
+    void resize(i32 width, i32 height);
+};

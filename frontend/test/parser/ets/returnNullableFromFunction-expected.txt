@@ -1,0 +1,690 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "returnNullableFromFunction.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "returnNullableFromFunction.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "returnNullableFromFunction.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "returnNullableFromFunction.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "returnNullableFromFunction.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "returnNullableFromFunction.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "returnNullableFromFunction.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "returnNullableFromFunction.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "returnNullableFromFunction.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "returnNullableFromFunction.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "returnNullableFromFunction.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "returnNullableFromFunction.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "returnNullableFromFunction.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 11,
+            "program": "returnNullableFromFunction.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "returnNullableFromFunction.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 11,
+          "program": "returnNullableFromFunction.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "returnNullableFromFunction.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "returnNullableFromFunction.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "returnNullableFromFunction.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "returnNullableFromFunction.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "returnNullableFromFunction.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "returnNullableFromFunction.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "returnNullableFromFunction.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "returnNullableFromFunction.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "returnNullableFromFunction.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "returnNullableFromFunction.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "returnNullableFromFunction.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "returnNullableFromFunction.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 10,
+                      "program": "returnNullableFromFunction.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "returnNullableFromFunction.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "A",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 18,
+                          "program": "returnNullableFromFunction.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 19,
+                          "program": "returnNullableFromFunction.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "returnNullableFromFunction.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 19,
+                        "program": "returnNullableFromFunction.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 18,
+                      "program": "returnNullableFromFunction.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 19,
+                      "program": "returnNullableFromFunction.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "an",
+                            "typeAnnotation": {
+                              "type": "ETSUnionType",
+                              "types": [
+                                {
+                                  "type": "ETSTypeReference",
+                                  "part": {
+                                    "type": "ETSTypeReferencePart",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 14,
+                                          "program": "returnNullableFromFunction.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 15,
+                                          "program": "returnNullableFromFunction.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 14,
+                                        "program": "returnNullableFromFunction.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 15,
+                                        "program": "returnNullableFromFunction.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 14,
+                                      "program": "returnNullableFromFunction.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 15,
+                                      "program": "returnNullableFromFunction.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ETSNullType",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 18,
+                                      "program": "returnNullableFromFunction.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 22,
+                                      "program": "returnNullableFromFunction.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 14,
+                                  "program": "returnNullableFromFunction.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 22,
+                                  "program": "returnNullableFromFunction.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "returnNullableFromFunction.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 11,
+                                "program": "returnNullableFromFunction.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 29,
+                                      "program": "returnNullableFromFunction.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 30,
+                                      "program": "returnNullableFromFunction.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 29,
+                                    "program": "returnNullableFromFunction.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 30,
+                                    "program": "returnNullableFromFunction.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 29,
+                                  "program": "returnNullableFromFunction.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 30,
+                                  "program": "returnNullableFromFunction.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 25,
+                                "program": "returnNullableFromFunction.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 33,
+                                "program": "returnNullableFromFunction.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
+                              "program": "returnNullableFromFunction.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 33,
+                              "program": "returnNullableFromFunction.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "returnNullableFromFunction.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 33,
+                          "program": "returnNullableFromFunction.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "Identifier",
+                        "name": "an",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 12,
+                            "program": "returnNullableFromFunction.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 14,
+                            "program": "returnNullableFromFunction.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "returnNullableFromFunction.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 15,
+                          "program": "returnNullableFromFunction.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "returnNullableFromFunction.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "returnNullableFromFunction.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "returnNullableFromFunction.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "returnNullableFromFunction.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "returnNullableFromFunction.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "returnNullableFromFunction.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "returnNullableFromFunction.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "returnNullableFromFunction.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "returnNullableFromFunction.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "returnNullableFromFunction.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "returnNullableFromFunction.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "returnNullableFromFunction.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "returnNullableFromFunction.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "returnNullableFromFunction.ets"
+    }
+  }
+}

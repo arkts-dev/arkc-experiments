@@ -1,0 +1,17 @@
+===CASE_DESCRIPTION_START===
+Expression evaluation with {{ }} syntax. Shows dynamic expressions resolving to string and number values using the built-in expression evaluator.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","e1","e2","e3","e4","e5"],"gap":8},
+    {"id":"header","component":"Text","text":"Expressions","variant":"H3"},
+    {"id":"e1","component":"Text","text":"{{ 1 + 2 * 3 }}","variant":"Body"},
+    {"id":"e2","component":"Text","text":"{{ 10 > 5 ? 'yes' : 'no' }}","variant":"Body"},
+    {"id":"e3","component":"Text","text":"{{ (3 + 4) * 2 }}","variant":"Body"},
+    {"id":"e4","component":"Text","text":"{{ 100 / 4 + 5 }}","variant":"Body"},
+    {"id":"e5","component":"Text","text":"{{ 2 * 3 * 4 }}","variant":"Body"}
+  ]}}
+]
+===CASE_JSON_END===

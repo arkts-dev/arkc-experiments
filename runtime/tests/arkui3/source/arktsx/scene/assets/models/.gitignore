@@ -1,0 +1,4 @@
+# Large demo models are fetched from the artifact repo at build time
+# (node assets/models/get_models.mjs); small ones are committed.
+Fox.glb
+FlightHelmet.glb

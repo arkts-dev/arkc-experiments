@@ -1,0 +1,26 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+--- # Basic standalone expressions
+cases:
+    - {expr: -1,           expr_type: "int",  name: "Type of integer literals is int or long"}
+    - {expr: 2147_483_648, expr_type: "long", name: "Type of integer literals is int or long"}
+
+    - {expr: 1.3f,  expr_type: "float",  name: "Type of floating-point literals is double or float"}
+    - {expr: -18.5, expr_type: "double", name: "Type of floating-point literals is double or float"}
+
+    - {expr: (1.3f - 10),      expr_type: "float",   name: "Type of expressions is inferred from operand types and operations"}
+    - {expr: (-18.5 == -18.5), expr_type: "boolean", name: "Type of expressions is inferred from operand types and operations"}
+
+    - {expr: ["a", "b", "c"], expr_type: "Array", name: "Type of array literal is erased at runtime"}
+    - {expr: [1, 9, 0.17f],   expr_type: "Array", name: "Type of array literal is erased at runtime"}

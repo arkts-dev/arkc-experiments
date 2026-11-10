@@ -1,0 +1,8 @@
+package FilterTileMode;
+
+dictionary FilterTileMode {
+    number CLAMP = 0;
+    number REPEAT = 1;
+    number MIRROR = 2;
+    number DECAL = 3;
+};

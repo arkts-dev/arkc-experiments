@@ -1,0 +1,7 @@
+package FontEdging;
+
+dictionary FontEdging {
+    number ALIAS = 0;
+    number ANTI_ALIAS = 1;
+    number SUBPIXEL_ANTI_ALIAS = 2;
+};

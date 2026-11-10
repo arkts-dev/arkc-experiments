@@ -1,0 +1,902 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "TSPropertySignature",
+            "computed": false,
+            "optional": true,
+            "readonly": false,
+            "key": {
+              "type": "Identifier",
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 6,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "TSNumberKeyword",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 9,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 15,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 18,
+                "column": 16,
+                "program": "test-interface.ts"
+              }
+            }
+          },
+          {
+            "type": "TSPropertySignature",
+            "computed": false,
+            "optional": false,
+            "readonly": false,
+            "key": {
+              "type": "Identifier",
+              "name": "b",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 6,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "TSUnionType",
+              "types": [
+                {
+                  "type": "TSStringKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 8,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 14,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                {
+                  "type": "TSBooleanKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 17,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 24,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 8,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 24,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 19,
+                "column": 25,
+                "program": "test-interface.ts"
+              }
+            }
+          },
+          {
+            "type": "TSMethodSignature",
+            "computed": false,
+            "optional": false,
+            "key": {
+              "type": "Identifier",
+              "name": "c",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 6,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "params": [
+              {
+                "type": "Identifier",
+                "name": "a",
+                "typeAnnotation": {
+                  "type": "TSFunctionType",
+                  "params": [
+                    {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "TSNumberKeyword",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 14,
+                            "program": "test-interface.ts"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 20,
+                            "program": "test-interface.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 11,
+                          "program": "test-interface.ts"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 12,
+                          "program": "test-interface.ts"
+                        }
+                      }
+                    },
+                    {
+                      "type": "Identifier",
+                      "name": "b",
+                      "typeAnnotation": {
+                        "type": "TSVoidKeyword",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 25,
+                            "program": "test-interface.ts"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 29,
+                            "program": "test-interface.ts"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 22,
+                          "program": "test-interface.ts"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 23,
+                          "program": "test-interface.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "returnType": {
+                    "type": "TSStringKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 34,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 40,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 40,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 7,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 8,
+                    "program": "test-interface.ts"
+                  }
+                }
+              },
+              {
+                "type": "Identifier",
+                "name": "b",
+                "typeAnnotation": {
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "TSNumberKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 46,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 52,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "annotations": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 46,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 54,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                "optional": true,
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 42,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 43,
+                    "program": "test-interface.ts"
+                  }
+                }
+              }
+            ],
+            "typeAnnotation": {
+              "type": "TSUndefinedKeyword",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 57,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 66,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 20,
+                "column": 67,
+                "program": "test-interface.ts"
+              }
+            }
+          },
+          {
+            "type": "TSCallSignatureDeclaration",
+            "params": [
+              {
+                "type": "Identifier",
+                "name": "a",
+                "typeAnnotation": {
+                  "type": "TSStringKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 9,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 15,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 6,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 7,
+                    "program": "test-interface.ts"
+                  }
+                }
+              }
+            ],
+            "returnType": {
+              "type": "TSStringKeyword",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 18,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 24,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 5,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 21,
+                "column": 25,
+                "program": "test-interface.ts"
+              }
+            }
+          },
+          {
+            "type": "TSCallSignatureDeclaration",
+            "params": [
+              {
+                "type": "Identifier",
+                "name": "a",
+                "typeAnnotation": {
+                  "type": "TSNumberKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 9,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 15,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 6,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 7,
+                    "program": "test-interface.ts"
+                  }
+                }
+              }
+            ],
+            "returnType": {
+              "type": "TSNumberKeyword",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 18,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 24,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 5,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 22,
+                "column": 25,
+                "program": "test-interface.ts"
+              }
+            }
+          },
+          {
+            "type": "TSConstructSignatureDeclaration",
+            "params": [
+              {
+                "type": "Identifier",
+                "name": "a",
+                "typeAnnotation": {
+                  "type": "TSNullKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 12,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 16,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 9,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "test-interface.ts"
+                  }
+                }
+              },
+              {
+                "type": "Identifier",
+                "name": "b",
+                "typeAnnotation": {
+                  "type": "TSStringKeyword",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 22,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 28,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                "optional": true,
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 18,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 19,
+                    "program": "test-interface.ts"
+                  }
+                }
+              }
+            ],
+            "returnType": {
+              "type": "TSTypeLiteral",
+              "members": [
+                {
+                  "type": "TSPropertySignature",
+                  "computed": false,
+                  "optional": false,
+                  "readonly": false,
+                  "key": {
+                    "type": "Identifier",
+                    "name": "a",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 33,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 34,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "TSNumberKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 36,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 42,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 33,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 43,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                {
+                  "type": "TSPropertySignature",
+                  "computed": false,
+                  "optional": false,
+                  "readonly": false,
+                  "key": {
+                    "type": "Identifier",
+                    "name": "b",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 44,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 45,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "TSStringKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 47,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 53,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 44,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 54,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                },
+                {
+                  "type": "TSMethodSignature",
+                  "computed": false,
+                  "optional": true,
+                  "key": {
+                    "type": "Identifier",
+                    "name": "c",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 55,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 56,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "params": [
+                    {
+                      "type": "ArrayPattern",
+                      "elements": [
+                        {
+                          "type": "Identifier",
+                          "name": "a",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 59,
+                              "program": "test-interface.ts"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 60,
+                              "program": "test-interface.ts"
+                            }
+                          }
+                        },
+                        {
+                          "type": "Identifier",
+                          "name": "b",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 62,
+                              "program": "test-interface.ts"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 63,
+                              "program": "test-interface.ts"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 58,
+                          "program": "test-interface.ts"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 64,
+                          "program": "test-interface.ts"
+                        }
+                      }
+                    }
+                  ],
+                  "typeAnnotation": {
+                    "type": "TSStringKeyword",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 67,
+                        "program": "test-interface.ts"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 73,
+                        "program": "test-interface.ts"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 55,
+                      "program": "test-interface.ts"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 75,
+                      "program": "test-interface.ts"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 31,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 75,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 5,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "test-interface.ts"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 27,
+            "program": "test-interface.ts"
+          },
+          "end": {
+            "line": 24,
+            "column": 2,
+            "program": "test-interface.ts"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "foo",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 11,
+            "program": "test-interface.ts"
+          },
+          "end": {
+            "line": 17,
+            "column": 14,
+            "program": "test-interface.ts"
+          }
+        }
+      },
+      "extends": [
+        {
+          "type": "TSInterfaceHeritage",
+          "expression": {
+            "type": "TSTypeReference",
+            "typeName": {
+              "type": "TSQualifiedName",
+              "left": {
+                "type": "Identifier",
+                "name": "a",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 24,
+                    "program": "test-interface.ts"
+                  }
+                }
+              },
+              "right": {
+                "type": "Identifier",
+                "name": "b",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 25,
+                    "program": "test-interface.ts"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 26,
+                    "program": "test-interface.ts"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 23,
+                  "program": "test-interface.ts"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 26,
+                  "program": "test-interface.ts"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 27,
+                "program": "test-interface.ts"
+              },
+              "end": {
+                "line": 17,
+                "column": 24,
+                "program": "test-interface.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 27,
+              "program": "test-interface.ts"
+            },
+            "end": {
+              "line": 17,
+              "column": 24,
+              "program": "test-interface.ts"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-interface.ts"
+        },
+        "end": {
+          "line": 24,
+          "column": 2,
+          "program": "test-interface.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-interface.ts"
+    },
+    "end": {
+      "line": 24,
+      "column": 2,
+      "program": "test-interface.ts"
+    }
+  }
+}

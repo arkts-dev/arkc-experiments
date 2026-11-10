@@ -1,0 +1,3312 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "typeParameters": {
+          "type": "TSTypeParameterDeclaration",
+          "params": [
+            {
+              "type": "TSTypeParameter",
+              "name": {
+                "type": "Identifier",
+                "name": "T",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 13,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "in": true,
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                }
+              }
+            }
+          ],
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 8,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 14,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "set",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "set",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 8,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "_",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 13,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 12,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 13,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 12,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 13,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 9,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 13,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 9,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 13,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 16,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 21,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 8,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 8,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 23,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 23,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 16,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 16,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 16,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 16,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 16,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 16,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 16,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 15,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "type_variance1.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "type_variance1.ets"
+        }
+      }
+    },
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "set",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 5,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 8,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "set",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 5,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 8,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "_",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "In_T",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 12,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 16,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 12,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 16,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 12,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 16,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 9,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 16,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 9,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 16,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 19,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 23,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 5,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 23,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 5,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 23,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 5,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 24,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "get",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 5,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 8,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "get",
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 5,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 8,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Out_T",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 12,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 17,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 12,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 17,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 12,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 17,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 5,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 17,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 5,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 17,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 5,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 18,
+                "program": "type_variance1.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 52,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 25,
+            "column": 2,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "Declaration_Site_I_O",
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 11,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 31,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "extends": [],
+      "typeParameters": {
+        "type": "TSTypeParameterDeclaration",
+        "params": [
+          {
+            "type": "TSTypeParameter",
+            "name": {
+              "type": "Identifier",
+              "name": "In_T",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 35,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 39,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "in": true,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 32,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 40,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "TSTypeParameter",
+            "name": {
+              "type": "Identifier",
+              "name": "Out_T",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 45,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 50,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "out": true,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 41,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 51,
+                "program": "type_variance1.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 31,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 22,
+            "column": 51,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "type_variance1.ets"
+        },
+        "end": {
+          "line": 25,
+          "column": 2,
+          "program": "type_variance1.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "O",
+          "loc": {
+            "start": {
+              "line": 27,
+              "column": 7,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 27,
+              "column": 8,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 10,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 10,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 10,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 10,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 10,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 10,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 27,
+            "column": 9,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 27,
+            "column": 11,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 27,
+          "column": 1,
+          "program": "type_variance1.ets"
+        },
+        "end": {
+          "line": 27,
+          "column": 11,
+          "program": "type_variance1.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "Declaration_Site_C",
+          "loc": {
+            "start": {
+              "line": 29,
+              "column": 7,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 29,
+              "column": 25,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Declaration_Site_I_O",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 37,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 57,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "O",
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 58,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 59,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 58,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 59,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 58,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 59,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "O",
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 61,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 62,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 61,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 62,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 61,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 62,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 57,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 63,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 37,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 63,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 37,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 63,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 37,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 29,
+                "column": 65,
+                "program": "type_variance1.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "set",
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 17,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "set",
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 17,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "_",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "O",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 21,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 22,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 21,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 22,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 21,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 22,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 18,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 22,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 18,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 22,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 25,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 29,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 30,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 32,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 30,
+                    "column": 17,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 30,
+                    "column": 32,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 17,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 32,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 30,
+                "column": 14,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 30,
+                "column": 32,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "get",
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 17,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "get",
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 17,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "O",
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 21,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 22,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 21,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 22,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 21,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 22,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "ETSNewClassInstanceExpression",
+                        "typeReference": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "O",
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 20,
+                                  "program": "type_variance1.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 21,
+                                  "program": "type_variance1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 20,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 21,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 20,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 21,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "loc": {
+                          "start": {
+                            "line": 32,
+                            "column": 16,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 32,
+                            "column": 24,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 9,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 24,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 23,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 6,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 31,
+                    "column": 17,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 33,
+                    "column": 6,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 31,
+                  "column": 17,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 33,
+                  "column": 6,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 31,
+                "column": 14,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 33,
+                "column": 6,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 65,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 65,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 65,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 65,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 65,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 65,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 65,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 65,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 65,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 65,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 29,
+            "column": 64,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 34,
+            "column": 2,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 29,
+          "column": 1,
+          "program": "type_variance1.ets"
+        },
+        "end": {
+          "line": 34,
+          "column": 2,
+          "program": "type_variance1.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "O2",
+          "loc": {
+            "start": {
+              "line": 36,
+              "column": 7,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 36,
+              "column": 9,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "typeParameters": {
+          "type": "TSTypeParameterDeclaration",
+          "params": [
+            {
+              "type": "TSTypeParameter",
+              "name": {
+                "type": "Identifier",
+                "name": "T",
+                "loc": {
+                  "start": {
+                    "line": 36,
+                    "column": 10,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 36,
+                    "column": 11,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 36,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 12,
+                  "program": "type_variance1.ets"
+                }
+              }
+            }
+          ],
+          "loc": {
+            "start": {
+              "line": 36,
+              "column": 9,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 36,
+              "column": 12,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 36,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 36,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 36,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 36,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 36,
+                    "column": 14,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 36,
+                    "column": 14,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 36,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 36,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 36,
+            "column": 13,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 36,
+            "column": 15,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 36,
+          "column": 1,
+          "program": "type_variance1.ets"
+        },
+        "end": {
+          "line": 36,
+          "column": 15,
+          "program": "type_variance1.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "type_variance1.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "type_variance1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "C_GLOBAL",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 7,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 15,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ETSNewClassInstanceExpression",
+              "typeReference": {
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "C",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 35,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 36,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  },
+                  "typeParams": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Array",
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "typeParams": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "program": "type_variance1.ets"
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "program": "type_variance1.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "type_variance1.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "type_variance1.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 3,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 43,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 45,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 36,
+                        "program": "type_variance1.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 46,
+                        "program": "type_variance1.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 35,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 46,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 35,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 46,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "arguments": [],
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 31,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 49,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "C",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 17,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "typeParams": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "type_variance1.ets"
+                                  },
+                                  "end": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "program": "type_variance1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 1,
+                                  "column": 3,
+                                  "program": "type_variance1.ets"
+                                },
+                                "end": {
+                                  "line": 1,
+                                  "column": 3,
+                                  "program": "type_variance1.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 1,
+                            "program": "type_variance1.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "type_variance1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 25,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 27,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 18,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 28,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 17,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 28,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 17,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 28,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 7,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 49,
+                "program": "type_variance1.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "test",
+              "loc": {
+                "start": {
+                  "line": 38,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 38,
+                  "column": 14,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "test",
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 10,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 14,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 18,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 22,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "o",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "O2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 39,
+                                      "column": 14,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 39,
+                                      "column": 16,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Object",
+                                          "loc": {
+                                            "start": {
+                                              "line": 39,
+                                              "column": 17,
+                                              "program": "type_variance1.ets"
+                                            },
+                                            "end": {
+                                              "line": 39,
+                                              "column": 23,
+                                              "program": "type_variance1.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 39,
+                                            "column": 17,
+                                            "program": "type_variance1.ets"
+                                          },
+                                          "end": {
+                                            "line": 39,
+                                            "column": 23,
+                                            "program": "type_variance1.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 39,
+                                          "column": 17,
+                                          "program": "type_variance1.ets"
+                                        },
+                                        "end": {
+                                          "line": 39,
+                                          "column": 23,
+                                          "program": "type_variance1.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 39,
+                                      "column": 16,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 39,
+                                      "column": 24,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 39,
+                                    "column": 14,
+                                    "program": "type_variance1.ets"
+                                  },
+                                  "end": {
+                                    "line": 39,
+                                    "column": 24,
+                                    "program": "type_variance1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 39,
+                                  "column": 14,
+                                  "program": "type_variance1.ets"
+                                },
+                                "end": {
+                                  "line": 39,
+                                  "column": 24,
+                                  "program": "type_variance1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 11,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 12,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "O2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 39,
+                                      "column": 31,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 39,
+                                      "column": 33,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Object",
+                                          "loc": {
+                                            "start": {
+                                              "line": 39,
+                                              "column": 34,
+                                              "program": "type_variance1.ets"
+                                            },
+                                            "end": {
+                                              "line": 39,
+                                              "column": 40,
+                                              "program": "type_variance1.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 39,
+                                            "column": 34,
+                                            "program": "type_variance1.ets"
+                                          },
+                                          "end": {
+                                            "line": 39,
+                                            "column": 40,
+                                            "program": "type_variance1.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 39,
+                                          "column": 34,
+                                          "program": "type_variance1.ets"
+                                        },
+                                        "end": {
+                                          "line": 39,
+                                          "column": 40,
+                                          "program": "type_variance1.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 39,
+                                      "column": 33,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 39,
+                                      "column": 41,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 39,
+                                    "column": 31,
+                                    "program": "type_variance1.ets"
+                                  },
+                                  "end": {
+                                    "line": 39,
+                                    "column": 41,
+                                    "program": "type_variance1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 39,
+                                  "column": 31,
+                                  "program": "type_variance1.ets"
+                                },
+                                "end": {
+                                  "line": 39,
+                                  "column": 41,
+                                  "program": "type_variance1.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 27,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 44,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 11,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 44,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "const",
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 5,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 44,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "o2",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "O2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 40,
+                                      "column": 15,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 40,
+                                      "column": 17,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Array",
+                                          "loc": {
+                                            "start": {
+                                              "line": 1,
+                                              "column": 1,
+                                              "program": "type_variance1.ets"
+                                            },
+                                            "end": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "type_variance1.ets"
+                                            }
+                                          }
+                                        },
+                                        "typeParams": {
+                                          "type": "TSTypeParameterInstantiation",
+                                          "params": [
+                                            {
+                                              "type": "ETSTypeReference",
+                                              "part": {
+                                                "type": "ETSTypeReferencePart",
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Object",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 1,
+                                                      "column": 3,
+                                                      "program": "type_variance1.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 1,
+                                                      "column": 3,
+                                                      "program": "type_variance1.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 1,
+                                                    "column": 3,
+                                                    "program": "type_variance1.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 1,
+                                                    "column": 3,
+                                                    "program": "type_variance1.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 1,
+                                                  "column": 3,
+                                                  "program": "type_variance1.ets"
+                                                },
+                                                "end": {
+                                                  "line": 1,
+                                                  "column": 3,
+                                                  "program": "type_variance1.ets"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "loc": {
+                                            "start": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "type_variance1.ets"
+                                            },
+                                            "end": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "type_variance1.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 1,
+                                            "column": 1,
+                                            "program": "type_variance1.ets"
+                                          },
+                                          "end": {
+                                            "line": 1,
+                                            "column": 3,
+                                            "program": "type_variance1.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 40,
+                                          "column": 24,
+                                          "program": "type_variance1.ets"
+                                        },
+                                        "end": {
+                                          "line": 40,
+                                          "column": 26,
+                                          "program": "type_variance1.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 40,
+                                      "column": 17,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 40,
+                                      "column": 27,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 40,
+                                    "column": 15,
+                                    "program": "type_variance1.ets"
+                                  },
+                                  "end": {
+                                    "line": 40,
+                                    "column": 27,
+                                    "program": "type_variance1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 40,
+                                  "column": 15,
+                                  "program": "type_variance1.ets"
+                                },
+                                "end": {
+                                  "line": 40,
+                                  "column": 27,
+                                  "program": "type_variance1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 11,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 13,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "O2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 40,
+                                      "column": 34,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 40,
+                                      "column": 36,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSTypeReference",
+                                      "part": {
+                                        "type": "ETSTypeReferencePart",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Array",
+                                          "loc": {
+                                            "start": {
+                                              "line": 1,
+                                              "column": 1,
+                                              "program": "type_variance1.ets"
+                                            },
+                                            "end": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "type_variance1.ets"
+                                            }
+                                          }
+                                        },
+                                        "typeParams": {
+                                          "type": "TSTypeParameterInstantiation",
+                                          "params": [
+                                            {
+                                              "type": "ETSTypeReference",
+                                              "part": {
+                                                "type": "ETSTypeReferencePart",
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Object",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 1,
+                                                      "column": 3,
+                                                      "program": "type_variance1.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 1,
+                                                      "column": 3,
+                                                      "program": "type_variance1.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 1,
+                                                    "column": 3,
+                                                    "program": "type_variance1.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 1,
+                                                    "column": 3,
+                                                    "program": "type_variance1.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 1,
+                                                  "column": 3,
+                                                  "program": "type_variance1.ets"
+                                                },
+                                                "end": {
+                                                  "line": 1,
+                                                  "column": 3,
+                                                  "program": "type_variance1.ets"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "loc": {
+                                            "start": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "type_variance1.ets"
+                                            },
+                                            "end": {
+                                              "line": 1,
+                                              "column": 3,
+                                              "program": "type_variance1.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 1,
+                                            "column": 1,
+                                            "program": "type_variance1.ets"
+                                          },
+                                          "end": {
+                                            "line": 1,
+                                            "column": 3,
+                                            "program": "type_variance1.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 40,
+                                          "column": 43,
+                                          "program": "type_variance1.ets"
+                                        },
+                                        "end": {
+                                          "line": 40,
+                                          "column": 45,
+                                          "program": "type_variance1.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 40,
+                                      "column": 36,
+                                      "program": "type_variance1.ets"
+                                    },
+                                    "end": {
+                                      "line": 40,
+                                      "column": 46,
+                                      "program": "type_variance1.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 40,
+                                    "column": 34,
+                                    "program": "type_variance1.ets"
+                                  },
+                                  "end": {
+                                    "line": 40,
+                                    "column": 46,
+                                    "program": "type_variance1.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 40,
+                                  "column": 34,
+                                  "program": "type_variance1.ets"
+                                },
+                                "end": {
+                                  "line": 40,
+                                  "column": 46,
+                                  "program": "type_variance1.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 30,
+                                "program": "type_variance1.ets"
+                              },
+                              "end": {
+                                "line": 40,
+                                "column": 49,
+                                "program": "type_variance1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 40,
+                              "column": 11,
+                              "program": "type_variance1.ets"
+                            },
+                            "end": {
+                              "line": 40,
+                              "column": 49,
+                              "program": "type_variance1.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "const",
+                      "loc": {
+                        "start": {
+                          "line": 40,
+                          "column": 5,
+                          "program": "type_variance1.ets"
+                        },
+                        "end": {
+                          "line": 40,
+                          "column": 49,
+                          "program": "type_variance1.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 23,
+                      "program": "type_variance1.ets"
+                    },
+                    "end": {
+                      "line": 41,
+                      "column": 2,
+                      "program": "type_variance1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 38,
+                    "column": 10,
+                    "program": "type_variance1.ets"
+                  },
+                  "end": {
+                    "line": 41,
+                    "column": 2,
+                    "program": "type_variance1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 38,
+                  "column": 10,
+                  "program": "type_variance1.ets"
+                },
+                "end": {
+                  "line": 41,
+                  "column": 2,
+                  "program": "type_variance1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 38,
+                "column": 1,
+                "program": "type_variance1.ets"
+              },
+              "end": {
+                "line": 41,
+                "column": 2,
+                "program": "type_variance1.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "type_variance1.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "type_variance1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "type_variance1.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "type_variance1.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "type_variance1.ets"
+    },
+    "end": {
+      "line": 42,
+      "column": 1,
+      "program": "type_variance1.ets"
+    }
+  }
+}

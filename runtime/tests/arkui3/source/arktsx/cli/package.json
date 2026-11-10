@@ -1,0 +1,24 @@
+{
+  "name": "@arktsx/cli",
+  "version": "0.0.1+devel",
+  "description": "Typesafe CLI argument parsing library for ArkTS",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../io",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../io",
+    "compile:ets": "arkts build",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "test": "npm run test:all"
+  }
+}

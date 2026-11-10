@@ -1,0 +1,426 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "Matrix",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 6,
+            "program": "type_alias_1.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 12,
+            "program": "type_alias_1.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSTypeReference",
+        "part": {
+          "type": "ETSTypeReferencePart",
+          "name": {
+            "type": "Identifier",
+            "name": "Array",
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "type_alias_1.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 3,
+                "program": "type_alias_1.ets"
+              }
+            }
+          },
+          "typeParams": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "loc": {
+                      "start": {
+                        "line": 1,
+                        "column": 1,
+                        "program": "type_alias_1.ets"
+                      },
+                      "end": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "type_alias_1.ets"
+                      }
+                    }
+                  },
+                  "typeParams": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "type_alias_1.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "type_alias_1.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "type_alias_1.ets"
+                      },
+                      "end": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "type_alias_1.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "type_alias_1.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "type_alias_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "type_alias_1.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "type_alias_1.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 3,
+                "program": "type_alias_1.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 3,
+                "program": "type_alias_1.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "type_alias_1.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 3,
+              "program": "type_alias_1.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 20,
+            "program": "type_alias_1.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 22,
+            "program": "type_alias_1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "type_alias_1.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 22,
+          "program": "type_alias_1.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "type_alias_1.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "type_alias_1.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "type_alias_1.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "type_alias_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "type_alias_1.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "type_alias_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "type_alias_1.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "type_alias_1.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "type_alias_1.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "type_alias_1.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "Matrix",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "type_alias_1.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 11,
+                  "program": "type_alias_1.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Matrix",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 13,
+                      "program": "type_alias_1.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 19,
+                      "program": "type_alias_1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 13,
+                    "program": "type_alias_1.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 19,
+                    "program": "type_alias_1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "type_alias_1.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 19,
+                  "program": "type_alias_1.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "type_alias_1.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 11,
+                "program": "type_alias_1.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "type_alias_1.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "type_alias_1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "type_alias_1.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "type_alias_1.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "type_alias_1.ets"
+    },
+    "end": {
+      "line": 19,
+      "column": 1,
+      "program": "type_alias_1.ets"
+    }
+  }
+}
+[type_alias_1.ets:18:5] Semantic error ESE0351: Variable 'Matrix' has already been declared.

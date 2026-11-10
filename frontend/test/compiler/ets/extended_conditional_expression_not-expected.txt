@@ -1,0 +1,494 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "extended_conditional_expression_not.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "extended_conditional_expression_not.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "extended_conditional_expression_not.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "extended_conditional_expression_not.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "extended_conditional_expression_not.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "extended_conditional_expression_not.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "extended_conditional_expression_not.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "extended_conditional_expression_not.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "extended_conditional_expression_not.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "extended_conditional_expression_not.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "f",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "extended_conditional_expression_not.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "extended_conditional_expression_not.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "f",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "extended_conditional_expression_not.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 11,
+                      "program": "extended_conditional_expression_not.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "n",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 15,
+                                "program": "extended_conditional_expression_not.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 21,
+                                "program": "extended_conditional_expression_not.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 15,
+                              "program": "extended_conditional_expression_not.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 21,
+                              "program": "extended_conditional_expression_not.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "extended_conditional_expression_not.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 21,
+                            "program": "extended_conditional_expression_not.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 12,
+                          "program": "extended_conditional_expression_not.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 21,
+                          "program": "extended_conditional_expression_not.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 12,
+                        "program": "extended_conditional_expression_not.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 21,
+                        "program": "extended_conditional_expression_not.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 24,
+                      "program": "extended_conditional_expression_not.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 27,
+                      "program": "extended_conditional_expression_not.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "IfStatement",
+                      "test": {
+                        "type": "UnaryExpression",
+                        "operator": "!",
+                        "prefix": true,
+                        "argument": {
+                          "type": "Identifier",
+                          "name": "n",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 10,
+                              "program": "extended_conditional_expression_not.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 11,
+                              "program": "extended_conditional_expression_not.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 9,
+                            "program": "extended_conditional_expression_not.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 11,
+                            "program": "extended_conditional_expression_not.ets"
+                          }
+                        }
+                      },
+                      "consequent": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "NumberLiteral",
+                              "value": 0,
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 16,
+                                  "program": "extended_conditional_expression_not.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 17,
+                                  "program": "extended_conditional_expression_not.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "extended_conditional_expression_not.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 18,
+                                "program": "extended_conditional_expression_not.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 13,
+                            "program": "extended_conditional_expression_not.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 6,
+                            "program": "extended_conditional_expression_not.ets"
+                          }
+                        }
+                      },
+                      "alternate": null,
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "extended_conditional_expression_not.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 6,
+                          "program": "extended_conditional_expression_not.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "NumberLiteral",
+                        "value": 1,
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 12,
+                            "program": "extended_conditional_expression_not.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 13,
+                            "program": "extended_conditional_expression_not.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "extended_conditional_expression_not.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 14,
+                          "program": "extended_conditional_expression_not.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 28,
+                      "program": "extended_conditional_expression_not.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 2,
+                      "program": "extended_conditional_expression_not.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "extended_conditional_expression_not.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 2,
+                    "program": "extended_conditional_expression_not.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "extended_conditional_expression_not.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 2,
+                  "program": "extended_conditional_expression_not.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "extended_conditional_expression_not.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 2,
+                "program": "extended_conditional_expression_not.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "extended_conditional_expression_not.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "extended_conditional_expression_not.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "extended_conditional_expression_not.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "extended_conditional_expression_not.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "extended_conditional_expression_not.ets"
+    },
+    "end": {
+      "line": 22,
+      "column": 1,
+      "program": "extended_conditional_expression_not.ets"
+    }
+  }
+}

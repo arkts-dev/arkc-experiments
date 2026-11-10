@@ -1,0 +1,8 @@
+package FilterBlurMode;
+
+dictionary FilterBlurMode {
+    number NORMAL = 0;
+    number SOLID = 1;
+    number OUTER = 2;
+    number INNER = 3;
+};

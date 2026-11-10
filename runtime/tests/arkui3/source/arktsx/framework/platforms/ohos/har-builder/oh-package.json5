@@ -1,0 +1,9 @@
+{
+  "name": "arktsxcomponent",
+  "version": "1.0.0",
+  "description": "A bridge component for ArkUI3 framework.",
+  "modelVersion": "6.0.2",
+  "main": "entry/Index.ets",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

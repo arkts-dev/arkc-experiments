@@ -1,0 +1,395 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "FunctionalTypeAsTypeArgument.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "FunctionalTypeAsTypeArgument.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "FunctionalTypeAsTypeArgument.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "FunctionalTypeAsTypeArgument.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "FunctionalTypeAsTypeArgument.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "FunctionalTypeAsTypeArgument.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "FunctionalTypeAsTypeArgument.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "FunctionalTypeAsTypeArgument.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "FunctionalTypeAsTypeArgument.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "FunctionalTypeAsTypeArgument.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "alma",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 7,
+                  "program": "FunctionalTypeAsTypeArgument.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "FunctionalTypeAsTypeArgument.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ETSNewClassInstanceExpression",
+              "typeReference": {
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "FunctionalTypeAsTypeArgument.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "FunctionalTypeAsTypeArgument.ets"
+                      }
+                    }
+                  },
+                  "typeParams": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "ETSFunctionType",
+                        "params": [
+                          {
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "args",
+                              "typeAnnotation": {
+                                "type": "ETSTypeReference",
+                                "part": {
+                                  "type": "ETSTypeReferencePart",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
+                                    "loc": {
+                                      "start": {
+                                        "line": 16,
+                                        "column": 31,
+                                        "program": "FunctionalTypeAsTypeArgument.ets"
+                                      },
+                                      "end": {
+                                        "line": 16,
+                                        "column": 37,
+                                        "program": "FunctionalTypeAsTypeArgument.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 31,
+                                      "program": "FunctionalTypeAsTypeArgument.ets"
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 37,
+                                      "program": "FunctionalTypeAsTypeArgument.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 31,
+                                    "program": "FunctionalTypeAsTypeArgument.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 37,
+                                    "program": "FunctionalTypeAsTypeArgument.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 25,
+                                  "program": "FunctionalTypeAsTypeArgument.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 37,
+                                  "program": "FunctionalTypeAsTypeArgument.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 25,
+                                "program": "FunctionalTypeAsTypeArgument.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 37,
+                                "program": "FunctionalTypeAsTypeArgument.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 42,
+                              "program": "FunctionalTypeAsTypeArgument.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 46,
+                              "program": "FunctionalTypeAsTypeArgument.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "FunctionalTypeAsTypeArgument.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 46,
+                            "program": "FunctionalTypeAsTypeArgument.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "FunctionalTypeAsTypeArgument.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 47,
+                        "program": "FunctionalTypeAsTypeArgument.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "FunctionalTypeAsTypeArgument.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 47,
+                      "program": "FunctionalTypeAsTypeArgument.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 18,
+                    "program": "FunctionalTypeAsTypeArgument.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 47,
+                    "program": "FunctionalTypeAsTypeArgument.ets"
+                  }
+                }
+              },
+              "arguments": [],
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "FunctionalTypeAsTypeArgument.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 1,
+                  "program": "FunctionalTypeAsTypeArgument.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 7,
+                "program": "FunctionalTypeAsTypeArgument.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 1,
+                "program": "FunctionalTypeAsTypeArgument.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "FunctionalTypeAsTypeArgument.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "FunctionalTypeAsTypeArgument.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "FunctionalTypeAsTypeArgument.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "FunctionalTypeAsTypeArgument.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "FunctionalTypeAsTypeArgument.ets"
+    },
+    "end": {
+      "line": 17,
+      "column": 1,
+      "program": "FunctionalTypeAsTypeArgument.ets"
+    }
+  }
+}

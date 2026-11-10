@@ -1,0 +1,8 @@
+package ColorAlphaType;
+
+dictionary ColorAlphaType {
+    number UNKNOWN = 0;
+    number OPAQUE = 1;
+    number PREMUL = 2;
+    number UNPREMUL = 3;
+};

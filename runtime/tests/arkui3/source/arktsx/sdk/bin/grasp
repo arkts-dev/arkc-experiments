@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#
+# Invokes the grasp CLI (MCP client for the koala-grasp server). Path resolved
+# relative to this script's location — no environment variable required.
+#
+# Two layouts are supported:
+#   - dist:   <SDK_ROOT>/bin/  -> ../node_modules/@arktsx/grasp/...
+#   - source: arktsx/sdk/bin/  -> ../../../node_modules/@arktsx/grasp/...
+
+set -u
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+CANDIDATES=(
+  "$DIR/../node_modules/@arktsx/grasp/dist/bin/grasp.js"
+  "$DIR/../../../node_modules/@arktsx/grasp/dist/bin/grasp.js"
+)
+
+for candidate in "${CANDIDATES[@]}"; do
+  if [ -f "$candidate" ]; then
+    exec node "$candidate" "$@"
+  fi
+done
+
+echo "error: grasp.js not found near $DIR" >&2
+echo "       tried ../node_modules/@arktsx/grasp/dist/bin/grasp.js" >&2
+echo "            ../../../node_modules/@arktsx/grasp/dist/bin/grasp.js" >&2
+exit 2

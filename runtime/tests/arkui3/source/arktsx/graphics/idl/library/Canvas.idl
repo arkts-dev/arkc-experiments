@@ -1,0 +1,98 @@
+package CanvasBase;
+
+import Bitmap.Bitmap as Bitmap;
+import BlendMode.BlendMode as BlendMode;
+import ClipMode.ClipMode as ClipMode;
+import Drawable.Drawable as Drawable;
+import FilterMode.FilterMode as FilterMode;
+import Font.Font as Font;
+import Image.Image as Image;
+import IRect.IRect as IRect;
+import Paint.Paint as Paint;
+import Path.Path as Path;
+import Picture.Picture as Picture;
+import Rect.Rect as Rect;
+import Rect.RRect as RRect;
+import Region.Region as Region;
+import SamplingMode.SamplingMode as SamplingMode;
+import SurfaceProps.SurfaceProps as SurfaceProps;
+import TextBlob.TextBlob as TextBlob;
+import VertexMode.VertexMode as VertexMode;
+import Point.Point as Point;
+import Matrix33.Matrix33 as Matrix33;
+import Matrix44.Matrix44 as Matrix44;
+
+dictionary CanvasPointMode {
+    [OriginalEnumMemberName=Points]
+    number POINTS = 0;
+    [OriginalEnumMemberName=Lines]
+    number LINES = 1;
+    [OriginalEnumMemberName=Polygon]
+    number POLYGON = 2;
+};
+
+dictionary SaveLayerFlagsSet {
+    [OriginalEnumMemberName=PreserveLCDText]
+    number PRESERVE_LCDTEXT = 2;
+    [OriginalEnumMemberName=InitWithPrevious]
+    number INIT_WITH_PREVIOUS = 4;
+    [OriginalEnumMemberName=F16ColorType]
+    number F16COLOR_TYPE = 16;
+};
+
+[Entity=Class]
+interface CanvasBase {
+    [Accessor=Getter]
+    attribute i32 saveCount;
+    static CanvasBase makeFromBitmap(Bitmap bitmap, SurfaceProps surfaceProps);
+    void drawPoint(f32 x, f32 y, Paint paint);
+    void drawPoints(CanvasPointMode mode, sequence<Point> points, Paint paint);
+    void drawLine(f32 x0, f32 y0, f32 x1, f32 y1, Paint paint);
+    void drawArc(f32 left, f32 top, f32 right, f32 bottom, f32 startAngle, f32 sweepAngle, boolean includeCenter, Paint paint);
+    void drawRect(f32 left, f32 top, f32 right, f32 bottom, (Paint or undefined) paint);
+    void drawOval(f32 left, f32 top, f32 right, f32 bottom, Paint paint);
+    void drawCircle(f32 x, f32 y, f32 radius, Paint paint);
+    void drawRRect(RRect rect, Paint paint);
+    void drawDRRect(RRect outer, RRect inner, Paint paint);
+    void drawPath(Path path, Paint paint);
+    void drawImageRect(Image image, Rect src, Rect dst, optional SamplingMode samplingMode, (Paint or undefined) paint, optional boolean strict);
+    void drawImageNine(Image image, IRect center, Rect dst, FilterMode filterMode, (Paint or undefined) paint);
+    [NotExhaustive]
+    void drawRegion(Region region, Paint paint);
+    void drawString(String str, f32 x, f32 y, Font font, Paint paint);
+    void drawTextBlob(TextBlob textBlob, f32 x, f32 y, Paint paint);
+    void drawPicture(Picture picture, (Matrix33 or undefined) matrix, f32 scale, (Paint or undefined) paint);
+    [NotExhaustive]
+    void drawVertices(VertexMode verticesMode, sequence<Point> vertices, (buffer or undefined) colors, (sequence<Point> or undefined) texCoords, (buffer or undefined) indices, BlendMode blendMode, Paint paint);
+    [NotExhaustive]
+    void drawPatch(sequence<Point> cubics, (buffer or undefined) colors, (sequence<Point> or undefined) texCoords, BlendMode blendMode, Paint paint);
+    void drawDrawable(Drawable drawable, (Matrix33 or undefined) matrix, f32 scale);
+    void clear(u32 color);
+    void drawPaint(Paint paint);
+    void drawColor(i32 color);
+    void setMatrix(Matrix33 matrix);
+    void resetMatrix();
+    [NotExhaustive]
+    Matrix44 getLocalToDevice();
+    void clipRect(f32 left, f32 top, f32 right, f32 bottom, optional ClipMode mode, optional boolean antiAlias, boolean toLocal);
+    void clipRRect(RRect rrect, optional ClipMode mode, optional boolean antiAlias, boolean toLocal);
+    void clipPath(Path path, ClipMode mode, boolean antiAlias, boolean toLocal);
+    [NotExhaustive]
+    void clipRegion(Region region, ClipMode mode, boolean toLocal);
+    void concat(Matrix33 matrix);
+    void concat44(Matrix44 matrix);
+    [NotExhaustive]
+    boolean readPixels(Bitmap bitmap, i32 srcX, i32 srcY);
+    [NotExhaustive]
+    boolean writePixels(Bitmap bitmap, i32 x, i32 y);
+    i32 save();
+    i32 saveLayer(Paint paint);
+    i32 saveLayerRect(Rect bounds, Paint paint, optional u32 flag);
+    void restore();
+    void restoreToCount(i32 saveCount);
+    void scale(f32 x, f32 y);
+    void translate(f32 dx, f32 dy);
+    void rotate(f32 deg);
+    void rotatePivot(f32 deg, f32 x, f32 y);
+    void skew(f32 sx, f32 sy);
+};

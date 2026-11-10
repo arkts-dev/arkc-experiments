@@ -1,0 +1,10 @@
+/build/
+/runtime/third_party/
+/.venv/
+*.profraw
+__pycache__/
+/frontend/compile_commands.json
+/runtime/tests/arkui3/source/node_modules
+/runtime/tests/arkui3/source/.apmrc
+/runtime/tests/arkui3/source/arkts.lock
+/frontend/test/tsconfig/test-class-from/main.abc

@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "{{appName}}" },
+    { "name": "EntryAbility_desc", "value": "{{appName}}" },
+    { "name": "EntryAbility_label", "value": "{{appName}}" }
+  ]
+}

@@ -1,0 +1,9 @@
+package Color;
+
+// Packed 32-bit ARGB colour (0xAARRGGBB).
+// Single u32 field — minimal Int32 DataClass.
+// Expected buffer kind: Int32 (1 slot).
+[DataClass]
+interface Color {
+    attribute u32 argb;
+};

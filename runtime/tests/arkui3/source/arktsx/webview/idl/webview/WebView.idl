@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package WebView;
+
+// Unified ANI surface for an embedded platform browser.
+//
+// Opaque-pointer contract: create() returns a raw handle (WebViewState* on the
+// native side) and every subsequent call takes it as its first argument, so
+// the ArkTS layer owns lifecycle explicitly via destroy() and never wraps the
+// handle in a managed reference. Mirrors the libc _File_Open handle pattern.
+//
+// Synchronous-poll design: there are no native -> ArkTS callbacks; the ArkTS
+// pump loop drives everything by reading the polled slots (title/url/progress/
+// loading/pollEvalResult/pollScriptMessage/snapshot) each frame.
+
+[Entity=Class]
+interface WebView {
+    // Constructs a native browser view and returns an opaque handle (nullptr on failure).
+    // At most one of url/html is loaded initially; url takes precedence.
+    // environment/appContext carry the framework's ForeignContext (JavaVM* +
+    // Activity jobject on Android; nullptr elsewhere) so the backend can reach
+    // the host JVM without a file-scope global.
+    [Throws]
+    static pointer create(String url, String html, String baseUrl, boolean jsEnabled, String userAgent, i32 width, i32 height, pointer environment, pointer appContext);
+    static void destroy(pointer handle);
+
+    static void loadUrl(pointer handle, String url);
+    static void loadHtml(pointer handle, String html, String baseUrl);
+    static void goBack(pointer handle);
+    static void goForward(pointer handle);
+    static void reload(pointer handle);
+    static void stopLoading(pointer handle);
+    static i32 canGoBack(pointer handle);
+    static i32 canGoForward(pointer handle);
+
+    // Fire-and-forget evaluation; the result string is staged into a polled
+    // slot and surfaced by pollEvalResult() on a later frame.
+    static void evaluateJavaScript(pointer handle, String script);
+    // Returns the staged evaluateJavaScript result, or empty string when none.
+    static String pollEvalResult(pointer handle);
+    // 1 when a staged evaluateJavaScript result is ready (even an empty one);
+    // pollEvalResult() clears the flag. The flag lets the polled ArkTS side tell
+    // "no result yet" from "empty-string result", which the bare String cannot.
+    static i32 hasEvalResult(pointer handle);
+
+    static void registerScriptHandler(pointer handle, String name);
+    static void unregisterScriptHandler(pointer handle, String name);
+    // Returns a "name\0body" message, or empty string when the queue is empty.
+    static String pollScriptMessage(pointer handle);
+
+    // Writes an RGBA_8888 frame (width*height*4 bytes) into rgbaOut and returns
+    // the number of bytes written. Returns 0 when no frame is available or on
+    // platforms where pixels never flow through the framework (mobile overlay).
+    static i32 snapshot(pointer handle, buffer rgbaOut);
+
+    static String getTitle(pointer handle);
+    static String getUrl(pointer handle);
+    static i32 getProgress(pointer handle);
+    static i32 isLoading(pointer handle);
+
+    // Repositions/resizes the native browser view to track the component box.
+    static void setBounds(pointer handle, i32 x, i32 y, i32 w, i32 h);
+
+    // Desktop snapshot path only — the mobile overlay handles its own input.
+    static void forwardPointerEvent(pointer handle, i32 type, f32 x, f32 y, i32 button, i32 modifiers);
+    static void forwardKeyEvent(pointer handle, i32 type, i32 key, i32 modifiers, i32 isPressed);
+    static void forwardTextInput(pointer handle, String text);
+};

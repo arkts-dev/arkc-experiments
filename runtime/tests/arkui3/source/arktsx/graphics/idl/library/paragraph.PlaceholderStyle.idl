@@ -1,0 +1,21 @@
+package paragraph.PlaceholderStyle;
+
+import paragraph.BaselineMode.BaselineMode as BaselineMode;
+
+[DataClass]
+interface PlaceholderStyle {
+    attribute f32 width;
+    attribute f32 height;
+    attribute PlaceholderAlignment alignment;
+    attribute BaselineMode baselineMode;
+    attribute f32 baseline;
+};
+
+dictionary PlaceholderAlignment {
+    number BASE_LINE = 0;
+    number ABOVE_BASE_LINE = 1;
+    number BELOW_BASE_LINE = 2;
+    number TOP = 3;
+    number BOTTOM = 4;
+    number MIDDLE = 5;
+};

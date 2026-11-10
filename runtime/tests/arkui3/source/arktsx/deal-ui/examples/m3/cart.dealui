@@ -1,0 +1,44 @@
+import * as app from "./cart";
+import * as ui from "./platform-ui.dealui-pack";
+
+// @ui-root
+export view Cart(state: app.CartState): View {
+  ui.Root(spacing: ui.spaceMd) {
+    ui.Text(value: "YOUR CART", fontSize: 22, fontWeight: 700)
+    ForEach(state.items, item: app.Item, key: item.id) {
+      ui.Card(kind: "filled") {
+        ui.Row(spacing: ui.spaceMd) {
+          ui.Column(spacing: ui.spaceXs, flowWeight: 1) {
+            ui.Text(value: item.name, fontSize: 16, fontWeight: 600)
+            ui.Text(value: item.price, color: "#71717A")
+          }
+          ui.IntText(value: item.qty)
+          ui.TaskButton(text: "Remove", variant: "text", accessibilityLabel: "Remove " + item.name, actionPayload: item.id, onClick: action app.RemoveItem { id: payload })
+        }
+      }
+    }
+    When(state.items.length === 0) {
+      ui.Text(value: "Your cart is empty.")
+    }
+    ui.Card(kind: "primary") {
+      ui.Row(spacing: ui.spaceMd) {
+        ui.Text(value: "Total", fontSize: 16, fontWeight: 600)
+        ui.IntText(value: state.total)
+      }
+    }
+    ui.Button(text: "Checkout", variant: "filled", accessibilityLabel: "Proceed to checkout", onClick: action app.Checkout {})
+  }
+}
+
+state {
+  items = [{ id: "a", name: "Espresso", qty: 2, price: "$4" }, { id: "b", name: "Croissant", qty: 1, price: "$3" }, { id: "c", name: "Latte", qty: 1, price: "$5" }]
+  total = 16
+}
+
+update RemoveItem {
+  items = remove(items, payload)
+}
+
+update Checkout {
+  total = total
+}

@@ -1,0 +1,6 @@
+option('skia_dir', type : 'string', value : '',
+    description : 'A path to Skia root directory, with include and out folders')
+option('version', type : 'string', value : '',
+    description : 'Skia version to link with')
+option('build_type', type : 'combo', choices : ['Debug', 'Release'], value : 'Release',
+    description : 'Skia build type')

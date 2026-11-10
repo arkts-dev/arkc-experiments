@@ -1,0 +1,23 @@
+package FontMgr;
+
+import Data.Data as Data;
+import FontStyle.FontStyleBase as FontStyleBase;
+import FontStyleSet.FontStyleSet as FontStyleSet;
+import Typeface.Typeface as Typeface;
+
+[Entity=Class]
+interface FontMgr {
+    // [DtsName="_familiesCount", Optional, Protected]
+    // optional attribute i32 bottom_familiesCount;
+    [Accessor=Getter]
+    attribute i32 familiesCount;
+    [Accessor=Getter]
+    attribute sequence<String> familyNames;
+    static FontMgr defaultMgr();
+    String getFamilyName(i32 index);
+    (FontStyleSet or undefined) makeStyleSet(i32 index);
+    FontStyleSet matchFamily((String or undefined) familyName);
+    (Typeface or undefined) matchFamilyStyle((String or undefined) familyName, FontStyleBase fontStyle);
+    (Typeface or undefined) matchFamilyStyleCharacter((String or undefined) familyName, FontStyleBase fontStyle, (sequence<String> or undefined) bcp47, i32 character);
+    (Typeface or undefined) makeFromData((Data or undefined) data, optional i32 ttcIndex);
+};

@@ -1,0 +1,22 @@
+# Cannot extend .build-gen because GitLab CI overrides (does not merge) needs:.
+# Manually replicating install:root + generate as the base.
+#
+# NOTE: the native module builds with clang-15 + libc++ (see
+# third-party/filament/README.md) and links the Filament prebuilt, which is
+# gitignored and downloaded on first `meson setup` from the koala Nexus
+# (filament-prebuilt artifact). The runner image must provide clang-15,
+# libc++-15-dev and the GL/X11 dev headers; build:native-workspace installs
+# them before the workspace-wide host build.
+
+test:scene:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/scene
+    - npm run test:all

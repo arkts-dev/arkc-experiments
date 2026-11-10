@@ -1,0 +1,96 @@
+export class Space {
+  value: int = 0;
+}
+
+export class TextProps {
+  value: string = "";
+  color?: string;
+  fontSize?: int;
+  fontWeight?: int;
+  letterSpacing?: double;
+  align?: string;
+}
+
+export class IntTextProps {
+  value: int = 0;
+}
+
+export class InputProps {
+  value: string = "";
+  onSubmit?: Action;
+  accessibilityLabel?: string;
+}
+
+export class ButtonProps {
+  text: string = "";
+  icon?: string;
+  variant?: string;
+  width?: int;
+  onClick?: Action;
+  accessibilityLabel?: string;
+}
+
+export class ColumnProps {
+  spacing?: Space;
+  padding?: int;
+  align?: string;
+  valign?: string;
+}
+
+export class RowProps {
+  spacing?: Space;
+  padding?: int;
+  align?: string;
+  valign?: string;
+}
+
+export class EmptyProps {}
+
+export class IconProps {
+  name: string = "";
+  size: int = 20;
+  color?: string;
+}
+
+export component Text(props: TextProps): View {
+  capability "renderer.swing.text";
+}
+export component IntText(props: IntTextProps): View {
+  capability "renderer.swing.intText";
+}
+export component Spinner(props: EmptyProps): View {
+  capability "renderer.swing.spinner";
+}
+export component Input(props: InputProps): View {
+  event onSubmit(payload: string);
+  accessibility accessibilityLabel;
+  capability "renderer.swing.input";
+}
+export component Card(props: EmptyProps): View {
+  children optional;
+  capability "renderer.swing.card";
+}
+export component Button(props: ButtonProps): View {
+  event onClick;
+  accessibility accessibilityLabel;
+  capability "renderer.swing.button";
+}
+export component Column(props: ColumnProps): View {
+  children optional;
+  token spacing;
+  capability "renderer.swing.column";
+}
+export component Icon(props: IconProps): View {
+  capability "renderer.swing.icon";
+}
+export component Row(props: RowProps): View {
+  children optional;
+  token spacing;
+  capability "renderer.swing.row";
+}
+
+export token spaceXs: Space = { value: 8 };
+export token spaceSm: Space = { value: 12 };
+export token spaceMd: Space = { value: 16 };
+export token spaceLg: Space = { value: 24 };
+export token spaceXl: Space = { value: 32 };

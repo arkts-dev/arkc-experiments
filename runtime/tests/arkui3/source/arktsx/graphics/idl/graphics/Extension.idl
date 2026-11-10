@@ -1,0 +1,15 @@
+package Extension;
+import ColorType.ColorType as ColorType;
+
+interface Extension {
+    static boolean ColorType_IsAlwaysOpaque(ColorType colorType);
+    static ColorType ColorType_GetN32();
+    // Convert RGBA pixel data to binary grid (0/1 bytes) for QR code scanning.
+    // outGrid must be pre-allocated with at least gridWidth * gridHeight bytes.
+    // Internal: takes raw pointers, not for application code. Use via camera module.
+    static void rgbaToBinaryGrid(pointer rgbaData, i32 width, i32 height, pointer outGrid, i32 gridWidth, i32 gridHeight, i32 threshold);
+    // Quick check for QR finder pattern presence in RGBA data.
+    // Downsamples internally, scans rows for 1:1:3:1:1 dark/light ratio.
+    // Returns true if a finder pattern is likely present.
+    static boolean hasQrPattern(pointer rgbaData, i32 width, i32 height, i32 threshold);
+};

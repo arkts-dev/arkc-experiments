@@ -1,0 +1,709 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "decl_infer.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "decl_infer.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "decl_infer.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "decl_infer.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "decl_infer.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "decl_infer.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "li",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 5,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 11,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 5,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "ld",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 13,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lc",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CharLiteral",
+              "value": "a",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 14,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "ls",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "StringLiteral",
+              "value": "11",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 14,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 14,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "lb",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 5,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "BooleanLiteral",
+              "value": false,
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 15,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 5,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 15,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "ci",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 9,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 12,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 13,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 7,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 13,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "cd",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 9,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 12,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 15,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 7,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 15,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "cc",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 9,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "CharLiteral",
+              "value": "a",
+              "loc": {
+                "start": {
+                  "line": 24,
+                  "column": 12,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 16,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 24,
+                "column": 7,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 16,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "cs",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 9,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "StringLiteral",
+              "value": "11",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 12,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 16,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 7,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 25,
+                "column": 16,
+                "program": "decl_infer.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "cb",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 7,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 9,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "BooleanLiteral",
+              "value": false,
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 12,
+                  "program": "decl_infer.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 17,
+                  "program": "decl_infer.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 7,
+                "program": "decl_infer.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 17,
+                "program": "decl_infer.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "decl_infer.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "decl_infer.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "decl_infer.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "decl_infer.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "decl_infer.ets"
+    },
+    "end": {
+      "line": 27,
+      "column": 1,
+      "program": "decl_infer.ets"
+    }
+  }
+}

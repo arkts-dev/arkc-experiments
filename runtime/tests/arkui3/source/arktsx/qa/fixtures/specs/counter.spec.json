@@ -1,0 +1,42 @@
+{
+    "name": "counter",
+    "setup": {
+        "kind": "ets-app",
+        "app": "qa-counter",
+        "frameWidth": 300,
+        "frameHeight": 200
+    },
+    "steps": [
+        {
+            "name": "initial count",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "counter-label" },
+            "value": "Count: 0"
+        },
+        {
+            "name": "increment",
+            "action": "click",
+            "selector": { "kind": "testId", "value": "inc-button" }
+        },
+        {
+            "name": "count after click",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "counter-label" },
+            "value": "Count: 1"
+        },
+        {
+            "name": "increment again",
+            "action": "click",
+            "selector": { "kind": "testId", "value": "inc-button" }
+        },
+        {
+            "name": "count after two clicks",
+            "expect": "toHaveText",
+            "selector": { "kind": "testId", "value": "counter-label" },
+            "value": "Count: 2"
+        }
+    ],
+    "options": {
+        "timeoutFrames": 30
+    }
+}

@@ -1,0 +1,611 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "instanceof_etsobject_jsvalue.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "instanceof_etsobject_jsvalue.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "instanceof_etsobject_jsvalue.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "instanceof_etsobject_jsvalue.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "instanceof_etsobject_jsvalue.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "instanceof_etsobject_jsvalue.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "fn",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 12,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "fn",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 10,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 12,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "o",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 16,
+                                "program": "instanceof_etsobject_jsvalue.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 17,
+                                "program": "instanceof_etsobject_jsvalue.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 16,
+                              "program": "instanceof_etsobject_jsvalue.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 17,
+                              "program": "instanceof_etsobject_jsvalue.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 16,
+                            "program": "instanceof_etsobject_jsvalue.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 17,
+                            "program": "instanceof_etsobject_jsvalue.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 13,
+                          "program": "instanceof_etsobject_jsvalue.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 17,
+                          "program": "instanceof_etsobject_jsvalue.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 13,
+                        "program": "instanceof_etsobject_jsvalue.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 17,
+                        "program": "instanceof_etsobject_jsvalue.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 20,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 27,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "BinaryExpression",
+                        "operator": "instanceof",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "o",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 12,
+                              "program": "instanceof_etsobject_jsvalue.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 13,
+                              "program": "instanceof_etsobject_jsvalue.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "JSValue",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 25,
+                                  "program": "instanceof_etsobject_jsvalue.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 32,
+                                  "program": "instanceof_etsobject_jsvalue.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 25,
+                                "program": "instanceof_etsobject_jsvalue.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 32,
+                                "program": "instanceof_etsobject_jsvalue.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 25,
+                              "program": "instanceof_etsobject_jsvalue.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 32,
+                              "program": "instanceof_etsobject_jsvalue.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 12,
+                            "program": "instanceof_etsobject_jsvalue.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 32,
+                            "program": "instanceof_etsobject_jsvalue.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "instanceof_etsobject_jsvalue.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 33,
+                          "program": "instanceof_etsobject_jsvalue.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 28,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 10,
+                    "program": "instanceof_etsobject_jsvalue.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "instanceof_etsobject_jsvalue.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 10,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "instanceof_etsobject_jsvalue.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "instanceof_etsobject_jsvalue.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "instanceof_etsobject_jsvalue.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "instanceof_etsobject_jsvalue.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "instanceof_etsobject_jsvalue.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "instanceof_etsobject_jsvalue.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 7,
+              "program": "instanceof_etsobject_jsvalue.ets"
+            },
+            "end": {
+              "line": 20,
+              "column": 8,
+              "program": "instanceof_etsobject_jsvalue.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 10,
+                      "program": "instanceof_etsobject_jsvalue.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "instanceof_etsobject_jsvalue.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 10,
+                    "program": "instanceof_etsobject_jsvalue.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 10,
+                  "program": "instanceof_etsobject_jsvalue.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 9,
+            "program": "instanceof_etsobject_jsvalue.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 11,
+            "program": "instanceof_etsobject_jsvalue.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1,
+          "program": "instanceof_etsobject_jsvalue.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 11,
+          "program": "instanceof_etsobject_jsvalue.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "instanceof_etsobject_jsvalue.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "instanceof_etsobject_jsvalue.ets"
+    }
+  }
+}
+[instanceof_etsobject_jsvalue.ets:23:12] Warning W1001506: the value of the instanceof expression is known at compile-time as false

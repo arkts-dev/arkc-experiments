@@ -1,0 +1,546 @@
+[
+  {
+    "version": "v0.9",
+    "createSurface": {
+      "surfaceId": "ui_surface",
+      "catalogId": "ohos.a2ui.extended.catalog",
+      "theme": {
+        "primaryColor": "#FF0A59F7"
+      }
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "styles": {
+            "borderRadius": 16,
+            "clip": true,
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF",
+            "height": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "title_col",
+            "body_col"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_col",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "top": 12,
+              "bottom": 12
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 12,
+          "children": [
+            "title_row"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_row",
+          "component": "Row",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "right": 12
+            },
+            "width": "100%"
+          },
+          "itemMargin": 5,
+          "children": [
+            "title_icon",
+            "card_title"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "title_icon",
+          "component": "Image",
+          "styles": {
+            "width": 20,
+            "height": 20,
+            "borderRadius": 4,
+            "clip": true,
+            "flexShrink": 0,
+            "aspectRatio": 1,
+            "objectFit": "cover"
+          },
+          "src": "https://img.mcd.cn/gallery/e0d19c6f8d570a99.png"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "card_title",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": "麦当劳"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "body_col",
+          "component": "Column",
+          "styles": {
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "itemMargin": 0,
+          "children": [
+            "products_list",
+            "products_detail_divider_wrap",
+            "total_divider_wrap",
+            "kv_total"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateDataModel": {
+      "surfaceId": "ui_surface",
+      "path": "/",
+      "value": {
+        "productList": [
+          {
+            "productName": "鱼排堡开心乐园餐",
+            "quantity": "x1",
+            "gap": "",
+            "subtotalSymbol": "¥",
+            "subtotalValue": "24.00"
+          },
+          {
+            "productName": "爆脆星星堡三件套",
+            "quantity": "x1",
+            "gap": "",
+            "subtotalSymbol": "¥",
+            "subtotalValue": "26.90"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "products_list",
+          "component": "List",
+          "styles": {
+            "scrollBar": "off",
+            "width": "100%"
+          },
+          "children": {
+            "componentId": "pg",
+            "path": "/productList"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg",
+          "component": "Row",
+          "styles": {
+            "padding": 12,
+            "width": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "pg_left",
+            "pg_gap",
+            "pg_amt_sym",
+            "pg_amt_val"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg_left",
+          "component": "Row",
+          "styles": {
+            "width": "100%"
+          },
+          "itemMargin": 8,
+          "children": [
+            "pg_name",
+            "pg_qty"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg_name",
+          "component": "Text",
+          "styles": {
+            "fontSize": 16,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "productName"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg_qty",
+          "component": "Text",
+          "styles": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "fontColor": "#66000000",
+            "layoutWeight": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "quantity"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg_gap",
+          "component": "Text",
+          "styles": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "fontColor": "#E5000000",
+            "layoutWeight": 0,
+            "maxLines": 1,
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "gap"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg_amt_sym",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 400,
+            "fontColor": "#E5000000",
+            "flexShrink": 0,
+            "margin": {
+              "top": 3,
+              "right": 2
+            },
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "subtotalSymbol"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "pg_amt_val",
+          "component": "Text",
+          "styles": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "fontColor": "#E5000000",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": {
+            "path": "subtotalValue"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "products_detail_divider_wrap",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "right": 12
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "children": [
+            "products_detail_divider"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "products_detail_divider",
+          "component": "Divider",
+          "styles": {
+            "strokeWidth": 0.5,
+            "color": "#33000000",
+            "width": "100%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "total_divider_wrap",
+          "component": "Column",
+          "styles": {
+            "padding": {
+              "left": 12,
+              "top": 0,
+              "right": 12,
+              "bottom": 0
+            },
+            "width": "100%",
+            "backgroundColor": "#FFFFFFFF"
+          },
+          "children": [
+            "total_divider"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "total_divider",
+          "component": "Divider",
+          "styles": {
+            "strokeWidth": 0.5,
+            "color": "#33000000",
+            "width": "100%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "kv_total",
+          "component": "Row",
+          "styles": {
+            "justifyContent": "spaceBetween",
+            "padding": {
+              "left": 12,
+              "top": 14,
+              "right": 12,
+              "bottom": 14
+            },
+            "width": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "kv_total_l",
+            "kv_total_v"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "kv_total_l",
+          "component": "Text",
+          "styles": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "fontColor": "#99000000",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": "总计"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "kv_total_v",
+          "component": "Row",
+          "styles": {
+            "justifyContent": "end",
+            "width": "100%"
+          },
+          "itemMargin": 0,
+          "children": [
+            "kv_total_v_sym",
+            "kv_total_v_val"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "kv_total_v_sym",
+          "component": "Text",
+          "styles": {
+            "fontSize": 12,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "flexShrink": 0,
+            "margin": {
+              "top": 5,
+              "right": 2
+            },
+            "textOverflow": "ellipsis"
+          },
+          "content": "¥"
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "ui_surface",
+      "components": [
+        {
+          "id": "kv_total_v_val",
+          "component": "Text",
+          "styles": {
+            "fontSize": 20,
+            "fontWeight": 500,
+            "fontColor": "#E5000000",
+            "flexShrink": 0,
+            "textOverflow": "ellipsis"
+          },
+          "content": "50.90"
+        }
+      ]
+    }
+  }
+]

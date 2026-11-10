@@ -1,0 +1,30 @@
+===CASE_DESCRIPTION_START===
+Real-time chat application combining Text, TextField, Buttons, data binding with data model updates, server actions, and a dynamic list of messages. Shows progressive streaming pattern where data model updates drive the conversation.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"chat","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"chat","components":[
+    {"id":"root","component":"Column","children":["chatHeader","msgList","inputRow"],"gap":8},
+    {"id":"chatHeader","component":"Row","children":["chatTitle","chatStatus"],"gap":8,"justify":"spacebetween","align":"center","weight":1},
+    {"id":"chatTitle","component":"Text","text":"Chat Session","variant":"H3"},
+    {"id":"chatStatus","component":"Text","text":"Online","variant":"Caption"},
+    {"id":"msgList","component":"List","children":{"componentId":"msgTemplate","path":"/messages"},"weight":5},
+    {"id":"msgTemplate","component":"Column","children":["msgSender","msgBody"],"gap":2},
+    {"id":"msgSender","component":"Text","text":{"path":"sender"},"variant":"Caption"},
+    {"id":"msgBody","component":"Text","text":{"path":"text"},"variant":"Body"},
+    {"id":"inputRow","component":"Row","children":["msgInput","sendBtn"],"gap":8,"weight":1},
+    {"id":"msgInput","component":"TextField","label":"Type a message...","value":{"path":"/input"}},
+    {"id":"sendBtn","component":"Button","child":"sendLabel","variant":"primary","action":{"event":{"name":"send_message","context":{"input":{"path":"/input"}}}}},
+    {"id":"sendLabel","component":"Text","text":"Send"}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/$$length","value":3}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/0/sender","value":"Alice"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/0/text","value":"Hi there!"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/1/sender","value":"Bob"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/1/text","value":"Hello! How are you?"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/2/sender","value":"Alice"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/messages/2/text","value":"I'm great, thanks! Ready for the demo?"}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"chat","path":"/input","value":""}}
+]
+===CASE_JSON_END===

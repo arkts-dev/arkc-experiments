@@ -1,0 +1,24 @@
+package S_Mixed8Wide;
+
+// TESTS: Many byte-width fields + one i64.
+// Even though most fields are byte-width, the single i64 prevents Int8.
+// The byte-only rule fires only when ALL fields are n1i; one wide field breaks it.
+// Expected buffer kind: Int32.
+//
+// TODO: u8 is not yet wired into the code emitter.  Original fields were:
+//     attribute u8  b0;  attribute u8  b1;  attribute u8  b2;
+//     attribute u8  b3;  attribute u8  b4;  attribute u8  b5;
+// Uncomment those and remove the i16 workaround once u8 is supported.
+// Workaround: use i16 instead — still narrow (n4i), still doesn't trigger Int8,
+// so the "narrow-many + one-wide → Int32" rule is exercised correctly.
+// Total slots (workaround): 6 i16 (1 slot each) + 1 i64 (2 slots) = 8 Int32 slots.
+[DataClass]
+interface S_Mixed8Wide {
+    attribute i16 b0;
+    attribute i16 b1;
+    attribute i16 b2;
+    attribute i16 b3;
+    attribute i16 b4;
+    attribute i16 b5;
+    attribute i64 wide;
+};

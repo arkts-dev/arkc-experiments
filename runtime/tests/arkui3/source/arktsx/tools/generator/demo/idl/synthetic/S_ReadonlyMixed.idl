@@ -1,0 +1,13 @@
+package S_ReadonlyMixed;
+
+// TESTS: Mix of readonly and mutable attributes on the same DataClass.
+// readonly attributes → getter only (no setter, no withX).
+// mutable attributes  → getter + setter + withX.
+// Expected buffer kind: Int32.
+[DataClass]
+interface S_ReadonlyMixed {
+    readonly attribute i32 fixed_id;
+    readonly attribute i32 fixed_version;
+    attribute i32 mutable_x;
+    attribute f32 mutable_weight;
+};

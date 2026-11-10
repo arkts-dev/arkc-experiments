@@ -1,0 +1,14 @@
+package paragraph.TextStyleAttribute;
+
+dictionary TextStyleAttribute {
+    number NONE = 0;
+    number ALL_ATTRIBUTES = 1;
+    number FONT = 2;
+    number FOREGROUND = 3;
+    number BACKGROUND = 4;
+    number SHADOW = 5;
+    number DECORATIONS = 6;
+    number LETTER_SPACING = 7;
+    number WORD_SPACING = 8;
+    number FONT_EXACT = 9;
+};

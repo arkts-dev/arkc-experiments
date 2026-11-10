@@ -1,0 +1,547 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 3,
+                  "program": "interfaceMethodWithOptional.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 6,
+                  "program": "interfaceMethodWithOptional.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 3,
+                      "program": "interfaceMethodWithOptional.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 6,
+                      "program": "interfaceMethodWithOptional.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "a",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Number",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "interfaceMethodWithOptional.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 17,
+                                "program": "interfaceMethodWithOptional.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 11,
+                              "program": "interfaceMethodWithOptional.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 17,
+                              "program": "interfaceMethodWithOptional.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 11,
+                            "program": "interfaceMethodWithOptional.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 17,
+                            "program": "interfaceMethodWithOptional.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "interfaceMethodWithOptional.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "interfaceMethodWithOptional.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 7,
+                        "program": "interfaceMethodWithOptional.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 17,
+                        "program": "interfaceMethodWithOptional.ets"
+                      }
+                    }
+                  }
+                ],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 18,
+                      "program": "interfaceMethodWithOptional.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 20,
+                      "program": "interfaceMethodWithOptional.ets"
+                    }
+                  }
+                },
+                "annotations": [
+                  {
+                    "expr_": {
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "TSQualifiedName",
+                          "left": {
+                            "type": "Identifier",
+                            "name": "__es2panda_internal__arkruntime_import_alias_annotation",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 3,
+                                "program": "interfaceMethodWithOptional.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 20,
+                                "program": "interfaceMethodWithOptional.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "OptionalParametersAnnotation",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 3,
+                                "program": "interfaceMethodWithOptional.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 20,
+                                "program": "interfaceMethodWithOptional.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 3,
+                              "program": "interfaceMethodWithOptional.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "interfaceMethodWithOptional.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 3,
+                            "program": "interfaceMethodWithOptional.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "interfaceMethodWithOptional.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "interfaceMethodWithOptional.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 20,
+                          "program": "interfaceMethodWithOptional.ets"
+                        }
+                      }
+                    },
+                    "properties": [
+                      {
+                        "type": "ClassProperty",
+                        "key": {
+                          "type": "Identifier",
+                          "name": "minArgCount",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 3,
+                              "program": "interfaceMethodWithOptional.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "interfaceMethodWithOptional.ets"
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 3,
+                              "program": "interfaceMethodWithOptional.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "interfaceMethodWithOptional.ets"
+                            }
+                          }
+                        },
+                        "static": false,
+                        "readonly": false,
+                        "declare": false,
+                        "optional": false,
+                        "computed": false,
+                        "definite": false,
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 3,
+                            "program": "interfaceMethodWithOptional.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "interfaceMethodWithOptional.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 3,
+                        "program": "interfaceMethodWithOptional.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 20,
+                        "program": "interfaceMethodWithOptional.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 3,
+                    "program": "interfaceMethodWithOptional.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "interfaceMethodWithOptional.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 3,
+                  "program": "interfaceMethodWithOptional.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 20,
+                  "program": "interfaceMethodWithOptional.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 3,
+                "program": "interfaceMethodWithOptional.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 20,
+                "program": "interfaceMethodWithOptional.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 13,
+            "program": "interfaceMethodWithOptional.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 2,
+            "program": "interfaceMethodWithOptional.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "A",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "interfaceMethodWithOptional.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 12,
+            "program": "interfaceMethodWithOptional.ets"
+          }
+        }
+      },
+      "extends": [],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "interfaceMethodWithOptional.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 2,
+          "program": "interfaceMethodWithOptional.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "interfaceMethodWithOptional.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "interfaceMethodWithOptional.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "interfaceMethodWithOptional.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "interfaceMethodWithOptional.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "interfaceMethodWithOptional.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "interfaceMethodWithOptional.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "interfaceMethodWithOptional.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "interfaceMethodWithOptional.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "interfaceMethodWithOptional.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "interfaceMethodWithOptional.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "interfaceMethodWithOptional.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "interfaceMethodWithOptional.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "interfaceMethodWithOptional.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "interfaceMethodWithOptional.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "interfaceMethodWithOptional.ets"
+    },
+    "end": {
+      "line": 19,
+      "column": 1,
+      "program": "interfaceMethodWithOptional.ets"
+    }
+  }
+}

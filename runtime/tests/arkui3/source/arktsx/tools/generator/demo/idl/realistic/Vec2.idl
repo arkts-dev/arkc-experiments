@@ -1,0 +1,9 @@
+package Vec2;
+
+// 2D floating-point vector.  The most common building block in 2D graphics.
+// Expected buffer kind: Float32 (2 slots).
+[DataClass]
+interface Vec2 {
+    attribute f32 x;
+    attribute f32 y;
+};

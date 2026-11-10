@@ -1,0 +1,11 @@
+package Easing;
+
+// Animation easing curve enum used by AnimKeyframe.
+dictionary Easing {
+    number LINEAR = 0;
+    number EASE_IN = 1;
+    number EASE_OUT = 2;
+    number EASE_IN_OUT = 3;
+    number STEP_START = 4;
+    number STEP_END = 5;
+};

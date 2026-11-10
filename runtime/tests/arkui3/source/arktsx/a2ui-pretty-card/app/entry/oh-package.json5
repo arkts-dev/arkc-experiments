@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "prettycardshow entry module",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "a2uiprettycard": "file:../../platforms/ohos/build/default/outputs/default/a2uiprettycard.har"
+  }
+}

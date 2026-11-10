@@ -1,0 +1,10 @@
+test:demo-a2ui:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:arkts-workspace
+    - build:native-workspace
+  script:
+    - cd arktsx/demo-a2ui
+    - npm run run:headless

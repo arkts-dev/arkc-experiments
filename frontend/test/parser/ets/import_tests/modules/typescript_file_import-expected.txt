@@ -1,0 +1,115 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ExportNamedDeclaration",
+      "declaration": {
+        "type": "FunctionDeclaration",
+        "function": {
+          "type": "ScriptFunction",
+          "id": {
+            "type": "Identifier",
+            "name": "TestFunction",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 17,
+                "program": "typescript_file_import.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 29,
+                "program": "typescript_file_import.ts"
+              }
+            }
+          },
+          "generator": false,
+          "async": false,
+          "expression": false,
+          "params": [],
+          "returnType": {
+            "type": "TSVoidKeyword",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 33,
+                "program": "typescript_file_import.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 37,
+                "program": "typescript_file_import.ts"
+              }
+            }
+          },
+          "body": {
+            "type": "BlockStatement",
+            "statements": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 38,
+                "program": "typescript_file_import.ts"
+              },
+              "end": {
+                "line": 16,
+                "column": 40,
+                "program": "typescript_file_import.ts"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 8,
+              "program": "typescript_file_import.ts"
+            },
+            "end": {
+              "line": 16,
+              "column": 40,
+              "program": "typescript_file_import.ts"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 8,
+            "program": "typescript_file_import.ts"
+          },
+          "end": {
+            "line": 16,
+            "column": 40,
+            "program": "typescript_file_import.ts"
+          }
+        }
+      },
+      "source": null,
+      "specifiers": [],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "typescript_file_import.ts"
+        },
+        "end": {
+          "line": 16,
+          "column": 40,
+          "program": "typescript_file_import.ts"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "typescript_file_import.ts"
+    },
+    "end": {
+      "line": 17,
+      "column": 1,
+      "program": "typescript_file_import.ts"
+    }
+  }
+}

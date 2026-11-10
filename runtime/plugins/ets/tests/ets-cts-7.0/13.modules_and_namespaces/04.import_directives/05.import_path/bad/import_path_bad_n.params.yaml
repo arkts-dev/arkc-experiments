@@ -1,0 +1,50 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import_stmts:
+#0
+  - import * from "std\math"
+#1
+  - import * from "std\\math"
+#2
+  - import * from "/dev/null"
+#3 #33874 - COMPILE.ES2PANDA_ABORT_FAIL - excluded
+  - import * from "./"
+#4
+  - import * from "../"
+#5
+  - import * from "."
+#6
+  - import * from ".."
+#7
+  - import * from "~"
+#8
+  - import * from "/"
+#9
+  - import * form "NUL"
+#10
+  - import * from "!"
+#11
+  - import * from "|"
+#12
+  - import * from ">"
+#13
+  - import * from "<"
+#14
+  - import * from ">>"
+#15
+  - import * from "<<"
+#16
+  - import * from "&"
+#17
+  - import * from "#"

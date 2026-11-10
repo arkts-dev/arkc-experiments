@@ -1,0 +1,12 @@
+package S_AllI32;
+
+// TESTS: Only i32/u32 fields.
+// Expected buffer kind: Int32.  Every field costs exactly 1 slot.
+// Total slots: 4.
+[DataClass]
+interface S_AllI32 {
+    attribute i32 f0;
+    attribute u32 f1;
+    attribute i32 f2;
+    attribute u32 f3;
+};

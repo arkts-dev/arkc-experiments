@@ -1,0 +1,48 @@
+package ImageFilter;
+
+import BlendMode.BlendMode as BlendMode;
+import ColorChannel.ColorChannel as ColorChannel;
+import Image.Image as Image;
+import IRect.IRect as IRect;
+import TileMode.TileMode as TileMode;
+import Paint.Paint as Paint;
+import Picture.Picture as Picture;
+import Rect.Rect as Rect;
+import Region.Region as Region;
+import RuntimeShaderBuilder.RuntimeShaderBuilder as RuntimeShaderBuilder;
+import SamplingMode.SamplingMode as SamplingMode;
+import ColorFilter.ColorFilter as ColorFilter;
+import Matrix33.Matrix33 as Matrix33;
+import Point3.Point3 as Point3;
+
+[Entity=Class]
+interface ImageFilter {
+    // static ImageFilter makeAlphaThreshold(Region region, f32 innerMin, f32 outerMax, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeArithmetic(f32 k1, f32 k2, f32 k3, f32 k4, boolean enforcePMColor, (ImageFilter or undefined) bg, (ImageFilter or undefined) fg, optional IRect crop);
+    static ImageFilter makeBlend(BlendMode blendMode, (ImageFilter or undefined) bg, optional ImageFilter fg, optional IRect crop);
+    static ImageFilter makeBlur(f32 sigmaX, f32 sigmaY, TileMode tileMode, optional (ImageFilter or undefined) input, optional (IRect or undefined) crop);
+    static ImageFilter makeColorFilter(ColorFilter colorFilter, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeCompose(ImageFilter outer, ImageFilter inner);
+    static ImageFilter makeDisplacementMap(ColorChannel xChan, ColorChannel yChan, f32 scale, optional ImageFilter displacement, optional ImageFilter color, optional IRect crop);
+    static ImageFilter makeDropShadow(f32 dx, f32 dy, f32 sigmaX, f32 sigmaY, i32 color, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeDropShadowOnly(f32 dx, f32 dy, f32 sigmaX, f32 sigmaY, i32 color, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeImage(Image image, Rect src, Rect dst, SamplingMode samplingMode);
+    static ImageFilter makeMagnifier(Rect src, f32 zoomAmount, f32 inset, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeMatrixConvolution(i32 kernelW, i32 kernelH, sequence<f32> kernelArray, f32 gain, f32 bias, i32 offsetX, i32 offsetY, TileMode tileMode, boolean convolveAlpha, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeMatrixTransform(Matrix33 matrix, SamplingMode samplingMode, optional ImageFilter input);
+    static ImageFilter makeMerge(sequence<ImageFilter> filters, optional IRect crop);
+    static ImageFilter makeOffset(f32 dx, f32 dy, optional ImageFilter input, optional IRect crop);
+    // static ImageFilter makePaint(Paint paint, optional IRect crop);
+    static ImageFilter makePicture(Picture picture, Rect rect);
+    static ImageFilter makeRuntimeShader(RuntimeShaderBuilder shaderBuilder, String childShaderName, (ImageFilter or undefined) input);
+    static ImageFilter makeRuntimeShaderFromArray(RuntimeShaderBuilder shaderBuilder, sequence<String> childShaderNames, sequence<ImageFilter> inputFilters);
+    static (ImageFilter or undefined) makeTile(Rect src, Rect dst, optional ImageFilter input);
+    static ImageFilter makeDilate(f32 rx, f32 ry, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeErode(f32 rx, f32 ry, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeDistantLitDiffuse(Point3 direction, i32 lightColor, f32 surfaceScale, f32 kd, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makePointLitDiffuse(Point3 location, i32 lightColor, f32 surfaceScale, f32 kd, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeSpotLitDiffuse(Point3 location, Point3 target, f32 falloffExponent, f32 cutoffAngle, i32 lightColor, f32 surfaceScale, f32 kd, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeDistantLitSpecular(Point3 direction, i32 lightColor, f32 surfaceScale, f32 ks, f32 shininess, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makePointLitSpecular(Point3 location, i32 lightColor, f32 surfaceScale, f32 ks, f32 shininess, optional ImageFilter input, optional IRect crop);
+    static ImageFilter makeSpotLitSpecular(Point3 location, Point3 target, f32 falloffExponent, f32 cutoffAngle, i32 lightColor, f32 surfaceScale, f32 ks, f32 shininess, optional ImageFilter input, optional IRect crop);
+};

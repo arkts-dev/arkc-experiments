@@ -1,0 +1,71 @@
+package Bitmap;
+
+import ColorAlphaType.ColorAlphaType as ColorAlphaType;
+import Data.Data as Data;
+import FilterTileMode.FilterTileMode as FilterTileMode;
+import Image.Image as Image;
+import ImageInfo.ImageInfo as ImageInfo;
+import IPoint.IPoint as IPoint;
+import IRect.IRect as IRect;
+import Matrix33.Matrix33 as Matrix33;
+import Paint.Paint as Paint;
+import PixelRef.PixelRef as PixelRef;
+import Pixmap.Pixmap as Pixmap;
+import SamplingMode.SamplingMode as SamplingMode;
+import Shader.Shader as Shader;
+
+[Entity=Class]
+interface Bitmap {
+    [Accessor=Getter]
+    attribute ImageInfo imageInfo;
+    [Accessor=Getter]
+    attribute i32 rowBytesAsPixels;
+    [Accessor=Getter]
+    attribute i32 rowBytes;
+    [Accessor=Getter]
+    attribute boolean isOpaque;
+    [Accessor=Getter]
+    attribute IRect bounds;
+    [Accessor=Getter]
+    attribute boolean immutable;
+    attribute (Data or undefined) pixels;
+    [Accessor=Getter]
+    attribute (PixelRef or undefined) pixelRef;
+    [Accessor=Getter]
+    attribute boolean isNull;
+    [Accessor=Getter]
+    attribute IPoint pixelRefOrigin;
+    [Accessor=Getter]
+    attribute boolean isReadyToDraw;
+    [Accessor=Getter]
+    attribute i32 generationId;
+    static Bitmap make();
+    Bitmap makeClone();
+    void swap(Bitmap other);
+    boolean setAlphaType(ColorAlphaType alphaType);
+    i32 computeByteSize();
+    void setImmutable();
+    void reset();
+    boolean computeIsOpaque();
+    boolean setImageInfo(ImageInfo info, optional i32 rowBytes);
+    boolean allocPixelsFlags(ImageInfo info, i32 flags);
+    boolean allocPixelsRowBytes(ImageInfo info, optional i32 rowBytes);
+    boolean allocN32Pixels(i32 width, i32 height, optional boolean opaque);
+    boolean allocPixels();
+    boolean installPixels(ImageInfo info, Data pixels, optional i32 rowBytes);
+    boolean installPixmap(Pixmap pixmap);
+    void setPixelRef(PixelRef pixelRef, i32 dx, i32 dy);
+    void notifyPixelsChanged();
+    void eraseColor(i32 color);
+    void erase(i32 color, IRect area);
+    u32 getColor(u32 x, i32 y);
+    f32 getAlphaf(i32 x, i32 y);
+    boolean extractSubset(Bitmap dst, IRect area);
+    boolean readPixelsToData(ImageInfo info, i32 rowBytes, i32 srcX, i32 srcY, Data dstData);
+    boolean readPixels(Pixmap dstPixmap, i32 srcX, i32 srcY);
+    boolean writePixels(Pixmap srcPixmap, optional i32 dstX, optional i32 dstY);
+    (IPoint or undefined) extractAlpha(Bitmap dst, optional Paint paint);
+    (Pixmap or undefined) peekPixels();
+    Shader makeShader(FilterTileMode tmx, FilterTileMode tmy, SamplingMode samplingMode, optional Matrix33 localMatrix);
+    Image makeImage();
+};

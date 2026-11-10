@@ -1,0 +1,7 @@
+package VertexMode;
+
+dictionary VertexMode {
+    number TRIANGLES = 0;
+    number TRIANGLE_STRIP = 1;
+    number TRIANGLE_FAN = 2;
+};

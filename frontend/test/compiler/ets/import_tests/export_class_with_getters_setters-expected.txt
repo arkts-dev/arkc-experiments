@@ -1,0 +1,1027 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "TestClass",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 14,
+              "program": "export_class_with_getters_setters.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 23,
+              "program": "export_class_with_getters_setters.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 25,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 25,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 25,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 25,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 25,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 25,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 25,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 25,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 25,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 25,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 24,
+            "program": "export_class_with_getters_setters.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 26,
+            "program": "export_class_with_getters_setters.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "export_class_with_getters_setters.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 26,
+          "program": "export_class_with_getters_setters.ets"
+        }
+      }
+    },
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "node",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 3,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 7,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "kind": "get",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "node",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 3,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 7,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "TestClass",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 3,
+                          "program": "export_class_with_getters_setters.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 18,
+                          "program": "export_class_with_getters_setters.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 3,
+                        "program": "export_class_with_getters_setters.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "export_class_with_getters_setters.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 3,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 18,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 3,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 18,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 3,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 18,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "node",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 3,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 7,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "kind": "set",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "node",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 3,
+                          "program": "export_class_with_getters_setters.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 7,
+                          "program": "export_class_with_getters_setters.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ETSParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "node",
+                          "typeAnnotation": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "TestClass",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 3,
+                                    "program": "export_class_with_getters_setters.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 18,
+                                    "program": "export_class_with_getters_setters.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 3,
+                                  "program": "export_class_with_getters_setters.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 18,
+                                  "program": "export_class_with_getters_setters.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 3,
+                                "program": "export_class_with_getters_setters.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 18,
+                                "program": "export_class_with_getters_setters.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 3,
+                              "program": "export_class_with_getters_setters.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 18,
+                              "program": "export_class_with_getters_setters.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 3,
+                            "program": "export_class_with_getters_setters.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 18,
+                            "program": "export_class_with_getters_setters.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 3,
+                        "program": "export_class_with_getters_setters.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "export_class_with_getters_setters.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 3,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 18,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 3,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 18,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 3,
+                "program": "export_class_with_getters_setters.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 18,
+                "program": "export_class_with_getters_setters.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 24,
+            "program": "export_class_with_getters_setters.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 2,
+            "program": "export_class_with_getters_setters.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "ManagedScope",
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 11,
+            "program": "export_class_with_getters_setters.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 23,
+            "program": "export_class_with_getters_setters.ets"
+          }
+        }
+      },
+      "extends": [],
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "export_class_with_getters_setters.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 2,
+          "program": "export_class_with_getters_setters.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ScopeImpl",
+          "loc": {
+            "start": {
+              "line": 22,
+              "column": 14,
+              "program": "export_class_with_getters_setters.ets"
+            },
+            "end": {
+              "line": 22,
+              "column": 23,
+              "program": "export_class_with_getters_setters.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "ManagedScope",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 35,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 47,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 35,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 47,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 35,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 47,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 35,
+                "program": "export_class_with_getters_setters.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 49,
+                "program": "export_class_with_getters_setters.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "node",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 3,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 7,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "ETSNewClassInstanceExpression",
+              "typeReference": {
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "TestClass",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 25,
+                        "program": "export_class_with_getters_setters.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 34,
+                        "program": "export_class_with_getters_setters.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 25,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 34,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 25,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 34,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "arguments": [],
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 21,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "TestClass",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 9,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 18,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 9,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 18,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 9,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 18,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 3,
+                "program": "export_class_with_getters_setters.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "export_class_with_getters_setters.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 49,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 49,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 49,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 49,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 49,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 49,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 49,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 49,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 49,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 49,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 22,
+            "column": 48,
+            "program": "export_class_with_getters_setters.ets"
+          },
+          "end": {
+            "line": 24,
+            "column": 2,
+            "program": "export_class_with_getters_setters.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 22,
+          "column": 1,
+          "program": "export_class_with_getters_setters.ets"
+        },
+        "end": {
+          "line": 24,
+          "column": 2,
+          "program": "export_class_with_getters_setters.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "export_class_with_getters_setters.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "export_class_with_getters_setters.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "export_class_with_getters_setters.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "export_class_with_getters_setters.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "export_class_with_getters_setters.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "export_class_with_getters_setters.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "export_class_with_getters_setters.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "export_class_with_getters_setters.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "export_class_with_getters_setters.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "export_class_with_getters_setters.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "export_class_with_getters_setters.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "export_class_with_getters_setters.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "export_class_with_getters_setters.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "export_class_with_getters_setters.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "export_class_with_getters_setters.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "export_class_with_getters_setters.ets"
+    }
+  }
+}

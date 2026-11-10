@@ -1,0 +1,38 @@
+{
+  "name": "@arktsx/gaze",
+  "version": "0.0.1+devel",
+  "description": "Gaze and eye-tracking service for hands-free UI: stable coarse gaze point + blink/wink detection",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../libc && npm run clean -C ../graphics && npm run clean -C ../camera && npm run clean -C ../cv && npm run clean -C ../io && npm run clean -C ../framework && npm run clean -C ../video && npm run clean -C ../audio",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../libc && npm run compile -C ../graphics && npm run compile -C ../io && npm run compile -C ../camera && npm run compile -C ../cv && npm run compile -C ../framework && npm run compile -C ../video && npm run compile -C ../audio",
+    "compile:ets": "arkts build",
+    "// --- DEMO ---": "",
+    "run:demo": "LD_LIBRARY_PATH=../.packages arkts run lib/main.ets --no-build",
+    "run:mirror": "LD_LIBRARY_PATH=../.packages arkts run lib/mirror.ets --no-build",
+    "demo:all": "npm run compile:all && npm run run:demo",
+    "mirror:all": "npm run compile:all && npm run run:mirror",
+    "// --- ANDROID ---": "",
+    "android:assemble": "cd platforms/android/app && ./gradlew assembleDebug",
+    "run:demo:android": "bash platforms/android/app/run.sh device",
+    "run:demo:android:emu": "bash platforms/android/app/run.sh emu",
+    "// --- OHOS ---": "",
+    "ohos:stage:models": "node platforms/ohos/scripts/stage-models.mjs",
+    "ohos:build:app": "arkui3 build -p ohos",
+    "ohos:build": "npm run -C ../.. compile:ohos && npm run ohos:stage:models && npm run ohos:build:app",
+    "ohos:run": "arkui3 run -p ohos -uil",
+    "ohos:stop": "oh-tool run -s -p platforms/ohos",
+    "ohos:all": "npm run ohos:build && npm run ohos:run",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "demo": "npm run demo:all"
+  }
+}

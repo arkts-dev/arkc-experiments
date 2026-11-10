@@ -1,0 +1,33 @@
+package Dir;
+import Libc.Libc as Libc;
+import Libc.FileMode as FileMode;
+import FileStat.FileStat as FileStat;
+
+
+interface Dir {
+    // Open a directory
+    static Dir opendir(String name);
+    // Close directory (also called by finalizer)
+    i32 closedir();
+
+    // Read next directory entry, returns entry name (or empty if end)
+    String readdir();
+    // Read next directory entry with type info, fills buffer with type
+    String readdir_type(pointer type);
+
+    // Reset directory stream to beginning
+    void rewinddir();
+
+    // Create a directory
+    static i32 mkdir(String path, i32 mode);
+    // Remove a directory (must be empty)
+    static i32 rmdir(String path);
+    // Delete a file
+    static i32 unlink(String path);
+    // Rename a file or directory
+    static i32 rename(String oldpath, String newpath);
+    // Get file status (returns FileStat DataClass or null on error)
+    static FileStat stat(String path);
+    // Get file status without following symlinks (returns FileStat DataClass or null on error)
+    static FileStat lstat(String path);
+};

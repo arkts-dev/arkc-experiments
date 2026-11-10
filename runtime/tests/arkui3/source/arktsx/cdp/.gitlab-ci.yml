@@ -1,0 +1,14 @@
+# The test spawns its own `node --inspect=:3929` child from within the suite
+# (no external server), so no backgrounded helper process is needed.
+test:cdp:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/cdp
+    - npm run test:all

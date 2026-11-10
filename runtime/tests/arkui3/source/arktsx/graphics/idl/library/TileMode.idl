@@ -1,0 +1,8 @@
+package TileMode;
+
+dictionary TileMode {
+    number CLAMP = 0;
+    number REPEAT = 1;
+    number MIRROR = 2;
+    number DECAL = 3;
+};

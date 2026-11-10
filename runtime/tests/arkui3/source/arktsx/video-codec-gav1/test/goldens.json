@@ -1,0 +1,16 @@
+{
+  "fixtures": {
+    "../video/test/fixtures/av1-64x48.ivf": {
+      "frames": 24, "width": 64, "height": 48,
+      "first": { "hash": "-1053419311427090615", "meanX10": 651 },
+      "mid": { "hash": "1579624891168418880", "meanX10": 647 },
+      "last": { "hash": "8154579082507991804", "meanX10": 643 }
+    },
+    "../video/test/fixtures/av1-320x180.ivf": {
+      "frames": 48, "width": 320, "height": 180,
+      "first": { "hash": "806815718495191720", "meanX10": 1228 },
+      "mid": { "hash": "-1883720592416609826", "meanX10": 1236 },
+      "last": { "hash": "588556156783188093", "meanX10": 1235 }
+    }
+  }
+}

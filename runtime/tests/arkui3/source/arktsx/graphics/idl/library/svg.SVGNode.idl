@@ -1,0 +1,7 @@
+package svg.SVGNode;
+
+[Entity=Class]
+interface SVGNode {
+    [Accessor=Getter, NotExhaustive]
+    attribute i32 tag;
+};

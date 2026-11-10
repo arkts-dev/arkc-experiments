@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+BUILD=${ARKC_BUILD:-"$ROOT/build/cov"}
+export PATH="$ROOT/.venv/bin:$PATH"
+export CCACHE_DIR="${CCACHE_DIR:-$ROOT/build/ccache}"
+if [[ ${ARKC_COLLECT_PROFILES:-0} == 1 ]]; then
+  mkdir -p "$BUILD/profiles/build"
+  export LLVM_PROFILE_FILE="$BUILD/profiles/build/%m-%p.profraw"
+else
+  export LLVM_PROFILE_FILE=/dev/null
+fi
+export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-Ark dependency bootstrap}"
+export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-build@localhost}"
+cmake -S "$ROOT/runtime" -B "$BUILD" -G Ninja \
+  "-DCMAKE_BUILD_TYPE=FastVerify" \
+  "-DCMAKE_TOOLCHAIN_FILE=$ROOT/runtime/cmake/toolchain/coverage/common_coverage.cmake" \
+  "-DCMAKE_C_COMPILER_NAME=clang" \
+  "-DCMAKE_CXX_COMPILER_NAME=clang++" \
+  "-DUSE_LLVM_COV_TOOLS=ON" \
+  "-DUSE_GCOV_TOOLS=OFF" \
+  "-DUNIT_TESTS_COVERAGE=OFF" \
+  "-DENABLE_UNIT_TESTS_FULL_COVERAGE=OFF" \
+  "-DES2PANDA_PATH=$ROOT/frontend" \
+  "-DPANDA_WITH_ETS=ON" \
+  "-DPANDA_WITH_BYTECODE_OPTIMIZER=ON" \
+  "-DPANDA_LLVM_BACKEND=OFF" \
+  "-DPANDA_LLVM_AOT=OFF" \
+  "-DPANDA_LLVM_INTERPRETER=OFF" \
+  "-DPANDA_LLVM_INTERPRETER_INLINING=OFF" \
+  "-DPANDA_LLVM_FASTPATH=OFF" \
+  "-DPANDA_ETS_INTEROP_JS=OFF" \
+  "-DPANDA_JS_ETS_HYBRID_MODE=OFF" \
+  "-DPANDA_WITH_TESTS=ON" \
+  "-DPANDA_WITH_BENCHMARKS=ON" \
+  "-DPANDA_CROSS_COMPILER=OFF" \
+  "-DPANDA_ENABLE_ADDRESS_SANITIZER=OFF" \
+  "-DPANDA_ENABLE_UNDEFINED_BEHAVIOR_SANITIZER=OFF" \
+  "-DPANDA_ENABLE_THREAD_SANITIZER=OFF" \
+  "-DPANDA_TRACK_INTERNAL_ALLOCATIONS=OFF" \
+  "-DPANDA_ENABLE_DFX_MEMORY_CHECK=OFF" \
+  "-DPANDA_ENABLE_LTO=OFF" \
+  "-DPANDA_ENABLE_CCACHE=ON" \
+  "$@"
+cmake --build "$BUILD" --parallel "${ARKC_JOBS:-24}"

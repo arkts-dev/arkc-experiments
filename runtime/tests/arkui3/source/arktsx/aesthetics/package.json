@@ -1,0 +1,38 @@
+{
+  "name": "@arktsx/aesthetics",
+  "version": "0.0.1+devel",
+  "description": "Aesthetics judgement for ArkTS UIs — deterministic metrics, local neural scoring, and vision-model critique",
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../io && npm run clean -C ../libc && npm run clean -C ../curl && npm run clean -C ../graphics && npm run clean -C ../http-client && npm run clean -C ../llm && npm run clean -C ../cv && npm run clean -C ../framework",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../io && npm run compile -C ../libc && npm run compile -C ../curl && npm run compile -C ../graphics && npm run compile -C ../http-client && npm run compile -C ../llm && npm run compile -C ../cv && npm run compile -C ../framework",
+    "compile:ets": "arkts build",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl && npm run copy -C ../graphics && npm run copy -C ../cv",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- DEMO ---": "",
+    "compile:demo": "arkts build --target demo",
+    "run:demo": "LD_LIBRARY_PATH=../.packages arkts run demo/demo.ets --no-build",
+    "demo:all": "npm run compile:all && npm run copy:deps && npm run compile:demo && npm run run:demo",
+    "run:convergence": "LD_LIBRARY_PATH=../.packages arkts run demo/convergence.ets --no-build",
+    "convergence": "npm run compile:all && npm run copy:deps && npm run compile:demo && npm run run:convergence",
+    "run:spectral": "LD_LIBRARY_PATH=../.packages arkts run demo/spectral.ets --no-build",
+    "spectral": "npm run compile:all && npm run copy:deps && npm run compile:demo && npm run run:spectral",
+    "// --- MODEL WEIGHTS (Nexus) ---": "",
+    "vendor:models": "node get-models.mjs",
+    "upload:models": "node upload-models.mjs",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run test:all",
+    "test": "npm run test:all",
+    "demo": "npm run demo:all"
+  }
+}

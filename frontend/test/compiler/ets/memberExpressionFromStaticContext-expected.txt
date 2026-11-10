@@ -1,0 +1,3079 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "memberExpressionFromStaticContext.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "memberExpressionFromStaticContext.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo_in_A",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo_in_A",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 13,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 18,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 22,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 23,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 25,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 13,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 25,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 25,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 25,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "static_foo_in_A",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 27,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "static_foo_in_A",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 12,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 27,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 32,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 36,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 37,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 39,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 27,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 39,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 27,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 39,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 12,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 39,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar_in_A",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 12,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar_in_A",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 12,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "arg",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 27,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 27,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 26,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 27,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 21,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 27,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 21,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 27,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 31,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 35,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arg",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 12,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 13,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 21,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 21,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 23,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 23,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 10,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "static_foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 11,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 28,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 28,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 36,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 6,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 20,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 6,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 6,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 12,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 6,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "memberExpressionFromStaticContext.ets"
+          },
+          "end": {
+            "line": 24,
+            "column": 2,
+            "program": "memberExpressionFromStaticContext.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "memberExpressionFromStaticContext.ets"
+        },
+        "end": {
+          "line": 24,
+          "column": 2,
+          "program": "memberExpressionFromStaticContext.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "B",
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 7,
+              "program": "memberExpressionFromStaticContext.ets"
+            },
+            "end": {
+              "line": 26,
+              "column": 8,
+              "program": "memberExpressionFromStaticContext.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo_in_B",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 5,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 13,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo_in_B",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 5,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 13,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 18,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 22,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 23,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 25,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 13,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 25,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 13,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 25,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 5,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 25,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "static_foo_in_B",
+              "loc": {
+                "start": {
+                  "line": 28,
+                  "column": 12,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 27,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "static_foo_in_B",
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 12,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 27,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 32,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 36,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 28,
+                      "column": 37,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 28,
+                      "column": 39,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 27,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 39,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 28,
+                  "column": 27,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 28,
+                  "column": 39,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 28,
+                "column": 12,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 28,
+                "column": 39,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar_in_B",
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 12,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 30,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar_in_B",
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 12,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "arg",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 27,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 27,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 26,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 27,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 21,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 27,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 21,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 27,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 31,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 35,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arg",
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 12,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 13,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 21,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 21,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 31,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 31,
+                            "column": 23,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 23,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 10,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "static_foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 11,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 32,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 32,
+                            "column": 28,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 28,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "B",
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 10,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "static_foo_in_B",
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 11,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 33,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 33,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 33,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 33,
+                            "column": 28,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 29,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "b_instance",
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 13,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 23,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B",
+                                  "loc": {
+                                    "start": {
+                                      "line": 35,
+                                      "column": 30,
+                                      "program": "memberExpressionFromStaticContext.ets"
+                                    },
+                                    "end": {
+                                      "line": 35,
+                                      "column": 31,
+                                      "program": "memberExpressionFromStaticContext.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 35,
+                                    "column": 30,
+                                    "program": "memberExpressionFromStaticContext.ets"
+                                  },
+                                  "end": {
+                                    "line": 35,
+                                    "column": 31,
+                                    "program": "memberExpressionFromStaticContext.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 30,
+                                  "program": "memberExpressionFromStaticContext.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 31,
+                                  "program": "memberExpressionFromStaticContext.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 19,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 35,
+                              "column": 13,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 19,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 36,
+                          "column": 19,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "b_instance",
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 19,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo_in_B",
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 20,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 28,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 36,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 28,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 36,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 36,
+                            "column": 30,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 36,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 36,
+                          "column": 30,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 36,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 37,
+                      "column": 6,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 30,
+                    "column": 20,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 37,
+                    "column": 6,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 30,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 37,
+                  "column": 6,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 30,
+                "column": 12,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 37,
+                "column": 6,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 10,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 10,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 10,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 10,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 26,
+            "column": 9,
+            "program": "memberExpressionFromStaticContext.ets"
+          },
+          "end": {
+            "line": 38,
+            "column": 2,
+            "program": "memberExpressionFromStaticContext.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 26,
+          "column": 1,
+          "program": "memberExpressionFromStaticContext.ets"
+        },
+        "end": {
+          "line": 38,
+          "column": 2,
+          "program": "memberExpressionFromStaticContext.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 40,
+              "column": 7,
+              "program": "memberExpressionFromStaticContext.ets"
+            },
+            "end": {
+              "line": 40,
+              "column": 8,
+              "program": "memberExpressionFromStaticContext.ets"
+            }
+          }
+        },
+        "superClass": {
+          "type": "ETSTypeReference",
+          "part": {
+            "type": "ETSTypeReferencePart",
+            "name": {
+              "type": "Identifier",
+              "name": "A",
+              "loc": {
+                "start": {
+                  "line": 40,
+                  "column": 17,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 18,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 40,
+                "column": 17,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 40,
+                "column": 18,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 40,
+              "column": 17,
+              "program": "memberExpressionFromStaticContext.ets"
+            },
+            "end": {
+              "line": 40,
+              "column": 18,
+              "program": "memberExpressionFromStaticContext.ets"
+            }
+          }
+        },
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo_in_C",
+              "loc": {
+                "start": {
+                  "line": 41,
+                  "column": 5,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 41,
+                  "column": 13,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo_in_C",
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 5,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 41,
+                      "column": 13,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 18,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 41,
+                      "column": 22,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 41,
+                      "column": 23,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 41,
+                      "column": 25,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 41,
+                    "column": 13,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 41,
+                    "column": 25,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 41,
+                  "column": 13,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 41,
+                  "column": 25,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 41,
+                "column": 5,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 41,
+                "column": 25,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "static_foo_in_C",
+              "loc": {
+                "start": {
+                  "line": 42,
+                  "column": 12,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 42,
+                  "column": 27,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "static_foo_in_C",
+                  "loc": {
+                    "start": {
+                      "line": 42,
+                      "column": 12,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 42,
+                      "column": 27,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 42,
+                      "column": 32,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 42,
+                      "column": 36,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 42,
+                      "column": 37,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 42,
+                      "column": 39,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 42,
+                    "column": 27,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 42,
+                    "column": 39,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 42,
+                  "column": 27,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 42,
+                  "column": 39,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 42,
+                "column": 12,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 42,
+                "column": 39,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar_in_C",
+              "loc": {
+                "start": {
+                  "line": 44,
+                  "column": 12,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 44,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar_in_C",
+                  "loc": {
+                    "start": {
+                      "line": 44,
+                      "column": 12,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 44,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "arg",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 44,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 44,
+                                "column": 27,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 44,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 44,
+                              "column": 27,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 44,
+                            "column": 26,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 44,
+                            "column": 27,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 44,
+                          "column": 21,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 44,
+                          "column": 27,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 44,
+                        "column": 21,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 44,
+                        "column": 27,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 44,
+                      "column": 31,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 44,
+                      "column": 35,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "arg",
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 12,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 13,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 21,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 45,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 45,
+                              "column": 21,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 45,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 45,
+                            "column": 23,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 45,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 45,
+                          "column": 23,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "A",
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 10,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "static_foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 11,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 46,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 46,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 46,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 46,
+                            "column": 28,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 46,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 46,
+                          "column": 28,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "C",
+                            "loc": {
+                              "start": {
+                                "line": 47,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 47,
+                                "column": 10,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "static_foo_in_C",
+                            "loc": {
+                              "start": {
+                                "line": 47,
+                                "column": 11,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 47,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 47,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 47,
+                              "column": 26,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 47,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 47,
+                            "column": 28,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 47,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 47,
+                          "column": 29,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "c_instance",
+                            "loc": {
+                              "start": {
+                                "line": 49,
+                                "column": 13,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 49,
+                                "column": 23,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "C",
+                                  "loc": {
+                                    "start": {
+                                      "line": 49,
+                                      "column": 30,
+                                      "program": "memberExpressionFromStaticContext.ets"
+                                    },
+                                    "end": {
+                                      "line": 49,
+                                      "column": 31,
+                                      "program": "memberExpressionFromStaticContext.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 49,
+                                    "column": 30,
+                                    "program": "memberExpressionFromStaticContext.ets"
+                                  },
+                                  "end": {
+                                    "line": 49,
+                                    "column": 31,
+                                    "program": "memberExpressionFromStaticContext.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 49,
+                                  "column": 30,
+                                  "program": "memberExpressionFromStaticContext.ets"
+                                },
+                                "end": {
+                                  "line": 49,
+                                  "column": 31,
+                                  "program": "memberExpressionFromStaticContext.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 49,
+                                "column": 26,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 19,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 49,
+                              "column": 13,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 50,
+                              "column": 19,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 49,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 50,
+                          "column": 19,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "c_instance",
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 19,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo_in_C",
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 20,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 28,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 50,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 50,
+                              "column": 28,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 50,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 50,
+                            "column": 30,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 50,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 50,
+                          "column": 30,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "c_instance",
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 9,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 19,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "foo_in_A",
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 20,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 28,
+                                "program": "memberExpressionFromStaticContext.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 51,
+                              "column": 9,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            },
+                            "end": {
+                              "line": 51,
+                              "column": 28,
+                              "program": "memberExpressionFromStaticContext.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 51,
+                            "column": 9,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          },
+                          "end": {
+                            "line": 51,
+                            "column": 30,
+                            "program": "memberExpressionFromStaticContext.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 51,
+                          "column": 9,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        },
+                        "end": {
+                          "line": 51,
+                          "column": 30,
+                          "program": "memberExpressionFromStaticContext.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 44,
+                      "column": 36,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 52,
+                      "column": 6,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 44,
+                    "column": 20,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 52,
+                    "column": 6,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 44,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 52,
+                  "column": 6,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 44,
+                "column": 12,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 52,
+                "column": 6,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 40,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 40,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 40,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 40,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 40,
+                      "column": 20,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 40,
+                    "column": 20,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 40,
+                    "column": 20,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 40,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 20,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 40,
+            "column": 19,
+            "program": "memberExpressionFromStaticContext.ets"
+          },
+          "end": {
+            "line": 53,
+            "column": 2,
+            "program": "memberExpressionFromStaticContext.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 40,
+          "column": 1,
+          "program": "memberExpressionFromStaticContext.ets"
+        },
+        "end": {
+          "line": 53,
+          "column": 2,
+          "program": "memberExpressionFromStaticContext.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "memberExpressionFromStaticContext.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "memberExpressionFromStaticContext.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "memberExpressionFromStaticContext.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "memberExpressionFromStaticContext.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "memberExpressionFromStaticContext.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "memberExpressionFromStaticContext.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "memberExpressionFromStaticContext.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "memberExpressionFromStaticContext.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "memberExpressionFromStaticContext.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "memberExpressionFromStaticContext.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "memberExpressionFromStaticContext.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "memberExpressionFromStaticContext.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "memberExpressionFromStaticContext.ets"
+    },
+    "end": {
+      "line": 54,
+      "column": 1,
+      "program": "memberExpressionFromStaticContext.ets"
+    }
+  }
+}

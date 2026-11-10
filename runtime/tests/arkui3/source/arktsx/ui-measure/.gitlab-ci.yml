@@ -1,0 +1,37 @@
+test:ui-measure:
+  stage: test
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/ui-measure
+    - npm run test:all
+
+# The compiler-test gate itself: render the a2ui-browser case corpus and fail
+# on baseline drift. Baseline was blessed with l2 off (no ncnn weights in CI).
+measure:ui-measure:
+  stage: test
+  extends: .test
+  # Non-blocking until the baseline is re-blessed in the CI environment:
+  # geometry/pixel features drift across machines (fonts, DPI, SVG raster),
+  # so a locally-blessed baseline flaps in CI. Re-enable (drop allow_failure)
+  # after blessing with A2UI_MEASURE_UPDATE=1 npm run measure on the runner.
+  allow_failure: true
+  needs:
+    - install:root
+    - build:arkts-workspace
+    - generate
+    - build:native-workspace
+  script:
+    - cd arktsx/ui-measure
+    - npm run copy:deps
+    - npm run measure
+  artifacts:
+    when: on_failure
+    paths:
+      - arktsx/ui-measure/build/measure/
+    expire_in: 3 days

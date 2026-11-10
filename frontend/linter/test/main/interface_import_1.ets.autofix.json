@@ -1,0 +1,396 @@
+{
+    "copyright": [
+        "Copyright (c) 2026 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 60,
+            "column": 1,
+            "endLine": 64,
+            "endColumn": 2,
+            "problem": "ExtendDecoratorNotSupported",
+            "autofix": [
+                {
+                    "start": 1099,
+                    "end": 1169,
+                    "replacementText": "function cardStyle(this: TextAttribute): TextAttribute {\n    this.backgroundColor(Color.Green);\n    return this;\n}",
+                    "line": 60,
+                    "column": 1,
+                    "endLine": 64,
+                    "endColumn": 2
+                }
+            ],
+            "suggest": "",
+            "rule": "\"@Extend\" decorator is not supported (arkui-no-extend-decorator)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 66,
+            "column": 1,
+            "endLine": 69,
+            "endColumn": 2,
+            "problem": "AnimatableExtendDecoratorTransform",
+            "autofix": [
+                {
+                    "start": 1171,
+                    "end": 1256,
+                    "replacementText": "@AnimatableExtend\nfunction animatableWidth(this: ColumnAttribute, width: number): ColumnAttribute {\n    this.width(width);\n    return this;\n}",
+                    "line": 66,
+                    "column": 1,
+                    "endLine": 69,
+                    "endColumn": 2
+                }
+            ],
+            "suggest": "",
+            "rule": "\"@AnimatableExtend\" decorator should be transformed to use receiver (arkui-animatableextend-use-receiver)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 78,
+            "column": 16,
+            "endLine": 78,
+            "endColumn": 28,
+            "problem": "DoubleDollarBindingNotSupported",
+            "autofix": [
+                {
+                    "start": 1374,
+                    "end": 1386,
+                    "replacementText": "$$(this.value)",
+                    "line": 78,
+                    "column": 16,
+                    "endLine": 78,
+                    "endColumn": 28
+                }
+            ],
+            "suggest": "",
+            "rule": "\"$$\" for bidirectional data binding is not supported (arkui-no-$$-bidirectional-data-binding)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 2,
+            "endLine": 18,
+            "endColumn": 7,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Entry\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 2,
+            "endLine": 19,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Component\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 4,
+            "endLine": 21,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"State\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 4,
+            "endLine": 22,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"State\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 5,
+            "endLine": 25,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Column\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 7,
+            "endLine": 26,
+            "endColumn": 13,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Button\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 7,
+            "endLine": 36,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Text\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 49,
+            "column": 2,
+            "endLine": 49,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Component\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 51,
+            "column": 4,
+            "endLine": 51,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"State\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 5,
+            "endLine": 54,
+            "endColumn": 8,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Row\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 66,
+            "column": 2,
+            "endLine": 66,
+            "endColumn": 18,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"AnimatableExtend\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 2,
+            "endLine": 71,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Component\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 73,
+            "column": 4,
+            "endLine": 73,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"State\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 5,
+            "endLine": 76,
+            "endColumn": 8,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"Row\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 86,
+            "column": 36,
+            "endLine": 86,
+            "endColumn": 44,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 605,
+                    "end": 641,
+                    "replacementText": "import {\n  Slider,\n  Entry,\n  Component,\n  State,\n  Column,\n  Button,\n  Text,\n  Row,\n  TextAttribute,\n  ColumnAttribute,\n  AnimatableExtend,\n  $$,\n  ImageFit,\n} from '@kit.ArkUI';",
+                    "line": 86,
+                    "column": 36,
+                    "endLine": 86,
+                    "endColumn": 44
+                }
+            ],
+            "suggest": "",
+            "rule": "The ArkUI interface \"ImageFit\" should be imported before it is used (arkui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}

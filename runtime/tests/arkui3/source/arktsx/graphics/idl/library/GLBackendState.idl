@@ -1,0 +1,16 @@
+package GLBackendState;
+
+dictionary GLBackendState {
+    number RENDER_TARGET = 1;
+    number TEXTURE_BINDING = 2;
+    number VIEW = 4;
+    number BLEND = 8;
+    number MSAA_ENABLE = 16;
+    number VERTEX = 32;
+    number STENCIL = 64;
+    number PIXEL_STORE = 128;
+    number PROGRAM = 256;
+    number FIXED_FUNCTION = 512;
+    number MISC = 1024;
+    number PATH_RENDERING = 2048;
+};

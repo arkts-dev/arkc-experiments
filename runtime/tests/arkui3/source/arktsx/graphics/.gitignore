@@ -1,0 +1,7 @@
+node_modules
+build
+build-ohos-arm64
+prebuilt
+package-lock.json
+lib/generated
+*.ini

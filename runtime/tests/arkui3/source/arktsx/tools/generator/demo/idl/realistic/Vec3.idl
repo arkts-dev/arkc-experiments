@@ -1,0 +1,10 @@
+package Vec3;
+
+// 3D floating-point vector.  Used for positions, normals, and directions.
+// Expected buffer kind: Float32 (3 slots).
+[DataClass]
+interface Vec3 {
+    attribute f32 x;
+    attribute f32 y;
+    attribute f32 z;
+};

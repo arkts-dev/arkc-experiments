@@ -1,0 +1,666 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "lambda_infer_type_return_union.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "lambda_infer_type_return_union.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambda_infer_type_return_union.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "lambda_infer_type_return_union.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "lambda_infer_type_return_union.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 14,
+                      "program": "lambda_infer_type_return_union.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "lambda_infer_type_return_union.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 8,
+                                "program": "lambda_infer_type_return_union.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ArrowFunctionExpression",
+                            "function": {
+                              "type": "ScriptFunction",
+                              "id": null,
+                              "generator": false,
+                              "async": false,
+                              "expression": false,
+                              "params": [],
+                              "body": {
+                                "type": "BlockStatement",
+                                "statements": [
+                                  {
+                                    "type": "VariableDeclaration",
+                                    "declarations": [
+                                      {
+                                        "type": "VariableDeclarator",
+                                        "id": {
+                                          "type": "Identifier",
+                                          "name": "y",
+                                          "typeAnnotation": {
+                                            "type": "ETSUnionType",
+                                            "types": [
+                                              {
+                                                "type": "ETSTypeReference",
+                                                "part": {
+                                                  "type": "ETSTypeReferencePart",
+                                                  "name": {
+                                                    "type": "Identifier",
+                                                    "name": "Int",
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 18,
+                                                        "column": 15,
+                                                        "program": "lambda_infer_type_return_union.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 18,
+                                                        "column": 18,
+                                                        "program": "lambda_infer_type_return_union.ets"
+                                                      }
+                                                    }
+                                                  },
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 18,
+                                                      "column": 15,
+                                                      "program": "lambda_infer_type_return_union.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 18,
+                                                      "column": 18,
+                                                      "program": "lambda_infer_type_return_union.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 18,
+                                                    "column": 15,
+                                                    "program": "lambda_infer_type_return_union.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 18,
+                                                    "column": 18,
+                                                    "program": "lambda_infer_type_return_union.ets"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "ETSTypeReference",
+                                                "part": {
+                                                  "type": "ETSTypeReferencePart",
+                                                  "name": {
+                                                    "type": "Identifier",
+                                                    "name": "Double",
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 18,
+                                                        "column": 21,
+                                                        "program": "lambda_infer_type_return_union.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 18,
+                                                        "column": 27,
+                                                        "program": "lambda_infer_type_return_union.ets"
+                                                      }
+                                                    }
+                                                  },
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 18,
+                                                      "column": 21,
+                                                      "program": "lambda_infer_type_return_union.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 18,
+                                                      "column": 27,
+                                                      "program": "lambda_infer_type_return_union.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 18,
+                                                    "column": 21,
+                                                    "program": "lambda_infer_type_return_union.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 18,
+                                                    "column": 27,
+                                                    "program": "lambda_infer_type_return_union.ets"
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "loc": {
+                                              "start": {
+                                                "line": 18,
+                                                "column": 15,
+                                                "program": "lambda_infer_type_return_union.ets"
+                                              },
+                                              "end": {
+                                                "line": 18,
+                                                "column": 27,
+                                                "program": "lambda_infer_type_return_union.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 18,
+                                              "column": 11,
+                                              "program": "lambda_infer_type_return_union.ets"
+                                            },
+                                            "end": {
+                                              "line": 18,
+                                              "column": 12,
+                                              "program": "lambda_infer_type_return_union.ets"
+                                            }
+                                          }
+                                        },
+                                        "init": {
+                                          "type": "NumberLiteral",
+                                          "value": 2,
+                                          "loc": {
+                                            "start": {
+                                              "line": 18,
+                                              "column": 30,
+                                              "program": "lambda_infer_type_return_union.ets"
+                                            },
+                                            "end": {
+                                              "line": 18,
+                                              "column": 33,
+                                              "program": "lambda_infer_type_return_union.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 18,
+                                            "column": 11,
+                                            "program": "lambda_infer_type_return_union.ets"
+                                          },
+                                          "end": {
+                                            "line": 18,
+                                            "column": 33,
+                                            "program": "lambda_infer_type_return_union.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "kind": "let",
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 7,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 33,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "ReturnStatement",
+                                    "argument": {
+                                      "type": "Identifier",
+                                      "name": "y",
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 14,
+                                          "program": "lambda_infer_type_return_union.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 15,
+                                          "program": "lambda_infer_type_return_union.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 7,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 15,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 17,
+                                    "program": "lambda_infer_type_return_union.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 4,
+                                    "program": "lambda_infer_type_return_union.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 11,
+                                  "program": "lambda_infer_type_return_union.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 4,
+                                  "program": "lambda_infer_type_return_union.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "lambda_infer_type_return_union.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 4,
+                                "program": "lambda_infer_type_return_union.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "lambda_infer_type_return_union.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 4,
+                              "program": "lambda_infer_type_return_union.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 3,
+                          "program": "lambda_infer_type_return_union.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 4,
+                          "program": "lambda_infer_type_return_union.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "expected",
+                            "typeAnnotation": {
+                              "type": "ETSFunctionType",
+                              "params": [],
+                              "returnType": {
+                                "type": "ETSUnionType",
+                                "types": [
+                                  {
+                                    "type": "ETSTypeReference",
+                                    "part": {
+                                      "type": "ETSTypeReferencePart",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Int",
+                                        "loc": {
+                                          "start": {
+                                            "line": 21,
+                                            "column": 24,
+                                            "program": "lambda_infer_type_return_union.ets"
+                                          },
+                                          "end": {
+                                            "line": 21,
+                                            "column": 27,
+                                            "program": "lambda_infer_type_return_union.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 21,
+                                          "column": 24,
+                                          "program": "lambda_infer_type_return_union.ets"
+                                        },
+                                        "end": {
+                                          "line": 21,
+                                          "column": 27,
+                                          "program": "lambda_infer_type_return_union.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 24,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 27,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "ETSTypeReference",
+                                    "part": {
+                                      "type": "ETSTypeReferencePart",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Double",
+                                        "loc": {
+                                          "start": {
+                                            "line": 21,
+                                            "column": 30,
+                                            "program": "lambda_infer_type_return_union.ets"
+                                          },
+                                          "end": {
+                                            "line": 21,
+                                            "column": 36,
+                                            "program": "lambda_infer_type_return_union.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 21,
+                                          "column": 30,
+                                          "program": "lambda_infer_type_return_union.ets"
+                                        },
+                                        "end": {
+                                          "line": 21,
+                                          "column": 36,
+                                          "program": "lambda_infer_type_return_union.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 30,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 36,
+                                        "program": "lambda_infer_type_return_union.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 24,
+                                    "program": "lambda_infer_type_return_union.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 36,
+                                    "program": "lambda_infer_type_return_union.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 18,
+                                  "program": "lambda_infer_type_return_union.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 36,
+                                  "program": "lambda_infer_type_return_union.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 7,
+                                "program": "lambda_infer_type_return_union.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 15,
+                                "program": "lambda_infer_type_return_union.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 39,
+                                "program": "lambda_infer_type_return_union.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 40,
+                                "program": "lambda_infer_type_return_union.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 7,
+                              "program": "lambda_infer_type_return_union.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 40,
+                              "program": "lambda_infer_type_return_union.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 3,
+                          "program": "lambda_infer_type_return_union.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 40,
+                          "program": "lambda_infer_type_return_union.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "lambda_infer_type_return_union.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 2,
+                      "program": "lambda_infer_type_return_union.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "lambda_infer_type_return_union.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 2,
+                    "program": "lambda_infer_type_return_union.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "lambda_infer_type_return_union.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 2,
+                  "program": "lambda_infer_type_return_union.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "lambda_infer_type_return_union.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 2,
+                "program": "lambda_infer_type_return_union.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "lambda_infer_type_return_union.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "lambda_infer_type_return_union.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "lambda_infer_type_return_union.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "lambda_infer_type_return_union.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "lambda_infer_type_return_union.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "lambda_infer_type_return_union.ets"
+    }
+  }
+}

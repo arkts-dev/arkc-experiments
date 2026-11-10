@@ -1,0 +1,13 @@
+package S_AllPointer;
+
+// TESTS: Only pointer-sized (native handle) fields.
+// Pointer fields are "n8p" in the voting stat → 64-bit bucket wins.
+// Expected buffer kind: Int64.
+// Total slots: 4 Int64.
+[DataClass]
+interface S_AllPointer {
+    attribute i64 native_a;
+    attribute i64 native_b;
+    attribute i64 native_c;
+    attribute i64 native_d;
+};

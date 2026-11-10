@@ -1,0 +1,5 @@
+# vendored ncnn weights — fetched, never committed (462 MB fp32)
+# layout: models/<name>/<version>/{model.param,model.bin,manifest.json}
+*.param
+*.bin
+!*/manifest.json

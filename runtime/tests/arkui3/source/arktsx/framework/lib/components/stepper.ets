@@ -1,0 +1,236 @@
+/*
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { memo } from 'arkui.incremental.runtime.annotations'
+import {
+    mutableState,
+    MutableState,
+    remember,
+} from "arkui.incremental.runtime"
+
+import {
+    Style
+} from "./style"
+import {
+    Component,
+    UseComponentInfo,
+    UseStyle,
+    UseLayout,
+    OnClick,
+    OnPointerDown,
+    OnPointerUp,
+    OnPointerEnter,
+    OnPointerLeave,
+} from "./component"
+import {
+    Flow,
+    Column,
+    OrientedFlowStyle
+} from "../layout/flow"
+import {
+    Orientation
+} from "../layout/policy"
+import {
+    Alignment
+} from "../layout/alignment"
+import {
+    SizePolicy
+} from "../layout/policy"
+import {
+    Text
+} from "./text"
+import {
+    ThemeStyle,
+    AmbientTheme,
+} from "../theme/theme"
+import {
+    Color,
+} from "../graphics/color"
+
+// Enums from koala-ui Stepper (keep for compatibility)
+export enum StepperViewType { Pill, Simple, Fielded }
+export enum StepperCounterViewType { None, Regular, Slashed }
+export enum StepperButtonPosition { OnSides, OnRightSide, OnLeftSide }
+export enum StepperButtonIcon { Arrows, PlusMinus }
+export enum StepperButtonFill { Fill, None }
+
+// StepperIcons interface
+export interface StepperIcons {
+    arrow?: string
+    plus?: string
+    minus?: string
+}
+
+// StepperStyle class
+export interface StepperStyle extends Style {
+    orientation?: Orientation
+    viewType?: StepperViewType
+    counterViewType?: StepperCounterViewType
+    buttonPosition?: StepperButtonPosition
+    buttonIcon?: StepperButtonIcon
+    buttonFill?: StepperButtonFill
+    value?: int
+    minValue?: int
+    maxValue?: int
+    step?: int
+    state?: StepperState
+    icons?: StepperIcons
+    onDecrement?: (value: int) => void
+    onIncrement?: (value: int) => void
+}
+
+// StepperState class
+export class StepperState {
+    private _value: MutableState<int>
+
+    constructor(value: int = 0) {
+        this._value = mutableState<int>(value)
+    }
+
+    public set value(newValue: int) {
+        this._value.value = newValue
+    }
+
+    public get value(): int {
+        return this._value.value
+    }
+}
+
+/**
+ * @param value - initial value of the state (0 by default)
+ * @returns slider state remembered in the current memo-context
+ * @memo
+ */
+@memo
+export function rememberStepperState(value: int = 0): StepperState {
+    return remember(() => new StepperState(value))
+}
+
+/**
+ * Main Stepper component - simplified version
+ * @memo
+ */
+@memo
+export function Stepper(
+    style?: StepperStyle,
+): void {
+    const state = style?.state ?? rememberStepperState(style?.value ?? 0)
+    const orientation = style?.orientation ?? Orientation.Horizontal
+
+    // Decrement action
+    const decrement = () => {
+        let step = style?.step ?? 1
+        state.value -= step
+        const minValue = style?.minValue
+        if (minValue !== undefined && minValue > state.value) {
+            state.value = minValue
+        }
+        console.log("Stepper decrement:", state.value)
+        style?.onDecrement?.(state.value)
+    }
+
+    // Increment action
+    const increment = () => {
+        let step = style?.step ?? 1
+        state.value += step
+        const maxValue = style?.maxValue
+        if (maxValue !== undefined && maxValue < state.value) {
+            state.value = maxValue
+        }
+        console.log("Stepper increment:", state.value)
+        style?.onIncrement?.(state.value)
+    }
+
+    // Determine button icons based on style
+    const iconType = style?.buttonIcon ?? StepperButtonIcon.PlusMinus
+    let decrementIcon = "-"
+    let incrementIcon = "+"
+    if (iconType === StepperButtonIcon.Arrows) {
+        if (orientation === Orientation.Horizontal) {
+            decrementIcon = "←"
+            incrementIcon = "→"
+        } else {
+            decrementIcon = "↓"
+            incrementIcon = "↑"
+        }
+    }
+
+    Flow({
+        orientation: orientation,
+        contentGap: AmbientTheme().spacing.md,
+        contentAlignment: Alignment.Center,
+        sizePolicy: SizePolicy.Wrapped,
+    }, () => {
+        UseComponentInfo({ name: "Stepper" })
+        // Decrement button
+        const minValue = style?.minValue
+        const isDecrementDisabled = () => minValue !== undefined && state.value <= minValue!
+        Column({
+            width: 40,
+            height: 40,
+            alignment: Alignment.Center,
+            contentAlignment: Alignment.Center,
+            backgroundColor: isDecrementDisabled() ? Color.Gray : Color.LightGray,
+        }, () => {
+            Text(decrementIcon, {
+                fontSize: 16,
+                color: isDecrementDisabled() ? Color.DarkGray : Color.Black,
+                alignment: Alignment.Center
+            })
+            OnClick(() => {
+                if (!isDecrementDisabled()) {
+                    decrement()
+                }
+            })
+        })
+
+        // Counter display
+        Column({
+            width: 60,
+            height: 40,
+            alignment: Alignment.Center,
+            contentAlignment: Alignment.Center,
+        }, () => {
+            Text("" + state.value, {
+                fontSize: 16,
+                // color: AmbientTheme().colors.onSurface,
+                alignment: Alignment.Center,
+            })
+        })
+
+        // Increment button
+        const maxValue = style?.maxValue
+        const isIncrementDisabled = () => maxValue !== undefined && state.value >= maxValue!
+        Column({
+            width: 40,
+            height: 40,
+            alignment: Alignment.Center,
+            contentAlignment: Alignment.Center,
+            backgroundColor: isIncrementDisabled() ? Color.Gray : Color.LightGray,
+        }, () => {
+            Text(incrementIcon, {
+                fontSize: 16,
+                color: isIncrementDisabled() ? Color.DarkGray : Color.Black,
+                alignment: Alignment.Center,
+            })
+            OnClick(() => {
+                if (!isIncrementDisabled()) {
+                    increment()
+                }
+            })
+        })
+    })
+}
+

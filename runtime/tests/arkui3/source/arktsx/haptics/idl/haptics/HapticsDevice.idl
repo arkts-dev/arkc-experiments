@@ -1,0 +1,61 @@
+package Haptics;
+
+// Single physical vibrator channel. Wrapped by the hand-written Haptics
+// facade in lib/haptics.ets for idiomatic ArkTS use (proper arrays, semantic
+// haptics vocabulary, null-safety).
+//
+// One HapticsDevice = one hardware vibrator. Use selectDevice() to switch.
+//
+// Usage (via facade):
+//   let h = Haptics.create()
+//   if (h.isSupported())
+//     h.vibrate(200)                    // 200ms buzz
+//     h.vibratePattern([30, 50, 30])    // on/off/on pattern
+//   h.stop()
+
+[Entity=Class]
+interface HapticsDevice {
+    // Create a device handle targeting the default platform vibrator.
+    static HapticsDevice create();
+
+    // --- Capability queries ---
+
+    // Whether vibration hardware is present and usable.
+    boolean isSupported();
+    // Whether amplitude can be controlled (setAmplitude is meaningful).
+    boolean hasAmplitudeControl();
+
+    // --- Vibration ---
+
+    // One-shot vibration for durationMs milliseconds.
+    // Calling again replaces any running vibration.
+    void vibrate(i32 durationMs);
+
+    // Pattern vibration: alternating [on, off, on, off, ...] durations in ms.
+    // repeat: -1 = play once, 0 = loop from start, N = restart from pattern[N] on loop.
+    void vibratePattern(sequence<i32> pattern, i32 repeat);
+
+    // --- Amplitude ---
+
+    // Set vibration amplitude (0.0 = off, 1.0 = full). No-op if !hasAmplitudeControl().
+    void setAmplitude(f32 amplitude);
+
+    // --- Lifecycle ---
+
+    // Cancel any running vibration immediately. Idempotent.
+    void stop();
+
+    // --- Device enumeration ---
+
+    // Number of vibrators available on this device.
+    static i32 getDeviceCount();
+    // Platform-specific identifier for vibrator at index (e.g. "0", "vibrator_1").
+    static String getDeviceId(i32 index);
+    // Select vibrator by index. Call before vibrate(). -1 = default.
+    void selectDevice(i32 index);
+
+    // Platform context initialization — called once during startup.
+    // On Android: seeds JNI VM cache from ForeignContext (JavaVM*, jobject Activity).
+    // On other platforms: no-op.
+    static void setForeignContext(pointer environment, pointer appContext);
+};

@@ -1,0 +1,25 @@
+name: arktsx.a2ui.billboard
+version: 0.0.1+devel
+resolution: workspace
+
+targets:
+  lib: {}
+  demo: {}
+  test: {}
+
+dependencies:
+  "@koalaui/common": 1.5.0-dev.78036-10034
+  "@koalaui/compat": 1.5.0-dev.78036-10034
+  "@koalaui/interop": 1.5.0-dev.78036-10034
+  "@koalaui/runtime": 1.5.0-dev.78036-10034
+  arktsx.ui: "*"
+  arktsx.graphics: "*"
+  arktsx.io: "*"
+  arktsx.libc: "*"
+  arktsx.utils: "*"
+  arktsx.http-client: "*"
+  arktsx.a2ui: "*"
+  arktsx.preso: "*"
+  arktsx.scene: "*"
+devDependencies:
+  "@koalaui/harness": 1.5.0-dev.78036-10034

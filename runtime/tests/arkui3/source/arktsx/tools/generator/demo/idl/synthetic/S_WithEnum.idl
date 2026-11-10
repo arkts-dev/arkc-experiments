@@ -1,0 +1,15 @@
+package S_WithEnum;
+import SColor.SColor as SColor;
+import Easing.Easing as Easing;
+
+// TESTS: Mix of scalar fields and enum fields.
+// Enum fields are stored as i32; this class should pick Int32 buffer.
+// Expected buffer kind: Int32.
+// Total slots: 4.
+[DataClass]
+interface S_WithEnum {
+    attribute i32    x;
+    attribute i32    y;
+    attribute SColor color;
+    attribute Easing easing;
+};

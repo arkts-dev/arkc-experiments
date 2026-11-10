@@ -1,0 +1,10 @@
+package paragraph.RectHeightMode;
+
+dictionary RectHeightMode {
+    number TIGHT = 0;
+    number MAX = 1;
+    number INCLUDE_LINE_SPACING_MIDDLE = 2;
+    number INCLUDE_LINE_SPACING_TOP = 3;
+    number INCLUDE_LINE_SPACING_BOTTOM = 4;
+    number STRUT = 5;
+};

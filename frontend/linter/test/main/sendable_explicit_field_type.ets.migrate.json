@@ -1,0 +1,2778 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 41,
+            "column": 23,
+            "endLine": 41,
+            "endColumn": 28,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 48,
+            "column": 44,
+            "endLine": 48,
+            "endColumn": 59,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 55,
+            "column": 28,
+            "endLine": 55,
+            "endColumn": 33,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 49,
+            "endLine": 62,
+            "endColumn": 64,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 34,
+            "endLine": 69,
+            "endColumn": 39,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 55,
+            "endLine": 76,
+            "endColumn": 70,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 83,
+            "column": 36,
+            "endLine": 83,
+            "endColumn": 41,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 90,
+            "column": 57,
+            "endLine": 90,
+            "endColumn": 72,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 98,
+            "column": 24,
+            "endLine": 98,
+            "endColumn": 29,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 105,
+            "column": 45,
+            "endLine": 105,
+            "endColumn": 60,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 113,
+            "column": 37,
+            "endLine": 113,
+            "endColumn": 42,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 120,
+            "column": 58,
+            "endLine": 120,
+            "endColumn": 73,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 128,
+            "column": 34,
+            "endLine": 128,
+            "endColumn": 39,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 135,
+            "column": 55,
+            "endLine": 135,
+            "endColumn": 70,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 143,
+            "column": 42,
+            "endLine": 143,
+            "endColumn": 47,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 150,
+            "column": 57,
+            "endLine": 150,
+            "endColumn": 72,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 5,
+            "endLine": 39,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 40,
+            "column": 5,
+            "endLine": 40,
+            "endColumn": 53,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 5,
+            "endLine": 41,
+            "endColumn": 35,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 5,
+            "endLine": 42,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 14,
+            "endLine": 42,
+            "endColumn": 17,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 43,
+            "column": 5,
+            "endLine": 43,
+            "endColumn": 32,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 46,
+            "column": 5,
+            "endLine": 46,
+            "endColumn": 52,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 46,
+            "column": 26,
+            "endLine": 46,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 48,
+            "column": 5,
+            "endLine": 48,
+            "endColumn": 62,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 53,
+            "column": 5,
+            "endLine": 53,
+            "endColumn": 42,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 5,
+            "endLine": 54,
+            "endColumn": 58,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 55,
+            "column": 5,
+            "endLine": 55,
+            "endColumn": 40,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 5,
+            "endLine": 56,
+            "endColumn": 42,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
+            "column": 19,
+            "endLine": 56,
+            "endColumn": 22,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
+            "column": 5,
+            "endLine": 57,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 5,
+            "endLine": 60,
+            "endColumn": 57,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 31,
+            "endLine": 60,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 5,
+            "endLine": 62,
+            "endColumn": 67,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 67,
+            "column": 5,
+            "endLine": 67,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 5,
+            "endLine": 68,
+            "endColumn": 64,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 5,
+            "endLine": 69,
+            "endColumn": 46,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 5,
+            "endLine": 70,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 25,
+            "endLine": 70,
+            "endColumn": 28,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 5,
+            "endLine": 71,
+            "endColumn": 43,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 5,
+            "endLine": 74,
+            "endColumn": 63,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 37,
+            "endLine": 74,
+            "endColumn": 38,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 5,
+            "endLine": 76,
+            "endColumn": 73,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 81,
+            "column": 5,
+            "endLine": 81,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 82,
+            "column": 5,
+            "endLine": 82,
+            "endColumn": 66,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 83,
+            "column": 5,
+            "endLine": 83,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 84,
+            "column": 5,
+            "endLine": 84,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 84,
+            "column": 27,
+            "endLine": 84,
+            "endColumn": 30,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 85,
+            "column": 5,
+            "endLine": 85,
+            "endColumn": 45,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 5,
+            "endLine": 88,
+            "endColumn": 65,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 39,
+            "endLine": 88,
+            "endColumn": 40,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 90,
+            "column": 5,
+            "endLine": 90,
+            "endColumn": 75,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 96,
+            "column": 5,
+            "endLine": 96,
+            "endColumn": 38,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 97,
+            "column": 5,
+            "endLine": 97,
+            "endColumn": 57,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 98,
+            "column": 5,
+            "endLine": 98,
+            "endColumn": 36,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 99,
+            "column": 5,
+            "endLine": 99,
+            "endColumn": 68,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 103,
+            "column": 5,
+            "endLine": 103,
+            "endColumn": 45,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 103,
+            "column": 19,
+            "endLine": 103,
+            "endColumn": 20,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 105,
+            "column": 5,
+            "endLine": 105,
+            "endColumn": 63,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 111,
+            "column": 5,
+            "endLine": 111,
+            "endColumn": 51,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 112,
+            "column": 5,
+            "endLine": 112,
+            "endColumn": 70,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 113,
+            "column": 5,
+            "endLine": 113,
+            "endColumn": 49,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 114,
+            "column": 5,
+            "endLine": 114,
+            "endColumn": 34,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 114,
+            "column": 17,
+            "endLine": 114,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 118,
+            "column": 5,
+            "endLine": 118,
+            "endColumn": 46,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 118,
+            "column": 20,
+            "endLine": 118,
+            "endColumn": 21,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 120,
+            "column": 5,
+            "endLine": 120,
+            "endColumn": 76,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 126,
+            "column": 5,
+            "endLine": 126,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 127,
+            "column": 5,
+            "endLine": 127,
+            "endColumn": 67,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 128,
+            "column": 5,
+            "endLine": 128,
+            "endColumn": 46,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 129,
+            "column": 5,
+            "endLine": 129,
+            "endColumn": 43,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 129,
+            "column": 26,
+            "endLine": 129,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 133,
+            "column": 5,
+            "endLine": 133,
+            "endColumn": 55,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 133,
+            "column": 29,
+            "endLine": 133,
+            "endColumn": 30,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 135,
+            "column": 5,
+            "endLine": 135,
+            "endColumn": 73,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 138,
+            "column": 5,
+            "endLine": 138,
+            "endColumn": 43,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 139,
+            "column": 5,
+            "endLine": 139,
+            "endColumn": 38,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 140,
+            "column": 5,
+            "endLine": 140,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 141,
+            "column": 5,
+            "endLine": 141,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 142,
+            "column": 5,
+            "endLine": 142,
+            "endColumn": 69,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 143,
+            "column": 5,
+            "endLine": 143,
+            "endColumn": 54,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 144,
+            "column": 5,
+            "endLine": 144,
+            "endColumn": 45,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 144,
+            "column": 28,
+            "endLine": 144,
+            "endColumn": 29,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 148,
+            "column": 5,
+            "endLine": 148,
+            "endColumn": 57,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 148,
+            "column": 31,
+            "endLine": 148,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 150,
+            "column": 5,
+            "endLine": 150,
+            "endColumn": 75,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 166,
+            "column": 23,
+            "endLine": 166,
+            "endColumn": 28,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 173,
+            "column": 44,
+            "endLine": 173,
+            "endColumn": 59,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 180,
+            "column": 28,
+            "endLine": 180,
+            "endColumn": 33,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 187,
+            "column": 49,
+            "endLine": 187,
+            "endColumn": 64,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 194,
+            "column": 34,
+            "endLine": 194,
+            "endColumn": 39,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 201,
+            "column": 55,
+            "endLine": 201,
+            "endColumn": 70,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 208,
+            "column": 36,
+            "endLine": 208,
+            "endColumn": 41,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 215,
+            "column": 57,
+            "endLine": 215,
+            "endColumn": 72,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 223,
+            "column": 24,
+            "endLine": 223,
+            "endColumn": 29,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 230,
+            "column": 45,
+            "endLine": 230,
+            "endColumn": 60,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 238,
+            "column": 37,
+            "endLine": 238,
+            "endColumn": 42,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 245,
+            "column": 58,
+            "endLine": 245,
+            "endColumn": 73,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 253,
+            "column": 34,
+            "endLine": 253,
+            "endColumn": 39,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 260,
+            "column": 55,
+            "endLine": 260,
+            "endColumn": 70,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 268,
+            "column": 42,
+            "endLine": 268,
+            "endColumn": 47,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 275,
+            "column": 57,
+            "endLine": 275,
+            "endColumn": 72,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 164,
+            "column": 5,
+            "endLine": 164,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 165,
+            "column": 5,
+            "endLine": 165,
+            "endColumn": 53,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 166,
+            "column": 5,
+            "endLine": 166,
+            "endColumn": 35,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 167,
+            "column": 5,
+            "endLine": 167,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 167,
+            "column": 14,
+            "endLine": 167,
+            "endColumn": 17,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 168,
+            "column": 5,
+            "endLine": 168,
+            "endColumn": 32,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 171,
+            "column": 5,
+            "endLine": 171,
+            "endColumn": 52,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 171,
+            "column": 26,
+            "endLine": 171,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 173,
+            "column": 5,
+            "endLine": 173,
+            "endColumn": 62,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 178,
+            "column": 5,
+            "endLine": 178,
+            "endColumn": 42,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 179,
+            "column": 5,
+            "endLine": 179,
+            "endColumn": 58,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 180,
+            "column": 5,
+            "endLine": 180,
+            "endColumn": 40,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 181,
+            "column": 5,
+            "endLine": 181,
+            "endColumn": 42,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 181,
+            "column": 19,
+            "endLine": 181,
+            "endColumn": 22,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 182,
+            "column": 5,
+            "endLine": 182,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 185,
+            "column": 5,
+            "endLine": 185,
+            "endColumn": 57,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 185,
+            "column": 31,
+            "endLine": 185,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 187,
+            "column": 5,
+            "endLine": 187,
+            "endColumn": 67,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 192,
+            "column": 5,
+            "endLine": 192,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 193,
+            "column": 5,
+            "endLine": 193,
+            "endColumn": 64,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 194,
+            "column": 5,
+            "endLine": 194,
+            "endColumn": 46,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 195,
+            "column": 5,
+            "endLine": 195,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 195,
+            "column": 25,
+            "endLine": 195,
+            "endColumn": 28,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 196,
+            "column": 5,
+            "endLine": 196,
+            "endColumn": 43,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 199,
+            "column": 5,
+            "endLine": 199,
+            "endColumn": 63,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 199,
+            "column": 37,
+            "endLine": 199,
+            "endColumn": 38,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 201,
+            "column": 5,
+            "endLine": 201,
+            "endColumn": 73,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 206,
+            "column": 5,
+            "endLine": 206,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 207,
+            "column": 5,
+            "endLine": 207,
+            "endColumn": 66,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 208,
+            "column": 5,
+            "endLine": 208,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 209,
+            "column": 5,
+            "endLine": 209,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 209,
+            "column": 27,
+            "endLine": 209,
+            "endColumn": 30,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 210,
+            "column": 5,
+            "endLine": 210,
+            "endColumn": 45,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 213,
+            "column": 5,
+            "endLine": 213,
+            "endColumn": 65,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 213,
+            "column": 39,
+            "endLine": 213,
+            "endColumn": 40,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 215,
+            "column": 5,
+            "endLine": 215,
+            "endColumn": 75,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 221,
+            "column": 5,
+            "endLine": 221,
+            "endColumn": 38,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 222,
+            "column": 5,
+            "endLine": 222,
+            "endColumn": 57,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 223,
+            "column": 5,
+            "endLine": 223,
+            "endColumn": 36,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 224,
+            "column": 5,
+            "endLine": 224,
+            "endColumn": 68,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 228,
+            "column": 5,
+            "endLine": 228,
+            "endColumn": 45,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 228,
+            "column": 19,
+            "endLine": 228,
+            "endColumn": 20,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 230,
+            "column": 5,
+            "endLine": 230,
+            "endColumn": 63,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 236,
+            "column": 5,
+            "endLine": 236,
+            "endColumn": 51,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 237,
+            "column": 5,
+            "endLine": 237,
+            "endColumn": 70,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 238,
+            "column": 5,
+            "endLine": 238,
+            "endColumn": 49,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 239,
+            "column": 5,
+            "endLine": 239,
+            "endColumn": 34,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 239,
+            "column": 17,
+            "endLine": 239,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 243,
+            "column": 5,
+            "endLine": 243,
+            "endColumn": 46,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 243,
+            "column": 20,
+            "endLine": 243,
+            "endColumn": 21,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 245,
+            "column": 5,
+            "endLine": 245,
+            "endColumn": 76,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 251,
+            "column": 5,
+            "endLine": 251,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 252,
+            "column": 5,
+            "endLine": 252,
+            "endColumn": 67,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 253,
+            "column": 5,
+            "endLine": 253,
+            "endColumn": 46,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 254,
+            "column": 5,
+            "endLine": 254,
+            "endColumn": 43,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 254,
+            "column": 26,
+            "endLine": 254,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 258,
+            "column": 5,
+            "endLine": 258,
+            "endColumn": 55,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 258,
+            "column": 29,
+            "endLine": 258,
+            "endColumn": 30,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 260,
+            "column": 5,
+            "endLine": 260,
+            "endColumn": 73,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 263,
+            "column": 5,
+            "endLine": 263,
+            "endColumn": 43,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 264,
+            "column": 5,
+            "endLine": 264,
+            "endColumn": 38,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 265,
+            "column": 5,
+            "endLine": 265,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 266,
+            "column": 5,
+            "endLine": 266,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 267,
+            "column": 5,
+            "endLine": 267,
+            "endColumn": 69,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 268,
+            "column": 5,
+            "endLine": 268,
+            "endColumn": 54,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 269,
+            "column": 5,
+            "endLine": 269,
+            "endColumn": 45,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 269,
+            "column": 28,
+            "endLine": 269,
+            "endColumn": 29,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 273,
+            "column": 5,
+            "endLine": 273,
+            "endColumn": 57,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 273,
+            "column": 31,
+            "endLine": 273,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 275,
+            "column": 5,
+            "endLine": 275,
+            "endColumn": 75,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 288,
+            "column": 23,
+            "endLine": 288,
+            "endColumn": 28,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 295,
+            "column": 44,
+            "endLine": 295,
+            "endColumn": 59,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 302,
+            "column": 28,
+            "endLine": 302,
+            "endColumn": 33,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 309,
+            "column": 49,
+            "endLine": 309,
+            "endColumn": 64,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 316,
+            "column": 34,
+            "endLine": 316,
+            "endColumn": 39,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 323,
+            "column": 55,
+            "endLine": 323,
+            "endColumn": 70,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 330,
+            "column": 36,
+            "endLine": 330,
+            "endColumn": 41,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 337,
+            "column": 57,
+            "endLine": 337,
+            "endColumn": 72,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 345,
+            "column": 24,
+            "endLine": 345,
+            "endColumn": 29,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 352,
+            "column": 45,
+            "endLine": 352,
+            "endColumn": 60,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 360,
+            "column": 37,
+            "endLine": 360,
+            "endColumn": 42,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 367,
+            "column": 58,
+            "endLine": 367,
+            "endColumn": 73,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 375,
+            "column": 34,
+            "endLine": 375,
+            "endColumn": 39,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 382,
+            "column": 55,
+            "endLine": 382,
+            "endColumn": 70,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 390,
+            "column": 42,
+            "endLine": 390,
+            "endColumn": 47,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 397,
+            "column": 57,
+            "endLine": 397,
+            "endColumn": 72,
+            "problem": "SendableCapturedVars",
+            "suggest": "",
+            "rule": "Only imported variables can be captured by \"Sendable\" class (arkts-sendable-imported-variables)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 286,
+            "column": 5,
+            "endLine": 286,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 287,
+            "column": 5,
+            "endLine": 287,
+            "endColumn": 53,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 288,
+            "column": 5,
+            "endLine": 288,
+            "endColumn": 35,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 289,
+            "column": 5,
+            "endLine": 289,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 289,
+            "column": 14,
+            "endLine": 289,
+            "endColumn": 17,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 290,
+            "column": 5,
+            "endLine": 290,
+            "endColumn": 32,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 293,
+            "column": 5,
+            "endLine": 293,
+            "endColumn": 52,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 293,
+            "column": 26,
+            "endLine": 293,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 295,
+            "column": 5,
+            "endLine": 295,
+            "endColumn": 62,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 300,
+            "column": 5,
+            "endLine": 300,
+            "endColumn": 42,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 301,
+            "column": 5,
+            "endLine": 301,
+            "endColumn": 58,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 302,
+            "column": 5,
+            "endLine": 302,
+            "endColumn": 40,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 303,
+            "column": 5,
+            "endLine": 303,
+            "endColumn": 42,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 303,
+            "column": 19,
+            "endLine": 303,
+            "endColumn": 22,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 304,
+            "column": 5,
+            "endLine": 304,
+            "endColumn": 37,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 307,
+            "column": 5,
+            "endLine": 307,
+            "endColumn": 57,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 307,
+            "column": 31,
+            "endLine": 307,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 309,
+            "column": 5,
+            "endLine": 309,
+            "endColumn": 67,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 314,
+            "column": 5,
+            "endLine": 314,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 315,
+            "column": 5,
+            "endLine": 315,
+            "endColumn": 64,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 316,
+            "column": 5,
+            "endLine": 316,
+            "endColumn": 46,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 317,
+            "column": 5,
+            "endLine": 317,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 317,
+            "column": 25,
+            "endLine": 317,
+            "endColumn": 28,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 318,
+            "column": 5,
+            "endLine": 318,
+            "endColumn": 43,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 321,
+            "column": 5,
+            "endLine": 321,
+            "endColumn": 63,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 321,
+            "column": 37,
+            "endLine": 321,
+            "endColumn": 38,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 323,
+            "column": 5,
+            "endLine": 323,
+            "endColumn": 73,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 328,
+            "column": 5,
+            "endLine": 328,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 329,
+            "column": 5,
+            "endLine": 329,
+            "endColumn": 66,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 330,
+            "column": 5,
+            "endLine": 330,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 331,
+            "column": 5,
+            "endLine": 331,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 331,
+            "column": 27,
+            "endLine": 331,
+            "endColumn": 30,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 332,
+            "column": 5,
+            "endLine": 332,
+            "endColumn": 45,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 335,
+            "column": 5,
+            "endLine": 335,
+            "endColumn": 65,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 335,
+            "column": 39,
+            "endLine": 335,
+            "endColumn": 40,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 337,
+            "column": 5,
+            "endLine": 337,
+            "endColumn": 75,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 343,
+            "column": 5,
+            "endLine": 343,
+            "endColumn": 38,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 344,
+            "column": 5,
+            "endLine": 344,
+            "endColumn": 57,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 345,
+            "column": 5,
+            "endLine": 345,
+            "endColumn": 36,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 346,
+            "column": 5,
+            "endLine": 346,
+            "endColumn": 69,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 350,
+            "column": 5,
+            "endLine": 350,
+            "endColumn": 45,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 350,
+            "column": 19,
+            "endLine": 350,
+            "endColumn": 20,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 352,
+            "column": 5,
+            "endLine": 352,
+            "endColumn": 63,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 358,
+            "column": 5,
+            "endLine": 358,
+            "endColumn": 51,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 359,
+            "column": 5,
+            "endLine": 359,
+            "endColumn": 70,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 360,
+            "column": 5,
+            "endLine": 360,
+            "endColumn": 49,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 361,
+            "column": 5,
+            "endLine": 361,
+            "endColumn": 34,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 361,
+            "column": 17,
+            "endLine": 361,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 365,
+            "column": 5,
+            "endLine": 365,
+            "endColumn": 46,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 365,
+            "column": 20,
+            "endLine": 365,
+            "endColumn": 21,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 367,
+            "column": 5,
+            "endLine": 367,
+            "endColumn": 76,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 373,
+            "column": 5,
+            "endLine": 373,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 374,
+            "column": 5,
+            "endLine": 374,
+            "endColumn": 67,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 375,
+            "column": 5,
+            "endLine": 375,
+            "endColumn": 46,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 376,
+            "column": 5,
+            "endLine": 376,
+            "endColumn": 43,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 376,
+            "column": 26,
+            "endLine": 376,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 380,
+            "column": 5,
+            "endLine": 380,
+            "endColumn": 55,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 380,
+            "column": 29,
+            "endLine": 380,
+            "endColumn": 30,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 382,
+            "column": 5,
+            "endLine": 382,
+            "endColumn": 73,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 385,
+            "column": 5,
+            "endLine": 385,
+            "endColumn": 43,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 386,
+            "column": 5,
+            "endLine": 386,
+            "endColumn": 38,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 387,
+            "column": 5,
+            "endLine": 387,
+            "endColumn": 48,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 388,
+            "column": 5,
+            "endLine": 388,
+            "endColumn": 50,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 389,
+            "column": 5,
+            "endLine": 389,
+            "endColumn": 69,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 390,
+            "column": 5,
+            "endLine": 390,
+            "endColumn": 54,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 391,
+            "column": 5,
+            "endLine": 391,
+            "endColumn": 45,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 391,
+            "column": 28,
+            "endLine": 391,
+            "endColumn": 29,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 395,
+            "column": 5,
+            "endLine": 395,
+            "endColumn": 57,
+            "problem": "SendableExplicitFieldType",
+            "suggest": "",
+            "rule": "Field in sendable class must have type annotation (arkts-sendable-explicit-field-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 395,
+            "column": 31,
+            "endLine": 395,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 397,
+            "column": 5,
+            "endLine": 397,
+            "endColumn": 75,
+            "problem": "SendablePropType",
+            "suggest": "",
+            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 410,
+            "column": 14,
+            "endLine": 410,
+            "endColumn": 17,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 414,
+            "column": 26,
+            "endLine": 414,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 424,
+            "column": 19,
+            "endLine": 424,
+            "endColumn": 22,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 428,
+            "column": 31,
+            "endLine": 428,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 438,
+            "column": 25,
+            "endLine": 438,
+            "endColumn": 28,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 442,
+            "column": 37,
+            "endLine": 442,
+            "endColumn": 38,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 452,
+            "column": 27,
+            "endLine": 452,
+            "endColumn": 30,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 456,
+            "column": 39,
+            "endLine": 456,
+            "endColumn": 40,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 470,
+            "column": 19,
+            "endLine": 470,
+            "endColumn": 20,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 480,
+            "column": 17,
+            "endLine": 480,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 484,
+            "column": 20,
+            "endLine": 484,
+            "endColumn": 21,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 494,
+            "column": 26,
+            "endLine": 494,
+            "endColumn": 27,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 498,
+            "column": 29,
+            "endLine": 498,
+            "endColumn": 30,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 508,
+            "column": 28,
+            "endLine": 508,
+            "endColumn": 29,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 512,
+            "column": 31,
+            "endLine": 512,
+            "endColumn": 32,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 524,
+            "column": 14,
+            "endLine": 524,
+            "endColumn": 17,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 538,
+            "column": 19,
+            "endLine": 538,
+            "endColumn": 22,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 552,
+            "column": 27,
+            "endLine": 552,
+            "endColumn": 30,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        }
+    ]
+}

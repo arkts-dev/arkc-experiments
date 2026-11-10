@@ -1,0 +1,353 @@
+/*
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+
+typedef (String or f64 or boolean) es2panda_variantDoubleCharArrayBool;
+
+
+[Entity=Class] interface es2panda_Config {};
+[Entity=Class] interface es2panda_Context {};
+[Entity=Class] interface es2panda_GlobalContext {};
+[Entity=Class] interface es2panda_TsDeclgen {};
+[Entity=Class] interface es2panda_ExternalSource {};
+[Entity=Class] interface es2panda_SourcePosition {};
+[Entity=Class] interface es2panda_SourceRange {};
+[Entity=Class] interface es2panda_LabelPair {};
+[Entity=Class] interface es2panda_ScriptFunctionData {};
+[Entity=Class] interface es2panda_ImportSource {};
+[Entity=Class] interface es2panda_SignatureInfo {};
+[Entity=Class] interface es2panda_IndexInfo {};
+[Entity=Class] interface es2panda_ObjectDescriptor {};
+[Entity=Class] interface es2panda_ScopeFindResult {};
+[Entity=Class] interface es2panda_BindingProps {};
+[Entity=Class] interface es2panda_Declaration {};
+[Entity=Class] interface es2panda_AstVisitor {};
+[Entity=Class] interface es2panda_AstVerifier {};
+[Entity=Class] interface es2panda_VerifierMessage {};
+[Entity=Class] interface es2panda_CodeGen {};
+[Entity=Class] interface es2panda_VReg {};
+[Entity=Class] interface es2panda_IRNode {};
+[Entity=Class] interface es2panda_ErrorLogger {};
+[Entity=Class] interface es2panda_VerificationContext {};
+[Entity=Class] interface es2panda_DiagnosticKind {};
+[Entity=Class] interface es2panda_DiagnosticStorage {};
+
+
+interface NodeTraverser {
+    void Do(ir.AstNode e2p_node);
+};
+
+interface NodeTransformer {
+    ir.AstNode Do(ir.AstNode e2p_node);
+};
+
+interface NodePredicate {
+    boolean Do(ir.AstNode e2p_node);
+};
+
+interface PropertyProcessor {
+    varbinder.Variable Do(varbinder.Variable e2p_variable, checker.Type e2p_type);
+};
+
+interface PropertyTraverser {
+    void Do(varbinder.Variable e2p_variable);
+};
+
+interface ClassBuilder {
+    void Do(sequence<ir.AstNode> e2p_node, u32 size);
+};
+
+interface MethodBuilder {
+    void Do(sequence<ir.Statement> statements, u32 sizeStatements, sequence<ir.Expression> expression,
+        u32 sizeExpression, sequence<checker.Type> e2p_type);
+};
+
+interface ClassInitializerBuilder {
+    void Do(sequence<ir.Statement> statements, u32 sizeStatements, sequence<ir.Expression> expression,
+        u32 sizeExpression);
+};
+
+interface AstNodeForEachFunction {
+    void Do(ir.AstNode node, VoidPtr arg);
+};
+
+interface es2panda_DynamicImportData {
+    attribute ir.ETSImportDeclaration import_node;
+    attribute ir.AstNode specifier;
+    attribute varbinder.Variable variable;
+};
+
+interface es2panda_OverloadInfo {
+    attribute u32 minArg;
+    attribute u32 maxArg;
+    attribute boolean needHelperOverload;
+    attribute boolean isDeclare;
+    attribute boolean hasRestVar;
+};
+
+dictionary es2panda_ContextState {
+    i32 ES2PANDA_STATE_NEW = 0;
+    i32 ES2PANDA_STATE_PARSED = 1;
+    i32 ES2PANDA_STATE_BOUND = 2;
+    i32 ES2PANDA_STATE_CHECKED = 3;
+    i32 ES2PANDA_STATE_LOWERED = 4;
+    i32 ES2PANDA_STATE_ASM_GENERATED = 5;
+    i32 ES2PANDA_STATE_BIN_GENERATED = 6;
+    i32 ES2PANDA_STATE_ERROR = 7;
+};
+
+interface es2panda_SuggestionInfo {
+    attribute es2panda_DiagnosticKind kind;
+    attribute sequence<String> args;
+    attribute u32 argc;
+    attribute String substitutionCode;
+    attribute String title;
+    attribute es2panda_SourceRange range;
+};
+
+interface es2panda_DiagnosticInfo {
+    attribute es2panda_DiagnosticKind kind;
+    attribute sequence<String> args;
+    attribute u32 argc;
+    attribute es2panda_SourcePosition pos;
+};
+
+dictionary es2panda_PluginDiagnosticType {
+    i32 ES2PANDA_PLUGIN_WARNING = 0;
+    i32 ES2PANDA_PLUGIN_ERROR = 1;
+    i32 ES2PANDA_PLUGIN_SUGGESTION = 2;
+};
+
+dictionary Es2pandaLanguage {
+    i32 LANGUAGE_AS = 0;
+    i32 LANGUAGE_JS = 1;
+    i32 LANGUAGE_TS = 2;
+    i32 LANGUAGE_ETS = 3;
+};
+
+[Entity=Class] interface VoidPtr {}; // void *
+
+
+% Enums::enums&.each do |name, enum|
+% if enum.flags.length > 0
+% if enum.flags.length <= 32 || enum.type == "int"
+dictionary Es2panda<%= name %> {
+% enum.all_flags_with_value&.each do |flag_name, value|
+    i32 <%= enum.name_to_upper_snake %>_<%= flag_name %> = <%= value %>;
+% end
+};
+
+% else
+
+typedef u64 Es2panda<%= name %>;
+
+% end
+% end
+% end
+
+
+// COMPARE_MANUAL_CAPI_AND_IDL_START
+interface es2panda_Impl {
+    void MemInitialize();
+    void MemFinalize();
+    es2panda_Config CreateConfig(i32 argc, sequence<String> argv);
+    void DestroyConfig(es2panda_Config config);
+    void DestroyConfigWithoutLog(es2panda_Config config);
+    String GetAllErrorMessages(es2panda_Context context);
+    util.Options ConfigGetOptions(es2panda_Config config);
+
+    es2panda_Context CreateContextFromFile(es2panda_Config config, String source_file_name);
+    es2panda_Context CreateCacheContextFromFile(es2panda_Config config, String source_file_name, es2panda_GlobalContext globalContext, boolean isExternal);
+    es2panda_Context CreateContextFromString(es2panda_Config config, String source, String file_name);
+    es2panda_Context CreateContextFromStringWithHistory(es2panda_Config config, String source, String file_name);
+    es2panda_Context CreateCacheContextFromString(es2panda_Config config, String source, String file_name, es2panda_GlobalContext globalContext, boolean isExternal, boolean isLspUsage);
+    // NOTE: deprecated. To be removed.
+    es2panda_Context CreateContextGenerateAbcForExternalSourceFiles(es2panda_Config config, i32 fileNamesCount, sequence<String> fileNames);
+    es2panda_Context CreateContextSimultaneousMode(es2panda_Config config, i32 fileNamesCount, sequence<String> fileNames);
+    es2panda_Context CreateContextSimultaneousModeForLsp(es2panda_Config config, i32 fileNamesCount, sequence<String> fileNames, boolean isLspUsage);
+    es2panda_Context ProceedToState(es2panda_Context context, es2panda_ContextState state);  // context is consumed
+    void DestroyContext(es2panda_Context context);
+    es2panda_GlobalContext CreateGlobalContext(es2panda_Config config, sequence<String> externalFileList, u32 fileNum, boolean LspUsage);
+    void DestroyGlobalContext(es2panda_GlobalContext globalContext);
+
+    es2panda_ContextState ContextState(es2panda_Context context);
+    String ContextErrorMessage(es2panda_Context context);
+
+    parser.Program ContextProgram(es2panda_Context context);
+    sequence<es2panda_ExternalSource> ProgramExternalSources(es2panda_Context context, parser.Program program);
+    sequence<es2panda_ExternalSource> ProgramDirectExternalSources(es2panda_Context context, parser.Program program);
+    String ExternalSourceName(es2panda_ExternalSource e_source);
+    sequence<parser.Program> ExternalSourcePrograms(es2panda_ExternalSource e_source);
+
+    void AstNodeForEach(ir.AstNode ast, AstNodeForEachFunction func, VoidPtr arg);
+    String NumberLiteralStrConst(es2panda_Context context, ir.AstNode classInstance);
+    VoidPtr AllocMemory(es2panda_Context context, u32 numberOfElements, u32 sizeOfElement);
+
+    es2panda_SourcePosition CreateSourcePosition(es2panda_Context context, u32 index, u32 line);
+    es2panda_SourceRange CreateSourceRange(es2panda_Context context, es2panda_SourcePosition start,
+                                               es2panda_SourcePosition end);
+    u32 SourcePositionCol(es2panda_Context context, es2panda_SourcePosition position);
+    u32 SourcePositionIndex(es2panda_Context context, es2panda_SourcePosition position);
+    u32 SourcePositionLine(es2panda_Context context, es2panda_SourcePosition position);
+    es2panda_SourcePosition SourceRangeStart(es2panda_Context context, es2panda_SourceRange range);
+    es2panda_SourcePosition SourceRangeEnd(es2panda_Context context, es2panda_SourceRange range);
+    void AstNodeSetNoDebugLineFlag(es2panda_Context context, ir.AstNode node);
+    es2panda_DiagnosticKind CreateDiagnosticKind(es2panda_Context context, String dmessage,
+                                                           es2panda_PluginDiagnosticType etype);
+    es2panda_DiagnosticInfo CreateDiagnosticInfo(es2panda_Context context, es2panda_DiagnosticKind kind,
+                                        sequence<String> args, u32 argc, es2panda_SourcePosition position);
+    es2panda_SuggestionInfo CreateSuggestionInfo(es2panda_Context context, es2panda_DiagnosticKind kind,
+                                        sequence<String> args, u32 argc, String substitutionCode,
+                                        String message, es2panda_SourceRange range);
+    void LogDiagnosticWithSuggestions(es2panda_Context context, es2panda_DiagnosticInfo diagnosticInfo,
+                                        sequence<es2panda_SuggestionInfo> suggestionInfos, u32 suggestionCount);
+    void LogDiagnosticWithSuggestion(es2panda_Context context, es2panda_DiagnosticInfo diagnosticInfo,
+                                        es2panda_SuggestionInfo suggestionInfo);
+    void LogDiagnostic(es2panda_Context context, es2panda_DiagnosticKind kind, sequence<String> args,
+                          u32 argc, es2panda_SourcePosition pos);
+    es2panda_DiagnosticStorage GetSemanticErrors(es2panda_Context ctx);
+    es2panda_DiagnosticStorage GetSyntaxErrors(es2panda_Context ctx);
+    es2panda_DiagnosticStorage GetPluginErrors(es2panda_Context ctx);
+    es2panda_DiagnosticStorage GetWarnings(es2panda_Context ctx);
+    boolean IsAnyError(es2panda_Context context);
+    varbinder.Scope AstNodeFindNearestScope(es2panda_Context ctx, ir.AstNode node);
+    varbinder.Scope AstNodeRebind(es2panda_Context ctx, ir.AstNode node);
+    void AstNodeRecheck(es2panda_Context ctx, ir.AstNode node);
+    Es2pandaEnum Es2pandaEnumFromString(es2panda_Context ctx, String str);
+    String Es2pandaEnumToString(es2panda_Context ctx, Es2pandaEnum id);
+    ir.AstNode DeclarationFromIdentifier(es2panda_Context ctx, ir.Identifier node);
+    boolean IsImportTypeKind(es2panda_Context ctx, ir.AstNode node);
+    String JsdocStringFromDeclaration(es2panda_Context ctx, ir.AstNode node);
+    String GetLicenseFromRootNode(es2panda_Context ctx, ir.AstNode node);
+    ir.AstNode FirstDeclarationByNameFromNode(es2panda_Context ctx, ir.AstNode node, String name);
+    ir.AstNode FirstDeclarationByNameFromProgram(es2panda_Context ctx, parser.Program program, String name);
+    sequence<ir.AstNode> AllDeclarationsByNameFromNode(es2panda_Context ctx, ir.AstNode node, String name);
+    sequence<ir.AstNode> AllDeclarationsByNameFromProgram(es2panda_Context ctx, parser.Program program, String name);
+    es2panda_TsDeclgen CreateTsDeclgen(es2panda_Context ctx, u32 fileNamesCount, sequence<String> inputFiles,
+                                           sequence<String> outputDeclEts, sequence<String> outputEts,
+                                           boolean exportAll, boolean isolated, String recordFile,
+                                           boolean genAnnotations);
+    i32 GenerateTsDeclarationsAfterParsed(es2panda_TsDeclgen declgen);
+    i32 GenerateTsDeclarationsAfterCheck(es2panda_TsDeclgen declgen);
+    i32 WriteTsDeclarations(es2panda_TsDeclgen declgen);
+    void DestroyTsDeclgen(es2panda_TsDeclgen declgen);
+    String FormOutputPathForFile(es2panda_Context context, String inputPath);
+    void InsertETSImportDeclarationAndParse(es2panda_Context context, parser.Program program,
+                                            ir.ETSImportDeclaration node);
+    i32 GenerateStaticDeclarationsFromContext(es2panda_Context context, String outputPath);
+    void InvalidateFileCache(es2panda_GlobalContext globalContext, String fileName);
+    void RemoveFileCache(es2panda_GlobalContext globalContext, String fileName);
+    void AddFileCache(es2panda_GlobalContext globalContext, String fileName);
+    i32 IncrementalPrepareProgram(es2panda_Context context, String fileName, String sourceText, boolean isChanged);
+    void FreeCompilerPartMemory(es2panda_Context context);
+    void ResetCounters();
+    i32 ExtractDeclarationsFromAbcFile(String abcFile, String cacheDir);
+// COMPARE_MANUAL_CAPI_AND_IDL_END
+
+% Es2pandaLibApi::ast_nodes&.each do |ast_node|
+%   if ast_node != 'AstNode' && ast_node != 'TypeNode'
+    boolean Is<%= ast_node %>(ir.AstNode ast);
+%   end
+% end
+
+% Es2pandaLibApi::scopes&.each do |scope|
+%   if scope != 'Scope'
+    boolean ScopeIs<%= scope %>(varbinder.Scope scope);
+%   end
+% end
+
+% Es2pandaLibApi::ast_types&.each do |type|
+%   if type != 'Type'
+    boolean TypeIs<%= type %>(checker.Type type);
+%   end
+% end
+
+% Es2pandaLibApi::ast_variables&.each do |variable|
+%   if variable[1] != 'Variable'
+    boolean VariableIs<%= variable[1] %>(varbinder.Variable variable);
+%   end
+% end
+
+    String AstNodeName(ir.AstNode ast);
+};
+
+% Es2pandaLibApi::classes&.each do |namespaceName, namespaceClasses|
+
+namespace <%= namespaceName %> {
+
+%   if namespaceName == 'ir'
+% number_literal_ast_node_type = Enums::enums['AstNodeType'].all_flags_with_value['NUMBER_LITERAL']
+[Entity=Class, Es2pandaAstNodeType=<%= number_literal_ast_node_type %>, c_type=es2panda_AstNode] interface NumberLiteral: Literal {
+    ir.AstNode Create(es2panda_Context ctx, i32 value);
+    ir.AstNode Create1(es2panda_Context ctx, i64 value);
+    ir.AstNode Create2(es2panda_Context ctx, f64 value);
+    ir.AstNode Create3(es2panda_Context ctx, f32 value);
+
+    ir.AstNode Update(es2panda_Context ctx, ir.AstNode original, i32 value);
+    ir.AstNode Update1(es2panda_Context ctx, ir.AstNode original, i64 value);
+    ir.AstNode Update2(es2panda_Context ctx, ir.AstNode original, f64 value);
+    ir.AstNode Update3(es2panda_Context ctx, ir.AstNode original, f32 value);
+
+    boolean SetInt(ir.AstNode node, i32 new_value);
+    boolean SetLong(ir.AstNode node, i64 new_value);
+    boolean SetDouble(ir.AstNode node, f64 new_value);
+    boolean SetFloat(ir.AstNode node, f32 new_value);
+
+    [get] String StrConst(es2panda_Context context);
+};
+
+%   end
+%   namespaceClasses&.each do |className, classData|
+[Entity=Class<%=
+    classData.ast_node_type_value ? ", Es2pandaAstNodeType=#{classData.ast_node_type_value}" : ''
+%><%= classData.class_c_type %>] interface <%= className %><%=
+    ": #{classData.extends_classname}" if classData && classData.extends_classname &&
+    !Es2pandaLibApi::idl_remove_extends.include?(classData.extends_classname)
+%> {
+%     classData.class_constructors&.each_with_index do |constructor, index|
+%     api_class_type = Es2pandaLibApi::Arg.type_to_idl(classData.constructor_type.idl_type)
+
+    /* <%= constructor['raw_decl'] %> */
+    static <%= api_class_type %> Create<%= constructor['idl_overload'] %>(es2panda_Context context<%=
+    constructor['args']&.map { |arg| if arg.lib_args_to_str.strip != ''
+     then ', ' + arg.lib_args_to_idl end}&.join('')
+%>);
+%       if classData.updater_allowed
+    static <%= api_class_type %> Update<%= constructor['idl_overload'] %>(es2panda_Context context, <%=
+        api_class_type %> original<%=
+    constructor['args']&.map { |arg| if arg.lib_args_to_str.strip != ''
+     then ', ' + arg.lib_args_to_idl end}&.join('')
+%>);
+%       end   # Updater
+%     end    # Constructor
+%     classData.class_methods&.each_with_index do |method_info, index|
+
+    /* <%= method_info['raw_decl'] %> */
+    <%=
+    method_info['get_modifier'] ? "[#{method_info['get_modifier']}] " : ''
+%><%=
+    Es2pandaLibApi::Arg.type_to_idl(method_info['return_type'].idl_type)
+%> <%=method_info['idl_name']%>(es2panda_Context context<%=
+    method_info['args']&.map { |arg| if arg.lib_args_to_str.strip != '' && arg.lib_args_to_str.strip != 'const'
+    then ', ' + arg.lib_args_to_idl end}&.join('')
+%><%=
+    method_info['return_type'].return_args_to_idl
+%>);
+%     end    # Method
+};
+
+%   end    # namespaceClasses
+};  // namespace <%= namespaceName %>
+% end    # classes

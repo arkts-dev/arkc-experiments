@@ -1,0 +1,1372 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "methodOverrideAsyncMethod.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "methodOverrideAsyncMethod.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "regularFunc1",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 3,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "regularFunc1",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 3,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 15,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "param",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 29,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 36,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 36,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 16,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 36,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 16,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 36,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 39,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 46,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 47,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 54,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 46,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 55,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 39,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 55,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 39,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 55,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "Promise",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 19,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "resolve",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 20,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 27,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 12,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 27,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "BooleanLiteral",
+                            "value": true,
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 37,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 41,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "typeParameters": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 28,
+                                  "program": "methodOverrideAsyncMethod.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 35,
+                                  "program": "methodOverrideAsyncMethod.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 27,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 36,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 12,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 42,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 5,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 43,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 56,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 4,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 15,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 4,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 4,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "regularFunc1",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 3,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 15,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "kind": "method",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "regularFunc1",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 3,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 15,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "returnType": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 19,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 26,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ReturnStatement",
+                          "argument": {
+                            "type": "BooleanLiteral",
+                            "value": true,
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 12,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 16,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 5,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 17,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 27,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 4,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 15,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 4,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 15,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 4,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 3,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 4,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 3,
+                "program": "methodOverrideAsyncMethod.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 4,
+                "program": "methodOverrideAsyncMethod.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "regularFunc2",
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 9,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 25,
+                  "column": 21,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "regularFunc2",
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 9,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 21,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": true,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "param",
+                      "typeAnnotation": {
+                        "type": "ETSFunctionType",
+                        "params": [],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 35,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 42,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 29,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 42,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 22,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 42,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 22,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 42,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 45,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 52,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 53,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 60,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 52,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 61,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 45,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 61,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 45,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 25,
+                      "column": 61,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "Promise",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 12,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 19,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "resolve",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 20,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 27,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 12,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 27,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "BooleanLiteral",
+                            "value": true,
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 37,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 41,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "typeParameters": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "ETSPrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 28,
+                                  "program": "methodOverrideAsyncMethod.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 35,
+                                  "program": "methodOverrideAsyncMethod.ets"
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 27,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 36,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 12,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 42,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 43,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 25,
+                      "column": 62,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 4,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 21,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 4,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 25,
+                  "column": 21,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 4,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "regularFunc2",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 3,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 15,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "kind": "method",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "regularFunc2",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 3,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 15,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "returnType": {
+                      "type": "ETSPrimitiveType",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 19,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 26,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [
+                        {
+                          "type": "ReturnStatement",
+                          "argument": {
+                            "type": "BooleanLiteral",
+                            "value": true,
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 12,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 16,
+                                "program": "methodOverrideAsyncMethod.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 5,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 17,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 27,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 4,
+                          "program": "methodOverrideAsyncMethod.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 15,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 4,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 15,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 4,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 3,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  },
+                  "end": {
+                    "line": 31,
+                    "column": 4,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 25,
+                "column": 9,
+                "program": "methodOverrideAsyncMethod.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 4,
+                "program": "methodOverrideAsyncMethod.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 10,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 10,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 10,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "methodOverrideAsyncMethod.ets"
+          },
+          "end": {
+            "line": 32,
+            "column": 2,
+            "program": "methodOverrideAsyncMethod.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "methodOverrideAsyncMethod.ets"
+        },
+        "end": {
+          "line": 32,
+          "column": 2,
+          "program": "methodOverrideAsyncMethod.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "methodOverrideAsyncMethod.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "methodOverrideAsyncMethod.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "methodOverrideAsyncMethod.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "methodOverrideAsyncMethod.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "methodOverrideAsyncMethod.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "methodOverrideAsyncMethod.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "methodOverrideAsyncMethod.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "methodOverrideAsyncMethod.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "methodOverrideAsyncMethod.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "methodOverrideAsyncMethod.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "methodOverrideAsyncMethod.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "methodOverrideAsyncMethod.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "methodOverrideAsyncMethod.ets"
+    },
+    "end": {
+      "line": 33,
+      "column": 1,
+      "program": "methodOverrideAsyncMethod.ets"
+    }
+  }
+}

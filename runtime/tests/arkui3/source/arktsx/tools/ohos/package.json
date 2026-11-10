@@ -1,0 +1,54 @@
+{
+    "name": "oh-tool",
+    "version": "0.1.14",
+    "private": true,
+    "bin": {
+        "oh-tool": "bin/oh-tool.js"
+    },
+    "files": [
+        "bin",
+        "dist",
+        "cacert",
+        "templates",
+        "*.md",
+        ".ohconf.json",
+        "package.json"
+    ],
+    "scripts": {
+        "compile": "rollup -c",
+        "download:sdk": "node cli/cli.mjs download -a sdk",
+        "download:tools": "node cli/cli.mjs download -a tools",
+        "download": "npm run download:sdk && npm run download:tools",
+        "// --- RELEASE ---": "",
+        "bump-version": "node scripts/release.mjs -b",
+        "pack": "node scripts/release.mjs -p",
+        "upload": "node scripts/release.mjs -u",
+        "release": "node scripts/release.mjs",
+        "// --- TEST ---": "",
+        "test": "npm run compile && cd test && bash test-oh-tool.sh"
+    },
+    "dependencies": {
+        "chalk": "5.4.1",
+        "decompress": "4.2.1",
+        "glob": "13.0.6",
+        "tar": "7.4.1",
+        "json5": "2.2.3",
+        "https-proxy-agent": "7.0.6",
+        "http-proxy-agent": "7.0.2"
+    },
+    "keywords": [
+        "ohos",
+        "openharmony",
+        "ohos-sdk",
+        "hvigor"
+    ],
+    "devDependencies": {
+        "commander": "10.0.1",
+        "eslint": "9.28.0",
+        "@eslint/plugin-kit": "0.4.0",
+        "@rollup/plugin-commonjs": "^29.0.3",
+        "@rollup/plugin-node-resolve": "^16.0.3",
+        "@rollup/plugin-json": "^6.0.0",
+        "rollup": "^4.62.0"
+    }
+}

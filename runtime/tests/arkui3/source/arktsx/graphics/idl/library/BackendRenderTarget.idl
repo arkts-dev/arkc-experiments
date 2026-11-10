@@ -1,0 +1,6 @@
+package BackendRenderTarget;
+
+[Entity=Class]
+interface BackendRenderTarget {
+    static BackendRenderTarget makeGL(i32 width, i32 height, i32 sampleCnt, i32 stencilBits, i32 fbId, i32 fbFormat);
+};

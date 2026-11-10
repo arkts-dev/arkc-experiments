@@ -1,0 +1,7 @@
+package PaintMode;
+
+dictionary PaintMode {
+    number FILL = 0;
+    number STROKE = 1;
+    number STROKE_AND_FILL = 2;
+};

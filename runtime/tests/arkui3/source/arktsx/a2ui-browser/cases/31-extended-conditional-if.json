@@ -1,0 +1,20 @@
+===CASE_DESCRIPTION_START===
+Extended If component for conditional rendering. Shows content shown/hidden based on a condition evaluated at runtime, using childrenIf/childrenElse arrays.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"ohos.a2ui.extended.catalog","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","hint","toggleRow","ifBlock"],"gap":8,"styles":{"padding":12}},
+    {"id":"header","component":"Text","content":"Conditional Rendering (If)","variant":"heading","styles":{"fontSize":"18fp"}},
+    {"id":"hint","component":"Text","content":"Click Set TRUE / Set FALSE to flip /showDetails and watch the branch swap.","variant":"caption","styles":{"fontSize":"11fp","fontColor":"#666666"}},
+    {"id":"toggleRow","component":"Row","children":["showBtn","hideBtn"],"gap":8},
+    {"id":"showBtn","component":"Button","label":"Set TRUE","action":{"functionCall":{"call":"setDataModel","args":{"path":"/showDetails","value":true}}}},
+    {"id":"hideBtn","component":"Button","label":"Set FALSE","action":{"functionCall":{"call":"setDataModel","args":{"path":"/showDetails","value":false}}}},
+    {"id":"ifBlock","component":"If","condition":{"path":"/showDetails"},"childrenIf":["shownContent"],"childrenElse":["hiddenContent"]},
+    {"id":"shownContent","component":"Text","content":"✓ childrenIf branch RENDERED (condition is TRUE)","variant":"body","styles":{"fontSize":"14fp","fontColor":"#1B5E20","backgroundColor":"#E8F5E9","padding":12}},
+    {"id":"hiddenContent","component":"Text","content":"✗ childrenElse branch RENDERED (condition is FALSE)","variant":"body","styles":{"fontSize":"14fp","fontColor":"#B71C1C","backgroundColor":"#FFEBEE","padding":12}}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/showDetails","value":true}}
+]
+===CASE_JSON_END===

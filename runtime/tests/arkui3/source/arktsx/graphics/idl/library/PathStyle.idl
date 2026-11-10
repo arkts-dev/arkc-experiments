@@ -1,0 +1,8 @@
+package PathStyle;
+
+dictionary PathStyle {
+    number TRANSLATE = 0;
+    number ROTATE = 1;
+    number MORPH = 2;
+    number LAST_ENUM = 2;
+};

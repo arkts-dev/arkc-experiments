@@ -1,0 +1,13 @@
+package EncodedOrigin;
+
+dictionary EncodedOrigin {
+    number UNUSED = 0;
+    number TOP_LEFT = 1;
+    number TOP_RIGHT = 2;
+    number BOTTOM_RIGHT = 3;
+    number BOTTOM_LEFT = 4;
+    number LEFT_TOP = 5;
+    number RIGHT_TOP = 6;
+    number RIGHT_BOTTOM = 7;
+    number LEFT_BOTTOM = 8;
+};

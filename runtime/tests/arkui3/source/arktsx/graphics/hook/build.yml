@@ -1,0 +1,72 @@
+# Build hook: declare this package's prebuilt native module.
+#
+# `arkui3 build` collects these through the package's hook output and copies them
+# into the directory each platform's package format expects. The library is
+# compiled by the package's own build — `npm run compile:native:<target>`, which
+# drives arktsx/scripts/build-native.mjs and installs into prebuilts/<target>/ —
+# never here; this file only says where it is.
+#
+# Paths are relative to the package root and use the prebuilts/ convention every
+# package shares. A declared library that has not been built is warned about and
+# skipped by consumers that tolerate it, and fails the build for those that
+# cannot (the iOS app build opts into failOnMissing). Architectures use node's
+# vocabulary — OHOS arm32 is `arm` — and Windows artifacts are .dll.
+#
+# Graphics declares its variants with mutually exclusive tags: an untagged build
+# takes the `no-headless`/`no-rosen` entry, and a consumer that needs a variant
+# selects it with `--tag <name>`.
+code_assets:
+  linux:
+    x64:
+      - id: graphics
+        path: prebuilts/linux-x64/libGraphicsNativeModule.so
+        tags: [ "no-headless" ]
+      - id: graphics
+        path: prebuilts/linux-x64/headless/libGraphicsNativeModule.so
+        tags: [ "headless" ]
+
+  darwin-macos:
+    arm64:
+      - id: graphics
+        path: prebuilts/darwin-macos-arm64/libGraphicsNativeModule.so
+        tags: [ "no-headless" ]
+      - id: graphics
+        path: prebuilts/darwin-macos-arm64/headless/libGraphicsNativeModule.so
+        tags: [ "headless" ]
+
+  darwin-ios:
+    arm64:
+      - id: graphics
+        path: prebuilts/darwin-ios/libGraphicsNativeModule.so
+
+  darwin-ios-simulator:
+    arm64:
+      - id: graphics
+        path: prebuilts/darwin-ios-simulator-arm64/libGraphicsNativeModule.so
+
+  android:
+    arm64:
+      - id: graphics
+        path: prebuilts/android-arm64/libGraphicsNativeModule.so
+        tags: [ "no-android_graphics" ]
+      - id: graphics
+        path: prebuilts/android-arm64/android-graphics/libGraphicsNativeModule.so
+        tags: [ "android_graphics" ]
+
+  ohos:
+    arm64:
+      - id: graphics
+        path: prebuilts/ohos-arm64/libGraphicsNativeModule.so
+        tags: [ "no-rosen" ]
+      - id: graphics
+        path: prebuilts/ohos-arm64/rosen/libGraphicsNativeModule.so
+        tags: [ "rosen" ]
+
+  windows:
+    x64:
+      - id: graphics
+        path: prebuilts/windows-x64/libGraphicsNativeModule.dll
+        tags: [ "no-headless" ]
+      - id: graphics
+        path: prebuilts/windows-x64/headless/libGraphicsNativeModule.dll
+        tags: [ "headless" ]

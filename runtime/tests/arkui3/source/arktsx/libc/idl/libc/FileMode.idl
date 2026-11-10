@@ -1,0 +1,23 @@
+package Libc;
+
+// File mode/permission bits (from stat.h)
+dictionary FileMode {
+    // Permission bits
+    number S_IRWXU = 448;    // 0700 - user (owner) read, write, execute
+    number S_IRUSR = 256;    // 0400 - user read permission
+    number S_IWUSR = 128;    // 0200 - user write permission
+    number S_IXUSR = 64;     // 0100 - user execute permission
+    number S_IRWXG = 56;     // 0070 - group read, write, execute
+    number S_IRGRP = 32;     // 0040 - group read permission
+    number S_IWGRP = 16;     // 0020 - group write permission
+    number S_IXGRP = 8;      // 0010 - group execute permission
+    number S_IRWXO = 7;      // 0007 - others read, write, execute
+    number S_IROTH = 4;      // 0004 - others read permission
+    number S_IWOTH = 2;      // 0002 - others write permission
+    number S_IXOTH = 1;      // 0001 - others execute permission
+
+    // Special mode bits
+    number S_ISUID = 2048;   // 04000 - set user ID on execution
+    number S_ISGID = 1024;   // 02000 - set group ID on execution
+    number S_ISVTX = 512;    // 01000 - sticky bit
+};

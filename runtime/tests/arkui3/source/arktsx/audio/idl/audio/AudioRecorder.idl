@@ -1,0 +1,59 @@
+package AudioRecorder;
+
+// Stream-oriented PCM audio capture device with ring buffer.
+//
+// Miniaudio capture callback pushes captured PCM (s16le) into a lock-free
+// ring buffer. Managed code reads from it via read(), paced by hasData().
+//
+// Usage:
+//   create() -> open(sampleRate, channels) -> start() ->
+//   while (capturing) { await recorder.hasData() -> read(buf, len) } ->
+//   stop()
+//
+[Entity=Class]
+interface AudioRecorder {
+    // Create a new audio recorder instance
+    static AudioRecorder create();
+
+    // Open capture device with given format. Must be called before start/read.
+    // ringBufferSizeBytes defaults to ~2 seconds of PCM if 0.
+    i32 open(i32 sampleRate, i32 channels, i32 ringBufferSizeBytes);
+
+    // Begin capturing audio from microphone
+    i32 start();
+    // Pause capture (resumable via start())
+    void pause();
+    // Stop capture and release all resources
+    void stop();
+
+    // Query state
+    boolean isCapturing();
+
+    // Read captured PCM s16le data from ring buffer.
+    // Returns number of bytes actually read (may be < maxLength if buffer empty).
+    i32 read(pointer output, i32 maxLength);
+
+    // Bytes currently captured and waiting to be read
+    i32 available();
+    // Current capture position in seconds
+    f64 getPosition();
+
+    // --- Capture-paced waiting (Deferred Promise pattern) ---
+    // Audio capture callback resolves Promise when ring buffer has enough data.
+    // Managed side: await recorder.hasData()
+
+    // Returns a Promise resolved by audio callback when captured data is available.
+    [ForceContext]
+    Object hasData();
+    // Resolve pending hasData from managed side (e.g. on stop).
+    void unblockHasData();
+
+    // --- Capture device enumeration ---
+
+    // Get number of available capture devices
+    static i32 getDeviceCount();
+    // Get capture device name by index
+    static String getDeviceName(i32 index);
+    // Select capture device by index. Call before open(). -1 = default.
+    void selectDevice(i32 index);
+};

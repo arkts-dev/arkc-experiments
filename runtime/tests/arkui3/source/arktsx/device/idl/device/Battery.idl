@@ -1,0 +1,73 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package Battery;
+
+// Battery and charging state for sync/power policy ("defer uploads below
+// 20%", "charging — safe to sync now").
+//
+// OHOS:   libohbattery_info.so — capacity/plugged-type getters. The C-API
+//         has no change callback, so watching is poll-based there: the
+//         facade refreshes on each waitForChange() arm (1 Hz ceiling).
+// Android: JNI -> BatteryManager sticky intent via DeviceBridge; change
+//         events from the system ACTION_BATTERY_CHANGED broadcast.
+// Linux:  simulated backend gated by ARKTSX_DEVICE_SIMULATE=1 — a fixed
+//         80% charging state unless a test moves it.
+//
+// Error modeling: values read -1 (unknown) when the platform cannot report
+// them; watching returns the UNSUPPORTED DeviceResult where no signal
+// source exists at all.
+
+[Entity=Class]
+interface Battery {
+    static Battery create();
+
+    /** Charge percentage 0..100, -1 unknown. */
+    i32 getLevel();
+
+    /** 1 when plugged in (any type), 0 on battery power. */
+    i32 isCharging();
+
+    /** BatteryChargingType code: 0 none, 1 wired, 2 wireless, 3 unknown. */
+    i32 getChargingType();
+
+    /** 1 when the system is in power-saver mode, 0 when not, -1 unknown. */
+    i32 isPowerSaver();
+
+    /** 1 when this platform can signal changes without polling. */
+    i32 supportsChangeEvents();
+
+    /**
+     * Start delivering changes: OHOS arms a slow poll, Android registers the
+     * broadcast receiver. Returns a DeviceResult code. Idempotent.
+     */
+    i32 startWatching();
+
+    /** Stop delivering and wake pending waiters with "stopped". */
+    i32 stopWatching();
+
+    /** 1 while watching is armed. */
+    i32 isWatching();
+
+    /** Deferred Promise resolved when any reported value changes. */
+    [ForceContext]
+    Object waitForChange();
+
+    /** Resolve/clean up a pending waitForChange() from managed side. */
+    void unblockWaitForChange();
+
+    /** Platform detail for the last failed operation. */
+    String getLastErrorText();
+};

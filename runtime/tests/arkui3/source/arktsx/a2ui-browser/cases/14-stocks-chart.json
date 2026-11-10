@@ -1,0 +1,14 @@
+===CASE_DESCRIPTION_START===
+Stocks chart component with multiple line series. Shows stock price data with legend, grid, and data point dots.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","stocks1"],"gap":8},
+    {"id":"header","component":"Text","text":"Stock Chart","variant":"H3"},
+    {"id":"stocks1","component":"Stocks","title":"Tech Stocks","chartType":"line","showGrid":true,"showLegend":true,"showDots":true,"series":{"path":"/series"},"description":"Stock performance over time"}
+  ]}},
+  {"version":"v0.9","updateDataModel":{"surfaceId":"demo","path":"/series","value":["{\"name\":\"AAPL\",\"color\":\"#FF0000\",\"values\":[150,155,160,158,165,170,168,172,180,178,175,182]}","{\"name\":\"GOOGL\",\"color\":\"#00FF00\",\"values\":[2800,2850,2900,2880,2950,3000,2980,3050,3100,3080,3120,3150]}","{\"name\":\"MSFT\",\"color\":\"#0000FF\",\"values\":[300,310,320,315,325,330,328,335,340,338,342,350]}"]}}
+]
+===CASE_JSON_END===

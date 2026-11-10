@@ -1,0 +1,5 @@
+build
+.arkts_tool
+node_modules
+lib/generated
+src/ets/generated

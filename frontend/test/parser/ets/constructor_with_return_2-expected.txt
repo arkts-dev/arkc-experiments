@@ -1,0 +1,486 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "A",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 7,
+              "program": "constructor_with_return_2.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 8,
+              "program": "constructor_with_return_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "x",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 10,
+                  "program": "constructor_with_return_2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 11,
+                  "program": "constructor_with_return_2.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 13,
+                  "program": "constructor_with_return_2.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 16,
+                  "program": "constructor_with_return_2.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 10,
+                "program": "constructor_with_return_2.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 16,
+                "program": "constructor_with_return_2.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "constructor_with_return_2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 21,
+                  "program": "constructor_with_return_2.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 10,
+                      "program": "constructor_with_return_2.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 21,
+                      "program": "constructor_with_return_2.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "ThisExpression",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 5,
+                                "program": "constructor_with_return_2.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "constructor_with_return_2.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "x",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 10,
+                                "program": "constructor_with_return_2.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 11,
+                                "program": "constructor_with_return_2.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "constructor_with_return_2.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 11,
+                              "program": "constructor_with_return_2.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 15,
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 14,
+                              "program": "constructor_with_return_2.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 16,
+                              "program": "constructor_with_return_2.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "constructor_with_return_2.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 16,
+                            "program": "constructor_with_return_2.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "constructor_with_return_2.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 17,
+                          "program": "constructor_with_return_2.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ReturnStatement",
+                      "argument": null,
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "constructor_with_return_2.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 12,
+                          "program": "constructor_with_return_2.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 24,
+                      "program": "constructor_with_return_2.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 4,
+                      "program": "constructor_with_return_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 21,
+                    "program": "constructor_with_return_2.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 4,
+                    "program": "constructor_with_return_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 21,
+                  "program": "constructor_with_return_2.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 4,
+                  "program": "constructor_with_return_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 3,
+                "program": "constructor_with_return_2.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 4,
+                "program": "constructor_with_return_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 9,
+            "program": "constructor_with_return_2.ets"
+          },
+          "end": {
+            "line": 23,
+            "column": 2,
+            "program": "constructor_with_return_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "constructor_with_return_2.ets"
+        },
+        "end": {
+          "line": 23,
+          "column": 2,
+          "program": "constructor_with_return_2.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "constructor_with_return_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "constructor_with_return_2.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "constructor_with_return_2.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "constructor_with_return_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "constructor_with_return_2.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "constructor_with_return_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "constructor_with_return_2.ets"
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": "constructor_with_return_2.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "constructor_with_return_2.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "constructor_with_return_2.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "constructor_with_return_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "constructor_with_return_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "constructor_with_return_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "constructor_with_return_2.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "constructor_with_return_2.ets"
+    },
+    "end": {
+      "line": 24,
+      "column": 1,
+      "program": "constructor_with_return_2.ets"
+    }
+  }
+}

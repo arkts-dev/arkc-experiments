@@ -1,0 +1,54 @@
+# Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+--- # List of string comparison conditions
+cases:
+  - {ltype: "boolean", rtype: "int", left: "false", right: 99, op: "<", out: "Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Int'."}
+  - {ltype: "boolean", rtype: "double", left: "true", right: 25.145, op: "<", out: "Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Double'."}
+  - {ltype: "boolean", rtype: "char", left: "true", right: c'f', op: "<", out: "Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Char'."}
+  - {ltype: "boolean", rtype: "string", left: "true", right: "true", op: "<", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "int", rtype: "boolean", left: 0, right: "false", op: "<=", out: "Semantic error ESE0105: Operator '<=' cannot be applied to types 'Int' and 'Boolean'."}
+  - {ltype: "double", rtype: "boolean", left: -0.9999999, right: "true", op: "<=", out: "Semantic error ESE0105: Operator '<=' cannot be applied to types 'Double' and 'Boolean'."}
+  - {ltype: "char", rtype: "boolean", left: c't', right: "true", op: "<=", out: "Semantic error ESE0105: Operator '<=' cannot be applied to types 'Char' and 'Boolean'."}
+  - {ltype: "string", rtype: "boolean", left: "true", right: "true", op: "<=", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "boolean", rtype: "int", left: "false", right: -532, op: ">", out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Boolean' and 'Int'."}
+  - {ltype: "boolean", rtype: "double", left: "true", right: 538.000000001, op: ">", out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Boolean' and 'Double'."}
+  - {ltype: "boolean", rtype: "char", left: "false", right: c'0', op: ">", out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Boolean' and 'Char'."}
+  - {ltype: "boolean", rtype: "string", left: "true", right: "false", op: ">", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "int", rtype: "boolean", left: 1, right: "true", op: ">=", out: "Semantic error ESE0105: Operator '>=' cannot be applied to types 'Int' and 'Boolean'."}
+  - {ltype: "double", rtype: "boolean", left: 0.098, right: "true", op: ">=", out: "Semantic error ESE0105: Operator '>=' cannot be applied to types 'Double' and 'Boolean'."}
+  - {ltype: "char", rtype: "boolean", left: c'n', right: "false", op: ">=", out: "Semantic error ESE0105: Operator '>=' cannot be applied to types 'Char' and 'Boolean'."}
+  - {ltype: "string", rtype: "boolean", left: "true", right: "true", op: "<=", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "Boolean", rtype: "int", left: "false", right: 99, op: "<", out: "Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Int'."}
+  - {ltype: "Boolean", rtype: "double", left: "true", right: 25.145, op: "<", out: "Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Double'."}
+  - {ltype: "Boolean", rtype: "char", left: "true", right: c'f', op: "<", out: "Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Char'."}
+  - {ltype: "Boolean", rtype: "String", left: "true", right: "true", op: "<", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "int", rtype: "Boolean", left: 0, right: "false", op: "<=", out: "Semantic error ESE0105: Operator '<=' cannot be applied to types 'Int' and 'Boolean'."}
+  - {ltype: "double", rtype: "Boolean", left: -0.9999999, right: "true", op: "<=", out: "Semantic error ESE0105: Operator '<=' cannot be applied to types 'Double' and 'Boolean'."}
+  - {ltype: "char", rtype: "Boolean", left: c't', right: "true", op: "<=", out: "Semantic error ESE0105: Operator '<=' cannot be applied to types 'Char' and 'Boolean'."}
+  - {ltype: "String", rtype: "Boolean", left: "false", right: "true", op: "<=", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "Boolean", rtype: "int", left: "false", right: -532, op: ">", out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Boolean' and 'Int'."}
+  - {ltype: "Boolean", rtype: "double", left: "true", right: 538.000000001, op: ">", out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Boolean' and 'Double'."}
+  - {ltype: "Boolean", rtype: "char", left: "false", right: c'0', op: ">", out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Boolean' and 'Char'."}
+  - {ltype: "Boolean", rtype: "String", left: "false", right: "true", op: "<", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}
+
+  - {ltype: "int", rtype: "Boolean", left: 1, right: "true", op: ">=", out: "Semantic error ESE0105: Operator '>=' cannot be applied to types 'Int' and 'Boolean'."}
+  - {ltype: "double", rtype: "Boolean", left: 0.098, right: "true", op: ">=", out: "Semantic error ESE0105: Operator '>=' cannot be applied to types 'Double' and 'Boolean'."}
+  - {ltype: "char", rtype: "Boolean", left: c'n', right: "false", op: ">=", out: "Semantic error ESE0105: Operator '>=' cannot be applied to types 'Char' and 'Boolean'."}
+  - {ltype: "String", rtype: "Boolean", left: "true", right: "false", op: ">=", out: "Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'String'"}

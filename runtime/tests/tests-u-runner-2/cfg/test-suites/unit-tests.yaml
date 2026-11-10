@@ -1,0 +1,104 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+version: 0.0.0.1
+type: test-suite
+suite-name: unit-tests
+test-root: ${ARKCOMPILER_RUNTIME_CORE_PATH}/plugins/ets/tests
+list-root: ${ARKCOMPILER_RUNTIME_CORE_PATH}/plugins/ets/tests/test-lists/unit-tests
+workflows:
+    - ark
+    - ark-aot
+    - ark-aot-pgo
+    - es2panda-verifier
+    - hybrid-ark
+    - hybrid-es2panda-verifier
+    - hybrid-panda-int
+    - hybrid-panda-jit
+    - panda-all
+    - panda-aot
+    - panda-aot-pgo
+    - panda-int
+    - panda-jit
+    - panda-jit-repeats
+
+
+parameters:
+    extension: ets
+    load-runtimes: ets
+    work-dir: ${WORK_DIR}/${suite-name}
+
+collections:
+    ets-common-tests: |-
+    ets-common-tests/atomics:
+        parameters:
+            ark-test-suite-args:
+                - "--coroutine-impl=stackful"
+                - "--coroutine-workers-count=0"
+    ets-common-tests/intrinsics/stringbuilder_oom.ets:
+        parameters:
+            ark-test-suite-args:
+                - "--compiler-enable-osr=false"
+    ets-common-tests/devirt_adv_tests/test_0_same_hierarchy.ets:
+        parameters:
+            aot-test-suite-args:
+                - "--panda-files=${parameters.work-dir}/intermediate/ets-common-tests/devirt_adv_tests/imported_hierarchy/test_0_same_hierarchy_ext_module.ets.abc"
+    ets-common-tests/devirt_adv_tests/test_1_final_method.ets:
+        parameters:
+            aot-test-suite-args:
+                - "--panda-files=${parameters.work-dir}/intermediate/ets-common-tests/devirt_adv_tests/ext_module_final_method/test_1_final_method_ext_module.ets.abc"
+    ets-common-tests/devirt_adv_tests/test_2_final_class_0_n.ets:
+        parameters:
+            aot-test-suite-args:
+                - "--panda-files=${parameters.work-dir}/intermediate/ets-common-tests/devirt_adv_tests/ext_module_final_class/test_2_final_class_0_n_ext_module.ets.abc"
+    ets-common-tests/devirt_adv_tests/test_2_final_class_1_n.ets:
+        parameters:
+            aot-test-suite-args:
+                - "--panda-files=${parameters.work-dir}/intermediate/ets-common-tests/devirt_adv_tests/ext_module_final_class/test_2_final_class_1_n_ext_module.ets.abc"
+    ets-common-tests/devirt_adv_tests/test_3_interface.ets:
+        parameters:
+            aot-test-suite-args:
+                - "--panda-files=${parameters.work-dir}/intermediate/ets-common-tests/devirt_adv_tests/ext_module_interface/test_3_interface_ext_module.ets.abc"
+    ets-common-tests/gc:
+        parameters:
+            ark-test-suite-args:
+                - "--run-gc-in-place"
+                - "--gc-trigger-type=debug-never"
+            aot-args:
+                - "--compiler-inlining=false"
+    ets-common-tests/gc/finalization_registry_coro_test.ets:
+        parameters:
+            ark-test-suite-args:
+                - "--coroutine-workers-count=10"
+                - "--run-gc-in-place"
+            aot-args:
+                - "--compiler-inlining=false"
+    ets-common-tests/gc/weak_ref_test_g1.ets:
+        parameters:
+            ark-test-suite-args:
+                - "--max-free=1"
+                - "--run-gc-in-place"
+            aot-args:
+                - "--compiler-inlining=false"
+    ets-common-tests/gc/weak_ref_test_cmc.ets:
+        parameters:
+            ark-test-suite-args:
+                - "--max-free=1"
+                - "--run-gc-in-place"
+            aot-args:
+                - "--compiler-inlining=false"
+    ets-common-tests/gc/concurrent_start_gc_cmc.ets: |-
+    ets-common-tests/gc/postpone_gc_test_cmc.ets: |-
+    ets-common-tests/gc/free_heap_size_test_cmc.ets: |-
+    ets-common-tests/gc/heap_info_test_cmc.ets: |-
+    ets_test_suite/strings: |-

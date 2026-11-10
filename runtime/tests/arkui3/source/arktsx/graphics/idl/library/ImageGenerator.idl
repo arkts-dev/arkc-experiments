@@ -1,0 +1,7 @@
+package ImageGenerator;
+
+[Entity=Class]
+interface ImageGenerator {
+    [NotExhaustive]
+    static ImageGenerator MakeFromNativeFunction(u32 width, u32 height, String generatorName);
+};

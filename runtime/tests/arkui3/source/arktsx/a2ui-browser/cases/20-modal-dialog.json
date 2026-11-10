@@ -1,0 +1,19 @@
+===CASE_DESCRIPTION_START===
+Modal component (bottom sheet). Shows modal open on start via openInitially. The bottom sheet overlay can be dismissed by clicking the backdrop outside the sheet. The external "Open Modal" button fires event "open_modal" which reopens the modal after dismiss via the server action → dispatchModalEvent flow.
+===CASE_DESCRIPTION_END===
+===CASE_JSON_START===
+[
+  {"version":"v0.9","createSurface":{"surfaceId":"demo","catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json","sendDataModel":true}},
+  {"version":"v0.9","updateComponents":{"surfaceId":"demo","components":[
+    {"id":"root","component":"Column","children":["header","modalDesc","openBtn","infoModal"],"gap":8},
+    {"id":"header","component":"Text","text":"Modal Dialog","variant":"H3"},
+    {"id":"modalDesc","component":"Text","text":"Bottom sheet with backdrop dismiss","variant":"Caption"},
+    {"id":"openBtn","component":"Button","child":"openLabel","variant":"primary","action":{"event":{"name":"open_modal","context":{}}}},
+    {"id":"openLabel","component":"Text","text":"Open Modal"},
+    {"id":"infoModal","component":"Modal","trigger":"open_modal","child":"modalContent","openInitially":true},
+    {"id":"modalContent","component":"Column","children":["modalTitle","modalBody"],"gap":12,"accessibility":{"label":"Modal dialog content"}},
+    {"id":"modalTitle","component":"Text","text":"Information","variant":"H4"},
+    {"id":"modalBody","component":"Text","text":"This is a bottom sheet modal. Dismiss by clicking the backdrop (dimmed area) outside the sheet. Re-open with the button above.","variant":"Body"}
+  ]}}
+]
+===CASE_JSON_END===

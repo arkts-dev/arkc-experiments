@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+        "package": "arkui",
+        "baseUrl": "./arkui",
+        "paths": {}
+    },
+    "include": [
+        "./arkui/@ohos.*/*.ets",
+        "./arkui/generated/**/*.ets",
+        "./arkui/src/**/*.*ts"
+    ],
+    "exclude": []
+}

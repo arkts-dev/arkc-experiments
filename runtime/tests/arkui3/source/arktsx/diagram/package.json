@@ -1,0 +1,46 @@
+{
+  "name": "@arktsx/diagram",
+  "version": "0.0.1+devel",
+  "description": "Diagram rendering (Mermaid and other formats) for ArkTS",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@koalaui/common": "1.5.0-dev.78036-10034",
+    "@koalaui/compat": "1.5.0-dev.78036-10034",
+    "@koalaui/interop": "1.5.0-dev.78036-10034",
+    "@koalaui/runtime": "1.5.0-dev.78036-10034",
+    "@arktsx/ui": "file:../framework",
+    "@arktsx/graphics": "file:../graphics"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.1",
+    "@koalaui/harness": "1.5.0-dev.78036-10034",
+    "@koalaui/memo-plugin-ng": "1.5.0-dev.78036-10034",
+    "@idlizer/ui2abc": "1.5.0-dev.78036-10034",
+    "@arktsx/io": "file:../io",
+    "@arktsx/libc": "file:../libc"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../libc && npm run clean -C ../graphics && npm run clean -C ../framework && npm run clean -C ../io",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../libc && npm run compile -C ../graphics && npm run compile -C ../framework && npm run compile -C ../io",
+    "compile:ets": "arkts build",
+    "// --- LINK NATIVE ---": "",
+    "copy": "mkdir -p ../.packages && ../tools/lnr ../../node_modules/@koalaui/interop/build/libInteropNativeModule.so ../.packages/",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl && npm run copy -C ../graphics && npm run copy -C ../haptics",
+    "// --- TEST ---": "",
+    "test:all": "arkui3 test",
+    "// --- DEMO ---": "",
+    "compile:demo": "arkts build --target demo",
+    "run:demo": "GRASP_PROXY=${GRASP_PROXY:-arkts-diagram@localhost:4001} LD_LIBRARY_PATH=../.packages arkts run demo/demo.ets --no-build",
+    "demo:all": "npm run compile:all && npm run copy:deps && npm run copy && npm run compile:demo && npm run run:demo",
+    "// --- CONVENIENCE ---": "",
+    "all": "npm run compile:all",
+    "test": "npm run test:all",
+    "demo": "npm run demo:all"
+  }
+}

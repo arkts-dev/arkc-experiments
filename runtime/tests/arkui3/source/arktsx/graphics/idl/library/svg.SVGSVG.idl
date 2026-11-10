@@ -1,0 +1,37 @@
+package svg.SVGSVG;
+
+import svg.SVGLengthUnit.SVGLengthUnit as SVGLengthUnit;
+import svg.SVGLength.SVGLength as SVGLength;
+import svg.SVGTag.SVGTag as SVGTag;
+import svg.SVGPreserveAspectRatio.Align as Align;
+import svg.SVGPreserveAspectRatio.Scale as Scale;
+import svg.SVGPreserveAspectRatio.SVGPreserveAspectRatio as SVGPreserveAspectRatio;
+import Rect.Rect as Rect;
+import Point.Point as Point;
+
+[Entity=Class]
+interface SVGSVG {
+    [Accessor=Getter, NotExhaustive]
+    attribute SVGTag tag;
+    [NotExhaustive]
+    attribute SVGLength x;
+    [NotExhaustive]
+    attribute SVGLength y;
+    [NotExhaustive]
+    attribute SVGLength width;
+    [NotExhaustive]
+    attribute SVGLength height;
+    [NotExhaustive]
+    attribute SVGPreserveAspectRatio preserveAspectRatio;
+    [NotExhaustive]
+    attribute (Rect or undefined) viewBox;
+    [NotExhaustive]
+    Point getIntrinsicSize(f32 width, f32 height, f32 dpi);
+    [NotExhaustive]
+    void setViewBox(f32 l, f32 t, f32 r, f32 b);
+};
+
+// [Synthetic]
+// callback Callback_KInt32ArrayPtr_Void = void (KInt32ArrayPtr ptr);
+// SVGLength withSVGLengthResult(Callback_KInt32ArrayPtr_Void exec);
+// SVGPreserveAspectRatio withSVGPreserveAspectRatioResult(Callback_KInt32ArrayPtr_Void exec);

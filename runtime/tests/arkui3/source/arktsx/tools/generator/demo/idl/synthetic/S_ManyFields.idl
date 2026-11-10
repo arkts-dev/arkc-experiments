@@ -1,0 +1,29 @@
+package S_ManyFields;
+
+// TESTS: DataClass with 20+ fields — stress-tests slot allocation, codec length,
+// constructor argument list, withX methods, and generated getter/setter count.
+// Expected buffer kind: Float32 (14 f32 dominate over 6 i32 — adjust if rule differs).
+// Total slots: 20.
+[DataClass]
+interface S_ManyFields {
+    attribute f32 f00;
+    attribute f32 f01;
+    attribute f32 f02;
+    attribute f32 f03;
+    attribute f32 f04;
+    attribute f32 f05;
+    attribute f32 f06;
+    attribute f32 f07;
+    attribute f32 f08;
+    attribute f32 f09;
+    attribute f32 f10;
+    attribute f32 f11;
+    attribute f32 f12;
+    attribute f32 f13;
+    attribute i32 i00;
+    attribute i32 i01;
+    attribute i32 i02;
+    attribute i32 i03;
+    attribute i32 i04;
+    attribute i32 i05;
+};

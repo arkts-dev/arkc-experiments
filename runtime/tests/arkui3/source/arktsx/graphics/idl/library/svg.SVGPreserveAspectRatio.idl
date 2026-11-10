@@ -1,0 +1,37 @@
+package svg.SVGPreserveAspectRatio;
+
+[DataClass]
+interface SVGPreserveAspectRatio {
+    attribute Align align;
+    attribute Scale scale;
+};
+
+dictionary Align {
+    [OriginalEnumMemberName=XMinYMin]
+    number XMIN_YMIN = 0;
+    [OriginalEnumMemberName=XMidYMin]
+    number XMID_YMIN = 1;
+    [OriginalEnumMemberName=XMaxYMin]
+    number XMAX_YMIN = 2;
+    [OriginalEnumMemberName=XMinYMid]
+    number XMIN_YMID = 4;
+    [OriginalEnumMemberName=XMidYMid]
+    number XMID_YMID = 5;
+    [OriginalEnumMemberName=XMaxYMid]
+    number XMAX_YMID = 6;
+    [OriginalEnumMemberName=XMinYMax]
+    number XMIN_YMAX = 8;
+    [OriginalEnumMemberName=XMidYMax]
+    number XMID_YMAX = 9;
+    [OriginalEnumMemberName=XMaxYMax]
+    number XMAX_YMAX = 10;
+    [OriginalEnumMemberName=None]
+    number NONE = 16;
+};
+
+dictionary Scale {
+    [OriginalEnumMemberName=Meet]
+    number MEET = 0;
+    [OriginalEnumMemberName=Slice]
+    number SLICE = 1;
+};

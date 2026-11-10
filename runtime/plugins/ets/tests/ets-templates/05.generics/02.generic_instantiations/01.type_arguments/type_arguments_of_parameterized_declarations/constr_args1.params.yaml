@@ -1,0 +1,118 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+cases:
+# classes
+#0
+  - use: |-
+      let v: A<X> = new A<X> (new X())
+#1
+  - use: |-
+      let v: A<X|null> = new A<X|null> (new X())
+#2
+  - use: |-
+      let v: A<X|null> = new A<X|null> (null)
+#3
+  - use: |-
+      let v: A<X> = new A<X> (new X())
+    bound: ' extends X'
+#4
+  - use: |-
+      let v: A<X|null> = new A<X|null> (new X())
+    bound: ' extends X|null'
+#5
+  - use: |-
+      let v: A<X|null> = new A<X|null> (null)
+    bound: ' extends Object|null'
+
+# interfaces
+#6
+  - use: |-
+      let v: A<I> = new A<I> (new X())
+#7
+  - use: |-
+      let v: A<I|null> = new A<I|null> (new Y())
+#8
+  - use: |-
+      let v: A<I|null> = new A<I|null> (null)
+#9
+  - use: |-
+      let v: A<I> = new A<I> (new X())
+    bound: ' extends I'
+#10
+  - use: |-
+      let v: A<I|null> = new A<I|null> (new Y())
+    bound: ' extends I|null'
+#11
+  - use: |-
+      let v: A<I|null> = new A<I|null> (null)
+    bound: ' extends Object|null'
+
+# arrays
+#12
+  - use: |-
+      let v: A<X[]> = new A<X[]> (new X[0](new X()))
+#13
+  - use: |-
+      let v: A<X[]|null> = new A<X[]|null> (new X[0](new X()))
+#14
+  - use: |-
+      let v: A<X[]|null> = new A<X[]|null> (null)
+#15
+  - use: |-
+      let v: A<X[]|null> = new A<X[]|null> (new X[0](new X()))
+    bound: ' extends X[]|null'
+#16
+  - use: |-
+      let v: A<X[]|null> = new A<X[]|null> (null)
+    bound: ' extends Object|null'
+#17
+  - use: |-
+      let v: A<X[]> = new A<X[]> (new X[0](new X()))
+
+# aliases
+#18
+  - use: |-
+      let v: A<B> = new A<B> ([ [new X()],[new X()] ])
+    decl: type B = X[][]|null
+#19
+  - use: |-
+      let v: A<B|null> = new A<B|null> (null)
+    decl: type B = I[]|null
+#20
+  - use: |-
+      let v: A<B> = new A<B> (new Y[0](new Y()))
+    decl: type B = Y[]
+
+# tuples
+#21
+  - use: |-
+      let v: A<[X, X]> = new A<[X, X]> ([new X(), new X()])
+#22
+  - use: |-
+      let v: A<[X, X]|null> = new A<[X, X]|null> ([new X(), new X()])
+#23
+  - use: |-
+      let v: A<[X, X]|null> = new A<[X, X]|null> (null)
+
+# FixedArray
+#24
+  - use: |-
+      let v: A<FixedArray<X>> = new A<FixedArray<X>> ([new X()])
+#25
+  - use: |-
+      let v: A<FixedArray<X>|null> = new A<FixedArray<X>|null> ([new X()])
+#26
+  - use: |-
+      let v: A<FixedArray<X>|null> = new A<FixedArray<X>|null> (null)

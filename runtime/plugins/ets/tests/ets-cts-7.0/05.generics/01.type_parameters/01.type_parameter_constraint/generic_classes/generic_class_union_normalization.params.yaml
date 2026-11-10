@@ -1,0 +1,203 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+cases:
+  # Union with numeric types (no normalization - remains as float|Int)
+  - desc: "Union constraint with numeric types - float variant"
+    tags: |-
+    decl: |-
+      class C<T extends float|Int> {}
+      function main() {
+          new C<float>()
+      }
+  
+  - desc: "Union constraint with numeric types - Int variant"
+    tags: |-
+    decl: |-
+      class C<T extends float|Int> {}
+      function main() {
+          new C<Int>()
+      }
+
+  - desc: "Union constraint with numeric types - final class and float"
+    tags: |-
+    decl: |-
+      final class C<T extends float|Int> {}
+      function main() {
+          new C<float>()
+      }
+  
+  - desc: "Union constraint with numeric types - final class and Int"
+    tags: |-
+    decl: |-
+      final class C<T extends float|Int> {}
+      function main() {
+          new C<Int>()
+      }
+  
+  - desc: "Union constraint with numeric types - abstract class and float"
+    tags: |-
+    decl: |-
+      abstract class AC<T extends float|Int> {}
+      class C<T extends float|Int> extends AC<T> {}
+      function main() {
+          new C<float>()
+      }
+  
+  - desc: "Union constraint with numeric types - abstract class and Int"
+    tags: |-
+    decl: |-
+      abstract class AC<T extends float|Int> {}
+      class C<T extends float|Int> extends AC<T> {}
+      function main() {
+          new C<Int>()
+      }
+
+  # Union with floating types (no normalization - remains as float|number)
+  - desc: "Union constraint with floating types - float variant"
+    tags: |-
+    decl: |-
+      class C<T extends float|number> {}
+      function main() {
+          new C<float>()
+      }
+  
+  - desc: "Union constraint with floating types - number variant"
+    tags: |-
+    decl: |-
+      class C<T extends float|number> {}
+      function main() {
+          new C<number>()
+      }
+  
+  - desc: "Union constraint with floating types - final class and float"
+    tags: |-
+    decl: |-
+      final class C<T extends float|number> {}
+      function main() {
+          new C<float>()
+      }
+  
+  - desc: "Union constraint with floating types - final class and number"
+    tags: |-
+    decl: |-
+      final class C<T extends float|number> {}
+      function main() {
+          new C<number>()
+      }
+  
+  - desc: "Union constraint with floating types - abstract class and float"
+    tags: |-
+    decl: |-
+      abstract class AC<T extends float|number> {}
+      class C<T extends float|number> extends AC<T> {}
+      function main() {
+          new C<float>()
+      }
+  
+  - desc: "Union constraint with floating types - abstract class and number"
+    tags: |-
+    decl: |-
+      abstract class AC<T extends float|number> {}
+      class C<T extends float|number> extends AC<T> {}
+      function main() {
+          new C<number>()
+      }
+
+  # Same type normalization
+  - desc: "Same type normalization (number|number -> number)"
+    tags: compile-only
+    decl: |-
+      class C<T extends number|number> {}
+
+  # String literal normalization
+  - desc: "String literal absorbed by string"
+    tags: compile-only
+    decl: |-
+      class C<T extends "literal"|string> {}
+  
+  # Union with nullish types
+  - desc: "Union with null normalization (string|null)"
+    tags: |-
+    decl: |-
+      class C<T extends string|null> {}
+      function main() {
+          new C<string>()
+      }
+  
+  - desc: "Union with null - null variant (string|null)"
+    tags: |-
+    decl: |-
+      class C<T extends string|null> {}
+      function main() {
+          new C<null>()
+      }
+  
+  - desc: "Union with undefined normalization (number|undefined)"
+    tags: |-
+    decl: |-
+      class C<T extends number|undefined> {}
+      function main() {
+          new C<number>()
+      }
+  
+  - desc: "Union with undefined - undefined variant (number|undefined)"
+    tags: |-
+    decl: |-
+      class C<T extends number|undefined> {}
+      function main() {
+          new C<undefined>()
+      }
+
+  # Union with classes
+  - desc: "Union with classes (Base|Derived)"
+    tags: |-
+    decl: |-
+      class Base {}
+      class Derived extends Base {}
+      class C<T extends Base|Derived> {}
+      function main() {
+          new C<Base>()
+      }
+  
+  - desc: "Union with classes - derived variant (Base|Derived)"
+    tags: |-
+    decl: |-
+      class Base {}
+      class Derived extends Base {}
+      class C<T extends Base|Derived> {}
+      function main() {
+          new C<Derived>()
+      }
+  
+  # Union with unrelated classes
+  - desc: "Union with unrelated classes (ClassA|ClassB)"
+    tags: |-
+    decl: |-
+      class ClassA {}
+      class ClassB {}
+      class C<T extends ClassA|ClassB> {}
+      function main() {
+          new C<ClassA>()
+      }
+  
+  - desc: "Union with unrelated classes - ClassB variant"
+    tags: |-
+    decl: |-
+      class ClassA {}
+      class ClassB {}
+      class C<T extends ClassA|ClassB> {}
+      function main() {
+          new C<ClassB>()
+      }

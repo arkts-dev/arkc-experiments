@@ -1,0 +1,21 @@
+{
+    "name": "@arkts/ohos-plugin",
+    "version": "0.0.1+devel",
+    "description": "ArkTS OHOS plugin",
+    "type": "commonjs",
+    "main": "index.cjs",
+    "types": "dist/index.d.ts",
+    "devDependencies": {
+        "@rollup/plugin-commonjs": "^29.0.3",
+        "@rollup/plugin-node-resolve": "^16.0.3",
+        "@rollup/plugin-typescript": "^12.3.0",
+        "@types/js-yaml": "^4.0.9",
+        "@types/json5": "^2.2.0",
+        "js-yaml": "^4.2.0",
+        "json5": "^2.2.3",
+        "rollup": "^4.62.0"
+    },
+    "scripts": {
+        "compile": "npx rollup -c"
+    }
+}

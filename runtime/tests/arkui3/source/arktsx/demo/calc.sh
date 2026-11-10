@@ -1,0 +1,1 @@
+echo '{"type":"init","data":{"llm":{"endpoint":"https://api.deepseek.com/v1","key":"mock-key","model":"deepseek-v4-flash","parameters":{"temperature":0.7}},"user":{"query":"Create a simple calculator UI"},"options":{"stream":true,"respond":"a2ui"}}}' | $HOME/.cargo/bin/websocat ws://localhost:4000/smarty/ws/calculator

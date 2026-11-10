@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+softlist:
+- name: "ambient_context_and_missing_type_annotation"
+  paths:
+  - ".*/api/@ohos\\.app\\.ability\\.AbilityConstant\\.d\\.ets"
+  - ".*/api/@ohos\\.arkui\\.inspector\\.static\\.d\\.ets"
+  - ".*/api/@ohos\\.arkui\\.inspector\\.d\\.ets"
+  - ".*/api/@ohos\\.data\\.cloudData\\.d\\.ets"
+  - ".*/api/@ohos\\.file\\.fs\\.d\\.ets"
+  - ".*/api/@ohos\\.hichecker\\.d\\.ets"
+  - ".*/api/@ohos\\.inputMethodEngine\\.d\\.ets"
+  - ".*/api/@ohos\\.multimedia\\.image\\.d\\.ets"
+  - ".*/api/@ohos\\.nfc\\.tag\\.d\\.ets"
+  - ".*/api/@ohos\\.pasteboard\\.d\\.ets"
+  - ".*/api/@ohos\\.request\\.d\\.ets"
+  - ".*/api/@ohos\\.userIAM\\.userAuth\\.d\\.ets"
+  - ".*/kits/@kit\\.ArkUI\\.static\\.d\\.ets"
+  - ".*/api/@ohos\\.app\\.ability\\.AbilityConstant\\.d\\.ts"
+  - ".*/api/@ohos\\.app\\.ability\\.AbilityConstant\\.d\\.ets"
+  - ".*/api/@ohos\\.data\\.cloudData\\.d\\.ts"
+  - ".*/api/@ohos\\.file\\.fs\\.d\\.ts"
+  - ".*/api/@ohos\\.hichecker\\.d\\.ts"
+  - ".*/api/@ohos\\.inputMethodEngine\\.d\\.ts"
+  - ".*/api/@ohos\\.multimedia\\.image\\.d\\.ts"
+  - ".*/api/@ohos\\.nfc\\.tag\\.d\\.ts"
+  - ".*/api/@ohos\\.pasteboard\\.d\\.ts"
+  - ".*/api/@ohos\\.request\\.d\\.ts"
+  - ".*/api/@ohos\\.userIAM\\.userAuth\\.d\\.ts"
+  - ".*/inner/arkui/PeerNode\\.d\\.ets"
+  - ".*/foundation/multimedia/av_session/.*"
+
+- name: "allow_implicit_export"
+  paths:
+  - ".*/test/xts/acts/.*"
+  - ".*/foundation/arkui/ace_engine/frameworks/.*"
+  - ".*/@ohos\\.util\\.stream\\.d\\.ets"
+  - ".*/@ohos\\.app\\.ability\\.insightIntent\\.d\\.ets"
+  - ".*/@ohos\\.uri\\.d\\.ets"
+  - ".*/@ohos\\.data\\.unifiedDataChannel\\.ets.*"
+
+- name: "override_field_allowed"
+  paths:
+  - ".*/ohos-sdk/.+/ets/static/api/.*"
+
+- name: "override_field_init"
+  paths:
+  - ".*/ohos-sdk/.+/ets/static/api/.*"
+
+- name: "allow_reexport"
+  paths:
+  - ".*/@ohos\\.arkui\\.component\\.d\\.ets"
+  - ".*/koala_projects/arkoala-arkts/arkui-preprocessed/arkui/framework/index\\.ets"
+  - ".*/koala_projects/arkoala-arkts/arkui-preprocessed/arkui/index\\.ets"
+
+- name: "export_type_anno"
+  paths:
+  - ".*/test/xts/.*"
+  - ".*/arkui/ace_engine/.*"
+  - ".*/api/@ohos\\.app\\.ability\\.AbilityConstant\\.d\\.ets"
+  - ".*/api/@ohos\\.arkui\\.inspector\\.static\\.d\\.ets"
+  - ".*/api/@ohos\\.data\\.cloudData\\.d\\.ets"
+  - ".*/api/@ohos\\.file\\.fs\\.d\\.ets"
+  - ".*/api/@ohos\\.hichecker\\.d\\.ets"
+  - ".*/api/@ohos\\.inputMethodEngine\\.d\\.ets"
+  - ".*/api/@ohos\\.multimedia\\.image\\.d\\.ets"
+  - ".*/api/@ohos\\.nfc\\.tag\\.d\\.ets"
+  - ".*/api/@ohos\\.pasteboard\\.d\\.ets"
+  - ".*/api/@ohos\\.request\\.d\\.ets"
+  - ".*/api/@ohos\\.userIAM\\.userAuth\\.d\\.ets"
+  - ".*/kits/@kit\\.ArkUI\\.static\\.d\\.ets"
+  - ".*/api/@ohos\\.app\\.ability\\.AbilityConstant\\.d\\.ts"
+  - ".*/api/@ohos\\.data\\.cloudData\\.d\\.ts"
+  - ".*/api/@ohos\\.file\\.fs\\.d\\.ts"
+  - ".*/api/@ohos\\.hichecker\\.d\\.ts"
+  - ".*/api/@ohos\\.inputMethodEngine\\.d\\.ts"
+  - ".*/api/@ohos\\.multimedia\\.image\\.d\\.ts"
+  - ".*/api/@ohos\\.nfc\\.tag\\.d\\.ts"
+  - ".*/api/@ohos\\.pasteboard\\.d\\.ts"
+  - ".*/api/@ohos\\.request\\.d\\.ts"
+  - ".*/api/@ohos\\.userIAM\\.userAuth\\.d\\.ts"
+
+- name: "allow_implicit_enum_long"
+  paths:
+  - ".*/api/@ohos\\.multimedia\\.audio\\.d\\.ets"
+  - ".*/api/@ohos\\.ability\\.screenLockFileManager\\.d\\.ets"
+
+- name: "allow_const_enum"
+  paths:
+  - ".*/api/@ohos\\.arkui\\.UIContext\\.d\\.ets"
+  - ".*/api/@ohos\\.app\\.ability\\.childProcessManager\\.d\\.ets"
+  - ".*/api/@ohos\\.arkui\\.dragController\\.d\\.ets"
+  - ".*/api/@ohos\\.data\\.unifiedDataChannel\\.d\\.ets"

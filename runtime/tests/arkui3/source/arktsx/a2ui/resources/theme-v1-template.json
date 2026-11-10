@@ -1,0 +1,510 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A2UI Theme Configuration Template v1",
+  "description": "JSON template matching theme-mock-v1.json structure for A2UI v0.9 renderer theming.",
+  "type": "object",
+  "required": ["a2uiTheme"],
+  "properties": {
+    "a2uiTheme": {
+      "type": "object",
+      "description": "Root A2UI theme configuration",
+      "required": ["protocol", "colors", "typography", "spacing", "borders", "shadows", "transitions"],
+      "properties": {
+        "protocol": {
+          "type": "object",
+          "description": "A2UI protocol parameters (spec-defined)",
+          "required": ["primaryColor"],
+          "properties": {
+            "primaryColor": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Primary brand color - only spec-defined parameter in A2UI protocol",
+              "examples": ["#00BFFF", "#9e8cd5"]
+            }
+          }
+        },
+        "colors": {
+          "type": "object",
+          "description": "Color palette for the theme",
+          "required": ["primary", "secondary", "success", "warning", "error", "info", "text", "background", "border"],
+          "properties": {
+            "primary": {
+              "type": "object",
+              "description": "Primary color palette",
+              "required": ["default", "variant"],
+              "properties": {
+                "default": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Primary brand color",
+                  "examples": ["#9e8cd5"]
+                },
+                "variant": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Lighter shade of primary",
+                  "examples": ["#81a1f1"]
+                }
+              }
+            },
+            "secondary": {
+              "type": "object",
+              "description": "Secondary/accent color palette",
+              "required": ["default", "variant"],
+              "properties": {
+                "default": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Accent color",
+                  "examples": ["#d49164"]
+                },
+                "variant": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Accent color variant",
+                  "examples": ["#ef8e4d"]
+                }
+              }
+            },
+            "success": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Success state color",
+              "default": "#4CAF50"
+            },
+            "warning": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Warning state color",
+              "default": "#FF9800"
+            },
+            "error": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Error state color",
+              "default": "#F44336"
+            },
+            "info": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Info state color",
+              "default": "#2196F3"
+            },
+            "text": {
+              "type": "object",
+              "description": "Text colors for different states",
+              "required": ["primary", "secondary", "background", "disabled"],
+              "properties": {
+                "primary": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Main text, headings"
+                },
+                "secondary": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Body text"
+                },
+                "background": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Hint/helper text"
+                },
+                "disabled": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Disabled text"
+                }
+              }
+            },
+            "background": {
+              "type": "object",
+              "description": "Background colors for surfaces",
+              "required": ["primary", "secondary", "surface", "disabled"],
+              "properties": {
+                "primary": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Main background"
+                },
+                "secondary": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Cards, panels"
+                },
+                "surface": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Pressed/active overlay"
+                },
+                "disabled": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Disabled background"
+                }
+              }
+            },
+            "border": {
+              "type": "object",
+              "description": "Border colors for different states",
+              "required": ["primary", "pressed", "hover", "focus"],
+              "properties": {
+                "primary": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Subtle borders"
+                },
+                "pressed": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Standard borders"
+                },
+                "hover": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Emphasized borders"
+                },
+                "focus": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$",
+                  "description": "Focus rings"
+                }
+              }
+            }
+          }
+        },
+        "typography": {
+          "type": "object",
+          "description": "Typography settings",
+          "required": ["fontFamily", "base", "variants"],
+          "properties": {
+            "fontFamily": {
+              "type": "string",
+              "description": "Font family stack",
+              "default": "'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+            },
+            "base": {
+              "type": "object",
+              "description": "Base typography settings",
+              "required": ["size", "lineHeight"],
+              "properties": {
+                "size": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px$",
+                  "description": "Base font size (scales rem values)",
+                  "default": "14px"
+                },
+                "lineHeight": {
+                  "type": "number",
+                  "minimum": 1.0,
+                  "maximum": 2.5,
+                  "description": "Base line height",
+                  "default": 1.5
+                }
+              }
+            },
+            "variants": {
+              "type": "object",
+              "description": "Typography variants for different text elements",
+              "required": ["h1", "h2", "h3", "h4", "h5", "body", "caption"],
+              "properties": {
+                "h1": {
+                  "$ref": "#/definitions/typographyVariant"
+                },
+                "h2": {
+                  "$ref": "#/definitions/typographyVariant"
+                },
+                "h3": {
+                  "$ref": "#/definitions/typographyVariant"
+                },
+                "h4": {
+                  "$ref": "#/definitions/typographyVariant"
+                },
+                "h5": {
+                  "$ref": "#/definitions/typographyVariant"
+                },
+                "body": {
+                  "$ref": "#/definitions/typographyVariant"
+                },
+                "caption": {
+                  "$ref": "#/definitions/typographyVariant"
+                }
+              }
+            }
+          }
+        },
+        "spacing": {
+          "type": "object",
+          "description": "Layout spacing settings",
+          "required": ["scale", "components"],
+          "properties": {
+            "scale": {
+              "type": "object",
+              "description": "Spacing scale",
+              "required": ["xs", "sm", "md", "lg", "xl", "xxl"],
+              "properties": {
+                "xs": {
+                  "$ref": "#/definitions/spacing",
+                  "default": "4px"
+                },
+                "sm": {
+                  "$ref": "#/definitions/spacing",
+                  "default": "8px"
+                },
+                "md": {
+                  "$ref": "#/definitions/spacing",
+                  "default": "12px"
+                },
+                "lg": {
+                  "$ref": "#/definitions/spacing",
+                  "default": "16px"
+                },
+                "xl": {
+                  "$ref": "#/definitions/spacing",
+                  "default": "24px"
+                },
+                "xxl": {
+                  "$ref": "#/definitions/spacing",
+                  "default": "32px"
+                }
+              }
+            },
+            "components": {
+              "type": "object",
+              "description": "Component-specific spacing",
+              "required": ["textMargin", "cardPadding", "buttonPadding", "inputPadding"],
+              "properties": {
+                "textMargin": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px$",
+                  "description": "Default text margin",
+                  "default": "4px"
+                },
+                "cardPadding": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px$",
+                  "description": "Card internal padding",
+                  "default": "16px"
+                },
+                "buttonPadding": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px [0-9]+px$",
+                  "description": "Button padding (vertical horizontal)",
+                  "default": "8px 16px"
+                },
+                "inputPadding": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px [0-9]+px$",
+                  "description": "Input padding (vertical horizontal)",
+                  "default": "8px 12px"
+                }
+              }
+            }
+          }
+        },
+        "borders": {
+          "type": "object",
+          "description": "Border settings",
+          "required": ["radius", "width"],
+          "properties": {
+            "radius": {
+              "type": "object",
+              "description": "Border radius values",
+              "required": ["xs", "sm", "md", "lg", "xl", "xxl", "full", "card"],
+              "properties": {
+                "xs": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "2px"
+                },
+                "sm": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "4px"
+                },
+                "md": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "6px"
+                },
+                "lg": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "8px"
+                },
+                "xl": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "10px"
+                },
+                "xxl": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "12px"
+                },
+                "full": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "9999px",
+                  "description": "Fully rounded (pills, avatars)"
+                },
+                "card": {
+                  "$ref": "#/definitions/borderRadius",
+                  "default": "0px",
+                  "description": "Card default radius"
+                }
+              }
+            },
+            "width": {
+              "type": "object",
+              "description": "Border width values",
+              "required": ["thin", "medium", "thick"],
+              "properties": {
+                "thin": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px$",
+                  "default": "1px"
+                },
+                "medium": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px$",
+                  "default": "2px"
+                },
+                "thick": {
+                  "type": "string",
+                  "pattern": "^[0-9]+px$",
+                  "default": "3px"
+                }
+              }
+            }
+          }
+        },
+        "shadows": {
+          "type": "object",
+          "description": "Elevation shadows",
+          "required": ["xs", "sm", "md", "lg", "xl", "xxl"],
+          "properties": {
+            "xs": {
+              "$ref": "#/definitions/shadow",
+              "default": "0 1px 2px rgba(0, 0, 0, 0.05)"
+            },
+            "sm": {
+              "$ref": "#/definitions/shadow",
+              "default": "0 2px 4px rgba(0, 0, 0, 0.1)"
+            },
+            "md": {
+              "$ref": "#/definitions/shadow",
+              "default": "0 4px 8px rgba(0, 0, 0, 0.15)"
+            },
+            "lg": {
+              "$ref": "#/definitions/shadow",
+              "default": "0 8px 16px rgba(0, 0, 0, 0.2)"
+            },
+            "xl": {
+              "$ref": "#/definitions/shadow",
+              "default": "0 12px 24px rgba(0, 0, 0, 0.25)"
+            },
+            "xxl": {
+              "$ref": "#/definitions/shadow",
+              "default": "0 20px 35px rgba(0, 0, 0, 0.3)"
+            }
+          }
+        },
+        "transitions": {
+          "type": "object",
+          "description": "Animation transitions",
+          "required": ["duration", "easing"],
+          "properties": {
+            "duration": {
+              "type": "object",
+              "description": "Transition durations",
+              "required": ["fast", "base", "slow"],
+              "properties": {
+                "fast": {
+                  "type": "string",
+                  "pattern": "^[0-9]+ms$",
+                  "default": "150ms"
+                },
+                "base": {
+                  "type": "string",
+                  "pattern": "^[0-9]+ms$",
+                  "default": "250ms"
+                },
+                "slow": {
+                  "type": "string",
+                  "pattern": "^[0-9]+ms$",
+                  "default": "350ms"
+                }
+              }
+            },
+            "easing": {
+              "type": "object",
+              "description": "Easing functions",
+              "required": ["linear", "ease", "easeIn", "easeOut", "easeInOut"],
+              "properties": {
+                "linear": {
+                  "type": "string",
+                  "const": "linear"
+                },
+                "ease": {
+                  "type": "string",
+                  "const": "ease"
+                },
+                "easeIn": {
+                  "type": "string",
+                  "const": "ease-in"
+                },
+                "easeOut": {
+                  "type": "string",
+                  "const": "ease-out"
+                },
+                "easeInOut": {
+                  "type": "string",
+                  "const": "ease-in-out"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "typographyVariant": {
+      "type": "object",
+      "description": "Typography variant settings",
+      "required": ["size", "weight", "lineHeight", "letterSpacing"],
+      "properties": {
+        "size": {
+          "type": "string",
+          "pattern": "^[0-9.]+rem$",
+          "description": "Font size in rem (relative to base size)"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900,
+          "step": 100,
+          "description": "Font weight (100-900)"
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 2.5,
+          "description": "Line height as decimal multiplier"
+        },
+        "letterSpacing": {
+          "type": "integer",
+          "description": "Letter spacing in pixels"
+        }
+      }
+    },
+    "spacing": {
+      "type": "string",
+      "pattern": "^[0-9]+px$",
+      "description": "Spacing value in pixels"
+    },
+    "borderRadius": {
+      "type": "string",
+      "pattern": "^[0-9]+px$",
+      "description": "Border radius in pixels"
+    },
+    "shadow": {
+      "type": "string",
+      "description": "CSS box-shadow value"
+    }
+  }
+}

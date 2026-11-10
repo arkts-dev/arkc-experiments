@@ -1,0 +1,30 @@
+package FileStat;
+
+[DataClass]
+interface FileStat {
+    // Device ID containing the file
+    readonly attribute i64 dev;
+    // Inode number (unique file identifier within filesystem)
+    readonly attribute i64 ino;
+    // Protection (file type and permissions)
+    readonly attribute i32 mode;
+    // Number of hard links
+    readonly attribute i64 nlink;
+    // User ID of owner
+    readonly attribute i32 uid;
+    // Group ID of owner
+    readonly attribute i32 gid;
+    // Device ID (if special file)
+    readonly attribute i64 rdev;
+    // Total size, in bytes
+    readonly attribute i64 size;
+    // Block size for filesystem I/O
+    readonly attribute i64 blksize;
+    // Number of 512B blocks allocated
+    readonly attribute i64 blocks;
+
+    // Time fields (seconds since epoch)
+    readonly attribute i64 atime;  // Time of last access
+    readonly attribute i64 mtime;  // Time of last modification
+    readonly attribute i64 ctime;  // Time of last status change
+};

@@ -1,0 +1,26 @@
+// A cart, in the subset this front end compiles.
+
+function discountOf(subtotal: int, percentOff: int): int {
+  return subtotal * percentOff / 100;
+}
+
+export function total(subtotal: int, percentOff: int): int {
+  let discount: int = discountOf(subtotal, percentOff);
+  let due: int = subtotal - discount;
+  if (due < 0) {
+    return 0;
+  }
+  return due;
+}
+
+export function label(name: string, subtotal: int): string {
+  return name + ": " + subtotal;
+}
+
+export function fitsWithin(subtotal: int, budget: int): boolean {
+  return subtotal <= budget && subtotal > 0;
+}
+
+export function half(x: number): number {
+  return x / 2.0;
+}

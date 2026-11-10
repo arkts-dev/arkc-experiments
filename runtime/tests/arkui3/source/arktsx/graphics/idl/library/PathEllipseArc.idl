@@ -1,0 +1,6 @@
+package PathEllipseArc;
+
+dictionary PathEllipseArc {
+    number SMALLER = 0;
+    number LARGER = 1;
+};

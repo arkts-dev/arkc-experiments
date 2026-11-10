@@ -1,0 +1,834 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "C",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "test-class-expression.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 6,
+                "program": "test-class-expression.js"
+              }
+            }
+          },
+          "init": null,
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 5,
+              "program": "test-class-expression.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 6,
+              "program": "test-class-expression.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-class-expression.js"
+        },
+        "end": {
+          "line": 17,
+          "column": 7,
+          "program": "test-class-expression.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "cls1",
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "test-class-expression.js"
+              },
+              "end": {
+                "line": 19,
+                "column": 9,
+                "program": "test-class-expression.js"
+              }
+            }
+          },
+          "init": {
+            "type": "ClassExpression",
+            "definition": {
+              "id": {
+                "type": "Identifier",
+                "name": "C",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 18,
+                    "program": "test-class-expression.js"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 19,
+                    "program": "test-class-expression.js"
+                  }
+                }
+              },
+              "superClass": null,
+              "implements": [],
+              "constructor": {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 21,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 21,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                },
+                "kind": "constructor",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 21,
+                          "program": "test-class-expression.js"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 21,
+                          "program": "test-class-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 21,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 21,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 21,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 21,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  }
+                }
+              },
+              "body": [
+                {
+                  "type": "MethodDefinition",
+                  "key": {
+                    "type": "Identifier",
+                    "name": "method",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 3,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 9,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "kind": "method",
+                  "static": false,
+                  "optional": false,
+                  "computed": false,
+                  "value": {
+                    "type": "FunctionExpression",
+                    "function": {
+                      "type": "ScriptFunction",
+                      "id": null,
+                      "generator": false,
+                      "async": false,
+                      "expression": false,
+                      "params": [],
+                      "body": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "Identifier",
+                              "name": "C",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 12,
+                                  "program": "test-class-expression.js"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 13,
+                                  "program": "test-class-expression.js"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 5,
+                                "program": "test-class-expression.js"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 14,
+                                "program": "test-class-expression.js"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 12,
+                            "program": "test-class-expression.js"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 4,
+                            "program": "test-class-expression.js"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 9,
+                          "program": "test-class-expression.js"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 4,
+                          "program": "test-class-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 9,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 4,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "overloads": [],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 3,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 4,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                },
+                {
+                  "type": "MethodDefinition",
+                  "key": {
+                    "type": "Identifier",
+                    "name": "staticMethod",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 10,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "kind": "method",
+                  "static": true,
+                  "optional": false,
+                  "computed": false,
+                  "value": {
+                    "type": "FunctionExpression",
+                    "function": {
+                      "type": "ScriptFunction",
+                      "id": null,
+                      "generator": false,
+                      "async": false,
+                      "expression": false,
+                      "params": [],
+                      "body": {
+                        "type": "BlockStatement",
+                        "statements": [
+                          {
+                            "type": "ReturnStatement",
+                            "argument": {
+                              "type": "Identifier",
+                              "name": "C",
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 12,
+                                  "program": "test-class-expression.js"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 13,
+                                  "program": "test-class-expression.js"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 5,
+                                "program": "test-class-expression.js"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 14,
+                                "program": "test-class-expression.js"
+                              }
+                            }
+                          }
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 25,
+                            "program": "test-class-expression.js"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 4,
+                            "program": "test-class-expression.js"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 22,
+                          "program": "test-class-expression.js"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 4,
+                          "program": "test-class-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 4,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "overloads": [],
+                  "loc": {
+                    "start": {
+                      "line": 24,
+                      "column": 3,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 4,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 20,
+                  "program": "test-class-expression.js"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 2,
+                  "program": "test-class-expression.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 12,
+                "program": "test-class-expression.js"
+              },
+              "end": {
+                "line": 27,
+                "column": 2,
+                "program": "test-class-expression.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 19,
+              "column": 5,
+              "program": "test-class-expression.js"
+            },
+            "end": {
+              "line": 27,
+              "column": 2,
+              "program": "test-class-expression.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 1,
+          "program": "test-class-expression.js"
+        },
+        "end": {
+          "line": 27,
+          "column": 3,
+          "program": "test-class-expression.js"
+        }
+      }
+    },
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "cls2",
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 5,
+                "program": "test-class-expression.js"
+              },
+              "end": {
+                "line": 29,
+                "column": 9,
+                "program": "test-class-expression.js"
+              }
+            }
+          },
+          "init": {
+            "type": "ClassExpression",
+            "definition": {
+              "id": null,
+              "superClass": null,
+              "implements": [],
+              "constructor": {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                },
+                "kind": "constructor",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": null,
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [],
+                    "body": {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 19,
+                          "program": "test-class-expression.js"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 19,
+                          "program": "test-class-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 19,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 19,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  }
+                }
+              },
+              "body": [
+                {
+                  "type": "MethodDefinition",
+                  "key": {
+                    "type": "Identifier",
+                    "name": "method",
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 3,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 9,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "kind": "method",
+                  "static": false,
+                  "optional": false,
+                  "computed": false,
+                  "value": {
+                    "type": "FunctionExpression",
+                    "function": {
+                      "type": "ScriptFunction",
+                      "id": null,
+                      "generator": false,
+                      "async": false,
+                      "expression": false,
+                      "params": [],
+                      "body": {
+                        "type": "BlockStatement",
+                        "statements": [],
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 12,
+                            "program": "test-class-expression.js"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 15,
+                            "program": "test-class-expression.js"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 9,
+                          "program": "test-class-expression.js"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 15,
+                          "program": "test-class-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 9,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 15,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "overloads": [],
+                  "loc": {
+                    "start": {
+                      "line": 30,
+                      "column": 3,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 30,
+                      "column": 15,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                },
+                {
+                  "type": "MethodDefinition",
+                  "key": {
+                    "type": "Identifier",
+                    "name": "staticMethod",
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 10,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 22,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "kind": "method",
+                  "static": true,
+                  "optional": false,
+                  "computed": false,
+                  "value": {
+                    "type": "FunctionExpression",
+                    "function": {
+                      "type": "ScriptFunction",
+                      "id": null,
+                      "generator": false,
+                      "async": false,
+                      "expression": false,
+                      "params": [],
+                      "body": {
+                        "type": "BlockStatement",
+                        "statements": [],
+                        "loc": {
+                          "start": {
+                            "line": 31,
+                            "column": 25,
+                            "program": "test-class-expression.js"
+                          },
+                          "end": {
+                            "line": 31,
+                            "column": 28,
+                            "program": "test-class-expression.js"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 22,
+                          "program": "test-class-expression.js"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 28,
+                          "program": "test-class-expression.js"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 22,
+                        "program": "test-class-expression.js"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 28,
+                        "program": "test-class-expression.js"
+                      }
+                    }
+                  },
+                  "overloads": [],
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 3,
+                      "program": "test-class-expression.js"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 28,
+                      "program": "test-class-expression.js"
+                    }
+                  }
+                }
+              ],
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 18,
+                  "program": "test-class-expression.js"
+                },
+                "end": {
+                  "line": 32,
+                  "column": 2,
+                  "program": "test-class-expression.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 12,
+                "program": "test-class-expression.js"
+              },
+              "end": {
+                "line": 32,
+                "column": 2,
+                "program": "test-class-expression.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 29,
+              "column": 5,
+              "program": "test-class-expression.js"
+            },
+            "end": {
+              "line": 32,
+              "column": 2,
+              "program": "test-class-expression.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 29,
+          "column": 1,
+          "program": "test-class-expression.js"
+        },
+        "end": {
+          "line": 32,
+          "column": 2,
+          "program": "test-class-expression.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-class-expression.js"
+    },
+    "end": {
+      "line": 33,
+      "column": 1,
+      "program": "test-class-expression.js"
+    }
+  }
+}

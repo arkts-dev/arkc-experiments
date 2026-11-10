@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+# Proxy for the `arkts.android.app` Gradle plugin.
+#
+# Invoked by ArktsAndroidAppPlugin.runBundleScript with exactly two
+# positional arguments:
+#   $1 = ArkTS project root (cwd for `arkts build`)
+#   $2 = output directory (the plugin wires <out>/assets, <out>/res, <out>/jniLibs
+#        into AGP source sets; this script only produces <out>/assets/abc/app.abc)
+#
+# This proxy resolves `dist/arkui3.js` relative to its own location and
+# dispatches to `arkui3 tool bundle-resource --platform android`. Two candidate paths
+# cover both layouts:
+#   - source:  arktsx/sdk/bin/  -> ../cli/dist/arkui3.js
+#   - dist:    <SDK_ROOT>/bin/  -> ../arktsx/sdk/cli/dist/arkui3.js
+#
+# Using `node <path>` rather than `npx --no-install arkui3` because Gradle
+# invokes this proxy from the Android build's CWD, where `arkui3` is
+# typically neither on PATH nor in a discoverable local node_modules.
+
+set -u
+
+if [ "$#" -ne 2 ]; then
+    echo "usage: android-bundle-resources <project_dir> <out_dir>" >&2
+    exit 2
+fi
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+for candidate in \
+    "$DIR/../cli/dist/arkui3.js" \
+    "$DIR/../arktsx/sdk/cli/dist/arkui3.js"; do
+    if [ -f "$candidate" ]; then
+        exec node "$candidate" tool bundle-resource --platform android "$1" "$2"
+    fi
+done
+
+echo "error: arkui3.js not found near $DIR" >&2
+echo "       tried ../cli/dist/arkui3.js and ../arktsx/sdk/cli/dist/arkui3.js" >&2
+echo "       run 'npm run compile' in @arktsx/sdk to build the CLI." >&2
+exit 2

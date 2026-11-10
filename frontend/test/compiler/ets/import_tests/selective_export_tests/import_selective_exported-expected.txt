@@ -1,0 +1,1374 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./selective_export",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 22,
+            "program": "import_selective_exported.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 42,
+            "program": "import_selective_exported.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportNamespaceSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "all",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 13,
+                "program": "import_selective_exported.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 16,
+                "program": "import_selective_exported.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 8,
+              "program": "import_selective_exported.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 16,
+              "program": "import_selective_exported.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "import_selective_exported.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 42,
+          "program": "import_selective_exported.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./selective_export",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 20,
+            "program": "import_selective_exported.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 40,
+            "program": "import_selective_exported.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "func",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "import_selective_exported.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 13,
+                "program": "import_selective_exported.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "func",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "import_selective_exported.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 13,
+                "program": "import_selective_exported.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 9,
+              "program": "import_selective_exported.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 13,
+              "program": "import_selective_exported.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "import_selective_exported.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 41,
+          "program": "import_selective_exported.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "import_selective_exported.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "import_selective_exported.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "import_selective_exported.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 14,
+                  "program": "import_selective_exported.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 10,
+                      "program": "import_selective_exported.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 14,
+                      "program": "import_selective_exported.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "ETSPrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 18,
+                      "program": "import_selective_exported.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 22,
+                      "program": "import_selective_exported.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "Identifier",
+                          "name": "func",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 11,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 12,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "all",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 5,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 8,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "afunc",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 14,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 14,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 16,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 17,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 5,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 12,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "print",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 13,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 18,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 18,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "all",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 19,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 22,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "msg",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 23,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 26,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 19,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 26,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 27,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 28,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 5,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 12,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "print",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 18,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 18,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "all",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 19,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 22,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "amsg",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 23,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 27,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 19,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 27,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 28,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 29,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "test_var",
+                            "typeAnnotation": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "TSQualifiedName",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "all",
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 19,
+                                        "program": "import_selective_exported.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 22,
+                                        "program": "import_selective_exported.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "Identifier",
+                                    "name": "tc",
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 23,
+                                        "program": "import_selective_exported.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 25,
+                                        "program": "import_selective_exported.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 19,
+                                      "program": "import_selective_exported.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 25,
+                                      "program": "import_selective_exported.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 19,
+                                    "program": "import_selective_exported.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 25,
+                                    "program": "import_selective_exported.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 19,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 25,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 17,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "TSQualifiedName",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "all",
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 32,
+                                        "program": "import_selective_exported.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 35,
+                                        "program": "import_selective_exported.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "Identifier",
+                                    "name": "tc",
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 36,
+                                        "program": "import_selective_exported.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 38,
+                                        "program": "import_selective_exported.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 32,
+                                      "program": "import_selective_exported.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 38,
+                                      "program": "import_selective_exported.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 32,
+                                    "program": "import_selective_exported.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 38,
+                                    "program": "import_selective_exported.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 32,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 38,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 28,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 41,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 41,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 41,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "console",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 5,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 12,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "print",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 13,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 18,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 18,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "test_var",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 19,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 27,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "test_member",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 28,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 39,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 19,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 39,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          }
+                        ],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 40,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 41,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "test_var",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 5,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 13,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "test_method",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 14,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 25,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 25,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 27,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 28,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "VariableDeclaration",
+                      "declarations": [
+                        {
+                          "type": "VariableDeclarator",
+                          "id": {
+                            "type": "Identifier",
+                            "name": "alias_var",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 18,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "init": {
+                            "type": "ETSNewClassInstanceExpression",
+                            "typeReference": {
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "TSQualifiedName",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "all",
+                                    "loc": {
+                                      "start": {
+                                        "line": 29,
+                                        "column": 25,
+                                        "program": "import_selective_exported.ets"
+                                      },
+                                      "end": {
+                                        "line": 29,
+                                        "column": 28,
+                                        "program": "import_selective_exported.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "Identifier",
+                                    "name": "aliased",
+                                    "loc": {
+                                      "start": {
+                                        "line": 29,
+                                        "column": 29,
+                                        "program": "import_selective_exported.ets"
+                                      },
+                                      "end": {
+                                        "line": 29,
+                                        "column": 36,
+                                        "program": "import_selective_exported.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 25,
+                                      "program": "import_selective_exported.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 36,
+                                      "program": "import_selective_exported.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 25,
+                                    "program": "import_selective_exported.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 36,
+                                    "program": "import_selective_exported.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 25,
+                                  "program": "import_selective_exported.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 36,
+                                  "program": "import_selective_exported.ets"
+                                }
+                              }
+                            },
+                            "arguments": [],
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 21,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 39,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 9,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 39,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "kind": "let",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 39,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "CallExpression",
+                        "callee": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "alias_var",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 5,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 14,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "alias_class_method",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 15,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 33,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 5,
+                              "program": "import_selective_exported.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 33,
+                              "program": "import_selective_exported.ets"
+                            }
+                          }
+                        },
+                        "arguments": [],
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 30,
+                            "column": 5,
+                            "program": "import_selective_exported.ets"
+                          },
+                          "end": {
+                            "line": 30,
+                            "column": 35,
+                            "program": "import_selective_exported.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 5,
+                          "program": "import_selective_exported.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 36,
+                          "program": "import_selective_exported.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 23,
+                      "program": "import_selective_exported.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 2,
+                      "program": "import_selective_exported.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 10,
+                    "program": "import_selective_exported.ets"
+                  },
+                  "end": {
+                    "line": 31,
+                    "column": 2,
+                    "program": "import_selective_exported.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "import_selective_exported.ets"
+                },
+                "end": {
+                  "line": 31,
+                  "column": 2,
+                  "program": "import_selective_exported.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 1,
+                "program": "import_selective_exported.ets"
+              },
+              "end": {
+                "line": 31,
+                "column": 2,
+                "program": "import_selective_exported.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "import_selective_exported.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "import_selective_exported.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "import_selective_exported.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "import_selective_exported.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "import_selective_exported.ets"
+    },
+    "end": {
+      "line": 32,
+      "column": 1,
+      "program": "import_selective_exported.ets"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+[test_decorators1.ts:17:1] Syntax error ESY0000: Decorators are not valid here
+Warning W0025: Not matching extensions! Sourcefile: ts, Manual(used): as

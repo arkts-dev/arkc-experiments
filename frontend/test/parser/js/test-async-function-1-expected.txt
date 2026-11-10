@@ -1,0 +1,132 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "VariableDeclaration",
+      "declarations": [
+        {
+          "type": "VariableDeclarator",
+          "id": {
+            "type": "Identifier",
+            "name": "async",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "test-async-function-1.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 10,
+                "program": "test-async-function-1.js"
+              }
+            }
+          },
+          "init": {
+            "type": "FunctionExpression",
+            "function": {
+              "type": "ScriptFunction",
+              "id": {
+                "type": "Identifier",
+                "name": "async",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 28,
+                    "program": "test-async-function-1.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 33,
+                    "program": "test-async-function-1.js"
+                  }
+                }
+              },
+              "generator": false,
+              "async": true,
+              "expression": false,
+              "params": [],
+              "body": {
+                "type": "BlockStatement",
+                "statements": [],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 36,
+                    "program": "test-async-function-1.js"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 39,
+                    "program": "test-async-function-1.js"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 19,
+                  "program": "test-async-function-1.js"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 39,
+                  "program": "test-async-function-1.js"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 13,
+                "program": "test-async-function-1.js"
+              },
+              "end": {
+                "line": 17,
+                "column": 39,
+                "program": "test-async-function-1.js"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 5,
+              "program": "test-async-function-1.js"
+            },
+            "end": {
+              "line": 17,
+              "column": 39,
+              "program": "test-async-function-1.js"
+            }
+          }
+        }
+      ],
+      "kind": "var",
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "test-async-function-1.js"
+        },
+        "end": {
+          "line": 17,
+          "column": 39,
+          "program": "test-async-function-1.js"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "test-async-function-1.js"
+    },
+    "end": {
+      "line": 18,
+      "column": 1,
+      "program": "test-async-function-1.js"
+    }
+  }
+}

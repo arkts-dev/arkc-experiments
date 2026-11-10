@@ -1,0 +1,14 @@
+package ColorSpace;
+
+[Entity=Class]
+interface ColorSpace {
+    // [Accessor=Getter]
+    boolean isGammaCloseToSRGB();
+    // [Accessor=Getter]
+    boolean isGammaLinear();
+    // [Accessor=Getter]
+    boolean isSRGB();
+    static ColorSpace makeSRGB();
+    static ColorSpace makeSRGBLinear();
+    static ColorSpace makeDisplayP3();
+};

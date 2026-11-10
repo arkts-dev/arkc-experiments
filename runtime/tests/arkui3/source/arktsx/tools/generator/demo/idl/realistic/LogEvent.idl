@@ -1,0 +1,13 @@
+package LogEvent;
+import LogLevel.LogLevel as LogLevel;
+
+// Structured log entry: timestamp, level enum, message code, fatal flag.
+// TESTS: Mix of i64 + i32 + enum + boolean — four different field categories.
+// Expected buffer kind: Int32 (ts=2 slots, level=1, code=1, fatal=1 → 5 slots).
+[DataClass]
+interface LogEvent {
+    attribute i64      ts;
+    attribute LogLevel level;
+    attribute i32      code;
+    attribute boolean  fatal;
+};

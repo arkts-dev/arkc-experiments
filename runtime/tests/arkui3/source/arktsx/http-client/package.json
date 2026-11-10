@@ -1,0 +1,46 @@
+{
+  "name": "@arktsx/http-client",
+  "version": "0.0.1+devel",
+  "description": "HTTP client for ArkTS built on top of libcurl",
+  "dependencies": {
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.1"
+  },
+  "scripts": {
+    "// --- CLEAN ---": "",
+    "clean": "rimraf lib/generated build",
+    "clean:all": "npm run clean:deps && npm run clean",
+    "clean:deps": "npm run clean -C ../utils && npm run clean -C ../log && npm run clean -C ../libc && npm run clean -C ../io && npm run clean -C ../curl",
+    "// --- COMPILE ---": "",
+    "compile": "npm run compile:ets",
+    "compile:ohos": "npm run compile:ets:ohos",
+    "compile:all": "npm run compile:deps && npm run compile",
+    "compile:deps": "npm run compile -C ../utils && npm run compile -C ../log && npm run compile -C ../libc && npm run compile -C ../io && npm run compile -C ../curl && npm run copy:deps",
+    "compile:ets": "arkts build",
+    "compile:ets:ohos": "arkts build --platform ohos",
+    "// --- LINK NATIVE ---": "",
+    "copy:deps": "npm run copy -C ../libc && npm run copy -C ../curl",
+    "// --- TEST ---": "",
+    "compile:test": "arkts build --target test --tag headless",
+    "run:test": "arkts run test/common/index.ets --no-build --tag headless",
+    "test:all": "npm run compile:all && npm run compile:test && npm run run:test",
+    "// --- DEMO ---": "",
+    "compile:demo": "arkts build --target demo",
+    "run:demo": "LD_LIBRARY_PATH=../.packages arkts run demo/src/ets/demo.ets --no-build",
+    "demo:all": "npm run compile:all && npm run compile:demo && npm run run:demo",
+    "run:demo:debug": "echo 'valgrind --tool=cachegrind --valgrind-stacksize=8000000 --main-stacksize=100000000' > /dev/null && LD_LIBRARY_PATH=../.packages ARKTSX_ARGUMENTS=https://download.freebsd.org/ftp/releases/ISO-IMAGES/15.0/FreeBSD-15.0-RELEASE-riscv-riscv64-disc1.iso lldb -- ../../node_modules/@panda/sdk/linux_host_tools/bin/ark --boot-panda-files ../../node_modules/@panda/sdk/ets/etsstdlib.abc:../../node_modules/@koalaui/interop/build/interop.abc:../../node_modules/@koalaui/common/build/common.abc:../../node_modules/@koalaui/compat/build/compat.abc:../curl/build/main/common/common.abc:../io/build/main/common/common.abc:../libc/build/main/common/common.abc:../utils/build/main/common/common.abc:./build/main/common/common.abc:./build/main/linux/linux.abc:./build/demo/common/common.abc --load-runtimes=ets ./build/demo/common/common.abc arktsx.http-client.demo.demo.ETSGLOBAL::main",
+    "// --- STRESS TEST ---": "",
+    "stress:checksum": "node stress-test.js 100 9999",
+    "stress:large": "node stress-test.js 100 9999",
+    "stress:ci": "node stress-test.js 1 9999",
+    "stress:test": "node stress-test.js 1 9999",
+    "// --- TEST SERVERS ---": "",
+    "// Single unified server (foreground; Ctrl+C to stop) serving /echo /fragmentation /creative /race on port 8080.": "",
+    "ws:server": "node websocket-test-server.js",
+    "all": "npm run demo:all",
+    "test": "npm run test:all",
+    "demo": "npm run demo:all"
+  }
+}

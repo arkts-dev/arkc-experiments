@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The extension generator compiles sources in-process through @arktsx/assembler
+# and runs the generated module, so its tests need the assembler's native
+# library — built for the host by build:native-workspace and collected into the
+# run bundle like every other declared hook asset.
+
+build:capability:
+  extends: .build-gen
+  script:
+    - cd arktsx/capability
+    - npm run compile
+    # The self-extending demo is a separate target — build it too, so the story
+    # it tells cannot rot unverified.
+    - npm run compile:demo
+  artifacts:
+    paths:
+      - arktsx/capability/build/
+    expire_in: 1 day
+
+test:capability:
+  extends: .test
+  needs:
+    - install:root
+    - build:sdk-cli
+    - build:arkts-workspace
+    - generate
+    # `arkts run` collects the whole workspace run bundle, so every native
+    # module the graph declares must be present — the workspace-native job
+    # builds and publishes them all.
+    - build:native-workspace
+    - build:capability
+  script:
+    - cd arktsx/capability
+    - npm run test:all
