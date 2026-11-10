@@ -13,6 +13,14 @@
 
 
 panda_add_library(ani_interface INTERFACE)
-panda_target_include_directories(ani_interface
-    SYSTEM INTERFACE ${PANDA_ETS_PLUGIN_SOURCE}/runtime/ani
-)
+# LLVM omits source mappings for system headers even when their inline wrappers
+# have profile counters. Keep our first-party ANI wrappers mapped in coverage builds.
+if(USE_LLVM_COV_TOOLS)
+    panda_target_include_directories(ani_interface
+        INTERFACE ${PANDA_ETS_PLUGIN_SOURCE}/runtime/ani
+    )
+else()
+    panda_target_include_directories(ani_interface
+        SYSTEM INTERFACE ${PANDA_ETS_PLUGIN_SOURCE}/runtime/ani
+    )
+endif()
