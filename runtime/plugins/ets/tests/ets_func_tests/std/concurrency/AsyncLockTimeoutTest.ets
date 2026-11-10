@@ -17,35 +17,33 @@ async function asyncLockTimeoutTest(){
     let tag = 'asyncLock'
     let count: int = 0
     let lock = AsyncLock.request(tag)
-    lock.lockAsync(async () => {
-        await new Promise<number>((resolve) => {
-            setTimeout(() => {
-                resolve(1)
-            }, 200)
-        })
+    let releaseFirst: () => void = () => {}
+    let firstGate = new Promise<number>((resolve) => {
+        releaseFirst = () => { resolve(1) }
+    })
+    let firstTask = lock.lockAsync(async () => {
+        await firstGate
     }).then(() => {
         console.log('first long time task')
         count++;
     }).catch((e: Error) => {
         console.log('first long time task catch fail:' + e)
     })
-    lock.lockAsync(async () => {
+    let secondTask = lock.lockAsync(async () => {
         console.log('second normal task')
     })
     let options = new AsyncLockOptions()
     options.timeout = 100
-    lock.lockAsync(async () => {
+    let timeoutTask = lock.lockAsync(async () => {
         arktest.assertTrue(false)
     }, AsyncLockMode.EXCLUSIVE, options).catch((e: Error) => {
+        releaseFirst()
+        arktest.assertTrue(e.message.includes('Operation timed out'))
         console.log('third timeout task: ' + e)
         count++;
     })
 
-    await new Promise<number>((resolve) => {
-        setTimeout(() => {
-            resolve(1)
-        }, 500)
-    })
+    await Promise.all([firstTask, secondTask, timeoutTask])
     arktest.assertEQ(count, 2)
 }
 
