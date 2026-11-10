@@ -101,15 +101,12 @@ export function AnimatedSVG(
     // so writing `progress` here never lands inside a draw.
     const published = rememberMutableState<number>(-1.0)
     const takenOver = rememberMutableState<boolean>(false)
-    // A memo parameter never narrows, so the playhead gets a non-optional alias;
-    // `scrub` is what actually decides whether it is honoured, and both are only
-    // touched together, so the alias is never dereferenced when it is absent.
-    const playhead: MutableState<number> = progress!
-    const scrub = progress !== undefined
+    // The caller may omit progress and let the animation clock drive playback.
+    const playhead: MutableState<number> | undefined = progress
 
     RunEffect(clock.value, (elapsed: double): void => {
         const painter = painterState.value
-        if (!scrub || painter === undefined || takenOver.value) return
+        if (playhead === undefined || painter === undefined || takenOver.value) return
         const end = painter.maxEnd
         if (end <= 0) return
         if (published.value >= 0.0 && playhead.value !== published.value) {
@@ -124,7 +121,7 @@ export function AnimatedSVG(
     const onDraw: CustomDraw = (canvas: Canvas, rect: RoundedRectangle): void => {
         const painter = painterState.value
         if (painter === undefined) return
-        if (scrub) {
+        if (playhead !== undefined) {
             painter.draw(canvas, rect, (clamp(playhead.value, 0.0, 1.0) * painter.maxEnd.toDouble()).toFloat())
         } else {
             painter.draw(canvas, rect, clock.value.toFloat())
