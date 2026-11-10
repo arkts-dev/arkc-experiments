@@ -59,8 +59,6 @@
 //   $r.raw.svg.checkCard
 //   $r.raw.svg.dialCard
 //   $r.drawables.demo
-//   $r.fonts.dejaVuSansMono
-//   $r.fonts.dejaVuSansMonoBold
 //   $r.fonts.harmonyOsSans
 //   $r.fonts.harmonyOsSansCondensed
 //   $r.fonts.hmoscolorEmojiCompat
@@ -484,16 +482,6 @@ export class DResources {
  * Usage: $r.fonts.<fontName>
  */
 export class FResources {
-    /** Resource ID: DejaVuSansMono */
-    get dejaVuSansMono(): string {
-        return "fonts/DejaVuSansMono.ttf"
-    }
-
-    /** Resource ID: DejaVuSansMono-Bold */
-    get dejaVuSansMonoBold(): string {
-        return "fonts/DejaVuSansMono-Bold.ttf"
-    }
-
     /** Resource ID: HarmonyOS_Sans */
     get harmonyOsSans(): string {
         return "fonts/HarmonyOS_Sans.ttf"
