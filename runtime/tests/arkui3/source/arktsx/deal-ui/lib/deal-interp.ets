@@ -880,6 +880,13 @@ export class DealInterpreter {
             return this.run(statement.elseBody, new Env(env), new TypeEnv(types))
         }
         if (kind === DealStmtKind.While) {
+            // A literal endless loop with an empty body can never make progress.
+            const loopCondition = statement.value
+            if (loopCondition !== undefined && loopCondition.kind === DealExprKind.Bool &&
+                loopCondition.boolValue && statement.body.length === 0) {
+                throw runtimeError("E8017",
+                    `the run took more than ${MAX_STEPS} steps and was stopped`, statement.line, statement.column)
+            }
             while (this.condition(statement.value, env, types)) {
                 this.takeStep()
                 const completion = this.run(statement.body, new Env(env), new TypeEnv(types))
