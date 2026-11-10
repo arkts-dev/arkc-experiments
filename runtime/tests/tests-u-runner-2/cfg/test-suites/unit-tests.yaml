@@ -86,6 +86,8 @@ collections:
     ets-common-tests/gc/weak_ref_test_g1.ets:
         parameters:
             ark-test-suite-args:
+                # Keep referent allocation in a completed frame, as in the AOT configuration.
+                - "--compiler-inlining=false"
                 - "--max-free=1"
                 - "--run-gc-in-place"
             aot-args:
