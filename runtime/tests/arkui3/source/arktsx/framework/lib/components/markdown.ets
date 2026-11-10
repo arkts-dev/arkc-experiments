@@ -327,6 +327,10 @@ function CodeTokenView(token: CodeToken, style: MarkdownStyle | undefined, plain
 }
 
 function isTypeScriptLanguage(language: string): boolean {
+    // An unlabelled code block has no language to normalize. This also avoids
+    // the runtime empty-string case-conversion fast path, which writes beyond
+    // its allocation on amd64.
+    if (language.length === 0) return false
     const normalized = language.toLowerCase()
     return normalized === "ts" || normalized === "typescript" || normalized === "tsx"
 }
