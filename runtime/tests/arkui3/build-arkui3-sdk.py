@@ -126,6 +126,18 @@ def main():
                 dest.unlink()
             if not dest.exists(): shutil.copytree(gen,dest)
             generated.append(str(dest.relative_to(REPO)))
+    # The bundled SDK predates the source IDL fix for Promise-resolving methods.
+    # Regenerate their native-call annotation from the corrected source contract.
+    framework=REPO/'arktsx/device/lib/generated/framework.ets'
+    if framework.exists():
+        managed=framework.read_text()
+        for name in ['Location_StopLocationUpdates','Location_UnblockWaitForLocation','Nfc_StopTagReading','Nfc_UnblockWaitForTag','Sensor_StopSensor','Sensor_UnblockWaitForSensorEvent']:
+            old='  @ani.unsafe.Direct\n  static native _'+name+'('
+            if old in managed:
+                managed=managed.replace(old,'  static native _'+name+'(')
+            elif '  static native _'+name+'(' not in managed:
+                raise RuntimeError('Missing device binding: '+name)
+        framework.write_text(managed)
     rc=REPO/'.apmrc'
     desired='cache: '+str(BASE/'arkts-cache')+'\nregistry: https://nexus.cn.bz-openlab.ru:10443/repository/arkts-npm/\n'
     if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')

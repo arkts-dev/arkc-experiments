@@ -49,6 +49,7 @@ interface Location {
     i32 startLocationUpdates(i32 intervalSec, i32 useScene);
 
     /** Stop continuous updates. Returns DeviceResult code. */
+    [ForceContext]
     i32 stopLocationUpdates();
 
     /** True (1) while updates are active. */
@@ -63,6 +64,7 @@ interface Location {
     Object waitForLocation();
 
     /** Resolve/clean up a pending waitForLocation() from managed side (e.g. on stop). */
+    [ForceContext]
     void unblockWaitForLocation();
 
     // --- Last fix (valid after waitForLocation() resolves) ---

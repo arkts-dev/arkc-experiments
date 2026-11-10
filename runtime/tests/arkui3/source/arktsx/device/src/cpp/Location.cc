@@ -464,7 +464,7 @@ KInt impl_Location_StartLocationUpdates(KNativePointer self, KInt intervalSec, K
 }
 KOALA_INTEROP_DIRECT_3(Location_StartLocationUpdates, KInt, KNativePointer, KInt, KInt)
 
-KInt impl_Location_StopLocationUpdates(KNativePointer self) {
+KInt impl_Location_StopLocationUpdates(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<LocationState*>(self);
     if (!s->updating.load()) {
         s->setError(DEVICE_OK, "");
@@ -484,7 +484,7 @@ KInt impl_Location_StopLocationUpdates(KNativePointer self) {
     s->setError(DEVICE_OK, "");
     return DEVICE_OK;
 }
-KOALA_INTEROP_DIRECT_1(Location_StopLocationUpdates, KInt, KNativePointer)
+KOALA_INTEROP_CTX_1(Location_StopLocationUpdates, KInt, KNativePointer)
 
 KInt impl_Location_IsUpdating(KNativePointer self) {
     auto* s = reinterpret_cast<LocationState*>(self);
@@ -526,11 +526,11 @@ KVMObjectHandle impl_Location_WaitForLocation(KVMContext vmContext, KNativePoint
 }
 KOALA_INTEROP_CTX_1(Location_WaitForLocation, KVMObjectHandle, KNativePointer)
 
-void impl_Location_UnblockWaitForLocation(KNativePointer self) {
+void impl_Location_UnblockWaitForLocation(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<LocationState*>(self);
     wakeWaiters(s, "unblocked");
 }
-KOALA_INTEROP_DIRECT_V1(Location_UnblockWaitForLocation, KNativePointer)
+KOALA_INTEROP_CTX_V1(Location_UnblockWaitForLocation, KNativePointer)
 
 // ---------------------------------------------------------------------------
 // Fix accessors

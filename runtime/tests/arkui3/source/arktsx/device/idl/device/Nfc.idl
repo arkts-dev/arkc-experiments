@@ -47,6 +47,7 @@ interface Nfc {
     i32 startTagReading();
 
     /** Stop listening. */
+    [ForceContext]
     i32 stopTagReading();
 
     /** True (1) while tag reading is active. */
@@ -60,6 +61,7 @@ interface Nfc {
     Object waitForTag();
 
     /** Resolve/clean up a pending waitForTag() from managed side (e.g. on stop). */
+    [ForceContext]
     void unblockWaitForTag();
 
     // --- Last discovered tag ---

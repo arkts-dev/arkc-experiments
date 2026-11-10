@@ -817,7 +817,7 @@ KInt impl_Sensor_StartSensor(KNativePointer self, KInt typeId, KInt rateHz) {
 }
 KOALA_INTEROP_DIRECT_3(Sensor_StartSensor, KInt, KNativePointer, KInt, KInt)
 
-KInt impl_Sensor_StopSensor(KNativePointer self, KInt typeId) {
+KInt impl_Sensor_StopSensor(KVMContext /*vmContext*/, KNativePointer self, KInt typeId) {
     auto* s = reinterpret_cast<SensorState*>(self);
     if (!validSensorType(typeId)) {
         s->setError(DEVICE_ERROR_INVALID_PARAM, "unknown sensor type id");
@@ -843,7 +843,7 @@ KInt impl_Sensor_StopSensor(KNativePointer self, KInt typeId) {
     s->setError(DEVICE_OK, "");
     return DEVICE_OK;
 }
-KOALA_INTEROP_DIRECT_2(Sensor_StopSensor, KInt, KNativePointer, KInt)
+KOALA_INTEROP_CTX_2(Sensor_StopSensor, KInt, KNativePointer, KInt)
 
 KInt impl_Sensor_IsSensorActive(KNativePointer self, KInt typeId) {
     auto* s = reinterpret_cast<SensorState*>(self);
@@ -893,10 +893,10 @@ KVMObjectHandle impl_Sensor_WaitForSensorEvent(KVMContext vmContext, KNativePoin
 }
 KOALA_INTEROP_CTX_1(Sensor_WaitForSensorEvent, KVMObjectHandle, KNativePointer)
 
-void impl_Sensor_UnblockWaitForSensorEvent(KNativePointer self) {
+void impl_Sensor_UnblockWaitForSensorEvent(KVMContext /*vmContext*/, KNativePointer self) {
     wakeDoorbell(reinterpret_cast<SensorState*>(self));
 }
-KOALA_INTEROP_DIRECT_V1(Sensor_UnblockWaitForSensorEvent, KNativePointer)
+KOALA_INTEROP_CTX_V1(Sensor_UnblockWaitForSensorEvent, KNativePointer)
 
 // ---------------------------------------------------------------------------
 // Per-type last-sample accessors

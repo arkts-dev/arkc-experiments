@@ -220,7 +220,7 @@ KInt impl_Nfc_StartTagReading(KNativePointer self) {
 }
 KOALA_INTEROP_DIRECT_1(Nfc_StartTagReading, KInt, KNativePointer)
 
-KInt impl_Nfc_StopTagReading(KNativePointer self) {
+KInt impl_Nfc_StopTagReading(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<NfcState*>(self);
     if (!s->reading.load()) {
         s->setError(DEVICE_OK, "");
@@ -237,7 +237,7 @@ KInt impl_Nfc_StopTagReading(KNativePointer self) {
     s->setError(DEVICE_OK, "");
     return DEVICE_OK;
 }
-KOALA_INTEROP_DIRECT_1(Nfc_StopTagReading, KInt, KNativePointer)
+KOALA_INTEROP_CTX_1(Nfc_StopTagReading, KInt, KNativePointer)
 
 KInt impl_Nfc_IsReading(KNativePointer self) {
     return reinterpret_cast<NfcState*>(self)->reading.load() ? 1 : 0;
@@ -275,10 +275,10 @@ KVMObjectHandle impl_Nfc_WaitForTag(KVMContext vmContext, KNativePointer self) {
 }
 KOALA_INTEROP_CTX_1(Nfc_WaitForTag, KVMObjectHandle, KNativePointer)
 
-void impl_Nfc_UnblockWaitForTag(KNativePointer self) {
+void impl_Nfc_UnblockWaitForTag(KVMContext /*vmContext*/, KNativePointer self) {
     wakeTagWaiters(reinterpret_cast<NfcState*>(self), "unblocked");
 }
-KOALA_INTEROP_DIRECT_V1(Nfc_UnblockWaitForTag, KNativePointer)
+KOALA_INTEROP_CTX_V1(Nfc_UnblockWaitForTag, KNativePointer)
 
 // ---------------------------------------------------------------------------
 // Tag accessors

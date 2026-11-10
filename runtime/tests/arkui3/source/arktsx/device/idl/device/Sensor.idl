@@ -94,6 +94,7 @@ interface Sensor {
     i32 startSensor(i32 typeId, i32 rateHz);
 
     /** Stop a subscription. Pending managed waiters reject. Returns DeviceResult. */
+    [ForceContext]
     i32 stopSensor(i32 typeId);
 
     /** True (1) while a subscription is active for this type. */
@@ -110,6 +111,7 @@ interface Sensor {
     Object waitForSensorEvent();
 
     /** Resolve/clean up a pending waitForSensorEvent() from managed side. */
+    [ForceContext]
     void unblockWaitForSensorEvent();
 
     // --- Last sample per type (valid once getSensorVersion() > 0) ---
