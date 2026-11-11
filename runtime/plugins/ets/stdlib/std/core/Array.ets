@@ -993,7 +993,8 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         for (let i = 0; i < this.actualLength; ++i) {
             let value: U | ReadonlyArray<U> = fn(this.$_get_unsafe(i), i, this);
             if (value instanceof ReadonlyArray) {
-                let vv: ReadonlyArray<U> = value;
+                // The runtime array test erases U; flatMap assumes the array branch contains U elements.
+                let vv = value as ReadonlyArray<U>;
                 for (let i = 0; i < vv.length; ++i) {
                     result.push(vv[i]);  // Workaround to not use 'push(value[i] as U)'
                 }
