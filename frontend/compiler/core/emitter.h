@@ -20,6 +20,7 @@
 
 #include <string_view>
 #include <unordered_map>
+#include <mutex>
 
 #include "util/ustring.h"
 
@@ -192,50 +193,44 @@ public:
     static std::string GetNormalizedSourceFilePath(const public_lib::Context *context);
     static std::string GetNormalizedSourceFilePath(const CodeGen *cg);
     // Handle a broken dependence between annotation handling and shared emitter code
-    std::vector<pandasm::AnnotationData> GenCustomAnnotations(
+    std::vector<pandasm::AnnotationData> GenCustomAnnotations(detail::EmitterDependencies *dependencies,
         const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
-    pandasm::AnnotationData GenAnnotationAsync(ir::ScriptFunction *scriptFunc);
-    std::string const &AddDependence(std::string const &str);
-    void SetupDependenciesForTheProgram(const parser::Program *prg);
-    void GenSyntheticRuntimeTypeRecord(util::StringView assemblerType);
+    pandasm::AnnotationData GenAnnotationAsync(detail::EmitterDependencies *dependencies, ir::ScriptFunction *scriptFunc);
+    std::string const &AddDependence(detail::EmitterDependencies *dependencies, std::string const &str);
+    detail::EmitterDependencies *DependenciesForProgram(const parser::Program *prg);
+    void GenSyntheticRuntimeTypeRecord(detail::EmitterDependencies *dependencies, util::StringView assemblerType);
 
 private:
     pandasm::Program *GetOrCreatePandasmProgram(const parser::Program *prg);
-    detail::EmitterDependencies *GetOrCreateDependenciesForTheProgram(const parser::Program *prg);
-    void EmitRecordsImpl(bool isIncrementalBuild = false);
-    void EmitRecordTable(varbinder::RecordTable *table, bool programIsExternal, bool traverseExternals);
-    void GenGlobalArrayRecord(const checker::ArrayType *arrayType);
-    std::vector<pandasm::AnnotationData> GenAnnotations(const ir::ClassDefinition *classDef);
-    void GenClassRecord(const ir::ClassDefinition *classDef, bool external);
+    void EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool isIncrementalBuild = false);
+    void EmitRecordTable(detail::EmitterDependencies *dependencies, varbinder::RecordTable *table, bool programIsExternal, bool traverseExternals);
+    void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, const checker::ArrayType *arrayType);
+    std::vector<pandasm::AnnotationData> GenAnnotations(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
+    void GenClassRecord(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef, bool external);
     pandasm::AnnotationElement ProcessArrayType(const ir::ClassProperty *prop, std::string &baseName,
                                                 const ir::Expression *init);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
-    pandasm::AnnotationData GenCustomAnnotation(ir::AnnotationUsage *anno, std::string &baseName);
+    pandasm::AnnotationData GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName);
     void ProcessArrayElement(const ir::Expression *elem, std::vector<pandasm::LiteralArray::Literal> &literals,
                              std::string &baseName, LiteralArrayVector &result);
     LiteralArrayVector CreateLiteralArray(std::string &baseName, const ir::Expression *array);
-    void CreateLiteralArrayProp(const ir::ClassProperty *prop, std::string &baseName, pandasm::Field &field);
-    void GenCustomAnnotationProp(const ir::ClassProperty *prop, std::string &baseName, pandasm::Record &record,
+    void CreateLiteralArrayProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Field &field);
+    void GenCustomAnnotationProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Record &record,
                                  bool external);
-    void GenCustomAnnotationRecord(const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
+    void GenCustomAnnotationRecord(detail::EmitterDependencies *dependencies, const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
     void GenEnumRecord(const ir::TSEnumDeclaration *enumDecl, bool external);
-    void GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
+    void GenInterfaceRecord(detail::EmitterDependencies *dependencies, const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
     void EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expression *init);
-    void GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
+    void GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
 
-    void GenMethodDefinition(ir::MethodDefinition const *method, bool external);
-    void GenFunction(ir::ScriptFunction const *scriptFunc, bool external);
+    void GenMethodDefinition(detail::EmitterDependencies *dependencies, ir::MethodDefinition const *method, bool external);
+    void GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external);
     void GenClassInheritedFields(const checker::ObjectType *baseType, pandasm::Record &classRecord);
-    pandasm::AnnotationData GenAnnotationModule(const ir::ClassDefinition *classDef);
-    pandasm::AnnotationData GenAnnotationFunctionalReference(const ir::ClassDefinition *classDef);
+    pandasm::AnnotationData GenAnnotationModule(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
+    pandasm::AnnotationData GenAnnotationFunctionalReference(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     ir::MethodDefinition *FindAsyncImpl(ir::ScriptFunction *asyncFunc);
     void ProcessArrayExpression(std::string &baseName, LiteralArrayVector &result,
                                 std::vector<pandasm::LiteralArray::Literal> &literals, const ir::Expression *elem);
-
-    // NOTE(mshimenkov): Since functions are emitted concurrently and those functions can be from different programs
-    // (in simultaneous build mode), corresponding dependencies_ for those programs can be set at the same time
-    // leading to dependencies confusion
-    thread_local static detail::EmitterDependencies *dependencies_;
 
     // NOTE(mshimenkov): Is used in simultaneous mode after code gen stage to add functions functions from different
     // modules to the corresponding pandasm::Programs
@@ -244,7 +239,8 @@ private:
 
     // NOTE(mshimenkov): Is used in simultaneous mode during code gen stage to collect info which records should be
     // emitted for the current pandasm::Program (external and non-external records)
-    std::unordered_map<std::string_view, detail::EmitterDependencies *> depMaps_;
+    std::mutex dependenciesMutex_;
+    std::unordered_map<std::string_view, std::unique_ptr<detail::EmitterDependencies>> depMaps_;
 };
 }  // namespace ark::es2panda::compiler
 

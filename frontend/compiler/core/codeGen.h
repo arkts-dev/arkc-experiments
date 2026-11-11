@@ -192,6 +192,7 @@ private:
     AstCompiler *astCompiler_;
     SArenaAllocator *allocator_ {};
     public_lib::Context *context_ {};
+    detail::EmitterDependencies *dependencies_ {};
     DebugInfo debugInfo_;
     varbinder::FunctionScope *topScope_ {};
     varbinder::Scope *scope_ {};
@@ -231,6 +232,10 @@ public:
     [[nodiscard]] bool IsAsync() const noexcept;
     [[nodiscard]] const checker::ObjectType *ContainingObjectType() const noexcept;
     Emitter *Emitter() const;
+    detail::EmitterDependencies *Dependencies() const
+    {
+        return dependencies_;
+    }
 
     [[nodiscard]] VReg &Acc() noexcept;
     [[nodiscard]] VReg Acc() const noexcept;

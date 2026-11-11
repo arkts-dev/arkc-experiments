@@ -359,10 +359,6 @@ void FunctionEmitter::GenVariablesDebugInfo(pandasm::Function *func)
 
 // Emitter
 
-Emitter::Emitter(const public_lib::Context *context) : context_(context)
-{
-    prog_ = new pandasm::Program();
-}
 
 
 void Emitter::AddProgramElementImpl(ProgramElement *programElement)

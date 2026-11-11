@@ -511,7 +511,6 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
 
     /* Main thread can also be used instead of idling */
     ctx->queue->Schedule(ctx);
-    emitter->SetupDependenciesForTheProgram(ctx->parserProgram);
     ctx->queue->Consume();
     ctx->queue->Wait([emitter](compiler::CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
 

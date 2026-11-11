@@ -116,13 +116,14 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
       containingObjectType_(util::Helpers::GetContainingObjectType(RootNode()))
 {
     astCompiler_->SetCodeGen(this);
+    const auto *emissionProgram = context->parserProgram;
     if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-        // NOTE(mshimenkov): Setup separate EmitterDependencies for every program built simultaneously in order to
-        // emit records properly
+        // Each job borrows the dependencies of its output program.
         auto *m = util::Helpers::FindAncestorGivenByType(RootNode(), ir::AstNodeType::MODULE);
         ES2PANDA_ASSERT(m != nullptr);
-        Emitter()->SetupDependenciesForTheProgram(m->AsModule()->Program());
+        emissionProgram = m->AsModule()->Program();
     }
+    dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
     FunctionCompiler::Compile(this);
 }
 
@@ -418,7 +419,7 @@ void CodeGen::StoreVar(const ir::Identifier *node, const varbinder::ConstScopeFi
 
 util::StringView CodeGen::AssemblerReference(util::StringView ref)
 {
-    Emitter()->AddDependence(ref.Mutf8());
+    Emitter()->AddDependence(Dependencies(), ref.Mutf8());
     return ref;
 }
 
@@ -442,7 +443,7 @@ util::StringView CodeGen::FormClassOwnPropReference(const checker::ObjectType *c
     std::stringstream ss;
     ES2PANDA_ASSERT(classType != nullptr);
     ss << ToAssemblerType(classType) << Signatures::METHOD_SEPARATOR << name;
-    return util::StringView(*ProgElement()->Strings().emplace(Emitter()->AddDependence(ss.str())).first);
+    return util::StringView(*ProgElement()->Strings().emplace(Emitter()->AddDependence(Dependencies(), ss.str())).first);
 }
 
 util::StringView CodeGen::FormClassPropReference(varbinder::Variable const *const var)
@@ -2009,7 +2010,7 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
     }
     // NOTE(vpukhov): emit faster code
     bool isFinal = obj->GetDeclNode()->IsFinal();
-    auto methodSig = MakeView(etsg, etsg->Emitter()->AddDependence(obj->AssemblerName().Mutf8()) + ".equals:Y;u1;");
+    auto methodSig = MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(), obj->AssemblerName().Mutf8()) + ".equals:Y;u1;");
     return std::make_tuple(checker->GetNonConstantType(obj), methodSig, isFinal);
 }
 
@@ -2249,7 +2250,7 @@ void CodeGen::ToString(const ir::Expression *node, VReg arg)
         if (Checker()->Relation()->IsSupertypeOf(Checker()->GlobalObjectType(), regType)) {
             CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
         } else {
-            Emitter()->AddDependence(Signatures::BUILTIN_RUNTIME_TO_STRING_STUB.data());
+            Emitter()->AddDependence(Dependencies(), Signatures::BUILTIN_RUNTIME_TO_STRING_STUB.data());
             CallExact(node, Signatures::BUILTIN_RUNTIME_TO_STRING_STUB, arg);
         }
         SetAccumulatorType(Checker()->GlobalBuiltinStringType());
@@ -2735,7 +2736,7 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
     std::stringstream ss;
     type->ToAssemblerTypeWithRank(ss);
     auto const str = ss.str();
-    return MakeView(this, Emitter()->AddDependence(str));
+    return MakeView(this, Emitter()->AddDependence(Dependencies(), str));
 }
 
 template <typename T>

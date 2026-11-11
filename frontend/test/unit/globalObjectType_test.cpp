@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 #include <gtest/gtest.h>
+#include <array>
+#include <thread>
 
 #include "checker/SemanticAnalyzer.h"
 #include "checker/checker.h"
@@ -292,6 +294,42 @@ TEST_F(GlobalObjectTypeTest, CompilationNamesAreIsolated)
     auto *firstIdent = compiler::Gensym(&first);
     auto *secondIdent = compiler::Gensym(&second);
     EXPECT_NE(firstIdent->Name(), secondIdent->Name());
+}
+
+TEST_F(GlobalObjectTypeTest, EmitterDependenciesBelongToCompilationAndProgram)
+{
+    InitializeChecker("_.ets", "class A {}\n");
+    util::DiagnosticEngine diagnostics;
+    util::Options options("es2panda", diagnostics);
+    public_lib::ConfigImpl config;
+    config.options = &options;
+    public_lib::Context first;
+    public_lib::Context second;
+    first.config = &config;
+    second.config = &config;
+    compiler::Emitter firstEmitter(&first);
+    compiler::Emitter secondEmitter(&second);
+    auto *program = Checker()->Binder()->Program();
+    auto *firstDependencies = firstEmitter.DependenciesForProgram(program);
+    auto *secondDependencies = secondEmitter.DependenciesForProgram(program);
+    EXPECT_NE(firstDependencies, secondDependencies);
+    std::array<compiler::detail::EmitterDependencies *, 4> observed {};
+    std::array<std::thread, 4> jobs;
+    for (std::size_t i = 0; i < jobs.size(); ++i) {
+        jobs[i] = std::thread([&, i]() {
+            observed[i] = firstEmitter.DependenciesForProgram(program);
+            for (std::size_t j = 0; j < 32; ++j) {
+                firstEmitter.AddDependence(observed[i], std::to_string(i) + ":" + std::to_string(j));
+            }
+        });
+    }
+    for (auto &job : jobs) {
+        job.join();
+    }
+    for (auto *dependencies : observed) {
+        EXPECT_EQ(dependencies, firstDependencies);
+    }
+    EXPECT_EQ(secondEmitter.DependenciesForProgram(program), secondDependencies);
 }
 
 }  // namespace ark::es2panda

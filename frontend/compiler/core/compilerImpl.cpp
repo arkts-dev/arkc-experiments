@@ -55,9 +55,6 @@ void CompilerImpl::CompileFunctions(public_lib::Context *context)
     queue_.Schedule(context);
 
     auto *emitter = context->emitter;
-    {
-        emitter->SetupDependenciesForTheProgram(context->parserProgram);
-    }
     /* Main thread can also be used instead of idling */
     queue_.Consume();
     queue_.Wait([emitter](CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
