@@ -34,50 +34,64 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
     }
     auto *checker = relation->GetChecker()->AsETSChecker();
     auto *allocator = checker->ProgramAllocator();
-    bool anyChange = false;
-    SignatureInfo *newSigInfo = allocator->New<SignatureInfo>(allocator);
-    ES2PANDA_ASSERT(newSigInfo != nullptr);
-    if (!signatureInfo_->typeParams.empty()) {
-        for (auto *tparam : signatureInfo_->typeParams) {
-            auto *newTparam = tparam->Substitute(relation, substitution);
-            newSigInfo->typeParams.push_back(newTparam);
-            anyChange |= (newTparam != tparam);
+    SignatureInfo *newSigInfo = nullptr;
+    size_t typeParamIndex = 0;
+    size_t paramIndex = 0;
+    auto ensureSigInfo = [&]() {
+        if (newSigInfo != nullptr) {
+            return;
         }
+        newSigInfo = allocator->New<SignatureInfo>(allocator);
+        ES2PANDA_ASSERT(newSigInfo != nullptr);
+        newSigInfo->minArgCount = signatureInfo_->minArgCount;
+        newSigInfo->typeParams.insert(newSigInfo->typeParams.end(), signatureInfo_->typeParams.begin(),
+                                      signatureInfo_->typeParams.begin() + typeParamIndex);
+        newSigInfo->params.insert(newSigInfo->params.end(), signatureInfo_->params.begin(),
+                                  signatureInfo_->params.begin() + paramIndex);
+    };
+
+    for (auto *tparam : signatureInfo_->typeParams) {
+        auto *newTparam = tparam->Substitute(relation, substitution);
+        if (newTparam != tparam) {
+            ensureSigInfo();
+        }
+        if (newSigInfo != nullptr) {
+            newSigInfo->typeParams.push_back(newTparam);
+        }
+        ++typeParamIndex;
     }
-    newSigInfo->minArgCount = signatureInfo_->minArgCount;
 
     for (auto *param : signatureInfo_->params) {
-        auto *newParam = param;
         auto *newParamType = param->TsType()->Substitute(relation, substitution);
         if (newParamType != param->TsType()) {
-            anyChange = true;
-            newParam = param->Copy(allocator, param->Declaration());
+            ensureSigInfo();
+            auto *newParam = param->Copy(allocator, param->Declaration());
             newParam->SetTsType(newParamType);
+            newSigInfo->params.push_back(newParam);
+        } else if (newSigInfo != nullptr) {
+            newSigInfo->params.push_back(param);
         }
-        newSigInfo->params.push_back(newParam);
+        ++paramIndex;
     }
 
     if (signatureInfo_->restVar != nullptr) {
-        auto *newRestVar = &*signatureInfo_->restVar;
         auto *newRestType = signatureInfo_->restVar->TsType()->Substitute(relation, substitution);
         if (newRestType != signatureInfo_->restVar->TsType()) {
-            anyChange = true;
-            newRestVar = signatureInfo_->restVar->Copy(allocator, signatureInfo_->restVar->Declaration());
+            ensureSigInfo();
+            auto *newRestVar = signatureInfo_->restVar->Copy(allocator, signatureInfo_->restVar->Declaration());
             newRestVar->SetTsType(newRestType);
+            newSigInfo->restVar = newRestVar;
+        } else if (newSigInfo != nullptr) {
+            newSigInfo->restVar = &*signatureInfo_->restVar;
         }
-        newSigInfo->restVar = newRestVar;
-    }
-
-    if (!anyChange) {
-        newSigInfo = signatureInfo_;
     }
 
     auto *newReturnType = returnType_->Substitute(relation, substitution);
-    if (newReturnType == returnType_ && !anyChange) {
+    if (newSigInfo == nullptr && newReturnType == returnType_) {
         return this;
     }
 
-    return CreateSignatureForSubstitute(allocator, newSigInfo, newReturnType);
+    return CreateSignatureForSubstitute(allocator, newSigInfo == nullptr ? &*signatureInfo_ : newSigInfo, newReturnType);
 }
 
 Signature *Signature::CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType)
