@@ -22,9 +22,6 @@
 namespace ark::es2panda::checker {
 class ETSAnalyzer;
 }  // namespace ark::es2panda::checker
-namespace ark::es2panda::util {
-class BitSet;
-}  // namespace ark::es2panda::util
 
 namespace ark::es2panda::ir {
 class ObjectExpression : public AnnotatedExpression {

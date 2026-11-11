@@ -1101,20 +1101,6 @@ extern "C" bool IsImportTypeKind([[maybe_unused]] es2panda_Context *context, es2
     return false;
 }
 
-extern "C" char *GetLicenseFromRootNode(es2panda_Context *ctx, es2panda_AstNode *node)
-{
-    auto E2pNode = reinterpret_cast<const ir::AstNode *>(node);
-    auto *allocator = reinterpret_cast<Context *>(ctx)->allocator;
-    return StringViewToCString(allocator, compiler::GetLicenseFromRootNode(E2pNode));
-}
-
-extern "C" char *JsdocStringFromDeclaration([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
-{
-    auto E2pNode = reinterpret_cast<const ir::AstNode *>(node);
-    auto *allocator = reinterpret_cast<Context *>(ctx)->allocator;
-    return StringViewToCString(allocator, compiler::JsdocStringFromDeclaration(E2pNode));
-}
-
 extern "C" es2panda_AstNode *FirstDeclarationByNameFromNode([[maybe_unused]] es2panda_Context *ctx,
                                                             const es2panda_AstNode *node, const char *name)
 {
@@ -1472,8 +1458,8 @@ es2panda_Impl g_impl = {
     Es2pandaEnumToString,
     DeclarationFromIdentifier,
     IsImportTypeKind,
-    JsdocStringFromDeclaration,
-    GetLicenseFromRootNode,
+    nullptr,  // ReservedManualSlot67
+    nullptr,  // ReservedManualSlot68
     FirstDeclarationByNameFromNode,
     FirstDeclarationByNameFromProgram,
     AllDeclarationsByNameFromNode,

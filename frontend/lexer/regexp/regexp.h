@@ -16,12 +16,10 @@
 #ifndef ES2PANDA_PARSER_CORE_REGEXP_H
 #define ES2PANDA_PARSER_CORE_REGEXP_H
 
+#include <cstdint>
+
 #include "util/enumbitops.h"
-#include "util/ustring.h"
 
-#include "parser/parserImpl.h"
-
-#include <unordered_set>
 
 namespace ark::es2panda::lexer {
 
@@ -37,73 +35,6 @@ enum class RegExpFlags : uint32_t {
     STICKY = 1U << 5U,
 };
 
-struct RegExp {
-    RegExp(util::StringView p, util::StringView f, RegExpFlags reFlags);
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    util::StringView patternStr;
-    util::StringView flagsStr;
-    RegExpFlags flags;
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-};
-
-class RegExpParser {
-public:
-    explicit RegExpParser(const RegExp &re, ArenaAllocator *allocator, parser::ParserImpl *parser);
-    void ParsePattern();
-
-private:
-    void ParseDisjunction();
-    void ParseAlternatives();
-    void ParseAlternative();
-    bool ParseAlternativeCharLeftParen();
-
-    void ParseNonCapturingGroup();
-    void ParseNamedCapturingGroup();
-    void ParseCapturingGroup();
-
-    void ParseAssertion();
-    char32_t ParseClassAtomHelper(char32_t cp);
-    char32_t ParseClassAtom();
-    void ParseCharacterClass();
-    void ParseAtomEscape();
-    void ParseAtomEscapeSwitch(char32_t cp);
-
-    uint32_t ParseControlEscape();
-    uint32_t ParseDecimalEscape();
-    uint32_t ParseLegacyOctalEscape();
-    uint32_t ParseHexEscape();
-    uint32_t ParseUnicodeDigits();
-    uint32_t ParseUnicodeEscape();
-
-    void ParseUnicodePropertyEscape();
-    void ValidateNamedBackreference(bool isUnicode);
-    void ValidateGroupNameElement(char32_t cp);
-    void ParseNamedBackreference();
-
-    void ParseQuantifier();
-    bool ParseBracedQuantifier();
-
-    bool IsSyntaxCharacter(char32_t cp) const;
-    bool ParsePatternCharacter();
-
-    util::StringView ParseIdent();
-
-    bool Unicode() const;
-
-    char32_t Peek() const;
-    char32_t Next();
-    void Advance();
-    bool Eos() const;
-
-    RegExp re_;
-    ArenaAllocator *allocator_ {};
-    util::StringView::Iterator iter_;
-    uint32_t capturingGroupCount_ {};
-    std::unordered_set<util::StringView> groupNames_;
-    std::unordered_set<util::StringView> backReferences_;
-    es2panda::parser::ParserImpl *parser_;
-};
 }  // namespace ark::es2panda::lexer
 
 template <>

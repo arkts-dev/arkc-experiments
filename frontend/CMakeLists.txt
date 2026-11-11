@@ -553,14 +553,12 @@ set(ES2PANDA_LIB_SRC
   lexer/keywordsUtil.cpp
   lexer/lexer.cpp
   lexer/ETSLexer.cpp
-  lexer/regexp/regexp.cpp
   lexer/token/number.cpp
   lexer/token/sourceLocation.cpp
   lexer/token/token.cpp
   parser/context/classPrivateContext.cpp
   parser/context/parserContext.cpp
   parser/expressionParser.cpp
-  parser/JsdocHelper.cpp
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp
   parser/ETSparser.cpp
@@ -573,7 +571,6 @@ set(ES2PANDA_LIB_SRC
   parser/ETSparserTypes.cpp
   parser/ETSNolintParser.cpp
   parser/TypedParser.cpp
-  parser/program/entityNameVisitor.cpp
   parser/program/ImportCache.cpp
   parser/program/program.cpp
   parser/statementParser.cpp
@@ -668,7 +665,6 @@ set(ES2PANDA_LIB_SRC
   checker/types/ts/unknownType.cpp
   checker/types/ts/voidType.cpp
   util/arktsconfig.cpp
-  util/bitset.cpp
   util/dtoa_helper.cpp
   util/diagnostic.cpp
   util/diagnosticEngine.cpp

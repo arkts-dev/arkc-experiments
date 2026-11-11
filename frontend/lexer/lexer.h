@@ -18,14 +18,13 @@
 
 #include <limits>
 #include <type_traits>
-#include "lexer/regexp/regexp.h"
 #include "lexer/token/letters.h"
 #include "lexer/token/token.h"
+#include "parser/context/parserContext.h"
 #include "parser/program/program.h"
 #include "util/enumbitops.h"
 
 namespace ark::es2panda::parser {
-class ParserContext;
 class ETSNolintParser;
 }  // namespace ark::es2panda::parser
 
@@ -188,7 +187,6 @@ public:
     char32_t Lookahead();
     bool CheckArrow();
 
-    RegExp ScanRegExp();
 
     void HandleNewlineHelper(util::UString *str, size_t *escapeEnd);
     bool HandleBackslashHelper(util::UString *str, size_t *escapeEnd);
@@ -295,8 +293,6 @@ protected:
     void NextToken(Keywords *kws);
     ArenaAllocator *Allocator();
     bool IsLineTerminatorOrEos() const;
-    bool ScanRegExpPattern();
-    RegExpFlags ScanRegExpFlags();
 
     void LogUnexpectedToken(lexer::TokenType const tokenType) const;
 

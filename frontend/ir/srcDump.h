@@ -17,7 +17,6 @@
 #define ES2PANDA_IR_SRCDUMP_H
 
 #include "ir/astNode.h"
-#include "parser/JsdocHelper.h"
 
 namespace ark::es2panda::ir {
 
@@ -158,20 +157,7 @@ private:
 
 class SrcDumper {
 public:
-    // Delete after the bindings problem solved:
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
-    explicit SrcDumper([[maybe_unused]] const ir::AstNode *node)
-    {
-        ES2PANDA_UNREACHABLE();
-    }
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
-    explicit SrcDumper([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] bool isDeclgen)
-    {
-        ES2PANDA_UNREACHABLE();
-    }
-
     explicit SrcDumper(Declgen *dg = nullptr);
-    explicit SrcDumper(const ir::AstNode *node, bool enableJsdocDump, Declgen *dg);
 
     void Add(std::string_view str);
     void Add(char ch);
@@ -198,7 +184,6 @@ public:
 
     void TryDeclareAmbientContext();
 
-    void DumpJsdocBeforeTargetNode(const ir::AstNode *inputNode);
 
     void DumpExports();
 
@@ -214,7 +199,6 @@ private:
     // track 'declare' keyword:
     Declgen::Lock ambientDeclarationLock_;
 
-    std::unique_ptr<parser::JsdocHelper> jsdocGetter_ {};
     // Flag to avoid duplicate default export declarations
     bool hasDefaultExport_ = false;
 };

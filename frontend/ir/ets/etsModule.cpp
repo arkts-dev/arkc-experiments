@@ -21,7 +21,6 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
 {
     auto g = dumper->BuildAmbientContextGuard();
     if (IsNamespace()) {
-        dumper->DumpJsdocBeforeTargetNode(this);
         if (IsExported()) {
             dumper->Add("export ");
         }

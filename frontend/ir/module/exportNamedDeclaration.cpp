@@ -84,7 +84,6 @@ bool ExportNamedDeclaration::HasDumpData(bool hasDefaultExport) const noexcept
 
 void ExportNamedDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    dumper->DumpJsdocBeforeTargetNode(this);
     if (!HasDumpData(dumper->HasDefaultExport())) {
         return;
     }

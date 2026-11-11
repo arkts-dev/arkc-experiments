@@ -227,8 +227,8 @@ interface es2panda_Impl {
     String Es2pandaEnumToString(es2panda_Context ctx, Es2pandaEnum id);
     ir.AstNode DeclarationFromIdentifier(es2panda_Context ctx, ir.Identifier node);
     boolean IsImportTypeKind(es2panda_Context ctx, ir.AstNode node);
-    String JsdocStringFromDeclaration(es2panda_Context ctx, ir.AstNode node);
-    String GetLicenseFromRootNode(es2panda_Context ctx, ir.AstNode node);
+    void ReservedManualSlot67();
+    void ReservedManualSlot68();
     ir.AstNode FirstDeclarationByNameFromNode(es2panda_Context ctx, ir.AstNode node, String name);
     ir.AstNode FirstDeclarationByNameFromProgram(es2panda_Context ctx, parser.Program program, String name);
     sequence<ir.AstNode> AllDeclarationsByNameFromNode(es2panda_Context ctx, ir.AstNode node, String name);

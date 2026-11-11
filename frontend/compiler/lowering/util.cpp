@@ -21,7 +21,6 @@
 #include "ir/expressions/identifier.h"
 #include "checker/checker.h"
 #include "checker/ETSAnalyzer.h"
-#include "parser/JsdocHelper.h"
 #include "parser/program/program.h"
 #include "util/ustring.h"
 #include "varbinder/varbinder.h"
@@ -620,20 +619,6 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
         return nullptr;
     }
     return decl->Node();
-}
-
-// NOTE: used to get the license string from the input root node.
-util::StringView GetLicenseFromRootNode(const ir::AstNode *node)
-{
-    std::unique_ptr<parser::JsdocHelper> jsdocGetter = std::make_unique<parser::JsdocHelper>(node);
-    return jsdocGetter->GetLicenseStringFromStart();
-}
-
-// NOTE: used to get the jsdoc string from the input node.
-util::StringView JsdocStringFromDeclaration(const ir::AstNode *node)
-{
-    std::unique_ptr<parser::JsdocHelper> jsdocGetter = std::make_unique<parser::JsdocHelper>(node);
-    return jsdocGetter->GetJsdocBackward();
 }
 
 // Note: run varbinder on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)

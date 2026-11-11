@@ -41,7 +41,6 @@
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/regExpLiteral.h"
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
@@ -1137,26 +1136,6 @@ ir::ThisExpression *ParserImpl::ParseThisExpression()
     return thisExprNode;
 }
 
-ir::RegExpLiteral *ParserImpl::ParseRegularExpression()
-{
-    ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_DIVIDE ||
-                    lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL);
-
-    lexer_->ResetTokenEnd();
-    auto regexp = lexer_->ScanRegExp();
-
-    lexer::RegExpParser reParser(regexp, Allocator(), this);
-
-    reParser.ParsePattern();
-
-    auto *regexpNode = AllocNode<ir::RegExpLiteral>(regexp.patternStr, regexp.flags, regexp.flagsStr);
-    ES2PANDA_ASSERT(regexpNode != nullptr);
-    regexpNode->SetRange(lexer_->GetToken().Loc());
-
-    lexer_->NextToken();
-    return regexpNode;
-}
-
 ir::SuperExpression *ParserImpl::ParseSuperExpression()
 {
     ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::KEYW_SUPER);
@@ -1180,28 +1159,6 @@ ir::SuperExpression *ParserImpl::ParseSuperExpression()
 
     LogError(diagnostic::UNEXPECTED_SUPER);
     return superExprNode;
-}
-
-ir::Expression *ParserImpl::ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags)
-{
-    switch (lexer_->GetToken().Type()) {
-        case lexer::TokenType::LITERAL_IDENT:
-            return ParsePrimaryExpressionIdent(flags);
-        case lexer::TokenType::LITERAL_TRUE:
-        case lexer::TokenType::LITERAL_FALSE:
-            return ParseBooleanLiteral();
-        case lexer::TokenType::LITERAL_NULL:
-            return ParseNullLiteral();
-        case lexer::TokenType::KEYW_UNDEFINED:
-            return ParseUndefinedLiteral();
-        case lexer::TokenType::LITERAL_NUMBER:
-            return ParseNumberLiteral();
-        case lexer::TokenType::LITERAL_STRING:
-            return ParseStringLiteral();
-        default:
-            LogUnexpectedToken(lexer_->GetToken());
-            return AllocBrokenExpression(Lexer()->GetToken().Loc());
-    }
 }
 
 ir::Expression *ParserImpl::ParseHashMaskOperator()
@@ -1237,74 +1194,6 @@ ir::Expression *ParserImpl::ParseClassExpression()
     classExpr->SetRange({startLoc, classDefinition->End()});
 
     return classExpr;
-}
-
-ir::Expression *ParserImpl::ParsePunctuators(ExpressionParseFlags flags)
-{
-    switch (lexer_->GetToken().Type()) {
-        case lexer::TokenType::PUNCTUATOR_DIVIDE:
-        case lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL: {
-            return ParseRegularExpression();
-        }
-        case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET: {
-            return ParseArrayExpression(CarryPatternFlags(flags));
-        }
-        case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
-            return ParseCoverParenthesizedExpressionAndArrowParameterList();
-        }
-        case lexer::TokenType::PUNCTUATOR_LEFT_BRACE: {
-            return ParseObjectExpression(CarryPatternFlags(flags));
-        }
-        case lexer::TokenType::PUNCTUATOR_BACK_TICK: {
-            return ParseTemplateLiteral();
-        }
-        case lexer::TokenType::PUNCTUATOR_HASH_MARK: {
-            return ParseHashMaskOperator();
-        }
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN: {
-            return ParsePrefixAssertionExpression();
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
-// NOLINTNEXTLINE(google-default-arguments)
-ir::Expression *ParserImpl::ParsePrimaryExpression(ExpressionParseFlags flags)
-{
-    switch (lexer_->GetToken().Type()) {
-        case lexer::TokenType::KEYW_IMPORT:
-            return ParseImportExpression();
-        case lexer::TokenType::PUNCTUATOR_DIVIDE:
-        case lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET:
-        case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS:
-        case lexer::TokenType::PUNCTUATOR_LEFT_BRACE:
-        case lexer::TokenType::PUNCTUATOR_BACK_TICK:
-        case lexer::TokenType::PUNCTUATOR_HASH_MARK:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-            return ParsePunctuators(flags);
-        case lexer::TokenType::KEYW_FUNCTION:
-            return ParseFunctionExpression();
-        case lexer::TokenType::KEYW_CLASS:
-            return ParseClassExpression();
-        case lexer::TokenType::KEYW_THIS:
-            return ParseThisExpression();
-        case lexer::TokenType::KEYW_TYPEOF:
-            return ParseUnaryOrPrefixUpdateExpression();
-        case lexer::TokenType::KEYW_SUPER:
-            return ParseSuperExpression();
-        case lexer::TokenType::KEYW_NEW: {
-            ir::MetaProperty *newTarget = ParsePotentialNewTarget();
-            if (newTarget != nullptr) {
-                return newTarget;
-            }
-            return ParseNewExpression();
-        }
-        default:
-            return ParsePrimaryExpressionWithLiterals(flags);
-    }
 }
 
 static constexpr size_t GetOperatorPrecedenceArithmeticAndComparison(const lexer::TokenType operatorType)

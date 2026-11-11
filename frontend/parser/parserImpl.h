@@ -29,7 +29,6 @@
 #include "util/recursiveGuard.h"
 
 namespace ark::es2panda::lexer {
-class RegExpParser;
 enum class NextTokenFlags : uint32_t;
 }  // namespace ark::es2panda::lexer
 
@@ -214,9 +213,7 @@ protected:
     friend class SavedClassPrivateContext;
     friend class ArrowFunctionContext;
     friend class ETSNolintParser;
-    friend class lexer::RegExpParser;
     friend class util::SourcePositionHelper;
-    friend class JsdocHelper;
     friend class util::ImportPathManager;
 
     void LogExpectedToken(lexer::TokenType tokenType);
@@ -318,7 +315,6 @@ protected:
     ir::StringLiteral *ParseStringLiteral();
     ir::UndefinedLiteral *ParseUndefinedLiteral();
     virtual ir::ThisExpression *ParseThisExpression();
-    ir::RegExpLiteral *ParseRegularExpression();
     ir::SuperExpression *ParseSuperExpression();
     ir::MemberExpression *ParseElementAccess(ir::Expression *primaryExpr, bool isOptional = false);
     ir::MemberExpression *ParsePrivatePropertyAccess(ir::Expression *primaryExpr);
@@ -486,12 +482,11 @@ protected:
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParseUnaryOrPrefixUpdateExpression(
         ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    virtual ir::Expression *ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags);
+    virtual ir::Expression *ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags) = 0;
     ir::Expression *ParseHashMaskOperator();
     ir::Expression *ParseClassExpression();
-    ir::Expression *ParsePunctuators(ExpressionParseFlags flags);
     // NOLINTNEXTLINE(google-default-arguments)
-    virtual ir::Expression *ParsePrimaryExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
+    virtual ir::Expression *ParsePrimaryExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS) = 0;
     virtual ir::Expression *ParsePostPrimaryExpression(ir::Expression *primaryExpr, lexer::SourcePosition startLoc,
                                                        bool ignoreCallExpression, bool *isChainExpression);
     ir::Expression *ParsePostPrimaryExpressionBackTick(ir::Expression *returnExpression,
