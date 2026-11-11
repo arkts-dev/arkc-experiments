@@ -153,27 +153,6 @@ VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, Variabl
         declarators_.back()->SetParent(this);
     }
 
-    InitHistory();
-}
-
-VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, VariableDeclaration const &other,
-                                         ArenaAllocator *const allocator, AstNodeHistory *history)
-    : AnnotationAllowed<Statement>(static_cast<AnnotationAllowed<Statement> const &>(other)),
-      kind_(other.kind_),
-      declarators_(allocator->Adapter())
-{
-    for (auto const &d : other.declarators_) {
-        auto *dClone = d->Clone(allocator, nullptr);
-        ES2PANDA_ASSERT(dClone != nullptr);
-        declarators_.emplace_back(dClone->AsVariableDeclarator());
-        declarators_.back()->SetParent(this);
-    }
-
-    if (history != nullptr) {
-        SetHistoryInternal(history);
-    } else {
-        InitHistory();
-    }
 }
 
 VariableDeclaration *VariableDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -201,21 +180,6 @@ void VariableDeclaration::Compile(compiler::ETSGen *etsg) const
 checker::VerifiedType VariableDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
-}
-
-VariableDeclaration *VariableDeclaration::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<VariableDeclarator *> declarators(allocator->Adapter());
-    return allocator->New<VariableDeclaration>(VariableDeclarationKind::LET, allocator, std::move(declarators));
-}
-
-void VariableDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsVariableDeclaration();
-
-    otherImpl->kind_ = kind_;
-    otherImpl->declarators_ = declarators_;
-    AnnotationAllowed<Statement>::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

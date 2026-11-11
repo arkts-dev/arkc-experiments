@@ -198,21 +198,6 @@ public:
         v->Accept(this);
     }
 
-    Identifier *Construct(ArenaAllocator *allocator) override
-    {
-        return allocator->New<Identifier>(allocator);
-    }
-
-    void CopyTo(AstNode *other) const override
-    {
-        auto otherImpl = other->AsIdentifier();
-
-        otherImpl->name_ = name_;
-        otherImpl->flags_ = flags_;
-
-        AnnotatedExpression::CopyTo(other);
-    };
-
     IdentifierFlags IdFlags() const
     {
         return GetHistoryNodeAs<Identifier>()->flags_;

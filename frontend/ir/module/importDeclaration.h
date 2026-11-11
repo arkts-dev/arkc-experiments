@@ -38,21 +38,6 @@ public:
           specifiers_(std::move(specifiers)),
           importKinds_(importKinds)
     {
-        InitHistory();
-    }
-
-    explicit ImportDeclaration(StringLiteral *source, ArenaVector<AstNode *> &&specifiers,
-                               const ImportKinds importKinds, AstNodeHistory *history)
-        : Statement(AstNodeType::IMPORT_DECLARATION),
-          source_(source),
-          specifiers_(std::move(specifiers)),
-          importKinds_(importKinds)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     const StringLiteral *Source() const
@@ -99,9 +84,6 @@ public:
     {
         return GetHistoryNodeAs<ImportDeclaration>()->importKinds_ == ImportKinds::TYPES;
     }
-
-    ImportDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

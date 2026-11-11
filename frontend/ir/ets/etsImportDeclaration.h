@@ -97,22 +97,6 @@ public:
         v->Accept(this);
     }
 
-    ETSImportDeclaration *Construct(ArenaAllocator *allocator) override
-    {
-        ArenaVector<AstNode *> specifiers(allocator->Adapter());
-        return allocator->New<ETSImportDeclaration>(nullptr, std::move(specifiers));
-    }
-
-    void CopyTo(AstNode *other) const override
-    {
-        auto otherImpl = other->AsETSImportDeclaration();
-
-        otherImpl->importInfo_ = importInfo_;
-        otherImpl->assemblerName_ = assemblerName_;
-
-        ImportDeclaration::CopyTo(other);
-    };
-
 private:
     util::ImportInfo importInfo_;
     util::StringView assemblerName_ {};

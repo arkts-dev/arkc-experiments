@@ -351,7 +351,6 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     res->input = std::move(source);
     res->sourceFileName = fileName;
     res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->IsModule());
-    ir::DisableContextHistory();
     res->eheapScope = new EHeap::Scope();
     res->allocator = EHeap::NewAllocator().release();
 
@@ -423,7 +422,6 @@ extern __attribute__((unused)) es2panda_Context *CreateContextSimultaneousMode(e
     res->input = "";
     res->sourceFileName = "";
     res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->IsModule());
-    ir::DisableContextHistory();
     res->eheapScope = new EHeap::Scope();
     res->allocator = EHeap::NewAllocator().release();
 
@@ -445,7 +443,6 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromStringWith
 {
     // NOTE: gogabr. avoid copying source.
     es2panda_Context *context = CreateContextFromString(config, source, fileName);
-    ir::EnableContextHistory();
     return context;
 }
 

@@ -31,7 +31,6 @@ public:
           constraint_(constraint),
           defaultType_(defaultType)
     {
-        InitHistory();
     }
 
     explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType, ModifierFlags flags,
@@ -42,37 +41,6 @@ public:
           defaultType_(defaultType)
     {
         ES2PANDA_ASSERT(flags == ModifierFlags::NONE || flags == ModifierFlags::IN || flags == ModifierFlags::OUT);
-        InitHistory();
-    }
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType, ModifierFlags flags,
-                             ArenaAllocator *const allocator, AstNodeHistory *history)
-        : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, flags, allocator),
-          name_(name),
-          constraint_(constraint),
-          defaultType_(defaultType)
-    {
-        ES2PANDA_ASSERT(flags == ModifierFlags::NONE || flags == ModifierFlags::IN || flags == ModifierFlags::OUT);
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
-    }
-
-    explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType,
-                             ArenaAllocator *const allocator, AstNodeHistory *history)
-        : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, allocator),
-          name_(name),
-          constraint_(constraint),
-          defaultType_(defaultType)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     const Identifier *Name() const
@@ -117,9 +85,6 @@ public:
     {
         v->Accept(this);
     }
-
-    TSTypeParameter *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

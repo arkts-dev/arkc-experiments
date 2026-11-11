@@ -256,29 +256,4 @@ checker::VerifiedType TSInterfaceDeclaration::Check(checker::ETSChecker *checker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSInterfaceDeclaration *TSInterfaceDeclaration::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<TSInterfaceHeritage *> extends(allocator->Adapter());
-    return allocator->New<TSInterfaceDeclaration>(
-        allocator, std::move(extends), ConstructorData {nullptr, nullptr, nullptr, false, false, Language::Id::COUNT});
-}
-
-void TSInterfaceDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsTSInterfaceDeclaration();
-
-    otherImpl->scope_ = scope_;
-    otherImpl->id_ = id_;
-    otherImpl->typeParams_ = typeParams_;
-    otherImpl->body_ = body_;
-    otherImpl->extends_ = extends_;
-    otherImpl->internalName_ = internalName_;
-    otherImpl->isStatic_ = isStatic_;
-    otherImpl->isExternal_ = isExternal_;
-    otherImpl->lang_ = lang_;
-    otherImpl->anonClass_ = anonClass_;
-
-    AnnotationAllowed<TypedStatement>::CopyTo(other);
-}
-
 }  // namespace ark::es2panda::ir

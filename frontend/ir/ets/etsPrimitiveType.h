@@ -27,7 +27,6 @@ public:
     explicit ETSPrimitiveType(PrimitiveType type, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_PRIMITIVE_TYPE, allocator), type_(type)
     {
-        InitHistory();
     }
 
     PrimitiveType GetPrimitiveType() const
@@ -51,20 +50,6 @@ public:
     [[nodiscard]] ETSPrimitiveType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:
-    ETSPrimitiveType *Construct(ArenaAllocator *allocator) override
-    {
-        return allocator->New<ETSPrimitiveType>(PrimitiveType::VOID, allocator);
-    }
-
-    void CopyTo(AstNode *other) const override
-    {
-        auto otherImpl = reinterpret_cast<ETSPrimitiveType *>(other);
-
-        otherImpl->type_ = type_;
-
-        TypeNode::CopyTo(other);
-    }
-
 private:
     PrimitiveType type_;
 };

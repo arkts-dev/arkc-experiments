@@ -25,17 +25,6 @@ public:
     explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
     {
-        InitHistory();
-    }
-
-    explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator, AstNodeHistory *history)
-        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     ir::ETSTypeReferencePart *Part()
@@ -67,9 +56,6 @@ public:
     }
 
     [[nodiscard]] ETSTypeReference *Clone(ArenaAllocator *allocator, AstNode *parent) override;
-
-    ETSTypeReference *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

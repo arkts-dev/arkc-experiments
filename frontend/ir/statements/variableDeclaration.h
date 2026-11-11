@@ -38,26 +38,9 @@ public:
           kind_(kind),
           declarators_(std::move(declarators))
     {
-        InitHistory();
-    }
-
-    explicit VariableDeclaration(VariableDeclarationKind kind, ArenaAllocator *allocator,
-                                 ArenaVector<VariableDeclarator *> &&declarators, AstNodeHistory *history)
-        : AnnotationAllowed<Statement>(AstNodeType::VARIABLE_DECLARATION, allocator),
-          kind_(kind),
-          declarators_(std::move(declarators))
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     explicit VariableDeclaration(Tag tag, VariableDeclaration const &other, ArenaAllocator *allocator);
-
-    explicit VariableDeclaration(Tag const tag, VariableDeclaration const &other, ArenaAllocator *const allocator,
-                                 AstNodeHistory *history);
 
     const ArenaVector<VariableDeclarator *> &Declarators() const
     {
@@ -112,9 +95,6 @@ public:
     }
 
     [[nodiscard]] VariableDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
-
-    VariableDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

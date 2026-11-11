@@ -56,7 +56,6 @@ public:
           overloadedList_(allocator->Adapter()),
           overloadFlags_(OverloadDeclFlags::NONE)
     {
-        InitHistory();
     }
 
     OverloadDeclFlags Flag() const
@@ -137,8 +136,6 @@ public:
     }
 
 protected:
-    OverloadDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     ArenaVector<Expression *> overloadedList_;

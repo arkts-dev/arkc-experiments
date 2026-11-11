@@ -155,22 +155,6 @@ checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ET
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSTypeAliasDeclaration *TSTypeAliasDeclaration::Construct(ArenaAllocator *allocator)
-{
-    return allocator->New<TSTypeAliasDeclaration>(allocator, nullptr, nullptr, nullptr);
-}
-
-void TSTypeAliasDeclaration::CopyTo(AstNode *other) const
-{
-    auto *otherImpl = other->AsTSTypeAliasDeclaration();
-
-    otherImpl->id_ = id_;
-    otherImpl->typeParams_ = typeParams_;
-    otherImpl->typeParamTypes_ = typeParamTypes_;
-
-    AnnotatedStatement::CopyTo(other);  // NOLINT (bugprone-parent-virtual-call)
-}
-
 void TSTypeAliasDeclaration::EmplaceTypeParamterTypes(checker::Type *typeParamTypes)
 {
     auto newNode = this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>();

@@ -73,31 +73,6 @@ public:
         if (flags.isDeclare) {
             AddModifier(ModifierFlags::DECLARE);
         }
-        InitHistory();
-    }
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    explicit TSEnumDeclaration([[maybe_unused]] ArenaAllocator *allocator, Identifier *key,
-                               ArenaVector<AstNode *> &&members, ConstructorFlags &&flags, Language lang,
-                               AstNodeHistory *history)
-        : AnnotationAllowed<TypedStatement>(AstNodeType::TS_ENUM_DECLARATION, allocator),
-          key_(key),
-          typeAnnotation_(nullptr),
-          members_(std::move(members)),
-          isConst_(flags.isConst),
-          lang_(lang)
-    {
-        if (flags.isStatic) {
-            AddModifier(ModifierFlags::STATIC);
-        }
-        if (flags.isDeclare) {
-            AddModifier(ModifierFlags::DECLARE);
-        }
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -182,8 +157,6 @@ public:
         v->Accept(this);
     }
 
-    TSEnumDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
     void EmplaceMembers(AstNode *source);
     void ClearMembers();
     void SetValueMembers(AstNode *source, size_t index);

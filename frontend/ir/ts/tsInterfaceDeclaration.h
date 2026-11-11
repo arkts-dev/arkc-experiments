@@ -58,29 +58,6 @@ public:
         if (isStatic_) {
             AddModifier(ir::ModifierFlags::STATIC);
         }
-        InitHistory();
-    }
-
-    explicit TSInterfaceDeclaration([[maybe_unused]] ArenaAllocator *allocator,
-                                    ArenaVector<TSInterfaceHeritage *> &&extends, ConstructorData &&data,
-                                    AstNodeHistory *history)
-        : AnnotationAllowed<TypedStatement>(AstNodeType::TS_INTERFACE_DECLARATION, allocator),
-          id_(data.id),
-          typeParams_(data.typeParams),
-          body_(data.body),
-          extends_(std::move(extends)),
-          isStatic_(data.isStatic),
-          isExternal_(data.isExternal),
-          lang_(data.lang)
-    {
-        if (isStatic_) {
-            AddModifier(ir::ModifierFlags::STATIC);
-        }
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -194,9 +171,6 @@ public:
     {
         v->Accept(this);
     }
-
-    TSInterfaceDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
     void EmplaceExtends(TSInterfaceHeritage *extends);
     void ClearExtends();

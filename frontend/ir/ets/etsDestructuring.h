@@ -31,7 +31,6 @@ public:
     explicit ETSDestructuring(ArenaAllocator *allocator) noexcept
         : AnnotatedExpression(AstNodeType::ETS_DESTRUCTURING), elements_(allocator->Adapter())
     {
-        InitHistory();
     }
 
     explicit ETSDestructuring(ArenaVector<Expression *> elements) noexcept
@@ -41,7 +40,6 @@ public:
         while (!elements_.empty() && elements_.back()->IsOmittedExpression()) {
             elements_.pop_back();
         }
-        InitHistory();
     }
 
     Expression *GetExpressionAtIndex(std::size_t index)
@@ -85,19 +83,6 @@ public:
     [[nodiscard]] ETSDestructuring *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:
-    ETSDestructuring *Construct(ArenaAllocator *allocator) override
-    {
-        ArenaVector<Expression *> elements(allocator->Adapter());
-        return allocator->New<ETSDestructuring>(std::move(elements));
-    }
-
-    void CopyTo(AstNode *other) const override
-    {
-        auto otherImpl = other->AsETSDestructuring();
-        otherImpl->elements_ = elements_;
-        AnnotatedExpression::CopyTo(other);
-    }
-
 private:
     ArenaVector<Expression *> elements_;
 };

@@ -56,8 +56,6 @@ public:
 
     explicit ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data);
 
-    explicit ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data, AstNodeHistory *history);
-
     [[nodiscard]] const Identifier *Id() const noexcept
     {
         return GetHistoryNodeAs<ScriptFunction>()->id_;
@@ -423,8 +421,6 @@ public:
     ArenaVector<Expression *> &ParamsForUpdate();
 
 protected:
-    ScriptFunction *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     void DumpBody(ir::SrcDumper *dumper) const;

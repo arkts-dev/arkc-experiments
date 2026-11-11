@@ -35,20 +35,6 @@ public:
                           bool const isComputed)
         : TypedStatement(elementType, modifiers), key_(key), value_(value), isComputed_(isComputed)
     {
-        InitHistory();
-    }
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    explicit ClassElement(AstNodeType const elementType, Expression *const key, Expression *const value,
-                          ModifierFlags const modifiers, [[maybe_unused]] ArenaAllocator *const allocator,
-                          bool const isComputed, AstNodeHistory *history)
-        : TypedStatement(elementType, modifiers), key_(key), value_(value), isComputed_(isComputed)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     [[nodiscard]] Identifier *Id() noexcept;
@@ -96,8 +82,6 @@ public:
     }
 
     [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind(bool isStatic) const = 0;
-
-    void CopyTo(AstNode *other) const override;
 
 protected:
     friend class SizeOfNodeTest;

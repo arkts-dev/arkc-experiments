@@ -38,14 +38,8 @@ public:
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, bool isOptional,
                                     ArenaAllocator *const allocator);
 
-    explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, bool isOptional,
-                                    ArenaAllocator *const allocator, AstNodeHistory *history);
-
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
                                     ArenaAllocator *const allocator);
-
-    explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
-                                    ArenaAllocator *const allocator, AstNodeHistory *history);
 
     [[nodiscard]] const util::StringView &Name() const noexcept;
 
@@ -130,9 +124,6 @@ public:
     {
         v->Accept(this);
     }
-
-    ETSParameterExpression *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

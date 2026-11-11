@@ -338,7 +338,6 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
                                                                                   CompilerImpl *compilerImpl,
                                                                                   public_lib::Context *context)
 {
-    ir::DisableContextHistory();
     parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
 
     auto config = public_lib::ConfigImpl {};

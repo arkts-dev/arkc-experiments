@@ -17,11 +17,6 @@
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typed.h"
-// Conditional compilation as the part of the issue #32917
-#ifdef ES2PANDA_ENABLE_AST_HISTORY
-#include "compiler/lowering/phase.h"
-#include "ir/astNodeHistory.h"
-#endif
 
 namespace ark::es2panda::ir {
 
@@ -234,98 +229,6 @@ bool AstNode::IsOverride() const noexcept
 {
     return (Modifiers() & ModifierFlags::OVERRIDE) != 0;
 }
-
-AstNode *AstNode::ShallowClone(ArenaAllocator *allocator)
-{
-    auto clone = Construct(allocator);
-    CopyTo(clone);
-    return clone;
-}
-
-void AstNode::CopyTo(AstNode *other) const
-{
-#ifndef NDEBUG
-    ES2PANDA_ASSERT(other->type_ == type_);
-#else
-    ES2PANDA_ASSERT(TypeField::Decode(other->bitFields_) == TypeField::Decode(bitFields_));
-#endif
-
-    other->parent_ = parent_;
-    other->range_ = range_;
-#ifndef NDEBUG
-    other->flags_ = flags_;
-    other->astNodeFlags_ = astNodeFlags_;
-#else
-    FlagsField::Set(FlagsField::Decode(bitFields_), &(other->bitFields_));
-    AstNodeFlagsField::Set(AstNodeFlagsField::Decode(bitFields_), &(other->bitFields_));
-#endif
-#ifdef ES2PANDA_ENABLE_AST_HISTORY
-    other->history_ = history_;
-#endif
-    other->variable_ = variable_;
-    other->originalNode_ = originalNode_;
-}
-
-AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-#ifdef ES2PANDA_ENABLE_AST_HISTORY
-bool AstNode::IsValidInCurrentPhase() const
-{
-    if (!HistoryInitialized()) {
-        return true;
-    }
-    return compiler::GetPhaseManager()->CurrentPhaseId() >= history_->FirstCreated();
-}
-
-AstNode *AstNode::GetFromExistingHistory() const
-{
-    ES2PANDA_ASSERT(HistoryInitialized());
-    auto node = history_->Get(compiler::GetPhaseManager()->CurrentPhaseId());
-    if (UNLIKELY(node == nullptr)) {
-        // the callee assumes the nullptr might be returned, but
-        // the caller asserts it is not possible, so the explicit check is inserted
-        ES2PANDA_UNREACHABLE();
-    }
-    return node;
-}
-
-AstNode *AstNode::GetOrCreateHistoryNode() const
-{
-    AstNode *node = nullptr;
-
-    if (HistoryInitialized()) {
-        node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
-        if (node == nullptr) {
-            node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
-            ES2PANDA_ASSERT(node != nullptr);
-            node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());
-            history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());
-        }
-    } else {
-        node = const_cast<AstNode *>(this);
-    }
-
-    return node;
-}
-
-void AstNode::InitHistory()
-{
-    if (!g_enableContextHistory || HistoryInitialized()) {
-        return;
-    }
-
-    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
-        this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
-}
-
-bool AstNode::HistoryInitialized() const
-{
-    return history_ != nullptr;
-}
-#endif  // ES2PANDA_ENABLE_AST_HISTORY
 
 void AstNode::AddModifier(ModifierFlags const flags) noexcept
 {

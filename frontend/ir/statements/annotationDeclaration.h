@@ -78,7 +78,6 @@ public:
           properties_(allocator->Adapter()),
           targets_(allocator->Adapter())
     {
-        InitHistory();
     }
     explicit AnnotationDeclaration(Expression *expr, ArenaVector<AstNode *> &&properties, ArenaAllocator *allocator)
         : AnnotationAllowed<Statement>(AstNodeType::ANNOTATION_DECLARATION, allocator),
@@ -86,7 +85,6 @@ public:
           properties_(std::move(properties)),
           targets_(allocator->Adapter())
     {
-        InitHistory();
     }
 
     const util::StringView &InternalName() const
@@ -204,9 +202,6 @@ public:
     void EmplaceProperties(AstNode *properties);
     void ClearProperties();
     void SetValueProperties(AstNode *properties, size_t index);
-
-    AnnotationDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

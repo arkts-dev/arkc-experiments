@@ -21,7 +21,6 @@
 #include "ir/srcDump.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
-#include "ir/astNodeHistory.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/classDeclaration.h"
@@ -102,7 +101,6 @@ public:
           localPrefix_("$" + std::to_string(localIndex_)),
           exportedClasses_(body_.get_allocator())
     {
-        InitHistory();
     }
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ArenaVector<AstNode *> &&body,
@@ -119,7 +117,6 @@ public:
           localPrefix_("$" + std::to_string(localIndex_)),
           exportedClasses_(body_.get_allocator())
     {
-        InitHistory();
     }
 
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ClassDefinitionModifiers modifiers,
@@ -136,30 +133,6 @@ public:
           localPrefix_("$" + std::to_string(localIndex_)),
           exportedClasses_(body_.get_allocator())
     {
-        InitHistory();
-    }
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ArenaVector<AstNode *> &&body,
-                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang,
-                             AstNodeHistory *history)
-        : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
-          ident_(ident),
-          implements_(allocator->Adapter()),
-          body_(std::move(body)),
-          modifiers_(modifiers),
-          lang_(lang),
-          capturedVars_(allocator->Adapter()),
-          localVariableIsNeeded_(allocator->Adapter()),
-          localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_)),
-          exportedClasses_(body_.get_allocator())
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -541,7 +514,6 @@ public:
     void SetInternalName(util::StringView internalName);
 
 protected:
-    ClassDefinition *Construct(ArenaAllocator *allocator) override;
 
     void AddClassModifiers(ClassDefinitionModifiers const flags) noexcept
     {
@@ -557,8 +529,6 @@ protected:
         }
     }
 
-    void CopyTo(AstNode *other) const override;
-
 private:
     void SetSuperClass(Expression *superClass);
 
@@ -571,7 +541,6 @@ private:
     {
         return GetHistoryNodeAs<ClassDefinition>()->superClass_;
     }
-
 
     // This method is needed by OHOS CI code checker
     void DumpBody(ir::SrcDumper *dumper) const;

@@ -104,23 +104,6 @@ checker::VerifiedType ImportDeclaration::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ImportDeclaration *ImportDeclaration::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<AstNode *> specifiers(allocator->Adapter());
-    return allocator->New<ImportDeclaration>(nullptr, std::move(specifiers));
-}
-
-void ImportDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = static_cast<ImportDeclaration *>(other);
-
-    otherImpl->source_ = source_;
-    otherImpl->specifiers_ = specifiers_;
-    otherImpl->importKinds_ = importKinds_;
-
-    Statement::CopyTo(other);
-}
-
 void ImportDeclaration::EmplaceSpecifiers(AstNode *source)
 {
     auto newNode = this->GetOrCreateHistoryNodeAs<ImportDeclaration>();

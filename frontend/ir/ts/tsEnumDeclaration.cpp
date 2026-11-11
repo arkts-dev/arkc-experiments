@@ -145,28 +145,6 @@ checker::VerifiedType TSEnumDeclaration::Check(checker::ETSChecker *const checke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSEnumDeclaration *TSEnumDeclaration::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<AstNode *> members(allocator->Adapter());
-    return allocator->New<TSEnumDeclaration>(allocator, nullptr, std::move(members),
-                                             ConstructorFlags {false, false, false}, lang_);
-}
-
-void TSEnumDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsTSEnumDeclaration();
-
-    otherImpl->scope_ = scope_;
-    otherImpl->key_ = key_;
-    otherImpl->members_ = members_;
-    otherImpl->internalName_ = internalName_;
-    otherImpl->boxedClass_ = boxedClass_;
-    otherImpl->isConst_ = isConst_;
-
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    TypedStatement::CopyTo(other);
-}
-
 void TSEnumDeclaration::EmplaceMembers(AstNode *source)
 {
     auto newNode = this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>();

@@ -66,8 +66,6 @@ public:
     }
 
 protected:
-    ETSReExportDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
     void SetETSImportDeclarations(ETSImportDeclaration *etsImportDeclarations);
 
 private:

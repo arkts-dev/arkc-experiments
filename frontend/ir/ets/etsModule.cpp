@@ -59,22 +59,4 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-ETSModule *ETSModule::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<Statement *> statementList(allocator->Adapter());
-    return allocator->New<ETSModule>(allocator, std::move(statementList), nullptr, ModuleFlag::NONE, lang_, nullptr);
-}
-
-void ETSModule::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsETSModule();
-
-    otherImpl->ident_ = ident_;
-    otherImpl->flag_ = flag_;
-    otherImpl->program_ = program_;
-    otherImpl->globalClass_ = globalClass_;
-
-    AnnotationAllowed<BlockStatement>::CopyTo(other);
-}
-
 }  // namespace ark::es2panda::ir

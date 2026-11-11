@@ -42,7 +42,6 @@ public:
           typeParams_(typeParams),
           typeParamTypes_(allocator->Adapter())
     {
-        InitHistory();
     }
 
     explicit TSTypeAliasDeclaration([[maybe_unused]] ArenaAllocator *allocator, Identifier *id)
@@ -51,7 +50,6 @@ public:
           typeParams_(nullptr),
           typeParamTypes_(allocator->Adapter())
     {
-        InitHistory();
     }
 
     Identifier *Id()
@@ -103,9 +101,6 @@ public:
         AstNode::CleanUp();
         ClearTypeParamterTypes();
     }
-
-    TSTypeAliasDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
     void EmplaceTypeParamterTypes(checker::Type *typeParamTypes);
     void ClearTypeParamterTypes();

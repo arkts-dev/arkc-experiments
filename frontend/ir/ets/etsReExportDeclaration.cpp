@@ -36,7 +36,6 @@ ETSReExportDeclaration::ETSReExportDeclaration(ETSImportDeclaration *etsImportDe
     for (const auto &path : userPaths) {
         userPaths_.emplace_back(util::UString(path, allocator).View());
     }
-    InitHistory();
 }
 
 void ETSReExportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -48,7 +47,6 @@ void ETSReExportDeclaration::TransformChildren(const NodeTransformer &cb, std::s
             SetETSImportDeclarations(transformedNode->AsETSImportDeclaration());
         }
     }
-    InitHistory();
 }
 
 void ETSReExportDeclaration::Iterate(const NodeTraverser &cb) const
@@ -92,21 +90,4 @@ checker::VerifiedType ETSReExportDeclaration::Check(checker::ETSChecker * /*chec
     return {this, nullptr};
 }
 
-ETSReExportDeclaration *ETSReExportDeclaration::Construct(ArenaAllocator *allocator)
-{
-    std::vector<std::string> userPaths;
-    return allocator->New<ETSReExportDeclaration>(nullptr, std::move(userPaths),
-                                                  util::UString(std::string(), allocator).View(), allocator);
-}
-
-void ETSReExportDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = reinterpret_cast<ETSReExportDeclaration *>(other);
-
-    otherImpl->etsImportDeclarations_ = etsImportDeclarations_;
-    otherImpl->userPaths_ = userPaths_;
-    otherImpl->programPath_ = programPath_;
-
-    Statement::CopyTo(other);
-}
 }  // namespace ark::es2panda::ir

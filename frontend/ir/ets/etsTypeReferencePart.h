@@ -26,35 +26,11 @@ public:
                                   ir::ETSTypeReferencePart *prev, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name), typeParams_(typeParams), prev_(prev)
     {
-        InitHistory();
     }
 
     explicit ETSTypeReferencePart(ir::Expression *name, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name)
     {
-        InitHistory();
-    }
-
-    explicit ETSTypeReferencePart(ir::Expression *name, ArenaAllocator *const allocator, AstNodeHistory *history)
-        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
-    }
-
-    explicit ETSTypeReferencePart(ir::Expression *name, ir::TSTypeParameterInstantiation *typeParams,
-                                  ir::ETSTypeReferencePart *prev, ArenaAllocator *const allocator,
-                                  AstNodeHistory *history)
-        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name), typeParams_(typeParams), prev_(prev)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     ir::ETSTypeReferencePart *Previous()
@@ -108,9 +84,6 @@ public:
     }
 
     [[nodiscard]] ETSTypeReferencePart *Clone(ArenaAllocator *allocator, AstNode *parent) override;
-
-    ETSTypeReferencePart *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     checker::Type *HandleInternalTypes(checker::ETSChecker *checker);

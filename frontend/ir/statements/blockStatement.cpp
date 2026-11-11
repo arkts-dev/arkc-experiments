@@ -28,7 +28,6 @@ BlockStatement::BlockStatement(ArenaAllocator *allocator, ArenaVector<Statement 
       statements_(std::move(statementList)),
       trailingBlocks_(allocator->Adapter())
 {
-    InitHistory();
 
     // NOTE(dkofanov): Some approximation to new node range.
     // There should be a generalized way to initialize node range from childs.
@@ -116,23 +115,6 @@ void BlockStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 checker::VerifiedType BlockStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
-}
-
-BlockStatement *BlockStatement::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<Statement *> statementList(allocator->Adapter());
-    return allocator->New<BlockStatement>(allocator, std::move(statementList));
-}
-
-void BlockStatement::CopyTo(AstNode *other) const
-{
-    auto otherImpl = static_cast<BlockStatement *>(other);
-
-    otherImpl->scope_ = scope_;
-    otherImpl->statements_ = statements_;
-    otherImpl->trailingBlocks_ = trailingBlocks_;
-
-    Statement::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

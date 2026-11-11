@@ -32,7 +32,6 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        InitHistory();
         if (func != nullptr) {
             AddModifier(func->Modifiers());
         }
@@ -44,22 +43,8 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        InitHistory();
         if (func != nullptr) {
             AddModifier(func->Modifiers());
-        }
-    }
-
-    explicit FunctionDeclaration([[maybe_unused]] ArenaAllocator *allocator, ScriptFunction *func, bool isAnonymous,
-                                 AstNodeHistory *history)
-        : AnnotationAllowed<Statement>(AstNodeType::FUNCTION_DECLARATION, allocator),
-          func_(func),
-          isAnonymous_(isAnonymous)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
         }
     }
 
@@ -91,9 +76,6 @@ public:
     {
         v->Accept(this);
     }
-
-    FunctionDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

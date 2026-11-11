@@ -72,8 +72,6 @@ public:
     }
 
 protected:
-    AstNode *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

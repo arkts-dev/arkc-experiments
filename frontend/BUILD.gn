@@ -266,7 +266,6 @@ libes2panda_sources = [
   "ir/as/prefixAssertionExpression.cpp",
   "ir/astDump.cpp",
   "ir/astNode.cpp",
-  "ir/astNodeHistory.cpp",
   "ir/base/catchClause.cpp",
   "ir/base/classDefinition.cpp",
   "ir/base/classElement.cpp",

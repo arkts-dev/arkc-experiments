@@ -29,20 +29,6 @@ public:
           params_(std::move(params)),
           requiredParams_(requiredParams)
     {
-        InitHistory();
-    }
-
-    explicit TSTypeParameterDeclaration(ArenaVector<TSTypeParameter *> &&params, size_t requiredParams,
-                                        AstNodeHistory *history)
-        : Expression(AstNodeType::TS_TYPE_PARAMETER_DECLARATION),
-          params_(std::move(params)),
-          requiredParams_(requiredParams)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -114,9 +100,6 @@ public:
     {
         v->Accept(this);
     }
-
-    TSTypeParameterDeclaration *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

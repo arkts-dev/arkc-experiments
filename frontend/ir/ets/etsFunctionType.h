@@ -32,7 +32,6 @@ public:
                              ArenaAllocator *const allocator) noexcept
         : TypeNode(AstNodeType::ETS_FUNCTION_TYPE, allocator), signature_(std::move(signature)), funcFlags_(funcFlags)
     {
-        InitHistory();
     }
 
     ETSFunctionType() = delete;
@@ -143,8 +142,6 @@ public:
     [[nodiscard]] ETSFunctionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:
-    ETSFunctionType *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     varbinder::Scope *scope_ {};

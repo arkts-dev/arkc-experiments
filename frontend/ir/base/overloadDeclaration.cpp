@@ -115,18 +115,4 @@ checker::VerifiedType OverloadDeclaration::Check([[maybe_unused]] checker::ETSCh
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-OverloadDeclaration *OverloadDeclaration::Construct(ArenaAllocator *allocator)
-{
-    return allocator->New<OverloadDeclaration>(nullptr, ModifierFlags::NONE, allocator);
-}
-
-void OverloadDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsOverloadDeclaration();
-
-    otherImpl->overloadFlags_ = overloadFlags_;
-    otherImpl->overloadedList_ = overloadedList_;
-    ClassElement::CopyTo(other);
-}
-
 }  // namespace ark::es2panda::ir

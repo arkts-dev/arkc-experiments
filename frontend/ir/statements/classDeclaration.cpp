@@ -27,20 +27,6 @@ void ClassDeclaration::SetDefinition(ClassDefinition *def)
     this->GetOrCreateHistoryNodeAs<ClassDeclaration>()->def_ = def;
 }
 
-ClassDeclaration *ClassDeclaration::Construct(ArenaAllocator *allocator)
-{
-    return allocator->New<ClassDeclaration>(nullptr, allocator);
-}
-
-void ClassDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = reinterpret_cast<ClassDeclaration *>(other);
-
-    otherImpl->def_ = def_;
-
-    Statement::CopyTo(other);
-}
-
 void ClassDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     auto const def = Definition();

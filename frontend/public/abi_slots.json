@@ -1101,7 +1101,7 @@
   ["AstNodeSetOriginalNode","d5d9fa6b40eb16eff6f832e9a121e887ff65f3861ca8770c1ad8a2247f6de27e"],
   ["AstNodeOriginalNodeConst","12bd5f74ba8986648d23ae7f560a853a8cf78dbcd90099091c26febe89a455cb"],
   ["AstNodeCleanUp","5f244e312eb4b279328dfa7ec182739d371ee8cf2abcfcf2a1fa52d89f9407b1"],
-  ["AstNodeShallowClone","74f7898686422fbe541cbc43d9f2934890f8ed1b3d98e5d47f00d39f53136d51"],
+  ["AstNodeShallowClone","74f7898686422fbe541cbc43d9f2934890f8ed1b3d98e5d47f00d39f53136d51","retired"],
   ["AstNodeIsValidInCurrentPhaseConst","5056f6e4ff24d2b6a088986240fac4945da2c6e1813591ecfc396470b3404fe3"],
   ["AstNodeGetHistoryNodeConst","b8bc1ff09fabead245154702d707ded33258906911de2ed6f11f5554c4146b07"],
   ["AstNodeGetOrCreateHistoryNodeConst","4e93707b7583134b91224c54ce8ea595435e505cdf5132018c4399be8315627c"],

@@ -24,13 +24,11 @@ Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, 
 {
     name_ = other.name_;
     flags_ = other.flags_;
-    InitHistory();
 }
 
 Identifier::Identifier(ArenaAllocator *const allocator) : Identifier(ERROR_LITERAL, allocator)
 {
     AddIdFlags(IdentifierFlags::ERROR_PLACEHOLDER);
-    InitHistory();
 }
 
 Identifier::Identifier(util::StringView const name, [[maybe_unused]] ArenaAllocator *const allocator)
@@ -39,7 +37,6 @@ Identifier::Identifier(util::StringView const name, [[maybe_unused]] ArenaAlloca
     if (name == ERROR_LITERAL) {
         AddIdFlags(IdentifierFlags::ERROR_PLACEHOLDER);
     }
-    InitHistory();
 }
 
 Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotation,
@@ -49,7 +46,6 @@ Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotati
     if (name == ERROR_LITERAL) {
         AddIdFlags(IdentifierFlags::ERROR_PLACEHOLDER);
     }
-    InitHistory();
 }
 
 void Identifier::SetName(const util::StringView &newName) noexcept

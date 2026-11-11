@@ -148,8 +148,6 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
         typeParams->SetParent(this);
     }
 
-    InitHistory();
-
     // NOTE(dkofanov): Some approximation to new node range.
     // There should be a generalized way to initialize node range from childs.
     lexer::SourcePosition start {};
@@ -167,33 +165,6 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     }
     SetStart(start);
     SetEnd(end);
-}
-
-ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data, AstNodeHistory *history)
-    : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
-      irSignature_(std::move(data.signature)),
-      body_(data.body),
-      funcFlags_(data.funcFlags),
-      lang_(data.lang),
-      returnStatements_(allocator->Adapter()),
-      asyncPairFunction_(nullptr)
-{
-    for (auto *param : irSignature_.Params()) {
-        param->SetParent(this);
-    }
-
-    if (auto *returnType = irSignature_.ReturnType(); returnType != nullptr) {
-        returnType->SetParent(this);
-    }
-
-    if (auto *typeParams = irSignature_.TypeParams(); typeParams != nullptr) {
-        typeParams->SetParent(this);
-    }
-    if (history != nullptr) {
-        SetHistoryInternal(history);
-    } else {
-        InitHistory();
-    }
 }
 
 std::size_t ScriptFunction::FormalParamsLength() const noexcept
@@ -417,33 +388,6 @@ void ScriptFunction::Compile(compiler::ETSGen *etsg) const
 checker::VerifiedType ScriptFunction::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
-}
-
-ScriptFunction *ScriptFunction::Construct(ArenaAllocator *allocator)
-{
-    auto adapter = allocator->Adapter();
-    return allocator->New<ScriptFunction>(
-        allocator,
-        ScriptFunctionData {nullptr, FunctionSignature(nullptr, ArenaVector<Expression *>(adapter), nullptr)});
-}
-
-void ScriptFunction::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsScriptFunction();
-
-    otherImpl->id_ = id_;
-
-    otherImpl->irSignature_.CopyFrom(irSignature_);
-
-    otherImpl->body_ = body_;
-    otherImpl->scope_ = scope_;
-    otherImpl->funcFlags_ = funcFlags_;
-    otherImpl->signature_ = signature_;
-    otherImpl->preferredReturnType_ = preferredReturnType_;
-    otherImpl->lang_ = lang_;
-    otherImpl->returnStatements_ = returnStatements_;
-
-    AnnotationAllowed<AstNode>::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

@@ -55,24 +55,6 @@ public:
           program_(program)
     {
         SetType(AstNodeType::ETS_MODULE);
-        InitHistory();
-    }
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    explicit ETSModule(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList, Identifier *ident,
-                       ModuleFlag flag, Language lang, parser::Program *program, AstNodeHistory *history)
-        : AnnotationAllowed<BlockStatement>(allocator, std::move(statementList)),
-          ident_(ident),
-          flag_(flag),
-          lang_(lang),
-          program_(program)
-    {
-        SetType(AstNodeType::ETS_MODULE);
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     ir::Identifier *Ident()
@@ -152,9 +134,6 @@ public:
     {
         v->Accept(this);
     }
-
-    ETSModule *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

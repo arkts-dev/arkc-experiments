@@ -58,24 +58,6 @@ public:
           asyncPairMethod_(nullptr),
           kind_(kind)
     {
-        InitHistory();
-    }
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    explicit MethodDefinition(MethodDefinitionKind const kind, Expression *const key, Expression *const value,
-                              ModifierFlags const modifiers, [[maybe_unused]] ArenaAllocator *const allocator,
-                              bool const isComputed, AstNodeHistory *history)
-        : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
-          overloads_(allocator->Adapter()),
-          baseOverloadMethod_(nullptr),
-          asyncPairMethod_(nullptr),
-          kind_(kind)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
@@ -205,8 +187,6 @@ public:
     [[nodiscard]] ArenaVector<MethodDefinition *> &OverloadsForUpdate();
 
 protected:
-    MethodDefinition *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
 
 private:
     void ResetOverloads();

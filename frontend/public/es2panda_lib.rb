@@ -1023,8 +1023,8 @@ module Es2pandaLibApi
       function_overload = {}
       idl_function_overload = {}
       usings = usings_map
-      methods = dig(:methods)
-      return res unless methods
+      # Template bases may provide the entire public method set.
+      methods = dig(:methods) || []
 
       template_extends&.each do |template_extend|
         add_methods = Es2pandaLibApi.classes&.[](class_base_namespace)&.[](template_extend)&.[]('methods')

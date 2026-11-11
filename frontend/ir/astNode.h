@@ -50,19 +50,6 @@ class Scope;
 
 namespace ark::es2panda::ir {
 
-inline thread_local bool g_enableContextHistory = false;
-// CC-OFFNXT(G.INC.10)
-[[maybe_unused]] static void DisableContextHistory()
-{
-    g_enableContextHistory = false;
-}
-
-// CC-OFFNXT(G.INC.10)
-[[maybe_unused]] static void EnableContextHistory()
-{
-    g_enableContextHistory = true;
-}
-
 // NOLINTBEGIN(modernize-avoid-c-arrays)
 inline constexpr char const CLONE_ALLOCATION_ERROR[] = "Unsuccessful allocation during cloning.";
 // NOLINTEND(modernize-avoid-c-arrays)
@@ -118,7 +105,6 @@ inline std::string_view ToString(AstNodeType nodeType)
 #undef STRING_FROM_NODE_TYPE
 
 // Forward declarations
-class AstNodeHistory;
 class AstDumper;
 class Expression;
 class SrcDumper;
@@ -782,45 +768,25 @@ public:
 
     virtual void CleanUp();
 
-    AstNode *ShallowClone(ArenaAllocator *allocator);
-
-#ifdef ES2PANDA_ENABLE_AST_HISTORY
-    bool IsValidInCurrentPhase() const;
-
-    AstNode *GetHistoryNode() const
-    {
-        if (UNLIKELY(history_ != nullptr)) {
-            return GetFromExistingHistory();
-        }
-        return const_cast<AstNode *>(this);
-    }
-
-    AstNode *GetOrCreateHistoryNode() const;
-#else
-    ALWAYS_INLINE bool IsValidInCurrentPhase() const
+    bool IsValidInCurrentPhase() const
     {
         return true;
     }
 
-    ALWAYS_INLINE AstNode *GetHistoryNode() const
+    AstNode *GetHistoryNode() const
     {
         return const_cast<AstNode *>(this);
     }
 
-    ALWAYS_INLINE AstNode *GetOrCreateHistoryNode() const
+    AstNode *GetOrCreateHistoryNode() const
     {
         return const_cast<AstNode *>(this);
     }
-#endif
 
     virtual void CleanCheckInformation();
 
 protected:
     AstNode(AstNode const &other);
-
-    virtual AstNode *Construct([[maybe_unused]] ArenaAllocator *allocator);
-
-    virtual void CopyTo(AstNode *other) const;
 
     void SetType(AstNodeType const type) noexcept
     {
@@ -832,40 +798,6 @@ protected:
 #endif
         }
     }
-
-#ifdef ES2PANDA_ENABLE_AST_HISTORY
-    void InitHistory();
-    bool HistoryInitialized() const;
-    AstNode *GetFromExistingHistory() const;
-
-    ALWAYS_INLINE void SetHistoryInternal([[maybe_unused]] AstNodeHistory *history)
-    {
-        history_ = history;
-    }
-
-    ALWAYS_INLINE AstNodeHistory *GetHistoryInternal()
-    {
-        return history_;
-    }
-#else
-    ALWAYS_INLINE void InitHistory() const {}
-    ALWAYS_INLINE bool HistoryInitialized() const
-    {
-        return false;
-    }
-
-    AstNode *GetFromExistingHistory() const
-    {
-        return nullptr;
-    }
-
-    ALWAYS_INLINE void SetHistoryInternal([[maybe_unused]] AstNodeHistory *history) const {}
-
-    ALWAYS_INLINE AstNodeHistory *GetHistoryInternal() const
-    {
-        return nullptr;
-    }
-#endif
 
     template <typename T>
     T *GetHistoryNodeAs() const
@@ -903,9 +835,6 @@ private:
 
     EPtr<varbinder::Variable> variable_ {};
     EPtr<AstNode> originalNode_ = nullptr;
-#ifdef ES2PANDA_ENABLE_AST_HISTORY
-    AstNodeHistory *history_ {nullptr};
-#endif
 };
 
 template <typename T>
@@ -927,15 +856,6 @@ public:
         if (TypeAnnotation() != typeAnnotation) {
             AstNode::GetOrCreateHistoryNodeAs<Annotated<T>>()->typeAnnotation_ = typeAnnotation;
         }
-    }
-
-    void CopyTo(AstNode *other) const override
-    {
-        auto otherImpl = reinterpret_cast<Annotated<T> *>(other);
-
-        otherImpl->typeAnnotation_ = typeAnnotation_;
-
-        T::CopyTo(other);
     }
 
 protected:

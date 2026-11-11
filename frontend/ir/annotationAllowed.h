@@ -203,25 +203,6 @@ protected:
         }
     }
 
-    void CopyTo(AstNode *other) const override
-    {
-        auto otherImpl = static_cast<AnnotationAllowed<T> *>(other);
-
-        if (annotations_ != nullptr && !annotations_->empty()) {
-            if (otherImpl->annotations_ == nullptr) {
-                ES2PANDA_ASSERT(allocator_ != nullptr);
-                otherImpl->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-            }
-            for (auto *anno : *annotations_) {
-                otherImpl->annotations_->emplace_back(anno->Clone(allocator_, other));
-            }
-        } else if (otherImpl->annotations_ != nullptr) {
-            otherImpl->annotations_->clear();
-        }
-
-        T::CopyTo(other);
-    }
-
 private:
     friend class SizeOfNodeTest;
     EPtr<ArenaVector<AnnotationUsage *>> annotations_ = nullptr;

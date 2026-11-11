@@ -79,16 +79,4 @@ bool ClassElement::IsPrivateElement() const noexcept
     return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
 }
 
-void ClassElement::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsClassElement();
-
-    otherImpl->key_ = key_;
-    otherImpl->value_ = value_;
-    otherImpl->isComputed_ = isComputed_;
-    otherImpl->enumMember_ = enumMember_;
-
-    TypedStatement::CopyTo(other);
-}
-
 }  // namespace ark::es2panda::ir

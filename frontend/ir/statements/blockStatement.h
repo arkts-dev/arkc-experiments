@@ -136,9 +136,6 @@ public:
         v->Accept(this);
     }
 
-    BlockStatement *Construct(ArenaAllocator *allocator) override;
-    void CopyTo(AstNode *other) const override;
-
 private:
     friend class SizeOfNodeTest;
     EPtr<varbinder::Scope> scope_ {};

@@ -37,12 +37,6 @@ void ETSParameterExpression::SetSpread(SpreadElement *spread)
 
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
                                                ArenaAllocator *const allocator)
-    : ETSParameterExpression(identOrSpread, isOptional, allocator, nullptr)
-{
-}
-
-ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
-                                               ArenaAllocator *const allocator, AstNodeHistory *history)
     : AnnotationAllowed<Expression>(AstNodeType::ETS_PARAMETER_EXPRESSION, allocator)
 {
     SetOptional(isOptional);
@@ -63,30 +57,14 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
         ES2PANDA_UNREACHABLE();
     }
 
-    if (history != nullptr) {
-        SetHistoryInternal(history);
-    } else {
-        InitHistory();
-    }
 }
 
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
                                                ArenaAllocator *const allocator)
-    : ETSParameterExpression(identOrSpread, initializer, allocator, nullptr)
-{
-}
-
-ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
-                                               ArenaAllocator *const allocator, AstNodeHistory *history)
     : ETSParameterExpression(identOrSpread, true, allocator)
 {
     SetInitializer(initializer);
 
-    if (history != nullptr) {
-        SetHistoryInternal(history);
-    } else {
-        InitHistory();
-    }
 }
 
 const util::StringView &ETSParameterExpression::Name() const noexcept
@@ -315,25 +293,6 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
     }
 
     return clone;
-}
-
-ETSParameterExpression *ETSParameterExpression::Construct(ArenaAllocator *allocator)
-{
-    return allocator->New<ETSParameterExpression>(nullptr, false, allocator);
-}
-
-void ETSParameterExpression::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsETSParameterExpression();
-
-    otherImpl->ident_ = ident_;
-    otherImpl->initializer_ = initializer_;
-    otherImpl->spread_ = spread_;
-    otherImpl->savedLexer_ = savedLexer_;
-    otherImpl->extraValue_ = extraValue_;
-    otherImpl->isOptional_ = isOptional_;
-
-    AnnotationAllowed<Expression>::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

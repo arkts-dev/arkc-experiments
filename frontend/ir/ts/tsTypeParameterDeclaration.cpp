@@ -97,21 +97,4 @@ checker::VerifiedType TSTypeParameterDeclaration::Check([[maybe_unused]] checker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSTypeParameterDeclaration *TSTypeParameterDeclaration::Construct(ArenaAllocator *allocator)
-{
-    ArenaVector<TSTypeParameter *> params(allocator->Adapter());
-    return allocator->New<TSTypeParameterDeclaration>(std::move(params), 0);
-}
-
-void TSTypeParameterDeclaration::CopyTo(AstNode *other) const
-{
-    auto otherImpl = other->AsTSTypeParameterDeclaration();
-
-    otherImpl->params_ = params_;
-    otherImpl->scope_ = scope_;
-    otherImpl->requiredParams_ = requiredParams_;
-
-    Expression::CopyTo(other);
-}
-
 }  // namespace ark::es2panda::ir

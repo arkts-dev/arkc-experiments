@@ -24,17 +24,6 @@ public:
     explicit ClassDeclaration(ClassDefinition *def, [[maybe_unused]] ArenaAllocator *allocator)
         : Statement(AstNodeType::CLASS_DECLARATION), def_(def)
     {
-        InitHistory();
-    }
-
-    explicit ClassDeclaration(ClassDefinition *def, [[maybe_unused]] ArenaAllocator *allocator, AstNodeHistory *history)
-        : Statement(AstNodeType::CLASS_DECLARATION), def_(def)
-    {
-        if (history != nullptr) {
-            SetHistoryInternal(history);
-        } else {
-            InitHistory();
-        }
     }
 
     ClassDefinition *Definition()
@@ -67,12 +56,7 @@ protected:
                               [[maybe_unused]] ArenaAllocator *const allocator)
         : Statement(type), def_(def)
     {
-        InitHistory();
     }
-
-    ClassDeclaration *Construct(ArenaAllocator *allocator) override;
-
-    void CopyTo(AstNode *other) const override;
 
 private:
     friend class SizeOfNodeTest;

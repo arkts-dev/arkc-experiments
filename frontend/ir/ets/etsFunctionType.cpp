@@ -142,23 +142,4 @@ ETSFunctionType *ETSFunctionType::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-ETSFunctionType *ETSFunctionType::Construct(ArenaAllocator *allocator)
-{
-    auto adapter = allocator->Adapter();
-    return allocator->New<ETSFunctionType>(FunctionSignature(nullptr, ArenaVector<Expression *>(adapter), nullptr),
-                                           ScriptFunctionFlags::NONE, allocator);
-}
-
-void ETSFunctionType::CopyTo(AstNode *other) const
-{
-    auto otherImpl = reinterpret_cast<ETSFunctionType *>(other);
-
-    otherImpl->scope_ = scope_;
-    otherImpl->signature_.CopyFrom(signature_);
-    otherImpl->functionalInterface_ = functionalInterface_;
-    otherImpl->funcFlags_ = funcFlags_;
-
-    TypeNode::CopyTo(other);
-}
-
 }  // namespace ark::es2panda::ir
