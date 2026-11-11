@@ -22,7 +22,6 @@
 #include "arktsconfig.h"
 #include "generated/diagnostic.h"
 
-#include <random>
 #include <unordered_set>
 #include <utility>
 
@@ -115,58 +114,8 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
     return true;
 }
 
-static std::tuple<std::string_view, std::string_view, std::string_view> SplitPath(std::string_view path)
-{
-    std::string_view fileDirectory;
-    std::string_view fileBaseName = path;
-    auto lastDelimPos = fileBaseName.find_last_of(ark::os::file::File::GetPathDelim());
-    if (lastDelimPos != std::string_view::npos) {
-        ++lastDelimPos;
-        fileDirectory = fileBaseName.substr(0, lastDelimPos);
-        fileBaseName = fileBaseName.substr(lastDelimPos);
-    }
-
-    // Save all extensions.
-    std::string_view fileExtensions;
-    auto fileBaseNamePos = fileBaseName.find_first_of('.');
-    if (fileBaseNamePos > 0 && fileBaseNamePos != std::string_view::npos) {
-        fileExtensions = fileBaseName.substr(fileBaseNamePos);
-        fileBaseName = fileBaseName.substr(0, fileBaseNamePos);
-    }
-
-    return {fileDirectory, fileBaseName, fileExtensions};
-}
-
-/**
- * @brief Generate evaluated expression wrapping code.
- * @param sourceFilePath used for generating a unique package name.
- * @param input expression source code file stream.
- * @param output stream for generating expression wrapper.
- */
-static void GenerateEvaluationWrapper(std::string_view sourceFilePath, std::ifstream &input, std::stringstream &output)
-{
-    static constexpr std::string_view EVAL_PREFIX = "eval_";
-    static constexpr std::string_view EVAL_SUFFIX = "_eval";
-
-    auto splittedPath = SplitPath(sourceFilePath);
-    auto fileBaseName = std::get<1>(splittedPath);
-
-    std::random_device rd;
-    std::stringstream ss;
-    ss << EVAL_PREFIX << fileBaseName << '_' << rd() << EVAL_SUFFIX;
-    auto methodName = ss.str();
-
-    output << "package " << methodName << "; class " << methodName << " { private static " << methodName << "() { "
-           << input.rdbuf() << " } }";
-}
-
 bool Options::ParseInputOutput()
 {
-    auto isDebuggerEvalMode = IsDebuggerEval();
-    if (isDebuggerEvalMode && compilationMode_ != CompilationMode::SINGLE_FILE) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::EVAL_MODE_NOT_SINGLE_INPUT, DiagnosticMessageParams {});
-        return false;
-    }
 
     if (compilationMode_ == CompilationMode::SINGLE_FILE || GetExtension() != ScriptExtension::ETS) {
         std::ifstream inputStream(SourceFileName());
@@ -177,11 +126,7 @@ bool Options::ParseInputOutput()
         }
 
         std::stringstream ss;
-        if (isDebuggerEvalMode) {
-            GenerateEvaluationWrapper(SourceFileName(), inputStream, ss);
-        } else {
-            ss << inputStream.rdbuf();
-        }
+        ss << inputStream.rdbuf();
         parserInputContents_ = ss.str();
     }
 

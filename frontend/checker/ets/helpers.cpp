@@ -28,7 +28,6 @@
 #include "checker/types/type.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
-#include "evaluate/scopedDebugInfoPlugin.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -393,10 +392,6 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
         // If the reference is not found already in the current class, then it is not bound to the class, so we have to
         // find the reference in the global class first, then in the global scope
         resolved = FindVariableInGlobal(ident, options);
-        if (UNLIKELY(resolved == nullptr && debugInfoPlugin_ != nullptr)) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            resolved = debugInfoPlugin_->FindIdentifier(ident);
-        }
     }
 
     if (resolved == nullptr) {

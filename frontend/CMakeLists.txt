@@ -684,18 +684,6 @@ set(ES2PANDA_LIB_SRC
   util/plugin.cpp
   util/perfMetrics.cpp
   util/ustring.cpp
-  evaluate/debugInfoDeserialization/debugInfoDeserializer.cpp
-  evaluate/debugInfoDeserialization/inheritanceResolution.cpp
-  evaluate/debugInfoDeserialization/methodBuilder.cpp
-  evaluate/debugInfoDeserialization/classBuilder.cpp
-  evaluate/debugInfoStorage.cpp
-  evaluate/helpers.cpp
-  evaluate/pathResolver.cpp
-  evaluate/irCheckHelper.cpp
-  evaluate/proxyProgramsCache.cpp
-  evaluate/scopedDebugInfoPlugin.cpp
-  evaluate/entityDeclarator.cpp
-  evaluate/evaluateContext.cpp
 )
 
 # libes2panda does not include bytecode optimizer, because it is used in

@@ -291,7 +291,6 @@ public:
 
     parser::Program *IntroduceStdlibImportProgram(std::string &&contents);
 
-    parser::Program *SetupProgramForDebugInfoPlugin(std::string_view sourceFilePath, std::string_view moduleName);
 
     parser::Program *SearchResolved(const ImportInfo &importInfo) const;
     void RemoveProgramFromResolvedSources(ArenaString filename);

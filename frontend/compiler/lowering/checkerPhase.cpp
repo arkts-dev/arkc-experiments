@@ -16,27 +16,12 @@
 #include "checkerPhase.h"
 #include "checker/checker.h"
 #include "checker/ETSchecker.h"
-#include "evaluate/scopedDebugInfoPlugin.h"
 
 namespace ark::es2panda::compiler {
-
-static void CreateDebuggerEvaluationPlugin(public_lib::Context *ctx)
-{
-    // Sometimes evaluation mode might work without project context.
-    // In this case, users might omit context files.
-    const auto &options = *ctx->config->options;
-    if (options.IsDebuggerEval() && !options.GetDebuggerEvalPandaFiles().empty()) {
-        auto *plugin = ctx->Allocator()->New<evaluate::ScopedDebugInfoPlugin>(ctx);
-        ctx->GetChecker()->AsETSChecker()->SetDebugInfoPlugin(plugin);
-    }
-}
 
 void CheckerPhase::Setup()
 {
     Context()->GetChecker()->Initialize(Context()->parserProgram->VarBinder());
-    if (Context()->GetChecker()->IsETSChecker()) {
-        CreateDebuggerEvaluationPlugin(Context());
-    }
 
     // for ast-cache using
     // NOTE(dkofanov): If present, the whole cache should be restored at once, at program-restoration. To be moved.

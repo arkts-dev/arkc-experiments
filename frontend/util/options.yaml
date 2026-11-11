@@ -164,23 +164,6 @@ options:
     - build-system
     description: Diagnostic output format
 
-- name: debugger-eval
-  description: Compile given file in evaluation mode
-  sub_options:
-  - name: line
-    type: uint64_t
-    default: 0
-    description: Line in the source file code where evaluate occurs.
-  - name: source
-    type: std::string
-    default: ""
-    description: Path to evaluation mode source file
-  - name: panda-files
-    type: arg_list_t
-    default: []
-    description: Paths to evaluation mode (.abc) files, must be accessible
-    delimiter: ":"
-
 - name: generate-decl
   description: Input static file and generate static declaration files
   sub_options:

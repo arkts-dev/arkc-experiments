@@ -21,7 +21,6 @@
 #include "schemaMetadataGenerated.h"
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "flatbuffers/flatbuffers.h"
-#include "evaluate/helpers.h"
 
 #include <string>
 

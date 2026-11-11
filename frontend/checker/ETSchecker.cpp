@@ -34,7 +34,6 @@
 #include "checker/types/globalTypesHolder.h"
 #include "ir/base/scriptFunction.h"
 #include "util/helpers.h"
-#include "evaluate/scopedDebugInfoPlugin.h"
 #include "checker/types/ets/etsTupleType.h"
 
 namespace ark::es2panda::checker {
@@ -338,18 +337,9 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     auto *etsBinder = varbinder->AsETSBinder();
     InitializeBuiltins(etsBinder);
 
-    bool isEvalMode = (debugInfoPlugin_ != nullptr);
-    if (UNLIKELY(isEvalMode)) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        debugInfoPlugin_->PreCheck();
-    }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckProgram(Program(), true);
 
-    if (UNLIKELY(isEvalMode)) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        debugInfoPlugin_->PostCheck();
-    }
 
 #ifndef NDEBUG
     for (auto *func : varbinder->FunctionScopes()) {
@@ -364,21 +354,6 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     CheckWarnings(Program(), options);
 
     return !IsAnyError();
-}
-
-evaluate::ScopedDebugInfoPlugin *ETSChecker::GetDebugInfoPlugin()
-{
-    return debugInfoPlugin_;
-}
-
-const evaluate::ScopedDebugInfoPlugin *ETSChecker::GetDebugInfoPlugin() const
-{
-    return debugInfoPlugin_;
-}
-
-void ETSChecker::SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo)
-{
-    debugInfoPlugin_ = debugInfo;
 }
 
 void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)

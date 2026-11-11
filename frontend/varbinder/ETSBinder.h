@@ -148,7 +148,6 @@ public:
     void AddCompilableFunction(ir::ScriptFunction *func) override;
 
     static bool IsSpecialName(const util::StringView &name);
-    [[nodiscard]] bool LookupInDebugInfoPlugin(ir::Identifier *ident);
     void LookupTypeReference(ir::Identifier *ident);
     void LookupTypeArgumentReferences(ir::ETSTypeReference *typeRef);
     void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);

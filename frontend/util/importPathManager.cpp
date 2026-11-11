@@ -364,30 +364,6 @@ static ArenaString OhmurlToMname(std::string_view ohmurl)
     return OhmurlToMname(ArenaString {ohmurl});
 }
 
-parser::Program *ImportPathManager::SetupProgramForDebugInfoPlugin(std::string_view sourceFilePath,
-                                                                   [[maybe_unused]] std::string_view moduleName)
-{
-    util::ImportInfo importInfo {
-        *this,
-        std::string(sourceFilePath),
-    };
-    importInfo.SetData<ModuleKind::MODULE, false>(std::string(sourceFilePath), "");
-    // NOTE(dkofanov): The new program is added to 'ImportPathManager::resolvedSources_' during this call, so it can be
-    // later resolved via 'SearchResolved'. This may be incorrect.
-    auto *program = IntroduceProgram<ModuleKind::MODULE>(importInfo);
-
-    program->SetSource({sourceFilePath, "", "", true, false});
-    ES2PANDA_ASSERT(importInfo.ModuleName() == moduleName);
-
-    auto allocator = Context()->Allocator();
-    auto *emptyIdent = allocator->New<ir::Identifier>("", allocator);
-    auto *etsModule = allocator->New<ir::ETSModule>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()),
-                                                    emptyIdent, ir::ModuleFlag::ETSSCRIPT, importInfo.Lang(), program);
-    program->SetAst(etsModule);
-    Context()->parserProgram->GetExternalDecls()->Add(program);
-    return program;
-}
-
 parser::Program *ImportPathManager::IntroduceStdlibImportProgram(std::string &&contents)
 {
     util::ImportInfo importInfo {*this, STDLIB_IMPORTS_MAIN_PROG_NAME};

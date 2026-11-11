@@ -45,10 +45,6 @@ class RecordTable;
 class FunctionParamScope;
 }  // namespace ark::es2panda::varbinder
 
-namespace ark::es2panda::evaluate {
-class ScopedDebugInfoPlugin;
-}  // namespace ark::es2panda::evaluate
-
 namespace ark::es2panda::checker {
 
 struct Accessor {
@@ -821,10 +817,7 @@ public:
     void CacheFunctionalInterface(ir::ETSFunctionType *type, ETSObjectType *ifaceType);
     void CollectReturnStatements(ir::AstNode *parent);
 
-    evaluate::ScopedDebugInfoPlugin *GetDebugInfoPlugin();
-    const evaluate::ScopedDebugInfoPlugin *GetDebugInfoPlugin() const;
 
-    void SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo);
 
     using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> &)>;
     using ClassInitializerBuilder =
@@ -980,7 +973,6 @@ private:
     FunctionalInterfaceMap functionalInterfaceCache_;
     TypeMapping apparentTypes_;
     std::recursive_mutex mtx_;
-    evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     std::unordered_set<ETSChecker *> readdedChecker_;
     bool permitRelaxedAny_ {false};

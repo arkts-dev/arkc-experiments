@@ -33,6 +33,7 @@ fatal:
   id: 15
   message: "Import path cannot be empty"
 
+# Reserved legacy debugger-evaluation diagnostic ID; do not reuse.
 - name: EVAL_MODE_NOT_SINGLE_INPUT
   id: 5
   message: "When compiling with --debugger-eval-mode single input file must be provided"

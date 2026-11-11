@@ -16,7 +16,6 @@
 #include "ETSBinder.h"
 
 #include "es2panda.h"
-#include "evaluate/scopedDebugInfoPlugin.h"
 #include "public/public.h"
 #include "compiler/lowering/util.h"
 #include "util/helpers.h"
@@ -79,21 +78,6 @@ static bool IsAnyOrUnknown(ETSBinder *binder, const util::StringView &name, cons
         binder->ThrowError(pos, diagnostic::ANY_UNKNOWN_TYPES);
         return true;
     }
-    return false;
-}
-
-bool ETSBinder::LookupInDebugInfoPlugin(ir::Identifier *ident)
-{
-    auto *checker = GetContext()->GetChecker()->AsETSChecker();
-    auto *debugInfoPlugin = checker->GetDebugInfoPlugin();
-    if (UNLIKELY(debugInfoPlugin)) {
-        auto *var = debugInfoPlugin->FindClass(ident);
-        if (var != nullptr) {
-            ident->SetVariable(var);
-            return true;
-        }
-    }
-    // NOTE: search an imported module's name in case of 'import "file" as xxx'.
     return false;
 }
 
@@ -180,9 +164,6 @@ void ETSBinder::LookupTypeReference(ir::Identifier *ident)
         }
     }
 
-    if (LookupInDebugInfoPlugin(ident)) {
-        return;
-    }
 
     ThrowUnresolvableType(ident->Start(), name);
     CreateDummyVariable(this, ident);

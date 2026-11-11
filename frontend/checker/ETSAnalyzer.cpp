@@ -23,7 +23,6 @@
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/util.h"
-#include "evaluate/scopedDebugInfoPlugin.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
@@ -4916,11 +4915,6 @@ checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
             st->AddStatement(idx, trailingBlock);
             ++idx;
         }
-    }
-    if (UNLIKELY(checker->GetDebugInfoPlugin() != nullptr)) {
-        // Compilation in eval-mode might require to create additional statements.
-        // In this case, they must be created after iteration through statements ends.
-        checker->GetDebugInfoPlugin()->AddPrologueEpilogue(st);
     }
 
     auto const *const scope = st->Scope();

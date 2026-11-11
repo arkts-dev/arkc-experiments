@@ -94,7 +94,6 @@ ignored_list:
     - name: optional
       namespace: std
     - name: WrapperDesc
-    - name: ScopedDebugInfoPlugin
     - name: Args
       namespace: parser
     - name: ETSParser
@@ -140,8 +139,6 @@ ignored_list:
   - type:
       name: UnaryPredicate
       namespace: checker
-  - type:
-      name: ScopedDebugInfoPlugin
   - type:
       name: ModulesToExportedNamesWithAliases
       namespace: varbinder

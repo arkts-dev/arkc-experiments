@@ -26,7 +26,6 @@
 #include "compiler/core/ETSemitter.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/checkerPhase.h"
-#include "evaluate/scopedDebugInfoPlugin.h"
 #include "parser/program/ImportCache.h"
 #include "parser/parserImpl.h"
 #include "parser/ETSparser.h"

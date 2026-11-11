@@ -32,6 +32,12 @@ with tempfile.TemporaryDirectory(prefix="language-profile-", dir=work) as direct
         assert result.returncode == 0, result.stdout + result.stderr
         assert output.stat().st_size > 0, "Retained ArkTS compilation produced no bytecode"
 
+    debug_output = directory / "debug.abc"
+    result = subprocess.run([str(compiler), str(source), "--debug-info", "--output=" + str(debug_output)],
+                            capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert debug_output.stat().st_size > 0, "Normal debug-info compilation produced no bytecode"
+
     for extension in ["js", "ts", "as"]:
         for explicit in [False, True]:
             input_file = source if explicit else directory / ("main." + extension)
@@ -45,4 +51,13 @@ with tempfile.TemporaryDirectory(prefix="language-profile-", dir=work) as direct
             assert result.returncode > 0, "Retired language accepted or crashed: " + " ".join(args)
             assert result.stdout or result.stderr, "Missing diagnostic for retired language"
             assert not output.exists(), "Retired language produced bytecode"
-print("Default/explicit ETS compilation and six retired-language rejections passed.")
+    for index, flag in enumerate(["--debugger-eval", "--debugger-eval:line=1",
+                                  "--debugger-eval:source=source.ets", "--debugger-eval:panda-files=source.abc"]):
+        output = directory / ("retired-debug-" + str(index) + ".abc")
+        result = subprocess.run([str(compiler), str(source), "--output=" + str(output), flag],
+                                capture_output=True, text=True, timeout=60)
+        assert result.returncode > 0, "Retired debugger option accepted or crashed: " + flag
+        assert "debugger-eval" in result.stdout + result.stderr, "Missing retired-option diagnostic"
+        assert not output.exists(), "Retired debugger option produced bytecode"
+
+print("Retained language compilation and retired-entry checks passed.")
