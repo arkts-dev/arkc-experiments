@@ -1,0 +1,79 @@
+/**
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef ES2PANDA_CHECKER_TYPE_CHECK_ROOT_CONTEXT_H
+#define ES2PANDA_CHECKER_TYPE_CHECK_ROOT_CONTEXT_H
+
+#include <array>
+#include <mutex>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+#include "checker/checkerContext.h"
+#include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
+
+namespace ark::es2panda::parser {
+class Program;
+}
+namespace ark::es2panda::varbinder {
+class Scope;
+}
+namespace ark::es2panda::ir {
+class TSTypeAliasDeclaration;
+}
+
+namespace ark::es2panda::checker {
+using ConstraintCheckRecord = std::tuple<const ArenaVector<Type *> *, const Substitution, lexer::SourcePosition>;
+
+// Owns the mutable execution state of one checking root. The existing root is
+// a checker generation: deferred constraints can span its declarations. This
+// extraction preserves that schedule; it does not introduce per-body solving.
+// Shared type/query storage is owned separately by GlobalTypeContext.
+class TypeCheckRootContext final {
+public:
+    TypeCheckRootContext(Checker *checker, ArenaAllocator *allocator);
+    NO_COPY_SEMANTIC(TypeCheckRootContext);
+    NO_MOVE_SEMANTIC(TypeCheckRootContext);
+
+private:
+    friend class Checker;
+    friend class ScopeContext;
+    friend class TypeStackElement;
+    friend class SavedCheckerContext;
+
+    void ResetExecution(Checker *checker, ArenaAllocator *allocator);
+    enum UtilityType : std::uint_fast8_t { PARTIAL = 0U, READONLY, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
+
+    CheckerContext context_;
+    TypeRelation *relation_ {};
+    parser::Program *program_ {};
+    varbinder::Scope *scope_ {};
+    RelationHolder identicalResults_;
+    RelationHolder assignableResults_;
+    RelationHolder comparableResults_;
+    RelationHolder uncheckedCastableResults_;
+    RelationHolder supertypeResults_;
+    std::unordered_map<const void *, Type *> typeStack_;
+    std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
+    std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
+    size_t constraintCheckScopesCount_ {0};
+    std::recursive_mutex mtx_;
+    std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
+};
+}  // namespace ark::es2panda::checker
+
+#endif

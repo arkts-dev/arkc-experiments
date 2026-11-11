@@ -24,6 +24,20 @@ checker::GlobalTypeContext &Context::CreateTypeContext()
     return *typeContexts_.back();
 }
 
+checker::Checker *Context::CreateChecker()
+{
+    ES2PANDA_ASSERT(diagnosticEngine != nullptr);
+    ownedCheckers_.push_back(std::make_unique<checker::Checker>(CreateTypeContext(), *diagnosticEngine));
+    return ownedCheckers_.back().get();
+}
+
+void Context::ClearCheckers()
+{
+    checkers_.clear();
+    ownedCheckers_.clear();
+    typeContexts_.clear();
+}
+
 int32_t Context::CurrentGeneration() const
 {
     ES2PANDA_ASSERT(phaseManager != nullptr && phaseManager->IsInitialized());

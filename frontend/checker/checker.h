@@ -17,7 +17,7 @@
 #define ES2PANDA_CHECKER_CHECKER_H
 
 #include "checker/verifiedType.h"
-#include "checker/checkerContext.h"
+#include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
 
 #include "checker/types/globalTypesHolder.h"
@@ -102,7 +102,6 @@ ArenaVector<T> StdVectorToArenaVector(std::vector<T> const &av, ArenaAllocator *
     return res;
 }
 
-using ConstraintCheckRecord = std::tuple<const ArenaVector<Type *> *, const Substitution, lexer::SourcePosition>;
 // can't use util::DiagnosticWithParams because std::optional can't contain references
 using MaybeDiagnosticInfo =
     std::optional<std::pair<const diagnostic::DiagnosticKind, const util::DiagnosticMessageParams>>;
@@ -127,32 +126,32 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept
     {
-        return scope_;
+        return root_.scope_;
     }
 
     [[nodiscard]] CheckerContext &Context() noexcept
     {
-        return context_;
+        return root_.context_;
     }
 
     [[nodiscard]] bool HasStatus(CheckerStatus status) noexcept
     {
-        return (context_.Status() & status) != 0;
+        return (root_.context_.Status() & status) != 0;
     }
 
     void RemoveStatus(CheckerStatus status) noexcept
     {
-        context_.Status() &= ~status;
+        root_.context_.Status() &= ~status;
     }
 
     void AddStatus(CheckerStatus status) noexcept
     {
-        context_.Status() |= status;
+        root_.context_.Status() |= status;
     }
 
     [[nodiscard]] TypeRelation *Relation() const noexcept
     {
-        return relation_;
+        return root_.relation_;
     }
 
     void InitGlobalTypes()
@@ -172,32 +171,32 @@ public:
 
     [[nodiscard]] RelationHolder &IdenticalResults() noexcept
     {
-        return identicalResults_;
+        return root_.identicalResults_;
     }
 
     [[nodiscard]] RelationHolder &AssignableResults() noexcept
     {
-        return assignableResults_;
+        return root_.assignableResults_;
     }
 
     [[nodiscard]] RelationHolder &ComparableResults() noexcept
     {
-        return comparableResults_;
+        return root_.comparableResults_;
     }
 
     [[nodiscard]] RelationHolder &UncheckedCastableResult() noexcept
     {
-        return uncheckedCastableResults_;
+        return root_.uncheckedCastableResults_;
     }
 
     [[nodiscard]] RelationHolder &SupertypeResults() noexcept
     {
-        return supertypeResults_;
+        return root_.supertypeResults_;
     }
 
     [[nodiscard]] std::unordered_map<const void *, Type *> &TypeStack() noexcept
     {
-        return typeStack_;
+        return root_.typeStack_;
     }
 
     void LogError(const diagnostic::DiagnosticKind &diagnostic,
@@ -258,13 +257,13 @@ private:
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);
 
-    enum UtilityType : std::uint_fast8_t { PARTIAL = 0U, READONLY, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
+    using UtilityType = TypeCheckRootContext::UtilityType;
 
     template <std::size_t N>
     [[nodiscard]] std::unordered_map<Type *, Type *> &CachedUtilityTypes() noexcept
     {
         static_assert(N < static_cast<std::size_t>(UtilityType::TOTAL), "Invalid array index.");
-        return cachedUtilityTypes_[N];
+        return root_.cachedUtilityTypes_[N];
     }
 
 private:
@@ -277,22 +276,12 @@ private:
     std::unique_ptr<GlobalTypeContext> ownedTypes_;
     GlobalTypeContext &types_;
     ArenaAllocator *allocator_;
-    CheckerContext context_;
-    TypeRelation *relation_;
+    TypeCheckRootContext root_;
     SemanticAnalyzer *analyzer_ {};
     varbinder::Binder *varbinder_ {};
-    parser::Program *program_ {};
-    varbinder::Scope *scope_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
-    RelationHolder identicalResults_ {Allocator()};
-    RelationHolder assignableResults_ {Allocator()};
-    RelationHolder comparableResults_ {Allocator()};
-    RelationHolder uncheckedCastableResults_ {Allocator()};
-    RelationHolder supertypeResults_ {Allocator()};
 
-    std::unordered_map<const void *, Type *> typeStack_;
-    std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
 
 public:
     [[nodiscard]] static TypeFlag TypeKind(const Type *const type) noexcept;
@@ -952,7 +941,7 @@ public:
 
     std::recursive_mutex *Mutex()
     {
-        return &mtx_;
+        return &root_.mtx_;
     }
 
     template <typename T, typename... Args>
@@ -1098,10 +1087,6 @@ private:
 
     bool IsExceptionOrErrorType(checker::Type *type);
 
-    std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
-    size_t constraintCheckScopesCount_ {0};
-    std::recursive_mutex mtx_;
-    std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     std::unordered_set<Checker *> readdedChecker_;
     std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;};
 
@@ -1112,7 +1097,7 @@ public:
                               bool isRecursive = false)
         : checker_(checker), element_(element), isRecursive_(isRecursive)
     {
-        if (!checker->typeStack_.insert({element, nullptr}).second) {
+        if (!checker->root_.typeStack_.insert({element, nullptr}).second) {
             if (isRecursive_) {
                 cleanup_ = false;
             } else {
@@ -1130,8 +1115,8 @@ public:
 
     Type *GetElementType()
     {
-        auto recursiveType = checker_->typeStack_.find(element_);
-        if (recursiveType != checker_->typeStack_.end()) {
+        auto recursiveType = checker_->root_.typeStack_.find(element_);
+        if (recursiveType != checker_->root_.typeStack_.end()) {
             return recursiveType->second;
         }
         return nullptr;
@@ -1139,14 +1124,14 @@ public:
 
     void SetElementType(Type *type)
     {
-        checker_->typeStack_[element_] = type;
+        checker_->root_.typeStack_[element_] = type;
     }
 
     ~TypeStackElement()
     {
         ES2PANDA_ASSERT(hasErrorChecker_);
         if (element_ != nullptr && cleanup_) {
-            checker_->typeStack_.erase(element_);
+            checker_->root_.typeStack_.erase(element_);
         }
     }
 
@@ -1197,7 +1182,7 @@ public:
 
     ~ScopeContext()
     {
-        checker_->scope_ = prevScope_;
+        checker_->root_.scope_ = prevScope_;
         checker_->SetProgram(prevProgram_);
     }
 
@@ -1224,13 +1209,13 @@ public:
 
     explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
                                  Signature *containingSignature)
-        : checker_(checker), prev_(checker->context_)
+        : checker_(checker), prev_(checker->root_.context_)
     {
         const bool inExternal = checker->HasStatus(CheckerStatus::IN_EXTERNAL);
-        checker_->context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
+        checker_->root_.context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
         if (inExternal) {
             // handled here instead of at call sites to make things more foolproof
-            checker_->context_.Status() |= CheckerStatus::IN_EXTERNAL;
+            checker_->root_.context_.Status() |= CheckerStatus::IN_EXTERNAL;
         }
     }
 
@@ -1255,7 +1240,7 @@ public:
     ~SavedCheckerContext()
     {
         if (checker_ != nullptr) {
-            checker_->context_ = prev_;
+            checker_->root_.context_ = prev_;
         }
     }
 

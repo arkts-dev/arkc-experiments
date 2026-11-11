@@ -25,23 +25,21 @@
 namespace ark::es2panda::checker {
 Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine)
     : ownedTypes_(std::make_unique<GlobalTypeContext>(allocator)), types_(*ownedTypes_),
-      allocator_(allocator), context_(this, CheckerStatus::NO_OPTS), diagnosticEngine_(diagnosticEngine)
+      allocator_(allocator), root_(this, allocator_), diagnosticEngine_(diagnosticEngine)
 {
-    relation_ = Allocator()->New<TypeRelation>(this);
 }
 
 Checker::Checker(GlobalTypeContext &types, util::DiagnosticEngine &diagnosticEngine)
-    : types_(types), allocator_(types.Allocator()), context_(this, CheckerStatus::NO_OPTS),
+    : types_(types), allocator_(types.Allocator()), root_(this, allocator_),
       diagnosticEngine_(diagnosticEngine)
 {
-    relation_ = Allocator()->New<TypeRelation>(this);
 }
 
 void Checker::Initialize(varbinder::Binder *varbinder)
 {
     varbinder_ = varbinder;
-    scope_ = varbinder_->TopScope();
-    program_ = varbinder_->Program();
+    root_.scope_ = varbinder_->TopScope();
+    root_.program_ = varbinder_->Program();
 }
 
 void Checker::LogError(const diagnostic::DiagnosticKind &diagnostic,
@@ -68,14 +66,14 @@ void Checker::LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::
 
 bool Checker::IsTypeIdenticalTo(Type *source, Type *target)
 {
-    return relation_->IsIdenticalTo(source, target);
+    return root_.relation_->IsIdenticalTo(source, target);
 }
 
 bool Checker::IsTypeIdenticalTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
                                 const util::DiagnosticMessageParams &diagParams, const lexer::SourcePosition &errPos)
 {
     if (!IsTypeIdenticalTo(source, target)) {
-        relation_->GetChecker()->LogError(diagKind, diagParams, errPos);
+        root_.relation_->GetChecker()->LogError(diagKind, diagParams, errPos);
         return false;
     }
 
@@ -90,14 +88,14 @@ bool Checker::IsTypeIdenticalTo(Type *source, Type *target, const diagnostic::Di
 
 bool Checker::IsTypeAssignableTo(Type *source, Type *target)
 {
-    return relation_->IsAssignableTo(source, target);
+    return root_.relation_->IsAssignableTo(source, target);
 }
 
 bool Checker::IsTypeAssignableTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
                                  const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos)
 {
     if (!IsTypeAssignableTo(source, target)) {
-        relation_->RaiseError(diagKind, list, errPos);
+        root_.relation_->RaiseError(diagKind, list, errPos);
     }
 
     return true;
@@ -105,14 +103,14 @@ bool Checker::IsTypeAssignableTo(Type *source, Type *target, const diagnostic::D
 
 bool Checker::IsTypeComparableTo(Type *source, Type *target)
 {
-    return relation_->IsComparableTo(source, target);
+    return root_.relation_->IsComparableTo(source, target);
 }
 
 bool Checker::IsTypeComparableTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
                                  const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos)
 {
     if (!IsTypeComparableTo(source, target)) {
-        relation_->RaiseError(diagKind, list, errPos);
+        root_.relation_->RaiseError(diagKind, list, errPos);
     }
 
     return true;
@@ -130,12 +128,12 @@ bool Checker::IsTypeEqualityComparableTo(Type *source, Type *target)
 
 parser::Program *Checker::Program() const
 {
-    return program_;
+    return root_.program_;
 }
 
 void Checker::SetProgram(parser::Program *program)
 {
-    program_ = program;
+    root_.program_ = program;
 }
 
 varbinder::Binder *Checker::Binder() const
@@ -172,9 +170,9 @@ bool Checker::IsAnyError()
 }
 
 ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
-    : checker_(checker), prevScope_(checker_->scope_), prevProgram_(checker_->Program())
+    : checker_(checker), prevScope_(checker_->root_.scope_), prevProgram_(checker_->Program())
 {
-    checker_->scope_ = newScope;
+    checker_->root_.scope_ = newScope;
     if (newScope != nullptr && newScope->Node() != nullptr) {
         auto *topStatement = newScope->Node()->GetTopStatement();
         if (topStatement->IsModule()) {
@@ -292,29 +290,16 @@ SignatureCollectContext::~SignatureCollectContext()
 namespace ark::es2panda::checker {
 void Checker::CleanUp()
 {
-    if (!program_->IsASTLowered()) {
+    if (!root_.program_->IsASTLowered()) {
         types_.ResetGlobalTypes();
     }
-    context_ = CheckerContext(this, CheckerStatus::NO_OPTS);
-    relation_ = allocator_->New<TypeRelation>(this);
-    identicalResults_.Clear();
-    assignableResults_.Clear();
-    comparableResults_.Clear();
-    uncheckedCastableResults_.Clear();
-    supertypeResults_.Clear();
-    typeStack_.clear();
-    for (auto &typeCache : cachedUtilityTypes_) {
-        typeCache.clear();
-    }
+    root_.ResetExecution(this, allocator_);
     types_.ClearArrayInterning();
-    pendingConstraintCheckRecords_.clear();
-    constraintCheckScopesCount_ = 0;
     Queries().globalArraySignatures_.clear();
     Queries().unionAssemblerTypes_.clear();
     Queries().cachedComputedAbstracts_.clear();
     Queries().functionalInterfaceCache_.clear();
     Queries().constantBuiltinTypesCache_.clear();
     Queries().apparentTypes_.clear();
-    elementStack_.clear();
 }
 }  // namespace ark::es2panda::checker

@@ -258,7 +258,7 @@ static void InitializeContext(Context *res)
 
     res->parser = new parser::Parser(res, parser::ParserStatus::NO_OPTS);
 
-    res->PushChecker(res->allocator->New<checker::Checker>(res->CreateTypeContext(), *res->diagnosticEngine));
+    res->PushChecker(res->CreateChecker());
     res->PushAnalyzer(res->allocator->New<checker::SemanticAnalyzer>(res->GetChecker()));
     res->GetChecker()->SetAnalyzer(res->GetAnalyzer());
 
@@ -448,6 +448,8 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     delete ctx->sourceFile;
     ctx->sourceFile = nullptr;
     delete ctx->phaseManager;
+    ctx->ClearCheckers();
+    ctx->ClearAnalyzers();
     delete ctx->allocator;
     ctx->allocator = nullptr;
     delete ctx->eheapScope;

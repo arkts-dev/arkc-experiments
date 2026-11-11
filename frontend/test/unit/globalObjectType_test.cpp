@@ -185,4 +185,51 @@ TEST_F(GlobalObjectTypeTest, QueryStorageBelongsToInputView)
     EXPECT_TRUE(otherView.GetObjectInstantiationMap().empty());
 }
 
+TEST_F(GlobalObjectTypeTest, SharedTypeViewHasIndependentCheckingRoots)
+{
+    static_assert(!std::is_move_constructible_v<checker::TypeCheckRootContext>);
+    static_assert(!std::is_copy_constructible_v<checker::TypeCheckRootContext>);
+    checker::GlobalTypeContext types(Allocator());
+    util::DiagnosticEngine diagnostics;
+    checker::Checker first(types, diagnostics);
+    checker::Checker second(types, diagnostics);
+    EXPECT_EQ(first.GlobalIntType(), second.GlobalIntType());
+    EXPECT_NE(first.Relation(), second.Relation());
+    first.Relation()->Result(checker::RelationResult::TRUE);
+    EXPECT_FALSE(second.Relation()->IsTrue());
+    first.AddStatus(checker::CheckerStatus::IN_CLASS);
+    EXPECT_FALSE(second.HasStatus(checker::CheckerStatus::IN_CLASS));
+    {
+        checker::SavedCheckerContext nested(&first, checker::CheckerStatus::IN_INTERFACE);
+        EXPECT_TRUE(first.HasStatus(checker::CheckerStatus::IN_INTERFACE));
+        EXPECT_FALSE(second.HasStatus(checker::CheckerStatus::IN_INTERFACE));
+    }
+    EXPECT_TRUE(first.HasStatus(checker::CheckerStatus::IN_CLASS));
+    EXPECT_FALSE(first.HasStatus(checker::CheckerStatus::IN_INTERFACE));
+    first.TypeStack().emplace(&first, first.GlobalIntType());
+    EXPECT_TRUE(second.TypeStack().empty());
+    first.ConstraintCheckScopesCount() = 1;
+    EXPECT_EQ(second.ConstraintCheckScopesCount(), 0U);
+}
+
+TEST_F(GlobalObjectTypeTest, ContextReleasesOwnedCheckingRoots)
+{
+    util::DiagnosticEngine diagnostics;
+    public_lib::Context compilation;
+    compilation.allocator = Allocator();
+    compilation.diagnosticEngine = &diagnostics;
+    auto *operation = compilation.CreateChecker();
+    compilation.PushChecker(operation);
+    operation->IdenticalResults().Insert(
+        checker::RelationHolder::MakeKey(1U, 2U),
+        {checker::RelationResult::FALSE, checker::RelationType::IDENTICAL});
+    auto freedBefore = EHeap::FreedSize();
+    compilation.ClearCheckers();
+    // The root's arena-backed cache must run its destructor before heap release.
+    EXPECT_GT(EHeap::FreedSize(), freedBefore);
+    compilation.ClearCheckers();
+    auto *nextOperation = compilation.CreateChecker();
+    EXPECT_EQ(nextOperation->IdenticalResults().Find(checker::RelationHolder::MakeKey(1U, 2U)), nullptr);
+}
+
 }  // namespace ark::es2panda

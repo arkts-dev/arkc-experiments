@@ -321,7 +321,7 @@ void Checker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *
 {
     static std::string_view const TRANSFORMATION_NAME = __func__;
 
-    RecursionPreserver<ir::TSTypeAliasDeclaration> recursionPreserver(elementStack_, typeAliasNode);
+    RecursionPreserver<ir::TSTypeAliasDeclaration> recursionPreserver(root_.elementStack_, typeAliasNode);
 
     if (*recursionPreserver) {
         // NOTE(SM): We in recursion for type alias. So isn't make sense check the same type alias twice;

@@ -65,6 +65,7 @@ struct Context final {
     }
 
     checker::GlobalTypeContext &CreateTypeContext();
+    checker::Checker *CreateChecker();
     int32_t CurrentGeneration() const;
     checker::Checker *GetChecker() const;
 
@@ -73,11 +74,9 @@ struct Context final {
         checkers_.push_back(checker);
     }
 
-    // NOTE(zhelyapov): It's calling side responsibility to release resources
-    void ClearCheckers()
-    {
-        checkers_.clear();
-    }
+    // Call only after all checking/codegen users have finished. Borrowed checkers
+    // must not be used afterward; their input-view storage is released here.
+    void ClearCheckers();
 
     checker::SemanticAnalyzer *GetAnalyzer() const;
 
@@ -130,6 +129,8 @@ struct Context final {
 
 private:
     std::vector<std::unique_ptr<checker::GlobalTypeContext>> typeContexts_;
+    // Destroy execution roots before the type views they borrow.
+    std::vector<std::unique_ptr<checker::Checker>> ownedCheckers_;
     std::vector<checker::Checker *> checkers_;
     std::vector<checker::SemanticAnalyzer *> analyzers_;
 };

@@ -2579,12 +2579,12 @@ void Checker::CollectReturnStatements(ir::AstNode *parent)  // NOTE: remove with
 
 std::vector<ConstraintCheckRecord> &Checker::PendingConstraintCheckRecords()
 {
-    return pendingConstraintCheckRecords_;
+    return root_.pendingConstraintCheckRecords_;
 }
 
 size_t &Checker::ConstraintCheckScopesCount()
 {
-    return constraintCheckScopesCount_;
+    return root_.constraintCheckScopesCount_;
 }
 
 bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,

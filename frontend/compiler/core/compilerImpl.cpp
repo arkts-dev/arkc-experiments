@@ -349,7 +349,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     auto parser = parser::Parser(context, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;
 
-    auto checker = checker::Checker(context->allocator, unit.diagnosticEngine);
+    auto checker = checker::Checker(context->CreateTypeContext(), unit.diagnosticEngine);
     context->PushChecker(&checker);
     auto analyzer = checker::SemanticAnalyzer(&checker);
     checker.SetAnalyzer(&analyzer);
