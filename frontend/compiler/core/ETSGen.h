@@ -105,8 +105,6 @@ public:
     void BinaryArithmLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
     void Binary(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
     void Unary(const ir::AstNode *node, lexer::TokenType op);
-    void Update(const ir::AstNode *node, lexer::TokenType op);
-    void UpdateBigInt(const ir::Expression *node, VReg arg, lexer::TokenType op);
 
     void Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse);
 
@@ -189,7 +187,6 @@ public:
     void ThrowException(const ir::Expression *expr);
     bool ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *originalNode, Label *prevFinnaly = nullptr);
 
-    void Negate(const ir::AstNode *node);
     void LogicalNot(const ir::AstNode *node);
 
     void LoadAccumulatorByte(const ir::AstNode *node, int8_t number);
@@ -239,9 +236,6 @@ public:
     template <typename T>
     void MoveImmediateToRegister(const ir::AstNode *node, VReg reg, const checker::TypeFlag valueType, T const value);
 
-    template <typename T>
-    void IncrementImmediateRegister(const ir::AstNode *node, VReg reg, const checker::TypeFlag valueType,
-                                    T const value);
 
     template <typename IntCompare>
     void JumpCompareRegister(const ir::AstNode *node, VReg lhs, Label *ifFalse)
@@ -494,8 +488,6 @@ private:
         Ra().Emit<T>(node, arr, index);
     }
 
-    template <typename LongOp, typename IntOp, typename DoubleOp, typename FloatOp>
-    void UpdateOperator(const ir::AstNode *node);
 
     template <typename Br>
     void InverseCondition(const ir::AstNode *node, Br const &br, Label *target, bool inverse = true)

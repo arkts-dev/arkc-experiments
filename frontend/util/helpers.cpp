@@ -102,49 +102,9 @@ util::StringView Helpers::LiteralToPropName(const ir::Expression *lit)
     }
 }
 
-bool Helpers::IsIndex(double number)
-{
-    if (number >= 0 && number < static_cast<double>(INVALID_INDEX)) {
-        auto intNum = static_cast<uint32_t>(number);
 
-        if (static_cast<double>(intNum) == number) {
-            return true;
-        }
-    }
 
-    return false;
-}
 
-static bool IsDigit(char c)
-{
-    return (c >= '0' && c <= '9');
-}
-
-int64_t Helpers::GetIndex(const util::StringView &str)
-{
-    const auto &s = str.Utf8();
-
-    if (s.empty() || (*s.begin() == '0' && s.length() > 1)) {
-        return INVALID_INDEX;
-    }
-
-    int64_t value = 0;
-    for (const auto c : s) {
-        if (!IsDigit(c)) {
-            return INVALID_INDEX;
-        }
-
-        constexpr auto MULTIPLIER = 10;
-        value *= MULTIPLIER;
-        value += (c - '0');
-
-        if (value >= INVALID_INDEX) {
-            return INVALID_INDEX;
-        }
-    }
-
-    return value;
-}
 
 std::string Helpers::ToString(double number)
 {
@@ -390,15 +350,6 @@ const ir::ClassDefinition *Helpers::GetClassDefinition(const ir::ScriptFunction 
     return node->Parent()->Parent()->Parent()->AsClassDefinition();
 }
 
-bool Helpers::IsSpecialPropertyKey(const ir::Expression *expr)
-{
-    if (!expr->IsStringLiteral()) {
-        return false;
-    }
-
-    auto *lit = expr->AsStringLiteral();
-    return lit->Str().Is("prototype") || lit->Str().Is("constructor");
-}
 
 bool Helpers::IsConstantPropertyKey(const ir::Expression *expr, bool isComputed)
 {
@@ -419,36 +370,6 @@ bool Helpers::IsConstantPropertyKey(const ir::Expression *expr, bool isComputed)
     return false;
 }
 
-compiler::Literal Helpers::ToConstantLiteral(const ir::Expression *expr)
-{
-    switch (expr->Type()) {
-        case ir::AstNodeType::NUMBER_LITERAL: {
-            auto *lit = expr->AsNumberLiteral();
-            if (util::Helpers::IsInteger<uint32_t>(lit->Number().GetDouble())) {
-                return compiler::Literal(static_cast<uint32_t>(lit->Number().GetDouble()));
-            }
-            return compiler::Literal(lit->Number().GetDouble());
-        }
-        case ir::AstNodeType::STRING_LITERAL: {
-            auto *lit = expr->AsStringLiteral();
-            return compiler::Literal(lit->Str());
-        }
-        case ir::AstNodeType::BOOLEAN_LITERAL: {
-            auto *lit = expr->AsBooleanLiteral();
-            return compiler::Literal(lit->Value());
-        }
-        case ir::AstNodeType::NULL_LITERAL: {
-            return compiler::Literal::NullLiteral();
-        }
-        case ir::AstNodeType::UNDEFINED_LITERAL: {
-            return compiler::Literal::UndefinedLiteral();
-        }
-        default:
-            break;
-    }
-
-    return compiler::Literal();
-}
 
 bool Helpers::IsErrorPlaceHolder(ir::Identifier const *ident, bool const isNull) noexcept
 {
@@ -759,17 +680,6 @@ std::string Helpers::UTF16toUTF8(const char16_t c)
     return std::string(reinterpret_cast<const char *>(utf8Ch.ch.data()), utf8Ch.n);
 }
 
-std::pair<std::string_view, std::string_view> Helpers::SplitSignature(std::string_view signature)
-{
-    auto idx = signature.find_last_of(':');
-    auto stripped = signature.substr(0, idx);
-    idx = stripped.find_last_of('.');
-    auto fullClassName = stripped.substr(0, idx);
-    auto methodName = stripped.substr(idx + 1);
-    idx = fullClassName.find_last_of('.');
-    auto className = fullClassName.substr(idx + 1);
-    return {className, methodName};
-}
 
 std::vector<std::string> const &Helpers::StdLib()
 {
@@ -804,33 +714,7 @@ bool CheckTypeRelation(checker::ETSChecker *checker, checker::Type *super, check
     return checker->Relation()->IsSupertypeOf(super, sub);
 }
 
-void Helpers::CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
-{
-    auto *scope = util::Helpers::NearestScope(node);
-    varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
-    auto *containingClass = ContainingClass(node);
-    checker::CheckerStatus newStatus =
-        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
-    }
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
-    auto scopeCtx = checker::ScopeContext(checker, scope);
-
-    node->Check(checker);
-}
-
-bool Helpers::IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *checker)
-{
-    return CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalIntegerBuiltinType()) ||
-           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalShortBuiltinType()) ||
-           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalByteBuiltinType()) ||
-           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalCharBuiltinType()) ||
-           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalLongBuiltinType()) ||
-           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType()) ||
-           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalFloatBuiltinType());
-}
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
@@ -880,33 +764,6 @@ bool Helpers::TypeContainsParameterUnderInference(checker::Type const *type)
         [](checker::Type const *tp) { return tp->IsETSTypeParameter() && tp->AsETSTypeParameter()->UnderInference(); });
 }
 
-util::UString Helpers::EscapeHTMLString(ArenaAllocator *allocator, std::string_view const str)
-{
-    util::UString replaced(allocator);
-    for (const auto c : str) {
-        switch (c) {
-            case '<':
-                replaced.Append("&lt;");
-                break;
-            case '>':
-                replaced.Append("&gt;");
-                break;
-            case '&':
-                replaced.Append("&amp;");
-                break;
-            case '"':
-                replaced.Append("&quot;");
-                break;
-            case '\'':
-                replaced.Append("&apos;");
-                break;
-            default:
-                replaced.Append(c);
-                break;
-        }
-    }
-    return replaced;
-}
 
 ir::AstNode *Helpers::DerefETSTypeReference(ir::AstNode *node)
 {

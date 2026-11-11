@@ -16,6 +16,7 @@
 # Existing slots must never be reordered or reused; new APIs require review.
 require 'digest'
 require 'json'
+require 'set'
 
 module Es2pandaLibApi
   def abi_arguments(arguments, ignore_const = false)
@@ -30,6 +31,8 @@ module Es2pandaLibApi
   def abi_live_declarations
     declarations = {}
     add = lambda do |name, return_type, arguments|
+      next unless abi_enabled?(name)
+
       raise "Duplicate C API slot: #{name}" if declarations.key?(name)
 
       declarations[name] = "#{return_type}(*#{name})(#{arguments});"
@@ -74,6 +77,12 @@ module Es2pandaLibApi
       end
     end
     declarations
+  end
+
+  # Retired exports are omitted from every binding surface and keep null ABI slots.
+  def abi_enabled?(name)
+    @retired_exports ||= abi_registry.filter_map { |entry| entry[0] if entry[2] == 'retired' }.to_set
+    !@retired_exports.include?(abi_export_name(name))
   end
 
   def abi_signature(declaration)
@@ -139,6 +148,6 @@ module Es2pandaLibApi
     end
   end
 
-  module_function :abi_arguments, :abi_live_declarations, :abi_signature, :abi_registry,
+  module_function :abi_arguments, :abi_live_declarations, :abi_enabled?, :abi_signature, :abi_registry,
                   :abi_export_aliases, :abi_export_name, :abi_slots
 end

@@ -66,16 +66,6 @@ void GlobalClassHandler::SetupClassStaticBlocksInModule(ir::ETSModule *module)
     }
 }
 
-std::string AddToNamespaceChain(std::string chain, std::string name)
-{
-    if (chain.empty()) {
-        return name;
-    }
-    if (name.empty()) {
-        return chain;
-    }
-    return chain + "." + name;
-}
 
 void GlobalClassHandler::CollectNamespaceExportedClasses(parser::Program *program, ir::ClassDefinition *classDef)
 {

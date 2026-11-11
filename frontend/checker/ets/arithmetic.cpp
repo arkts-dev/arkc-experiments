@@ -518,32 +518,6 @@ checker::Type *ETSChecker::CheckBinaryOperatorPlus(
     return promotedType;
 }
 
-[[maybe_unused]] static checker::Type *GetBitwiseCompatibleType(ETSChecker *checker, Type *const type)
-{
-    switch (checker->ETSType(type)) {
-        case TypeFlag::BYTE: {
-            return checker->GlobalByteType();
-        }
-        case TypeFlag::SHORT: {
-            return checker->GlobalShortType();
-        }
-        case TypeFlag::CHAR: {
-            return checker->GlobalCharType();
-        }
-        case TypeFlag::INT:
-        case TypeFlag::FLOAT: {
-            return checker->GlobalIntType();
-        }
-        case TypeFlag::LONG:
-        case TypeFlag::DOUBLE: {
-            return checker->GlobalLongType();
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-    return nullptr;
-}
 
 // NOTE(dkofanov): Deprecated operations on 'char' #28006
 checker::Type *ETSChecker::CheckBinaryOperatorShift(

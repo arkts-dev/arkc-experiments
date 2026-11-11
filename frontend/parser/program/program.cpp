@@ -21,7 +21,6 @@
 #include "libarkbase/macros.h"
 #include "public/public.h"
 
-#include "compiler/core/CFG.h"
 #include "generated/signatures.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/ETSBinder.h"
@@ -42,8 +41,7 @@ Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, 
     : importInfo_(importInfo),
       allocator_(allocator),
       sourceFile_(util::Path {allocator}),
-      extension_(varbinder != nullptr ? varbinder->Extension() : ScriptExtension::INVALID),
-      cfg_(allocator_->New<compiler::CFG>(allocator_))
+      extension_(varbinder != nullptr ? varbinder->Extension() : ScriptExtension::INVALID)
 {
     PushVarBinder(varbinder);
 
@@ -320,10 +318,6 @@ Program::~Program()  // NOLINT(modernize-use-equals-default)
 #endif
 }
 
-compiler::CFG *Program::GetCFG()
-{
-    return cfg_;
-}
 
 ir::ClassDefinition *Program::GlobalClass()
 {
@@ -340,10 +334,6 @@ void Program::SetGlobalClass(ir::ClassDefinition *globalClass)
     ast_->AsETSModule()->SetGlobalClass(globalClass);
 }
 
-const compiler::CFG *Program::GetCFG() const
-{
-    return cfg_;
-}
 
 // This shouldn't try insert package fractions to packages.
 template <util::ModuleKind... KINDS>

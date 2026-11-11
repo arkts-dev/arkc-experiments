@@ -315,66 +315,6 @@ varbinder::Variable *ETSChecker::ExtraCheckForResolvedError(ir::Identifier *cons
     return nullptr;
 }
 
-bool ETSChecker::SaveCapturedVariableInLocalClass(varbinder::Variable *const var, ir::Identifier *ident)
-{
-    const auto &pos = ident->Start();
-
-    if (!HasStatus(CheckerStatus::IN_LOCAL_CLASS)) {
-        return false;
-    }
-
-    if (!var->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        return false;
-    }
-
-    LOG(DEBUG, ES2PANDA) << "Checking variable (line:" << pos.line << "): " << var->Name();
-    auto *scopeIter = Scope();
-    bool inStaticMethod = false;
-
-    auto captureVariable = [this, var, ident, &scopeIter, &inStaticMethod, &pos]() {
-        if (inStaticMethod) {
-            LogError(diagnostic::PROPERTY_CAPTURE_IN_STATIC, {var->Name()}, pos);
-            return false;
-        }
-        if (scopeIter->Node()->AsClassDefinition()->CaptureVariable(var)) {
-            LOG(DEBUG, ES2PANDA) << "  Captured in class:" << scopeIter->Node()->AsClassDefinition()->Ident()->Name();
-        }
-
-        auto *parent = ident->Parent();
-
-        if (parent->IsVariableDeclarator()) {
-            parent = parent->Parent()->Parent();
-        }
-
-        if (!(parent->IsUpdateExpression() ||
-              (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == ident)) ||
-            var->Declaration() == nullptr) {
-            return false;
-        }
-
-        if (var->Declaration()->IsParameterDecl()) {
-            LOG(DEBUG, ES2PANDA) << "    - Modified parameter ";
-            scopeIter->Node()->AsClassDefinition()->AddToLocalVariableIsNeeded(var);
-        }
-        return true;
-    };
-
-    while (scopeIter != var->GetScope()) {
-        if (scopeIter->Node() != nullptr) {
-            if (scopeIter->Node()->IsScriptFunction() && scopeIter->Node()->AsScriptFunction()->IsStatic()) {
-                inStaticMethod = true;
-            }
-
-            if (scopeIter->Node()->IsClassDefinition()) {
-                captureVariable();
-                return true;
-            }
-        }
-        scopeIter = scopeIter->Parent();
-    }
-
-    return false;
-}
 
 void ETSChecker::SaveCapturedVariable(varbinder::Variable *const var, ir::Identifier *ident)
 {
@@ -465,65 +405,6 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     return GetTypeOfVariable(resolved);
 }
 
-std::optional<checker::Type *> CheckLeftRightType(checker::ETSChecker *checker, checker::Type *unboxedL,
-                                                  checker::Type *unboxedR)
-{
-    if (unboxedL->IsDoubleType() || unboxedR->IsDoubleType()) {
-        return checker->GlobalDoubleType();
-    }
-    if (unboxedL->IsFloatType() || unboxedR->IsFloatType()) {
-        return checker->GlobalFloatType();
-    }
-    if (unboxedL->IsLongType() || unboxedR->IsLongType()) {
-        return checker->GlobalLongType();
-    }
-    if (unboxedL->IsIntType() || unboxedR->IsIntType() || unboxedL->IsCharType() || unboxedR->IsCharType()) {
-        return checker->GlobalIntType();
-    }
-    if (unboxedL->IsShortType() || unboxedR->IsShortType()) {
-        return checker->GlobalShortType();
-    }
-    if (unboxedL->IsByteType() || unboxedR->IsByteType()) {
-        return checker->GlobalByteType();
-    }
-    return std::nullopt;
-}
-checker::Type *ETSChecker::ApplyConditionalOperatorPromotion(checker::ETSChecker *checker, checker::Type *unboxedL,
-                                                             checker::Type *unboxedR)
-{
-    if ((unboxedL->HasTypeFlag(checker::TypeFlag::CONSTANT) && unboxedL->IsIntType()) ||
-        (unboxedR->HasTypeFlag(checker::TypeFlag::CONSTANT) && unboxedR->IsIntType())) {
-        int value = unboxedL->IsIntType() ? unboxedL->AsIntType()->GetValue() : unboxedR->AsIntType()->GetValue();
-        checker::Type *otherType = !unboxedL->IsIntType() ? unboxedL : unboxedR;
-
-        switch (checker::ETSChecker::ETSType(otherType)) {
-            case checker::TypeFlag::BYTE:
-            case checker::TypeFlag::CHAR: {
-                if (value <= static_cast<int>(std::numeric_limits<char>::max()) &&
-                    value >= static_cast<int>(std::numeric_limits<char>::min())) {
-                    return checker->GetNonConstantType(otherType);
-                }
-                break;
-            }
-            case checker::TypeFlag::SHORT: {
-                if (value <= std::numeric_limits<int16_t>::max() && value >= std::numeric_limits<int16_t>::min()) {
-                    return checker->GlobalShortType();
-                }
-                break;
-            }
-            default: {
-                return otherType;
-            }
-        }
-        return checker->GlobalIntType();
-    }
-
-    auto checkLeftRight = CheckLeftRightType(checker, unboxedL, unboxedR);
-    if (checkLeftRight.has_value()) {
-        return checkLeftRight.value();
-    }
-    ES2PANDA_UNREACHABLE();
-}
 
 Type *ETSChecker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotion)
 {
@@ -578,42 +459,6 @@ Type *ETSChecker::ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, 
     return type;
 }
 
-Type *ETSChecker::HandleBooleanLogicalOperators(Type *leftType, Type *rightType, lexer::TokenType tokenType)
-{
-    using UType = typename ETSBooleanType::UType;
-    ES2PANDA_ASSERT(leftType->IsETSBooleanType() && rightType->IsETSBooleanType());
-
-    if (!leftType->HasTypeFlag(checker::TypeFlag::CONSTANT) || !rightType->HasTypeFlag(checker::TypeFlag::CONSTANT)) {
-        return GlobalETSBooleanType();
-    }
-
-    UType leftValue = leftType->AsETSBooleanType()->GetValue();
-    UType rightValue = rightType->AsETSBooleanType()->GetValue();
-
-    switch (tokenType) {
-        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR: {
-            return CreateETSBooleanType(leftValue ^ rightValue);
-        }
-        case lexer::TokenType::PUNCTUATOR_BITWISE_AND: {
-            return CreateETSBooleanType((static_cast<uint8_t>(leftValue) & static_cast<uint8_t>(rightValue)) != 0);
-        }
-        case lexer::TokenType::PUNCTUATOR_BITWISE_OR: {
-            return CreateETSBooleanType((static_cast<uint8_t>(leftValue) | static_cast<uint8_t>(rightValue)) != 0);
-        }
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            return CreateETSBooleanType(leftValue || rightValue);
-        }
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_AND: {
-            return CreateETSBooleanType(leftValue && rightValue);
-        }
-        default: {
-            break;
-        }
-    }
-
-    ES2PANDA_UNREACHABLE();
-    return nullptr;
-}
 
 void ETSChecker::ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType,
                                         ir::ReturnStatement *st)

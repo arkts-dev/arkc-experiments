@@ -47,7 +47,6 @@ checker/
 │   ├── ts/              # Rarely modified
 │   └── globalTypesHolder.*, signature.*
 ├── checkerContext.*     # Shared checker context
-├── typeChecker/         # Type-checking core (TypeChecker)
 ├── checker.*            # Base (Checker abstraction)
 ├── *checker*.cpp (non-ETS)  # TSChecker, JSchecker, ASchecker — out of scope
 ├── *Analyzer*.cpp (TS)  # TSAnalyzer, TSAnalyzerUnreachable — out of scope
@@ -79,7 +78,7 @@ checker/
 ## Responsibilities
 
 - **Type system**: ETS type hierarchy and relations in `types/`; ETS-related subtyping and assignment compatibility in `typeRelation`.
-- **Type checking**: `typeChecker/` and **ETSChecker** validate and infer types for expressions, statements, and declarations; checker writes semantic metadata but does not transform AST shape.
+- **Type checking**: **ETSChecker** validates and infer types for expressions, statements, and declarations; checker writes semantic metadata but does not transform AST shape.
 - **ETS semantics**: Boxing/unboxing, widening, arithmetic, assignment analysis, reachability, warnings in `ets/`; keep implementations relation-based and avoid AST rewrites.
 
 ## Dependencies

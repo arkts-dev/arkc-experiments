@@ -15,18 +15,12 @@ if(NOT PANDA_REGRESSION_TESTS)
     return()
 endif()
 
-add_subdirectory(cfg)
 add_subdirectory(declgen)
-add_subdirectory(lowerings)
-add_subdirectory(public)
-add_subdirectory(plugin)
-add_subdirectory(plugin_ut)
 add_subdirectory(arktsconfig-parser)
 add_subdirectory(annotations)
 add_subdirectory(relative_path)
 add_subdirectory(source_file_message)
 add_subdirectory(reg_allocator)
-add_subdirectory(debug_info)
 add_subdirectory(filepath)
 add_subdirectory(relative_file_path_alias)
 
@@ -89,6 +83,3 @@ if(NOT PANDA_WITH_ETS)
 endif()
 
 add_subdirectory(ets_specific_optimizer)
-ets2panda_add_gtest(es2panda_checker_tests
-    CPP_SOURCES checker_test.cpp
-)

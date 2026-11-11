@@ -163,19 +163,18 @@ struct CAPI_EXPORT es2panda_Impl {
     // Reserved slots keep the supported SDK function offsets stable.
 
     void (*MemInitialize)();
-    void (*MemFinalize)();
+    void (*ReservedManualSlot1)(void);
 
     es2panda_Config *(*CreateConfig)(int argc, char const *const *argv);
     void (*DestroyConfig)(es2panda_Config *config);
-    void (*DestroyConfigWithoutLog)(es2panda_Config *config);
-    char const *(*GetAllErrorMessages)(es2panda_Context *context);
+    void (*ReservedManualSlot4)(void);
+    void (*ReservedManualSlot5)(void);
     const es2panda_Options *(*ConfigGetOptions)(es2panda_Config *config);
 
-    es2panda_Context *(*CreateContextFromFile)(es2panda_Config *config, char const *source_file_name);
+    void (*ReservedManualSlot7)(void);
     void (*ReservedManualSlot8)(void);
-    es2panda_Context *(*CreateContextFromString)(es2panda_Config *config, const char *source, char const *file_name);
-    es2panda_Context *(*CreateContextFromStringWithHistory)(es2panda_Config *config, const char *source,
-                                                            char const *file_name);
+    void (*ReservedManualSlot9)(void);
+    void (*ReservedManualSlot10)(void);
     void (*ReservedManualSlot11)(void);
     es2panda_Context *(*CreateContextGenerateAbcForExternalSourceFiles)(es2panda_Config *config, int fileNamesCount,
                                                                         char const *const *fileNames);
@@ -189,83 +188,64 @@ struct CAPI_EXPORT es2panda_Impl {
     void (*ReservedManualSlot18)(void);
 
     es2panda_ContextState (*ContextState)(es2panda_Context *context);
-    char const *(*ContextErrorMessage)(es2panda_Context *context);
+    void (*ReservedManualSlot20)(void);
 
     es2panda_Program *(*ContextProgram)(es2panda_Context *context);
     es2panda_ExternalSource **(*ProgramExternalSources)(es2panda_Context *context, es2panda_Program *program,
                                                         size_t *lenP);
-    es2panda_ExternalSource **(*ProgramDirectExternalSources)(es2panda_Context *context, es2panda_Program *program,
-                                                              size_t *lenP);
+    void (*ReservedManualSlot23)(void);
     char const *(*ExternalSourceName)(es2panda_ExternalSource *e_source);
     es2panda_Program **(*ExternalSourcePrograms)(es2panda_ExternalSource *e_source, size_t *len_p);
     void (*AstNodeForEach)(es2panda_AstNode *ast, void (*func)(es2panda_AstNode *, void *), void *arg);
 
-#define NUMBER_LITERAL_SET_DECL(name, type) bool (*NumberLiteralSet##name)(es2panda_AstNode * node, type new_value)
+    void (*ReservedManualSlot27)(void);
+    void (*ReservedManualSlot28)(void);
+    void (*ReservedManualSlot29)(void);
+    void (*ReservedManualSlot30)(void);
 
-    NUMBER_LITERAL_SET_DECL(Int, int32_t);
-    NUMBER_LITERAL_SET_DECL(Long, int64_t);
-    NUMBER_LITERAL_SET_DECL(Double, double);
-    NUMBER_LITERAL_SET_DECL(Float, float);
+    es2panda_AstNode *(*CreateNumberLiteral)(es2panda_Context *ctx, int32_t value);
+    void (*ReservedManualSlot32)(void);
+    void (*ReservedManualSlot33)(void);
+    void (*ReservedManualSlot34)(void);
+    void (*ReservedManualSlot35)(void);
+    void (*ReservedManualSlot36)(void);
+    void (*ReservedManualSlot37)(void);
+    void (*ReservedManualSlot38)(void);
+    void (*ReservedManualSlot39)(void);
 
-#undef NUMBER_LITERAL_SET_DECL
-
-#define CREATE_UPDATE_NUMBER_LITERAL_IMPL(num, type)                                   \
-    es2panda_AstNode *(*CreateNumberLiteral##num)(es2panda_Context * ctx, type value); \
-    es2panda_AstNode *(*UpdateNumberLiteral##num)(es2panda_Context * ctx, es2panda_AstNode * original, type value)
-
-    CREATE_UPDATE_NUMBER_LITERAL_IMPL(, int32_t);
-    CREATE_UPDATE_NUMBER_LITERAL_IMPL(1, int64_t);
-    CREATE_UPDATE_NUMBER_LITERAL_IMPL(2, double);
-    CREATE_UPDATE_NUMBER_LITERAL_IMPL(3, float);
-
-#undef CREATE_UPDATE_NUMBER_LITERAL_IMPL
-    const char *(*NumberLiteralStrConst)(es2panda_Context *context, es2panda_AstNode *classInstance);
-
-    void *(*AllocMemory)(es2panda_Context *context, size_t numberOfElements, size_t sizeOfElement);
-    es2panda_SourcePosition *(*CreateSourcePosition)(es2panda_Context *context, size_t index, size_t line);
-    es2panda_SourceRange *(*CreateSourceRange)(es2panda_Context *context, es2panda_SourcePosition *start,
-                                               es2panda_SourcePosition *end);
-    size_t (*SourcePositionCol)(es2panda_Context *context, es2panda_SourcePosition *position);
-    size_t (*SourcePositionIndex)(es2panda_Context *context, es2panda_SourcePosition *position);
-    size_t (*SourcePositionLine)(es2panda_Context *context, es2panda_SourcePosition *position);
-    es2panda_SourcePosition *(*SourceRangeStart)(es2panda_Context *context, es2panda_SourceRange *range);
-    es2panda_SourcePosition *(*SourceRangeEnd)(es2panda_Context *context, es2panda_SourceRange *range);
-    void (*AstNodeSetNoDebugLineFlag)(es2panda_Context *context, es2panda_AstNode *node);
-    const es2panda_DiagnosticKind *(*CreateDiagnosticKind)(es2panda_Context *context, const char *dmessage,
-                                                           es2panda_PluginDiagnosticType etype);
-    es2panda_DiagnosticInfo *(*CreateDiagnosticInfo)(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                     const char **args, size_t argc, es2panda_SourcePosition *position);
-    es2panda_SuggestionInfo *(*CreateSuggestionInfo)(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                     const char **args, size_t argc, const char *substitutionCode,
-                                                     const char *title, es2panda_SourceRange *range);
-    void (*LogDiagnosticWithSuggestions)(es2panda_Context *context, const es2panda_DiagnosticInfo *diagnosticInfo,
-                                         es2panda_SuggestionInfo **suggestionInfos, size_t suggestionCount);
-    void (*LogDiagnosticWithSuggestion)(es2panda_Context *context, const es2panda_DiagnosticInfo *diagnosticInfo,
-                                        const es2panda_SuggestionInfo *suggestionInfo);
-    void (*LogDiagnostic)(es2panda_Context *context, const es2panda_DiagnosticKind *kind, const char **args,
-                          size_t argc, es2panda_SourcePosition *pos);
-    const es2panda_DiagnosticStorage *(*GetSemanticErrors)(es2panda_Context *context);
-    const es2panda_DiagnosticStorage *(*GetSyntaxErrors)(es2panda_Context *context);
-    const es2panda_DiagnosticStorage *(*GetPluginErrors)(es2panda_Context *context);
-    const es2panda_DiagnosticStorage *(*GetWarnings)(es2panda_Context *context);
-    bool (*IsAnyError)(es2panda_Context *context);
-    es2panda_Scope *(*AstNodeFindNearestScope)(es2panda_Context *ctx, es2panda_AstNode *node);
-    es2panda_Scope *(*AstNodeRebind)(es2panda_Context *ctx, es2panda_AstNode *node);
+    void (*ReservedManualSlot40)(void);
+    void (*ReservedManualSlot41)(void);
+    void (*ReservedManualSlot42)(void);
+    void (*ReservedManualSlot43)(void);
+    void (*ReservedManualSlot44)(void);
+    void (*ReservedManualSlot45)(void);
+    void (*ReservedManualSlot46)(void);
+    void (*ReservedManualSlot47)(void);
+    void (*ReservedManualSlot48)(void);
+    void (*ReservedManualSlot49)(void);
+    void (*ReservedManualSlot50)(void);
+    void (*ReservedManualSlot51)(void);
+    void (*ReservedManualSlot52)(void);
+    void (*ReservedManualSlot53)(void);
+    void (*ReservedManualSlot54)(void);
+    void (*ReservedManualSlot55)(void);
+    void (*ReservedManualSlot56)(void);
+    void (*ReservedManualSlot57)(void);
+    void (*ReservedManualSlot58)(void);
+    void (*ReservedManualSlot59)(void);
+    void (*ReservedManualSlot60)(void);
+    void (*ReservedManualSlot61)(void);
     void (*AstNodeRecheck)(es2panda_Context *ctx, es2panda_AstNode *node);
-    Es2pandaEnum (*Es2pandaEnumFromString)(es2panda_Context *ctx, const char *str);
-    char *(*Es2pandaEnumToString)(es2panda_Context *ctx, Es2pandaEnum id);
+    void (*ReservedManualSlot63)(void);
+    void (*ReservedManualSlot64)(void);
     es2panda_AstNode *(*DeclarationFromIdentifier)(es2panda_Context *ctx, es2panda_AstNode *node);
-    bool (*IsImportTypeKind)(es2panda_Context *ctx, es2panda_AstNode *node);
+    void (*ReservedManualSlot66)(void);
     void (*ReservedManualSlot67)(void);
     void (*ReservedManualSlot68)(void);
-    es2panda_AstNode *(*FirstDeclarationByNameFromNode)(es2panda_Context *ctx, const es2panda_AstNode *node,
-                                                        const char *name);
-    es2panda_AstNode *(*FirstDeclarationByNameFromProgram)(es2panda_Context *ctx, const es2panda_Program *program,
-                                                           const char *name);
-    es2panda_AstNode **(*AllDeclarationsByNameFromNode)(es2panda_Context *ctx, const es2panda_AstNode *node,
-                                                        const char *name, size_t *declsLen);
-    es2panda_AstNode **(*AllDeclarationsByNameFromProgram)(es2panda_Context *ctx, const es2panda_Program *program,
-                                                           const char *name, size_t *declsLen);
+    void (*ReservedManualSlot69)(void);
+    void (*ReservedManualSlot70)(void);
+    void (*ReservedManualSlot71)(void);
+    void (*ReservedManualSlot72)(void);
 
     void (*ReservedManualSlot73)(void);
 
@@ -273,10 +253,10 @@ struct CAPI_EXPORT es2panda_Impl {
     void (*ReservedManualSlot75)(void);
     void (*ReservedManualSlot76)(void);
     void (*ReservedManualSlot77)(void);
-    char *(*FormOutputPathForFile)(es2panda_Context *context, const char *inputPath);
+    void (*ReservedManualSlot78)(void);
     void (*InsertETSImportDeclarationAndParse)(es2panda_Context *context, es2panda_Program *program,
                                                es2panda_AstNode *importDeclaration);
-    int (*GenerateStaticDeclarationsFromContext)(es2panda_Context *context, const char *outputPath);
+    void (*ReservedManualSlot80)(void);
 
     void (*ReservedManualSlot81)(void);
     void (*ReservedManualSlot82)(void);
@@ -284,7 +264,7 @@ struct CAPI_EXPORT es2panda_Impl {
     void (*ReservedManualSlot84)(void);
     void (*FreeCompilerPartMemory)(es2panda_Context *context);
     void (*ResetCounters)();
-    int (*ExtractDeclarationsFromAbcFile)(const char *abcFile, const char *cacheDir);
+    void (*ReservedManualSlot87)(void);
 // COMPARE_MANUAL_CAPI_AND_IDL_END
 // CC-OFFNXT(G.INC.08) project code style
 #include "generated/es2panda_lib/es2panda_lib_decl.inc"

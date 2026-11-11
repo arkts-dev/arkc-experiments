@@ -180,10 +180,6 @@ extern "C" void MemInitialize()
     ScopedAllocatorsManager::Initialize();
 }
 
-extern "C" void MemFinalize()
-{
-    ScopedAllocatorsManager::Finalize();
-}
 
 extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 {
@@ -236,27 +232,7 @@ extern "C" void DestroyConfig(es2panda_Config *config)
     DestroyConfigControl(config, true);
 }
 
-extern "C" void DestroyConfigWithoutLog(es2panda_Config *config)
-{
-    DestroyConfigControl(config, false);
-}
 
-extern "C" __attribute__((unused)) char const *GetAllErrorMessages(es2panda_Context *context)
-{
-    auto *ctx = reinterpret_cast<Context *>(context);
-    ES2PANDA_ASSERT(ctx != nullptr);
-    ES2PANDA_ASSERT(ctx->config != nullptr);
-    ES2PANDA_ASSERT(ctx->allocator != nullptr);
-    auto *cfg = reinterpret_cast<ConfigImpl *>(ctx->config);
-    ES2PANDA_ASSERT(cfg != nullptr);
-    ES2PANDA_ASSERT(cfg->diagnosticEngine != nullptr);
-    auto allMessages = cfg->diagnosticEngine->PrintAndFlushErrorDiagnostic();
-    size_t bufferSize = allMessages.length() + 1;
-    char *cStringMessages = reinterpret_cast<char *>(ctx->allocator->Alloc(bufferSize));
-    [[maybe_unused]] auto err = memcpy_s(cStringMessages, bufferSize, allMessages.c_str(), bufferSize);
-    ES2PANDA_ASSERT(err == EOK);
-    return cStringMessages;
-}
 
 extern "C" const es2panda_Options *ConfigGetOptions(es2panda_Config *config)
 {
@@ -355,17 +331,6 @@ __attribute__((unused)) static std::stringstream ReadFile(char const *sourceFile
     return ss;
 }
 
-extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2panda_Config *config,
-                                                                           char const *sourceFileName)
-{
-    Context *res = nullptr;
-    auto ss = ReadFile(sourceFileName, res);
-    if (res != nullptr) {
-        return reinterpret_cast<es2panda_Context *>(res);
-    }
-
-    return CreateContext(config, ss.str(), sourceFileName);
-}
 
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromMultiFile(es2panda_Config *config,
                                                                                 char const *sourceFileNames)
@@ -373,12 +338,6 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromMultiFile(
     return CreateContext(config, "", sourceFileNames);
 }
 
-extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2panda_Config *config,
-                                                                             const char *source, char const *fileName)
-{
-    // NOTE: gogabr. avoid copying source.
-    return CreateContext(config, std::string(source), fileName);
-}
 
 extern __attribute__((unused)) es2panda_Context *CreateContextSimultaneousMode(es2panda_Config *config,
                                                                                int fileNamesCount,
@@ -415,14 +374,6 @@ extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExte
     return CreateContextSimultaneousMode(config, fileNamesCount, fileNames);
 }
 
-extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromStringWithHistory(es2panda_Config *config,
-                                                                                        const char *source,
-                                                                                        char const *fileName)
-{
-    // NOTE: gogabr. avoid copying source.
-    es2panda_Context *context = CreateContextFromString(config, source, fileName);
-    return context;
-}
 
 __attribute__((unused)) static Context *Parse(Context *ctx)
 {
@@ -659,11 +610,6 @@ extern "C" __attribute__((unused)) es2panda_ContextState ContextState(es2panda_C
     return s->state;
 }
 
-extern "C" __attribute__((unused)) char const *ContextErrorMessage(es2panda_Context *context)
-{
-    auto *s = reinterpret_cast<Context *>(context);
-    return s->errorMessage.c_str();
-}
 
 extern "C" __attribute__((unused)) es2panda_Program *ContextProgram(es2panda_Context *context)
 {
@@ -693,24 +639,6 @@ extern "C" __attribute__((unused)) es2panda_ExternalSource **ProgramExternalSour
     return reinterpret_cast<es2panda_ExternalSource **>(vec->data());
 }
 
-extern "C" __attribute__((unused)) es2panda_ExternalSource **ProgramDirectExternalSources(es2panda_Context *context,
-                                                                                          es2panda_Program *program,
-                                                                                          size_t *lenP)
-{
-    auto *ctx = reinterpret_cast<Context *>(context);
-    auto *allocator = ctx->allocator;
-    auto *vec = allocator->New<ArenaVector<ExternalSourceEntry *>>(allocator->Adapter());
-
-    auto programE2p = reinterpret_cast<parser::Program *>(program);
-    // NOTE(dkofanov): only ctx->parserProgram has non-empty externalSources.
-    for (auto &[name, extProgram] : programE2p->GetExternalDecls()->Direct()) {
-        auto key = StringViewToCString(allocator, name);
-        vec->emplace_back(allocator->New<ExternalSourceEntry>(key, extProgram));
-    }
-
-    *lenP = vec->size();
-    return reinterpret_cast<es2panda_ExternalSource **>(vec->data());
-}
 
 extern "C" __attribute__((unused)) char const *ExternalSourceName(es2panda_ExternalSource *eSource)
 {
@@ -733,25 +661,6 @@ extern "C" void AstNodeForEach(es2panda_AstNode *ast, void (*func)(es2panda_AstN
     node->IterateRecursively([=](ir::AstNode *child) { func(reinterpret_cast<es2panda_AstNode *>(child), arg); });
 }
 
-#define SET_NUMBER_LITERAL_IMPL(name, type)                                        \
-    extern "C" bool NumberLiteralSet##name(es2panda_AstNode *node, type new_value) \
-    {                                                                              \
-        auto &n = reinterpret_cast<ir::NumberLiteral *>(node)->Number();           \
-        if (!n.Is##name()) {                                                       \
-            /* CC-OFFNXT(G.PRE.05) function gen */                                 \
-            return false;                                                          \
-        }                                                                          \
-        n.SetValue<type>(std::move(new_value));                                    \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. */        \
-        return true;                                                               \
-    }
-
-SET_NUMBER_LITERAL_IMPL(Int, int32_t)
-SET_NUMBER_LITERAL_IMPL(Long, int64_t)
-SET_NUMBER_LITERAL_IMPL(Double, double)
-SET_NUMBER_LITERAL_IMPL(Float, float)
-
-#undef SET_NUMBER_LITERAL_IMPL
 
 template <typename T>
 es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
@@ -762,169 +671,17 @@ es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
     return reinterpret_cast<es2panda_AstNode *>(node);
 }
 
-template <typename T>
-es2panda_AstNode *UpdateNumberLiteral(es2panda_Context *ctx, es2panda_AstNode *original, T value)
-{
-    auto number = ark::es2panda::lexer::Number(value);
-    auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
-    auto node = allocator->New<ir::NumberLiteral>(number);
-    auto *e2pOriginal = reinterpret_cast<ir::AstNode *>(original);
-    node->SetOriginalNode(e2pOriginal);
-    node->SetParent(e2pOriginal->Parent());
-    node->SetRange(e2pOriginal->Range());
-    return reinterpret_cast<es2panda_AstNode *>(node);
-}
 
-extern "C" const char *NumberLiteralStrConst(es2panda_Context *context, es2panda_AstNode *classInstance)
-{
-    auto str = reinterpret_cast<const ir::NumberLiteral *>(classInstance)->Str();
-    return StringViewToCString(reinterpret_cast<Context *>(context)->allocator, str);
-}
 
-extern "C" void *AllocMemory(es2panda_Context *context, size_t numberOfElements, size_t sizeOfElement)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    void *ptr = allocator->Alloc(numberOfElements * sizeOfElement);
-    return ptr;
-}
 
-extern "C" es2panda_SourcePosition *CreateSourcePosition(es2panda_Context *context, size_t index, size_t line)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    return reinterpret_cast<es2panda_SourcePosition *>(
-        allocator->New<lexer::SourcePosition>(index, line, reinterpret_cast<Context *>(context)->parserProgram));
-}
 
-extern "C" es2panda_SourceRange *CreateSourceRange(es2panda_Context *context, es2panda_SourcePosition *start,
-                                                   es2panda_SourcePosition *end)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    auto startE2p = *(reinterpret_cast<lexer::SourcePosition *>(start));
-    auto endE2p = *(reinterpret_cast<lexer::SourcePosition *>(end));
-    return reinterpret_cast<es2panda_SourceRange *>(allocator->New<lexer::SourceRange>(startE2p, endE2p));
-}
 
-extern "C" const es2panda_DiagnosticKind *CreateDiagnosticKind(es2panda_Context *context, const char *dmessage,
-                                                               es2panda_PluginDiagnosticType etype)
-{
-    auto ctx = reinterpret_cast<Context *>(context);
-    auto id = ctx->config->diagnosticKindStorage.size() + 1;
-    auto type = util::DiagnosticType::SUGGESTION;
-    if (etype == ES2PANDA_PLUGIN_WARNING) {
-        type = util::DiagnosticType::PLUGIN_WARNING;
-    } else if (etype == ES2PANDA_PLUGIN_ERROR) {
-        type = util::DiagnosticType::PLUGIN_ERROR;
-    }
-    ctx->config->diagnosticKindStorage.emplace_back(type, id, dmessage, false);
-    return reinterpret_cast<const es2panda_DiagnosticKind *>(&ctx->config->diagnosticKindStorage.back());
-}
 
-extern "C" es2panda_DiagnosticInfo *CreateDiagnosticInfo(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                         const char **args, size_t argc, es2panda_SourcePosition *pos)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    auto diagnosticInfo = allocator->New<es2panda_DiagnosticInfo>();
-    diagnosticInfo->kind = kind;
-    diagnosticInfo->args = args;
-    diagnosticInfo->argc = argc;
-    diagnosticInfo->pos = pos;
-    return diagnosticInfo;
-}
 
-extern "C" void AstNodeSetNoDebugLineFlag([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *node)
-{
-    auto *e2pNode = reinterpret_cast<ir::AstNode *>(node);
-    ES2PANDA_ASSERT(e2pNode != nullptr);
-    e2pNode->AddAstNodeFlags(ir::AstNodeFlags::NO_DEBUG_LINE_INFO);
-}
 
-extern "C" es2panda_SuggestionInfo *CreateSuggestionInfo(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                         const char **args, size_t argc, const char *substitutionCode,
-                                                         const char *title, es2panda_SourceRange *range)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    auto suggestionInfo = allocator->New<es2panda_SuggestionInfo>();
-    suggestionInfo->kind = kind;
-    suggestionInfo->args = args;
-    suggestionInfo->argc = argc;
-    suggestionInfo->substitutionCode = substitutionCode;
-    suggestionInfo->title = title;
-    suggestionInfo->range = range;
-    return suggestionInfo;
-}
 
-extern "C" void LogDiagnosticWithSuggestions(es2panda_Context *context, const es2panda_DiagnosticInfo *diagnosticInfo,
-                                             es2panda_SuggestionInfo **suggestionInfos, size_t suggestionCount)
-{
-    auto *ctx = reinterpret_cast<Context *>(context);
-    auto *diagnosticKind = reinterpret_cast<const diagnostic::DiagnosticKind *>(diagnosticInfo->kind);
-    util::DiagnosticMessageParams diagnosticParams;
-    diagnosticParams.reserve(diagnosticInfo->argc);
-    for (size_t i = 0; i < diagnosticInfo->argc; ++i) {
-        diagnosticParams.push_back(diagnosticInfo->args[i]);
-    }
-    auto *pos = reinterpret_cast<lexer::SourcePosition *>(diagnosticInfo->pos);
 
-    std::vector<util::Suggestion *> suggestions;
-    suggestions.reserve(suggestionCount);
-    for (size_t i = 0; i < suggestionCount; ++i) {
-        const es2panda_SuggestionInfo *info = suggestionInfos[i];
-        if (info == nullptr) {
-            continue;
-        }
 
-        auto *suggestionKind = reinterpret_cast<const diagnostic::DiagnosticKind *>(info->kind);
-        std::vector<std::string> suggestionParams;
-        suggestionParams.reserve(info->argc);
-        for (size_t j = 0; j < info->argc; ++j) {
-            suggestionParams.push_back(info->args[j]);
-        }
-        auto *range = reinterpret_cast<lexer::SourceRange *>(info->range);
-        auto suggestion = ctx->diagnosticEngine->CreateSuggestion(suggestionKind, suggestionParams,
-                                                                  info->substitutionCode, info->title, range);
-        suggestions.push_back(std::move(suggestion));
-    }
-    ctx->diagnosticEngine->LogDiagnostic(*diagnosticKind, diagnosticParams, *pos, std::move(suggestions));
-}
-
-extern "C" void LogDiagnosticWithSuggestion(es2panda_Context *context, const es2panda_DiagnosticInfo *diagnosticInfo,
-                                            const es2panda_SuggestionInfo *suggestionInfo)
-{
-    auto ctx = reinterpret_cast<Context *>(context);
-    auto diagnostickind = reinterpret_cast<const diagnostic::DiagnosticKind *>(diagnosticInfo->kind);
-    auto suggestionkind = reinterpret_cast<const diagnostic::DiagnosticKind *>(suggestionInfo->kind);
-    util::DiagnosticMessageParams diagnosticParams;
-    for (size_t i = 0; i < diagnosticInfo->argc; ++i) {
-        diagnosticParams.push_back(diagnosticInfo->args[i]);
-    }
-
-    std::vector<std::string> suggestionParams;
-
-    for (size_t i = 0; i < suggestionInfo->argc; ++i) {
-        suggestionParams.push_back(suggestionInfo->args[i]);
-    }
-
-    auto E2pRange = reinterpret_cast<lexer::SourceRange *>(suggestionInfo->range);
-    auto posE2p = reinterpret_cast<lexer::SourcePosition *>(diagnosticInfo->pos);
-    auto suggestion = ctx->diagnosticEngine->CreateSuggestion(
-        suggestionkind, suggestionParams, suggestionInfo->substitutionCode, suggestionInfo->title, E2pRange);
-    auto *diag = ctx->diagnosticEngine->LogDiagnostic(*diagnostickind, diagnosticParams, *posE2p, suggestion);
-    diag->EnsureLocation();
-}
-
-extern "C" void LogDiagnostic(es2panda_Context *context, const es2panda_DiagnosticKind *ekind, const char **args,
-                              size_t argc, es2panda_SourcePosition *pos)
-{
-    auto ctx = reinterpret_cast<Context *>(context);
-    auto kind = reinterpret_cast<const diagnostic::DiagnosticKind *>(ekind);
-    util::DiagnosticMessageParams params;
-    for (size_t i = 0; i < argc; ++i) {
-        params.push_back(args[i]);
-    }
-    auto posE2p = reinterpret_cast<lexer::SourcePosition *>(pos);
-    auto *diag = ctx->diagnosticEngine->LogDiagnostic(*kind, params, *posE2p);
-    diag->EnsureLocation();
-}
 
 const es2panda_DiagnosticStorage *GetDiagnostics(es2panda_Context *context, size_t etype)
 {
@@ -933,92 +690,22 @@ const es2panda_DiagnosticStorage *GetDiagnostics(es2panda_Context *context, size
     return reinterpret_cast<const es2panda_DiagnosticStorage *>(&ctx->diagnosticEngine->GetDiagnosticStorage(type));
 }
 
-extern "C" const es2panda_DiagnosticStorage *GetSemanticErrors(es2panda_Context *context)
-{
-    return GetDiagnostics(context, util::DiagnosticType::SEMANTIC);
-}
 
-extern "C" const es2panda_DiagnosticStorage *GetSyntaxErrors(es2panda_Context *context)
-{
-    return GetDiagnostics(context, util::DiagnosticType::SYNTAX);
-}
 
-extern "C" const es2panda_DiagnosticStorage *GetPluginErrors(es2panda_Context *context)
-{
-    return GetDiagnostics(context, util::DiagnosticType::PLUGIN_ERROR);
-}
 
 extern "C" const es2panda_DiagnosticStorage *GetPluginWarnings(es2panda_Context *context)
 {
     return GetDiagnostics(context, util::DiagnosticType::PLUGIN_WARNING);
 }
 
-extern "C" const es2panda_DiagnosticStorage *GetWarnings(es2panda_Context *context)
-{
-    return GetDiagnostics(context, util::DiagnosticType::WARNING);
-}
 
-extern "C" bool IsAnyError(es2panda_Context *context)
-{
-    return reinterpret_cast<Context *>(context)->diagnosticEngine->IsAnyError();
-}
 
-extern "C" size_t SourcePositionCol([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
-{
-    static const size_t EMPTY = 1;
-    auto es2pandaPosition = reinterpret_cast<lexer::SourcePosition *>(position);
-    if (es2pandaPosition->Program() == nullptr) {
-        return EMPTY;
-    }
-    return es2pandaPosition->ToLocation().col;
-}
 
-extern "C" size_t SourcePositionIndex([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
-{
-    return reinterpret_cast<lexer::SourcePosition *>(position)->index;
-}
 
-extern "C" size_t SourcePositionLine([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
-{
-    return reinterpret_cast<lexer::SourcePosition *>(position)->line;
-}
 
-extern "C" es2panda_SourcePosition *SourceRangeStart([[maybe_unused]] es2panda_Context *context,
-                                                     es2panda_SourceRange *range)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    auto E2pRange = reinterpret_cast<lexer::SourceRange *>(range);
-    return reinterpret_cast<es2panda_SourcePosition *>(allocator->New<lexer::SourcePosition>(E2pRange->start));
-}
 
-extern "C" es2panda_SourcePosition *SourceRangeEnd([[maybe_unused]] es2panda_Context *context,
-                                                   es2panda_SourceRange *range)
-{
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    auto E2pRange = reinterpret_cast<lexer::SourceRange *>(range);
-    return reinterpret_cast<es2panda_SourcePosition *>(allocator->New<lexer::SourcePosition>(E2pRange->end));
-}
 
-extern "C" es2panda_Scope *AstNodeFindNearestScope([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
-{
-    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
-    return reinterpret_cast<es2panda_Scope *>(compiler::NearestScope(E2pNode));
-}
 
-extern "C" es2panda_Scope *AstNodeRebind(es2panda_Context *ctx, es2panda_AstNode *node)
-{
-    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
-    auto context = reinterpret_cast<Context *>(ctx);
-    auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
-    auto phaseManager = context->phaseManager;
-    if (E2pNode->IsScriptFunction() ||
-        E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
-        while (!E2pNode->IsProgram()) {
-            E2pNode = E2pNode->Parent();
-        }
-    }
-    return reinterpret_cast<es2panda_Scope *>(compiler::Rebind(phaseManager, varbinder, E2pNode));
-}
 
 extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 {
@@ -1041,16 +728,7 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
-extern "C" Es2pandaEnum Es2pandaEnumFromString([[maybe_unused]] es2panda_Context *ctx, const char *str)
-{
-    return IrToE2pEnum(es2panda::util::gen::ast_verifier::FromString(str));
-}
 
-extern "C" char *Es2pandaEnumToString(es2panda_Context *ctx, Es2pandaEnum id)
-{
-    auto *allocator = reinterpret_cast<Context *>(ctx)->allocator;
-    return StringViewToCString(allocator, es2panda::util::gen::ast_verifier::ToString(E2pToIrEnum(id)));
-}
 
 extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
 {
@@ -1058,184 +736,15 @@ extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda
     return reinterpret_cast<es2panda_AstNode *>(compiler::DeclarationFromIdentifier(E2pNode));
 }
 
-extern "C" bool IsImportTypeKind([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *node)
-{
-    auto E2pNode = reinterpret_cast<const ir::AstNode *>(node);
-    if (E2pNode->IsETSImportDeclaration()) {
-        return E2pNode->AsETSImportDeclaration()->IsTypeKind();
-    }
 
-    if (E2pNode->IsImportDeclaration()) {
-        return E2pNode->AsETSImportDeclaration()->IsTypeKind();
-    }
 
-    auto ctx = reinterpret_cast<Context *>(context);
-    auto id = ctx->config->diagnosticKindStorage.size() + 1;
-    auto type = util::DiagnosticType::PLUGIN_WARNING;
-    util::DiagnosticMessageParams params {};
-    diagnostic::DiagnosticKind *kind =
-        &ctx->config->diagnosticKindStorage.emplace_back(type, id, "Insert wrong node!", false);
-    ctx->diagnosticEngine->LogDiagnostic(*kind, params, E2pNode->Start());
-    return false;
-}
 
-extern "C" es2panda_AstNode *FirstDeclarationByNameFromNode([[maybe_unused]] es2panda_Context *ctx,
-                                                            const es2panda_AstNode *node, const char *name)
-{
-    if (node == nullptr) {
-        return nullptr;
-    }
 
-    util::StringView nameE2p {name};
-    ir::AstNode *res = reinterpret_cast<const ir::AstNode *>(node)->FindChild([&nameE2p](const ir::AstNode *ast) {
-        if (ast != nullptr && ast->IsMethodDefinition() && ast->AsMethodDefinition()->Key() != nullptr &&
-            ast->AsMethodDefinition()->Key()->IsIdentifier() &&
-            ast->AsMethodDefinition()->Key()->AsIdentifier()->Name() == nameE2p) {
-            return true;
-        }
 
-        return false;
-    });
 
-    return reinterpret_cast<es2panda_AstNode *>(res);
-}
 
-extern "C" es2panda_AstNode *FirstDeclarationByNameFromProgram([[maybe_unused]] es2panda_Context *ctx,
-                                                               const es2panda_Program *program, const char *name)
-{
-    if (program == nullptr) {
-        return nullptr;
-    }
 
-    auto programE2p = reinterpret_cast<const parser::Program *>(program);
-    es2panda_AstNode *res =
-        FirstDeclarationByNameFromNode(ctx, reinterpret_cast<const es2panda_AstNode *>(programE2p->Ast()), name);
-    if (res != nullptr) {
-        return res;
-    }
 
-    // NOTE(dkofanov): broken logic.
-    // "direct" external sources are filled only for main program.
-    // packages are not supported since order of their fractions is not determined.
-    for (const auto &ext_source : programE2p->GetExternalDecls()->Direct()) {
-        const auto *ext_program = ext_source.second;
-        if (ext_program != nullptr) {
-            ES2PANDA_ASSERT(!ext_program->Is<util::ModuleKind::PACKAGE>());
-            res = FirstDeclarationByNameFromNode(ctx, reinterpret_cast<const es2panda_AstNode *>(ext_program->Ast()),
-                                                 name);
-        }
-        if (res != nullptr) {
-            return res;
-        }
-    }
-
-    return nullptr;
-}
-
-static ArenaSet<ir::AstNode *> AllDeclarationsByNameFromNodeHelper(ArenaAllocator *const allocator,
-                                                                   const ir::AstNode *node,
-                                                                   const util::StringView &name)
-{
-    auto result = ArenaSet<ir::AstNode *> {allocator->Adapter()};
-
-    if (node == nullptr) {
-        return result;
-    }
-
-    node->IterateRecursively([&result, &name](ir::AstNode *ast) {
-        if (ast != nullptr && ast->IsMethodDefinition() && ast->AsMethodDefinition()->Key() != nullptr &&
-            ast->AsMethodDefinition()->Key()->IsIdentifier() &&
-            ast->AsMethodDefinition()->Key()->AsIdentifier()->Name() == name) {
-            result.insert(ast);
-        }
-    });
-
-    return result;
-}
-
-extern "C" es2panda_AstNode **AllDeclarationsByNameFromNode([[maybe_unused]] es2panda_Context *ctx,
-                                                            const es2panda_AstNode *node, const char *name,
-                                                            size_t *declsLen)
-{
-    util::StringView nameE2p {name};
-    auto nodeE2p = reinterpret_cast<const ir::AstNode *>(node);
-    auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
-    auto result = AllDeclarationsByNameFromNodeHelper(allocator, nodeE2p, nameE2p);
-    *declsLen = result.size();
-    auto apiRes = allocator->New<es2panda_AstNode *[]>(*declsLen);
-    size_t i = 0;
-    for (auto elem : result) {
-        auto toPush = reinterpret_cast<es2panda_AstNode *>(elem);
-        apiRes[i++] = toPush;
-    };
-    return apiRes;
-}
-
-extern "C" es2panda_AstNode **AllDeclarationsByNameFromProgram([[maybe_unused]] es2panda_Context *ctx,
-                                                               const es2panda_Program *program, const char *name,
-                                                               size_t *declsLen)
-{
-    auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
-    if (program == nullptr) {
-        *declsLen = 0;
-        return allocator->New<es2panda_AstNode *[]>(0);
-    }
-
-    util::StringView nameE2p {name};
-    auto programE2p = reinterpret_cast<const parser::Program *>(program);
-    auto result = ArenaSet<ir::AstNode *> {allocator->Adapter()};
-
-    ArenaSet<ir::AstNode *> res = AllDeclarationsByNameFromNodeHelper(allocator, programE2p->Ast(), nameE2p);
-    result.insert(res.begin(), res.end());
-
-    for (auto &[_, ext_program] : programE2p->GetExternalDecls()->Direct()) {
-        if (ext_program != nullptr) {
-            res = AllDeclarationsByNameFromNodeHelper(allocator, ext_program->Ast(), nameE2p);
-            result.insert(res.begin(), res.end());
-        }
-    }
-
-    *declsLen = result.size();
-    auto apiRes = allocator->New<es2panda_AstNode *[]>(*declsLen);
-    size_t i = 0;
-    for (auto &elem : result) {
-        auto toPush = reinterpret_cast<es2panda_AstNode *>(elem);
-        apiRes[i++] = toPush;
-    };
-
-    return apiRes;
-}
-
-inline static parser::Program *FindProgramInContextByPath(Context *ctxImpl, const std::string &inputPathStr)
-{
-    if (!ctxImpl->config->options->IsSimultaneous()) {
-        return ctxImpl->parserProgram;
-    }
-
-    for (const auto &[_, prog] : ctxImpl->parserProgram->GetExternalDecls()->Direct()) {
-        if (prog && prog->IsBuiltSimultaneously() && prog->AbsoluteName().Mutf8() == inputPathStr) {
-            return prog;
-        }
-    }
-
-    return nullptr;
-}
-
-extern "C" __attribute__((unused)) char *FormOutputPathForFile(es2panda_Context *ctx, const char *inputPath)
-{
-    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
-    if (ctxImpl->state != ES2PANDA_STATE_PARSED) {
-        return StdStringToCString(ctxImpl->Allocator(), "");
-    }
-
-    auto *prog = FindProgramInContextByPath(ctxImpl, inputPath);
-    if (prog == nullptr) {
-        return StdStringToCString(ctxImpl->Allocator(), "");
-    }
-
-    return StdStringToCString(ctxImpl->Allocator(),
-                              ctxImpl->parser->GetImportPathManager()->FormAbcFilePath(prog->GetImportInfo()));
-}
 
 static bool HandleMultiFileModeTemplate(
     Context *ctxImpl, const std::string &outputPath,
@@ -1309,25 +818,6 @@ __attribute__((unused)) static bool HandleMultiFileMode(Context *ctxImpl, const 
     return false;
 }
 
-// #28937 Will be removed after binary import support is fully implemented.
-extern "C" __attribute__((unused)) int GenerateStaticDeclarationsFromContext(es2panda_Context *ctx,
-                                                                             const char *outputPath)
-{
-    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
-    if (ctxImpl->state != ES2PANDA_STATE_CHECKED) {
-        return 1;
-    }
-
-    // Multiple file mode
-    if (ctxImpl->config->options->IsSimultaneous()) {
-        bool success = HandleMultiFileMode(ctxImpl, outputPath);
-        return success ? 0 : 1;
-    }
-
-    // Single file mode
-    compiler::HandleGenerateDecl(ctxImpl, ctxImpl->parserProgram, outputPath);
-    return ctxImpl->diagnosticEngine->IsAnyError() ? 1 : 0;
-}
 
 extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es2panda_Program *program,
                                                    es2panda_AstNode *importDeclaration)
@@ -1356,30 +846,21 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     }
 }
 
-extern "C" int ExtractDeclarationsFromAbcFile(const char *abcFile, const char *cacheDir)
-{
-    const auto pf = panda_file::OpenPandaFile(abcFile);
-    if (pf == nullptr) {
-        return 1;
-    }
-    util::ImportPathManager::ExtractEtscacheToFile(*pf, abcFile, cacheDir);
-    return 0;
-}
 
 es2panda_Impl g_impl = {
     ES2PANDA_LIB_VERSION,
 
     MemInitialize,
-    MemFinalize,
+    nullptr,  // ReservedManualSlot1
     CreateConfig,
     DestroyConfig,
-    DestroyConfigWithoutLog,
-    GetAllErrorMessages,
+    nullptr,  // ReservedManualSlot4
+    nullptr,  // ReservedManualSlot5
     ConfigGetOptions,
-    CreateContextFromFile,
+    nullptr,  // ReservedManualSlot7
     nullptr,  // ReservedManualSlot8
-    CreateContextFromString,
-    CreateContextFromStringWithHistory,
+    nullptr,  // ReservedManualSlot9
+    nullptr,  // ReservedManualSlot10
     nullptr,  // ReservedManualSlot11
     CreateContextGenerateAbcForExternalSourceFiles,
     CreateContextSimultaneousMode,
@@ -1389,74 +870,74 @@ es2panda_Impl g_impl = {
     nullptr,  // ReservedManualSlot17
     nullptr,  // ReservedManualSlot18
     ContextState,
-    ContextErrorMessage,
+    nullptr,  // ReservedManualSlot20
     ContextProgram,
     ProgramExternalSources,
-    ProgramDirectExternalSources,
+    nullptr,  // ReservedManualSlot23
     ExternalSourceName,
     ExternalSourcePrograms,
     AstNodeForEach,
-    NumberLiteralSetInt,
-    NumberLiteralSetLong,
-    NumberLiteralSetDouble,
-    NumberLiteralSetFloat,
+    nullptr,  // ReservedManualSlot27
+    nullptr,  // ReservedManualSlot28
+    nullptr,  // ReservedManualSlot29
+    nullptr,  // ReservedManualSlot30
     CreateNumberLiteral<int32_t>,
-    UpdateNumberLiteral<int32_t>,
-    CreateNumberLiteral<int64_t>,
-    UpdateNumberLiteral<int64_t>,
-    CreateNumberLiteral<double>,
-    UpdateNumberLiteral<double>,
-    CreateNumberLiteral<float>,
-    UpdateNumberLiteral<float>,
-    NumberLiteralStrConst,
-    AllocMemory,
-    CreateSourcePosition,
-    CreateSourceRange,
-    SourcePositionCol,
-    SourcePositionIndex,
-    SourcePositionLine,
-    SourceRangeStart,
-    SourceRangeEnd,
-    AstNodeSetNoDebugLineFlag,
-    CreateDiagnosticKind,
-    CreateDiagnosticInfo,
-    CreateSuggestionInfo,
-    LogDiagnosticWithSuggestions,
-    LogDiagnosticWithSuggestion,
-    LogDiagnostic,
-    GetSemanticErrors,
-    GetSyntaxErrors,
-    GetPluginErrors,
-    GetWarnings,
-    IsAnyError,
-    AstNodeFindNearestScope,
-    AstNodeRebind,
+    nullptr,  // ReservedManualSlot32
+    nullptr,  // ReservedManualSlot33
+    nullptr,  // ReservedManualSlot34
+    nullptr,  // ReservedManualSlot35
+    nullptr,  // ReservedManualSlot36
+    nullptr,  // ReservedManualSlot37
+    nullptr,  // ReservedManualSlot38
+    nullptr,  // ReservedManualSlot39
+    nullptr,  // ReservedManualSlot40
+    nullptr,  // ReservedManualSlot41
+    nullptr,  // ReservedManualSlot42
+    nullptr,  // ReservedManualSlot43
+    nullptr,  // ReservedManualSlot44
+    nullptr,  // ReservedManualSlot45
+    nullptr,  // ReservedManualSlot46
+    nullptr,  // ReservedManualSlot47
+    nullptr,  // ReservedManualSlot48
+    nullptr,  // ReservedManualSlot49
+    nullptr,  // ReservedManualSlot50
+    nullptr,  // ReservedManualSlot51
+    nullptr,  // ReservedManualSlot52
+    nullptr,  // ReservedManualSlot53
+    nullptr,  // ReservedManualSlot54
+    nullptr,  // ReservedManualSlot55
+    nullptr,  // ReservedManualSlot56
+    nullptr,  // ReservedManualSlot57
+    nullptr,  // ReservedManualSlot58
+    nullptr,  // ReservedManualSlot59
+    nullptr,  // ReservedManualSlot60
+    nullptr,  // ReservedManualSlot61
     AstNodeRecheck,
-    Es2pandaEnumFromString,
-    Es2pandaEnumToString,
+    nullptr,  // ReservedManualSlot63
+    nullptr,  // ReservedManualSlot64
     DeclarationFromIdentifier,
-    IsImportTypeKind,
+    nullptr,  // ReservedManualSlot66
     nullptr,  // ReservedManualSlot67
     nullptr,  // ReservedManualSlot68
-    FirstDeclarationByNameFromNode,
-    FirstDeclarationByNameFromProgram,
-    AllDeclarationsByNameFromNode,
-    AllDeclarationsByNameFromProgram,
+    nullptr,  // ReservedManualSlot69
+    nullptr,  // ReservedManualSlot70
+    nullptr,  // ReservedManualSlot71
+    nullptr,  // ReservedManualSlot72
     nullptr,  // ReservedManualSlot73
     nullptr,  // ReservedManualSlot74
     nullptr,  // ReservedManualSlot75
     nullptr,  // ReservedManualSlot76
     nullptr,  // ReservedManualSlot77
-    FormOutputPathForFile,
+    nullptr,  // ReservedManualSlot78
     InsertETSImportDeclarationAndParse,
-    GenerateStaticDeclarationsFromContext,
+    nullptr,  // ReservedManualSlot80
     nullptr,  // ReservedManualSlot81
     nullptr,  // ReservedManualSlot82
     nullptr,  // ReservedManualSlot83
     nullptr,  // ReservedManualSlot84
     FreeCompilerPartMemory,
     ResetCounters,
-    ExtractDeclarationsFromAbcFile,
+    nullptr,  // ReservedManualSlot87
 
 #include "generated/es2panda_lib/es2panda_lib_list.inc"
 

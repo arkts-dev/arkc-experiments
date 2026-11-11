@@ -63,11 +63,6 @@ options:
     default: ""
     description: Dump the parsed AST to the specified file
 
-- name: dump-cfg
-  type: bool
-  default: false
-  description: Dump the constructed CFG into a .dot file
-
 - name: dump-ast-only-silent
   type: bool
   default: false

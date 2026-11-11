@@ -2032,55 +2032,6 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
     return std::make_tuple(checker->GetNonConstantType(obj), methodSig, isFinal);
 }
 
-template <typename LongOp, typename IntOp, typename DoubleOp, typename FloatOp>
-void ETSGen::UpdateOperator(const ir::AstNode *node)
-{
-    switch (checker::ETSChecker::ETSType(GetAccumulatorType())) {
-        case checker::TypeFlag::LONG: {
-            RegScope scope(this);
-            VReg reg = AllocReg();
-            Ra().Emit<MoviWide>(node, reg, 1LL);
-            Ra().Emit<LongOp>(node, reg);
-            break;
-        }
-        case checker::TypeFlag::INT: {
-            Sa().Emit<IntOp>(node, 1);
-            break;
-        }
-        case checker::TypeFlag::CHAR: {
-            Sa().Emit<IntOp>(node, 1);
-            Sa().Emit<I32tou16>(node);
-            break;
-        }
-        case checker::TypeFlag::SHORT: {
-            Sa().Emit<IntOp>(node, 1);
-            Sa().Emit<I32toi16>(node);
-            break;
-        }
-        case checker::TypeFlag::BYTE: {
-            Sa().Emit<IntOp>(node, 1);
-            Sa().Emit<I32toi8>(node);
-            break;
-        }
-        case checker::TypeFlag::DOUBLE: {
-            RegScope scope(this);
-            VReg reg = AllocReg();
-            Ra().Emit<FmoviWide>(node, reg, 1.0);
-            Ra().Emit<DoubleOp>(node, reg);
-            break;
-        }
-        case checker::TypeFlag::FLOAT: {
-            RegScope scope(this);
-            VReg reg = AllocReg();
-            Ra().Emit<Fmovi>(node, reg, 1.0F);
-            Ra().Emit<FloatOp>(node, reg);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
 
 template <bool IS_STRICT>
 void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
@@ -2127,35 +2078,6 @@ void ETSGen::CompileStatements(const ArenaVector<ir::Statement *> &statements)
     }
 }
 
-void ETSGen::Negate(const ir::AstNode *node)
-{
-    auto typeKind = checker::ETSChecker::TypeKind(GetAccumulatorType());
-
-    switch (typeKind) {
-        case checker::TypeFlag::BYTE:
-        case checker::TypeFlag::SHORT:
-        case checker::TypeFlag::CHAR:
-        case checker::TypeFlag::INT: {
-            Sa().Emit<Neg>(node);
-            return;
-        }
-        case checker::TypeFlag::LONG: {
-            Sa().Emit<NegWide>(node);
-            break;
-        }
-        case checker::TypeFlag::FLOAT: {
-            Sa().Emit<Fneg>(node);
-            break;
-        }
-        case checker::TypeFlag::DOUBLE: {
-            Sa().Emit<FnegWide>(node);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
 
 void ETSGen::LogicalNot(const ir::AstNode *node)
 {
@@ -2320,39 +2242,7 @@ void ETSGen::UnaryTilde(const ir::AstNode *node)
     }
 }
 
-void ETSGen::Update(const ir::AstNode *node, lexer::TokenType op)
-{
-    switch (op) {
-        case lexer::TokenType::PUNCTUATOR_PLUS_PLUS: {
-            UpdateOperator<Add2Wide, Addi, Fadd2Wide, Fadd2>(node);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_MINUS_MINUS: {
-            UpdateOperator<Sub2Wide, Subi, Fsub2Wide, Fsub2>(node);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
 
-void ETSGen::UpdateBigInt(const ir::Expression *node, VReg arg, lexer::TokenType op)
-{
-    switch (op) {
-        case lexer::TokenType::PUNCTUATOR_PLUS_PLUS: {
-            CallBigIntUnaryOperator(node, arg, compiler::Signatures::BUILTIN_BIGINT_OPERATOR_INCREMENT);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_MINUS_MINUS: {
-            CallBigIntUnaryOperator(node, arg, compiler::Signatures::BUILTIN_BIGINT_OPERATOR_DECREMENT);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
 
 void ETSGen::ConcatStrings(const ir::BinaryExpression *node, VReg lhs)
 {
@@ -2771,39 +2661,7 @@ void ETSGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg ind
     SetAccumulatorType(elementType);
 }
 
-template <typename T>
-void ETSGen::IncrementImmediateRegister(const ir::AstNode *node, VReg reg, const checker::TypeFlag valueType,
-                                        T const value)
-{
-    switch (valueType) {
-        // NOTE: operand of increment instruction (INCI) is defined in spec as 32-bit integer,
-        // but its current implementation actually can work with 64-bit integers as well.
-        case checker::TypeFlag::INT: {
-            Ra().Emit<Inci>(node, reg, static_cast<checker::IntType::UType>(value));
-            break;
-        }
-        case checker::TypeFlag::CHAR: {
-            Ra().Emit<Inci>(node, reg, static_cast<checker::CharType::UType>(value));
-            break;
-        }
-        case checker::TypeFlag::SHORT: {
-            Ra().Emit<Inci>(node, reg, static_cast<checker::ShortType::UType>(value));
-            break;
-        }
-        case checker::TypeFlag::ETS_BOOLEAN:
-            [[fallthrough]];
-        case checker::TypeFlag::BYTE: {
-            Ra().Emit<Inci>(node, reg, static_cast<checker::ByteType::UType>(value));
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
 
-template void ETSGen::IncrementImmediateRegister<int32_t>(const ir::AstNode *node, VReg reg,
-                                                          const checker::TypeFlag valueType, int32_t const value);
 
 void ETSGen::LoadStringLength(const ir::AstNode *node)
 {

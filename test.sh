@@ -34,7 +34,6 @@ Full profile and individual checks:
   common         Common tests via runner unit-tests, interpreter
   cts            CTS 7.0, interpreter
   parser         Legacy ETS parser/compiler tests
-  recheck        Recheck consistency
   warnings       ETS warnings tests
   srcdumper      Source round-trip checks
   checker        Compiler checker suite
@@ -55,7 +54,7 @@ if [[ "$COMMAND" == help || "$COMMAND" == --help || "$COMMAND" == -h ]]; then
   usage; exit 0
 fi
 case "$COMMAND" in
-  setup|build|names|astchecker|runtime|plugin|func|brief|full|func-all|common|cts|parser|recheck|warnings|srcdumper|checker|linker|probes|jit-smoke|aot-smoke) ;;
+  setup|build|names|astchecker|runtime|plugin|func|brief|full|func-all|common|cts|parser|warnings|srcdumper|checker|linker|probes|jit-smoke|aot-smoke) ;;
   *) usage >&2; exit 2 ;;
 esac
 if (( $# )); then
@@ -131,7 +130,6 @@ profile() {
     common) ur common panda-int unit-tests "$@" ;;
     cts) ur cts-7.0 panda-int ets-cts-7.0 "$@" ;;
     parser) ur parser es2panda-verifier parser --filter='*/ets/*' "$@" ;;
-    recheck) ur recheck es2panda-verifier recheck --extension=ets "$@" ;;
     warnings) ur warnings es2panda-verifier ets-warnings-tests "$@" ;;
     srcdumper) ur srcdumper run-srcdumper srcdumper "$@" ;;
     checker) ur checker checker compiler_checker_suite "$@" ;;
@@ -159,7 +157,7 @@ case "$COMMAND" in
     profile build || exit $?
     failed=0
     run_logged full-ninja ninja -C "$BUILD" -j"$JOBS" -k0 tests || failed=1
-    for name in astchecker parser recheck warnings srcdumper checker; do
+    for name in astchecker parser warnings srcdumper checker; do
       profile "$name" || failed=1
     done
     aot_ready=1

@@ -40,7 +40,7 @@ This builds with LLVM coverage instrumentation, runs the full retained test matr
 ./test.sh full              # build + ninja tests + accepted runner matrix
 ```
 
-Additional individual commands: `parser`, `recheck`, `warnings`, `srcdumper`, `checker`, `func-all`, `common`, `cts`, `probes`, `linker`, `jit-smoke`, and `aot-smoke`. `common` means the runner `unit-tests` suite (ets-common-tests plus strings); `cts` is always 7.0. The CLI functional-suite name is `ets-func-tests`.
+Additional individual commands: `parser`, `warnings`, `srcdumper`, `checker`, `func-all`, `common`, `cts`, `probes`, `linker`, `jit-smoke`, and `aot-smoke`. `common` means the runner `unit-tests` suite (ets-common-tests plus strings); `cts` is always 7.0. The CLI functional-suite name is `ets-func-tests`.
 
 ```bash
 ./test.sh runtime --test-file=ArrayLiteral.ets
@@ -51,7 +51,7 @@ ARKC_JOBS=12 ./test.sh brief
 
 Use `--work-dir-runner` to isolate a runner invocation. The runner appends the suite name, and CTS metadata configurations expand their paths under the same root. `--work-dir` overrides only the suite output directory; it does not relocate the `${WORK_DIR}` paths used by those configurations.
 
-`full` runs the native `tests` target, ETS astchecker/parser/recheck/warnings, srcdumper, compiler checker, and all of `ets-runtime`, `ets-func-tests`, `unit-tests`, and `ets-cts-7.0` in interpreter, JIT and AOT modes. The smaller runtime/functional/common suites force JIT; CTS uses the upstream JIT hotness threshold. It prepares the AOT standard library. Native/runner failures remain failures; they are not masked by changing tests or skip lists.
+`full` runs the native `tests` target, ETS astchecker/parser/warnings, srcdumper, compiler checker, and all of `ets-runtime`, `ets-func-tests`, `unit-tests`, and `ets-cts-7.0` in interpreter, JIT and AOT modes. The smaller runtime/functional/common suites force JIT; CTS uses the upstream JIT hotness threshold. It prepares the AOT standard library. Native/runner failures remain failures; they are not masked by changing tests or skip lists.
 
 The full CTS profile runs about 31,673 cases in each of three configurations. Use `./test.sh cts` for interpreter-only CTS, or the brief profiles above for the frontend edit loop. The full profile retains all three CTS configurations.
 
@@ -122,3 +122,7 @@ C++ unit tests, frontend C API tests, interop/declgen tests, and LSP tests are e
 Reports under `build/frontend-baseline/reports/` contain separate frontend implementation, public API and CLI profiles, text reports, full function/region JSON, summaries, and module identities. Additional frozen component images are reported when matching profiles exist; images with no profiles are identified explicitly. The identical CLI/stdlib-bootstrap executable images share one report, which does not prove that both invocation paths ran. Only fresh profiles from this collection are considered, selected by each frozen library's ELF build ID. Counters from different shared libraries are never merged together. LLVM diagnostics make export fail; investigate them before using the data.
 
 Both stackless and stackful frontend paths are required retention exceptions even when uncovered. Coverage identifies candidates; remove code only after tracing its callers and dependencies. Keep questionable core-language paths, mark them with explanatory code comments, and investigate them after removing clearly unused components.
+
+## Frontend CI and compatibility
+
+Uncovered frontend C-API exports and their C-API test fixtures were retired using the ArkUI3/interpreter coverage snapshot. The CFG dump subsystem and `--dump-cfg` option were removed. The runner `recheck` suite depended on the retired C-API test plugin and was removed with it.

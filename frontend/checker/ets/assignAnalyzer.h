@@ -291,18 +291,6 @@ private:
         return tail == 0 ? BS_WORD_ALL_SET : LowBitsMask(tail);
     }
 
-    static uint64_t EffWordMask(size_t idx, size_t bits)
-    {
-        size_t wc = WordCount(bits);
-        if (wc == 0) {
-            return 0;
-        }
-        if (idx + 1 < wc) {
-            return BS_WORD_ALL_SET;
-        }
-        size_t tail = bits & BS_WORD_MASK;
-        return tail == 0 ? BS_WORD_ALL_SET : LowBitsMask(tail);
-    }
 
     void Ensure(size_t needBits)
     {

@@ -668,103 +668,8 @@ ir::TSTypeAliasDeclaration *ETSParser::ParseTypeAliasDeclaration()
     return typeAliasDecl;
 }
 
-std::string ETSParser::PrimitiveTypeToName(ir::PrimitiveType type) const
-{
-    switch (type) {
-        case ir::PrimitiveType::BYTE:
-            return "byte";
-        case ir::PrimitiveType::INT:
-            return "int";
-        case ir::PrimitiveType::LONG:
-            return "long";
-        case ir::PrimitiveType::SHORT:
-            return "short";
-        case ir::PrimitiveType::FLOAT:
-            return "float";
-        case ir::PrimitiveType::DOUBLE:
-            return "double";
-        case ir::PrimitiveType::BOOLEAN:
-            return "boolean";
-        case ir::PrimitiveType::CHAR:
-            return "char";
-        case ir::PrimitiveType::VOID:
-            return "void";
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
 
-std::string ETSParser::GetNameForETSUnionType(const ir::TypeNode *typeAnnotation) const
-{
-    ES2PANDA_ASSERT(typeAnnotation->IsETSUnionType());
-    std::string newstr;
-    for (size_t i = 0; i < typeAnnotation->AsETSUnionType()->Types().size(); i++) {
-        auto type = typeAnnotation->AsETSUnionType()->Types()[i];
-        std::string str = GetNameForTypeNode(type);
-        newstr += str;
-        if (i != typeAnnotation->AsETSUnionType()->Types().size() - 1) {
-            newstr += "|";
-        }
-    }
-    return newstr;
-}
 
-std::string ETSParser::GetNameForTypeNode(const ir::TypeNode *typeAnnotation) const
-{
-    if (typeAnnotation->IsETSUnionType()) {
-        return GetNameForETSUnionType(typeAnnotation);
-    }
-    if (typeAnnotation->IsETSPrimitiveType()) {
-        return PrimitiveTypeToName(typeAnnotation->AsETSPrimitiveType()->GetPrimitiveType());
-    }
-
-    if (typeAnnotation->IsETSTypeReference()) {
-        std::string typeParamNames;
-        auto typeParam = typeAnnotation->AsETSTypeReference()->Part()->TypeParams();
-        if (typeParam != nullptr && typeParam->IsTSTypeParameterInstantiation()) {
-            typeParamNames = "<";
-            auto paramList = typeParam->Params();
-            for (auto param : paramList) {
-                std::string typeParamName = GetNameForTypeNode(param);
-                typeParamNames += typeParamName + ",";
-            }
-            typeParamNames.pop_back();
-            typeParamNames += ">";
-        }
-        return typeAnnotation->AsETSTypeReference()->Part()->GetIdent()->Name().Mutf8() + typeParamNames;
-    }
-
-    if (typeAnnotation->IsETSFunctionType()) {
-        std::string lambdaParams = " ";
-
-        for (const auto *const param : typeAnnotation->AsETSFunctionType()->Params()) {
-            lambdaParams += param->AsETSParameterExpression()->Name().Mutf8();
-            lambdaParams += ":";
-            lambdaParams += GetNameForTypeNode(param->AsETSParameterExpression()->TypeAnnotation());
-            lambdaParams += ",";
-        }
-
-        lambdaParams.pop_back();
-        const std::string returnTypeName = GetNameForTypeNode(typeAnnotation->AsETSFunctionType()->ReturnType());
-
-        return "((" + lambdaParams + ") => " + returnTypeName + ")";
-    }
-
-    if (typeAnnotation->IsTSArrayType()) {
-        // Note! array is required for the rest parameter.
-        return GetNameForTypeNode(typeAnnotation->AsTSArrayType()->ElementType()) + "[]";
-    }
-
-    if (typeAnnotation->IsETSNullType()) {
-        return "null";
-    }
-
-    if (typeAnnotation->IsETSUndefinedType()) {
-        return "undefined";
-    }
-
-    ES2PANDA_UNREACHABLE();
-}
 
 void ETSParser::ValidateRestParameter(ir::Expression *param)
 {
@@ -879,29 +784,6 @@ ir::TypeNode *ETSParser::ParseTypeReference(TypeAnnotationParsingOptions *option
     return typeReference;
 }
 
-ir::TypeNode *ETSParser::ParseBaseTypeReference(TypeAnnotationParsingOptions *options)
-{
-    switch (Lexer()->GetToken().KeywordType()) {
-        case lexer::TokenType::KEYW_BOOLEAN:
-            return ParsePrimitiveType(options, ir::PrimitiveType::BOOLEAN);
-        case lexer::TokenType::KEYW_BYTE:
-            return ParsePrimitiveType(options, ir::PrimitiveType::BYTE);
-        case lexer::TokenType::KEYW_CHAR:
-            return ParsePrimitiveType(options, ir::PrimitiveType::CHAR);
-        case lexer::TokenType::KEYW_DOUBLE:
-            return ParsePrimitiveType(options, ir::PrimitiveType::DOUBLE);
-        case lexer::TokenType::KEYW_FLOAT:
-            return ParsePrimitiveType(options, ir::PrimitiveType::FLOAT);
-        case lexer::TokenType::KEYW_INT:
-            return ParsePrimitiveType(options, ir::PrimitiveType::INT);
-        case lexer::TokenType::KEYW_LONG:
-            return ParsePrimitiveType(options, ir::PrimitiveType::LONG);
-        case lexer::TokenType::KEYW_SHORT:
-            return ParsePrimitiveType(options, ir::PrimitiveType::SHORT);
-        default:
-            return nullptr;
-    }
-}
 
 ir::TypeNode *ETSParser::ParseLiteralIdent(TypeAnnotationParsingOptions *options)
 {

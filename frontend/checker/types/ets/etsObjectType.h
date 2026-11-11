@@ -513,7 +513,6 @@ private:
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
     void IsGenericSupertypeOf(TypeRelation *relation, ETSObjectType *source);
 
-    varbinder::LocalVariable *SearchBaseFieldsDecls(util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchFieldsDecls(util::StringView name, PropertySearchFlags flags) const;
     void CollectInheritedOverloadDecls(std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
                                        PropertySearchFlags flags) const;

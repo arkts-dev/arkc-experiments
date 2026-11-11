@@ -19,7 +19,7 @@ compiler/lowering/
 ├── util.*, util-inl.h, phase_id.h          # Utilities and phase IDs
 └── ets/               # ETS-specific lowering
     ├── *Lowering.cpp/h    # Literals, lambda, enum, optional, rest/spread, boxing, etc.
-    ├── *Phase.cpp/h      # CFG build, destructuring, decl gen, primitive conversion, etc.
+    ├── *Phase.cpp/h      # Destructuring, decl gen, primitive conversion, etc.
     ├── topLevelStmts/    # Top-level statement handling
     └── Other helpers (capturedVariables, boxingForLocals, etc.)
 ```
@@ -53,7 +53,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 
 - **Phase**: Each phase is an **AST transformer**: input AST → (transform) → output AST. An ordered sequence of phases lowers high-level AST to a lower-level form.
 - **Execution**: Precondition → Perform → Postcondition. Ensures the phase can run and its output is valid for the next phase or compiler/core.
-- **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection, restructuring, CFG using type info).
+- **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection and restructuring using type info).
 - **By role**: Core (TopLevelStatements, InitScopesPhaseETS, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering, SpreadConstructionPhase, …); code injection (ObjectLiteralLowering, UnboxPhase, UnionLowering, …); restructuring (LambdaConversionPhase, AsyncMethodLowering, GenericBridgesPhase, …).
 - **Plugins**: plugins-after-parse, plugins-after-bind, plugins-after-check, plugins-after-lowering.
 - **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`;
@@ -80,7 +80,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 
 - **Phase ordering**: Pre-checker and post-checker phases; order and dependencies via phase/checkerPhase.
 - **High-level → low-level**: AST-to-AST transforms (desugaring, lambda, literals, rest/spread, optional args, enum, record, generic bridges).
-- **CFG and scope**: Post-checker phases (cfgBuilderPhase, scopesInit, savedBindingsCtx) feed compiler/core for register allocation and emission.
+- **Scope**: Scope initialization phases (scopesInit, savedBindingsCtx) feed compiler/core for register allocation and emission.
 
 ## Dependencies
 

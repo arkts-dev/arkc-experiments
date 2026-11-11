@@ -106,8 +106,6 @@ public:
 
     template <typename T>
     static bool IsInteger(double number);
-    static bool IsIndex(double number);
-    static int64_t GetIndex(const util::StringView &str);
 
     static std::string ToString(double number);
     static util::StringView ToStringView(ArenaAllocator *allocator, double number);
@@ -151,12 +149,10 @@ public:
     static const ir::ClassStaticBlock *GetContainingClassStaticBlock(const ir::AstNode *node);
     static const ir::ScriptFunction *GetContainingFunction(const ir::AstNode *node);
     static const ir::ClassDefinition *GetClassDefinition(const ir::ScriptFunction *node);
-    static bool IsSpecialPropertyKey(const ir::Expression *expr);
     static bool IsConstantPropertyKey(const ir::Expression *expr, bool isComputed);
     [[nodiscard]] static bool IsErrorPlaceHolder(ir::Identifier const *ident, bool isNull = false) noexcept;
     [[nodiscard]] static bool IsGlobalClass(ir::AstNode const *node) noexcept;
     [[nodiscard]] static bool IsETSMethodType(checker::Type const *type) noexcept;
-    static compiler::Literal ToConstantLiteral(const ir::Expression *expr);
     static bool IsBindingPattern(const ir::AstNode *node);
     static bool IsPattern(const ir::AstNode *node);
     static std::vector<ir::Identifier *> CollectBindingNames(varbinder::VarBinder *vb, ir::Expression *node);
@@ -179,9 +175,7 @@ public:
     static checker::ETSObjectType const *ContainingClass(const ir::AstNode *ast);
     // Note: run varbinder and checker on the new node generated in lowering phases (without
     // ClearTypesVariablesAndScopes)
-    static void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node);
 
-    static bool IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *checker);
 
     template <typename T, typename V>
     static ArenaVector<T *> ConvertVector(const ArenaVector<V *> &src)
@@ -210,7 +204,6 @@ public:
     template <typename... Elements>
     static std::string AppendAll(Elements &&...elems);
 
-    static std::pair<std::string_view, std::string_view> SplitSignature(std::string_view signature);
 
     static std::vector<std::string> const &StdLib();
     static bool IsStdLib(const parser::Program *program);
@@ -219,7 +212,6 @@ public:
                                                                checker::Type *const type);
 
     [[nodiscard]] static bool TypeContainsParameterUnderInference(checker::Type const *type);
-    [[nodiscard]] static util::UString EscapeHTMLString(ArenaAllocator *allocator, std::string_view const str);
     [[nodiscard]] static ir::AstNode *DerefETSTypeReference(ir::AstNode *node);
 
     static std::vector<std::string> Split(const std::string &str, char delimiter);

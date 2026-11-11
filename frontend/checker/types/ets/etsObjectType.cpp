@@ -103,27 +103,6 @@ varbinder::LocalVariable *ETSObjectType::SearchOwnMethod(util::StringView name, 
     return nullptr;
 }
 
-varbinder::LocalVariable *ETSObjectType::SearchBaseFieldsDecls(util::StringView name, PropertySearchFlags flags) const
-{
-    if ((flags & PropertySearchFlags::SEARCH_IN_BASE) == 0 ||
-        (flags & (PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL)) == 0) {
-        return nullptr;
-    }
-
-    constexpr auto FIELD_DECL_FLAGS =
-        PropertySearchFlags::SEARCH_INSTANCE_FIELD | PropertySearchFlags::SEARCH_STATIC_FIELD |
-        PropertySearchFlags::SEARCH_INSTANCE_DECL | PropertySearchFlags::SEARCH_STATIC_DECL;
-    const auto fieldDeclFlags =
-        static_cast<PropertySearchFlags>(flags & FIELD_DECL_FLAGS) | PropertySearchFlags::SEARCH_IN_BASE;
-
-    for (auto type = SuperType(); type != nullptr; type = type->SuperType()) {
-        if (auto *res = type->SearchFieldsDecls(name, fieldDeclFlags); res != nullptr) {
-            return res;
-        }
-    }
-
-    return nullptr;
-}
 
 varbinder::LocalVariable *ETSObjectType::SearchMethods(util::StringView name, PropertySearchFlags flags) const
 {

@@ -37,7 +37,6 @@
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/constructorInitLowering.h"
 #include "compiler/lowering/ets/conditionalSimplifyLowering.h"
-#include "compiler/lowering/ets/cfgBuilderPhase.h"
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
@@ -132,7 +131,6 @@ std::vector<Phase *> GetETSPhaseList()
         new PluginPhase {g_pluginsAfterBind, ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
         new CapturedVariables,
         new SetJumpTargetPhase,
-        new CFGBuilderPhase,
         new AnnotationCopyLowering,
         // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         new CheckerPhase,

@@ -45,7 +45,6 @@ class FunctionScope;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::compiler {
-class CFG;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::checker {
@@ -458,8 +457,6 @@ public:
 #endif
     }
 
-    compiler::CFG *GetCFG();
-    const compiler::CFG *GetCFG() const;
 
     ArenaMap<int32_t, varbinder::VarBinder *> &VarBinders()
     {
@@ -502,7 +499,6 @@ private:
     ETSNolintsCollectionMap etsnolintCollection_;
     util::ModuleInfo moduleInfo_;
     lexer::SourcePosition packageStartPosition_ {};
-    compiler::CFG *cfg_;
 
     // NOTE(dkofanov): externalSources_ are stored only in main program. This field should be moved to
     // 'public_lib::Context'.

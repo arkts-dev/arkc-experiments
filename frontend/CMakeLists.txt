@@ -269,14 +269,12 @@ set(ES2PANDA_LIB_SRC
   varbinder/TypedBinder.cpp
   varbinder/ETSBinder.cpp
   varbinder/varbinder.cpp
-  varbinder/declaration.cpp
   varbinder/recordTable.cpp
   varbinder/scope.cpp
   varbinder/variable.cpp
   compiler/base/catchTable.cpp
   compiler/base/condition.cpp
   compiler/base/lreference.cpp
-  compiler/core/CFG.cpp
   compiler/core/codeGen.cpp
   compiler/core/compileJob.cpp
   compiler/core/compileQueue.cpp
@@ -293,9 +291,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/ETSemitter.cpp
   compiler/core/ETSGen.cpp
   compiler/core/ETSfunction.cpp
-  compiler/core/switchBuilder.cpp
   compiler/core/targetTypeContext.cpp
-  compiler/core/vReg.cpp
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
   compiler/lowering/scopesInit/scopesInitPhase.cpp
@@ -313,7 +309,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/arrayLiteralLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
   compiler/lowering/ets/capturedVariables.cpp
-  compiler/lowering/ets/cfgBuilderPhase.cpp
   compiler/lowering/ets/destructuringPhase.cpp
   compiler/lowering/ets/constantExpressionLowering.cpp
   compiler/lowering/ets/conditionalSimplifyLowering.cpp
@@ -375,7 +370,6 @@ set(ES2PANDA_LIB_SRC
   ir/astDump.cpp
   ir/srcDump.cpp
   ir/astNode.cpp
-  ir/irnode.cpp
   ir/typeNode.cpp
   ir/opaqueTypeNode.cpp
   ir/brokenTypeNode.cpp
@@ -404,7 +398,6 @@ set(ES2PANDA_LIB_SRC
   ir/expressions/functionExpression.cpp
   ir/expressions/identifier.cpp
   ir/expressions/dummyNode.cpp
-  ir/expressions/literal.cpp
   ir/expressions/literals/bigIntLiteral.cpp
   ir/expressions/literals/booleanLiteral.cpp
   ir/expressions/literals/charLiteral.cpp
@@ -429,7 +422,6 @@ set(ES2PANDA_LIB_SRC
   ir/module/importDefaultSpecifier.cpp
   ir/module/importNamespaceSpecifier.cpp
   ir/module/importSpecifier.cpp
-  ir/statement.cpp
   ir/statements/annotationDeclaration.cpp
   ir/statements/annotationUsage.cpp
   ir/statements/blockStatement.cpp
@@ -525,7 +517,6 @@ set(ES2PANDA_LIB_SRC
   checker/ETSAnalyzerHelpers.cpp
   checker/ETSAnalyzerUnreachable.cpp
   checker/ETSchecker.cpp
-  checker/typeChecker/TypeChecker.cpp
   checker/ets/aliveAnalyzer.cpp
   checker/ets/etsWarningAnalyzer.cpp
   checker/ets/arithmetic.cpp
@@ -544,7 +535,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/typeRelationContext.cpp
   checker/ets/unboxingConverter.cpp
   checker/ets/utilityTypeHandlers.cpp
-  checker/ets/wideningConverter.cpp
   checker/types/signature.cpp
   checker/types/type.cpp
   checker/types/typeRelation.cpp

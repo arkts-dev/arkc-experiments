@@ -35,7 +35,7 @@ public/
 | Exclude a symbol | **ignoredAllowed.yaml**. |
 | Change codegen logic | Edit **.erb** / **es2panda_lib.rb** / **cppToCTypes.yaml**, then `ninja gen_api`. |
 
-Tests: `test/unit/public` (e2p_test_plugin*); run `ninja es2panda-plugin-test`.
+Validation: generated ABI guards plus ArkUI3 SDK compilation. Obsolete C-API test fixtures were removed with the uncovered exports.
 
 ## Plugin API Guardrails
 

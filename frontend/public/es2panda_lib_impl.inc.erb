@@ -112,6 +112,7 @@ end %>::<%= name %>::<%= flag %>:
     }
 
 % Es2pandaLibApi::ast_nodes&.each do |ast_node|
+% next unless Es2pandaLibApi.abi_enabled?("Is#{ast_node}")
 % if ast_node != "AstNode" && ast_node != "TypeNode"
 IS(<%= ast_node %>, <%= ast_node %>)
 % end
@@ -128,6 +129,7 @@ IS(<%= ast_node %>, <%= ast_node %>)
     }
 
 % Es2pandaLibApi::scopes&.each do |scope|
+% next unless Es2pandaLibApi.abi_enabled?("ScopeIs#{scope}")
 % if scope != "Scope"
 IS(<%= scope %>, <%= scope %>)
 % end
@@ -144,6 +146,7 @@ IS(<%= scope %>, <%= scope %>)
     }
 
 % Es2pandaLibApi::ast_types&.each do |type|
+% next unless Es2pandaLibApi.abi_enabled?("TypeIs#{type}")
 % if type != "Type"
 IS(<%= type %>, <%= type %>)
 % end
@@ -160,6 +163,7 @@ IS(<%= type %>, <%= type %>)
     }
 
 % Es2pandaLibApi::ast_variables&.each do |variable|
+% next unless Es2pandaLibApi.abi_enabled?("VariableIs#{variable[1]}")
 % if variable[1] != "Variable"
 IS(<%= variable[1] %>, <%= variable[1] %>)
 % end
@@ -167,30 +171,12 @@ IS(<%= variable[1] %>, <%= variable[1] %>)
 
 #undef IS
 
-// NOLINTNEXTLINE(readability-function-size)
-char const *AstNodeName(es2panda_AstNode *ast)
-{
-% Es2pandaLibApi::ast_nodes&.each do |ast_node|
-% unless ["AstNode", "Expression", "Statement", "TypeNode"].include?(ast_node)
-    if(Is<%= ast_node %>(ast)) {
-        return "<%= ast_node %>";
-    }
-% end
-% end
-    if(IsExpression(ast)) {
-        return "Expression";
-    }
-    if(IsStatement(ast)) {
-        return "Statement";
-    }
-    return "Unknown AstNode";
-}
-
 // NOLINTBEGIN(performance-for-range-copy, readability-identifier-naming)
 % Es2pandaLibApi::classes&.each do |namespaceName, namespaceClasses|
 % namespaceClasses&.each do |className, classData|
 
 % classData.class_constructors&.each_with_index do |constructor, index|
+% if Es2pandaLibApi.abi_enabled?("Create" + className + constructor["overload"])
 /* <%= constructor["raw_decl"] %> */
 extern "C" <%= classData.constructor_type().lib_type_to_str()
 %>Create<%= className + constructor["overload"]
@@ -218,7 +204,8 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 % end
 }
 
-% if classData.updater_allowed()
+% end # Create export
+% if classData.updater_allowed() && Es2pandaLibApi.abi_enabled?("Update" + className + constructor["overload"])
 
 /* Updater */
 extern "C" <%= classData.constructor_type().lib_type_to_str()
@@ -285,6 +272,7 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 % end   # constructors end
 
 % classData.class_methods&.each_with_index do |method_info, index|
+% next unless Es2pandaLibApi.abi_enabled?(className + method_info["overload_name"])
 /* <%= method_info["raw_decl"] %> */
 extern "C" <%= method_info["return_type"].lib_type_to_str %><%= Es2pandaLibApi.abi_export_name(className + method_info["overload_name"])
 %>([[maybe_unused]] es2panda_Context *context<%= if classData.call_cast["call_var_str"]
@@ -314,6 +302,7 @@ method_info["args"]&.map { |arg| if arg.lib_args_to_str.strip() != "" then
 % Es2pandaLibApi::structs&.each do |structName, structData|
 
 % structData.struct_getters&.each_with_index do |method_info, index|
+% next unless Es2pandaLibApi.abi_enabled?(structName + method_info["name"])
 extern "C" <%= method_info["return_type"].lib_type_to_str %><%= structName + method_info["name"]
 %>([[maybe_unused]] es2panda_Context *context<%= if structData.call_cast["call_var_str"]
 then structData.call_cast["call_var_str"] end %>/*return_args:*/<%= method_info["return_arg_to_str"] %>)
