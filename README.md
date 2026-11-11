@@ -126,3 +126,5 @@ Both stackless and stackful frontend paths are required retention exceptions eve
 ## Frontend CI and compatibility
 
 Uncovered frontend C-API exports and their C-API test fixtures were retired using the ArkUI3/interpreter coverage snapshot. The CFG dump subsystem and `--dump-cfg` option were removed. The runner `recheck` suite depended on the retired C-API test plugin and was removed with it.
+
+Run `./ci.sh --frontend` for frontend CI: FastVerify with profile collection disabled, retained native frontend tests/ABI guards, all selected ETS runner suites with interpreter execution, and every ArkUI3 compile/test target. CTS runs once in interpreter mode. ArkUI3 targets are compiled and packaged; host integration execution remains in the original full CI profile. The frontend and functional suites run first, followed by a clean ArkUI3 build and interpreter CTS. Reports: `build/ci-frontend/status.tsv`.
