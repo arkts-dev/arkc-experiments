@@ -88,7 +88,6 @@ function(ets2panda_add_gtest TARGET)
                 ${ES2PANDA_ROOT}/test/utils/ast_verifier_test.cpp
                 ${ES2PANDA_ROOT}/test/utils/metadata_test.cpp
                 ${ES2PANDA_ROOT}/test/utils/checker_test.cpp
-                ${ES2PANDA_ROOT}/test/utils/plugin_conversion_rule_test.cpp
                 ${ES2PANDA_ROOT}/test/utils/panda_executable_path_getter.cpp
                 ${ARG_CPP_SOURCES}
             LIBRARIES
