@@ -42,8 +42,9 @@ Type *ETSEnumType::Underlying() const
     return SuperType()->TypeArguments()[0];
 }
 
-static void SetGenerateValueOfFlag(TypeRelation *relation)
+void ETSEnumType::SetGenerateValueOfFlag(TypeRelation *relation)
 {
+    PreventRelationCaching(relation);
     if (relation->GetNode() == nullptr) {
         return;
     }
@@ -72,9 +73,7 @@ bool ETSStringEnumType::AssignmentSource(TypeRelation *relation, Type *target)
         result = true;
     } else if (target->IsETSStringType()) {
         result = true;
-        if (relation->GetNode() != nullptr) {
-            SetGenerateValueOfFlag(relation);
-        }
+        SetGenerateValueOfFlag(relation);
     } else if (target->IsETSUnionType()) {
         auto &unionConstituentTypes = target->AsETSUnionType()->ConstituentTypes();
         for (auto *constituentType : unionConstituentTypes) {

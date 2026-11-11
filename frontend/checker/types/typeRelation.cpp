@@ -29,6 +29,51 @@ static bool IsUnresolvedRecursiveAlias(Type const *type)
     return type->IsETSTypeAliasType() && type->AsETSTypeAliasType()->IsUnresolvedRecursive();
 }
 
+// A completed subquery may still rely on an active proof assumption or an expression effect.
+// Propagate that dependency to enclosing queries without disabling unrelated cache entries.
+class TypeRelation::CacheScope final {
+public:
+    explicit CacheScope(TypeRelation *relation) : relation_(relation), parent_(relation->cacheScope_)
+    {
+        relation_->cacheScope_ = this;
+    }
+
+    ~CacheScope()
+    {
+        relation_->cacheScope_ = parent_;
+        if (!cacheable_ && parent_ != nullptr) {
+            parent_->cacheable_ = false;
+        }
+    }
+
+    NO_COPY_SEMANTIC(CacheScope);
+    NO_MOVE_SEMANTIC(CacheScope);
+
+    void Publish(RelationHolder &holder, RelationHolder::RelationKey const &key, RelationResult result) const
+    {
+        if (cacheable_) {
+            holder.Insert(key, {result});
+        }
+    }
+
+    void PreventCaching()
+    {
+        cacheable_ = false;
+    }
+
+private:
+    TypeRelation *relation_;
+    CacheScope *parent_;
+    bool cacheable_ {true};
+};
+
+void TypeRelation::PreventCaching() const
+{
+    if (cacheScope_ != nullptr) {
+        cacheScope_->PreventCaching();
+    }
+}
+
 ArenaAllocator *TypeRelation::Allocator()
 {
     return checker_->ProgramAllocator();
@@ -64,6 +109,7 @@ bool TypeRelation::CheckTypeParameterConstraints(ArenaVector<Type *> const &type
     }
 
     if (paramNumber > 0U) {
+        PreventCaching();
         for (std::size_t i = 0U; i < paramNumber; ++i) {
             auto const *const c1 = typeParameters1[i]->AsETSTypeParameter()->GetConstraintType();
             auto const *const c2 = typeParameters2[i]->AsETSTypeParameter()->GetConstraintType();
@@ -77,6 +123,7 @@ bool TypeRelation::CheckTypeParameterConstraints(ArenaVector<Type *> const &type
 
 bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
 {
+    CacheScope cacheScope(this);
     if (source == nullptr || target == nullptr) {
         return Result(false);
     }
@@ -89,6 +136,7 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
     auto const reversePair = RelationHolder::MakeTypePair(target->Id(), source->Id());
     // Recursive types are equal coinductively: reaching the same proof obligation closes the cycle.
     if (IsIdenticalRelationInProgress(key.typeIds) || IsIdenticalRelationInProgress(reversePair)) {
+        PreventCaching();
         return Result(true);
     }
 
@@ -103,7 +151,7 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
             source->Identical(this, target);
         }
         if (IsTrue() || (!IsUnresolvedRecursiveAlias(source) && !IsUnresolvedRecursiveAlias(target))) {
-            checker_->IdenticalResults().Insert(key, {result_});
+            cacheScope.Publish(checker_->IdenticalResults(), key, result_);
         }
         identicalRelationStack_.pop_back();
     }
@@ -150,6 +198,7 @@ bool TypeRelation::SignatureIsCoveredBy(Signature *super, Signature *sub)
 
 bool TypeRelation::IsAssignableTo(Type *source, Type *target)
 {
+    CacheScope cacheScope(this);
     if (source == target) {
         return Result(true);
     }
@@ -172,7 +221,7 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
 
         if (result_ != RelationResult::FALSE && IsIdenticalTo(source, target)) {
             if (cacheable) {
-                checker_->AssignableResults().Insert(key, {result_});
+                cacheScope.Publish(checker_->AssignableResults(), key, result_);
             }
             return true;
         }
@@ -188,7 +237,7 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
         }
 
         if (cacheable) {
-            checker_->AssignableResults().Insert(key, {result_});
+            cacheScope.Publish(checker_->AssignableResults(), key, result_);
         }
     }
 
@@ -197,6 +246,7 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
 
 bool TypeRelation::IsComparableTo(Type *source, Type *target)
 {
+    CacheScope cacheScope(this);
     auto const key = CacheKey(source, target, flags_);
     result_ = CacheLookup(key, checker_->ComparableResults());
     ES2PANDA_ASSERT(source != nullptr);
@@ -209,7 +259,7 @@ bool TypeRelation::IsComparableTo(Type *source, Type *target)
         result_ = RelationResult::FALSE;
         target->Compare(this, source);
         ES2PANDA_ASSERT(source != nullptr);
-        checker_->ComparableResults().Insert(key, {result_});
+        cacheScope.Publish(checker_->ComparableResults(), key, result_);
     }
 
     return result_ == RelationResult::TRUE;
@@ -217,6 +267,7 @@ bool TypeRelation::IsComparableTo(Type *source, Type *target)
 
 bool TypeRelation::IsCastableTo(Type *const source, Type *const target)
 {
+    CacheScope cacheScope(this);
     // Uncheckedness is this query's output; do not use a previous cast's output as a cache input.
     auto const key =
         CacheKey(source, target, static_cast<TypeRelationFlag>(flags_ & ~TypeRelationFlag::UNCHECKED_CAST));
@@ -236,7 +287,7 @@ bool TypeRelation::IsCastableTo(Type *const source, Type *const target)
         }
 
         if (cacheable && UncheckedCast() && !node_->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
-            checker_->UncheckedCastableResult().Insert(key, {result_});
+            cacheScope.Publish(checker_->UncheckedCastableResult(), key, result_);
         }
 
         return true;
@@ -317,7 +368,7 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
     return res;
 }
 
-static bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)
+bool TypeRelation::CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)
 {
     if (super->IsETSPrimitiveType() == sub->IsETSPrimitiveType()) {
         return true;
@@ -326,11 +377,12 @@ static bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)
     auto *const primitive = super->IsETSPrimitiveType() ? super : sub;
     auto *const reference = super->IsETSPrimitiveType() ? sub : super;
 
-    return primitive->IsETSVoidType() && reference->PossiblyETSUndefined();
+    return primitive->IsETSVoidType() && Type::PossiblyETSUndefinedInRelation(reference, this);
 }
 
 bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
 {
+    CacheScope cacheScope(this);
     if (LIKELY(super == sub)) {
         return Result(true);
     }
@@ -352,7 +404,7 @@ bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
             }
         }
 
-        checker_->SupertypeResults().Insert(key, {result_});
+        cacheScope.Publish(checker_->SupertypeResults(), key, result_);
     }
 
     return result_ == RelationResult::TRUE;
@@ -399,6 +451,7 @@ void TypeRelation::RaiseError(const diagnostic::DiagnosticKind &kind, const lexe
 void TypeRelation::RaiseError(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &list,
                               const lexer::SourcePosition &loc) const
 {
+    PreventCaching();
     checker_->LogError(kind, list, loc);
 }
 }  // namespace ark::es2panda::checker

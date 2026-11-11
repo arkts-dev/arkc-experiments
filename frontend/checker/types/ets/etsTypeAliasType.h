@@ -97,6 +97,7 @@ private:
     bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
                             const Substitution *const substitution);
     Type *GetIdenticalTarget(TypeRelation *relation);
+    bool CanExpandRelation(TypeRelation *relation);
 
     bool IsArgumentsIdentical(TypeRelation *relation, Type *other);
 

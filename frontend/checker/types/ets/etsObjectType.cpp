@@ -1083,6 +1083,8 @@ void ETSObjectType::Cast(TypeRelation *const relation, Type *const target)
             return;
         }
 
+        // Apparent-type expansion can read mutable constraints through parameter wrappers and aliases.
+        PreventRelationCaching(relation);
         auto *checker = relation->GetChecker()->AsETSChecker();
         for (std::size_t i = 0U; i < TypeArguments().size(); ++i) {
             auto *sourceTypeArgument = checker->GetApparentType(TypeArguments()[i]);

@@ -112,12 +112,22 @@ bool ETSTypeAliasType::IsArgumentsIdentical(TypeRelation *relation, Type *other)
     return true;
 }
 
+bool ETSTypeAliasType::CanExpandRelation(TypeRelation *relation)
+{
+    if (targetType_ == nullptr) {
+        PreventRelationCaching(relation);
+        return false;
+    }
+    return relation->IsAtTypeDepthLimit(GetBaseType());
+}
+
 Type *ETSTypeAliasType::GetIdenticalTarget(TypeRelation *relation)
 {
     if (targetType_ != nullptr) {
         return targetType_;
     }
 
+    PreventRelationCaching(relation);
     if ((relation->GetTypeRelationFlags() &
          (TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | TypeRelationFlag::IN_CASTING_CONTEXT)) == 0) {
         return nullptr;
@@ -161,7 +171,7 @@ void ETSTypeAliasType::AssignmentTarget(TypeRelation *relation, Type *source)
         relation->IsIdenticalTo(this, source);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsAssignableTo(source, targetType_);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -174,7 +184,7 @@ bool ETSTypeAliasType::AssignmentSource(TypeRelation *relation, Type *target)
         relation->IsIdenticalTo(target, this);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsAssignableTo(targetType_, target);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -189,7 +199,7 @@ void ETSTypeAliasType::Cast(TypeRelation *const relation, Type *const target)
         relation->IsIdenticalTo(this, target);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         targetType_->Cast(relation, target);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -202,7 +212,7 @@ void ETSTypeAliasType::CastTarget(TypeRelation *relation, Type *source)
         relation->IsIdenticalTo(this, source);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         targetType_->CastTarget(relation, source);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -215,7 +225,7 @@ void ETSTypeAliasType::IsSupertypeOf(TypeRelation *relation, Type *source)
         relation->IsIdenticalTo(this, source);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsSupertypeOf(targetType_, source);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -228,7 +238,7 @@ void ETSTypeAliasType::IsSubtypeOf(TypeRelation *relation, Type *target)
         relation->IsIdenticalTo(this, target);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsSupertypeOf(target, targetType_);
         relation->DecreaseTypeRecursionCount(GetBaseType());

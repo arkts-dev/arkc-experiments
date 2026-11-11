@@ -194,8 +194,7 @@ void ETSUnionType::Identical(TypeRelation *relation, Type *other)
 
 static void AmbiguousUnionOperation(TypeRelation *relation)
 {
-    auto checker = relation->GetChecker()->AsETSChecker();
-    checker->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
+    relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
     conversion::Forbidden(relation);
 }
 

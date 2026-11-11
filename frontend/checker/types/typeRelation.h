@@ -236,7 +236,12 @@ public:
         constexpr auto MAX_RECURSIVE_TYPE_INST = 2;
         std::lock_guard<std::mutex> lock(mtx_);
         const auto foundType = instantiationRecursionMap_.find(type);
-        return foundType == instantiationRecursionMap_.end() ? true : (foundType->second < MAX_RECURSIVE_TYPE_INST);
+        bool const canExpand =
+            foundType == instantiationRecursionMap_.end() || foundType->second < MAX_RECURSIVE_TYPE_INST;
+        if (!canExpand) {
+            PreventCaching();
+        }
+        return canExpand;
     }
 
     void DecreaseTypeRecursionCount(Type *const type)
@@ -316,12 +321,18 @@ public:
 
     friend class SavedTypeRelationFlagsContext;
     friend class TypeRelationContext;
+    friend class Type;
 
 private:
+    class CacheScope;
+    void PreventCaching() const;
+    bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub);
+
     RelationHolder::RelationKey CacheKey(Type const *source, Type const *target, TypeRelationFlag flags) const;
     static RelationResult CacheLookup(RelationHolder::RelationKey const &key, RelationHolder const &holder);
     bool IsIdenticalRelationInProgress(uint64_t typePair) const;
 
+    CacheScope *cacheScope_ {nullptr};
     std::mutex mtx_;
     Checker *checker_;
     RelationResult result_ {};

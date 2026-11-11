@@ -24,6 +24,9 @@
 #include "checker/types/ets/etsArrayType.h"
 #include "checker/types/ets/etsResizableArrayType.h"
 #include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/etsTypeAliasType.h"
+#include "checker/types/ets/etsTypeParameter.h"
+#include "ir/expressions/conditionalExpression.h"
 #include "checker/types/ets/intType.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/identifier.h"
@@ -219,6 +222,169 @@ TEST_F(CheckerTest, ConversionOutcomesDoNotOverwriteCallerState)
     EXPECT_EQ(relation->GetNode(), nullptr);
     EXPECT_FALSE(relation->InAssignmentContext());
     EXPECT_FALSE(relation->IsTrue());
+}
+
+TEST_F(CheckerTest, RelationRechecksNestedInferenceAndConstraints)
+{
+    auto *relation = Checker()->Relation();
+    auto *nullType = Checker()->GlobalETSNullType();
+    auto *undefinedType = Checker()->GlobalETSUndefinedType();
+    auto *parameter = Allocator()->New<checker::ETSTypeParameter>(nullptr, nullType);
+    auto *provisionalArray = Allocator()->New<checker::ETSArrayType>(parameter);
+    auto *undefinedArray = Allocator()->New<checker::ETSArrayType>(undefinedType);
+
+    parameter->SetUnderInference(true);
+    EXPECT_TRUE(relation->IsSupertypeOf(undefinedArray, provisionalArray));
+    parameter->SetUnderInference(false);
+    EXPECT_FALSE(relation->IsSupertypeOf(undefinedArray, provisionalArray));
+    parameter->SetConstraintType(undefinedType);
+    EXPECT_TRUE(relation->IsSupertypeOf(undefinedArray, provisionalArray));
+    parameter->SetConstraintType(nullType);
+    EXPECT_FALSE(relation->IsSupertypeOf(undefinedArray, provisionalArray));
+}
+
+TEST_F(CheckerTest, RelationRechecksInferenceAfterNegativeResult)
+{
+    auto *relation = Checker()->Relation();
+    auto *parameter = Allocator()->New<checker::ETSTypeParameter>(nullptr, Checker()->GlobalETSNullType());
+    auto *dependent = Allocator()->New<checker::ETSArrayType>(parameter);
+    auto *undefinedArray = Allocator()->New<checker::ETSArrayType>(Checker()->GlobalETSUndefinedType());
+    EXPECT_FALSE(relation->IsSupertypeOf(undefinedArray, dependent));
+    parameter->SetUnderInference(true);
+    EXPECT_TRUE(relation->IsSupertypeOf(undefinedArray, dependent));
+    parameter->SetUnderInference(false);
+    EXPECT_FALSE(relation->IsSupertypeOf(undefinedArray, dependent));
+}
+
+TEST_F(CheckerTest, RelationDoesNotPublishIncompleteAliasDependencies)
+{
+    auto *relation = Checker()->Relation();
+    auto *alias = Checker()->CreateETSTypeAliasType("Pending", nullptr, true);
+    auto *pendingArray = Allocator()->New<checker::ETSArrayType>(alias);
+    auto *nullArray = Allocator()->New<checker::ETSArrayType>(Checker()->GlobalETSNullType());
+    EXPECT_FALSE(relation->IsIdenticalTo(nullArray, pendingArray));
+    EXPECT_FALSE(relation->IsSupertypeOf(nullArray, pendingArray));
+    alias->SetTargetType(Checker()->GlobalETSNullType());
+    EXPECT_TRUE(relation->IsIdenticalTo(nullArray, pendingArray));
+    EXPECT_TRUE(relation->IsSupertypeOf(nullArray, pendingArray));
+}
+
+TEST_F(CheckerTest, RelationDoesNotPublishDependentRecursiveProof)
+{
+    InitializeChecker("relation_recursive_proof.ets", "function main() {}");
+    auto makeAlias = [this](util::StringView name) {
+        return Checker()->CreateETSTypeAliasType(name, Allocator()->New<ir::Identifier>(Allocator()), true);
+    };
+    auto *a = makeAlias("A");
+    auto *b = makeAlias("B");
+    auto *c = makeAlias("C");
+    auto *d = makeAlias("D");
+    c->SetTargetType(Allocator()->New<checker::ETSArrayType>(a));
+    d->SetTargetType(Allocator()->New<checker::ETSArrayType>(b));
+    a->SetTargetType(
+        Checker()->CreateETSTupleType(std::vector<checker::Type *> {c, Checker()->GlobalETSNullType()}, false));
+    b->SetTargetType(
+        Checker()->CreateETSTupleType(std::vector<checker::Type *> {d, Checker()->GlobalETSUndefinedType()}, false));
+
+    auto *relation = Checker()->Relation();
+    // C/D provisionally close the A/B cycle before the second tuple elements reject A/B.
+    EXPECT_FALSE(relation->IsIdenticalTo(a, b));
+    EXPECT_FALSE(relation->IsIdenticalTo(c, d));
+    EXPECT_FALSE(relation->IsIdenticalTo(d, c));
+}
+
+TEST_F(CheckerTest, AliasUnionAssignmentReplaysEnumChildAnnotations)
+{
+    InitializeChecker("relation_enum_annotations.ets",
+                      "enum First { V = 'a' } enum Second { V = 'b' } function main() {}");
+    auto *first = FindClassType(Program()->VarBinder()->AsETSBinder(), "First");
+    auto *second = FindClassType(Program()->VarBinder()->AsETSBinder(), "Second");
+    ASSERT_NE(first, nullptr);
+    ASSERT_NE(second, nullptr);
+    ASSERT_TRUE(first->IsETSEnumType());
+    ASSERT_TRUE(second->IsETSEnumType());
+    auto *both = Checker()->CreateETSUnionType(std::vector<checker::Type *> {first, second});
+    ASSERT_TRUE(both->IsETSUnionType());
+    auto *alias = Checker()->CreateETSTypeAliasType("Both", nullptr, true);
+    alias->SetTargetType(both);
+    auto *target = Checker()->GlobalBuiltinETSStringType();
+    auto *relation = Checker()->Relation();
+    relation->SetNode(nullptr);
+    relation->SetFlags(checker::TypeRelationFlag::NONE);
+    // Even a query without an expression must not publish a fact that skips a later conversion effect.
+    EXPECT_TRUE(relation->IsAssignableTo(alias, target));
+    for (size_t i = 0; i < 2U; ++i) {
+        auto *left = Allocator()->New<ir::Identifier>(Allocator());
+        auto *right = Allocator()->New<ir::Identifier>(Allocator());
+        left->SetTsType(first);
+        right->SetTsType(second);
+        auto *conditional = Allocator()->New<ir::ConditionalExpression>(
+            Allocator()->New<ir::NullLiteral>(), left, right);
+        conditional->SetTsType(both);
+        relation->SetNode(conditional);
+        EXPECT_TRUE(relation->IsAssignableTo(alias, target));
+        EXPECT_TRUE(left->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF));
+        EXPECT_TRUE(right->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF));
+        EXPECT_FALSE(conditional->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF));
+    }
+    relation->SetNode(nullptr);
+}
+
+TEST_F(CheckerTest, AliasCastDoesNotCacheAwayEnumDiagnostics)
+{
+    InitializeChecker("relation_enum_diagnostics.ets", "enum Value { V = 'a' } function main() {}");
+    auto *value = FindClassType(Program()->VarBinder()->AsETSBinder(), "Value");
+    ASSERT_NE(value, nullptr);
+    ASSERT_TRUE(value->IsETSEnumType());
+    auto *alias = Checker()->CreateETSTypeAliasType("Alias", nullptr, true);
+    alias->SetTargetType(value);
+    auto *relation = Checker()->Relation();
+    auto &diagnostics = Checker()->DiagnosticEngine();
+    auto const before = diagnostics.Save()[util::DiagnosticType::SEMANTIC];
+    for (size_t i = 0; i < 2U; ++i) {
+        auto *node = Allocator()->New<ir::Identifier>(Allocator());
+        node->SetTsType(value);
+        node->SetStart(lexer::SourcePosition {Program()});
+        relation->SetNode(node);
+        relation->SetFlags(checker::TypeRelationFlag::IN_CASTING_CONTEXT);
+        EXPECT_TRUE(relation->IsCastableTo(alias, Checker()->GlobalBuiltinETSStringType()));
+        EXPECT_EQ(diagnostics.Save()[util::DiagnosticType::SEMANTIC], before + i + 1U);
+    }
+    relation->SetNode(nullptr);
+    relation->SetFlags(checker::TypeRelationFlag::NONE);
+}
+
+TEST_F(CheckerTest, RelationRechecksConstraintReadByVoidBoundary)
+{
+    auto *relation = Checker()->Relation();
+    auto *parameter = Allocator()->New<checker::ETSTypeParameter>(nullptr, Checker()->GlobalETSNullType());
+    auto *dependent = Allocator()->New<checker::ETSArrayType>(parameter);
+    auto *voidArray = Allocator()->New<checker::ETSArrayType>(Checker()->GlobalVoidType());
+    EXPECT_FALSE(relation->IsSupertypeOf(voidArray, dependent));
+    parameter->SetConstraintType(Checker()->GlobalETSUndefinedType());
+    EXPECT_TRUE(relation->IsSupertypeOf(voidArray, dependent));
+    parameter->SetConstraintType(Checker()->GlobalETSNullType());
+    EXPECT_FALSE(relation->IsSupertypeOf(voidArray, dependent));
+}
+
+TEST_F(CheckerTest, RelationStillReusesIndependentCompositeProofs)
+{
+    class ObservedArrayType final : public checker::ETSArrayType {
+    public:
+        explicit ObservedArrayType(checker::Type *element) : ETSArrayType(element) {}
+        void Identical(checker::TypeRelation *relation, checker::Type *other) override
+        {
+            ++identityCalls;
+            ETSArrayType::Identical(relation, other);
+        }
+        size_t identityCalls {0};
+    };
+    auto *left = Allocator()->New<checker::ETSArrayType>(Checker()->GlobalETSNullType());
+    auto *right = Allocator()->New<ObservedArrayType>(Checker()->GlobalETSNullType());
+    EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(left, right));
+    EXPECT_EQ(right->identityCalls, 1U);
+    EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(left, right));
+    EXPECT_EQ(right->identityCalls, 1U);
 }
 
 }  // namespace ark::es2panda

@@ -30,6 +30,7 @@ void ETSWildcardType::Identical(TypeRelation *relation, [[maybe_unused]] Type *o
 
 bool ETSWildcardType::AssignmentSource(TypeRelation *relation, Type *target)
 {
+    PreventRelationCaching(relation);
     relation->Result(false);
     return relation->IsSupertypeOf(target, GetUnderlying()->GetConstraintType());
 }
@@ -41,6 +42,7 @@ void ETSWildcardType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] 
 
 void ETSWildcardType::Cast(TypeRelation *relation, Type *target)
 {
+    PreventRelationCaching(relation);
     relation->Result(false);
     relation->IsCastableTo(GetUnderlying()->GetConstraintType(), target);
 }

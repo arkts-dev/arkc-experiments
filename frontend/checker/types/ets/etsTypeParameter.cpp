@@ -29,6 +29,7 @@ void ETSTypeParameter::ToString(std::stringstream &ss, bool precise) const
 
 void ETSTypeParameter::Identical(TypeRelation *relation, Type *other)
 {
+    PreventRelationCaching(relation);
     if (UnderInference() && !(other->IsETSTypeParameter() && other->AsETSTypeParameter()->UnderInference())) {
         // We are optimistically assuming the needed relation
         relation->Result(true);
@@ -42,11 +43,13 @@ void ETSTypeParameter::Identical(TypeRelation *relation, Type *other)
 
 bool ETSTypeParameter::AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target)
 {
+    PreventRelationCaching(relation);
     return relation->IsSupertypeOf(target, this->GetConstraintType());
 }
 
 void ETSTypeParameter::AssignmentTarget(TypeRelation *relation, Type *source)
 {
+    PreventRelationCaching(relation);
     if (source->IsETSTypeParameter() && source->AsETSTypeParameter()->GetOriginal() == GetOriginal()) {
         relation->Result(true);
         return;
@@ -80,6 +83,7 @@ void ETSTypeParameter::CastTarget(TypeRelation *relation, Type *source)
 
 void ETSTypeParameter::IsSupertypeOf(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
+    PreventRelationCaching(relation);
     if (UnderInference() && !(source->IsETSTypeParameter() && source->AsETSTypeParameter()->UnderInference())) {
         // We are optimistically assuming the needed relation
         relation->Result(true);
@@ -91,6 +95,7 @@ void ETSTypeParameter::IsSupertypeOf(TypeRelation *relation, [[maybe_unused]] Ty
 
 void ETSTypeParameter::IsSubtypeOf(TypeRelation *relation, Type *target)
 {
+    PreventRelationCaching(relation);
     if (UnderInference() && !(target->IsETSTypeParameter() && target->AsETSTypeParameter()->UnderInference())) {
         // We are optimistically assuming the needed relation
         relation->Result(true);

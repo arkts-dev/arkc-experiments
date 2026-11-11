@@ -49,7 +49,7 @@ bool ETSNonNullishType::AssignmentSource([[maybe_unused]] TypeRelation *relation
 void ETSNonNullishType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
 {
     if (!GetUnderlying()->IsETSTypeParameter()) {
-        if (source->PossiblyETSNullish()) {
+        if (PossiblyETSNullishInRelation(source, relation)) {
             relation->Result(false);
             return;
         }
@@ -89,7 +89,7 @@ void ETSNonNullishType::CastTarget(TypeRelation *relation, Type *source)
 
 void ETSNonNullishType::IsSupertypeOf([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    if (GetUnderlying()->IsETSTypeParameter() || source->PossiblyETSNullish()) {
+    if (GetUnderlying()->IsETSTypeParameter() || PossiblyETSNullishInRelation(source, relation)) {
         relation->Result(false);
         return;
     }
