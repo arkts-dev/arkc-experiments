@@ -16,6 +16,7 @@
 
 #include "checker/SemanticAnalyzer.h"
 #include "checker/checker.h"
+#include "checker/declarationTypeContext.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/astCompiler.h"
 #include "compiler/core/emitter.h"
@@ -230,6 +231,23 @@ TEST_F(GlobalObjectTypeTest, ContextReleasesOwnedCheckingRoots)
     compilation.ClearCheckers();
     auto *nextOperation = compilation.CreateChecker();
     EXPECT_EQ(nextOperation->IdenticalResults().Find(checker::RelationHolder::MakeKey(1U, 2U)), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
+{
+    InitializeChecker("_.ets", "class A { value: int = 1; }\n");
+    auto *source = FindClassType(Checker()->Binder(), "A")->AsObjectType();
+    checker::ObjectType representation(Allocator(), source->Name(), source->AssemblerName(),
+                                       source->GetDeclNode(), source->GetObjectFlags());
+    ASSERT_FALSE(representation.IsPropertiesInstantiated());
+    {
+        checker::DeclarationTypeContext query(Checker()->Relation(), &representation);
+        query.ResolveMembers();
+    }
+    ASSERT_TRUE(representation.IsPropertiesInstantiated());
+    auto *field = representation.GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(util::StringView("value"));
+    ASSERT_NE(field, nullptr);
+    EXPECT_TRUE(field->TsType()->IsIntType());
 }
 
 }  // namespace ark::es2panda

@@ -26,7 +26,7 @@
 
 namespace ark::es2panda::checker {
 class Checker;
-class Checker;
+class DeclarationTypeContext;
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
 
 inline constexpr auto *PARTIAL_CLASS_PREFIX = "%%partial-";
@@ -465,19 +465,10 @@ private:
     {
     }
 
-    template <typename MapFn>
-    void CopyPropertyGroup(PropertyType type, MapFn &&mapFn, const Substitution &subst) const;
+    friend class DeclarationTypeContext;
 
     /* Properties and construct signatures are instantiated lazily. */
-    void InstantiateProperties() const;
-    void CheckAndInstantiateProperties() const;
-    void EnsurePropertiesInstantiated() const
-    {
-        if (!propertiesInstantiated_) {
-            CheckAndInstantiateProperties();
-            propertiesInstantiated_ = true;
-        }
-    }
+    void EnsurePropertiesInstantiated() const;
     void EnsurePropertyMapInitialized(PropertyType type) const
     {
         auto index = static_cast<size_t>(type);

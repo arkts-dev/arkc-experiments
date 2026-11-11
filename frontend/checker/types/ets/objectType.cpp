@@ -19,6 +19,7 @@
 #include "objectType.h"
 
 #include "checker/checker.h"
+#include "checker/declarationTypeContext.h"
 #include "checker/types/ets/functionType.h"
 #include "checker/ets/conversion.h"
 
@@ -1322,34 +1323,6 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
     return copiedType;
 }
 
-static Type *SubstituteVariableType(TypeRelation *relation, const Substitution *substitution, Type *const varType)
-{
-    auto *substitutedType = varType->Substitute(relation, substitution);
-
-    if (varType->HasTypeFlag(TypeFlag::REQUIRED_TYPE_PARAMETER)) {
-        substitutedType = relation->GetChecker()->HandleRequiredType(substitutedType);
-    }
-
-    return substitutedType;
-}
-
-static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalVariable *prop, TypeRelation *relation,
-                                                               const Substitution *substitution)
-{
-    auto *const checker = relation->GetChecker();
-    auto *const varType = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
-    auto *const copiedPropType = SubstituteVariableType(relation, substitution, varType);
-    auto *const copiedProp = prop->Copy(checker->Allocator(), prop->Declaration());
-    // NOTE: some situation copiedPropType we get here are types cached in Checker,
-    // uncontrolled SetVariable will pollute the cache.
-    if (copiedPropType->Variable() == prop || copiedPropType->Variable() == nullptr) {
-        copiedPropType->SetVariable(copiedProp);
-    }
-    ES2PANDA_ASSERT(copiedProp != nullptr);
-    copiedProp->SetTsType(copiedPropType);
-    return copiedProp;
-}
-
 ObjectType const *ObjectType::GetConstOriginalBaseType() const noexcept
 {
     if (auto *baseIter = GetBaseType(); baseIter != nullptr) {
@@ -1520,64 +1493,14 @@ ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<
     return Substitute(relation, &substitution);
 }
 
-void ObjectType::CheckAndInstantiateProperties() const
+void ObjectType::EnsurePropertiesInstantiated() const
 {
-    auto *checker = relation_->GetChecker();
-    auto *declNode = GetDeclNode();
-    if (HasObjectFlag(ObjectFlags::BUILTIN_TYPE) && declNode == nullptr) {
-        declNode = SuperType()->GetDeclNode();
-    }
-    if (declNode == nullptr) {
-        ES2PANDA_ASSERT(checker->IsAnyError());
+    if (propertiesInstantiated_) {
         return;
     }
-
-    TypeStackElement tse {checker, this, {{diagnostic::CIRCULAR_DEPENDENCY, {this->Name()}}}, declNode->Start()};
-    if (tse.HasTypeError()) {
-        return;
-    }
-    InstantiateProperties();
-}
-
-template <typename MapFn>
-void ObjectType::CopyPropertyGroup(PropertyType type, MapFn &&mapFn, const Substitution &subst) const
-{
-    auto &srcMap = (baseType_->*mapFn)();
-    for (auto const &[_, prop] : srcMap) {
-        (void)_;
-        auto *copied = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        EnsurePropertyMapInitialized(type);
-        properties_[static_cast<size_t>(type)]->emplace(prop->Name(), copied);
-    }
-}
-
-void ObjectType::InstantiateProperties() const
-{
     ES2PANDA_ASSERT(relation_ != nullptr);
-    auto *checker = relation_->GetChecker();
-
-    if (baseType_ == nullptr || baseType_ == this) {
-        checker->ResolveDeclaredMembersOfObject(this);
-        return;
-    }
-
-    ES2PANDA_ASSERT(!propertiesInstantiated_);
-    declNode_->Check(checker);
-
-    auto subst = effectiveSubstitution_ == nullptr ? Substitution {}
-                                                   : Checker::ArenaSubstitutionToSubstitution(effectiveSubstitution_);
-
-    for (auto *const it : baseType_->ConstructSignatures()) {
-        auto *newSig = it->Substitute(relation_, &subst);
-        constructSignatures_.push_back(newSig);
-    }
-
-    CopyPropertyGroup(PropertyType::INSTANCE_FIELD, &ObjectType::InstanceFields, subst);
-    CopyPropertyGroup(PropertyType::STATIC_FIELD, &ObjectType::StaticFields, subst);
-    CopyPropertyGroup(PropertyType::INSTANCE_METHOD, &ObjectType::InstanceMethods, subst);
-    CopyPropertyGroup(PropertyType::STATIC_METHOD, &ObjectType::StaticMethods, subst);
-    CopyPropertyGroup(PropertyType::INSTANCE_DECL, &ObjectType::InstanceDecls, subst);
-    CopyPropertyGroup(PropertyType::STATIC_DECL, &ObjectType::StaticDecls, subst);
+    DeclarationTypeContext query(relation_, this);
+    query.ResolveMembers();
 }
 
 std::string ObjectType::NameToDescriptor(util::StringView name)
