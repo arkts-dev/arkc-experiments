@@ -19,6 +19,7 @@
 #include "checker.h"
 
 #include "public/public.h"
+#include "compiler/lowering/checkerPhase.h"
 #include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {
@@ -133,6 +134,19 @@ void Checker::SetProgram(parser::Program *program)
 varbinder::Binder *Checker::Binder() const
 {
     return varbinder_;
+}
+
+Checker *Checker::CurrentChecker()
+{
+    auto *compilation = varbinder_ != nullptr ? varbinder_->GetContext() : nullptr;
+    return compilation != nullptr ? compilation->GetChecker() : this;
+}
+
+bool Checker::IsCheckingPhase() const
+{
+    auto *phaseManager = varbinder_->GetContext()->phaseManager;
+    ES2PANDA_ASSERT(phaseManager != nullptr && phaseManager->IsInitialized());
+    return phaseManager->CurrentPhase()->Name() == compiler::CheckerPhase::NAME;
 }
 
 void Checker::SetAnalyzer(SemanticAnalyzer *analyzer)

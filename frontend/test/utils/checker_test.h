@@ -44,16 +44,12 @@ public:
     CheckerTest()
         : allocator_(ark::es2panda::EHeap::NewAllocator()),
           publicContext_ {std::make_unique<plib_alias::Context>()},
-          phaseManager_ {Allocator()},
           es2pandaPath_ {PandaExecutablePathGetter::Get()[0]},
           checker_(allocator_.get(), diagnosticEngine_)
     {
     }
 
-    ~CheckerTest() override
-    {
-        delete publicContext_->phaseManager;
-    }
+    ~CheckerTest() override = default;
 
     void EnableMetadataEmitting()
     {
@@ -127,7 +123,6 @@ public:
             RegSpiller regSpiller;
             auto allocator = ark::es2panda::ScopedAllocatorsManager::CreateAllocator();
             AstCompiler astcompiler;
-            compiler_alias::SetPhaseManager(context->phaseManager);
             CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
             FunctionEmitter funcEmitter(&cg, programElement);
             funcEmitter.Generate();
@@ -161,6 +156,9 @@ public:
         publicContext_->sourceFile = &unit.input;
         publicContext_->allocator = allocator_.get();
 
+        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get(), allocator_.get());
+        publicContext_->phaseManager = phaseManager_.get();
+
         auto parser = Parser(publicContext_.get(), static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
         publicContext_->parser = &parser;
 
@@ -173,8 +171,6 @@ public:
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
         parser_alias::ImportCache<parser_alias::CacheType::SOURCES>::ActivateCache();
-        auto phaseManager = new compiler_alias::PhaseManager(publicContext_.get(), allocator_.get());
-        publicContext_->phaseManager = phaseManager;
 
         parser.ParseGlobal();
         while (auto phase = publicContext_->phaseManager->NextPhase()) {
@@ -216,14 +212,15 @@ public:
         publicContext_->sourceFile = &unit.input;
         publicContext_->allocator = allocator_.get();
 
+        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get(), allocator_.get());
+        publicContext_->phaseManager = phaseManager_.get();
+
         auto parser = Parser(publicContext_.get(), static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
         publicContext_->parser = &parser;
 
         publicContext_->PushChecker(checker);
         auto analyzer = Analyzer(checker);
         checker->SetAnalyzer(&analyzer);
-        auto phaseManager = new compiler_alias::PhaseManager(publicContext_.get(), allocator_.get());
-        publicContext_->phaseManager = phaseManager;
         publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
 
         auto emitter = Emitter(publicContext_.get());
@@ -254,7 +251,7 @@ private:
     ark::es2panda::EHeap::Scope eheapScope_;
     std::unique_ptr<ark::es2panda::ArenaAllocator> allocator_;
     std::unique_ptr<plib_alias::Context> publicContext_;
-    ark::es2panda::compiler::PhaseManager phaseManager_;
+    std::unique_ptr<compiler_alias::PhaseManager> phaseManager_;
     std::string es2pandaPath_;
     util_alias::DiagnosticEngine diagnosticEngine_;
     checker_alias::Checker checker_;

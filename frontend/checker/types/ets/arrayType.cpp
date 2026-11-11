@@ -17,8 +17,6 @@
 
 #include "checker/checker.h"
 #include "checker/ets/conversion.h"
-#include "compiler/lowering/phase.h"
-#include "public/public.h"
 
 namespace ark::es2panda::checker {
 void ArrayType::ToString(std::stringstream &ss, bool precise) const
@@ -38,20 +36,14 @@ void ArrayType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-static Type const *AssemblyElementType(ArrayType const *type)
-{
-    auto checker = compiler::GetPhaseManager()->Context()->GetChecker();
-    return type->IsValueArray() ? checker->MaybeUnboxType(type->ElementType()) : type->ElementType();
-}
-
 void ArrayType::ToAssemblerType(std::stringstream &ss) const
 {
-    AssemblyElementType(this)->ToAssemblerType(ss);
+    AssemblyElementType()->ToAssemblerType(ss);
 }
 
 void ArrayType::ToAssemblerTypeWithRank(std::stringstream &ss) const
 {
-    AssemblyElementType(this)->ToAssemblerType(ss);
+    AssemblyElementType()->ToAssemblerType(ss);
 
     for (uint32_t i = Rank(); i > 0; --i) {
         ss << "[]";
@@ -61,7 +53,7 @@ void ArrayType::ToAssemblerTypeWithRank(std::stringstream &ss) const
 void ArrayType::ToDebugInfoType(std::stringstream &ss) const
 {
     ss << "[";
-    AssemblyElementType(this)->ToDebugInfoType(ss);
+    AssemblyElementType()->ToDebugInfoType(ss);
 }
 
 uint32_t ArrayType::Rank() const

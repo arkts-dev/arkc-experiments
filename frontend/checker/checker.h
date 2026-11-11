@@ -254,6 +254,9 @@ public:
 
     varbinder::Binder *Binder() const;
 
+    Checker *CurrentChecker();
+    bool IsCheckingPhase() const;
+
     util::DiagnosticEngine &DiagnosticEngine()
     {
         return diagnosticEngine_;

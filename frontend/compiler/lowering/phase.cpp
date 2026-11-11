@@ -197,19 +197,6 @@ void DestroyPhaseList(std::vector<Phase *> &list)
     }
 }
 
-thread_local PhaseManager *g_phaseManager {nullptr};
-
-PhaseManager *GetPhaseManager()
-{
-    ES2PANDA_ASSERT(g_phaseManager != nullptr && g_phaseManager->IsInitialized());
-    return g_phaseManager;
-}
-
-void SetPhaseManager(PhaseManager *phaseManager)
-{
-    g_phaseManager = phaseManager;
-}
-
 void PhaseManager::Reset()
 {
     prev_ = {0, INVALID_PHASE_ID};
@@ -217,15 +204,13 @@ void PhaseManager::Reset()
     next_ = PARSER_PHASE_ID + 1;
     ES2PANDA_ASSERT(next_ == 0);
 
-    SetPhaseManager(this);
 }
 
 bool Phase::Apply(public_lib::Context *ctx)
 {
     ctx_ = ctx;
     Setup();
-    SetPhaseManager(ctx_->phaseManager);
-    GetPhaseManager()->SetCurrentPhaseId(id_);
+    ctx_->phaseManager->SetCurrentPhaseId(id_);
 
 #ifndef NDEBUG
     if (!Precondition()) {

@@ -18,14 +18,20 @@
 
 namespace ark::es2panda::public_lib {
 
+int32_t Context::CurrentGeneration() const
+{
+    ES2PANDA_ASSERT(phaseManager != nullptr && phaseManager->IsInitialized());
+    return phaseManager->GetCurrentMajor();
+}
+
 checker::Checker *Context::GetChecker() const
 {
-    return checkers_[compiler::GetPhaseManager()->GetCurrentMajor()];
+    return checkers_[CurrentGeneration()];
 }
 
 checker::SemanticAnalyzer *Context::GetAnalyzer() const
 {
-    return analyzers_[compiler::GetPhaseManager()->GetCurrentMajor()];
+    return analyzers_[CurrentGeneration()];
 }
 
 }  // namespace ark::es2panda::public_lib

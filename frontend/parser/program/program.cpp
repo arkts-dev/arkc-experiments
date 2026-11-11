@@ -37,7 +37,10 @@
 namespace ark::es2panda::parser {
 
 Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder)
-    : importInfo_(importInfo), allocator_(allocator), sourceFile_(util::Path {allocator})
+    : compilation_(varbinder->GetContext()),
+      importInfo_(importInfo),
+      allocator_(allocator),
+      sourceFile_(util::Path {allocator})
 {
     PushVarBinder(varbinder);
 
@@ -123,28 +126,28 @@ const lexer::LineIndex &Program::GetLineIndex() const
 
 void Program::PushVarBinder(varbinder::Binder *varbinder)
 {
-    varbinders_.insert_or_assign(compiler::GetPhaseManager()->GetCurrentMajor(), varbinder);
+    varbinders_.insert_or_assign(compilation_->CurrentGeneration(), varbinder);
 }
 
 const varbinder::Binder *Program::Binder() const
 {
-    return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+    return varbinders_.at(compilation_->CurrentGeneration());
 }
 
 varbinder::Binder *Program::Binder()
 {
-    return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+    return varbinders_.at(compilation_->CurrentGeneration());
 }
 
 checker::Checker *Program::Checker()
 {
-    return checkers_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+    return checkers_.at(compilation_->CurrentGeneration());
 }
 
 void Program::PushChecker(checker::Checker *checker)
 {
-    if (checkers_.size() > static_cast<size_t>(compiler::GetPhaseManager()->GetCurrentMajor())) {
-        checkers_.at(compiler::GetPhaseManager()->GetCurrentMajor()) = checker;
+    if (checkers_.size() > static_cast<size_t>(compilation_->CurrentGeneration())) {
+        checkers_.at(compilation_->CurrentGeneration()) = checker;
         return;
     }
     checkers_.push_back(checker);
@@ -152,13 +155,13 @@ void Program::PushChecker(checker::Checker *checker)
 
 const checker::Checker *Program::Checker() const
 {
-    return checkers_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+    return checkers_.at(compilation_->CurrentGeneration());
 }
 
 bool Program::IsBuiltSimultaneously() const
 {
     if (isBuiltSimultaneously_) {
-        [[maybe_unused]] auto ctx = compiler::GetPhaseManager()->Context();
+        [[maybe_unused]] auto ctx = compilation_;
         ES2PANDA_ASSERT(ctx->config->options->IsSimultaneous());
         ES2PANDA_ASSERT(ctx->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
         return true;

@@ -120,7 +120,6 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/util.h"
 #include "ir/base/classProperty.h"
@@ -5983,7 +5982,7 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
     if (checker->Relation()->IsTrue() && !ctx.TrivialCast() && targetType->IsObjectType() &&
         targetType->AsObjectType()->IsGeneric() && !castExpr->IsArrayExpression() && !castExpr->IsObjectExpression() &&
         !compiler::IsSyntheticIdentifier(castExpr) &&
-        compiler::GetPhaseManager()->CurrentPhase()->Name() == compiler::CheckerPhase::NAME &&
+        checker->IsCheckingPhase() &&
         std::any_of(targetType->AsObjectType()->TypeArguments().begin(),
                     targetType->AsObjectType()->TypeArguments().end(),
                     [](Type *item) { return !item->IsTypeParameter() && !item->IsWildcardType(); })) {

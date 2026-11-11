@@ -1267,7 +1267,8 @@ Type *Checker::GetReadonlyType(Type *type)
     ES2PANDA_ASSERT(type != nullptr);
     if (type->IsArrayType()) {
         auto *arrType = type->AsArrayType();
-        ArrayType *const clonedArrayType = Allocator()->New<ArrayType>(arrType->ElementType(), arrType->IsValueArray());
+        ArrayType *const clonedArrayType = Allocator()->New<ArrayType>(arrType->ElementType(), arrType->IsValueArray(),
+                                                                        arrType->AssemblyElementType());
         ES2PANDA_ASSERT(clonedArrayType != nullptr);
         clonedArrayType->AddTypeFlag(TypeFlag::READONLY);
         return cacheType(clonedArrayType);

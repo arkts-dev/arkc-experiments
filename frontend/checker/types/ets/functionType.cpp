@@ -20,7 +20,6 @@
 
 #include "checker/checker.h"
 #include "checker/types/typeError.h"
-#include "compiler/lowering/phase.h"
 #include "util/es2pandaMacros.h"
 #include "util/perfMetrics.h"
 
@@ -123,7 +122,7 @@ static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signa
 
 ObjectType *FunctionType::ArrowToFunctionalInterface(Checker *checker)
 {
-    auto &cached = compiler::GetPhaseManager()->Context()->GetChecker()->GetArrowToFuncInterfaces();
+    auto &cached = checker->CurrentChecker()->GetArrowToFuncInterfaces();
 
     auto found = cached.find(this);
     if (LIKELY(found != cached.end())) {
@@ -145,7 +144,7 @@ ObjectType *FunctionType::ArrowToFunctionalInterfaceDesiredArity(Checker *checke
 
 FunctionType *FunctionType::MethodToArrow(Checker *checker)
 {
-    auto &cached = compiler::GetPhaseManager()->Context()->GetChecker()->GetInvokeToArrowSignatures();
+    auto &cached = checker->CurrentChecker()->GetInvokeToArrowSignatures();
 
     auto found = cached.find(this);
     if (LIKELY(found != cached.end())) {

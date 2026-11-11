@@ -94,4 +94,37 @@ TEST_F(GlobalObjectTypeTest, ArrayContainGlobalObject)
     auto *globalObjectType = checker->GlobalObjectType();
     [[maybe_unused]] auto arrayType = checker->CreateArrayType(globalObjectType, false);
 }
+
+TEST_F(GlobalObjectTypeTest, CompilationPhaseIsolation)
+{
+    util::DiagnosticEngine diagnostics;
+    checker::Checker laterChecker(Allocator(), diagnostics);
+    checker::Checker otherChecker(Allocator(), diagnostics);
+    public_lib::Context first;
+    public_lib::Context second;
+    compiler::PhaseManager firstPhases(&first, Allocator());
+    compiler::PhaseManager secondPhases(&second, Allocator());
+    first.phaseManager = &firstPhases;
+    second.phaseManager = &secondPhases;
+    first.PushChecker(Checker());
+    first.PushChecker(&laterChecker);
+    second.PushChecker(&otherChecker);
+
+    firstPhases.SetCurrentPhaseId(1);
+    firstPhases.SetCurrentPhaseId(0);
+    ASSERT_EQ(firstPhases.GetCurrentMajor(), 1);
+    ASSERT_EQ(secondPhases.GetCurrentMajor(), 0);
+    EXPECT_EQ(first.GetChecker(), &laterChecker);
+    EXPECT_EQ(second.GetChecker(), &otherChecker);
+}
+
+TEST_F(GlobalObjectTypeTest, ArrayAssemblyWithoutActivePhase)
+{
+    auto *element = Checker()->GlobalIntType();
+    checker::ArrayType array(element, true, element);
+    std::stringstream assembly;
+    array.ToAssemblerTypeWithRank(assembly);
+    EXPECT_EQ(assembly.str(), "i32[]");
+}
+
 }  // namespace ark::es2panda

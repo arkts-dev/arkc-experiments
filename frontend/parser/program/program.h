@@ -478,6 +478,7 @@ private:
     }
 
 private:
+    public_lib::Context *const compilation_;
     util::ImportInfo importInfo_;
     ArenaAllocator *allocator_ {};
     ir::BlockStatement *ast_ {};

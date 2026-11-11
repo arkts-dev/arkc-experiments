@@ -34,8 +34,6 @@ class Options;
 
 namespace ark::es2panda::compiler {
 class PhaseManager;
-void SetPhaseManager(PhaseManager *phaseManager);
-PhaseManager *GetPhaseManager();
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
@@ -66,6 +64,7 @@ struct Context final {
         return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
+    int32_t CurrentGeneration() const;
     checker::Checker *GetChecker() const;
 
     void PushChecker(checker::Checker *checker)

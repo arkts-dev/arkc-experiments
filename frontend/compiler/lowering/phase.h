@@ -287,22 +287,22 @@ public:
 
     void SetCurrentPhaseIdToAfterParse()
     {
-        GetPhaseManager()->SetCurrentPhaseId(jsPluginAfterParse_);
+        SetCurrentPhaseId(jsPluginAfterParse_);
     }
 
     void SetCurrentPhaseIdToAfterBind()
     {
-        GetPhaseManager()->SetCurrentPhaseId(jsPluginAfterBind_);
+        SetCurrentPhaseId(jsPluginAfterBind_);
     }
 
     void SetCurrentPhaseIdToAfterCheck()
     {
-        GetPhaseManager()->SetCurrentPhaseId(jsPluginAfterCheck_);
+        SetCurrentPhaseId(jsPluginAfterCheck_);
     }
 
     void SetCurrentPhaseIdToAfterLower()
     {
-        GetPhaseManager()->SetCurrentPhaseId(jsPluginAfterLower_);
+        SetCurrentPhaseId(jsPluginAfterLower_);
     }
 
     int32_t GetCurrentMajor() const;

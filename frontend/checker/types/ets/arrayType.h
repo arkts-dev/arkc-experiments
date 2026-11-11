@@ -21,8 +21,8 @@
 namespace ark::es2panda::checker {
 class ArrayType final : public Type {
 public:
-    explicit ArrayType(Type *elementType, bool isValueArray = false)
-        : Type(TypeFlag::ARRAY), element_(elementType), isValueArray_(isValueArray)
+    explicit ArrayType(Type *elementType, bool isValueArray, Type *assemblyElement)
+        : Type(TypeFlag::ARRAY), element_(elementType), assemblyElement_(assemblyElement), isValueArray_(isValueArray)
     {
     }
 
@@ -39,11 +39,6 @@ public:
     bool IsValueArray() const
     {
         return isValueArray_;
-    }
-
-    void SetElementType(Type *element)
-    {
-        element_ = element;
     }
 
     void Iterate(const TypeTraverser &func) const override;
@@ -64,7 +59,15 @@ public:
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
 private:
-    Type *element_;
+    friend class Checker;
+
+    Type *AssemblyElementType() const
+    {
+        return assemblyElement_;
+    }
+
+    Type *const element_;
+    Type *const assemblyElement_;
     // NOTE(vpukhov): temporary state to distinguish broken FixedArrays and normal ValueArrays
     bool isValueArray_;
 };

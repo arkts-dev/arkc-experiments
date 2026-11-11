@@ -15,7 +15,7 @@
 
 #include "castingContext.h"
 #include "compiler/lowering/util.h"
-#include "compiler/lowering/checkerPhase.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::checker {
 CastingContext::CastingContext(TypeRelation *relation, const diagnostic::DiagnosticKind &diagKind,
@@ -34,7 +34,7 @@ CastingContext::CastingContext(TypeRelation *relation, const diagnostic::Diagnos
     } else {
         trivialCast_ = true;
         if (!data.node->IsArrayExpression() && !data.node->IsObjectExpression() && !data.node->IsLiteral() &&
-            compiler::GetPhaseManager()->CurrentPhase()->Name() == compiler::CheckerPhase::NAME &&
+            relation->GetChecker()->IsCheckingPhase() &&
             !compiler::IsSyntheticIdentifier(data.node)) {
             relation->RaiseError(diagnostic::TRIVIAL_CAST, {}, data.pos);
         }

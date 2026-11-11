@@ -131,7 +131,8 @@ ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray)
         return res->second;
     }
 
-    auto *arrayType = Allocator()->New<ArrayType>(elementType, isValueArray);
+    auto *arrayType = Allocator()->New<ArrayType>(elementType, isValueArray,
+                                                  isValueArray ? MaybeUnboxType(elementType) : elementType);
 
     ES2PANDA_ASSERT(arrayType != nullptr);
 
@@ -623,7 +624,7 @@ std::tuple<util::StringView, SignatureInfo *> Checker::CreateBuiltinArraySignatu
 Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, size_t dim)
 {
     auto currentChecker =
-        compiler::GetPhaseManager()->Context() != nullptr ? compiler::GetPhaseManager()->Context()->GetChecker() : this;
+        CurrentChecker();
     auto &globalArraySignatures = currentChecker->globalArraySignatures_;
     auto res = globalArraySignatures.find(arrayType);
     if (res != globalArraySignatures.end()) {

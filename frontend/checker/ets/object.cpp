@@ -3616,7 +3616,7 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
 // This function computes effective runtime view of type
 Type *Checker::GetApparentType(Type *type)
 {
-    auto currChecker = compiler::GetPhaseManager()->Context()->GetChecker();
+    auto currChecker = CurrentChecker();
     auto &apparentTypes = currChecker->apparentTypes_;
 
     if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {

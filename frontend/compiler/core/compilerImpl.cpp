@@ -76,7 +76,6 @@ static public_lib::Context::CodeGenCb MakeCompileJob()
         compiler::RegSpiller regSpiller;
         auto allocator = ScopedAllocatorsManager::CreateAllocator();
         AstCompiler astcompiler;
-        compiler::SetPhaseManager(context->phaseManager);
         compiler::CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
         compiler::FunctionEmitter funcEmitter(&cg, programElement);
         funcEmitter.Generate();
