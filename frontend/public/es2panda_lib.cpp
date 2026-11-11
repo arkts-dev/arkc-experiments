@@ -300,122 +300,6 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
     funcEmitter.Generate();
 }
 
-static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext, bool LspUsage);
-
-extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(es2panda_Config *config,
-                                                                               const char **externalFileList,
-                                                                               size_t fileNum, bool LspUsage)
-{
-    auto *globalContext = new GlobalContext;
-    for (size_t i = 0; i < fileNum; i++) {
-        auto fileName = externalFileList[i];
-        auto globalAllocator = EHeap::NewAllocator().release();
-        globalContext->cachedExternalPrograms.emplace(fileName, nullptr);
-        globalContext->externalProgramAllocators.emplace(fileName, globalAllocator);
-    }
-
-    GenerateStdLibCache(config, globalContext, LspUsage);
-
-    return reinterpret_cast<es2panda_GlobalContext *>(globalContext);
-}
-
-extern "C" __attribute__((unused)) void RemoveFileCache(es2panda_GlobalContext *globalContext, const char *fileName)
-{
-    auto globalCtx = reinterpret_cast<GlobalContext *>(globalContext);
-    ES2PANDA_ASSERT(globalCtx->cachedExternalPrograms.count(fileName) == 1);
-    globalCtx->cachedExternalPrograms.erase(fileName);
-    delete globalCtx->externalProgramAllocators[fileName];
-    globalCtx->externalProgramAllocators.erase(fileName);
-}
-
-extern "C" __attribute__((unused)) void AddFileCache(es2panda_GlobalContext *globalContext, const char *fileName)
-{
-    auto globalCtx = reinterpret_cast<GlobalContext *>(globalContext);
-    ES2PANDA_ASSERT(globalCtx->cachedExternalPrograms.count(fileName) == 0);
-    auto globalAllocator = EHeap::NewAllocator().release();
-    globalCtx->cachedExternalPrograms.emplace(fileName, nullptr);
-    globalCtx->externalProgramAllocators.emplace(fileName, globalAllocator);
-}
-
-extern "C" __attribute__((unused)) void InvalidateFileCache(es2panda_GlobalContext *globalContext, const char *fileName)
-{
-    RemoveFileCache(globalContext, fileName);
-    AddFileCache(globalContext, fileName);
-}
-
-static void ResetContextAndProgram(Context *ctx, parser::Program *program)
-{
-    ctx->phaseManager->Reset();
-    ctx->diagnosticEngine->ClearDiagnostics();
-    ctx->state = ES2PANDA_STATE_NEW;
-    delete ctx->sourceFile;
-    ctx->sourceFile = nullptr;
-    program->Clear();
-}
-
-static void UpdateProgramTextForIncremental(Context *ctx, parser::Program *program, std::string &&text)
-{
-    auto *ImportInfo = const_cast<util::ImportInfo *>(&program->GetImportInfo());
-    auto sourcePath = std::string {ImportInfo->TextSource()};
-    auto resolvedPath = ImportInfo->ResolvedSource();
-    ImportInfo->UpdateTextForLSPIncremental(sourcePath, std::move(text));
-    auto textView = ImportInfo->DataFor<parser::CacheType::SOURCES>();
-    SourceFile updatedSource {sourcePath, textView, resolvedPath, ctx->config->options->IsModule(),
-                              program->IsDeclForDynamicStaticInterop()};
-    program->SetSource(updatedSource);
-}
-
-static void AddDirectDependenciesToExternalSourcesForIncremental(Context *ctx, parser::Program *targetProgram)
-{
-    auto *importPathManager = ctx->parser->GetImportPathManager();
-    auto &externalSources = *targetProgram->GetExternalDecls();
-    externalSources.Direct().clear();
-    externalSources.Get<util::ModuleKind::MODULE>().clear();
-    externalSources.Get<util::ModuleKind::SOURCE_DECL>().clear();
-
-    auto depsIt = importPathManager->GetFileDependencies().find(ArenaString {targetProgram->AbsoluteName().Utf8()});
-    if (depsIt == importPathManager->GetFileDependencies().end()) {
-        return;
-    }
-
-    for (const auto &dep : depsIt->second) {
-        auto *depProgram =
-            importPathManager->FindOrIntroduceProgramForIncremental(std::string_view {dep.data(), dep.size()});
-        if (depProgram == nullptr || depProgram == targetProgram) {
-            continue;
-        }
-        externalSources.Add(depProgram);
-    }
-}
-
-extern "C" __attribute__((unused)) int IncrementalPrepareProgram(es2panda_Context *context, const char *fileName,
-                                                                 const char *sourceText, bool isChanged)
-{
-    ES2PANDA_ASSERT(context != nullptr);
-    auto *ctx = reinterpret_cast<Context *>(context);
-    parser::Program *targetProgram =
-        ctx->parser->GetImportPathManager()->FindOrIntroduceProgramForIncremental(fileName);
-    // If source is unchanged, reuse existing AST and skip recompilation.
-    if (!isChanged && targetProgram->Ast() != nullptr) {
-        ctx->parserProgram = targetProgram;
-        ctx->sourceFileName = fileName;
-        ctx->input = std::string(sourceText);
-        delete ctx->sourceFile;
-        ctx->sourceFile = new SourceFile(ctx->sourceFileName, ctx->input, ctx->config->options->IsModule());
-        AddDirectDependenciesToExternalSourcesForIncremental(ctx, targetProgram);
-        return 1;
-    }
-
-    ResetContextAndProgram(ctx, targetProgram);
-    ctx->parserProgram = targetProgram;
-    ctx->sourceFileName = fileName;
-    ctx->input = std::string(sourceText);
-    ctx->sourceFile = new SourceFile(ctx->sourceFileName, ctx->input, ctx->config->options->IsModule());
-    UpdateProgramTextForIncremental(ctx, targetProgram, std::string(sourceText));
-    ctx->parser->GetImportPathManager()->PrepareParseQueueForProgram(targetProgram);
-    return 0;
-}
-
 static void InitializeContext(Context *res)
 {
     parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
@@ -456,9 +340,7 @@ static Context *InitContext(es2panda_Config *config)
 }
 
 __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *config, std::string &&source,
-                                                               const char *fileName,
-                                                               es2panda_GlobalContext *globalContext, bool isExternal,
-                                                               bool genStdLib, bool isLspUsage = false)
+                                                               const char *fileName)
 {
     auto res = InitContext(config);
     if (res->state == ES2PANDA_STATE_ERROR) {
@@ -466,29 +348,12 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     }
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
 
-    res->isExternal = isExternal;
-    res->isLspUsage = isLspUsage;
-    res->globalContext = reinterpret_cast<GlobalContext *>(globalContext);
-
     res->input = std::move(source);
     res->sourceFileName = fileName;
     res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->IsModule());
-    if (isExternal) {
-        ir::EnableContextHistory();
-        ES2PANDA_ASSERT(res->globalContext != nullptr);
-        if (genStdLib) {
-            ES2PANDA_ASSERT(res->globalContext->stdLibAllocator != nullptr);
-            res->allocator = res->globalContext->stdLibAllocator;
-        } else {
-            ES2PANDA_ASSERT(res->globalContext->externalProgramAllocators.count(fileName) != 0);
-            res->allocator =
-                reinterpret_cast<ArenaAllocator *>(res->globalContext->externalProgramAllocators[fileName]);
-        }
-    } else {
-        ir::DisableContextHistory();
-        res->eheapScope = new EHeap::Scope();
-        res->allocator = EHeap::NewAllocator().release();
-    }
+    ir::DisableContextHistory();
+    res->eheapScope = new EHeap::Scope();
+    res->allocator = EHeap::NewAllocator().release();
 
     InitializeContext(res);
     return reinterpret_cast<es2panda_Context *>(res);
@@ -513,19 +378,6 @@ __attribute__((unused)) static std::stringstream ReadFile(char const *sourceFile
     return ss;
 }
 
-extern "C" __attribute__((unused)) es2panda_Context *CreateCacheContextFromFile(es2panda_Config *config,
-                                                                                char const *sourceFileName,
-                                                                                es2panda_GlobalContext *globalContext,
-                                                                                bool isExternal)
-{
-    Context *res = nullptr;
-    auto ss = ReadFile(sourceFileName, res);
-    if (res != nullptr) {
-        return reinterpret_cast<es2panda_Context *>(res);
-    }
-    return CreateContext(config, ss.str(), sourceFileName, globalContext, isExternal, false);
-}
-
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2panda_Config *config,
                                                                            char const *sourceFileName)
 {
@@ -535,29 +387,20 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2pa
         return reinterpret_cast<es2panda_Context *>(res);
     }
 
-    return CreateContext(config, ss.str(), sourceFileName, nullptr, false, false);
-}
-
-extern "C" __attribute__((unused)) es2panda_Context *CreateCacheContextFromString(es2panda_Config *config,
-                                                                                  const char *source,
-                                                                                  char const *fileName,
-                                                                                  es2panda_GlobalContext *globalContext,
-                                                                                  bool isExternal, bool isLspUsage)
-{
-    return CreateContext(config, std::string(source), fileName, globalContext, isExternal, false, isLspUsage);
+    return CreateContext(config, ss.str(), sourceFileName);
 }
 
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromMultiFile(es2panda_Config *config,
                                                                                 char const *sourceFileNames)
 {
-    return CreateContext(config, "", sourceFileNames, nullptr, false, false);
+    return CreateContext(config, "", sourceFileNames);
 }
 
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2panda_Config *config,
                                                                              const char *source, char const *fileName)
 {
     // NOTE: gogabr. avoid copying source.
-    return CreateContext(config, std::string(source), fileName, nullptr, false, false);
+    return CreateContext(config, std::string(source), fileName);
 }
 
 extern __attribute__((unused)) es2panda_Context *CreateContextSimultaneousMode(es2panda_Config *config,
@@ -586,16 +429,6 @@ extern __attribute__((unused)) es2panda_Context *CreateContextSimultaneousMode(e
 
     InitializeContext(res);
     return reinterpret_cast<es2panda_Context *>(res);
-}
-
-extern __attribute__((unused)) es2panda_Context *CreateContextSimultaneousModeForLsp(es2panda_Config *config,
-                                                                                     int fileNamesCount,
-                                                                                     char const *const *fileNames,
-                                                                                     bool isLspUsage)
-{
-    auto *ctx = reinterpret_cast<Context *>(CreateContextSimultaneousMode(config, fileNamesCount, fileNames));
-    ctx->isLspUsage = isLspUsage;
-    return reinterpret_cast<es2panda_Context *>(ctx);
 }
 
 extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExternalSourceFiles(
@@ -627,9 +460,7 @@ __attribute__((unused)) static Context *Parse(Context *ctx)
     ctx->phaseManager->Reset();
     ES2PANDA_PERF_SCOPE("@Parser");
 
-    if (ctx->parserProgram != nullptr && ctx->isLspUsage) {
-        ctx->parser->AsETSParser()->IncrementalParse();
-    } else if (ctx->config->options->IsSimultaneous()) {
+    if (ctx->config->options->IsSimultaneous()) {
         ES2PANDA_ASSERT(ctx->parserProgram == nullptr);
         ctx->parser->AsETSParser()->ParseInSimultMode();
     } else {
@@ -663,46 +494,6 @@ __attribute__((unused)) static Context *Bind(Context *ctx)
     return ctx;
 }
 
-__attribute__((unused)) static void SaveCache(Context *ctx)
-{
-    if (ctx->allocator == ctx->globalContext->stdLibAllocator) {
-        return;
-    }
-
-    ES2PANDA_ASSERT(ctx->globalContext != nullptr);
-    auto &cacheMap = ctx->globalContext->cachedExternalPrograms;
-    ES2PANDA_ASSERT(cacheMap.count(ctx->sourceFileName) != 0);
-    cacheMap[ctx->sourceFileName] = ctx->parserProgram;
-
-    // cycle dependencies
-    ctx->parserProgram->GetExternalDecls()->Visit([&cacheMap](auto *extProgram) {
-        auto absPath = std::string {extProgram->AbsoluteName()};
-        if (cacheMap.count(absPath) == 1 && cacheMap[absPath] == nullptr) {
-            cacheMap[absPath] = extProgram;
-        }
-    });
-}
-
-__attribute__((unused)) static void MarkAsLowered(Context *ctx)
-{
-    auto markAsLowered = [](parser::Program *program) {
-        if (!program->IsASTLowered()) {
-            program->MarkASTAsLowered();
-        }
-        if (!program->IsProgramModified()) {
-            program->SetProgramModified(true);
-        }
-    };
-
-    markAsLowered(ctx->parserProgram);
-    ctx->parserProgram->SetProgramModified(true);
-    ctx->parserProgram->GetExternalDecls()->Visit<false>([&markAsLowered](auto *extProgram) {
-        markAsLowered(extProgram);
-        extProgram->MaybeIteratePackage(
-            [&markAsLowered](parser::Program *fractionOrSelf) { markAsLowered(fractionOrSelf); });
-    });
-}
-
 __attribute__((unused)) static Context *Check(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_PARSED) {
@@ -723,9 +514,6 @@ __attribute__((unused)) static Context *Check(Context *ctx)
     }
     ctx->phaseManager->SetCurrentPhaseIdToAfterCheck();
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
-    if (ctx->isLspUsage) {
-        MarkAsLowered(ctx);
-    }
     return ctx;
 }
 
@@ -741,17 +529,10 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     delete ctx->sourceFile;
     ctx->sourceFile = nullptr;
     delete ctx->phaseManager;
-    if (!ctx->isExternal) {
-        delete ctx->allocator;
-        ctx->allocator = nullptr;
-        delete ctx->eheapScope;
-        ctx->eheapScope = nullptr;
-    } else {
-        ES2PANDA_ASSERT(ctx->globalContext != nullptr);
-        for (auto [_, varbinder] : ctx->parserProgram->VarBinders()) {
-            ctx->globalContext->allocatedVarbinders.insert(varbinder->AsETSBinder());
-        }
-    }
+    delete ctx->allocator;
+    ctx->allocator = nullptr;
+    delete ctx->eheapScope;
+    ctx->eheapScope = nullptr;
 }
 
 __attribute__((unused)) static Context *Lower(Context *ctx)
@@ -779,9 +560,6 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
             extProgram->MarkASTAsLowered();
         }
     });
-    if (ctx->isExternal) {
-        SaveCache(ctx);
-    }
     ctx->state = ES2PANDA_STATE_LOWERED;
 
     return ctx;
@@ -898,17 +676,6 @@ extern "C" __attribute__((unused)) void DestroyContext(es2panda_Context *context
         FreeCompilerPartMemory(context);
     }
     delete ctx;
-}
-
-extern "C" __attribute__((unused)) void DestroyGlobalContext(es2panda_GlobalContext *globalContext)
-{
-    auto *globalCtx = reinterpret_cast<GlobalContext *>(globalContext);
-    for (auto [_, alloctor] : globalCtx->externalProgramAllocators) {
-        delete alloctor;
-    }
-
-    delete globalCtx->stdLibAllocator;
-    delete globalCtx;
 }
 
 extern "C" __attribute__((unused)) es2panda_ContextState ContextState(es2panda_Context *context)
@@ -1628,25 +1395,6 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     }
 }
 
-__attribute__((unused)) static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext,
-                                                        bool LspUsage)
-{
-    auto cfg = reinterpret_cast<ConfigImpl *>(config);
-    globalContext->stdLibAllocator = EHeap::NewAllocator().release();
-    auto ctx = CreateContext(config, std::move(""), cfg->options->SourceFileName().c_str(),
-                             reinterpret_cast<es2panda_GlobalContext *>(globalContext), true, true, LspUsage);
-    ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_CHECKED);
-    if (!LspUsage) {
-        AstNodeRecheck(ctx,
-                       reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
-        AstNodeRecheck(ctx,
-                       reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
-        ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_LOWERED);
-    }
-    globalContext->stdLibAstCache = reinterpret_cast<Context *>(ctx)->parserProgram->GetExternalDecls();
-    DestroyContext(ctx);
-}
-
 extern "C" int ExtractDeclarationsFromAbcFile(const char *abcFile, const char *cacheDir)
 {
     const auto pf = panda_file::OpenPandaFile(abcFile);
@@ -1668,17 +1416,17 @@ es2panda_Impl g_impl = {
     GetAllErrorMessages,
     ConfigGetOptions,
     CreateContextFromFile,
-    CreateCacheContextFromFile,
+    nullptr,  // ReservedManualSlot8
     CreateContextFromString,
     CreateContextFromStringWithHistory,
-    CreateCacheContextFromString,
+    nullptr,  // ReservedManualSlot11
     CreateContextGenerateAbcForExternalSourceFiles,
     CreateContextSimultaneousMode,
-    CreateContextSimultaneousModeForLsp,
+    nullptr,  // ReservedManualSlot14
     ProceedToState,
     DestroyContext,
-    CreateGlobalContext,
-    DestroyGlobalContext,
+    nullptr,  // ReservedManualSlot17
+    nullptr,  // ReservedManualSlot18
     ContextState,
     ContextErrorMessage,
     ContextProgram,
@@ -1741,10 +1489,10 @@ es2panda_Impl g_impl = {
     FormOutputPathForFile,
     InsertETSImportDeclarationAndParse,
     GenerateStaticDeclarationsFromContext,
-    InvalidateFileCache,
-    RemoveFileCache,
-    AddFileCache,
-    IncrementalPrepareProgram,
+    nullptr,  // ReservedManualSlot81
+    nullptr,  // ReservedManualSlot82
+    nullptr,  // ReservedManualSlot83
+    nullptr,  // ReservedManualSlot84
     FreeCompilerPartMemory,
     ResetCounters,
     ExtractDeclarationsFromAbcFile,

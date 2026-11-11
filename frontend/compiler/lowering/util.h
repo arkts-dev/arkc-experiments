@@ -46,9 +46,9 @@ varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBi
 void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
              ir::AstNode *node);
 
-// NOTE: used to get the declaration from identifier in Plugin API and LSP
+// NOTE: used to get the declaration from identifier in Plugin API
 ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node);
-// NOTE: used to get the declaration name in Plugin API and LSP
+// NOTE: used to get the declaration name in Plugin API
 std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node);
 // NOTE: used to get the license string from the input root node.
 util::StringView GetLicenseFromRootNode(const ir::AstNode *node);

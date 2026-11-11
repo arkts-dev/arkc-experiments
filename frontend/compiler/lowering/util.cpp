@@ -571,7 +571,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
     node->Check(checker);
 }
 
-// NOTE: used to get the declaration name in Plugin API and LSP
+// NOTE: used to get the declaration name in Plugin API
 std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node)
 {
     if (node == nullptr) {
@@ -604,7 +604,7 @@ std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node)
     }
 }
 
-// NOTE: used to get the declaration from identifier in Plugin API and LSP
+// NOTE: used to get the declaration from identifier in Plugin API
 ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
 {
     if (node == nullptr) {

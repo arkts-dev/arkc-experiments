@@ -43,7 +43,6 @@ extern "C" {
 
 typedef struct es2panda_Config es2panda_Config;
 typedef struct es2panda_Context es2panda_Context;
-typedef struct es2panda_GlobalContext es2panda_GlobalContext;
 
 typedef struct es2panda_variantDoubleCharArrayBool {
     int index;
@@ -175,6 +174,8 @@ typedef enum es2panda_ContextState es2panda_ContextState;
 struct CAPI_EXPORT es2panda_Impl {
     int version;
 
+    // Reserved slots keep the supported SDK function offsets stable.
+
     void (*MemInitialize)();
     void (*MemFinalize)();
 
@@ -185,26 +186,21 @@ struct CAPI_EXPORT es2panda_Impl {
     const es2panda_Options *(*ConfigGetOptions)(es2panda_Config *config);
 
     es2panda_Context *(*CreateContextFromFile)(es2panda_Config *config, char const *source_file_name);
-    es2panda_Context *(*CreateCacheContextFromFile)(es2panda_Config *config, char const *source_file_name,
-                                                    es2panda_GlobalContext *globalContext, bool isExternal);
+    void (*ReservedManualSlot8)(void);
     es2panda_Context *(*CreateContextFromString)(es2panda_Config *config, const char *source, char const *file_name);
     es2panda_Context *(*CreateContextFromStringWithHistory)(es2panda_Config *config, const char *source,
                                                             char const *file_name);
-    es2panda_Context *(*CreateCacheContextFromString)(es2panda_Config *config, const char *source,
-                                                      char const *file_name, es2panda_GlobalContext *globalContext,
-                                                      bool isExternal, bool isLspUsage);
+    void (*ReservedManualSlot11)(void);
     es2panda_Context *(*CreateContextGenerateAbcForExternalSourceFiles)(es2panda_Config *config, int fileNamesCount,
                                                                         char const *const *fileNames);
     es2panda_Context *(*CreateContextSimultaneousMode)(es2panda_Config *config, int fileNamesCount,
                                                        char const *const *fileNames);
-    es2panda_Context *(*CreateContextSimultaneousModeForLsp)(es2panda_Config *config, int fileNamesCount,
-                                                             char const *const *fileNames, bool isLspUsage);
+    void (*ReservedManualSlot14)(void);
     es2panda_Context *(*ProceedToState)(es2panda_Context *context, es2panda_ContextState state);  // context is consumed
     void (*DestroyContext)(es2panda_Context *context);
 
-    es2panda_GlobalContext *(*CreateGlobalContext)(es2panda_Config *config, const char **externalFileList,
-                                                   size_t fileNum, bool LspUsage);
-    void (*DestroyGlobalContext)(es2panda_GlobalContext *globalContext);
+    void (*ReservedManualSlot17)(void);
+    void (*ReservedManualSlot18)(void);
 
     es2panda_ContextState (*ContextState)(es2panda_Context *context);
     char const *(*ContextErrorMessage)(es2panda_Context *context);
@@ -296,11 +292,10 @@ struct CAPI_EXPORT es2panda_Impl {
                                                es2panda_AstNode *importDeclaration);
     int (*GenerateStaticDeclarationsFromContext)(es2panda_Context *context, const char *outputPath);
 
-    void (*InvalidateFileCache)(es2panda_GlobalContext *globalContext, const char *fileName);
-    void (*RemoveFileCache)(es2panda_GlobalContext *globalContext, const char *fileName);
-    void (*AddFileCache)(es2panda_GlobalContext *globalContext, const char *fileName);
-    int (*IncrementalPrepareProgram)(es2panda_Context *context, const char *fileName, const char *sourceText,
-                                     bool isChanged);
+    void (*ReservedManualSlot81)(void);
+    void (*ReservedManualSlot82)(void);
+    void (*ReservedManualSlot83)(void);
+    void (*ReservedManualSlot84)(void);
     void (*FreeCompilerPartMemory)(es2panda_Context *context);
     void (*ResetCounters)();
     int (*ExtractDeclarationsFromAbcFile)(const char *abcFile, const char *cacheDir);

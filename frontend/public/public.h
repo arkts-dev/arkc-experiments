@@ -48,18 +48,9 @@ struct ConfigImpl {
     std::list<diagnostic::DiagnosticKind> diagnosticKindStorage;
 };
 
-using ArenaExternalSources = parser::Program::ExternalDecls;
 using ComputedAbstracts =
     ArenaUnorderedMap<checker::ETSObjectType *,
                       std::pair<ArenaVector<checker::ETSFunctionType *>, ArenaUnorderedSet<checker::ETSObjectType *>>>;
-
-struct GlobalContext {
-    std::unordered_map<std::string, ArenaAllocator *> externalProgramAllocators;
-    std::unordered_map<std::string, parser::Program *> cachedExternalPrograms;
-    ArenaAllocator *stdLibAllocator = nullptr;
-    ArenaExternalSources *stdLibAstCache = nullptr;
-    std::unordered_set<varbinder::ETSBinder *> allocatedVarbinders;
-};
 
 struct Context {
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
@@ -107,7 +98,6 @@ struct Context {
     ConfigImpl *config = nullptr;
     EHeap::Scope *eheapScope = nullptr;
 
-    GlobalContext *globalContext = nullptr;
     std::string sourceFileName;
     std::string input;
     SourceFile const *sourceFile = nullptr;
@@ -137,8 +127,6 @@ struct Context {
     std::string errorMessage;
     lexer::SourcePosition errorPos;
 
-    bool isExternal = false;
-    bool isLspUsage = false;
     bool lazyCheck = true;
     std::vector<std::string> sourceFileNames;
     std::vector<uint8_t> metadata;

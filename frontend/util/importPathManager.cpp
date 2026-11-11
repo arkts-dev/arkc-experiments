@@ -433,15 +433,6 @@ void ImportPathManager::IntroduceMainProgramForSimult()
     Context()->parserProgram = program;
 }
 
-void ImportPathManager::PrepareParseQueueForProgram(parser::Program *program)
-{
-    ES2PANDA_ASSERT(program != nullptr);
-    ClearParseList();
-    GetFileDependencies().erase(ArenaString {program->AbsoluteName().Utf8()});
-    parseQueue_.emplace_back(ParseInfo {false, program});
-    srcPos_.SetProgram(program);
-}
-
 static bool IsExtensionForPackageFraction(const std::string &extension)
 {
     return extension == ImportPathManager::ETS_SUFFIX;
@@ -450,7 +441,6 @@ static bool IsExtensionForPackageFraction(const std::string &extension)
 parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedDirectory(const ImportInfo &importInfo)
 {
     ES2PANDA_ASSERT(importInfo.PointsToPackage());
-    ES2PANDA_ASSERT(LookupProgramCaches(importInfo) == nullptr);
 
     auto *package = NewEmptyPackage(importInfo);
 
@@ -540,30 +530,6 @@ void ImportPathManager::RegisterPackageFraction(parser::PackageProgram *package,
     fraction->SetPackageInfo(package->ModuleName(), ModuleKind::PACKAGE);
     ES2PANDA_ASSERT(fraction->ModuleName().find(package->ModuleName()) == 0);
     package->AppendFraction(fraction->As<ModuleKind::MODULE>());
-}
-
-parser::Program *ImportPathManager::LookupProgramCaches(const ImportInfo &importInfo)
-{
-    if (Context()->globalContext == nullptr) {
-        return nullptr;
-    }
-    parser::Program *cachedProg = nullptr;
-    auto key = std::string(importInfo.Key());
-    const auto &cachedExtProgs = Context()->globalContext->cachedExternalPrograms;
-    if (cachedExtProgs.find(key) != cachedExtProgs.end()) {
-        cachedProg = cachedExtProgs.at(key);
-        ES2PANDA_ASSERT(key == cachedProg->GetImportInfo().Key());
-    } else if (auto *cachedStdlib = Context()->globalContext->stdLibAstCache; cachedStdlib != nullptr) {
-        cachedStdlib->Visit<false>([&cachedProg, &key](auto *prog) {
-            if (prog->GetImportInfo().Key() == key) {
-                cachedProg = prog;
-            }
-        });
-    }
-    if (cachedProg != nullptr) {
-        RegisterProgram(cachedProg);
-    }
-    return cachedProg;
 }
 
 // NOTE(dkofanov): #32416 revise for packages caching, etc.
@@ -1150,11 +1116,6 @@ void ImportPathManager::RemoveProgramFromResolvedSources(ArenaString filename)
     resolvedSources_.RemoveProgramFromResolvedSources(filename);
 }
 
-parser::Program *ImportPathManager::FindOrIntroduceProgramForIncremental(std::string_view absolutePath)
-{
-    return FindOrIntroduceProgram<false>(absolutePath);
-}
-
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
 parser::Program *ImportPathManager::FindOrIntroduceProgram(std::string_view absolutePath)
 {
@@ -1191,25 +1152,21 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
         return resolved;
     }
 
-    auto *program = LookupProgramCaches(*importInfo);
-    if (program != nullptr) {
-        ES2PANDA_ASSERT(program->Ast() != nullptr);
-    } else {
-        LookupMemCache(importInfo);
-        if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
-            LookupDiskData(importInfo);
-        }
-
-        if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
-            if (importInfo->PointsToPackage()) {
-                importInfo->SetData<ModuleKind::PACKAGE, false>(std::string(importInfo->Key()), "");
-            } else {
-                LookupSourceFile(importInfo);
-            }
-        }
-
-        program = IntroduceProgram(*importInfo);
+    LookupMemCache(importInfo);
+    if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
+        LookupDiskData(importInfo);
     }
+
+    if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
+        if (importInfo->PointsToPackage()) {
+            importInfo->SetData<ModuleKind::PACKAGE, false>(std::string(importInfo->Key()), "");
+        } else {
+            LookupSourceFile(importInfo);
+        }
+    }
+
+    auto *program = IntroduceProgram(*importInfo);
+
     if constexpr (ATTACH_TO_GLOBAL_EXTERNAL_SOURCES) {
         if (program != nullptr) {
             resolvedSources_.MaybeAddToExternalSources(program, GetGlobalProgram()->GetExternalDecls());

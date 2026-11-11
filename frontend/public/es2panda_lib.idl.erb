@@ -19,7 +19,6 @@ typedef (String or f64 or boolean) es2panda_variantDoubleCharArrayBool;
 
 [Entity=Class] interface es2panda_Config {};
 [Entity=Class] interface es2panda_Context {};
-[Entity=Class] interface es2panda_GlobalContext {};
 [Entity=Class] interface es2panda_ExternalSource {};
 [Entity=Class] interface es2panda_SourcePosition {};
 [Entity=Class] interface es2panda_SourceRange {};
@@ -168,18 +167,18 @@ interface es2panda_Impl {
     util.Options ConfigGetOptions(es2panda_Config config);
 
     es2panda_Context CreateContextFromFile(es2panda_Config config, String source_file_name);
-    es2panda_Context CreateCacheContextFromFile(es2panda_Config config, String source_file_name, es2panda_GlobalContext globalContext, boolean isExternal);
+    void ReservedManualSlot8();
     es2panda_Context CreateContextFromString(es2panda_Config config, String source, String file_name);
     es2panda_Context CreateContextFromStringWithHistory(es2panda_Config config, String source, String file_name);
-    es2panda_Context CreateCacheContextFromString(es2panda_Config config, String source, String file_name, es2panda_GlobalContext globalContext, boolean isExternal, boolean isLspUsage);
+    void ReservedManualSlot11();
     // NOTE: deprecated. To be removed.
     es2panda_Context CreateContextGenerateAbcForExternalSourceFiles(es2panda_Config config, i32 fileNamesCount, sequence<String> fileNames);
     es2panda_Context CreateContextSimultaneousMode(es2panda_Config config, i32 fileNamesCount, sequence<String> fileNames);
-    es2panda_Context CreateContextSimultaneousModeForLsp(es2panda_Config config, i32 fileNamesCount, sequence<String> fileNames, boolean isLspUsage);
+    void ReservedManualSlot14();
     es2panda_Context ProceedToState(es2panda_Context context, es2panda_ContextState state);  // context is consumed
     void DestroyContext(es2panda_Context context);
-    es2panda_GlobalContext CreateGlobalContext(es2panda_Config config, sequence<String> externalFileList, u32 fileNum, boolean LspUsage);
-    void DestroyGlobalContext(es2panda_GlobalContext globalContext);
+    void ReservedManualSlot17();
+    void ReservedManualSlot18();
 
     es2panda_ContextState ContextState(es2panda_Context context);
     String ContextErrorMessage(es2panda_Context context);
@@ -243,10 +242,10 @@ interface es2panda_Impl {
     void InsertETSImportDeclarationAndParse(es2panda_Context context, parser.Program program,
                                             ir.ETSImportDeclaration node);
     i32 GenerateStaticDeclarationsFromContext(es2panda_Context context, String outputPath);
-    void InvalidateFileCache(es2panda_GlobalContext globalContext, String fileName);
-    void RemoveFileCache(es2panda_GlobalContext globalContext, String fileName);
-    void AddFileCache(es2panda_GlobalContext globalContext, String fileName);
-    i32 IncrementalPrepareProgram(es2panda_Context context, String fileName, String sourceText, boolean isChanged);
+    void ReservedManualSlot81();
+    void ReservedManualSlot82();
+    void ReservedManualSlot83();
+    void ReservedManualSlot84();
     void FreeCompilerPartMemory(es2panda_Context context);
     void ResetCounters();
     i32 ExtractDeclarationsFromAbcFile(String abcFile, String cacheDir);

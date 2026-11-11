@@ -154,14 +154,6 @@ public:
 
     bool IsValid() const;
 
-    void UpdateTextForLSPIncremental(std::string textSource, std::string &&contents)
-    {
-        parser::ImportCache<parser::CacheType::SOURCES>::UpdateOnFileModification(Key(), std::move(textSource),
-                                                                                  std::move(contents), Kind());
-        ClearKind();
-        parser::ImportCache<parser::CacheType::SOURCES>::GetFromCache(this);
-    }
-
 private:
     template <ModuleKind KIND, bool SHOULD_CACHE = true>
     void SetTextFile(const std::string &file, util::DiagnosticEngine *de)
@@ -293,7 +285,6 @@ public:
     const ArkTsConfig &ArkTSConfig() const;
 
     void InitParseQueueForSimult();
-    void PrepareParseQueueForProgram(parser::Program *program);
     void IntroduceMainProgramForSimult();
 
     void SetupGlobalProgram();
@@ -305,7 +296,6 @@ public:
     parser::Program *SearchResolved(const ImportInfo &importInfo) const;
     void RemoveProgramFromResolvedSources(ArenaString filename);
 
-    parser::Program *FindOrIntroduceProgramForIncremental(std::string_view absolutePath);
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *FindOrIntroduceProgram(std::string_view absolutePath);
@@ -379,7 +369,6 @@ private:
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *LookupImportDataAndIntroduceProgram(ImportInfo *importInfo);
-    parser::Program *LookupProgramCaches(const ImportInfo &importInfo);
     void LookupMemCache(ImportInfo *importInfo);
     void LookupDiskData(ImportInfo *importInfo);
     void LookupEtscacheFile(ImportInfo *importInfo);

@@ -14,6 +14,7 @@
 require 'set'
 require 'delegate'
 require_relative 'enums.rb'
+require_relative 'abi.rb'
 
 module Es2pandaLibApi
   class Arg

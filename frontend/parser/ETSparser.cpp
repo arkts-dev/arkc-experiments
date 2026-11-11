@@ -231,23 +231,6 @@ void ETSParser::AddDirectImportsToDirectExternalDecls(
     }
 }
 
-void ETSParser::IncrementalParse()
-{
-    ES2PANDA_ASSERT(Context()->parserProgram != nullptr);
-    SetProgram(Context()->parserProgram);
-    GetContext().SetProgram(Context()->parserProgram);
-    GetContext().SetLanguage(ToLanguage(Context()->parserProgram->Extension()));
-    ES2PANDA_ASSERT(Context()->parserProgram == GetProgram());
-
-    ES2PANDA_ASSERT(GetProgram() != nullptr);
-    ParseSource(GetProgram());
-    GetImportPathManager()->GetParseQueue().front().isParsed = true;
-    ES2PANDA_ASSERT(GetImportPathManager()->GetParseQueue().front().program == GetProgram());
-
-    DoSomethingSpecificToMainProgram(this);
-    ParseSources();
-}
-
 void ETSParser::ParseInSimultMode()
 {
     ES2PANDA_ASSERT(Context()->parserProgram == nullptr);

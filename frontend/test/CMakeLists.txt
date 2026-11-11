@@ -120,6 +120,7 @@ if(PANDA_WITH_ETS)
     endif()
 endif()
 
+add_subdirectory(abi)
 add_subdirectory(tsconfig)
 add_subdirectory(options)
 add_subdirectory(unit)
