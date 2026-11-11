@@ -44,7 +44,7 @@ TEST_F(MetadataTestImport, metadata_not_supported)
 
     CompileLibToImport(testDataDir + "/lib.ets", workingDir + "lib.abc");
     // Reading of metadata is disabled by default in `RunCheckerWithMetadata`
-    ASSERT_NE(RunCheckerWithMetadata(testDataDir + "/main.ets"), nullptr);
+    ASSERT_EQ(RunCheckerWithMetadata(testDataDir + "/main.ets"), nullptr);
 
     ASSERT_EQ(GetAnyError().GetId(), diagnostic::UNSUPPORTED_IMPORT_WITH_METADATA.Id())
         << "`UNSUPPORTED_IMPORT_WITH_METADATA` error should be reported as reading of metadata is not enabled";
