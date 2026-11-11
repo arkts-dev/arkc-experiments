@@ -4401,17 +4401,11 @@ static bool ValidateAndProcessIteratorType(ETSChecker *checker, Type *elemType, 
     const auto ident = st->Left()->IsVariableDeclaration()
                            ? st->Left()->AsVariableDeclaration()->Declarators().front()->Id()->AsIdentifier()
                            : st->Left()->AsIdentifier();
-    auto *const relation = checker->Relation();
-    relation->SetFlags(checker::TypeRelationFlag::ASSIGNMENT_CONTEXT);
-    relation->SetNode(ident);
     if (auto ctx = checker::AssignmentContext(checker->Relation(), ident, elemType, iterType, ident->Start(),
                                               {{diagnostic::ITERATOR_ELEMENT_TYPE_MISMATCH, {elemType, iterType}}});
         !ctx.IsAssignable()) {
         return false;
     }
-
-    relation->SetNode(nullptr);
-    relation->SetFlags(checker::TypeRelationFlag::NONE);
 
     const auto variable = ident->Variable();
     if (variable != nullptr) {
@@ -5173,7 +5167,7 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
         checker->Relation(), *message, parameters,
         checker::CastingContext::ConstructorData {castExpr, sourceType, targetType, castExpr->Start()});
 
-    if (checker->Relation()->IsTrue() && !ctx.TrivialCast() && targetType->IsETSObjectType() &&
+    if (ctx.IsCastable() && !ctx.TrivialCast() && targetType->IsETSObjectType() &&
         targetType->AsETSObjectType()->IsGeneric() && !castExpr->IsArrayExpression() &&
         !castExpr->IsObjectExpression() && !compiler::IsSyntheticIdentifier(castExpr) &&
         compiler::GetPhaseManager()->CurrentPhase()->Name() == compiler::CheckerPhase::NAME &&

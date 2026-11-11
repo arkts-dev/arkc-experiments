@@ -22,6 +22,61 @@
 
 namespace ark::es2panda::checker {
 
+// Both contexts share the conversion sequence; invocation additionally permits widening
+// after unboxing a reference source. These are conversions, not subtype facts.
+static bool CheckConversion(TypeRelation *relation, Type *source, Type *target, bool isInvocation)
+{
+    auto *checker = relation->GetChecker()->AsETSChecker();
+    if (!relation->IsAssignableTo(source, target)) {
+        if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
+            relation->Result(true);
+        }
+        if (!relation->IsTrue() && source->IsETSObjectType() && !target->IsETSObjectType()) {
+            if (isInvocation) {
+                checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
+            } else {
+                checker->CheckUnboxedTypesAssignable(relation, source, target);
+            }
+        }
+        if (target->IsETSObjectType() && !relation->IsTrue()) {
+            checker->CheckBoxedSourceTypeAssignable(relation, source, target);
+        }
+    }
+    return relation->IsTrue();
+}
+
+AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
+                                     const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag,
+                                     TypeRelationFlag flags)
+{
+    ES2PANDA_ASSERT(target != nullptr);
+    ES2PANDA_ASSERT(node != nullptr);
+    ES2PANDA_ASSERT(source != nullptr);
+    TypeRelationContext const context(relation, node, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | flags);
+    auto *checker = relation->GetChecker()->AsETSChecker();
+    if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
+        assignable_ = checker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
+        return;
+    }
+
+    assignable_ = CheckConversion(relation, source, target, false);
+    if (!assignable_ && diag.has_value()) {
+        relation->RaiseError(diag->kind, diag->params, pos);
+    }
+}
+
+InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
+                                     const lexer::SourcePosition &pos,
+                                     const std::optional<util::DiagnosticWithParams> &diag,
+                                     TypeRelationFlag initialFlags)
+{
+    TypeRelationContext const context(relation, node, initialFlags);
+    invocable_ = CheckConversion(relation, source, target, true);
+    if (!invocable_ && diag.has_value()) {
+        relation->RaiseError(diag->kind, diag->params, pos);
+    }
+}
+
 bool InstantiationContext::ValidateTypeArguments(ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                                  const lexer::SourcePosition &pos)
 {

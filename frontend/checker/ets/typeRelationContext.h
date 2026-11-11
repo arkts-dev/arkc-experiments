@@ -25,50 +25,40 @@
 namespace ark::es2panda::checker {
 class ETSChecker;
 
+// A conversion context owns its result. Nested checks restore the caller's query state;
+// conversion effects on the expression itself deliberately survive this scope.
+class TypeRelationContext {
+public:
+    TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags)
+        : relation_(relation), flags_(relation->flags_), result_(relation->result_), node_(relation->node_)
+    {
+        relation_->node_ = node;
+        relation_->flags_ = flags;
+        relation_->Result(false);
+    }
+
+    ~TypeRelationContext()
+    {
+        relation_->node_ = node_;
+        relation_->flags_ = flags_;
+        relation_->result_ = result_;
+    }
+
+    NO_COPY_SEMANTIC(TypeRelationContext);
+    NO_MOVE_SEMANTIC(TypeRelationContext);
+
+private:
+    TypeRelation *relation_;
+    TypeRelationFlag flags_;
+    RelationResult result_;
+    ir::Expression *node_;
+};
+
 class AssignmentContext {
 public:
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
     AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                       const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag = std::nullopt,
-                      TypeRelationFlag flags = TypeRelationFlag::NONE)
-    {
-        auto *const etsChecker = relation->GetChecker()->AsETSChecker();
-
-        ES2PANDA_ASSERT(target != nullptr);
-        ES2PANDA_ASSERT(node != nullptr);
-        ES2PANDA_ASSERT(source != nullptr);
-        if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
-            assignable_ = etsChecker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
-            relation->Result(assignable_);
-            return;
-        }
-
-        // CC-OFFNXT(G.FMT.02) project code style
-        flags_ |= flags;
-        relation->SetNode(node);
-
-        relation->SetFlags(flags_);
-
-        if (!relation->IsAssignableTo(source, target)) {
-            if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
-                relation->Result(true);
-            }
-            if (!relation->IsTrue() && source->IsETSObjectType() && !target->IsETSObjectType()) {
-                etsChecker->CheckUnboxedTypesAssignable(relation, source, target);
-            }
-            if (target->IsETSObjectType() && !relation->IsTrue()) {
-                etsChecker->CheckBoxedSourceTypeAssignable(relation, source, target);
-            }
-        }
-
-        if (!relation->IsTrue() && diag.has_value()) {
-            relation->RaiseError(diag->kind, diag->params, pos);
-        }
-
-        relation->SetNode(nullptr);
-        relation->SetFlags(TypeRelationFlag::NONE);
-        assignable_ = relation->IsTrue();
-    }
+                      TypeRelationFlag flags = TypeRelationFlag::NONE);
 
     bool IsAssignable() const
     {
@@ -76,48 +66,14 @@ public:
     }
 
 private:
-    TypeRelationFlag flags_ = TypeRelationFlag::IN_ASSIGNMENT_CONTEXT;
     bool assignable_ {false};
 };
 
 class InvocationContext {
 public:
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
     InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                       const lexer::SourcePosition &pos, const std::optional<util::DiagnosticWithParams> &diag,
-                      TypeRelationFlag initialFlags = TypeRelationFlag::NONE)
-    {
-        auto *const etsChecker = relation->GetChecker()->AsETSChecker();
-
-        relation->SetNode(node);
-        relation->SetFlags(flags_ | initialFlags);
-
-        if (!relation->IsAssignableTo(source, target)) {
-            if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
-                relation->Result(true);
-            }
-            if (!relation->IsTrue() && source->IsETSObjectType() && !target->IsETSObjectType()) {
-                etsChecker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
-            }
-            if (target->IsETSObjectType() && !relation->IsTrue()) {
-                etsChecker->CheckBoxedSourceTypeAssignable(relation, source, target);
-            }
-        }
-
-        relation->SetNode(nullptr);
-        relation->SetFlags(TypeRelationFlag::NONE);
-
-        if (!relation->IsTrue()) {
-            invocable_ = false;
-            if (diag.has_value()) {
-                relation->RaiseError(diag->kind, diag->params, pos);
-            }
-            hasError_ = true;
-            return;
-        }
-
-        invocable_ = true;
-    }
+                      TypeRelationFlag initialFlags = TypeRelationFlag::NONE);
 
     bool IsInvocable() const
     {
@@ -126,13 +82,11 @@ public:
 
     bool HasError() const
     {
-        return hasError_;
+        return !invocable_;
     }
 
 private:
-    TypeRelationFlag flags_ = TypeRelationFlag::NONE;
     bool invocable_ {false};
-    bool hasError_ {false};
 };
 
 class ConstraintCheckScope {
@@ -207,25 +161,6 @@ private:
 
     ETSChecker *checker_;
     Type *result_ {};
-};
-
-// NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-class TypeRelationContext {
-public:
-    TypeRelationContext(ETSChecker *checker, ir::Expression *node, TypeRelationFlag flags) : checker_(checker)
-    {
-        checker_->Relation()->SetNode(node);
-        checker_->Relation()->SetFlags(flags);
-    }
-
-    ~TypeRelationContext()
-    {
-        checker_->Relation()->SetNode(nullptr);
-        checker_->Relation()->SetFlags(TypeRelationFlag::NONE);
-    }
-
-private:
-    ETSChecker *checker_;
 };
 
 }  // namespace ark::es2panda::checker

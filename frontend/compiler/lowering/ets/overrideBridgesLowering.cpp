@@ -23,6 +23,7 @@
 #include <ostream>
 #include <sstream>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -101,9 +102,10 @@ public:
 
     [[nodiscard]] auto SaveContextForOverrideRelation(ETSObjectType const *classType) const
     {
-        return std::make_pair(
-            SavedCheckerContext(ctx_->GetChecker(), ctx_->GetChecker()->Context().Status(), classType),
-            SavedTypeRelationFlagsContext(Relation(), TypeRelationFlag::OVERRIDING_CONTEXT));
+        return std::pair<SavedCheckerContext, SavedTypeRelationFlagsContext>(
+            std::piecewise_construct,
+            std::forward_as_tuple(ctx_->GetChecker(), ctx_->GetChecker()->Context().Status(), classType),
+            std::forward_as_tuple(Relation(), TypeRelationFlag::OVERRIDING_CONTEXT));
     }
 
 private:

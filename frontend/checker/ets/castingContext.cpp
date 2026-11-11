@@ -14,6 +14,7 @@
  */
 
 #include "castingContext.h"
+#include "checker/ets/typeRelationContext.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/checkerPhase.h"
 
@@ -21,10 +22,9 @@ namespace ark::es2panda::checker {
 CastingContext::CastingContext(TypeRelation *relation, const diagnostic::DiagnosticKind &diagKind,
                                const util::DiagnosticMessageParams &list, ConstructorData &&data)
 {
-    flags_ |= data.extraFlags;
-
-    const SavedTypeRelationFlagsContext savedTypeRelationFlags(relation, flags_);
-    relation->SetNode(data.node);
+    TypeRelationContext const context(
+        relation, data.node, relation->GetTypeRelationFlags() | TypeRelationFlag::CASTING_CONTEXT |
+                                 TypeRelationFlag::IN_CASTING_CONTEXT | data.extraFlags);
 
     relation->Result(false);
     if (!relation->IsSupertypeOf(data.target, data.source)) {
@@ -40,8 +40,8 @@ CastingContext::CastingContext(TypeRelation *relation, const diagnostic::Diagnos
         }
     }
 
+    castable_ = relation->IsTrue();
     uncheckedCast_ = relation->UncheckedCast();
-    relation->SetNode(nullptr);
 }
 
 bool CastingContext::UncheckedCast() const noexcept

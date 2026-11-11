@@ -1154,9 +1154,9 @@ checker::Type *ETSChecker::CheckVariableDeclaration(ir::Identifier *ident, ir::T
     if (annotationType != nullptr) {
         if (typeAnnotation != nullptr) {
             CheckRecordType(init, annotationType);
-            AssignmentContext(Relation(), init, initType, annotationType, init->Start(),
-                              {{diagnostic::INVALID_ASSIGNMNENT, {initType, annotationType}}});
-            if (!Relation()->IsTrue()) {
+            const AssignmentContext context(Relation(), init, initType, annotationType, init->Start(),
+                                            {{diagnostic::INVALID_ASSIGNMNENT, {initType, annotationType}}});
+            if (!context.IsAssignable()) {
                 return GlobalTypeError();
             }
         }

@@ -16,6 +16,8 @@
 #include "ir/astNodeFlags.h"
 #include "typeRelation.h"
 
+#include <algorithm>
+
 #include "checker/checker.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsEnumType.h"
@@ -32,33 +34,25 @@ ArenaAllocator *TypeRelation::Allocator()
     return checker_->ProgramAllocator();
 }
 
-bool TypeRelation::IsIdenticalRelationInProgress(RelationHolder::RelationKey key) const
+bool TypeRelation::IsIdenticalRelationInProgress(uint64_t key) const
 {
     return std::find(identicalRelationStack_.begin(), identicalRelationStack_.end(), key) !=
            identicalRelationStack_.end();
 }
 
-RelationResult TypeRelation::CacheLookup(const Type *source, const Type *target, const RelationHolder &holder,
-                                         RelationType type) const
+RelationHolder::RelationKey TypeRelation::CacheKey(Type const *source, Type const *target,
+                                                  TypeRelationFlag flags) const
 {
     ES2PANDA_ASSERT(source != nullptr);
     ES2PANDA_ASSERT(target != nullptr);
+    return {RelationHolder::MakeTypePair(source->Id(), target->Id()), flags,
+            helpers::ToUnderlying(checker_->Context().Status())};
+}
 
-    auto key = RelationHolder::MakeKey(source->Id(), target->Id());
-    auto res = holder.Find(key);
-    if (res == nullptr) {
-        return RelationResult::CACHE_MISS;
-    }
-
-    if (res->type >= type && res->result == RelationResult::TRUE) {
-        return RelationResult::TRUE;
-    }
-
-    if (res->type <= type && res->result == RelationResult::FALSE) {
-        return RelationResult::FALSE;
-    }
-
-    return RelationResult::CACHE_MISS;
+RelationResult TypeRelation::CacheLookup(RelationHolder::RelationKey const &key, RelationHolder const &holder)
+{
+    auto const *entry = holder.Find(key);
+    return entry == nullptr ? RelationResult::CACHE_MISS : entry->result;
 }
 
 bool TypeRelation::CheckTypeParameterConstraints(ArenaVector<Type *> const &typeParameters1,
@@ -91,16 +85,16 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
         return Result(true);
     }
 
-    auto key = RelationHolder::MakeKey(source->Id(), target->Id());
-    auto reverseKey = RelationHolder::MakeKey(target->Id(), source->Id());
+    auto const key = CacheKey(source, target, flags_);
+    auto const reversePair = RelationHolder::MakeTypePair(target->Id(), source->Id());
     // Recursive types are equal coinductively: reaching the same proof obligation closes the cycle.
-    if (IsIdenticalRelationInProgress(key) || IsIdenticalRelationInProgress(reverseKey)) {
+    if (IsIdenticalRelationInProgress(key.typeIds) || IsIdenticalRelationInProgress(reversePair)) {
         return Result(true);
     }
 
-    result_ = CacheLookup(source, target, checker_->IdenticalResults(), RelationType::IDENTICAL);
+    result_ = CacheLookup(key, checker_->IdenticalResults());
     if (result_ == RelationResult::CACHE_MISS) {
-        identicalRelationStack_.push_back(key);
+        identicalRelationStack_.push_back(key.typeIds);
         checker_->ResolveStructuredTypeMembers(source);
         checker_->ResolveStructuredTypeMembers(target);
         result_ = RelationResult::FALSE;
@@ -109,7 +103,7 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
             source->Identical(this, target);
         }
         if (IsTrue() || (!IsUnresolvedRecursiveAlias(source) && !IsUnresolvedRecursiveAlias(target))) {
-            checker_->IdenticalResults().Insert(key, {result_, RelationType::IDENTICAL});
+            checker_->IdenticalResults().Insert(key, {result_});
         }
         identicalRelationStack_.pop_back();
     }
@@ -162,9 +156,12 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
 
     ES2PANDA_ASSERT(source);
     ES2PANDA_ASSERT(target);
-    result_ = CacheLookup(source, target, checker_->AssignableResults(), RelationType::ASSIGNABLE);
-    // NOTE(gogabr): Enum types may lead to GENERATE_VALUE_OF flag marking, so need to disregard cache
-    if (result_ == RelationResult::CACHE_MISS || source->IsETSEnumType()) {
+    auto const key = CacheKey(source, target, flags_);
+    // Keep the ordinary-query cache domain, consistently on lookup and every publication path.
+    // Enum conversion effects still have to run for the current expression.
+    bool const cacheable = key.flags == TypeRelationFlag::NONE && !source->IsETSEnumType();
+    result_ = cacheable ? CacheLookup(key, checker_->AssignableResults()) : RelationResult::CACHE_MISS;
+    if (result_ == RelationResult::CACHE_MISS) {
         // NOTE: we support assigning T to Readonly<T>, but do not support assigning Readonly<T> to T
         // more details in spec
         ES2PANDA_ASSERT(source != nullptr);
@@ -173,9 +170,10 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
             result_ = RelationResult::FALSE;
         }
 
-        auto key = RelationHolder::MakeKey(source->Id(), target->Id());
         if (result_ != RelationResult::FALSE && IsIdenticalTo(source, target)) {
-            checker_->AssignableResults().Insert(key, {result_, RelationType::ASSIGNABLE});
+            if (cacheable) {
+                checker_->AssignableResults().Insert(key, {result_});
+            }
             return true;
         }
 
@@ -189,8 +187,8 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
             target->AssignmentTarget(this, source);
         }
 
-        if (flags_ == TypeRelationFlag::NONE) {
-            checker_->AssignableResults().Insert(key, {result_, RelationType::ASSIGNABLE});
+        if (cacheable) {
+            checker_->AssignableResults().Insert(key, {result_});
         }
     }
 
@@ -199,7 +197,8 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
 
 bool TypeRelation::IsComparableTo(Type *source, Type *target)
 {
-    result_ = CacheLookup(source, target, checker_->ComparableResults(), RelationType::COMPARABLE);
+    auto const key = CacheKey(source, target, flags_);
+    result_ = CacheLookup(key, checker_->ComparableResults());
     ES2PANDA_ASSERT(source != nullptr);
     ES2PANDA_ASSERT(target != nullptr);
     if (result_ == RelationResult::CACHE_MISS) {
@@ -210,8 +209,7 @@ bool TypeRelation::IsComparableTo(Type *source, Type *target)
         result_ = RelationResult::FALSE;
         target->Compare(this, source);
         ES2PANDA_ASSERT(source != nullptr);
-        auto key = RelationHolder::MakeKey(source->Id(), target->Id());
-        checker_->ComparableResults().Insert(key, {result_, RelationType::COMPARABLE});
+        checker_->ComparableResults().Insert(key, {result_});
     }
 
     return result_ == RelationResult::TRUE;
@@ -219,7 +217,11 @@ bool TypeRelation::IsComparableTo(Type *source, Type *target)
 
 bool TypeRelation::IsCastableTo(Type *const source, Type *const target)
 {
-    result_ = CacheLookup(source, target, checker_->UncheckedCastableResult(), RelationType::UNCHECKED_CASTABLE);
+    // Uncheckedness is this query's output; do not use a previous cast's output as a cache input.
+    auto const key =
+        CacheKey(source, target, static_cast<TypeRelationFlag>(flags_ & ~TypeRelationFlag::UNCHECKED_CAST));
+    bool const cacheable = node_ != nullptr && !node_->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    result_ = cacheable ? CacheLookup(key, checker_->UncheckedCastableResult()) : RelationResult::CACHE_MISS;
     if (result_ == RelationResult::CACHE_MISS) {
         result_ = RelationResult::FALSE;
         flags_ |= TypeRelationFlag::UNCHECKED_CAST;
@@ -233,14 +235,15 @@ bool TypeRelation::IsCastableTo(Type *const source, Type *const target)
             return false;
         }
 
-        if (UncheckedCast() && !node_->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
-            auto key = RelationHolder::MakeKey(source->Id(), target->Id());
-            checker_->UncheckedCastableResult().Insert(key, {result_, RelationType::UNCHECKED_CASTABLE});
+        if (cacheable && UncheckedCast() && !node_->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
+            checker_->UncheckedCastableResult().Insert(key, {result_});
         }
 
         return true;
     }
 
+    // This holder contains only successful unchecked casts. Replay that output on a hit.
+    flags_ |= TypeRelationFlag::UNCHECKED_CAST;
     return result_ == RelationResult::TRUE;
 }
 
@@ -339,7 +342,8 @@ bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
         return Result(false);
     }
 
-    result_ = CacheLookup(super, sub, checker_->SupertypeResults(), RelationType::SUPERTYPE);
+    auto const key = CacheKey(super, sub, flags_);
+    result_ = CacheLookup(key, checker_->SupertypeResults());
     if (result_ == RelationResult::CACHE_MISS) {
         if (!IsIdenticalTo(super, sub)) {
             result_ = RelationResult::FALSE;
@@ -348,8 +352,7 @@ bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
             }
         }
 
-        auto key = RelationHolder::MakeKey(super->Id(), sub->Id());
-        checker_->SupertypeResults().Insert(key, {result_, RelationType::SUPERTYPE});
+        checker_->SupertypeResults().Insert(key, {result_});
     }
 
     return result_ == RelationResult::TRUE;

@@ -16,7 +16,9 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 
+#include <functional>
 #include <mutex>
+#include "libarkbase/utils/hash.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/enumbitops.h"
 #include "util/diagnosticEngine.h"
@@ -60,8 +62,6 @@ enum class TypeRelationFlag : uint32_t {
 
 enum class RelationResult : uint8_t { TRUE, FALSE, UNKNOWN, MAYBE, CACHE_MISS, ERROR };
 
-enum class RelationType : uint8_t { COMPARABLE, ASSIGNABLE, IDENTICAL, UNCHECKED_CASTABLE, SUPERTYPE };
-
 enum class VarianceFlag { COVARIANT, CONTRAVARIANT, INVARIANT };
 
 }  // namespace ark::es2panda::checker
@@ -74,17 +74,32 @@ namespace ark::es2panda::checker {
 
 class RelationHolder {
 public:
-    using RelationKey = uint64_t;
+    struct RelationKey {
+        uint64_t typeIds;
+        TypeRelationFlag flags;
+        uint32_t checkerStatus;
 
-    class RelationEntry {
-    public:
+        bool operator==(RelationKey const &other) const
+        {
+            return typeIds == other.typeIds && flags == other.flags && checkerStatus == other.checkerStatus;
+        }
+    };
+
+    struct RelationKeyHash {
+        size_t operator()(RelationKey const &key) const
+        {
+            auto const modeHash = ark::MergeHashes(static_cast<uint32_t>(key.flags), key.checkerStatus);
+            return ark::MergeHashes(std::hash<uint64_t> {}(key.typeIds), static_cast<size_t>(modeHash));
+        }
+    };
+
+    struct RelationEntry {
         RelationResult result;
-        RelationType type;
     };
 
     explicit RelationHolder(ArenaAllocator *allocator) : cached_(allocator->Adapter()) {}
 
-    static RelationKey MakeKey(uint32_t sourceId, uint32_t targetId)
+    static uint64_t MakeTypePair(uint32_t sourceId, uint32_t targetId)
     {
         constexpr size_t U32_NR_BITS = 32;  // CC-OFF(G.NAM.03-CPP) project code style
         return (static_cast<uint64_t>(sourceId) << U32_NR_BITS) | targetId;
@@ -101,7 +116,9 @@ public:
 
     void Insert(RelationKey key, RelationEntry entry)
     {
-        cached_.insert({key, entry});
+        if (entry.result == RelationResult::TRUE || entry.result == RelationResult::FALSE) {
+            cached_.insert({key, entry});
+        }
     }
 
     void Clear()
@@ -110,7 +127,7 @@ public:
     }
 
 private:
-    ArenaUnorderedMap<RelationKey, RelationEntry> cached_;
+    ArenaUnorderedMap<RelationKey, RelationEntry, RelationKeyHash> cached_;
 };
 
 class TypeRelation {
@@ -145,10 +162,7 @@ public:
 
     bool InAssignmentContext() const
     {
-        return (((flags_ & TypeRelationFlag::IN_ASSIGNMENT_CONTEXT) !=
-                 static_cast<std::underlying_type_t<TypeRelationFlag>>(0U)) ||
-                ((flags_ & TypeRelationFlag::ASSIGNMENT_CONTEXT) ==
-                 static_cast<std::underlying_type_t<TypeRelationFlag>>(TypeRelationFlag::ASSIGNMENT_CONTEXT)));
+        return (flags_ & TypeRelationFlag::IN_ASSIGNMENT_CONTEXT) != 0;
     }
 
     bool IgnoreTypeParameters() const
@@ -301,11 +315,12 @@ public:
     ArenaAllocator *Allocator();
 
     friend class SavedTypeRelationFlagsContext;
+    friend class TypeRelationContext;
 
 private:
-    RelationResult CacheLookup(const Type *source, const Type *target, const RelationHolder &holder,
-                               RelationType type) const;
-    bool IsIdenticalRelationInProgress(RelationHolder::RelationKey key) const;
+    RelationHolder::RelationKey CacheKey(Type const *source, Type const *target, TypeRelationFlag flags) const;
+    static RelationResult CacheLookup(RelationHolder::RelationKey const &key, RelationHolder const &holder);
+    bool IsIdenticalRelationInProgress(uint64_t typePair) const;
 
     std::mutex mtx_;
     Checker *checker_;
@@ -313,7 +328,8 @@ private:
     TypeRelationFlag flags_ {};
     ir::Expression *node_ {};
     ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
-    ArenaVector<RelationHolder::RelationKey> identicalRelationStack_;
+    // Active identity obligations stay separate from completed, context-keyed cache entries.
+    ArenaVector<uint64_t> identicalRelationStack_;
 };
 class SavedTypeRelationFlagsContext {
 public:
@@ -325,27 +341,11 @@ public:
 
     NO_COPY_SEMANTIC(SavedTypeRelationFlagsContext);
 
-    explicit SavedTypeRelationFlagsContext(SavedTypeRelationFlagsContext &&other) noexcept
-        : relation_(other.relation_), prev_(std::move(other.prev_))
-    {
-        other.relation_ = nullptr;
-    }
-
-    SavedTypeRelationFlagsContext &operator=(SavedTypeRelationFlagsContext &&other) noexcept
-    {
-        if (this != &other) {
-            relation_ = other.relation_;
-            other.relation_ = nullptr;
-            prev_ = std::move(other.prev_);
-        }
-        return *this;
-    }
+    NO_MOVE_SEMANTIC(SavedTypeRelationFlagsContext);
 
     ~SavedTypeRelationFlagsContext()
     {
-        if (relation_ != nullptr) {
-            relation_->flags_ = prev_;
-        }
+        relation_->flags_ = prev_;
     }
 
 private:
