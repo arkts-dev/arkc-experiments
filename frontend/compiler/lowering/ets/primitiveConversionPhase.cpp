@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
 #include "compiler/lowering/util.h"
 #include "primitiveConversionPhase.h"
 

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expression.h"
 #include "conditionalSimplifyLowering.h"
 
 #include "checker/ETSAnalyzerHelpers.h"

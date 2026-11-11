@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
 #include "etsWarningAnalyzer.h"
 
 #include "generated/diagnostic.h"

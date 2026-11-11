@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_CONSTANT_EXPRESSION_LOWERING_H
 #define ES2PANDA_COMPILER_LOWERING_CONSTANT_EXPRESSION_LOWERING_H
 
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/templateLiteral.h"
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {

@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/statement.h"
 #include "blockStatement.h"
 
 #include "compiler/core/regScope.h"
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -105,16 +106,6 @@ void BlockStatement::Dump(ir::SrcDumper *dumper) const
         }
         dumper->Add("}");
     }
-}
-
-void BlockStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType BlockStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

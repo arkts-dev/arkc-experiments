@@ -13,11 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsNewArrayInstanceExpression.h"
 
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ETSNewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb,
@@ -66,16 +69,6 @@ void ETSNewArrayInstanceExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("(");
     initializer_->Dump(dumper);
     dumper->Add(")");
-}
-
-void ETSNewArrayInstanceExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSNewArrayInstanceExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSNewArrayInstanceExpression *ETSNewArrayInstanceExpression::Clone(ArenaAllocator *const allocator,

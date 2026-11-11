@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "tsArrayType.h"
 
-#include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -54,16 +57,6 @@ void TSArrayType::Dump(ir::SrcDumper *dumper) const
         dumper->Add(")");
     }
     dumper->Add("[]");
-}
-
-void TSArrayType::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSArrayType::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *TSArrayType::GetType(checker::ETSChecker *checker)

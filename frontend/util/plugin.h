@@ -17,8 +17,9 @@
 
 #include "util/es2pandaMacros.h"
 #include "libarkbase/os/library_loader.h"
-#include "public/es2panda_lib.h"
 #include "util/ustring.h"
+
+struct es2panda_Context;
 
 namespace ark::es2panda::util {
 

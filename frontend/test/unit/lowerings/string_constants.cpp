@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/binaryExpression.h"
+#include "ir/astNode.h"
 #include "lowering_test.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 

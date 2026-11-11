@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "lowering_test.h"
 
 namespace ark::es2panda {

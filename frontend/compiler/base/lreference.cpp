@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ts/tsNonNullExpression.h"
+#include "ir/astNode.h"
 #include "lreference.h"
 
 #include "varbinder/declaration.h"

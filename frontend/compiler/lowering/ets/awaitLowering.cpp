@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/expression.h"
 #include "compiler/lowering/ets/awaitLowering.h"
 
 #include "compiler/lowering/util.h"

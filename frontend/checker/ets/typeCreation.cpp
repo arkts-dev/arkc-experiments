@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/base/methodDefinition.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ts/tsEnumDeclaration.h"
 #include "checker/ETSchecker.h"
 
 #include "checker/types/ets/etsEnumType.h"

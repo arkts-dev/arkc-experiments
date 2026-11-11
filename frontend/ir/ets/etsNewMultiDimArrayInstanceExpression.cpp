@@ -13,11 +13,15 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsNewMultiDimArrayInstanceExpression.h"
 #include "checker/ETSchecker.h"
 
 #include "checker/ets/typeRelationContext.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ETSNewMultiDimArrayInstanceExpression::TransformChildren(const NodeTransformer &cb,
@@ -61,16 +65,6 @@ void ETSNewMultiDimArrayInstanceExpression::Dump(ir::SrcDumper *dumper) const
         dim->Dump(dumper);
         dumper->Add("]");
     }
-}
-
-void ETSNewMultiDimArrayInstanceExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSNewMultiDimArrayInstanceExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 void ETSNewMultiDimArrayInstanceExpression::ClearPreferredType()

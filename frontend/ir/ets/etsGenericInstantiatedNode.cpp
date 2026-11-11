@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsGenericInstantiatedNode.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -48,16 +50,6 @@ void ETSGenericInstantiatedNode::Dump(ir::SrcDumper *const dumper) const
 {
     expression_->Dump(dumper);
     typeParams_->Dump(dumper);
-}
-
-void ETSGenericInstantiatedNode::Compile(compiler::ETSGen *const etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSGenericInstantiatedNode::Check(checker::ETSChecker *const checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSGenericInstantiatedNode *ETSGenericInstantiatedNode::Clone(ArenaAllocator *allocator, AstNode *parent)

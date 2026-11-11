@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "typeNode.h"
 #include "opaqueTypeNode.h"
 

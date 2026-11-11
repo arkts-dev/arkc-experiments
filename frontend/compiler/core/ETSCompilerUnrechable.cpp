@@ -15,6 +15,7 @@
 
 // Invalid-node handlers complete the compiler interface for nodes rejected before emission.
 
+#include "ir/base/property.h"
 #include "ETSCompiler.h"
 
 namespace ark::es2panda::compiler {

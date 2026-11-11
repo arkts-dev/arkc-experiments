@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/expression.h"
+#include "ir/ts/tsEnumMember.h"
 #include "classElement.h"
 
 #include "ir/base/methodDefinition.h"

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <cstdint>
+#include "generated/tokenType.h"
 #include <algorithm>
 #include <cstddef>
 #include <iostream>

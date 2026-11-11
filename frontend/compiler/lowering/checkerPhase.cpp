@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
 #include "checkerPhase.h"
 #include "checker/checker.h"
 #include "checker/ETSchecker.h"

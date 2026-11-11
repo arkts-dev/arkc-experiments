@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_ETS_MODULE_H
 #define ES2PANDA_IR_ETS_MODULE_H
 
+#include "util/language.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/annotationAllowed.h"
 #include "ir/expressions/identifier.h"

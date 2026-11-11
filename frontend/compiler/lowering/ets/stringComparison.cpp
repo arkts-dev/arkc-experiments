@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/memberExpression.h"
 #include "varbinder/ETSBinder.h"
 #include "stringComparison.h"
 #include "checker/ETSchecker.h"

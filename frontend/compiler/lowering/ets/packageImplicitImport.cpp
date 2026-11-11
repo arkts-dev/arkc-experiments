@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/statement.h"
 #include "packageImplicitImport.h"
 #include <generated/diagnostic.h>
 

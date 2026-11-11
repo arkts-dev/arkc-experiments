@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
 #include <numeric>
 
 #include "etsUnionType.h"

@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/base/methodDefinition.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsIntrinsicNode.h"
 #include <memory>
 

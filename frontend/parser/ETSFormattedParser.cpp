@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
 #include "ETSparser.h"
 
 #include "lexer/ETSLexer.h"

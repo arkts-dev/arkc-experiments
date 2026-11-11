@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsQualifiedName.h"
+#include "util/helpers.h"
+#include "ir/ets/etsModule.h"
+#include "ir/ets/etsPackageDeclaration.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include "importPathManager.h"
 #include "es2panda.h"
 #include <libarkbase/os/filesystem.h>

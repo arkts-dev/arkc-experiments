@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsModule.h"
+#include "ir/astNode.h"
 #include "lowering_test.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 

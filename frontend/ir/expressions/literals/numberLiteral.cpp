@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "libarkbase/utils/bit_helpers.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "numberLiteral.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "util/dtoa_helper.h"
 
 namespace ark::es2panda::ir {
@@ -81,16 +83,6 @@ void NumberLiteral::Dump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(number_.Str().Utf8());
-}
-
-void NumberLiteral::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType NumberLiteral::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 NumberLiteral *NumberLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

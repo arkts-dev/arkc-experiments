@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "referenceTypeAnnotationIsNull.h"
 
 #include "ir/expressions/identifier.h"

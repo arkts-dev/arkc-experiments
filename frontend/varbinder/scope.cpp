@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/module/importDeclaration.h"
 #include "scope.h"
 #include "generated/signatures.h"
 #include "ir/base/classElement.h"

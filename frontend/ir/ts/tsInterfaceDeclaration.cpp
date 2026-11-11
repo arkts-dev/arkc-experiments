@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/statements/classDeclaration.h"
 #include "tsInterfaceDeclaration.h"
 
 #include "util/es2pandaMacros.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -243,16 +243,6 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add('}');
     dumper->Endl();
-}
-
-void TSInterfaceDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSInterfaceDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

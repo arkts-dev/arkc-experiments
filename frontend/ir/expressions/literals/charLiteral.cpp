@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "charLiteral.h"
-
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void CharLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +35,6 @@ void CharLiteral::Dump(ir::AstDumper *dumper) const
 void CharLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("c\'" + ToString() + "\'");
-}
-
-void CharLiteral::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType CharLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

@@ -214,6 +214,7 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/varbinder/declaration.h
     ${ES2PANDA_ROOT}/varbinder/recordTable.h
     ${ES2PANDA_ROOT}/checker/checker.h
+    ${ES2PANDA_ROOT}/checker/verifiedType.h
     ${ES2PANDA_ROOT}/checker/ETSchecker.h
     ${ES2PANDA_ROOT}/checker/checkerContext.h
     ${ES2PANDA_ROOT}/checker/resolveResult.h
@@ -405,6 +406,7 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/varbinder/declaration.yaml
     ${LIBGEN_DIR}/gen/headers/varbinder/recordTable.yaml
     ${LIBGEN_DIR}/gen/headers/checker/checker.yaml
+    ${LIBGEN_DIR}/gen/headers/checker/verifiedType.yaml
     ${LIBGEN_DIR}/gen/headers/checker/ETSchecker.yaml
     ${LIBGEN_DIR}/gen/headers/checker/checkerContext.yaml
     ${LIBGEN_DIR}/gen/headers/checker/resolveResult.yaml

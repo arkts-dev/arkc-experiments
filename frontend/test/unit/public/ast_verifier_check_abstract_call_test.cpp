@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/superExpression.h"
 #include "ast_verifier_test.h"
 #include "ir/astNode.h"
 #include "ir/expressions/callExpression.h"

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_TS_INTERFACE_DECLARATION_H
 #define ES2PANDA_IR_TS_INTERFACE_DECLARATION_H
 
+#include "util/language.h"
 #include "varbinder/scope.h"
 #include "ir/annotationAllowed.h"
 #include "ir/statement.h"

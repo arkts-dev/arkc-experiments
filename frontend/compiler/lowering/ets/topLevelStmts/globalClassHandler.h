@@ -16,6 +16,7 @@
 #ifndef PANDA_GLOBALCLASSHANDLER_H
 #define PANDA_GLOBALCLASSHANDLER_H
 
+#include "ir/ets/etsModule.h"
 #include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
 #include "ir/ets/etsReExportDeclaration.h"
 #include "parser/program/program.h"

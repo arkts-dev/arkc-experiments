@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsEnumMember.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsPrimitiveType.h"
+#include "ir/statement.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "serialization.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"

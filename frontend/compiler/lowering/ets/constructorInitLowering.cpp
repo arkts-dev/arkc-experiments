@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
 #include "constructorInitLowering.h"
 
 #include <algorithm>

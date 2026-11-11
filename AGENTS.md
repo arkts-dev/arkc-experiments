@@ -8,4 +8,6 @@ ArkUI3 source workload and integration tooling live in `runtime/tests/arkui3/`. 
 
 Frontend coverage cleanup must retain both stackless and stackful modes, including their mode-specific branches and supporting code, even when the coverage workload leaves them uncovered.
 
-Frontend cleanup uses dependency batches: remove consumers, wiring and stale includes together, regenerate/build once, then run focused frontend and interpreter checks before committing. Periodically sweep touched files for unused includes. Reserve JIT/AOT, full CTS and full CI for final acceptance; follow the commands in `README.md` under Frontend cleanup batches.
+Frontend cleanup uses dependency batches: remove consumers, wiring and stale includes together, regenerate/build once, then run focused frontend and interpreter checks before committing. Periodically sweep touched files for unused includes. Finish every configure/object/library build before running language suites or apps; never rebuild or reconfigure concurrently with their execution. For frontend dead-code cleanup, do not run JIT or AOT tests, including final validation. CTS 7.0 runs in interpreter mode only. Do not use `./ci.sh`, `./test.sh full`, `./test.sh checker` (backend JIT/AOT), or mixed-mode Ninja aggregates for this cleanup; follow the interpreter-only commands in `README.md` under Frontend cleanup batches.
+
+Before further component pruning, verify that libarkruntime.so has no frontend C++ source dependencies and reduce the frontend include graph with measured rebuild fan-out/build-time evidence.

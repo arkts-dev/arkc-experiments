@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
 #include "internalAPICheck.h"
 #include "checker/types/signature.h"
 #include "checker/types/ets/etsObjectType.h"

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "sequenceExpressionHasLastType.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/sequenceExpression.h"

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsTypeAliasDeclaration.h"
 #include <gtest/gtest.h>
 #include <algorithm>
 

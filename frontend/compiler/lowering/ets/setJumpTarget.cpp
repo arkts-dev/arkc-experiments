@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/statements/breakStatement.h"
+#include "ir/statements/continueStatement.h"
+#include "ir/astNode.h"
 #include "setJumpTarget.h"
 #include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/util.h"

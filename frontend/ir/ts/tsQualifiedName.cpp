@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
 #include "tsQualifiedName.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 TSQualifiedName::TSQualifiedName(Expression *left, Identifier *right, [[maybe_unused]] ArenaAllocator *allocator)
@@ -62,16 +64,6 @@ void TSQualifiedName::Dump(ir::SrcDumper *dumper) const
     left_->Dump(dumper);
     dumper->Add(".");
     right_->Dump(dumper);
-}
-
-void TSQualifiedName::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSQualifiedName::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 util::StringView TSQualifiedName::Name() const

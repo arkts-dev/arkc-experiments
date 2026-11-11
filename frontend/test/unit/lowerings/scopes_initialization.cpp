@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/statements/forUpdateStatement.h"
+#include "ir/statements/whileStatement.h"
+#include "ir/ets/etsModule.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include <gtest/gtest.h>
 
 #include "libarkbase/macros.h"

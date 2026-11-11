@@ -13,6 +13,15 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classProperty.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
 #include "lateInitialization.h"
 
 #include <sstream>

@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/typeNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/methodDefinition.h"
 #include "ambientLowering.h"
 #include <string_view>
 

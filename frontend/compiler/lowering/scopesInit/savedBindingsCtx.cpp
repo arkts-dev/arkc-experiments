@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/module/importDeclaration.h"
 #include "savedBindingsCtx.h"
-
 
 namespace ark::es2panda::compiler {
 

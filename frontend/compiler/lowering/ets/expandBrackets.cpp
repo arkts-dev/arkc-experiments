@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statements/expressionStatement.h"
 #include "expandBrackets.h"
 
 #include "checker/ETSchecker.h"

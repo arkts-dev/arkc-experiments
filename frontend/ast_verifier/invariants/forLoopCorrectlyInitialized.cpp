@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "forLoopCorrectlyInitialized.h"
 #include "ir/statements/forInStatement.h"
 #include "ir/statements/forOfStatement.h"

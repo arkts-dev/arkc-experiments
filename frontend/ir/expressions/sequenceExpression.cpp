@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "sequenceExpression.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 SequenceExpression::SequenceExpression([[maybe_unused]] Tag const tag, SequenceExpression const &other,
@@ -71,13 +72,4 @@ void SequenceExpression::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void SequenceExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType SequenceExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

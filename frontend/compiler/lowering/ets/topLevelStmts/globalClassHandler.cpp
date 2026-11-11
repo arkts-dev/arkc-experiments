@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsModule.h"
+#include "ir/ets/etsReExportDeclaration.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include <algorithm>
 #include "compiler/lowering/util.h"

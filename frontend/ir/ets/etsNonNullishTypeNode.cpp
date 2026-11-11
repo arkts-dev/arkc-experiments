@@ -13,8 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
+#include "checker/verifiedType.h"
 #include "etsNonNullishTypeNode.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void ETSNonNullishTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -42,11 +46,6 @@ void ETSNonNullishTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add("NonNullable<");
     typeNode_->Dump(dumper);
     dumper->Add(">");
-}
-
-checker::VerifiedType ETSNonNullishTypeNode::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSNonNullishTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)

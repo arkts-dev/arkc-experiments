@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsKeyofType.h"
 
 #include "checker/ETSchecker.h"
@@ -41,11 +45,6 @@ void ETSKeyofType::Dump(ir::SrcDumper *dumper) const
     DumpAnnotations(dumper);
     dumper->Add("keyof ");
     type_->Dump(dumper);
-}
-
-checker::VerifiedType ETSKeyofType::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSKeyofType::GetType(checker::ETSChecker *checker)

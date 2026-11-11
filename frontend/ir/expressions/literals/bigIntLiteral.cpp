@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "bigIntLiteral.h"
-
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void BigIntLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +34,6 @@ void BigIntLiteral::Dump(ir::AstDumper *dumper) const
 void BigIntLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(std::string(src_) + "n");
-}
-
-void BigIntLiteral::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType BigIntLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 BigIntLiteral *BigIntLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

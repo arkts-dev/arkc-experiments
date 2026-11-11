@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "chainExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ChainExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -42,16 +42,6 @@ void ChainExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("(");  // affects precedence
     expression_->Dump(dumper);
     dumper->Add(")");
-}
-
-void ChainExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ChainExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ChainExpression *ChainExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

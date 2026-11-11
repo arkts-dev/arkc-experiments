@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/statement.h"
 #include "ETSfunction.h"
 
 #include "varbinder/varbinder.h"

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/statement.h"
 #include "tryStatement.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "compiler/core/dynamicContext.h"
 #include "compiler/base/catchTable.h"
 #include "ir/astDump.h"
@@ -120,16 +120,6 @@ void TryStatement::Dump(ir::SrcDumper *dumper) const
 bool TryStatement::HasDefaultCatchClause() const
 {
     return (!catchClauses_.empty() && catchClauses_.back()->IsDefaultCatchClause());
-}
-
-void TryStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TryStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 TryStatement::TryStatement(TryStatement const &other, ArenaAllocator *allocator)

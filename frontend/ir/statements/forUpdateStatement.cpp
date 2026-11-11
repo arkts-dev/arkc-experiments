@@ -13,13 +13,14 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
 #include "forUpdateStatement.h"
-#include "checker/ETSchecker.h"
 
 #include "compiler/base/condition.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -102,16 +103,6 @@ void ForUpdateStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
     dumper->Add("}");
-}
-
-void ForUpdateStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ForUpdateStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ForUpdateStatement *ForUpdateStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

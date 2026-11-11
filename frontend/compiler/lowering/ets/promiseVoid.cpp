@@ -13,6 +13,15 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsPrimitiveType.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
 #include "promiseVoid.h"
 #include "checker/ETSchecker.h"
 #include "ir/expressions/literals/undefinedLiteral.h"

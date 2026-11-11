@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/expressions/identifier.h"
 #include "capturedVariables.h"
 #include "util/options.h"
 

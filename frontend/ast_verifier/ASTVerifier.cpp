@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "ASTVerifier.h"
 
 namespace ark::es2panda::compiler::ast_verifier {

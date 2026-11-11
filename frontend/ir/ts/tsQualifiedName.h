@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_TS_QUALIFIED_NAME_H
 #define ES2PANDA_IR_TS_QUALIFIED_NAME_H
 
+#include "util/ustring.h"
 #include "ir/expression.h"
 
 namespace ark::es2panda::ir {

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "util/plugin.h"
 #include "compiler/core/compilerImpl.h"
 #include "generated/diagnostic.h"
 #include "public/public.h"

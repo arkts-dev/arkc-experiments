@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "tsAsExpression.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 Expression *TSAsExpression::Expr() noexcept
@@ -66,16 +68,6 @@ void TSAsExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" as ");
     TypeAnnotation()->Dump(dumper);
     dumper->Add(")");
-}
-
-void TSAsExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSAsExpression::Check(checker::ETSChecker *const checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 TSAsExpression *TSAsExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "everyChildHasValidParent.h"
 #include "ir/base/methodDefinition.h"
 

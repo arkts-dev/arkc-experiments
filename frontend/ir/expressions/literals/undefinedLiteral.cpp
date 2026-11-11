@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "undefinedLiteral.h"
 
 #include "compiler/core/ETSGen.h"

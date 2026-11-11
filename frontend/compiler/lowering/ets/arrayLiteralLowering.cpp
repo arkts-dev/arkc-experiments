@@ -13,6 +13,17 @@
  * limitations under the License.
  */
 
+#include "ir/statements/forUpdateStatement.h"
+#include "ir/astNode.h"
+#include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
 #include "arrayLiteralLowering.h"
 
 #include "checker/types/ets/etsTupleType.h"

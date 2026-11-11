@@ -13,6 +13,17 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
 #include "destructuringPhase.h"
 
 #include "compiler/lowering/util.h"

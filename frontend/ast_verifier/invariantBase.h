@@ -18,6 +18,7 @@
 
 #include "generated/options.h"
 #include "ir/astNode.h"
+#include "util/ustring.h"
 #include "libarkbase/utils/json_builder.h"
 
 namespace ark::es2panda::compiler::ast_verifier {

@@ -13,6 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/base/spreadElement.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
 #include "varbinder/variableFlags.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/ETSchecker.h"

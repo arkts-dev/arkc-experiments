@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 
+#include "checker/types/type.h"
+#include "checker/types/ets/etsWildcardType.h"
+#include "checker/types/ets/etsTypeParameter.h"
+#include "ir/astNode.h"
+#include "ir/typeNode.h"
 #include "opaqueTypeNode.h"
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -50,19 +53,9 @@ void OpaqueTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(TsType()->ToString());
 }
 
-void OpaqueTypeNode::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
 checker::Type *OpaqueTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)
 {
     return TsType();
-}
-
-checker::VerifiedType OpaqueTypeNode::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 void OpaqueTypeNode::CleanCheckInformation() {}

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "checkAbstractMethod.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"

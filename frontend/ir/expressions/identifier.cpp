@@ -13,10 +13,17 @@
  * limitations under the License.
  */
 
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsEnumMember.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "identifier.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
@@ -124,16 +131,6 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
         dumper->GetDeclgen()->PushTask(
             [dumper, name = std::string(name_)] { dumper->GetDeclgen()->DumpNode(dumper, name); });
     }
-}
-
-void Identifier::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType Identifier::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 bool Identifier::IsDeclaration(ScriptExtension ext) const

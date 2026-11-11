@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/base/classElement.h"
+#include "ir/statements/blockStatement.h"
 #include "astNode.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"

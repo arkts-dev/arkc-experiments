@@ -13,6 +13,18 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ts/tsClassImplements.h"
+#include "ir/ts/tsInterfaceHeritage.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/typeNode.h"
 #include "interfacePropertyDeclarations.h"
 
 #include "checker/ETSchecker.h"

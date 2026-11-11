@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "awaitExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void AwaitExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -49,16 +49,6 @@ void AwaitExpression::Dump(ir::SrcDumper *dumper) const
         argument_->Dump(dumper);
         dumper->Add(")");
     }
-}
-
-void AwaitExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType AwaitExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 AwaitExpression *AwaitExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/opaqueTypeNode.h"
 #include "genericBridgesLowering.h"
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"

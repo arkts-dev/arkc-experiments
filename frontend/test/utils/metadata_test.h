@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_TEST_UTILS_METADATA_TEST_H
 #define ES2PANDA_TEST_UTILS_METADATA_TEST_H
 
+#include "util/plugin.h"
 #include "parser/program/ImportCache.h"
 #include "checker_test.h"
 #include "libarkbase/utils/span.h"

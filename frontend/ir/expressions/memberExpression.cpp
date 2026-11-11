@@ -13,12 +13,18 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/ets/etsUnionType.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "memberExpression.h"
 #include "checker/ETSchecker.h"
 
 #include "checker/ets/castingContext.h"
 #include "checker/types/ets/etsTupleType.h"
-#include "compiler/core/ETSGen.h"
 #include "util/diagnostic.h"
 #include "util/es2pandaMacros.h"
 
@@ -88,11 +94,6 @@ void MemberExpression::Dump(ir::SrcDumper *dumper) const
         dumper->Add(";");
         dumper->Endl();
     }
-}
-
-void MemberExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
 }
 
 bool MemberExpression::CheckRequiredCallError(checker::ETSChecker *checker,
@@ -588,11 +589,6 @@ checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, che
 
     checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, Object()->Start());
     return checker->GlobalTypeError();
-}
-
-checker::VerifiedType MemberExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 MemberExpression *MemberExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

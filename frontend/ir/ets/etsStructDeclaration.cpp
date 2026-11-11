@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
 #include "etsStructDeclaration.h"
 #include "checker/ETSchecker.h"
 

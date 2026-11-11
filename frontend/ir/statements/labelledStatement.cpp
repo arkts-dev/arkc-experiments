@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/identifier.h"
+#include "util/helpers.h"
+#include "ir/astNode.h"
 #include "labelledStatement.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -73,16 +74,6 @@ const ir::AstNode *LabelledStatement::GetReferencedStatement() const
             return this;
         }
     }
-}
-
-void LabelledStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType LabelledStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 LabelledStatement *LabelledStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

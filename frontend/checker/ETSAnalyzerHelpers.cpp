@@ -13,6 +13,27 @@
  * limitations under the License.
  */
 
+#include "ir/statements/forOfStatement.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/literals/bigIntLiteral.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/charLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/astNode.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsModule.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/thisExpression.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/statements/returnStatement.h"
+#include "ir/statements/variableDeclarator.h"
 #include <algorithm>
 
 #include "ETSAnalyzerHelpers.h"

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "util/ustring.h"
 #include <gtest/gtest.h>
 #include "ir/astNode.h"
 #include "ir/ets/etsIntrinsicNode.h"

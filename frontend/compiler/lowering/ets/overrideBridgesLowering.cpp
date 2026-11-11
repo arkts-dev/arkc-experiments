@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/opaqueTypeNode.h"
 #include "overrideBridgesLowering.h"
 
 #include <algorithm>

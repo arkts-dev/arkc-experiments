@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "partialExportClassGen.h"
 
 #include "checker/ETSchecker.h"

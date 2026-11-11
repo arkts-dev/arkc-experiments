@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/expression.h"
+#include "ir/opaqueTypeNode.h"
 #include "fixedarrayLowering.h"
 #include "compiler/lowering/util.h"
 #include "util/helpers.h"

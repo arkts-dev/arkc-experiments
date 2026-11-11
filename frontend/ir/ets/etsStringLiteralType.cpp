@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "etsStringLiteralType.h"
 
 #include "checker/ETSchecker.h"
@@ -39,11 +42,6 @@ void ETSStringLiteralType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("\"" + value_.Mutf8() + "\"");
-}
-
-checker::VerifiedType ETSStringLiteralType::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSStringLiteralType::GetType([[maybe_unused]] checker::ETSChecker *checker)

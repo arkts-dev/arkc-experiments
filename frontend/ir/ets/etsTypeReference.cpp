@@ -13,10 +13,18 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/srcDump.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/ts/tsQualifiedName.h"
 #include "etsTypeReference.h"
 
 #include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -108,16 +116,6 @@ void ETSTypeReference::Dump(ir::SrcDumper *dumper) const
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(Part() != nullptr);
     Part()->Dump(dumper);
-}
-
-void ETSTypeReference::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSTypeReference::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 static checker::Type *HandleUnsafeVarianceModifier(checker::ETSChecker *checker, checker::Type *baseType,

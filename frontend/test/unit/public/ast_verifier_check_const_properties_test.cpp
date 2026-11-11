@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
 #include "ast_verifier_test.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"

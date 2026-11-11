@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expression.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/templateLiteral.h"
+#include "ir/astNode.h"
 #include "lowering_test.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 

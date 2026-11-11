@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "arithmeticOperationValid.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/base/classDefinition.h"

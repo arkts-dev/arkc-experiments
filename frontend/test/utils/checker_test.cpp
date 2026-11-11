@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "ir/typeNode.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
 #include <algorithm>
 
 #include "checker_test.h"

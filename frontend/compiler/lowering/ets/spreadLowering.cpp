@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include "spreadLowering.h"
 #include <algorithm>
 #include <sstream>

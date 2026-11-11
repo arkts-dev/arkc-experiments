@@ -29,6 +29,15 @@
 //  }
 //
 
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/whileStatement.h"
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/forOfStatement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "objectIterator.h"
 
 #include "generated/signatures.h"

@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/irnode.h"
+#include "ir/typeNode.h"
+#include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/astNode.h"
 #include "arrayConversionLowering.h"
 #include "compiler/lowering/util.h"
 #include <iostream>

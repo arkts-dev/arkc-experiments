@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
 #include "whileStatement.h"
-#include "checker/ETSchecker.h"
 
 #include "compiler/base/condition.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/ETSGen.h"
 #include "compiler/core/regScope.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -64,16 +64,6 @@ void WhileStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
     dumper->Add("}");
-}
-
-void WhileStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType WhileStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 WhileStatement *WhileStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

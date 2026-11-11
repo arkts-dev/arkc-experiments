@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsModule.h"
+#include "varbinder/variable.h"
 #include "checker.h"
 
 #include "public/public.h"
@@ -257,4 +259,33 @@ bool InferMatchContext::IsErrorInRange(const util::DiagnosticBase &errorLog) con
 
     return ctxStart <= errorIndex && errorIndex <= ctxEnd;
 }
+SignatureCollectContext::SignatureCollectContext(Checker *checker, varbinder::LocalVariable *overloadDeclaration,
+                                 bool isCreateSyntheticVar)
+    : checker_(checker), isCreateSyntheticVar_(isCreateSyntheticVar)
+{
+    preOverloadDeclaration_ = checker_->Context().ContainingOverloadDeclaration() != nullptr
+                                  ? checker_->Context().ContainingOverloadDeclaration()->AsLocalVariable()
+                                  : nullptr;
+    checker_->Context().SetContainingOverloadDeclaration(overloadDeclaration);
+}
+
+varbinder::LocalVariable *SignatureCollectContext::CreateSyntheticVar(ArenaAllocator *const allocator)
+{
+    varbinder::VariableFlags variableFlags =
+        IsOverloadDeclarationCall() ? varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD |
+                                          varbinder::VariableFlags::OVERLOAD
+                                    : varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD;
+    varbinder::LocalVariable *syntheticVar = allocator->New<varbinder::LocalVariable>(variableFlags);
+    return syntheticVar;
+}
+
+SignatureCollectContext::~SignatureCollectContext()
+{
+    if (isCreateSyntheticVar_ && syntheticVar_ != nullptr) {
+        syntheticVar_->Reset(checker_->Context().ContainingOverloadDeclaration()->Declaration(),
+                             syntheticVar_->Flags());
+        checker_->Context().SetContainingOverloadDeclaration(preOverloadDeclaration_);
+    }
+}
+
 }  // namespace ark::es2panda::checker

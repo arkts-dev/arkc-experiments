@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "variableHasEnclosingScope.h"
 #include "variableHasScope.h"
 #include "ast_verifier/helpers.h"

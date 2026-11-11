@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "thisExpression.h"
-
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void ThisExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +34,6 @@ void ThisExpression::Dump(ir::AstDumper *dumper) const
 void ThisExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("this");
-}
-
-void ThisExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ThisExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ThisExpression *ThisExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

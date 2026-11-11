@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "expressionStatement.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ExpressionStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -58,13 +58,4 @@ ExpressionStatement *ExpressionStatement::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
-void ExpressionStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ExpressionStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

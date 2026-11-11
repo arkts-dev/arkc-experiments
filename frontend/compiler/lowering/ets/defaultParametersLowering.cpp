@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/typeNode.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/statement.h"
 #include "defaultParametersLowering.h"
 #include "compiler/lowering/util.h"
 

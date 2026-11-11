@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "classProperty.h"
 
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 #include "compiler/lowering/util.h"
 #include "public/public.h"
 
@@ -264,16 +266,6 @@ void ClassProperty::ForceDump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(";");
-}
-
-void ClassProperty::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ClassProperty::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *const parent)

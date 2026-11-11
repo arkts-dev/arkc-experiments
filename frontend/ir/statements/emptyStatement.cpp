@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "emptyStatement.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -38,19 +37,9 @@ void EmptyStatement::Dump(ir::SrcDumper *dumper) const
     dumper->Add("");
 }
 
-void EmptyStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
 bool EmptyStatement::IsBrokenStatement()
 {
     return isBrokenStatement_;
-}
-
-checker::VerifiedType EmptyStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 [[nodiscard]] EmptyStatement *EmptyStatement::Clone(ArenaAllocator *allocator, AstNode *parent)

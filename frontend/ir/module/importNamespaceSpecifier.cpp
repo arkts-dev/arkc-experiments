@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
 #include "importNamespaceSpecifier.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -48,13 +48,4 @@ void ImportNamespaceSpecifier::Dump(ir::SrcDumper *dumper) const
     local_->Dump(dumper);
 }
 
-void ImportNamespaceSpecifier::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ImportNamespaceSpecifier::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

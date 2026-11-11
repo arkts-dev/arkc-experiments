@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
 #include "etsObjectType.h"
 
 #include "checker/ETSchecker.h"

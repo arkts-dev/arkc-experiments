@@ -13,6 +13,17 @@
  * limitations under the License.
  */
 
+#include "ir/statements/classDeclaration.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/classElement.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/ets/etsModule.h"
+#include "ir/astNodeFlags.h"
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 

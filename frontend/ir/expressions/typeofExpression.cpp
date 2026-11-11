@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "typeofExpression.h"
-
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void TypeofExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -42,16 +42,6 @@ void TypeofExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("(typeof ");
     argument_->Dump(dumper);
     dumper->Add(")");
-}
-
-void TypeofExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TypeofExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 TypeofExpression *TypeofExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

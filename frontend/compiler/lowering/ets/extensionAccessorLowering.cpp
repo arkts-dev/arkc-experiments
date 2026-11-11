@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/statements/expressionStatement.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "extensionAccessorLowering.h"
 #include "checker/ETSchecker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"

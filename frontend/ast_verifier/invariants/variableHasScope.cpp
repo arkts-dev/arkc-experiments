@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "ast_verifier/helpers.h"
 #include "variableHasScope.h"
 #include "ir/base/scriptFunction.h"

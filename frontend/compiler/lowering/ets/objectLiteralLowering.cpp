@@ -13,6 +13,20 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/base/property.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
 #include "objectLiteralLowering.h"
 #include "checker/ETSchecker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"

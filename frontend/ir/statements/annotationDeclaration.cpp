@@ -13,9 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ts/tsClassImplements.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
 #include "annotationDeclaration.h"
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -132,16 +136,6 @@ void AnnotationDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add("}");
 }
-void AnnotationDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType AnnotationDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
-
 Identifier *AnnotationDeclaration::GetBaseName() const
 {
     if (Expr()->IsIdentifier()) {

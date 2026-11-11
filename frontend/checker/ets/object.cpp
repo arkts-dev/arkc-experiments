@@ -13,6 +13,23 @@
  * limitations under the License.
  */
 
+#include "ir/base/property.h"
+#include "lexer/token/number.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/ets/etsModule.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/expressions/typeofExpression.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/expressions/updateExpression.h"
+#include "ir/ts/tsAsExpression.h"
+#include "ir/ts/tsNonNullExpression.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/statement.h"
+#include "ir/typeNode.h"
 #include <functional>
 #include <iterator>
 #include <string_view>

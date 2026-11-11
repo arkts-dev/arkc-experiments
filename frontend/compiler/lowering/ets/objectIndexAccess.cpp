@@ -21,6 +21,13 @@
 //      methods.
 //
 
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
 #include "objectIndexAccess.h"
 
 #include "checker/types/ets/etsTupleType.h"

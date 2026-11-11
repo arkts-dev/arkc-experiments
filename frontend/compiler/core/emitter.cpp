@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/statements/variableDeclarator.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
 #include "emitter.h"
 
 #include "ir/irnode.h"

@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/typeNode.h"
+#include "ir/astNode.h"
+#include "ir/statements/annotationUsage.h"
 #include "annotationCopyLowering.h"
 
 #include "compiler/lowering/util.h"

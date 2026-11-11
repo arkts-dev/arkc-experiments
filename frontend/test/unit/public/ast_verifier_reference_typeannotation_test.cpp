@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsPrimitiveType.h"
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 #include "ir/expressions/identifier.h"

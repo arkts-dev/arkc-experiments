@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/statements/annotationUsage.h"
 #include "annotationCopyPostLowering.h"
 
 #include "compiler/lowering/util.h"

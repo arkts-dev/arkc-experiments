@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/expression.h"
 #include "condition.h"
 
 #include "checker/ETSAnalyzerHelpers.h"

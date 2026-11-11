@@ -14,9 +14,7 @@
  */
 
 #include "tsClassImplements.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -53,13 +51,4 @@ void TSClassImplements::Dump(ir::SrcDumper *dumper) const
     ES2PANDA_ASSERT(typeParameters_ == nullptr);
 }
 
-void TSClassImplements::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSClassImplements::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

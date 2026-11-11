@@ -13,6 +13,20 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/astNodeFlags.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/statement.h"
+#include "ir/statements/classDeclaration.h"
+#include "ir/statements/switchStatement.h"
 #include "enumPostCheckLowering.h"
 #include <cstddef>
 #include <string>

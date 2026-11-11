@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/srcDump.h"
 #include "etsModule.h"
 
 namespace ark::es2panda::ir {

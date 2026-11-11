@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/statements/switchCaseStatement.h"
 #include "switchStatement.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -77,16 +78,6 @@ void SwitchStatement::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("}");
-}
-
-void SwitchStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType SwitchStatement::Check(checker::ETSChecker *const checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 SwitchStatement *SwitchStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

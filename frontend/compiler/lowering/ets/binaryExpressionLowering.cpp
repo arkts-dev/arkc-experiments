@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
 #include <sstream>
 
 #include "binaryExpressionLowering.h"

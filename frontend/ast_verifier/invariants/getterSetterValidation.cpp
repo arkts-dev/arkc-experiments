@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "getterSetterValidation.h"
 #include "ir/expression.h"
 #include "ir/expressions/functionExpression.h"

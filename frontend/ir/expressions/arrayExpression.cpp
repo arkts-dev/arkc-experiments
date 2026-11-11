@@ -13,13 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/base/spreadElement.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "arrayExpression.h"
 #include <cstddef>
 
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsTupleType.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
@@ -146,11 +154,6 @@ void ArrayExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("]");
 }
 
-void ArrayExpression::Compile(compiler::ETSGen *const etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
 void ArrayExpression::CleanCheckInformation()
 {
     SetPreferredType(nullptr);
@@ -203,11 +206,6 @@ bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::ETSChecker 
     }
 
     return true;
-}
-
-checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)

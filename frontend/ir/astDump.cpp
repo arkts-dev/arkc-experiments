@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
 #include "astDump.h"
 
 #include "ir/astNode.h"

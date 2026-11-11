@@ -13,10 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/visitor/AstVisitor.h"
+#include "checker/checker.h"
+#include "es2panda.h"
+#include "ir/astNode.h"
 #include "checker/typeChecker/TypeChecker.h"
 #include "generated/diagnostic.h"
 
 namespace ark::es2panda::checker {
+
+void TypeChecker::LogError(const diagnostic::DiagnosticKind &diagnostic,
+                           const util::DiagnosticMessageParams &diagnosticParams,
+                           const lexer::SourcePosition &pos)
+{
+    checker_->LogError(diagnostic, diagnosticParams, pos);
+}
 
 bool RunTypeChecker(Checker *checker, ScriptExtension ext, ir::AstNode *node)
 {

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
 #include "signature.h"
 
 #include "checker/ETSchecker.h"

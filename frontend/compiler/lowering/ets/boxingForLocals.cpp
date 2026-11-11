@@ -13,6 +13,18 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsAsExpression.h"
 #include "boxingForLocals.h"
 #include <cstddef>
 

@@ -16,8 +16,17 @@
 #define ES2PANDA_COMPILER_CORE_ETSCOMPILER_H
 
 #include "compiler/core/ASTCompiler.h"
+#include "util/eheap.h"
+#include "util/ustring.h"
+
+namespace ark::es2panda::checker {
+class Signature;
+}
+
 
 namespace ark::es2panda::compiler {
+
+class VReg;
 
 class ETSCompiler final : public AstCompiler {
 public:

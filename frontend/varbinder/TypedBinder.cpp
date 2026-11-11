@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "TypedBinder.h"
 #include "ir/ets/etsFunctionType.h"
 

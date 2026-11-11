@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/ets/etsModule.h"
+#include "ir/expressions/literals/charLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/astNode.h"
+#include "ir/base/templateElement.h"
 #include <cmath>
 #include <utility>
 #include "ETSGen-inl.h"

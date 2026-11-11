@@ -13,6 +13,19 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/switchStatement.h"
+#include "ir/statements/whileStatement.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/breakStatement.h"
+#include "ir/statements/loopStatement.h"
 #include "ETSchecker.h"
 
 namespace ark::es2panda::checker {

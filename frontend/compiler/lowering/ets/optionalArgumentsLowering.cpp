@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
 #include "optionalArgumentsLowering.h"
 #include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"

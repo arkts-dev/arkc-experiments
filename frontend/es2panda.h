@@ -17,7 +17,11 @@
 #define ES2PANDA_PUBLIC_H
 
 #include "util/es2pandaMacros.h"
-#include "util/plugin.h"
+#include <memory>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
 #include "util/diagnostic.h"
 #include "generated/options.h"
 #include "util/language.h"
@@ -40,6 +44,7 @@ using ScriptExtension = util::gen::extension::Enum;
 constexpr std::string_view ES2PANDA_VERSION = "0.1";
 
 namespace util {
+class Plugin;
 class Options;
 class DiagnosticEngine;
 }  // namespace util

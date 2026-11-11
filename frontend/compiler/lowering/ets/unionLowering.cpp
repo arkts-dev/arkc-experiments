@@ -13,6 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/base/spreadElement.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statements/classDeclaration.h"
 #include <algorithm>
 #include "unionLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"

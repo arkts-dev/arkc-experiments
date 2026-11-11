@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_H
 #define ES2PANDA_CHECKER_CHECKER_H
 
+#include "checker/verifiedType.h"
 #include "checker/checkerContext.h"
 #include "checker/SemanticAnalyzer.h"
 #include "checker/types/globalTypesHolder.h"
@@ -423,62 +424,6 @@ private:
     CheckerContext prev_;
 };
 
-// VerifiedType is used to check return type from Expresssion not equal nullptr
-class VerifiedType {
-public:
-    VerifiedType() = delete;
-    ~VerifiedType() = default;
-
-    DEFAULT_MOVE_SEMANTIC(VerifiedType);
-    DEFAULT_COPY_SEMANTIC(VerifiedType);
-
-    VerifiedType([[maybe_unused]] const ir::AstNode *const node, Type *type) : type_(type)
-    {
-        ES2PANDA_ASSERT(type != nullptr || !node->IsExpression());
-    };
-
-    Type *operator*() const
-    {
-        return type_;
-    }
-
-    // NOLINTNEXTLINE(*-explicit-constructor)
-    operator Type *() const
-    {
-        return type_;
-    }
-
-    Type *operator->() const
-    {
-        return type_;
-    }
-
-    friend bool operator==(const VerifiedType &l, const std::nullptr_t &r)
-    {
-        return l.type_ == r;
-    }
-
-    friend bool operator==(const VerifiedType &l, const VerifiedType &r)
-    {
-        return l.type_ == r.type_;
-    }
-
-    friend bool operator!=(const VerifiedType &l, const std::nullptr_t &r)
-    {
-        return !(l == r);
-    }
-
-    friend bool operator!=(const VerifiedType &l, const VerifiedType &r)
-    {
-        return !(l == r);
-    }
-
-    // Other conparison is should't used with VerificationType
-
-private:
-    Type *type_ {};
-};
-
 class InferMatchContext {
 public:
     explicit InferMatchContext(Checker *checker, util::DiagnosticType diagnosticKind, lexer::SourceRange const &range,
@@ -514,38 +459,16 @@ private:
 class SignatureCollectContext {
 public:
     explicit SignatureCollectContext(Checker *checker, varbinder::LocalVariable *overloadDeclaration,
-                                     bool isCreateSyntheticVar = false)
-        : checker_(checker), isCreateSyntheticVar_(isCreateSyntheticVar)
-    {
-        preOverloadDeclaration_ = checker_->Context().ContainingOverloadDeclaration() != nullptr
-                                      ? checker_->Context().ContainingOverloadDeclaration()->AsLocalVariable()
-                                      : nullptr;
-        checker_->Context().SetContainingOverloadDeclaration(overloadDeclaration);
-    }
+                                     bool isCreateSyntheticVar = false);
 
     bool IsOverloadDeclarationCall()
     {
         return checker_->Context().ContainingOverloadDeclaration() != nullptr;
     }
 
-    varbinder::LocalVariable *CreateSyntheticVar(ArenaAllocator *const allocator)
-    {
-        varbinder::VariableFlags variableFlags =
-            IsOverloadDeclarationCall() ? varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD |
-                                              varbinder::VariableFlags::OVERLOAD
-                                        : varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD;
-        varbinder::LocalVariable *syntheticVar = allocator->New<varbinder::LocalVariable>(variableFlags);
-        return syntheticVar;
-    }
+    varbinder::LocalVariable *CreateSyntheticVar(ArenaAllocator *const allocator);
 
-    ~SignatureCollectContext()
-    {
-        if (isCreateSyntheticVar_ && syntheticVar_ != nullptr) {
-            syntheticVar_->Reset(checker_->Context().ContainingOverloadDeclaration()->Declaration(),
-                                 syntheticVar_->Flags());
-            checker_->Context().SetContainingOverloadDeclaration(preOverloadDeclaration_);
-        }
-    }
+    ~SignatureCollectContext();
 
     NO_COPY_SEMANTIC(SignatureCollectContext);
     NO_MOVE_SEMANTIC(SignatureCollectContext);

@@ -13,6 +13,16 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classElement.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
+#include "ir/ts/tsClassImplements.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/typeNode.h"
 #include "parserImpl.h"
 #include "forwardDeclForParserImpl.h"
 #include "parserStatusContext.h"

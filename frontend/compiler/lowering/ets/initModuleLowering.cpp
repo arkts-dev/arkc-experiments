@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsIntrinsicNode.h"
 #include "initModuleLowering.h"
 
 #include "compiler/lowering/util.h"

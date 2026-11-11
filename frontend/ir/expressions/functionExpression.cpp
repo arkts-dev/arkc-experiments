@@ -13,10 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
 #include "functionExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -65,16 +68,6 @@ void FunctionExpression::Dump(ir::AstDumper *dumper) const
 void FunctionExpression::Dump(ir::SrcDumper *dumper) const
 {
     func_->Dump(dumper);
-}
-
-void FunctionExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType FunctionExpression::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 FunctionExpression *FunctionExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

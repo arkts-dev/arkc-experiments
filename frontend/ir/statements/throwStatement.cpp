@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "throwStatement.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ThrowStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -43,16 +44,6 @@ void ThrowStatement::Dump(ir::SrcDumper *dumper) const
     dumper->Add("throw ");
     Argument()->Dump(dumper);
     dumper->Add(";");
-}
-
-void ThrowStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ThrowStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ThrowStatement *ThrowStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

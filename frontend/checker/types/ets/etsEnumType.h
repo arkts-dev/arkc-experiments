@@ -104,28 +104,7 @@ protected:
     Type *enumType_ {nullptr};  // NOLINT(misc-non-private-member-variables-in-classes)
 
 private:
-    void InitElementsShortcuts(ir::ClassDefinition *declNode)
-    {
-        ArenaVector<util::StringView> membersNames(Allocator()->Adapter());
-        for (auto item : declNode->OrigEnumDecl()->Members()) {
-            membersNames.push_back(item->AsTSEnumMember()->Name());
-        }
-        for (auto name : membersNames) {
-            for (auto elem : declNode->Body()) {
-                if (elem->AsClassElement()->Key()->AsIdentifier()->Name() == name) {
-                    membersValues_.push_back(
-                        elem->AsClassElement()->Value()->AsETSNewClassInstanceExpression()->GetArguments()[1]);
-                    break;
-                }
-            }
-        }
-        auto membersValues = Span {membersValues_};
-        ES2PANDA_ASSERT(membersValues.size() == membersNames.size());
-        for (size_t i = 0; i < membersNames.size(); i++) {
-            memberNameToOrdinal_.insert({membersNames[i], i});
-            ES2PANDA_ASSERT(membersValues[i]->IsStringLiteral() || membersValues[i]->IsNumberLiteral());
-        }
-    }
+    void InitElementsShortcuts(ir::ClassDefinition *declNode);
 
 private:
     ArenaMap<util::StringView, size_t> memberNameToOrdinal_;

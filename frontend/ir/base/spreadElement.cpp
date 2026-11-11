@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "spreadElement.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 SpreadElement::SpreadElement([[maybe_unused]] Tag const tag, SpreadElement const &other,
@@ -113,16 +117,6 @@ void SpreadElement::Dump(ir::SrcDumper *dumper) const
         dumper->Add(": ");
         type->Dump(dumper);
     }
-}
-
-void SpreadElement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType SpreadElement::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 std::string SpreadElement::ToString() const

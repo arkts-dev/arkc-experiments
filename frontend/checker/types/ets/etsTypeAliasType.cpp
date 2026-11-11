@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "etsTypeAliasType.h"
 
 #include "checker/ETSchecker.h"

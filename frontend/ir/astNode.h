@@ -16,7 +16,11 @@
 #ifndef ES2PANDA_IR_AST_NODE_H
 #define ES2PANDA_IR_AST_NODE_H
 
-#include "es2panda.h"
+#include <functional>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include "util/eheap.h"
 #include "astNodeFlags.h"
 #include "astNodeMapping.h"
 #include "compiler/lowering/phase_id.h"

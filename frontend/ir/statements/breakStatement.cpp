@@ -13,12 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/identifier.h"
+#include "util/helpers.h"
+#include "ir/astNode.h"
 #include "breakStatement.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void BreakStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -51,16 +52,6 @@ void BreakStatement::Dump(ir::SrcDumper *dumper) const
         ident_->Dump(dumper);
     }
     dumper->Add(";");
-}
-
-void BreakStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType BreakStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 BreakStatement *BreakStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

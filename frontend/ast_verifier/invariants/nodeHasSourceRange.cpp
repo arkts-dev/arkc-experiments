@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "nodeHasSourceRange.h"
 
 namespace ark::es2panda::compiler::ast_verifier {

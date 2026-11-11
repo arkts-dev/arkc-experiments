@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
 #include "doWhileStatement.h"
-#include "checker/ETSchecker.h"
 #include <cstddef>
 
 #include "varbinder/scope.h"
 #include "compiler/base/condition.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -65,16 +65,6 @@ void DoWhileStatement::Dump(ir::SrcDumper *dumper) const
         test_->Dump(dumper);
     }
     dumper->Add(")");
-}
-
-void DoWhileStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType DoWhileStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 DoWhileStatement *DoWhileStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

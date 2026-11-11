@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/base/classStaticBlock.h"
+#include "ir/expression.h"
 #include "helpers.h"
 #include <iomanip>
 

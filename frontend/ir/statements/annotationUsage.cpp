@@ -13,9 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/base/classProperty.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
 #include "annotationUsage.h"
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void AnnotationUsage::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -92,16 +97,6 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetScope(propertiesScope_);
 
     return clone;
-}
-
-void AnnotationUsage::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType AnnotationUsage::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 Identifier *AnnotationUsage::GetBaseName() const

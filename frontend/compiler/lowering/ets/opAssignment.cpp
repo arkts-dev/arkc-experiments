@@ -21,6 +21,10 @@
 //   	 once.
 //
 
+#include "ir/ts/tsNonNullExpression.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/updateExpression.h"
 #include "opAssignment.h"
 
 #include "parser/ETSparser.h"

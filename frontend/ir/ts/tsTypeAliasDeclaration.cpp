@@ -14,9 +14,7 @@
  */
 
 #include "tsTypeAliasDeclaration.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
@@ -142,16 +140,6 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add(";");
     dumper->Endl();
-}
-
-void TSTypeAliasDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 void TSTypeAliasDeclaration::EmplaceTypeParamterTypes(checker::Type *typeParamTypes)

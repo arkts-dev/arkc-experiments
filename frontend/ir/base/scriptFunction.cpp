@@ -13,10 +13,20 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/annotationAllowed.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/statements/returnStatement.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/typeNode.h"
 #include "scriptFunction.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "libarkbase/mem/arena_allocator.h"
@@ -378,16 +388,6 @@ void ScriptFunction::DumpBody(ir::SrcDumper *dumper) const
     if (!IsArrow()) {
         dumper->Endl();
     }
-}
-
-void ScriptFunction::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ScriptFunction::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

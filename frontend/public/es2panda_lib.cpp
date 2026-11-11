@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/ets/etsImportDeclaration.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "es2panda_lib.h"
 #include <cstddef>
 #include <cstring>

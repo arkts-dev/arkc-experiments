@@ -13,6 +13,32 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/base/property.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/module/importDefaultSpecifier.h"
+#include "ir/module/importNamespaceSpecifier.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classStaticBlock.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsImportDeclaration.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/classDeclaration.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsQualifiedName.h"
 #include "dynamicImport.h"
 #include <algorithm>
 #include <string>

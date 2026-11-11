@@ -13,6 +13,17 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/srcDump.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/ts/tsQualifiedName.h"
 #include "declGenPhase.h"
 
 #include <fstream>

@@ -17,26 +17,7 @@
 #define ES2PANDA_COMPILER_CORE_ITERATE_AST_VISITOR_H
 
 #include "AstVisitor.h"
-#include "ir/brokenTypeNode.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/expressions/blockExpression.h"
-#include "ir/ets/etsIntrinsicNode.h"
-#include "ir/ets/etsUnionType.h"
-#include "ir/ets/etsDestructuring.h"
-#include "ir/ets/etsStringLiteralType.h"
-#include "ir/ets/etsTuple.h"
-#include "ir/ets/etsNullishTypes.h"
-#include "ir/statements/functionDeclaration.h"
-#include "ir/expressions/functionExpression.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/base/classProperty.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/dummyNode.h"
-#include "ir/ets/etsReExportDeclaration.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "ir/statements/variableDeclaration.h"
-#include "ir/statements/variableDeclarator.h"
+#include "ir/astNode.h"
 
 namespace ark::es2panda::ir::visitor {
 
@@ -51,17 +32,13 @@ public:
     virtual void HandleNode(ir::AstNode *node) = 0;
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_CLASSES(nodeType, className)          \
-    void Visit##className(className *node) override   \
-    {                                                 \
-        HandleNode(static_cast<ir::AstNode *>(node)); \
-    }
+#define DECLARE_CLASSES(nodeType, className) void Visit##className(className *node) override;
 
     ACTIVE_AST_NODE_MAPPING(DECLARE_CLASSES)
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_AST_NODE_CHECK_METHOD(nodeType1, nodeType2, baseClass, reinterpretClass) \
-    DECLARE_CLASSES(nodeType1, baseClass);  // CC-OFF(G.PRE.09) code gen
+    DECLARE_CLASSES(nodeType1, baseClass)  // CC-OFF(G.PRE.09) code gen
 
     AST_NODE_REINTERPRET_MAPPING(DECLARE_AST_NODE_CHECK_METHOD)
 #undef DECLARE_AST_NODE_CHECK_METHOD

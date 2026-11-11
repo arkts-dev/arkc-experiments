@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "stringLiteral.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void StringLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +35,6 @@ void StringLiteral::Dump(ir::AstDumper *dumper) const
 void StringLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("\"" + util::Helpers::CreateEscapedString(str_.Utf8()) + "\"");
-}
-
-void StringLiteral::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType StringLiteral::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 StringLiteral *StringLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/expression.h"
+#include "ir/typeNode.h"
+#include "ir/base/scriptFunction.h"
 #include "etsFunctionType.h"
 
 #include "checker/ETSchecker.h"

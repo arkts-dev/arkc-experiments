@@ -13,6 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/ets/etsPrimitiveType.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/statements/returnStatement.h"
 #include "expressionLambdaLowering.h"
 #include "checker/ETSchecker.h"
 

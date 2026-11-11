@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/base/scriptFunction.h"
 #include "programElement.h"
 
 #include <assembly-program.h>

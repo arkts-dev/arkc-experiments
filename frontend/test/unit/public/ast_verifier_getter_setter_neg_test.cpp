@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/typeNode.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 #include "ir/astNode.h"

@@ -13,6 +13,25 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/ets/etsGenericInstantiatedNode.h"
+#include "ir/ets/etsKeyofType.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/literals/nullLiteral.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/thisExpression.h"
+#include "ir/statement.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/statements/functionDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/typeNode.h"
 #include "ETSparser.h"
 #include <string_view>
 #include "ETSNolintParser.h"

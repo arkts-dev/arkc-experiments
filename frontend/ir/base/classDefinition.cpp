@@ -13,10 +13,19 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/statements/classDeclaration.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "classDefinition.h"
 
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/base/classStaticBlock.h"
@@ -475,16 +484,6 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
         dumper->Add(";");
     }
     dumper->Endl();
-}
-
-void ClassDefinition::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 std::atomic<int> ClassDefinition::classCounter_ = 0;

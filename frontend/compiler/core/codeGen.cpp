@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/statement.h"
 #include "codeGen.h"
 
 #include "compiler/core/emitter.h"

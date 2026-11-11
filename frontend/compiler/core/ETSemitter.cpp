@@ -13,6 +13,16 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/ets/etsModule.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/charLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/ts/tsEnumMember.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/expressions/literal.h"
+#include "ir/statements/annotationUsage.h"
 #include "ETSemitter.h"
 #include <algorithm>
 #include <memory>

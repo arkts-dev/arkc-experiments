@@ -17,6 +17,11 @@
 #define ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 
 #include "compiler/lowering/phase.h"
+#include "ir/ets/etsPrimitiveType.h"
+
+namespace ark::es2panda::lexer {
+class Number;
+}
 
 namespace ark::es2panda::compiler {
 

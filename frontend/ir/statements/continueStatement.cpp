@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
 #include "continueStatement.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -51,16 +51,6 @@ void ContinueStatement::Dump(ir::SrcDumper *dumper) const
         Ident()->Dump(dumper);
     }
     dumper->Add(";");
-}
-
-void ContinueStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ContinueStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ContinueStatement *ContinueStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

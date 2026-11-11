@@ -244,6 +244,9 @@ panda_gen(
 )
 
 set(ES2PANDA_LIB_SRC
+  checker/astCheck.cpp
+  compiler/core/astCompile.cpp
+  ir/visitor/IterateAstVisitor.cpp
   ast_verifier/ASTVerifier.cpp
   ast_verifier/helpers.cpp
   ast_verifier/invariants/arithmeticOperationValid.cpp
@@ -680,12 +683,19 @@ if (NOT CROSS_VALUES_CONFIG)
     execute_process(COMMAND ${CMAKE_COMMAND} -DFLATBUFFERS_BUILD_TESTS:BOOL=OFF -DCMAKE_TOOLCHAIN_FILE= -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER} -DCMAKE_MAKE_PROGRAM:PATH=${FB_MAKE_PROGRAM} -S ${FLATBUFFERS_DIR} -B ${FLATBUFFERS_BIN_DIR} WORKING_DIRECTORY ${FLATBUFFERS_DIR} OUTPUT_QUIET ERROR_QUIET)
     execute_process(COMMAND ${CMAKE_COMMAND} --build ${FLATBUFFERS_BIN_DIR} --target flatc WORKING_DIRECTORY ${FLATBUFFERS_DIR} OUTPUT_QUIET)
 
-    # Generating schema sources during configuration
-    message(STATUS "  Generating schema for metadata via `execute_process()`")
-    execute_process(COMMAND ${METADATA_SCHEMA_GEN_COMMAND} OUTPUT_QUIET)
+    # Generate only when the schema or flatc changes. Reconfiguring must not
+    # overwrite the header and invalidate every metadata consumer.
+    set(METADATA_SCHEMA_HEADER "${FLATBUFFERS_GEN_DIR}/schemaMetadataGenerated.h")
+    add_custom_command(
+        OUTPUT ${METADATA_SCHEMA_HEADER}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${FLATBUFFERS_GEN_DIR}
+        COMMAND ${METADATA_SCHEMA_GEN_COMMAND}
+        DEPENDS ${METADATA_SCHEMA} ${FLATBUFFERS_BIN_DIR}/flatc
+        COMMENT "Generating frontend metadata schema"
+        VERBATIM)
 
     panda_target_include_directories(es2panda-lib SYSTEM PRIVATE ${FLATBUFFERS_DIR}/include/ PRIVATE ${FLATBUFFERS_GEN_DIR})
 
-    # Add a target to re-generate schema sources manually
-    add_custom_target(${METADATA_TARGET_NAME} ${METADATA_SCHEMA_GEN_COMMAND})
+    add_custom_target(${METADATA_TARGET_NAME} DEPENDS ${METADATA_SCHEMA_HEADER})
+    add_dependencies(es2panda-lib ${METADATA_TARGET_NAME})
 endif()

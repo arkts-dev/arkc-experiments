@@ -60,27 +60,34 @@ Logs and command exit codes are under `build/cov/test-logs/`; runner reports are
 
 Group related removals with their parser/binder consumers, API retirements, build wiring, and includes. Finish that dependency cleanup before regenerating or rebuilding. Remove deleted-header references immediately and periodically sweep touched files with compiler-backed unused-include diagnostics using `build/cov/compile_commands.json`. Keep necessary direct includes explicit.
 
+Finish configuration and all object/library builds before starting suites or apps. Never rebuild or reconfigure concurrently with their execution: relinking a loaded shared library can produce loader errors and invalidate results. Independent test suites may run concurrently.
+
 After the initial configured build, use this incremental check sequence once per batch:
 
 ```bash
 export PATH="$PWD/.venv/bin:$PATH"
 export LLVM_PROFILE_FILE=/dev/null ARKC_COLLECT_PROFILES=0
 cmake --build build/cov --parallel "${ARKC_JOBS:-24}" -- -k0
-./test.sh brief
+./test.sh astchecker
+./test.sh runtime
+./test.sh func
 ninja -C build/cov -j"${ARKC_JOBS:-24}" es2panda-api-abi-test \
+  es2panda-runtime-boundary-test \
   ets_test_suite_coroutines_launch_yield_stackful_default_workers_one-ets-int \
-  ets_test_suite_coroutines_launch_yield_stackless_default_workers_auto-ets-int \
-  ets_tests_any_never
+  ets_test_suite_coroutines_launch_yield_stackless_default_workers_auto-ets-int
 ```
 
 For SDK/API changes, add a focused clean ArkUI3 integration check:
 
 ```bash
-./apps.sh --clean --tests --run-tests --native \
+ARK_OPTS="--compiler-enable-jit=false --compiler-enable-osr=false" \
+  ./apps.sh --clean --tests --run-tests --native \
   --package arktsx.a2ui.billboard --output "$PWD/build/cleanup-apps"
 ```
 
-JIT/AOT suites, full CTS, all native tests, and the complete ArkUI3 workload run as broader validation with `./ci.sh`; they are not per-commit gates. Expand intermediate testing only for an affected feature or a failure. Both coroutine modes and their supporting code remain required regardless of coverage. An execution solely from a unit test does not establish production use.
+Frontend dead-code cleanup does not run JIT or AOT tests, including final validation. Avoid `./ci.sh`, `./test.sh full`, `./test.sh checker` (its Ruby harness invokes backend JIT/AOT checks), and mixed-mode Ninja aggregates for this work. Extend final checks with `parser`, `warnings`, `srcdumper`, `func-all`, and `common` as needed; run CTS 7.0 once with `./test.sh cts` (interpreter only). Both coroutine modes and their supporting code remain required regardless of coverage. An execution solely from a unit test does not establish production use.
+
+The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prerequisite compile commands, recorded header dependencies, and ELF shared-library dependencies. It fails if frontend sources, headers, or libraries enter `libarkruntime.so`; its JSON report is `build/cov/tools/es2panda/test/abi/runtime-boundary.json`. This is a dependency audit and executes no language tests.
 
 ## ArkUI3 integration
 

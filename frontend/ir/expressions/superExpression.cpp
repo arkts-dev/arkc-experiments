@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "superExpression.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void SuperExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +34,6 @@ void SuperExpression::Dump(ir::AstDumper *dumper) const
 void SuperExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("super");
-}
-
-void SuperExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType SuperExpression::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 SuperExpression *SuperExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

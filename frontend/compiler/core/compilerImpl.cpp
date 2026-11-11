@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "compilerImpl.h"
+#include "ir/srcDump.h"
 
 #include "es2panda.h"
 #include "ast_verifier/ASTVerifier.h"

@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
 #include "exportSpecifier.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ExportSpecifier::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -66,13 +68,4 @@ void ExportSpecifier::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void ExportSpecifier::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ExportSpecifier::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

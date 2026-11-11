@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "booleanLiteral.h"
-
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void BooleanLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +34,6 @@ void BooleanLiteral::Dump(ir::AstDumper *dumper) const
 void BooleanLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(boolean_ ? "true" : "false");
-}
-
-void BooleanLiteral::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType BooleanLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 BooleanLiteral *BooleanLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

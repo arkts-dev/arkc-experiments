@@ -13,6 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/module/exportNamedDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/typeNode.h"
+#include "ir/astNode.h"
+#include "ir/base/classDefinition.h"
+#include "ir/module/importDeclaration.h"
+#include "ir/module/importSpecifier.h"
 #include "srcDump.h"
 #include "public/public.h"
 

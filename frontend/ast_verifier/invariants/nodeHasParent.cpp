@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "nodeHasParent.h"
 
 #include "ir/statements/blockStatement.h"

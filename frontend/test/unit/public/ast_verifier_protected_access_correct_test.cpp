@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsModule.h"
+#include "ir/astNodeFlags.h"
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 

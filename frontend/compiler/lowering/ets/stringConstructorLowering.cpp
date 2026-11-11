@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "stringConstructorLowering.h"
 
 #include "checker/ETSchecker.h"

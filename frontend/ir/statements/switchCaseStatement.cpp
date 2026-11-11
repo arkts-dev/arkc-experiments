@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
+#include "ir/statements/switchStatement.h"
 #include "switchCaseStatement.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "checker/ets/typeRelationContext.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -78,16 +82,6 @@ void SwitchCaseStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
         dumper->Add("}");
     }
-}
-
-void SwitchCaseStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType SwitchCaseStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 // Auxilary function extracted from the 'Check' method for 'SwitchStatement' to reduce function's size.

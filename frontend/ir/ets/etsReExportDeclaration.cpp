@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/ets/etsImportDeclaration.h"
+#include "ir/srcDump.h"
+#include "ir/statement.h"
 #include "ir/ets/etsReExportDeclaration.h"
 #include "checker/ETSchecker.h"
 #include "ir/astDump.h"

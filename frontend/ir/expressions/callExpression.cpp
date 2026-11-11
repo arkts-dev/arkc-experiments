@@ -13,10 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "callExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
@@ -111,16 +114,6 @@ void CallExpression::Dump(ir::SrcDumper *dumper) const
         }
         trailingLambdaInfo_.block->Dump(dumper);
     }
-}
-
-void CallExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType CallExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *const allocator)

@@ -13,12 +13,15 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/ets/etsUnionType.h"
+#include "ir/srcDump.h"
 #include "forOfStatement.h"
 #include "checker/ETSchecker.h"
 
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/ets/etsUnionType.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -96,16 +99,6 @@ void ForOfStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
     dumper->Add("}");
-}
-
-void ForOfStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ForOfStatement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ForOfStatement *ForOfStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/typeNode.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "variableDeclarator.h"
-
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void VariableDeclarator::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -92,13 +93,4 @@ VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, A
     return clone;
 }
 
-void VariableDeclarator::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType VariableDeclarator::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

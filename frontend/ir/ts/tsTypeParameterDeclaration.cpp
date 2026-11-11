@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "tsTypeParameterDeclaration.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -85,16 +84,6 @@ void TSTypeParameterDeclaration::Dump(ir::SrcDumper *dumper) const
             dumper->Add(", ");
         }
     }
-}
-
-void TSTypeParameterDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSTypeParameterDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

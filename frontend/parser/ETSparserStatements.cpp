@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/base/overloadDeclaration.h"
+#include "ir/astNodeFlags.h"
+#include "ir/statement.h"
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
 

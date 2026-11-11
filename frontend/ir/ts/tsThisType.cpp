@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "tsThisType.h"
 
 #include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void TSThisType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -38,16 +40,6 @@ void TSThisType::Dump(ir::AstDumper *dumper) const
 void TSThisType::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("this");
-}
-
-void TSThisType::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSThisType::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *TSThisType::GetType([[maybe_unused]] checker::ETSChecker *checker)

@@ -23,3 +23,18 @@ add_custom_target(es2panda-api-abi-test
     VERBATIM
 )
 add_dependencies(es2panda_tests es2panda-api-abi-test)
+
+# The runtime library must remain independently buildable from frontend sources.
+if(CMAKE_GENERATOR MATCHES "Ninja" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_custom_target(es2panda-runtime-boundary-test
+        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/runtime_boundary.py
+            --build ${CMAKE_BINARY_DIR}
+            --frontend ${ES2PANDA_ROOT}
+            --runtime $<TARGET_FILE:arkruntime>
+            --ninja ${CMAKE_MAKE_PROGRAM}
+            --readelf ${CMAKE_READELF}
+            --report ${CMAKE_CURRENT_BINARY_DIR}/runtime-boundary.json
+        DEPENDS arkruntime
+        VERBATIM)
+    add_dependencies(es2panda_tests es2panda-runtime-boundary-test)
+endif()

@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "brokenTypeNode.h"
 #include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -38,19 +38,9 @@ void BrokenTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(ERROR_TYPE);
 }
 
-void BrokenTypeNode::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
 checker::Type *BrokenTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)
 {
     return checker->GlobalTypeError();
-}
-
-checker::VerifiedType BrokenTypeNode::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 BrokenTypeNode *BrokenTypeNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)

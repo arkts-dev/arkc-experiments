@@ -13,10 +13,15 @@
  * limitations under the License.
  */
 
+#include "ir/base/classProperty.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/srcDump.h"
 #include "methodDefinition.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "classDefinition.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "compiler/lowering/util.h"
@@ -356,16 +361,6 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
     for (auto method : Overloads()) {
         method->Dump(dumper);
     }
-}
-
-void MethodDefinition::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)

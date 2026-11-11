@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/base/scriptFunction.h"
 #include "functionDeclaration.h"
-#include "checker/ETSchecker.h"
 
 #include "varbinder/variable.h"
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -82,16 +81,6 @@ void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
 
     func->Id()->Dump(dumper);
     func->Dump(dumper);
-}
-
-void FunctionDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType FunctionDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

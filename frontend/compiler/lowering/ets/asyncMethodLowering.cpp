@@ -13,6 +13,16 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/typeNode.h"
 #include "asyncMethodLowering.h"
 
 #include "checker/ETSchecker.h"

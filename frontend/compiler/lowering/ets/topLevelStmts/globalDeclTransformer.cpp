@@ -13,6 +13,27 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/ets/etsDestructuring.h"
+#include "ir/statements/tryStatement.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/classStaticBlock.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/statement.h"
+#include "ir/statements/emptyStatement.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/statements/functionDeclaration.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
 #include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
 #include "compiler/lowering/util.h"
 

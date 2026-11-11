@@ -13,6 +13,16 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/expression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/statement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/typeNode.h"
 #include "ast_verifier_test.h"
 #include "libarkbase/macros.h"
 #include "util/ast-builders/classDefinitionBuilder.h"

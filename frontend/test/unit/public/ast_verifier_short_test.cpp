@@ -13,6 +13,18 @@
  * limitations under the License.
  */
 
+#include "ir/statements/classDeclaration.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classElement.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/ets/etsModule.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/sequenceExpression.h"
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 #include "es2panda.h"

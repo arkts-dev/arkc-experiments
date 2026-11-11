@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "stringConstantsLowering.h"
 #include "checker/ETSchecker.h"
 

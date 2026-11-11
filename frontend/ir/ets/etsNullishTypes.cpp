@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "etsNullishTypes.h"
 
 #include "checker/ETSchecker.h"
@@ -38,11 +41,6 @@ void ETSUndefinedType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("undefined");
-}
-
-checker::VerifiedType ETSUndefinedType::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSUndefinedType::GetType([[maybe_unused]] checker::ETSChecker *checker)
@@ -87,11 +85,6 @@ void ETSNullType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("null");
-}
-
-checker::VerifiedType ETSNullType::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSNullType::GetType([[maybe_unused]] checker::ETSChecker *checker)

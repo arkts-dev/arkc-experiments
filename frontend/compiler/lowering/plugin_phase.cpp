@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "util/plugin.h"
 #include "plugin_phase.h"
 
 namespace ark::es2panda::compiler {

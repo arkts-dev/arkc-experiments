@@ -13,11 +13,19 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "etsTypeReferencePart.h"
 
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -109,16 +117,6 @@ void ETSTypeReferencePart::Dump(ir::SrcDumper *dumper) const
     if (TypeParams() != nullptr) {
         TypeParams()->Dump(dumper);
     }
-}
-
-void ETSTypeReferencePart::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSTypeReferencePart::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 static checker::Type *HandleArrayType(checker::ETSChecker *checker, ETSTypeReferencePart *ref, bool isValueArray)

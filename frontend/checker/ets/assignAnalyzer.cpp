@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/base/property.h"
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
 #include "assignAnalyzer.h"
 
 #include <algorithm>

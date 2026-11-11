@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "templateElement.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void TemplateElement::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -37,16 +37,6 @@ void TemplateElement::Dump(ir::AstDumper *dumper) const
 void TemplateElement::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(std::string(raw_));
-}
-
-void TemplateElement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TemplateElement::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 TemplateElement *TemplateElement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

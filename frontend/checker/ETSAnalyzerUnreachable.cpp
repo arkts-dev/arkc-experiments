@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/statement.h"
+#include "ir/statements/forInStatement.h"
 #include "ETSAnalyzer.h"
 
 namespace ark::es2panda::checker {

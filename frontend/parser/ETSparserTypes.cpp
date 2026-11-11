@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsNonNullishTypeNode.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/typeNode.h"
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
 #include <utility>

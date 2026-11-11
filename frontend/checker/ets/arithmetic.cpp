@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/unaryExpression.h"
+#include "util/helpers.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "arithmetic.h"
 
 #include "checker/ETSAnalyzerHelpers.h"

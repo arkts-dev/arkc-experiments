@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/typeNode.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typed.h"
 #include "catchClause.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void CatchClause::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -71,16 +75,6 @@ void CatchClause::Dump(ir::SrcDumper *dumper) const
 bool CatchClause::IsDefaultCatchClause() const
 {
     return param_ != nullptr && param_->AsIdentifier()->TypeAnnotation() == nullptr;
-}
-
-void CatchClause::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType CatchClause::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 CatchClause::CatchClause(CatchClause const &other, ArenaAllocator *allocator) : TypedStatement(other)

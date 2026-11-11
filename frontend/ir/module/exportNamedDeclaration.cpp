@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/module/exportSpecifier.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "exportNamedDeclaration.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ExportNamedDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -103,13 +105,4 @@ void ExportNamedDeclaration::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" }");
 }
 
-void ExportNamedDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ExportNamedDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

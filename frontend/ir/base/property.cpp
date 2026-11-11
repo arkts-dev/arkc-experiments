@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "property.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 Property::Property([[maybe_unused]] Tag const tag, Property const &other, Expression *const key,
@@ -136,11 +140,6 @@ void Property::Dump(ir::AstDumper *dumper) const
                  {"kind", kind}});
 }
 
-void Property::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
 void Property::Dump(ir::SrcDumper *dumper) const
 {
     if (kind_ == PropertyKind::INIT) {
@@ -150,8 +149,4 @@ void Property::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-checker::VerifiedType Property::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/astNode.h"
+#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/opaqueTypeNode.h"
 #include "compiler/lowering/ets/classFromExpressionLowering.h"
 #include "compiler/lowering/util.h"
 

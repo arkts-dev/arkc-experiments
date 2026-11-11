@@ -13,10 +13,17 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/base/property.h"
+#include "ir/base/spreadElement.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "objectExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 ObjectExpression::ObjectExpression([[maybe_unused]] Tag const tag, ObjectExpression const &other,
@@ -167,16 +174,6 @@ void ObjectExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("}");
-}
-
-void ObjectExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ObjectExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 void ObjectExpression::CleanCheckInformation()

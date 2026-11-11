@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "ifStatement.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void IfStatement::SetTest(Expression *test)
@@ -85,16 +86,6 @@ void IfStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
         dumper->Add("}");
     }
-}
-
-void IfStatement::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType IfStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 IfStatement *IfStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

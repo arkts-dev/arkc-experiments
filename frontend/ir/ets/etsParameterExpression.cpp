@@ -13,10 +13,17 @@
  * limitations under the License.
  */
 
+#include "checker/types/type.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/annotationAllowed.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/base/spreadElement.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsParameterExpression.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -242,16 +249,6 @@ void ETSParameterExpression::Dump(ir::SrcDumper *const dumper) const
             initializer->Dump(dumper);
         }
     }
-}
-
-void ETSParameterExpression::Compile(compiler::ETSGen *const etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSParameterExpression::Check(checker::ETSChecker *const checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

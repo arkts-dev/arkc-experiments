@@ -17,8 +17,13 @@
 #define PANDA_TYPECHECKER_H
 
 #include "ir/visitor/IterateAstVisitor.h"
+#include "util/diagnostic.h"
+
+#include "es2panda.h"
 
 namespace ark::es2panda::checker {
+
+class Checker;
 
 /*
  * This class should be launched after Checker pass.
@@ -38,10 +43,7 @@ protected:
     explicit TypeChecker(Checker *checker) : checker_(checker) {}
 
     void LogError(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
-                  const lexer::SourcePosition &pos)
-    {
-        checker_->LogError(diagnostic, diagnosticParams, pos);
-    }
+                  const lexer::SourcePosition &pos);
 
 private:
     Checker *const checker_;

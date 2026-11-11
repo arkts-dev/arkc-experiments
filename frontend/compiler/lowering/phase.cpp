@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsModule.h"
+#include "ir/expression.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/templateLiteral.h"
+#include "util/plugin.h"
 #include "phase.h"
 
 #include "checker/checker.h"

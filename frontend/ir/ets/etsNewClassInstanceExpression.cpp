@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+#include "checker/types/type.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "etsNewClassInstanceExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ETSNewClassInstanceExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -70,16 +72,6 @@ void ETSNewClassInstanceExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add(")");
-}
-
-void ETSNewClassInstanceExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSNewClassInstanceExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSNewClassInstanceExpression::ETSNewClassInstanceExpression(ETSNewClassInstanceExpression const &other,

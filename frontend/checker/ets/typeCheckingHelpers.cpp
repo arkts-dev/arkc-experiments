@@ -13,6 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsFunctionType.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expression.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
 #include "checker/ets/wideningConverter.h"

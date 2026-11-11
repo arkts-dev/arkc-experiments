@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/types/ets/etsObjectType.h"
 #include "type.h"
 
 #include "checker/checker.h"

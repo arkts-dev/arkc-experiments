@@ -13,9 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/annotationAllowed.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsFunctionType.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "arrowFunctionExpression.h"
 
-#include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -61,16 +73,6 @@ void ArrowFunctionExpression::Dump(ir::SrcDumper *dumper) const
     }
     func_->Dump(dumper);
     dumper->Add(")");
-}
-
-void ArrowFunctionExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ArrowFunctionExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ArrowFunctionExpression::ArrowFunctionExpression(ArrowFunctionExpression const &other, ArenaAllocator *const allocator)

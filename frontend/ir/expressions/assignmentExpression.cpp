@@ -13,11 +13,16 @@
  * limitations under the License.
  */
 
+#include "ir/base/spreadElement.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "assignmentExpression.h"
-#include "checker/ETSchecker.h"
 
 #include "compiler/base/lreference.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -118,16 +123,6 @@ void AssignmentExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" ");
     ES2PANDA_ASSERT(right_);
     right_->Dump(dumper);
-}
-
-void AssignmentExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType AssignmentExpression::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 AssignmentExpression::AssignmentExpression([[maybe_unused]] Tag const tag, AssignmentExpression const &other,

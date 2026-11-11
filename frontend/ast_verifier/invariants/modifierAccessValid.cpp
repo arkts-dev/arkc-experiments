@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "modifierAccessValid.h"
 #include "ast_verifier/helpers.h"
 #include "varbinder/variableFlags.h"

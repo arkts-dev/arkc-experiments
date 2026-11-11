@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/conditionalExpression.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsNonNullExpression.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/chainExpression.h"
 #include "optionalLowering.h"
 #include "checker/ETSchecker.h"
 #include "compiler/lowering/util.h"

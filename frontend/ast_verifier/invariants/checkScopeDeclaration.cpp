@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "checkScopeDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/base/classDefinition.h"

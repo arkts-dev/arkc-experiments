@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
 #include "setterLowering.h"
 
 #include "checker/ETSchecker.h"

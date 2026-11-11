@@ -16,24 +16,9 @@
 #ifndef ES2PANDA_COMPILER_CORE_AST_VISITOR_H
 #define ES2PANDA_COMPILER_CORE_AST_VISITOR_H
 
-#include <ir/astNodeMapping.h>
-#include "util/es2pandaMacros.h"
-#include <tuple>
+#include "ir/astNodeForwards.h"
 
 namespace ark::es2panda::ir {
-// CC-OFFNXT(G.PRE.02,G.PRE.09) name part
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_CLASSES(nodeType, className) class className;
-
-AST_NODE_MAPPING(DECLARE_CLASSES)
-
-#undef DECLARE_CLASSES
-// CC-OFFNXT(G.PRE.02,G.PRE.09) name part
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_AST_NODE_CHECK_METHOD(_, __, nodeType, ___) class nodeType;
-AST_NODE_REINTERPRET_MAPPING(DECLARE_AST_NODE_CHECK_METHOD)
-#undef DECLARE_AST_NODE_CHECK_METHOD
-
 namespace visitor {
 /**
  * All such Visitors should override VisitClassName(Node*) for all types

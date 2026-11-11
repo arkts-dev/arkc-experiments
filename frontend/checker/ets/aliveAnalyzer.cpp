@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/astNode.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/statement.h"
 #include "aliveAnalyzer.h"
 #include <cstddef>
 

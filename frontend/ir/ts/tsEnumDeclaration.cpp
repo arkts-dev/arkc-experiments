@@ -13,11 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/typeNode.h"
+#include "ir/astNode.h"
+#include "ir/base/classDefinition.h"
+#include "ir/expressions/identifier.h"
 #include "tsEnumDeclaration.h"
-#include "checker/ETSchecker.h"
 #include <cstddef>
 
-#include "compiler/core/ETSGen.h"
 #include "util/helpers.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -132,16 +134,6 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add("}");
     dumper->Endl();
-}
-
-void TSEnumDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSEnumDeclaration::Check(checker::ETSChecker *const checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 void TSEnumDeclaration::EmplaceMembers(AstNode *source)

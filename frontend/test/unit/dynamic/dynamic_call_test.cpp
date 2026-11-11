@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/ets/etsImportDeclaration.h"
+#include "ir/expression.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/identifier.h"

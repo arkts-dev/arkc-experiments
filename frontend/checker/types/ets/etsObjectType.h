@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_OBJECT_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_OBJECT_TYPE_H
 
-#include "checker/checker.h"
 #include "checker/types/type.h"
 #include "checker/types/ets/etsObjectTypeConstants.h"
 #include "checker/types/signature.h"
@@ -26,6 +25,8 @@
 #include "ir/base/classDefinition.h"
 
 namespace ark::es2panda::checker {
+class Checker;
+class ETSChecker;
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
 
 inline constexpr auto *PARTIAL_CLASS_PREFIX = "%%partial-";

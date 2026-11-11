@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expression.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "etsPackageDeclaration.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ETSPackageDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -46,16 +47,6 @@ void ETSPackageDeclaration::Dump(ir::SrcDumper *dumper) const
     name_->Dump(dumper);
     dumper->Add(";");
     dumper->Endl();
-}
-
-void ETSPackageDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSPackageDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSPackageDeclaration *ETSPackageDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)

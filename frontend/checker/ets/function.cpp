@@ -13,6 +13,22 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsUnionType.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/statement.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/typeNode.h"
 #include <cstddef>
 
 #include "checker/types/type.h"

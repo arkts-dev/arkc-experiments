@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"
 #include "util/errorRecovery.h"

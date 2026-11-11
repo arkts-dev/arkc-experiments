@@ -13,10 +13,13 @@
  * limitations under the License.
  */
 
+#include "ir/annotationAllowed.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/statement.h"
+#include "ir/statements/variableDeclarator.h"
 #include "variableDeclaration.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -169,16 +172,6 @@ VariableDeclaration *VariableDeclaration::Clone(ArenaAllocator *const allocator,
 
     clone->SetRange(Range());
     return clone;
-}
-
-void VariableDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType VariableDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

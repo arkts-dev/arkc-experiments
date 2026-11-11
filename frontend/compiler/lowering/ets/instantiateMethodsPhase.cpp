@@ -19,6 +19,8 @@
   may fail when comparing methods with modified signatures to original ones.
  */
 
+#include "ir/typeNode.h"
+#include "ir/astNode.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
 
 namespace ark::es2panda::compiler {

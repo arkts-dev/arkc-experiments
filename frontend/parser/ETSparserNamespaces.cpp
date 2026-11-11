@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/statement.h"
 #include "ETSparser.h"
 #include "parser/parserStatusContext.h"
 #include "lexer/lexer.h"

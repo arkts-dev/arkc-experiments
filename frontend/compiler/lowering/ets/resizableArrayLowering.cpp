@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/ts/tsArrayType.h"
+#include "ir/typeNode.h"
 #include "resizableArrayLowering.h"
 #include "compiler/lowering/util.h"
 

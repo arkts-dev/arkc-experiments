@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
 #include "etsClassLiteral.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ETSClassLiteral::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -40,16 +41,6 @@ void ETSClassLiteral::Dump(ir::AstDumper *dumper) const
 void ETSClassLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("ETSClassLiteral");
-}
-
-void ETSClassLiteral::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSClassLiteral::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSClassLiteral *ETSClassLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/literals/bigIntLiteral.h"
 #include "bigintLowering.h"
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"

@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/astNodeFlags.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include "restArgsLowering.h"
 #include <algorithm>
 

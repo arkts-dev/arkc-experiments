@@ -23,6 +23,7 @@
 #include "compiler/core/regScope.h"
 namespace ark::es2panda::compiler {
 class CatchTable;
+class LabelPair;
 class DynamicContext;
 
 enum class Constant {

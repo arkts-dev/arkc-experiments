@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "typeFromLowering.h"
 
 #include "checker/ETSchecker.h"

@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/base/methodDefinition.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
 #include "overloadMappingLowering.h"
 #include "checker/ETSchecker.h"
 #include "compiler/lowering/util.h"

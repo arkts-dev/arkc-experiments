@@ -13,6 +13,16 @@
  * limitations under the License.
  */
 
+#include "ir/opaqueTypeNode.h"
+#include "ir/statements/forUpdateStatement.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/forOfStatement.h"
+#include "ir/statements/ifStatement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "arrayForOfLowering.h"
 
 #include "checker/ETSchecker.h"

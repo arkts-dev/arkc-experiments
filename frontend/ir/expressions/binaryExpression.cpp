@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "binaryExpression.h"
-#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 
@@ -59,11 +61,6 @@ void BinaryExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("))");
 }
 
-void BinaryExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
 void BinaryExpression::CompileOperands(compiler::ETSGen *etsg, compiler::VReg lhs) const
 {
     left_->Compile(etsg);
@@ -76,11 +73,6 @@ void BinaryExpression::CompileOperands(compiler::ETSGen *etsg, compiler::VReg lh
 
     right_->Compile(etsg);
     etsg->ApplyConversion(right_, operationType_);
-}
-
-checker::VerifiedType BinaryExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

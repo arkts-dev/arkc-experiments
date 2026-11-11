@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "typeRelationContext.h"
 #include "checker/types/type.h"
 

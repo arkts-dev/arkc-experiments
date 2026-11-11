@@ -16,6 +16,8 @@
 #ifndef PANDA_UNION_NORMALISATION_TEST_H
 #define PANDA_UNION_NORMALISATION_TEST_H
 
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/typeNode.h"
 #include "ir/astNode.h"
 #include "util/options.h"
 

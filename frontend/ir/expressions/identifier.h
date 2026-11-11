@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_EXPRESSION_IDENTIFIER_H
 #define ES2PANDA_IR_EXPRESSION_IDENTIFIER_H
 
+#include "es2panda.h"
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
 #include <varbinder/varbinder.h>

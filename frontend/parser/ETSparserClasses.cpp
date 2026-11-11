@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/expression.h"
+#include "ir/statement.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/typeNode.h"
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
 #include <utility>

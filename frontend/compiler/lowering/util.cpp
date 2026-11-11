@@ -13,6 +13,18 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/ets/etsModule.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/statements/functionDeclaration.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/opaqueTypeNode.h"
 #include "util.h"
 
 #include "checker/checkerContext.h"

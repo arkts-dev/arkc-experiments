@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/base/classDefinition.h"
 #include "classDeclaration.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -56,13 +55,4 @@ void ClassDeclaration::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void ClassDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ClassDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

@@ -13,6 +13,18 @@
  * limitations under the License.
  */
 
+#include "util/helpers.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/ts/tsQualifiedName.h"
 #include "insertOptionalParametersAnnotation.h"
 #include "compiler/lowering/util.h"
 

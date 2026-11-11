@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/typed.h"
 #include "helpers.h"
 
 #include "checker/types/typeFlag.h"

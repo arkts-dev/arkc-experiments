@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/base/property.h"
+#include "ir/astNode.h"
+#include "ir/typed.h"
 #include <mutex>
 #include <public/public.h>
 #include <utility>

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
 #include "identifierHasVariable.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/memberExpression.h"

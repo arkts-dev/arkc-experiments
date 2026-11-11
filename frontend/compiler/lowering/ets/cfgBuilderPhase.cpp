@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "cfgBuilderPhase.h"
 #include "compiler/core/CFG.h"
 #include "util/options.h"

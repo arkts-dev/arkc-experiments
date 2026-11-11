@@ -13,6 +13,15 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/base/property.h"
+#include "ir/base/spreadElement.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/statement.h"
 #include "recordLowering.h"
 
 #include <cmath>

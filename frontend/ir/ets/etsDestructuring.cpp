@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
 #include "etsDestructuring.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 
@@ -53,16 +54,6 @@ void ETSDestructuring::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("]");
-}
-
-void ETSDestructuring::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSDestructuring::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ETSDestructuring *ETSDestructuring::Clone(ArenaAllocator *const allocator, AstNode *const parent)

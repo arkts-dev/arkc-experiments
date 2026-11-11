@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/identifier.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
 #include "tsEnumMember.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -66,13 +67,4 @@ util::StringView TSEnumMember::Name() const
     return key_->AsIdentifier()->Name();
 }
 
-void TSEnumMember::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType TSEnumMember::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 }  // namespace ark::es2panda::ir

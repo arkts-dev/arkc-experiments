@@ -27,6 +27,7 @@ class Program;
 namespace ark::es2panda::varbinder {
 class Variable;
 class ETSBinder;
+class VarBinder;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::checker {
@@ -57,6 +58,9 @@ enum class AstNodeType : uint8_t;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::util {
+
+class DiagnosticEngine;
+class UString;
 
 class NodeAllocator {
 public:

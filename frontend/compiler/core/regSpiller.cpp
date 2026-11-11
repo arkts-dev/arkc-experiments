@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "regSpiller.h"
 #include "compiler/core/codeGen.h"
 #include "checker/types/type.h"

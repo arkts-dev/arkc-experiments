@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "checker/verifiedType.h"
 #include "etsFunctionType.h"
-
-#include "checker/ETSchecker.h"
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void ETSFunctionType::SetParams(ArenaVector<Expression *> &&paramsList)
@@ -82,16 +86,6 @@ void ETSFunctionType::Dump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(")");
-}
-
-void ETSFunctionType::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ETSFunctionType::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSFunctionType::GetType(checker::ETSChecker *checker)

@@ -15,6 +15,22 @@
 
 // This phase reconstructs declarations imported from binary module metadata.
 
+#include "ir/astNodeFlags.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/classStaticBlock.h"
+#include "ir/ets/etsModule.h"
+#include "ir/ets/etsNullishTypes.h"
+#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/etsPrimitiveType.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/etsUnionType.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/typeNode.h"
 #include "deserialization.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"

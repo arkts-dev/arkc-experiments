@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "importDeclaration.h"
-#include "checker/ETSchecker.h"
 
-#include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -91,16 +91,6 @@ void ImportDeclaration::Dump(ir::SrcDumper *dumper) const
 
     dumper->Add(";");
     dumper->Endl();
-}
-
-void ImportDeclaration::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType ImportDeclaration::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 void ImportDeclaration::EmplaceSpecifiers(AstNode *source)

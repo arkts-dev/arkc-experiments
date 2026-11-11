@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "expression.h"
 #include "ir/expressions/identifier.h"
 #include "typeNode.h"

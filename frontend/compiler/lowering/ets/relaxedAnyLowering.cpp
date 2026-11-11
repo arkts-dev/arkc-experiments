@@ -13,6 +13,21 @@
  * limitations under the License.
  */
 
+#include "ir/ets/etsTypeReferencePart.h"
+#include "util/helpers.h"
+#include "ir/ets/etsTypeReference.h"
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/astNode.h"
+#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/ts/tsAsExpression.h"
 #include "relaxedAnyLowering.h"
 #include "generated/signatures.h"
 #include "ir/expressions/memberExpression.h"

@@ -13,6 +13,15 @@
  * limitations under the License.
  */
 
+#include "ir/statements/variableDeclaration.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/module/exportNamedDeclaration.h"
+#include "ir/module/exportSpecifier.h"
+#include "ir/statement.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/util.h"
 

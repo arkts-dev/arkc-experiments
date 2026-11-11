@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astNodeFlags.h"
+#include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/statement.h"
+#include "ir/typeNode.h"
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
 #include <utility>

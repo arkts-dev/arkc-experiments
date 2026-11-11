@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/srcDump.h"
 #include "overloadDeclaration.h"
-#include "checker/ETSchecker.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::ir {
@@ -107,11 +110,6 @@ void OverloadDeclaration::Dump(ir::SrcDumper *dumper) const
         overloadedList_[i]->Dump(dumper);
     }
     dumper->Add(" };\n");
-}
-
-checker::VerifiedType OverloadDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

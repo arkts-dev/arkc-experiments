@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "omittedExpression.h"
-#include "checker/ETSchecker.h"
-
-#include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
 void OmittedExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -34,16 +34,6 @@ void OmittedExpression::Dump(ir::AstDumper *dumper) const
 void OmittedExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(" ");
-}
-
-void OmittedExpression::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::VerifiedType OmittedExpression::Check(checker::ETSChecker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 OmittedExpression *OmittedExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
