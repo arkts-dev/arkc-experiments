@@ -189,8 +189,7 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
 {
     auto *sigInfo = signature->GetSignatureInfo();
     auto &sigParams = signature->GetSignatureInfo()->typeParams;
-    ArenaVector<bool> inferStatus(checker->Allocator()->Adapter());
-    inferStatus.assign(arguments.size(), false);
+    std::vector<bool> inferStatus(arguments.size(), false);
     bool anyChange = true;
     size_t lastSubsititutionSize = 0;
 
@@ -272,7 +271,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(ETSChec
 
     InferUntilFail(sigRenamed, arguments, checker, &substitution);
 
-    auto sigArgs = signature->Params();
+    auto const &sigArgs = signature->Params();
     auto noNeverArg = std::all_of(sigArgs.begin(), sigArgs.end(),
                                   [](varbinder::LocalVariable *param) { return !param->TsType()->IsETSNeverType(); });
     if (substitution.size() == sigParams.size()) {
@@ -624,7 +623,7 @@ static bool EnhanceSubstitutionTypeParameter(ETSChecker *checker, ETSTypeParamet
 static bool EnhanceSubstitutionForFunction(ETSChecker *checker, const ArenaVector<Type *> &typeParams,
                                            ETSFunctionType *paramType, Type *argumentType, Substitution *substitution)
 {
-    auto const enhance = [checker, typeParams, substitution](Type *ptype, Type *atype) {
+    auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
         return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
     };
 
@@ -711,7 +710,7 @@ static ETSObjectType *FindEnhanceTargetInSupertypes(ETSObjectType *object, ETSOb
 static bool EnhanceSubstitutionForObject(ETSChecker *checker, const ArenaVector<Type *> &typeParams,
                                          ETSObjectType *paramType, Type *argumentType, Substitution *substitution)
 {
-    auto const enhance = [checker, typeParams, substitution](Type *ptype, Type *atype) {
+    auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
         return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
     };
 

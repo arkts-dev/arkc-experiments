@@ -114,7 +114,7 @@ void ETSTypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *r
         return;
     }
 
-    auto classTypeParameters = relation->GetChecker()->Context().ContainingClass()->TypeArguments();
+    auto const &classTypeParameters = relation->GetChecker()->Context().ContainingClass()->TypeArguments();
     if (std::all_of(classTypeParameters.begin(), classTypeParameters.end(), [this](Type *param) {
             return this->GetDeclNode()->Name()->Name() != param->AsETSTypeParameter()->Name();
         })) {

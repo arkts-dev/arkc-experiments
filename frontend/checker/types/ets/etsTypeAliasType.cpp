@@ -93,7 +93,7 @@ void ETSTypeAliasType::ToDebugInfoType(std::stringstream &ss) const
 
 bool ETSTypeAliasType::IsArgumentsIdentical(TypeRelation *relation, Type *other)
 {
-    auto const otherTypeArguments = other->AsETSTypeAliasType()->typeArguments_;
+    auto const &otherTypeArguments = other->AsETSTypeAliasType()->typeArguments_;
 
     auto const argsNumber = typeArguments_.size();
     if (argsNumber != otherTypeArguments.size()) {
@@ -120,13 +120,13 @@ Type *ETSTypeAliasType::GetIdenticalTarget(TypeRelation *relation)
         return nullptr;
     }
 
-    if (base_ == nullptr || substitution_ == nullptr) {
+    if (base_ == nullptr) {
         return nullptr;
     }
 
     relation->IncreaseTypeRecursionCount(GetBaseType());
     Substitution substitution;
-    // Rebuild the substitution from the alias instance arguments: stored substitutions can describe an outer alias.
+    // Rebuild the substitution from the base parameters and this instance's arguments.
     auto const &baseTypeArguments = GetBaseType()->typeArguments_;
     ES2PANDA_ASSERT(baseTypeArguments.size() == typeArguments_.size());
     for (size_t index = 0; index < baseTypeArguments.size(); index++) {
@@ -307,14 +307,9 @@ Type *ETSTypeAliasType::Substitute(TypeRelation *relation, const Substitution *s
         return copiedType;
     }
 
-    auto arenaSubst = checker->NewArenaSubstitution();
-    std::copy(substitution->begin(), substitution->end(), std::inserter(*arenaSubst, arenaSubst->end()));
-
     copiedType = checker->CreateETSTypeAliasType(name_, declNode_, isRecursive_);
     copiedType->base_ = base_ == nullptr ? this : base_;
-    copiedType->parent_ = this;
-    copiedType->substitution_ = arenaSubst;
-    copiedType->typeArguments_ = newTypeArgs;
+    copiedType->typeArguments_ = std::move(newTypeArgs);
 
     EmplaceInstantiatedType(hash, copiedType);
 

@@ -107,11 +107,9 @@ private:
     const ir::AstNode *declNode_;
     bool isRecursive_;
     ETSTypeAliasType *base_ = nullptr;
-    ETSTypeAliasType *parent_ = nullptr;
     Type *targetType_ = nullptr;
     InstantiationMap instantiationMap_;
     ArenaVector<Type *> typeArguments_;
-    const ArenaSubstitution *substitution_ = nullptr;
     mutable bool recursionCount_ = false;
 };
 }  // namespace ark::es2panda::checker
