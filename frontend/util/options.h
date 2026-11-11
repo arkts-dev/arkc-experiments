@@ -30,7 +30,6 @@
 
 namespace ark::es2panda::util {
 
-namespace eval_mode = gen::eval_mode;
 namespace extension = gen::extension;
 namespace ets_warnings = gen::ets_warnings;
 
@@ -86,28 +85,6 @@ public:
     CompilationMode GetCompilationMode() const
     {
         return compilationMode_;
-    }
-
-    void InitForEval();
-
-    void SetEvalMode(std::string_view evalModeStr)
-    {
-        InitForEval();
-        ES2PANDA_ASSERT(eval_mode::FromString(evalModeStr) != eval_mode::INVALID);
-        gen::Options::SetEvalMode(std::string(evalModeStr));
-        evalMode_ = eval_mode::FromString(evalModeStr);
-    }
-    bool IsEval() const
-    {
-        return evalMode_ != eval_mode::NONE;
-    }
-    bool IsDirectEval() const
-    {
-        return evalMode_ == eval_mode::DIRECT;
-    }
-    bool IsFunctionEval() const
-    {
-        return evalMode_ == eval_mode::FUNCTION;
     }
 
     std::string SourceFileName() const
@@ -206,7 +183,6 @@ private:
     std::vector<ETSWarnings> etsWarningCollection_ = {};
     std::string parserInputContents_;
     Logger::Level logLevel_ {Logger::Level::ERROR};
-    EvalMode evalMode_ = {EvalMode::NONE};
     util::DiagnosticEngine &diagnosticEngine_;
 };
 }  // namespace ark::es2panda::util

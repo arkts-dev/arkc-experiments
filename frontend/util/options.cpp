@@ -192,12 +192,6 @@ bool Options::Parse(Span<const char *const> args)
     return ProcessEtsSpecificOptions();
 }
 
-void Options::InitForEval()
-{
-    compilationMode_ = CompilationMode::SINGLE_FILE;
-    extension_ = ScriptExtension::JS;
-}
-
 auto VecToSet(const std::vector<std::string> &v)
 {
     return std::set<std::string>(v.begin(), v.end());

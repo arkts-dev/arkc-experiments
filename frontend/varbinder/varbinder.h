@@ -224,9 +224,7 @@ public:
     inline static constexpr std::string_view const LEXICAL_MANDATORY_PARAM_NEW_TARGET = "!nt";
     inline static constexpr std::string_view const LEXICAL_MANDATORY_PARAM_THIS = "!t";
 
-    inline static constexpr std::string_view const LEXICAL_CONTEXT_PARAM = "=eval";
     inline static constexpr std::string_view const MAIN = "main";
-    inline static constexpr std::uint32_t const LEXICAL_CONTEXT_PARAM_REG = MANDATORY_PARAMS_NUMBER;
     inline static constexpr std::string_view const STAR_IMPORT = "*";
 
     void ResolveReferenceDoWhileHelper(ir::AstNode *childNode);
@@ -239,9 +237,6 @@ protected:
 
     static constexpr MandatoryParams<MANDATORY_PARAMS_NUMBER> FUNCTION_MANDATORY_PARAMS = {
         MANDATORY_PARAM_FUNC, MANDATORY_PARAM_NEW_TARGET, MANDATORY_PARAM_THIS};
-
-    static constexpr MandatoryParams<MANDATORY_PARAMS_NUMBER + 1> EVAL_SCRIPT_MANDATORY_PARAMS = {
-        MANDATORY_PARAM_FUNC, MANDATORY_PARAM_NEW_TARGET, MANDATORY_PARAM_THIS, LEXICAL_CONTEXT_PARAM};
 
     static constexpr MandatoryParams<MANDATORY_PARAMS_NUMBER> ARROW_MANDATORY_PARAMS = {
         MANDATORY_PARAM_FUNC, LEXICAL_MANDATORY_PARAM_NEW_TARGET, LEXICAL_MANDATORY_PARAM_THIS};

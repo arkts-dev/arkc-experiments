@@ -651,21 +651,7 @@ void VarBinder::AddMandatoryParams()
 
     ES2PANDA_ASSERT(funcScope->IsGlobalScope() || funcScope->IsModuleScope());
 
-    const auto *options = context_->config->options;
-    if (options->IsDirectEval()) {
-        AddMandatoryParams(EVAL_SCRIPT_MANDATORY_PARAMS);
-        topScope_->ParamScope()->Params().back()->SetLexical(topScope_);
-    } else {
-        AddMandatoryParams(FUNCTION_MANDATORY_PARAMS);
-    }
-
-    if (options->IsFunctionEval()) {
-        ES2PANDA_ASSERT(iter != functionScopes_.end());
-        funcScope = *iter++;
-        auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
-        AddMandatoryParams(ARROW_MANDATORY_PARAMS);
-        LookUpMandatoryReferences(funcScope, false);
-    }
+    AddMandatoryParams(FUNCTION_MANDATORY_PARAMS);
 
     for (; iter != functionScopes_.end(); iter++) {
         funcScope = *iter;

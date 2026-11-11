@@ -2579,8 +2579,6 @@ ir::Expression *ParserImpl::ParseImportExpression()
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
         if (!context_.IsModule()) {
             LogError(diagnostic::IMPORT_META_ONLY_MODULE);
-        } else if (GetOptions().IsDirectEval()) {
-            LogError(diagnostic::IMPORT_META_DIRECT_EVAL);
         }
 
         lexer_->NextToken();  // eat dot

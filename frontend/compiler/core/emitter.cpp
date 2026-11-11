@@ -23,7 +23,6 @@
 #include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/core/ETSemitter.h"
-#include "compiler/debugger/debuginfoDumper.h"
 #include "compiler/base/catchTable.h"
 #include "es2panda.h"
 #include "parser/program/program.h"
@@ -522,11 +521,6 @@ void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
 
 pandasm::Program *Emitter::DumpDebugInfo()
 {
-    if (Context()->config->options->IsDumpDebugInfo()) {
-        debuginfo::DebugInfoDumper dumper(prog_);
-        dumper.Dump();
-    }
-
     if (context_->parserProgram->VarBinder()->IsGenStdLib()) {
         auto it = prog_->recordTable.find(std::string(Signatures::ETS_GLOBAL));
         if (it != prog_->recordTable.end()) {

@@ -94,11 +94,6 @@ options:
   default: false
   description: Compile with debug info
 
-- name: dump-debug-info
-  type: bool
-  default: false
-  description: Dump debug info
-
 - name: opt-level
   type: int
   default: 1
@@ -109,17 +104,6 @@ options:
   type: bool
   default: false
   description: Compile the input as ets-module
-
-- name: eval-mode
-  description: (js-only) Set 'eval'-mode
-  type: std::string
-  enum: &EvalMode
-  - none
-  - default
-  - direct
-  - function
-  possible_values: *EvalMode
-  default: none
 
 - name: ets-warnings
   description: Enable ETS-warnings

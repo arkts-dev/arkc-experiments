@@ -60,4 +60,13 @@ with tempfile.TemporaryDirectory(prefix="language-profile-", dir=work) as direct
         assert "debugger-eval" in result.stdout + result.stderr, "Missing retired-option diagnostic"
         assert not output.exists(), "Retired debugger option produced bytecode"
 
+    for index, flag in enumerate(["--eval-mode=none", "--eval-mode=direct",
+                                  "--eval-mode=function", "--dump-debug-info"]):
+        output = directory / ("retired-mode-" + str(index) + ".abc")
+        result = subprocess.run([str(compiler), str(source), "--output=" + str(output), flag],
+                                capture_output=True, text=True, timeout=60)
+        assert result.returncode > 0, "Retired option accepted or crashed: " + flag
+        assert flag.split("=")[0][2:] in result.stdout + result.stderr, "Missing retired-option diagnostic"
+        assert not output.exists(), "Retired option produced bytecode"
+
 print("Retained language compilation and retired-entry checks passed.")

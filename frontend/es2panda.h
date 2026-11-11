@@ -35,7 +35,6 @@ struct Program;
 namespace ark::es2panda {
 
 using ETSWarnings = util::gen::ets_warnings::Enum;
-using EvalMode = util::gen::eval_mode::Enum;
 using ScriptExtension = util::gen::extension::Enum;
 
 constexpr std::string_view ES2PANDA_VERSION = "0.1";
