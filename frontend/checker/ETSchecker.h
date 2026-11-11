@@ -373,30 +373,9 @@ public:
     std::tuple<Type *, Type *> CheckBinaryOperator(ir::Expression *left, ir::Expression *right, ir::Expression *expr,
                                                    lexer::TokenType operationType, lexer::SourcePosition pos,
                                                    bool forcePromotion = false);
-    std::tuple<Type *, Type *> CheckArithmeticOperations(
-        ir::Expression *expr,
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-    checker::Type *CheckBinaryOperatorMulDivMod(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-
     checker::Type *CheckBinaryBitwiseOperatorForNumericEnums(checker::Type *const leftType,
                                                              checker::Type *const rightType);
 
-    checker::Type *CheckBinaryOperatorExponentiation(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-
-    checker::Type *CheckBinaryOperatorPlus(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-    checker::Type *CheckBinaryOperatorShift(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-    checker::Type *CheckBinaryOperatorBitwise(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     checker::Type *CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right, checker::Type *leftType,
                                               checker::Type *rightType, Type *unboxedL, Type *unboxedR);
@@ -417,8 +396,6 @@ public:
 
     bool ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, Type *target);
     Type *HandleArithmeticOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
-    void SetGenerateValueOfFlags(std::tuple<checker::Type *, checker::Type *, Type *, Type *> types,
-                                 std::tuple<ir::Expression *, ir::Expression *> nodes);
     template <typename TargetType>
     Type *PerformRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
 

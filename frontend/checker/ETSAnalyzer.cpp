@@ -4656,31 +4656,19 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
     auto argType = expr->argument_->Check(checker);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
     checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(expr->argument_, argType, isCondExpr);
-    if (argType != nullptr && argType->IsETSBigIntType() && argType->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
-        switch (expr->OperatorType()) {
-            case lexer::TokenType::PUNCTUATOR_MINUS: {
-                auto *type = checker->GlobalETSBigIntType();
-                ES2PANDA_ASSERT(type != nullptr);
-                // Unary minus is evaluated at runtime, so the result is the regular BigInt builtin type.
-                expr->argument_->SetTsType(type);
-                expr->SetTsType(type);
-                return expr->TsType();
-            }
-            default:
-                // Handled below
-                // NOTE(kkonsw): handle other unary operators for bigint literals
-                break;
-        }
-    }
-
     if (argType != nullptr && argType->IsETSBigIntType()) {
         switch (expr->OperatorType()) {
             case lexer::TokenType::PUNCTUATOR_MINUS:
+                if (argType->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
+                    // Unary minus is evaluated at runtime; its literal operand uses the builtin BigInt type.
+                    argType = checker->GlobalETSBigIntType();
+                    ES2PANDA_ASSERT(argType != nullptr);
+                    expr->argument_->SetTsType(argType);
+                }
+                [[fallthrough]];
             case lexer::TokenType::PUNCTUATOR_PLUS:
-            case lexer::TokenType::PUNCTUATOR_TILDE: {
-                expr->SetTsType(argType);
-                return expr->TsType();
-            }
+            case lexer::TokenType::PUNCTUATOR_TILDE:
+                return expr->SetTsType(argType);
             default:
                 break;
         }

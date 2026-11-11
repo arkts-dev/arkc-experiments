@@ -583,17 +583,7 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
 {
     switch (expr->OperatorType()) {
         case lexer::TokenType::PUNCTUATOR_MINUS:
-        case lexer::TokenType::PUNCTUATOR_PLUS: {
-            if (operandType == nullptr || !operandType->IsETSObjectType() ||
-                !operandType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
-                checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-                break;
-            }
-
-            expr->SetTsType(operandType);
-            break;
-        }
+        case lexer::TokenType::PUNCTUATOR_PLUS:
         case lexer::TokenType::PUNCTUATOR_TILDE: {
             if (operandType == nullptr || !operandType->IsETSObjectType() ||
                 !operandType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
@@ -601,16 +591,16 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
                 expr->SetTsType(checker->GlobalTypeError());
                 break;
             }
-            expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
+            expr->SetTsType(expr->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE
+                                ? checker->SelectGlobalIntegerTypeForNumeric(operandType)
+                                : operandType);
             break;
         }
-        case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK: {
+        case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK:
             ProcessExclamationMark(checker, expr, operandType);
             break;
-        }
-        default: {
+        default:
             ES2PANDA_UNREACHABLE();
-        }
     }
 }
 
