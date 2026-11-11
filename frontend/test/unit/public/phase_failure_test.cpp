@@ -15,6 +15,7 @@
 
 #include <vector>
 #include "compiler/lowering/phase.h"
+#include "ir/base/scriptFunction.h"
 #include "public/public.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statements/variableDeclarator.h"
@@ -89,6 +90,33 @@ TEST_F(PhaseFailureTest, SelectorReturnsFailureWithoutChangingSelectedOrder)
             visited.push_back(program);
         }));
         EXPECT_EQ(visited, expected);
+    }
+}
+
+TEST_F(PhaseFailureTest, StacklessAsyncPreconditionOnlyAppliesInStacklessMode)
+{
+    CONTEXT(ES2PANDA_STATE_CHECKED, "function main() {}", "async-mode-precondition.ets")
+    {
+        auto *context = Internal(GetContext());
+        bool markedImplementation = false;
+        context->parserProgram->Ast()->IterateRecursively([&markedImplementation](auto *node) {
+            if (node->IsScriptFunction()) {
+                node->AsScriptFunction()->AddFlag(ark::es2panda::ir::ScriptFunctionFlags::ASYNC_IMPL);
+                markedImplementation = true;
+            }
+        });
+        ASSERT_TRUE(markedImplementation);
+        auto *options = const_cast<ark::es2panda::util::Options *>(context->config->options);
+        const auto phases = context->phaseManager->GetSubPhases({"AsyncMethodLoweringStackless"});
+        ASSERT_EQ(phases.size(), 1U);
+        auto *phase = phases.front();
+        options->SetStacklessCoros(false);
+        EXPECT_TRUE(phase->Apply(context));
+#ifndef NDEBUG
+        // The same generated implementation remains a failed invariant when this lowering is active.
+        options->SetStacklessCoros(true);
+        EXPECT_FALSE(phase->Apply(context));
+#endif
     }
 }
 
