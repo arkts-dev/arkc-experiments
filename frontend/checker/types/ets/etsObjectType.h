@@ -234,10 +234,10 @@ public:
 
     bool IsNotBaseObject() const noexcept
     {
-        // NOTE(dslynko, #32028): JSValue should not be ETSObjectType
+        // The SDK still uses this legacy metadata identity when classifying base objects.
         auto asmType = AssemblerName();
         return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE ||
-               asmType == compiler::Signatures::JSVALUE_ASSEMBLY_TYPE;
+               asmType == compiler::Signatures::DYNAMIC_VALUE_ASSEMBLY_TYPE;
     }
 
     bool IsPropertyInherited(const varbinder::Variable *var);

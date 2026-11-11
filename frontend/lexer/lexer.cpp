@@ -15,7 +15,7 @@
 
 #include "lexer.h"
 
-#include "generated/keywords.h"
+#include "lexer/keywordsBase.h"
 
 namespace ark::es2panda::lexer {
 constexpr int32_t QUOTE_PAIR_MODULO = 2;
@@ -47,10 +47,6 @@ char32_t Lexer::ScanUnicodeEscapeSequence()
     if (Iterator().Peek() == LEX_CHAR_LEFT_BRACE) {
         Iterator().Forward(1);
         return ScanUnicodeCodePointEscape();
-    }
-
-    if (parserContext_->GetProgram()->Extension() == ScriptExtension::AS) {
-        return ScanHexEscape<UNICODE_ESCAPE_SEQUENCE_LENGTH, true>();
     }
 
     return ScanHexEscape<UNICODE_ESCAPE_SEQUENCE_LENGTH>();
@@ -1226,13 +1222,6 @@ void Lexer::ScanBackTick()
 {
     GetToken().type_ = TokenType::PUNCTUATOR_BACK_TICK;
     SetTokenEnd();
-}
-
-// NOLINTNEXTLINE(google-default-arguments)
-void Lexer::NextToken(NextTokenFlags flags)
-{
-    JSKeywords kws(this, flags);
-    NextToken(&kws);
 }
 
 void Lexer::ScanColonPunctuator()

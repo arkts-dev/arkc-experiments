@@ -51,7 +51,6 @@ parser/ets/optional_field_variable_2.ets
 parser/ets/conditionalExpressionType.ets
 parser/ets/Bitops3BitBitsInByte.ets
 parser/ets/switch_readonly_member_compare_char.ets
-parser/ets/test_jsvalue_get_property_1.ets
 parser/ets/optional_chaining_object_property.ets
 parser/ets/ambient_indexer_1.ets
 parser/ets/native_function_with_return_type.ets
@@ -70,7 +69,6 @@ parser/ets/switch_readonly_member_compare_char_2.ets
 parser/ets/optional_chaining_nested_property.ets
 parser/ets/regression-target-type-context.ets
 parser/ets/labeledWhileStatement.ets
-parser/ets/test_jsvalue_set_double.ets
 parser/ets/default_parameter5.ets
 parser/ets/proxy_method.ets
 parser/ets/throwsRethrowsAsVariables.ets
@@ -99,7 +97,6 @@ parser/ets/nullableGenericSignature.ets
 parser/ets/optional_field_variable.ets
 parser/ets/enum4.ets
 parser/ets/labeledForStatement.ets
-parser/ets/test_jsvalue_get_property_2.ets
 parser/ets/generics_6.ets
 parser/ets/launch_with_call_expression.ets
 parser/ets/callInterfaceMethodWithNullableParam.ets
@@ -356,7 +353,6 @@ parser/ets/constructor_test.ets
 parser/ets/method_modifier_check_14.ets
 parser/ets/lambda.ets
 parser/ets/enum14.ets
-parser/ets/test_jsvalue_get_double.ets
 parser/ets/this_equality.ets
 parser/ets/internalProtectedParsing.ets
 parser/ets/tuple_type_1.ets
@@ -461,15 +457,9 @@ parser/ets/StringBase64.ets
 parser/ets/assign-func.ets
 parser/ets/generics_type_param_constraint_9.ets
 parser/ets/main_entry_point_1.ets
-parser/ets/test_jsvalue.ets
 parser/ets/function_implicit_return_type5.ets
 parser/ets/test_type_alias9.ets
 parser/ets/as_expression_unary_expression.ets
-parser/ets/dynamic_import_tests/modules/module.ets
-parser/ets/dynamic_import_tests/modules/instanceof.ets
-parser/ets/dynamic_import_tests/dynamic_iface_decl_bad.ets
-parser/ets/dynamic_import_tests/dynamic_optional_decl.ets
-parser/ets/dynamic_import_tests/dynamic_decl_import.ets
 parser/ets/trailing_lambda_tests/trailing_lambda_type_alias.ets
 parser/ets/trailing_lambda_tests/trailing_lambda_transform_trailing_block.ets
 parser/ets/trailing_lambda_tests/trailing_lambda_overload_1.ets

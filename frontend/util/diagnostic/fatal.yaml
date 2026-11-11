@@ -54,9 +54,7 @@ fatal:
   id: 13
   message: "Invalid ArkTsConfig: {}"
 
-- name: JS_UNSUPPORTED
-  id: 11
-  message: "js extension is not supported within current build"
+# Retired id 11 stays reserved; unsupported extensions use UNKNOWN_EXT.
 
 - name: MISSING_OUTPUT_FILE
   id: 25

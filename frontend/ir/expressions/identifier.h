@@ -19,7 +19,7 @@
 #include "es2panda.h"
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
-#include <varbinder/varbinder.h>
+#include "util/ustring.h"
 
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -133,10 +133,7 @@ public:
         return (IdFlags() & IdentifierFlags::SET) != 0;
     }
 
-    [[nodiscard]] bool IsReceiver() const noexcept
-    {
-        return Name() == varbinder::VarBinder::MANDATORY_PARAM_THIS;
-    }
+    [[nodiscard]] bool IsReceiver() const noexcept;
 
     [[nodiscard]] bool IsPrivateIdent() const noexcept
     {

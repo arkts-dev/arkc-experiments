@@ -301,25 +301,13 @@ bool Options::DetermineExtension()
     }
 
     extension_ = gen::extension::FromString(tempExtension);
-    switch (extension_) {
-#ifndef PANDA_WITH_ECMASCRIPT
-        case ScriptExtension::JS: {
-            diagnosticEngine_.LogDiagnostic(diagnostic::JS_UNSUPPORTED, util::DiagnosticMessageParams {});
-            return false;
-        }
-#endif
-        case ScriptExtension::ETS: {
-            std::ifstream inputStream(GetArktsconfig());
-            if (inputStream.fail()) {
-                diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED_ARKTSCONF,
-                                                util::DiagnosticMessageParams {GetArktsconfig()});
-                return false;
-            }
-            return true;
-        }
-        default:
-            return true;
+    std::ifstream inputStream(GetArktsconfig());
+    if (inputStream.fail()) {
+        diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED_ARKTSCONF,
+                                        util::DiagnosticMessageParams {GetArktsconfig()});
+        return false;
     }
+    return true;
 }
 
 bool Options::ProcessEtsSpecificOptions()

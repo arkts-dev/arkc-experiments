@@ -130,7 +130,7 @@ public:
     virtual ~Lexer() = default;
 
     // NOLINTNEXTLINE(google-default-arguments)
-    virtual void NextToken(NextTokenFlags flags = NextTokenFlags::NONE);
+    virtual void NextToken(NextTokenFlags flags = NextTokenFlags::NONE) = 0;
     // Check if the current '<' has a matching '>'
     // Return true if there is a matching '>' (possibly a type parameter),
     //        false if there is no match (possibly a less than sign).

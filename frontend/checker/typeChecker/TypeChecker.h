@@ -17,7 +17,6 @@
 #define PANDA_TYPECHECKER_H
 
 #include "ir/visitor/IterateAstVisitor.h"
-#include "util/diagnostic.h"
 
 #include "es2panda.h"
 
@@ -40,33 +39,12 @@ public:
     }
 
 protected:
-    explicit TypeChecker(Checker *checker) : checker_(checker) {}
-
-    void LogError(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
-                  const lexer::SourcePosition &pos);
-
-private:
-    Checker *const checker_;
+    explicit TypeChecker([[maybe_unused]] Checker *checker) {}
 };
 
 class ETSTypeChecker : public TypeChecker {
 public:
     explicit ETSTypeChecker(Checker *checker) : TypeChecker(checker) {}
-};
-
-class JSTypeChecker : public TypeChecker {
-public:
-    explicit JSTypeChecker(Checker *checker) : TypeChecker(checker) {}
-};
-
-class TSTypeChecker : public TypeChecker {
-public:
-    explicit TSTypeChecker(Checker *checker) : TypeChecker(checker) {}
-};
-
-class ASTypeChecker : public TypeChecker {
-public:
-    explicit ASTypeChecker(Checker *checker) : TypeChecker(checker) {}
 };
 
 bool RunTypeChecker(Checker *checker, ScriptExtension ext, ir::AstNode *node);

@@ -26,18 +26,6 @@ class CatchTable;
 class LabelPair;
 class DynamicContext;
 
-enum class Constant {
-    JS_NAN,
-    JS_HOLE,
-    JS_INFINITY,
-    JS_UNDEFINED,
-    JS_NULL,
-    JS_TRUE,
-    JS_FALSE,
-    JS_SYMBOL,
-    JS_GLOBAL,
-};
-
 class DebugInfo {
 public:
     explicit DebugInfo(SArenaAllocator *allocator) : variableDebugInfo_(allocator->Adapter()) {};

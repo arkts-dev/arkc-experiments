@@ -20,7 +20,6 @@ util/
 ├── arktsconfig.*       # ArkTS config
 ├── path.*, importPathManager.*   # Path and import path management
 ├── ustring.*, helpers.*, nameMangler.*   # Strings, helpers, name mangling
-├── ast-builders/       # AST node builders (*Builder.h; used by parser/tests)
 ├── errorRecovery.*, recursiveGuard.h, bitset.*   # Error recovery and recursion guard
 ├── generateBin.*, es2pandaMacros.*, language.h   # Generation, macros, language enum
 ├── plugin.*, perfMetrics.*, dtoa_helper.*, eheap.*   # Plugin, perf, numeric, heap
@@ -31,7 +30,6 @@ util/
 
 - **Diagnostics**: Unified error codes and messages; YAML under diagnostic/ is the single source of truth; templates generate C++ constants and messages.
 - **Options and config**: options.yaml and arktsconfig drive command-line and project config; read by driver and all stages.
-- **AST builders**: ast-builders/ provides typed, fluent AST construction to reduce manual node construction errors.
 - **Shared utilities**: Paths, strings, name mangling, error recovery, and plugin interface are used by lexer, parser, checker, compiler, etc.
 
 ## Dependencies
@@ -43,7 +41,6 @@ util/
 
 - **New diagnostic**: Add an entry in the appropriate YAML under diagnostic/, run the generator to update diagnostic.h/.cpp.
 - **New option**: Define in options.yaml, parse and expose in options.cpp.
-- **New AST builder**: Add *Builder.h under ast-builders/ following existing naming and style.
 
 ## Cross-Repo Guardrails
 

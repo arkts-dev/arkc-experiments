@@ -358,7 +358,6 @@ libes2panda_sources = [
   "ir/ts/tsTypeParameterInstantiation.cpp",
   "ir/typeNode.cpp",
   "lexer/ETSLexer.cpp",
-  "lexer/keywords.cpp",
   "lexer/keywordsUtil.cpp",
   "lexer/lexer.cpp",
   "lexer/token/number.cpp",

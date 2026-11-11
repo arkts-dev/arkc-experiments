@@ -21,11 +21,12 @@ Preparation:
   build          Build the configured toolchain
 
 Brief profiles (interpreter for runner execution):
+  names          Fast AS/JS implementation-prefix audit
   astchecker     ETS syntax/type/diagnostic tests
   runtime        Complete frontend runtime regression suite
   plugin         Core, unions, any, functions, object-literal CMake groups
   func           Functional algorithms only
-  brief          Run all four brief profiles; collect failures
+  brief          Run the name audit and four brief profiles; collect failures
 
 Full profile and individual checks:
   full           Build; ninja tests; diagnostics; runtime/func/common/CTS 7.0 in INT/JIT/AOT
@@ -54,12 +55,12 @@ if [[ "$COMMAND" == help || "$COMMAND" == --help || "$COMMAND" == -h ]]; then
   usage; exit 0
 fi
 case "$COMMAND" in
-  setup|build|astchecker|runtime|plugin|func|brief|full|func-all|common|cts|parser|recheck|warnings|srcdumper|checker|linker|probes|jit-smoke|aot-smoke) ;;
+  setup|build|names|astchecker|runtime|plugin|func|brief|full|func-all|common|cts|parser|recheck|warnings|srcdumper|checker|linker|probes|jit-smoke|aot-smoke) ;;
   *) usage >&2; exit 2 ;;
 esac
 if (( $# )); then
   case "$COMMAND" in
-    setup|build|plugin|brief|full|linker|probes)
+    setup|build|names|plugin|brief|full|linker|probes)
       echo "Trailing options are unsupported for $COMMAND" >&2; exit 2 ;;
   esac
 fi
@@ -118,11 +119,13 @@ profile() {
   local name=$1; shift
   case "$name" in
     build) run_logged build "$ROOT/build.sh" ;;
+    names)
+      local generated_args=()
+      [[ ! -f "$BUILD/tools/es2panda/generated/keywords.h" ]] || generated_args=(--generated-keywords "$BUILD/tools/es2panda/generated/keywords.h")
+      run_logged brief-names "$PYTHON" -B "$ROOT/frontend/test/abi/legacy_names.py" --source "$ROOT/frontend" "${generated_args[@]}" ;;
     astchecker) ur brief-astchecker es2panda-verifier astchecker --filter='ast/*/ets/*' "$@" ;;
     runtime) ur brief-runtime panda-int ets-runtime "$@" ;;
-    plugin) run_logged brief-plugin ninja -C "$BUILD" -j"$JOBS" \
-      ets_test_suite_core ets_test_suite_unions ets_test_suite_any \
-      ets_test_suite_functions ets_test_suite_object_literal ;;
+    plugin) run_logged brief-plugin ninja -C "$BUILD" -j"$JOBS" es2panda-brief-plugin-int ;;
     func) ur brief-func panda-int ets-func-tests --filter='ets_func_tests/algorithms/*' "$@" ;;
     func-all) ur func-all panda-int ets-func-tests "$@" ;;
     common) ur common panda-int unit-tests "$@" ;;
@@ -148,6 +151,7 @@ case "$COMMAND" in
     run_logged setup "$ROOT/setup.sh"
     exit $? ;;
   brief)
+    profile names || exit $?
     failed=0
     for name in astchecker runtime plugin func; do profile "$name" || failed=1; done
     exit "$failed" ;;

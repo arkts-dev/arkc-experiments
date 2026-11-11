@@ -132,9 +132,9 @@ defines:
   - name: param1
     ref: CTOR_PARAM1
   - name: $jscall
-    ref: JSCALL_CLASS
+    ref: DYNAMIC_CALL_CLASS
   - name: $jsnew
-    ref: JSNEW_CLASS
+    ref: DYNAMIC_NEW_CLASS
   - name: $dynmodule
     ref: DYNAMIC_MODULE_CLASS
   - name: init
@@ -160,7 +160,7 @@ defines:
   - name: 'std.core.Null'
     ref: NULL_ASSEMBLY_TYPE
   - name: 'std.interop.js.JSValue'
-    ref: JSVALUE_ASSEMBLY_TYPE
+    ref: DYNAMIC_VALUE_ASSEMBLY_TYPE
   - name: 'Readonly'
     ref: READONLY_TYPE_NAME
   - name: 'Partial'
@@ -1818,10 +1818,10 @@ dynamiclangs:
   - name: js
     dynamic_class: BUILTIN_JSVALUE
     call_class:
-      name: JSCALL_CLASS
+      name: DYNAMIC_CALL_CLASS
       init_builtin: BUILTIN_JSRUNTIME_INIT_DYNAMIC_CALL_CLASS
     new_class:
-      name: JSNEW_CLASS
+      name: DYNAMIC_NEW_CLASS
       init_builtin: BUILTIN_JSRUNTIME_INIT_DYNAMIC_NEW_CLASS
     module_class:
       load_builtin: BUILTIN_JSRUNTIME_LOAD_MODULE

@@ -31,11 +31,12 @@ This builds with LLVM coverage instrumentation, runs the full retained test matr
 ## Test commands
 
 ```bash
+./test.sh names             # fast AS/JS implementation-prefix audit
 ./test.sh astchecker        # ETS diagnostics
 ./test.sh runtime           # compile, verify, interpreter execution
-./test.sh plugin            # selected ets_test_suite CMake groups
+./test.sh plugin            # core fixtures + selected interpreter tests
 ./test.sh func              # functional algorithms
-./test.sh brief             # all four, retain nonzero failure status
+./test.sh brief             # name audit + four profiles, retain nonzero failure status
 ./test.sh full              # build + ninja tests + accepted runner matrix
 ```
 
@@ -68,6 +69,7 @@ After the initial configured build, use this incremental check sequence once per
 export PATH="$PWD/.venv/bin:$PATH"
 export LLVM_PROFILE_FILE=/dev/null ARKC_COLLECT_PROFILES=0
 cmake --build build/cov --parallel "${ARKC_JOBS:-24}" -- -k0
+./test.sh names
 ./test.sh astchecker
 ./test.sh runtime
 ./test.sh func
@@ -86,6 +88,8 @@ ARK_OPTS="--compiler-enable-jit=false --compiler-enable-osr=false" \
 ```
 
 Frontend dead-code cleanup does not run JIT or AOT tests, including final validation. Avoid `./ci.sh`, `./test.sh full`, `./test.sh checker` (its Ruby harness invokes backend JIT/AOT checks), and mixed-mode Ninja aggregates for this work. Extend final checks with `parser`, `warnings`, `srcdumper`, `func-all`, and `common` as needed; run CTS 7.0 once with `./test.sh cts` (interpreter only). Both coroutine modes and their supporting code remain required regardless of coverage. An execution solely from a unit test does not establish production use.
+
+`./test.sh names` checks AS/JS-prefixed implementation identifiers in frontend C++ source and headers. When the build is configured it also checks generated frontend C++ files, including keyword classes and signature metadata. The Ninja equivalent is `es2panda-legacy-names-test`. Comments, strings/test fixtures, and ordinary AST/async/ASCII/assignment/JSON/sanitizer vocabulary and arithmetic-shift opcodes are skipped. Standalone published language enum tags keep their existing values. The `brief` profile runs this audit first; its plugin step uses the explicitly interpreter-only `es2panda-brief-plugin-int` target.
 
 The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prerequisite compile commands, recorded header dependencies, and ELF shared-library dependencies. It fails if frontend sources, headers, or libraries enter `libarkruntime.so`; its JSON report is `build/cov/tools/es2panda/test/abi/runtime-boundary.json`. This is a dependency audit and executes no language tests.
 

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "varbinder/varbinder.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
@@ -26,6 +27,12 @@
 #include "identifier.h"
 
 namespace ark::es2panda::ir {
+
+bool Identifier::IsReceiver() const noexcept
+{
+    return Name() == varbinder::VarBinder::MANDATORY_PARAM_THIS;
+}
+
 Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
     : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator)
 {

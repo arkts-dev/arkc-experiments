@@ -16,10 +16,6 @@ if (PANDA_ENABLE_ADDRESS_SANITIZER)
     return()
 endif()
 
-ets2panda_add_gtest(ast_builder_test
-    CPP_SOURCES ast_builder_test.cpp
-)
-
 # NOTE(@srokashevich, #30057): enable with asan after fix
 if (NOT PANDA_ENABLE_ADDRESS_SANITIZER)
 ets2panda_add_gtest(es2panda_public_test

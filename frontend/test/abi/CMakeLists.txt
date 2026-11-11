@@ -38,3 +38,21 @@ if(CMAKE_GENERATOR MATCHES "Ninja" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
         VERBATIM)
     add_dependencies(es2panda_tests es2panda-runtime-boundary-test)
 endif()
+
+add_custom_target(es2panda-legacy-names-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/legacy_names.py
+        --source ${ES2PANDA_ROOT}
+        --generated-keywords ${GENERATED_DIR}/keywords.h
+    DEPENDS es2panda_keywords es2panda_signatures
+    VERBATIM)
+add_dependencies(es2panda_tests es2panda-legacy-names-test)
+
+# Keep the brief plugin profile limited to core fixtures and interpreters.
+add_custom_target(es2panda-brief-plugin-int)
+add_dependencies(es2panda-brief-plugin-int
+    ets_test_suite_core
+    ets_test_suite_any_ets_test_suite_any-ets-int
+    ets_test_suite_functions_name-ets-int
+    ets_test_suite_object_literal_is_interface_literal-ets-int
+    ets_test_suite_unions_unions_assignable-ets-int
+    ets_test_suite_unions_unions_general-ets-int)
