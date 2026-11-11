@@ -23,7 +23,6 @@
 #include "ir/astNode.h"
 #include "scriptFunctionSignature.h"
 #include "util/enumbitops.h"
-#include "util/language.h"
 #include "varbinder/scope.h"
 
 namespace ark::es2panda::checker {
@@ -45,7 +44,6 @@ public:
         FunctionSignature &&signature;
         ir::ScriptFunctionFlags funcFlags = ir::ScriptFunctionFlags::NONE;
         ir::ModifierFlags flags = ir::ModifierFlags::NONE;
-        ark::es2panda::Language lang {Language::Id::ETS};
     };
 
     ScriptFunction() = delete;
@@ -289,11 +287,6 @@ public:
         return (Flags() & ir::ScriptFunctionFlags::INTERFACE_PROPERTY) != 0;
     }
 
-    [[nodiscard]] bool IsDynamic() const noexcept
-    {
-        return Language().IsDynamic();
-    }
-
     // Note: This method has been written into CAPI, cannot remove it simply.
     [[nodiscard]] bool IsExtensionMethod() const noexcept
     {
@@ -345,11 +338,6 @@ public:
     void ClearScope() noexcept override
     {
         SetScope(nullptr);
-    }
-
-    [[nodiscard]] es2panda::Language Language() const noexcept
-    {
-        return GetHistoryNodeAs<ScriptFunction>()->lang_;
     }
 
     void SetPreferredReturnType(checker::Type *preferredReturnType);
@@ -421,7 +409,6 @@ public:
     ArenaVector<Expression *> &ParamsForUpdate();
 
 protected:
-
 private:
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
@@ -433,7 +420,6 @@ private:
     ir::ScriptFunctionFlags funcFlags_;
     EPtr<checker::Signature> signature_ {};
     EPtr<checker::Type> preferredReturnType_ {};
-    es2panda::Language lang_;
     ArenaVector<ReturnStatement *> returnStatements_;
     EPtr<ScriptFunction> asyncPairFunction_;
 

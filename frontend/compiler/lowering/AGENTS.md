@@ -21,7 +21,7 @@ compiler/lowering/
     ├── *Lowering.cpp/h    # Literals, lambda, enum, optional, rest/spread, boxing, etc.
     ├── *Phase.cpp/h      # CFG build, destructuring, decl gen, primitive conversion, etc.
     ├── topLevelStmts/    # Top-level statement handling
-    └── Other helpers (capturedVariables, boxingForLocals, dynamicImport, etc.)
+    └── Other helpers (capturedVariables, boxingForLocals, etc.)
 ```
 
 ## Ways to Create AST Nodes
@@ -56,7 +56,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 - **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection, restructuring, CFG using type info).
 - **By role**: Core (TopLevelStatements, InitScopesPhaseETS, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering, SpreadConstructionPhase, …); code injection (ObjectLiteralLowering, UnboxPhase, UnionLowering, …); restructuring (LambdaConversionPhase, AsyncMethodLowering, GenericBridgesPhase, …).
 - **Plugins**: plugins-after-parse, plugins-after-bind, plugins-after-check, plugins-after-lowering.
-- **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`; 
+- **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`;
 
 ## Placement and Execution Rules
 
@@ -69,11 +69,11 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 
 ### Phase Quick Reference
 
-**1. Core**: TopLevelStatements, InitScopesPhaseETS, ResolveIdentifiers, CheckerPhase.  
-**2. Desugaring**: DefaultParametersLowering, OptionalLowering, OpAssignmentLowering, SpreadConstructionPhase, BinaryExpressionLowering, OptionalArgumentsLowering, RestArgsLowering.  
-**3. Code injection**: UnboxPhase, BoxingForLocals, ArrayLiteralLowering, ObjectLiteralLowering, InterfaceObjectLiteralLowering, UnionLowering.  
-**4. Restructuring**: LambdaConversionPhase, AsyncMethodLowering, EnumLoweringPhase, GenericBridgesPhase.  
-**5. Special/optimization**: ConstantExpressionLowering, ResizableArrayConvert, StringConstantsLowering, DynamicImport, RelaxedAnyLoweringPhase, RestTupleConstructionPhase.  
+**1. Core**: TopLevelStatements, InitScopesPhaseETS, ResolveIdentifiers, CheckerPhase.
+**2. Desugaring**: DefaultParametersLowering, OptionalLowering, OpAssignmentLowering, SpreadConstructionPhase, BinaryExpressionLowering, OptionalArgumentsLowering, RestArgsLowering.
+**3. Code injection**: UnboxPhase, BoxingForLocals, ArrayLiteralLowering, ObjectLiteralLowering, InterfaceObjectLiteralLowering, UnionLowering.
+**4. Restructuring**: LambdaConversionPhase, AsyncMethodLowering, EnumLoweringPhase, GenericBridgesPhase.
+**5. Special/optimization**: ConstantExpressionLowering, ResizableArrayConvert, StringConstantsLowering, RestTupleConstructionPhase.
 **6. Language features**: ObjectIndexLowering, ObjectIteratorLowering, LateInitializationConvert.
 
 ## Responsibilities

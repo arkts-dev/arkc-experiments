@@ -161,7 +161,7 @@ static OperandType GetOperandRegTypeForNormalCall(const std::string &calleeInter
 %     return ops,ctor_args,op_map
 % end
 %
-% Panda::instructions.group_by(&:mnemonic).each do |mnemonic, group|
+% Panda::instructions.reject { |insn| insn.mnemonic.start_with?("any.") }.group_by(&:mnemonic).each do |mnemonic, group|
 % insn = group.first
 % node_kind = get_node_kind(mnemonic)
 % class_name = insn2node(insn)
@@ -272,10 +272,6 @@ public:
             return GetOperandRegTypeWithThis(string_id_.Mutf8(), idx);
         }
         return GetOperandRegTypeForNormalCall(string_id_.Mutf8(), idx);
-% elsif insn.mnemonic.start_with?('any.') && insn.mnemonic.end_with?('.range') # any.x.range always have operand type REG
-        ES2PANDA_ASSERT(imm0_ >= 0);
-        ES2PANDA_ASSERT(idx < static_cast<size_t>(imm0_));
-        return OperandType::REF;
 % else # get operand type from reg type defined in isa.yaml
         switch (idx) { // NOLINT(hicpp-multiway-paths-covered)
 % i = 0

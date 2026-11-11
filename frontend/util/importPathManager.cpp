@@ -170,7 +170,6 @@ parser::Program *ImportPathManager::GetGlobalProgram() const
 parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, ir::StringLiteral *importPath)
 {
     srcPos_ = importPath->Start();
-    isDynamic_ = importer->IsDeclForDynamicStaticInterop();
 
     auto importInfo = ResolvePath(importer, *importPath);
     if (importInfo.ResolvedSource().empty() || !importInfo.IsValid()) {
@@ -180,8 +179,8 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
 
     AddFileDependencies(importer->AbsoluteName().Utf8(), importInfo.ResolvedSource());
     AddOutputMatching(importInfo.ResolvedSource(), FormAbcFilePath(importInfo));
-    LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleInfo().moduleName << "] "
-                         << "Import " << importPath->ToString() << " resolved to " << importInfo.ResolvedSource();
+    LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleInfo().moduleName << "] " << "Import " << importPath->ToString()
+                         << " resolved to " << importInfo.ResolvedSource();
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
     if ((importedProgram == importer) && !importer->IsStdLib()) {
         DE()->LogDiagnostic(diagnostic::IMPORT_ITSELF, util::DiagnosticMessageParams {importInfo.ResolvedSource()},
@@ -203,8 +202,6 @@ static bool IsRelativePath(std::string_view path)
 util::StringView ImportPathManager::ResolvePathAPI(parser::Program *importer, ir::StringLiteral *importPath) const
 {
     srcPos_ = importPath->Start();
-    // NOTE(dkofanov): #23698 related. In case of 'dynamicPaths', resolved path is "virtual" module-path, may be not
-    // what the plugin expecting.
     // NOTE(itrubachev) import path manager should be refactored
     auto importInfo = ResolvePath(importer, *importPath);
     auto resolvedPath = UString(importInfo.ResolvedSource(), Context()->Allocator());
@@ -220,21 +217,6 @@ void ImportPathManager::TryMatchStaticResolvedPath(ImportPathManager::ResolvedPa
     }
 }
 
-void ImportPathManager::TryMatchDynamicResolvedPath(ImportPathManager::ResolvedPathRes *result) const
-{
-    auto packagePathPair = ArkTSConfig().SourcePathMap().find(result->resolvedPath);
-    if (packagePathPair != ArkTSConfig().SourcePathMap().cend()) {
-        result->resolvedPath = packagePathPair->second;
-        result->resolvedIsExternalModule = true;
-        return;
-    }
-    auto paths = ArkTSConfig().Paths().find(result->resolvedPath);
-    if (paths != ArkTSConfig().Paths().cend()) {
-        result->resolvedPath = *paths->second.begin();
-        result->resolvedIsExternalModule = false;
-    }
-}
-
 ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string_view importPath) const
 {
     if (importPath.empty()) {
@@ -243,7 +225,7 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     }
     ResolvedPathRes result {};
     if (IsRelativePath(importPath)) {
-        auto curModulePath = isDynamic_ ? importer->GetImportInfo().ResolvedSource() : importer->AbsoluteName().Utf8();
+        auto curModulePath = importer->AbsoluteName().Utf8();
         size_t pos = curModulePath.find_last_of("/\\");
         auto currentDir = (pos != std::string::npos) ? curModulePath.substr(0, pos) : curModulePath;
         std::string resolvedPathPrototype {currentDir};
@@ -252,15 +234,12 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
         result = AppendExtensionOrIndexFileIfOmitted(resolvedPathPrototype);
         if (result.resolvedIsExternalModule) {
             TryMatchStaticResolvedPath(&result);
-        } else {
-            TryMatchDynamicResolvedPath(&result);
         }
     } else {
         result = ResolveAbsolutePath(importPath);
     }
 
-    return {*this, std::string(result.resolvedPath), ToLanguage(importer->Extension()).GetId(),
-            result.resolvedIsExternalModule};
+    return {*this, std::string(result.resolvedPath), result.resolvedIsExternalModule};
 }
 
 ImportPathManager::ResolvedPathRes ImportPathManager::ResolveAbsolutePath(std::string_view importPath) const
@@ -273,7 +252,7 @@ ImportPathManager::ResolvedPathRes ImportPathManager::ResolveAbsolutePath(std::s
         return AppendExtensionOrIndexFileIfOmitted(resolvedPathPrototype);
     }
 
-    auto resolvedPath = ArkTSConfig().ResolvePath(importPath, isDynamic_);
+    auto resolvedPath = ArkTSConfig().ResolvePath(importPath);
     if (!resolvedPath) {
         DE()->LogDiagnostic(
             diagnostic::IMPORT_CANT_FIND_PREFIX,
@@ -292,8 +271,8 @@ parser::PackageProgram *ImportPathManager::NewEmptyPackage(const ImportInfo &imp
 
     auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
-    auto etsModule = allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT,
-                                                   Language::Id::ETS, package);
+    auto etsModule =
+        allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT, package);
     package->SetAst(etsModule);
     return package;
 }
@@ -392,8 +371,8 @@ void ImportPathManager::IntroduceMainProgramForSimult()
     auto allocator = Context()->allocator;
     auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
-    auto etsModule = allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT,
-                                                   Language::Id::ETS, program);
+    auto etsModule =
+        allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT, program);
     program->SetAst(etsModule);
     Context()->parserProgram = program;
 }
@@ -417,7 +396,7 @@ parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedD
             continue;
         }
 
-        ImportInfo globElemImportInfo {*this, entry.path().string(), Language::Id::ETS};
+        ImportInfo globElemImportInfo {*this, entry.path().string()};
         RegisterPackageFraction(package, &globElemImportInfo);
     }
 #endif
@@ -449,7 +428,7 @@ void ImportPathManager::UnixRegisterSourcesForPackageFromGlobbedDirectory(parser
         }
 
         std::string filePath = directoryPath + "/" + entry->d_name;
-        ImportInfo globElemImportInfo {*this, filePath, Language::Id::ETS};
+        ImportInfo globElemImportInfo {*this, filePath};
         RegisterPackageFraction(package, &globElemImportInfo);
     }
 
@@ -825,8 +804,6 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
             return IntroduceProgram<ModuleKind::SOURCE_DECL>(importInfo);
         case ModuleKind::ETSCACHE_DECL:
             return IntroduceProgram<ModuleKind::ETSCACHE_DECL>(importInfo);
-        case ModuleKind::DECLLESS_DYNAMIC:
-            return IntroduceProgram<ModuleKind::DECLLESS_DYNAMIC>(importInfo);
         case ModuleKind::PACKAGE:
             return IntroduceProgram<ModuleKind::PACKAGE>(importInfo);
         case ModuleKind::METADATA_DECL:
@@ -1061,7 +1038,6 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
     switch (program->GetModuleKind()) {
         case ModuleKind::PACKAGE:
         case ModuleKind::SIMULT_MAIN:
-        case ModuleKind::DECLLESS_DYNAMIC:
         case ModuleKind::METADATA_DECL:
             return;
         default: {
@@ -1084,7 +1060,7 @@ void ImportPathManager::RemoveProgramFromResolvedSources(ArenaString filename)
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
 parser::Program *ImportPathManager::FindOrIntroduceProgram(std::string_view absolutePath)
 {
-    ImportInfo importInfo {*this, absolutePath, Language::Id::ETS};
+    ImportInfo importInfo {*this, absolutePath};
     return LookupImportDataAndIntroduceProgram<ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>(&importInfo);
 }
 
@@ -1202,8 +1178,6 @@ void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->DeclPath()), DE());
     } else if (Helpers::EndsWith(importInfo->ResolvedSource(), D_ETS_SUFFIX)) {
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->ResolvedSource()), DE());
-    } else if (importInfo->Lang() != Language::Id::ETS) {
-        importInfo->SetData<ModuleKind::DECLLESS_DYNAMIC, false>(std::string(importInfo->ResolvedSource()), "");
     } else {
         importInfo->SetTextFile<ModuleKind::MODULE>(std::string(importInfo->ResolvedSource()), DE());
     }
@@ -1361,16 +1335,15 @@ static std::optional<ArenaString> DeduceModuleNameByMatchingWithArktsconfig(cons
     };
     matchers.emplace_back(cacheDirMatcher);
 
-    // 2. Try 'dynamicPaths' (aka 'dependencies') field:
-    auto dynamicPathMatcher = [](const ArkTsConfig &cfg, std::string_view resolvedSource,
-                                 [[maybe_unused]] const ImportPathManager &ipm) {
-        std::optional<ArenaString> res {};
-        if (cfg.FindInDependencies(resolvedSource) != std::nullopt) {
-            res = OhmurlToMname(resolvedSource);
-        }
-        return res;
-    };
-    matchers.emplace_back(dynamicPathMatcher);
+    // 2. Match configured dependencies.
+    matchers.emplace_back(
+        [](const ArkTsConfig &cfg, std::string_view resolvedSource, [[maybe_unused]] const ImportPathManager &ipm) {
+            std::optional<ArenaString> res {};
+            if (cfg.FindInDependencies(resolvedSource) != std::nullopt) {
+                res = OhmurlToMname(resolvedSource);
+            }
+            return res;
+        });
 
     // 3. Try 'paths' field:
     auto pathsMatcher = [](const ArkTsConfig &cfg, std::string_view resolvedSource,
@@ -1473,8 +1446,7 @@ static void CheckModuleName(const ImportPathManager &ipm, const ImportInfo &imd)
     }
 }
 
-ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, Language::Id lang,
-                       bool isExternalModule)
+ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, bool isExternalModule)
     : resolvedSource_ {resolvedSource}
 {
     SetKey(resolvedSource_);
@@ -1483,9 +1455,6 @@ ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSo
         auto dependenciesLookupResult = ipm.ArkTSConfig().FindInDependencies(ResolvedSource());
         ES2PANDA_ASSERT(dependenciesLookupResult != std::nullopt);
         extModuleData_ = &dependenciesLookupResult->second;
-        lang_ = extModuleData_->GetLanguage().GetId();
-    } else {
-        lang_ = lang;
     }
     moduleName_ = FormModuleName(ipm, *this);
     CheckModuleName(ipm, *this);
@@ -1504,7 +1473,6 @@ const ImportInfo &ImportInfo::operator=(const ImportInfo &other)
     resolvedSource_ = other.resolvedSource_;
     moduleName_ = other.moduleName_;
     extModuleData_ = other.extModuleData_;
-    lang_ = other.lang_;
 
     SetKey(resolvedSource_);
     return *this;

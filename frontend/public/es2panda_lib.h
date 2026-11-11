@@ -113,12 +113,6 @@ typedef void (*MethodBuilder)(es2panda_AstNode **statements, size_t sizeStatemen
 typedef void (*ClassInitializerBuilder)(es2panda_AstNode **statements, size_t sizeStatements,
                                         es2panda_AstNode **expression, size_t sizeExpression);
 
-typedef struct es2panda_DynamicImportData {
-    const es2panda_AstNode *import;
-    const es2panda_AstNode *specifier;
-    es2panda_Variable *variable;
-} es2panda_DynamicImportData;
-
 typedef struct es2panda_OverloadInfo {
     uint32_t minArg;
     size_t maxArg;
@@ -156,13 +150,6 @@ typedef struct es2panda_DiagnosticInfo {
 } es2panda_DiagnosticInfo;
 
 enum es2panda_PluginDiagnosticType { ES2PANDA_PLUGIN_WARNING, ES2PANDA_PLUGIN_ERROR, ES2PANDA_PLUGIN_SUGGESTION };
-
-typedef enum Es2pandaLanguage {
-    LANGUAGE_AS,
-    LANGUAGE_JS,
-    LANGUAGE_TS,
-    LANGUAGE_ETS,
-} Es2pandaLanguage;
 
 typedef enum es2panda_PluginDiagnosticType es2panda_PluginDiagnosticType;
 typedef enum es2panda_ContextState es2panda_ContextState;

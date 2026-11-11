@@ -14,7 +14,7 @@
  */
 
 /*---
-flags: [dynamic-ast]
+flags: []
 ---*/
 
 for (  ;  ;  )

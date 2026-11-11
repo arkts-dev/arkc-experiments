@@ -335,7 +335,6 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     if (options.IsParseOnly()) {
         return false;
     }
-    permitRelaxedAny_ = options.IsPermitRelaxedAny();
 
     auto *etsBinder = varbinder->AsETSBinder();
     InitializeBuiltins(etsBinder);
@@ -343,16 +342,11 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckProgram(Program(), true);
 
-
 #ifndef NDEBUG
     for (auto *func : varbinder->FunctionScopes()) {
         ES2PANDA_ASSERT(!func->Node()->AsScriptFunction()->Scope()->Name().Empty());
     }
 #endif
-
-    if (options.IsDumpDynamicAst()) {
-        std::cout << Program()->Dump() << std::endl;
-    }
 
     CheckWarnings(Program(), options);
 
@@ -548,11 +542,6 @@ Type *ETSChecker::GlobalETSUndefinedType() const
 Type *ETSChecker::GlobalETSAnyType() const
 {
     return GetGlobalTypesHolder()->GlobalETSAnyType();
-}
-
-Type *ETSChecker::GlobalETSRelaxedAnyType() const
-{
-    return GetGlobalTypesHolder()->GlobalETSRelaxedAnyType();
 }
 
 Type *ETSChecker::GlobalETSNeverType() const

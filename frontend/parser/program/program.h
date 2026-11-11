@@ -343,7 +343,6 @@ public:
     {
         sourceCode_ = sourceFile.source;
         sourceFile_ = util::Path(sourceFile.filePath, Allocator());
-        moduleInfo_.isDeclForDynamicStaticInterop = sourceFile.isDeclForDynamicStaticInterop;
         lineIndex_.reset();
     }
 
@@ -382,11 +381,6 @@ public:
     {
         ES2PANDA_ASSERT(Is<KIND>());
         return static_cast<ProgramAdapter<KIND> *>(this);
-    }
-
-    bool IsDeclForDynamicStaticInterop() const
-    {
-        return moduleInfo_.isDeclForDynamicStaticInterop;
     }
 
     bool IsDeclarationModule() const

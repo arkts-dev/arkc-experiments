@@ -375,7 +375,6 @@ public:
         return slotIndex_ != 0;
     }
 
-
 protected:
     explicit VariableScope(ArenaAllocator *allocator, Scope *parent) : Scope(allocator, parent) {}
 
@@ -857,11 +856,10 @@ public:
     InsertResult InsertOrAssignForeignBinding(const util::StringView &name, Variable *var);
     [[nodiscard]] bool IsForeignBinding(const util::StringView &name) const;
 
-    InsertResult InsertDynamicBinding(const util::StringView &name, Variable *var);
     bool CorrectForeignBinding(const util::StringView &name, Variable *builtinVar, Variable *redefinedVar) override;
 
 private:
-    enum class InsertBindingFlags : uint8_t { NONE = 0, FOREIGN = 1U << 0U, DYNAMIC = 1U << 1U, ASSIGN = 1U << 2U };
+    enum class InsertBindingFlags : uint8_t { NONE = 0, FOREIGN = 1U << 0U, ASSIGN = 1U << 2U };
     InsertResult InsertImpl(const util::StringView &name, Variable *var, InsertBindingFlags flags);
 
     ArenaUnorderedMap<util::StringView, bool> foreignBindings_;
@@ -966,8 +964,7 @@ VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name,
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::GlobalScope::InsertBindingFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::varbinder::GlobalScope::InsertBindingFlags> : std::true_type {};
 
 }  // namespace enumbitops
 

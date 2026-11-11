@@ -63,22 +63,6 @@ TEST_F(ASTVerifierTest, ExtensionFunction)
     }
 }
 
-// 26272
-TEST_F(ASTVerifierTest, DISABLED_Imports)
-{
-    char const *text = R"(
-        import { PI } from "std/math/consts";
-        import { A } from "dynamic_import_tests"
-        import default_imported from "import_tests/modules/default_export";
-        import * as Time from "std/time";
-    )";
-
-    CONTEXT(ES2PANDA_STATE_CHECKED, text)
-    {
-        EXPECT_TRUE(Verify<IdentifierHasVariable>());
-    }
-}
-
 TEST_F(ASTVerifierTest, OptionalLambdas)
 {
     char const *text = R"(

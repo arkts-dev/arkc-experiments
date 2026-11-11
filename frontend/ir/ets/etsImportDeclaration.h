@@ -19,7 +19,6 @@
 #include "ir/module/importDeclaration.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "util/importPathManager.h"
-#include "util/language.h"
 #include "util/ustring.h"
 
 namespace ark::es2panda::ir {
@@ -45,11 +44,6 @@ public:
         importInfo_ = other->importInfo_;
     }
 
-    es2panda::Language Language() const
-    {
-        return es2panda::Language {ImportInfo().Lang()};
-    }
-
     std::string_view DeclPath() const
     {
         return ImportInfo().DeclPath();
@@ -63,13 +57,6 @@ public:
     bool IsValid() const
     {
         return (Source()->Str() != ERROR_LITERAL) && ImportInfo().IsValid();
-    }
-
-    bool IsPureDynamic() const
-    {
-        // NOTE(dkofanov): #32416 broken logic, 'DeclPath()' should be empty. Pure-dynamic means there are no
-        // declarations.
-        return IsValid() && !DeclPath().empty() && Language().IsDynamic();
     }
 
     void SetAssemblerName(util::StringView assemblerName)

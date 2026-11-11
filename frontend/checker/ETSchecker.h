@@ -130,7 +130,6 @@ public:
     Type *GlobalETSNullType() const;
     Type *GlobalETSUndefinedType() const;
     Type *GlobalETSAnyType() const;
-    Type *GlobalETSRelaxedAnyType() const;
     Type *GlobalETSNeverType() const;
     Type *GlobalETSStringLiteralType() const;
     Type *GlobalETSBigIntType() const;
@@ -178,11 +177,6 @@ public:
     auto &UnionAssemblerTypes()
     {
         return unionAssemblerTypes_;
-    }
-
-    bool IsRelaxedAnyTypeAnnotationAllowed() const
-    {
-        return permitRelaxedAny_;
     }
 
     Type *GlobalTypeError() const;
@@ -234,7 +228,6 @@ public:
     ETSTypeParameter *SetUpParameterType(ir::TSTypeParameter *param);
     void GetInterfacesOfClass(ETSObjectType *type, ArenaVector<ETSObjectType *> &interfaces);
     void CheckIfOverrideIsValidInInterface(ETSObjectType *classType, Signature *sig, Signature *sigFunc);
-    void CheckDynamicInheritanceAndImplement(ETSObjectType *const interfaceOrClassType);
     void CheckFunctionRedeclarationInInterface(ETSObjectType *classType, ArenaVector<Signature *> &similarSignatures,
                                                Signature *sigFunc);
     void ValidateAbstractMethodsToBeImplemented(std::vector<ETSFunctionType *> &abstractsToBeImplemented,
@@ -817,8 +810,6 @@ public:
     void CacheFunctionalInterface(ir::ETSFunctionType *type, ETSObjectType *ifaceType);
     void CollectReturnStatements(ir::AstNode *parent);
 
-
-
     using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> &)>;
     using ClassInitializerBuilder =
         std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
@@ -975,7 +966,6 @@ private:
     std::recursive_mutex mtx_;
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     std::unordered_set<ETSChecker *> readdedChecker_;
-    bool permitRelaxedAny_ {false};
     std::unordered_map<std::string, checker::ETSStringType *> stringLiteralTypes_;
 };
 

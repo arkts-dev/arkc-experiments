@@ -1428,7 +1428,6 @@ module Es2pandaLibApi
       ClassInitializerBuilder
       es2panda_variantDoubleCharArrayBool
       es2panda_variantIndex
-      es2panda_DynamicImportData
       es2panda_IRNode
       es2panda_ScopeFindResult
       es2panda_BindingProps
@@ -1442,7 +1441,6 @@ module Es2pandaLibApi
       es2panda_Options
       es2panda_Path
       es2panda_OverloadInfo
-      Es2pandaLanguage
     ]
   end
 

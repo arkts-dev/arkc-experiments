@@ -384,7 +384,7 @@ class TestStandardFlow(ITestFlow, Test):
         - Expands all macros in step arguments, stdout/stderr paths, and requirements
         - Applies compiler-specific options from test metadata (es2panda_options)
         - Applies runtime-specific options from test metadata (ark_options)
-        - Handles dynamic AST dumping and module flags for compiler steps
+        - Handles phase AST dumping and module flags for compiler steps
         - Prepares environment variables for the step
 
         Args:
@@ -396,7 +396,7 @@ class TestStandardFlow(ITestFlow, Test):
                  The original step remains unchanged.
 
         Note:
-            - For compiler steps: applies es2panda_options like --dump-dynamic-ast and --module
+            - For compiler steps: applies es2panda_options like --dump-after-phases and --module
             - For runtime steps: prepends ark_options to the argument list
             - Macros are expanded recursively until no macros remain in the arguments
             - Environment variables are resolved from the step configuration and test environment
@@ -413,7 +413,7 @@ class TestStandardFlow(ITestFlow, Test):
                              for req in step.post_requirements]
         if step.step_kind == StepKind.COMPILER and self.metadata.es2panda_options:
             es2panda_replaces = [
-                ('dynamic-ast', '--dump-dynamic-ast',
+                ('ast-after-check', '--dump-after-phases=CheckerPhase',
                  lambda: flags.index("--dump-ast") if "--dump-ast" in flags else -1),
                 ('module', '--module', lambda: 0),
                 ('emit-declaration', '--emit-declaration', lambda: 0),

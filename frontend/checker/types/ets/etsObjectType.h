@@ -229,15 +229,14 @@ public:
 
     bool IsGlobalETSObjectType() const noexcept
     {
-        return superType_ == nullptr && !IsGradual() && !IsNotBaseObject();
+        return superType_ == nullptr && !IsNotBaseObject();
     }
 
     bool IsNotBaseObject() const noexcept
     {
         // The SDK still uses this legacy metadata identity when classifying base objects.
         auto asmType = AssemblerName();
-        return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE ||
-               asmType == compiler::Signatures::DYNAMIC_VALUE_ASSEMBLY_TYPE;
+        return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE;
     }
 
     bool IsPropertyInherited(const varbinder::Variable *var);
@@ -278,11 +277,6 @@ public:
     bool IsInterface() const
     {
         return HasObjectFlag(ETSObjectFlags::INTERFACE);
-    }
-
-    bool IsGradual() const
-    {
-        return HasObjectFlag(ETSObjectFlags::GRADUAL);
     }
 
     bool IsETSStringLiteralType() const

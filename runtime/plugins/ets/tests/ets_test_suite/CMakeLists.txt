@@ -104,7 +104,6 @@ macro(get_ets_int_targets_list RESULT ETS_INT_TARGET)
 endmacro()
 
 add_subdirectory(ani)
-add_subdirectory(any)
 add_subdirectory(api_null_safety)
 add_subdirectory(backtrace)
 add_subdirectory(backtrace_native)

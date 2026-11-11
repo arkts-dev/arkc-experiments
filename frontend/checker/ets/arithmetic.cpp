@@ -1174,11 +1174,6 @@ static void ReportIfInstanceofTrivialKnown(ETSChecker *checker, Type *lhs, Type 
     if (lhs == checker->GlobalETSAnyType() || rhs == checker->GlobalETSAnyType()) {
         return;
     }
-    if ((lhs->IsETSObjectType() && lhs->AsETSObjectType()->IsGradual()) ||
-        (rhs->IsETSObjectType() && rhs->AsETSObjectType()->IsGradual())) {
-        return;
-    }
-
     auto *intersectionType = checker->Context().GetIntersectionOfTypes(lhs, rhs);
 
     if (intersectionType != nullptr && checker->Relation()->IsIdenticalTo(lhs, intersectionType)) {

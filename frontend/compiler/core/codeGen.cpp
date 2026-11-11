@@ -21,7 +21,7 @@
 #include "compiler/core/regAllocator.h"
 #include "compiler/core/regScope.h"
 #include "public/public.h"
-#include "compiler/core/dynamicContext.h"
+#include "compiler/core/controlFlowContext.h"
 #include "compiler/base/catchTable.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
@@ -190,10 +190,10 @@ void CodeGen::Branch(const ir::AstNode *node, Label *label)
 
 bool CodeGen::CheckControlFlowChange() const
 {
-    const auto *iter = dynamicContext_;
+    const auto *iter = controlFlowContext_;
 
     while (iter != nullptr) {
-        if (iter->HasFinalizer()) {
+        if (iter->HasTryCatch()) {
             return true;
         }
 
@@ -205,13 +205,12 @@ bool CodeGen::CheckControlFlowChange() const
 
 Label *CodeGen::ControlFlowChangeBreak(const ir::Identifier *label)
 {
-    auto *iter = dynamicContext_;
+    auto *iter = controlFlowContext_;
 
     util::StringView labelName = label != nullptr ? label->Name() : LabelTarget::BREAK_LABEL;
     Label *breakTarget = nullptr;
 
     while (iter != nullptr) {
-        iter->AbortContext(ControlFlowChange::BREAK, labelName);
         const auto *constIter = iter;
 
         const auto &labelTargetName = constIter->Target().BreakLabel();
@@ -232,12 +231,11 @@ Label *CodeGen::ControlFlowChangeBreak(const ir::Identifier *label)
 
 Label *CodeGen::ControlFlowChangeContinue(const ir::Identifier *label)
 {
-    auto *iter = dynamicContext_;
+    auto *iter = controlFlowContext_;
     util::StringView labelName = label != nullptr ? label->Name() : LabelTarget::CONTINUE_LABEL;
     Label *continueTarget = nullptr;
 
     while (iter != nullptr) {
-        iter->AbortContext(ControlFlowChange::CONTINUE, labelName);
         const auto *constIter = iter;
 
         const auto &labelTargetName = constIter->Target().ContinueLabel();
@@ -258,7 +256,7 @@ Label *CodeGen::ControlFlowChangeContinue(const ir::Identifier *label)
 
 std::uint32_t CodeGen::TryDepth() const
 {
-    const auto *iter = dynamicContext_;
+    const auto *iter = controlFlowContext_;
     std::uint32_t depth = 0;
 
     while (iter != nullptr) {

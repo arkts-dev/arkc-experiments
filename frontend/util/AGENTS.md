@@ -21,7 +21,7 @@ util/
 ├── path.*, importPathManager.*   # Path and import path management
 ├── ustring.*, helpers.*, nameMangler.*   # Strings, helpers, name mangling
 ├── errorRecovery.*, recursiveGuard.h, bitset.*   # Error recovery and recursion guard
-├── generateBin.*, es2pandaMacros.*, language.h   # Generation, macros, language enum
+├── generateBin.*, es2pandaMacros.*   # Generation and macros
 ├── plugin.*, perfMetrics.*, dtoa_helper.*, eheap.*   # Plugin, perf, numeric, heap
 └── Other utilities (doubleLinkedList.h, enumbitops.h, etc.)
 ```

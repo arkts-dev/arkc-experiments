@@ -25,6 +25,49 @@ def link(src,dest):
     elif dest.exists(): raise RuntimeError('Refusing to replace '+str(dest))
     dest.symlink_to(src)
 
+def adapt_static_frontend(sdk):
+    """Route the pinned SDK's old language overloads to language-free constructors."""
+    redirects = {
+        'TSEnumDeclaration2': 'TSEnumDeclaration',
+        'TSEnumDeclaration3': 'TSEnumDeclaration1',
+        'TSInterfaceDeclaration1': 'TSInterfaceDeclaration',
+        'ScriptFunction1': 'ScriptFunction',
+        'ClassDefinition3': 'ClassDefinition',
+        'ClassDefinition4': 'ClassDefinition1',
+        'ClassDefinition5': 'ClassDefinition2',
+        'ETSModule1': 'ETSModule',
+    }
+    lines = ['    // arkc: static frontend SDK adapter']
+    for old, new in redirects.items():
+        for action in ['Create', 'Update']:
+            drop = 'args.splice(' + ('6' if action == 'Update' else '5') + ', 1)' if old == 'ETSModule1' else 'args.pop()'
+            lines.append(f'    instance._{action}{old} = (...args) => {{ {drop}; return instance._{action}{new}(...args); }};')
+    # The archive exposes these getters to SDK helpers. No language state remains
+    # in the compiler; 3 is the archive's fixed numeric tag for static ArkTS.
+    for node in ['TSEnumDeclaration', 'TSInterfaceDeclaration', 'ScriptFunction',
+                 'ClassDefinition', 'ETSModule', 'ETSImportDeclaration']:
+        lines.append(f'    instance._{node}LanguageConst = () => 3;')
+    adapter = '\n'.join(lines) + '\n'
+    patched = []
+    for path in sorted(sdk.rglob('libarkts.js')):
+        text = path.read_text()
+        marker = 'function initGeneratedEs2panda() {'
+        if marker not in text:
+            continue
+        begin = text.index(marker)
+        end = text.index('\n}', begin)
+        body = text[begin:end]
+        if '// arkc: static frontend SDK adapter' not in body:
+            anchor = "    interop.loadNativeModuleLibrary('NativeModule', instance);\n"
+            if body.count(anchor) != 1:
+                raise RuntimeError('Unexpected pinned SDK binding initialization: ' + str(path))
+            body = body.replace(anchor, anchor + adapter)
+            path.write_text(text[:begin] + body + text[end:])
+        patched.append(str(path.relative_to(sdk)))
+    if not patched:
+        raise RuntimeError('Pinned SDK libarkts bindings not found')
+    return patched
+
 def adapt_runtime_exit_status(sdk):
     """The pinned CLI must report a signalled runtime child as a failure."""
     path = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/arkts/dist/arkts.cjs'
@@ -96,6 +139,7 @@ def main():
     for package,version in [('@koalaui/libarkts','1.5.0-dev.78036-10034'),('@panda/sdk','1.5.0-dev.78036')]:
         actual=json.loads((nested/package/'package.json').read_text())['version']
         if actual!=version: raise RuntimeError('Unexpected '+package+' version '+actual)
+    adapted_bindings = adapt_static_frontend(BOOT)
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
     subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
     SDK.mkdir(exist_ok=True)
@@ -144,7 +188,7 @@ def main():
     rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'cov'))).resolve()
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
-    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'runtime_exit_status_adapter':adapted_runtime_exit}
+    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit}
     (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')
     tools=SDK/'build-tools'
     tools.mkdir(exist_ok=True)

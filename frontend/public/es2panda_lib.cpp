@@ -135,8 +135,8 @@ __attribute__((unused)) char *UStringToCString(ArenaAllocator *allocator, util::
     return StringViewToCString(allocator, sv.View());
 }
 
-__attribute__((unused)) es2panda_variantDoubleCharArrayBool EnumMemberResultToEs2pandaVariant(
-    ArenaAllocator *allocator, varbinder::EnumMemberResult variant)
+__attribute__((unused)) es2panda_variantDoubleCharArrayBool
+EnumMemberResultToEs2pandaVariant(ArenaAllocator *allocator, varbinder::EnumMemberResult variant)
 {
     // NOLINTBEGIN(cppcoreguidelines-pro-type-union-access)
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
@@ -158,32 +158,6 @@ __attribute__((unused)) es2panda_variantDoubleCharArrayBool EnumMemberResultToEs
     return es2panda_variant;
     // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
     // NOLINTEND(cppcoreguidelines-pro-type-union-access)
-}
-
-__attribute__((unused)) es2panda_DynamicImportData *DynamicImportDataToE2pPtr(
-    ArenaAllocator *allocator, const varbinder::DynamicImportData *dynamicImportData)
-{
-    auto import = reinterpret_cast<const es2panda_AstNode *>(dynamicImportData->import);
-    auto specifier = reinterpret_cast<const es2panda_AstNode *>(dynamicImportData->specifier);
-    auto variable = reinterpret_cast<es2panda_Variable *>(dynamicImportData->variable);
-    auto es2pandaDynamicImportData = allocator->New<es2panda_DynamicImportData>();
-    es2pandaDynamicImportData->import = import;
-    es2pandaDynamicImportData->specifier = specifier;
-    es2pandaDynamicImportData->variable = variable;
-    return es2pandaDynamicImportData;
-}
-
-__attribute__((unused)) es2panda_DynamicImportData DynamicImportDataToE2p(
-    const varbinder::DynamicImportData dynamicImportData)
-{
-    auto import = reinterpret_cast<const es2panda_AstNode *>(dynamicImportData.import);
-    auto specifier = reinterpret_cast<const es2panda_AstNode *>(dynamicImportData.specifier);
-    auto variable = reinterpret_cast<es2panda_Variable *>(dynamicImportData.variable);
-    es2panda_DynamicImportData es2pandaDynamicImportData;
-    es2pandaDynamicImportData.import = import;
-    es2pandaDynamicImportData.specifier = specifier;
-    es2pandaDynamicImportData.variable = variable;
-    return es2pandaDynamicImportData;
 }
 
 __attribute__((unused)) char const *ArenaStrdup(ArenaAllocator *allocator, char const *src)

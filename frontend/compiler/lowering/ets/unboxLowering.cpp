@@ -287,11 +287,6 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
 
 static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *func)
 {
-    // dynamic function does not need to unbox
-    if (func->Language() == Language::Id::JS) {
-        return;
-    }
-
     auto *sig = func->Signature();
     if (sig == nullptr) {
         return;
@@ -343,18 +338,8 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
     uctx->varbinder->BuildFunctionName(func);
 }
 
-template <bool IN_ANNOTATION = false>
-void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
+static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
 {
-    //  Primitive Types from JS should be Boxed, but in case of annotation, it should be unboxed.
-    ir::AstNode *node = prop;
-    while (node != nullptr && !node->IsETSModule()) {
-        node = node->Parent();
-    }
-    if (node != nullptr && node->AsETSModule()->Program()->IsDeclForDynamicStaticInterop() && !IN_ANNOTATION) {
-        return;
-    }
-
     checker::Type *propType = prop->TsType();
     if (propType == nullptr) {
         propType = prop->Key()->Variable()->TsType();
@@ -823,15 +808,6 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     return expr;
 }
 
-static void BoxDynamicOrJsArgs(UnboxContext *uctx, ArenaVector<ir::Expression *> &arguments)
-{
-    // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t i = 0; i < arguments.size(); i++) {
-        auto *arg = arguments[i];
-        arguments[i] = AdjustType(uctx, arg, uctx->checker->MaybeBoxType(arg->TsType()));
-    }
-}
-
 static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func, checker::Signature *callSig,
                                     ArenaVector<ir::Expression *> &arguments)
 {
@@ -994,9 +970,10 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
     void VisitCallExpression(ir::CallExpression *call) override
     {
-        if (!call->Signature()->HasFunction() || call->Signature()->Function()->Language() == Language::Id::JS) {
-            // some lambda call and dynamic call to js, all arguments and return type need to be boxed
-            BoxDynamicOrJsArgs(uctx_, call->Arguments());
+        if (!call->Signature()->HasFunction()) {
+            for (auto *&arg : call->Arguments()) {
+                arg = AdjustType(uctx_, arg, uctx_->checker->MaybeBoxType(arg->TsType()));
+            }
             return;
         }
 
@@ -1016,12 +993,6 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     void VisitETSNewClassInstanceExpression(ir::ETSNewClassInstanceExpression *call) override
     {
         auto *func = call->Signature()->Function();
-        if (func == nullptr || func->Language() == Language::Id::JS) {
-            // For dynamic call to js, all arguments and return type need to be boxed
-            BoxDynamicOrJsArgs(uctx_, call->GetArguments());
-            return;
-        }
-
         HandleDeclarationNode(uctx_, func);
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
 

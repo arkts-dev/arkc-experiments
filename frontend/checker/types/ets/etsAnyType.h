@@ -16,17 +16,11 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_ANY_TYPE_H
 
 #include "checker/types/type.h"
-#include "ir/astNode.h"
 
 namespace ark::es2panda::checker {
 class ETSAnyType : public Type {
 public:
-    explicit ETSAnyType(bool isRelaxed) : Type(TypeFlag::ETS_ANY), isRelaxed_(isRelaxed) {}
-
-    bool IsRelaxed() const
-    {
-        return isRelaxed_;
-    }
+    ETSAnyType() : Type(TypeFlag::ETS_ANY) {}
 
     void Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
@@ -43,9 +37,6 @@ public:
     TypeFacts GetTypeFacts() const override;
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-private:
-    bool isRelaxed_;
 };
 }  // namespace ark::es2panda::checker
 

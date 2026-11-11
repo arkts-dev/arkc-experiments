@@ -55,7 +55,6 @@
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
-#include "compiler/lowering/ets/dynamicImport.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/objectLiteralLowering.h"
@@ -70,7 +69,6 @@
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/recordLowering.h"
-#include "compiler/lowering/ets/relaxedAnyLowering.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
 #include "compiler/lowering/ets/lateInitialization.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
@@ -148,8 +146,6 @@ std::vector<Phase *> GetETSPhaseList()
         new AwaitLoweringPhase,
         new FixedArrayLowering,
         new OpAssignmentLowering,
-        new DynamicImport,
-        new RelaxedAnyLoweringPhase,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
         new AsyncMethodLoweringStackless,

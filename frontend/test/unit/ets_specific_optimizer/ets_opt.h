@@ -79,13 +79,6 @@ public:
         return localAllocator_;
     }
 
-    compiler::Graph *CreateEmptyGraph(bool isDynamic = false)
-    {
-        auto *graph =
-            GetAllocator()->New<compiler::Graph>(GetAllocator(), GetLocalAllocator(), Arch::NONE, isDynamic, true);
-        return graph;
-    }
-
     compiler::Graph *GetGraph()
     {
         return graph_;

@@ -142,7 +142,6 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
       irSignature_(std::move(data.signature)),
       body_(data.body),
       funcFlags_(data.funcFlags),
-      lang_(data.lang),
       returnStatements_(allocator->Adapter()),
       asyncPairFunction_(nullptr)
 {
@@ -221,7 +220,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
                 ReturnTypeAnnotation() != nullptr ? ReturnTypeAnnotation()->Clone(allocator, nullptr)->AsTypeNode()
                                                   : nullptr,
                 HasReceiver()},
-            Flags(), Modifiers(), Language()});
+            Flags(), Modifiers()});
 
     if (parent != nullptr) {
         clone->SetParent(parent);

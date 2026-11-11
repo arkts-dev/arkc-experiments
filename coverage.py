@@ -24,7 +24,7 @@ SUITES = [
     ("cts-interpreter", "panda-int", "ets-cts-7.0", []),
 ]
 TARGETS = [
-    "ets_test_suite_core", "ets_test_suite_unions", "ets_test_suite_any",
+    "ets_test_suite_core", "ets_test_suite_unions",
     "ets_test_suite_functions", "ets_test_suite_object_literal",
     "ets_test_suite_linker", "ets_tests_equals", "ets_tests_any_never",
 ]

@@ -43,7 +43,6 @@ set (HEADERS_TO_BE_PARSED
     ${GENERATED_DIR}/options.h
     ${ES2PANDA_ROOT}/util/options.h
     ${ES2PANDA_ROOT}/lexer/regexp/regexp.h
-    ${ES2PANDA_ROOT}/util/language.h
     ${GENERATED_DIR}/tokenType.h
     ${ES2PANDA_ROOT}/ir/astNodeFlags.h
     ${ES2PANDA_ROOT}/ir/astNodeMapping.h
@@ -281,7 +280,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/checker/types/signature.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsTuple.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsStringLiteralType.yaml
-    ${LIBGEN_DIR}/gen/headers/util/language.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/tryStatement.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsBigIntType.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/globalTypesHolder.yaml

@@ -37,7 +37,7 @@ enum class ETSObjectFlags : std::uint64_t {
     STRING = 1U << 10U,
     INCOMPLETE_INSTANTIATION = 1U << 11U,
     INNER = 1U << 12U,
-    GRADUAL = 1U << 13U,
+    // Bit 13 is retired; keep subsequent public flag values stable.
     CHECKED_INVOKE_LEGITIMACY = 1U << 15U,
     REQUIRED = 1U << 16U,
     READONLY = 1U << 17U,
@@ -60,7 +60,7 @@ enum class ETSObjectFlags : std::uint64_t {
 
     EXTENSION_FUNCTION = 1ULL << 36U,
     FUNCTIONAL_REFERENCE = 1ULL << 37U,
-    LAZY_IMPORT_OBJECT = 1ULL << 38U,
+    // Bit 38 is retired.
 
     ENUM_OBJECT = NUMERIC_ENUM_OBJECT | STRING_ENUM_OBJECT,
 
@@ -126,12 +126,10 @@ enum class PropertyType {
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::checker::ETSObjectFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::checker::ETSObjectFlags> : std::true_type {};
 
 template <>
-struct IsAllowedType<ark::es2panda::checker::PropertySearchFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::checker::PropertySearchFlags> : std::true_type {};
 
 }  // namespace enumbitops
 

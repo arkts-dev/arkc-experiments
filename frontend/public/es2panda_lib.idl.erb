@@ -80,12 +80,6 @@ interface AstNodeForEachFunction {
     void Do(ir.AstNode node, VoidPtr arg);
 };
 
-interface es2panda_DynamicImportData {
-    attribute ir.ETSImportDeclaration import_node;
-    attribute ir.AstNode specifier;
-    attribute varbinder.Variable variable;
-};
-
 interface es2panda_OverloadInfo {
     attribute u32 minArg;
     attribute u32 maxArg;
@@ -125,13 +119,6 @@ dictionary es2panda_PluginDiagnosticType {
     i32 ES2PANDA_PLUGIN_WARNING = 0;
     i32 ES2PANDA_PLUGIN_ERROR = 1;
     i32 ES2PANDA_PLUGIN_SUGGESTION = 2;
-};
-
-dictionary Es2pandaLanguage {
-    i32 LANGUAGE_AS = 0;
-    i32 LANGUAGE_JS = 1;
-    i32 LANGUAGE_TS = 2;
-    i32 LANGUAGE_ETS = 3;
 };
 
 [Entity=Class] interface VoidPtr {}; // void *

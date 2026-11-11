@@ -1,3 +1,4 @@
+After phase CheckerPhase:
 {
   "type": "Program",
   "statements": [

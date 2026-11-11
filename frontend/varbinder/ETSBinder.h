@@ -47,14 +47,6 @@ namespace ark::es2panda::varbinder {
 using AliasesByExportedNames = ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>>;
 using ModulesToExportedNamesWithAliases = ArenaMap<util::StringView, AliasesByExportedNames>;
 
-struct DynamicImportData {
-    const ir::ETSImportDeclaration *import;
-    const ir::AstNode *specifier;
-    Variable *variable;
-};
-
-using DynamicImportVariables = ArenaUnorderedMap<const Variable *, DynamicImportData>;
-
 class ETSBinder : public TypedBinder {
 public:
     explicit ETSBinder(public_lib::Context *context)
@@ -63,7 +55,6 @@ public:
           recordTable_(globalRecordTable_),
           externalRecordTable_(Allocator()->Adapter()),
           defaultImports_(Allocator()->Adapter()),
-          dynamicImports_(Allocator()->Adapter()),
           reExportImports_(Allocator()->Adapter()),
           reexportedNames_(Allocator()->Adapter()),
           selectiveExportAliasMultimap_(Allocator()->New<ModulesToExportedNamesWithAliases>())
@@ -215,13 +206,6 @@ public:
         defaultImports_ = std::move(defaultImports);
     }
 
-    void AddDynamicImport(ir::ETSImportDeclaration *import);
-
-    [[nodiscard]] const ArenaVector<ir::ETSImportDeclaration *> &DynamicImports() const noexcept
-    {
-        return dynamicImports_;
-    }
-
     void AddReExportImport(ir::ETSReExportDeclaration *reExport) noexcept
     {
         reExportImports_[reExport->Program()].push_back(reExport);
@@ -275,7 +259,6 @@ public:
         VarBinder::CleanUp();
         externalRecordTable_.clear();
         InitImplicitThisParam();
-        dynamicImports_.clear();
         reexportedNames_.clear();
         reExportImports_.clear();
         defaultExport_ = nullptr;
@@ -309,7 +292,6 @@ private:
     RecordTable *recordTable_;
     ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
     ArenaVector<ir::ETSImportDeclaration *> defaultImports_;  // 1
-    ArenaVector<ir::ETSImportDeclaration *> dynamicImports_;
     ArenaMap<const parser::Program *, ArenaVector<ir::ETSReExportDeclaration *>> reExportImports_;
     ArenaSet<util::StringView> reexportedNames_;
     ir::Identifier *thisParam_ {};  // 2

@@ -131,10 +131,9 @@ static const std::unordered_set<std::string> ALWAYS_EMIT_RECORDS_LIST {
     "std.core.Object[]"};
 
 // NOTE(aantipina): Issue #32028
-// Null and JSValue classes should not have any methods and constructors.
+// The Null class has no methods or constructors.
 // NOLINTNEXTLINE (fuchsia-statically-constructed-objects, cert-err58-cpp)
-static const std::set<std::string> RUNTIME_EMIT_IGNORELIST = {"std.core.Null.<ctor>:void;",
-                                                              "std.interop.js.JSValue.<ctor>:void;"};
+static const std::set<std::string> RUNTIME_EMIT_IGNORELIST = {"std.core.Null.<ctor>:void;"};
 
 class EmitterDependencies final {
 public:
@@ -828,7 +827,7 @@ void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool extern
         annotations.push_back(GenAnnotationModule(classDef));
     }
 
-    if (!annotations.empty() && !classDef->IsLazyImportObjectClass()) {
+    if (!annotations.empty()) {
         classRecord.metadata->AddAnnotations(annotations);
     }
 

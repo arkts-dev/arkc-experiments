@@ -14,7 +14,7 @@
  */
 
 /*---
-flags: [dynamic-ast]
+flags: [ast-after-check]
 ---*/
 
 function fn(o: Object): boolean {

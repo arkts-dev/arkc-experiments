@@ -68,7 +68,6 @@
 #include "generated/diagnostic.h"
 #include "generated/tokenType.h"
 
-
 #include "parser/parserStatusContext.h"
 #include "parserImpl.h"
 
@@ -453,8 +452,7 @@ ir::ArrowFunctionExpression *ParserImpl::ParseArrowFunctionExpressionBody(ArrowF
                         body,
                         ir::FunctionSignature(typeParamDecl, std::move(desc->params), returnTypeAnnotation),
                         arrowFunctionContext->Flags(),
-                        {},
-                        context_.GetLanguage()});
+                        {}});
     // clang-format on
     ES2PANDA_ASSERT(funcNode != nullptr);
     funcNode->SetRange({desc->startLoc, endLoc});

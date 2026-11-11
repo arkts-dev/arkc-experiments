@@ -388,8 +388,7 @@ bool ShouldSkipParamCheck(checker::Signature *signature, const ArenaVector<ir::E
     return args.size() < (nOptional + nMandatory) && nOptional > 0;
 }
 
-static bool ShouldProcessRestParameters(checker::Signature *signature, checker::Type *calleeType,
-                                        const ArenaVector<ir::Expression *> &arguments)
+static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
 {
     if (signature == nullptr || !signature->HasRestParameter()) {
         return false;
@@ -416,7 +415,7 @@ static bool ShouldProcessRestParameters(checker::Signature *signature, checker::
         return false;
     }
 
-    return calleeType->IsETSArrowType() || !signature->Function()->IsDynamic();
+    return true;
 }
 
 static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *context,
@@ -640,7 +639,7 @@ static ir::ETSNewClassInstanceExpression *TransformCallConstructWithRestArgs(ir:
                                                                              public_lib::Context *context)
 {
     checker::Signature *signature = expr->Signature();
-    if (!ShouldProcessRestParameters(signature, expr->GetTypeRef()->TsType(), expr->GetArguments())) {
+    if (!ShouldProcessRestParameters(signature, expr->GetArguments())) {
         return expr;
     }
 
@@ -664,7 +663,7 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
 
     bool isArrowType = calleeType->IsETSArrowType();
     checker::Signature *signature = callExpr->Signature();
-    if (signature == nullptr || (!isArrowType && signature->Function()->IsDynamic())) {
+    if (signature == nullptr) {
         return callExpr;
     }
 
@@ -674,7 +673,7 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
-    if (!ShouldProcessRestParameters(signature, calleeType, callExpr->Arguments())) {
+    if (!ShouldProcessRestParameters(signature, callExpr->Arguments())) {
         return callExpr;
     }
 

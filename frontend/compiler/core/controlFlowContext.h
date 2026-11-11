@@ -13,17 +13,15 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CORE_DYNAMIC_CONTEXT_H
-#define ES2PANDA_COMPILER_CORE_DYNAMIC_CONTEXT_H
+#ifndef ES2PANDA_COMPILER_CORE_CONTROL_FLOW_CONTEXT_H
+#define ES2PANDA_COMPILER_CORE_CONTROL_FLOW_CONTEXT_H
 
 #include "util/ustring.h"
-#include "ir/irnode.h"
 #include "compiler/core/labelTarget.h"
 #include "compiler/core/labelPair.h"
 
 namespace ark::es2panda::ir {
 class TryStatement;
-class ForOfStatement;
 class LabelledStatement;
 }  // namespace ark::es2panda::ir
 
@@ -31,38 +29,26 @@ namespace ark::es2panda::compiler {
 class CodeGen;
 class CatchTable;
 
-enum class DynamicContextType { NONE, LABEL, LEX_ENV, ITERATOR, TRY, TRAP };
-
-class DynamicContext {
+class ControlFlowContext {
 public:
-    NO_COPY_SEMANTIC(DynamicContext);
-    NO_MOVE_SEMANTIC(DynamicContext);
-    ~DynamicContext();
+    NO_COPY_SEMANTIC(ControlFlowContext);
+    NO_MOVE_SEMANTIC(ControlFlowContext);
+    ~ControlFlowContext();
 
     void *operator new(size_t) = delete;
     void *operator new[](size_t) = delete;
-
-    virtual void AbortContext([[maybe_unused]] ControlFlowChange cfc,
-                              [[maybe_unused]] const util::StringView &targetLabel) {};
 
     virtual bool HasTryCatch() const
     {
         return false;
     }
 
-    virtual bool HasFinalizer() const
-    {
-        return HasTryCatch();
-    }
-
-    virtual DynamicContextType Type() const = 0;
-
-    DynamicContext *Prev()
+    ControlFlowContext *Prev()
     {
         return prev_;
     }
 
-    const DynamicContext *Prev() const
+    const ControlFlowContext *Prev() const
     {
         return prev_;
     }
@@ -73,7 +59,7 @@ public:
     }
 
 protected:
-    explicit DynamicContext(CodeGen *cg, LabelTarget target);
+    explicit ControlFlowContext(CodeGen *cg, LabelTarget target);
 
     LabelTarget &Target()
     {
@@ -88,28 +74,23 @@ protected:
 private:
     CodeGen *cg_;
     LabelTarget target_;
-    DynamicContext *prev_ {};
+    ControlFlowContext *prev_ {};
 };
 
-class LabelContext : public DynamicContext {
+class LabelContext : public ControlFlowContext {
 public:
-    explicit LabelContext(CodeGen *cg, LabelTarget target) : DynamicContext(cg, target) {}
+    explicit LabelContext(CodeGen *cg, LabelTarget target) : ControlFlowContext(cg, target) {}
     explicit LabelContext(CodeGen *cg, const ir::LabelledStatement *labelledStmt);
     NO_COPY_SEMANTIC(LabelContext);
     NO_MOVE_SEMANTIC(LabelContext);
     ~LabelContext();
-
-    DynamicContextType Type() const override
-    {
-        return DynamicContextType::LABEL;
-    }
 
 private:
     Label *label_ {};
     const ir::LabelledStatement *labelledStmt_ {};
 };
 
-class ETSCatchContext : public DynamicContext {
+class ETSCatchContext : public ControlFlowContext {
 public:
     NO_COPY_SEMANTIC(ETSCatchContext);
     NO_MOVE_SEMANTIC(ETSCatchContext);
@@ -130,7 +111,7 @@ public:
 
 protected:
     explicit ETSCatchContext(CodeGen *cg, SArenaAllocator *allocator)
-        : DynamicContext(cg, {}), catchTables_(allocator->Adapter())
+        : ControlFlowContext(cg, {}), catchTables_(allocator->Adapter())
     {
     }
 
@@ -152,11 +133,6 @@ public:
     NO_COPY_SEMANTIC(ETSTryContext);
     NO_MOVE_SEMANTIC(ETSTryContext);
     ~ETSTryContext() = default;
-
-    DynamicContextType Type() const override
-    {
-        return DynamicContextType::TRY;
-    }
 
     void EmitFinalizer(LabelPair trycatchLabelPair,
                        const ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> &finalizerInsertions);

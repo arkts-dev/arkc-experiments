@@ -47,7 +47,7 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "compiler/base/lreference.h"
 #include "compiler/base/catchTable.h"
-#include "compiler/core/dynamicContext.h"
+#include "compiler/core/controlFlowContext.h"
 #include "libarkbase/macros.h"
 #include "util/es2pandaMacros.h"
 #include "varbinder/ETSBinder.h"
@@ -504,22 +504,6 @@ void ETSGen::StoreProperty(const ir::AstNode *const node, const checker::Type *p
     }
 }
 
-void ETSGen::StorePropertyByNameAny(const ir::AstNode *const node, const VReg objReg, const util::StringView &fullName)
-{
-    ES2PANDA_ASSERT(node->IsMemberExpression() &&
-                    Checker()->GetApparentType(node->AsMemberExpression()->Object()->TsType())->IsETSAnyType());
-    Ra().Emit<AnyStbyname>(node, objReg, fullName, 0);
-    SetAccumulatorType(node->AsMemberExpression()->TsType());
-}
-
-void ETSGen::LoadPropertyByNameAny(const ir::AstNode *const node, const VReg objReg, const util::StringView &fullName)
-{
-    ES2PANDA_ASSERT(node->IsMemberExpression() &&
-                    Checker()->GetApparentType(node->AsMemberExpression()->Object()->TsType())->IsETSAnyType());
-    Ra().Emit<AnyLdbyname>(node, objReg, fullName, 0);
-    SetAccumulatorType(node->AsMemberExpression()->TsType());
-}
-
 void ETSGen::LoadProperty(const ir::AstNode *const node, const checker::Type *propType, const VReg objReg,
                           const util::StringView &fullName)
 {
@@ -573,48 +557,6 @@ void ETSGen::LoadPropertyByName([[maybe_unused]] const ir::AstNode *const node, 
 #else
     ES2PANDA_UNREACHABLE();
 #endif  // PANDA_WITH_ETS
-}
-
-void ETSGen::StoreByIndexAny(const ir::MemberExpression *node, VReg objectReg, VReg index)
-{
-    RegScope rs(this);
-
-    // Store property by index
-    Ra().Emit<AnyStbyidx>(node, objectReg, index, 0);
-    SetAccumulatorType(Checker()->GlobalVoidType());
-}
-
-void ETSGen::LoadByIndexAny(const ir::MemberExpression *node, VReg objectReg)
-{
-    RegScope rs(this);
-
-    VReg indexReg = AllocReg();
-    StoreAccumulator(node, indexReg);
-
-    // Get property by index
-    Ra().Emit<AnyLdbyidx>(node, objectReg, 0);
-    SetAccumulatorType(node->TsType());
-}
-
-void ETSGen::StoreByValueAny(const ir::MemberExpression *node, VReg objectReg, VReg value)
-{
-    RegScope rs(this);
-
-    // Store property by value
-    Ra().Emit<AnyStbyval>(node, objectReg, value, 0);
-    SetAccumulatorType(Checker()->GlobalVoidType());
-}
-
-void ETSGen::LoadByValueAny(const ir::MemberExpression *node, VReg objectReg)
-{
-    RegScope rs(this);
-
-    VReg valueReg = AllocReg();
-    StoreAccumulator(node, valueReg);
-
-    // Get property by value
-    Ra().Emit<AnyLdbyval>(node, objectReg, valueReg, 0);
-    SetAccumulatorType(node->TsType());
 }
 
 void ETSGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature *const signature,

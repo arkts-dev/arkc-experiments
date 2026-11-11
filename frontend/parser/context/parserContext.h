@@ -17,7 +17,6 @@
 #define ES2PANDA_PARSER_CORE_PARSER_PRIVATE_CONTEXT_H
 
 #include "util/enumbitops.h"
-#include "util/language.h"
 #include "util/ustring.h"
 
 namespace ark::es2panda::parser {
@@ -79,8 +78,7 @@ enum class ParserStatus : uint64_t {
 }  // namespace ark::es2panda::parser
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::parser::ParserStatus> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::parser::ParserStatus> : std::true_type {};
 
 namespace ark::es2panda::parser {
 
@@ -92,7 +90,7 @@ public:
     explicit ParserContext(const Program *program, ParserStatus status);
 
     explicit ParserContext(ParserContext *current, ParserStatus newStatus, util::StringView label = "")
-        : program_(current->program_), prev_(current), label_(label), lang_(current->lang_)
+        : program_(current->program_), prev_(current), label_(label)
     {
         ParserStatus currentStatus = current->status_;
         currentStatus &= (ParserStatus::MODULE | ParserStatus::ALLOW_NEW_TARGET | ParserStatus::IN_EXTENDS |
@@ -114,18 +112,6 @@ public:
     void SetProgram(Program *program) noexcept
     {
         program_ = program;
-    }
-
-    [[nodiscard]] Language GetLanguage() const noexcept
-    {
-        return lang_;
-    }
-
-    Language SetLanguage(Language lang) noexcept
-    {
-        auto res = lang_;
-        lang_ = lang;
-        return res;
     }
 
     [[nodiscard]] ParserContext *Prev() const noexcept
@@ -168,11 +154,6 @@ public:
         return (status_ & ParserStatus::MODULE) != 0;
     }
 
-    [[nodiscard]] bool IsDynamic() const noexcept
-    {
-        return lang_.IsDynamic();
-    }
-
     const ParserContext *FindLabel(const util::StringView &label) const;
 
     [[nodiscard]] std::string_view FormattingFileName() const noexcept
@@ -192,7 +173,6 @@ private:
     ParserStatus status_ {};
     util::StringView label_ {};
     std::string_view formattingFileName_ {DEFAULT_SOURCE_FILE};
-    Language lang_;
 };
 }  // namespace ark::es2panda::parser
 

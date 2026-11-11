@@ -42,9 +42,7 @@ fatal:
   id: 18
   message: "Files '{}' and '{}' have the same runtime name '{}'"
 
-- name: GENERATE_DYNAMIC_DECLARATIONS
-  id: 24
-  message: "--output-dets and --output-ets options must be set together."
+# Diagnostic ID 24 is retired.
 
 - name: IMPORT_CANT_FIND_PREFIX
   id: 16

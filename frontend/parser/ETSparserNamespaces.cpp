@@ -61,7 +61,7 @@ ir::ETSModule *ETSParser::ParseNamespaceImp(ir::ModifierFlags flags)
     auto nsStart = Lexer()->GetToken().Start();
     Lexer()->NextToken();
     auto *result = AllocNode<ir::ETSModule>(Allocator(), ArenaVector<ir::Statement *>(Allocator()->Adapter()),
-                                            ExpectIdentifier(), ir::ModuleFlag::NAMESPACE, GetContext().GetLanguage(),
+                                            ExpectIdentifier(), ir::ModuleFlag::NAMESPACE,
                                             GetGlobalProgram());  // todo: why global?
     ir::ETSModule *parent = result;
     ir::ETSModule *child = nullptr;
@@ -69,7 +69,7 @@ ir::ETSModule *ETSParser::ParseNamespaceImp(ir::ModifierFlags flags)
         Lexer()->NextToken();
         auto start = Lexer()->GetToken().Start();
         child = AllocNode<ir::ETSModule>(Allocator(), ArenaVector<ir::Statement *>(Allocator()->Adapter()),
-                                         ExpectIdentifier(), ir::ModuleFlag::NAMESPACE, GetContext().GetLanguage(),
+                                         ExpectIdentifier(), ir::ModuleFlag::NAMESPACE,
                                          GetGlobalProgram());  // todo: why global?
         child->SetParent(parent);
         child->SetRange({start, Lexer()->GetToken().Start()});

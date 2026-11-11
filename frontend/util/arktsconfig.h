@@ -23,7 +23,6 @@
 #include <unordered_set>
 #include <vector>
 
-#include "util/language.h"
 #include "util/diagnostic.h"
 #include "libarkbase/utils/json_builder.h"
 #include "libarkbase/utils/json_parser.h"
@@ -94,20 +93,14 @@ public:
 
     class ExternalModuleData {
     public:
-        explicit ExternalModuleData(Language lang, std::string path, std::string sourceFilePath, std::string ohmUrl,
+        explicit ExternalModuleData(std::string path, std::string sourceFilePath, std::string ohmUrl,
                                     std::string mainFile, std::vector<std::string> alias = {})
-            : lang_(lang),
-              path_(std::move(path)),
+            : path_(std::move(path)),
               sourceFilePath_(std::move(sourceFilePath)),
               ohmUrl_(std::move(ohmUrl)),
               mainFile_(std::move(mainFile)),
               alias_(std::move(alias))
         {
-        }
-
-        Language GetLanguage() const
-        {
-            return lang_;
         }
 
         const std::string &Path() const
@@ -135,7 +128,6 @@ public:
         }
 
     private:
-        Language lang_;
         std::string path_ {};
         std::string sourceFilePath_ {};
         std::string ohmUrl_ {};
@@ -149,7 +141,7 @@ public:
     }
     bool Parse();
 
-    std::optional<std::string> ResolvePath(std::string_view path, bool isDynamic = false) const;
+    std::optional<std::string> ResolvePath(std::string_view path) const;
 
     void FixupWithStdlibOption(const std::string &stdlib);
     void FixupWithoutStdlibOption();
@@ -264,7 +256,6 @@ private:
     std::optional<std::string> TryResolveWithDependencies(std::string_view path) const;
     std::optional<std::string> TryResolveWithDependencyAliases(std::string_view path) const;
     std::optional<std::string> TryResolveWithPaths(std::string_view path) const;
-    std::optional<std::string> ResolvePath(std::string_view path) const;
 
     bool isParsed_ = false;
     std::string configPath_;

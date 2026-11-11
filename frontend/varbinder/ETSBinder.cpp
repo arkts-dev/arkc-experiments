@@ -194,7 +194,6 @@ void ETSBinder::LookupTypeReference(ir::Identifier *ident)
         }
     }
 
-
     ThrowUnresolvableType(ident->Start(), name);
     CreateDummyVariable(this, ident);
 }
@@ -340,9 +339,6 @@ void ETSBinder::BuildETSTypeReference(ir::ETSTypeReference *typeRef)
     auto *baseName = typeRef->BaseName();
     ES2PANDA_ASSERT(baseName->IsReference(Extension()));
 
-    // We allow to resolve following types in pure dynamic mode:
-    // import * as I from "@dynamic"
-    // let x : I.X.Y
     LookupTypeReference(baseName);
     LookupTypeArgumentReferences(typeRef);
 }
@@ -614,12 +610,6 @@ void ETSBinder::AddFunctionThisParam(ir::ScriptFunction *func)
     auto *thisParam = AddMandatoryParam(MANDATORY_PARAM_THIS);
     ES2PANDA_ASSERT(thisParam != nullptr);
     thisParam->Declaration()->BindNode(thisParam_);
-}
-
-void ETSBinder::AddDynamicImport(ir::ETSImportDeclaration *import)
-{
-    ES2PANDA_ASSERT(import->Language().IsDynamic());
-    dynamicImports_.push_back(import);
 }
 
 void ETSBinder::InsertForeignBinding(const util::StringView &name, Variable *var)

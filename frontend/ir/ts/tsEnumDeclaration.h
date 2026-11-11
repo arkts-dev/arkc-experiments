@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_IR_TS_ENUM_DECLARATION_H
 #define ES2PANDA_IR_TS_ENUM_DECLARATION_H
 
-#include "util/language.h"
 #include "ir/statement.h"
 #include "ir/annotationAllowed.h"
 #include "ir/statements/annotationUsage.h"
@@ -41,13 +40,12 @@ public:
     // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
     explicit TSEnumDeclaration([[maybe_unused]] ArenaAllocator *allocator, Identifier *key,
-                               ArenaVector<AstNode *> &&members, ConstructorFlags &&flags, Language lang)
+                               ArenaVector<AstNode *> &&members, ConstructorFlags &&flags)
         : AnnotationAllowed<TypedStatement>(AstNodeType::TS_ENUM_DECLARATION, allocator),
           key_(key),
           typeAnnotation_(nullptr),
           members_(std::move(members)),
-          isConst_(flags.isConst),
-          lang_(lang)
+          isConst_(flags.isConst)
     {
         if (flags.isStatic) {
             AddModifier(ModifierFlags::STATIC);
@@ -59,14 +57,12 @@ public:
 
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit TSEnumDeclaration([[maybe_unused]] ArenaAllocator *allocator, Identifier *key,
-                               ArenaVector<AstNode *> &&members, ConstructorFlags &&flags, ir::TypeNode *typeNode,
-                               Language lang)
+                               ArenaVector<AstNode *> &&members, ConstructorFlags &&flags, ir::TypeNode *typeNode)
         : AnnotationAllowed<TypedStatement>(AstNodeType::TS_ENUM_DECLARATION, allocator),
           key_(key),
           typeAnnotation_(typeNode),
           members_(std::move(members)),
-          isConst_(flags.isConst),
-          lang_(lang)
+          isConst_(flags.isConst)
     {
         if (flags.isStatic) {
             AddModifier(ModifierFlags::STATIC);
@@ -131,11 +127,6 @@ public:
         return GetHistoryNodeAs<TSEnumDeclaration>()->isConst_;
     }
 
-    [[nodiscard]] es2panda::Language Language() const noexcept
-    {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->lang_;
-    }
-
     [[nodiscard]] TypeNode *TypeAnnotation() noexcept
     {
         return GetHistoryNodeAs<TSEnumDeclaration>()->typeAnnotation_;
@@ -175,7 +166,6 @@ private:
     util::StringView internalName_;
     ir::ClassDefinition *boxedClass_ {nullptr};
     bool isConst_;
-    es2panda::Language lang_;
 };
 }  // namespace ark::es2panda::ir
 

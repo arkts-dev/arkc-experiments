@@ -229,8 +229,6 @@ public:
         return allocator_;
     }
 
-    bool IsDeclForDynamicStaticInterop() const;
-
 protected:
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);

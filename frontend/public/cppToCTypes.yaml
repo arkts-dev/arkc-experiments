@@ -2225,55 +2225,6 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: 'Language'
-      min_ptr_depth: 1
-      optional: true
-    new_args:
-    - type:
-        name: 'Es2pandaLanguage'
-        ptr_depth: 0
-      name: '|arg_name|'
-      namespace: ''
-    cast:
-        expression: >-
-          auto |es2panda_arg.type.ptr_depth||arg_name|E2p =
-          reinterpret_cast<Context *>(context)->allocator->
-          New<Language |es2panda_arg.type.ptr_depth|>(static_cast<Language::Id>(|arg_name|));
-        default_expression: >-
-          auto |es2panda_arg.type.ptr_depth||arg_name|E2p =
-          reinterpret_cast<Context *>(context)->allocator->
-          New<Language |es2panda_arg.type.ptr_depth|>(Language::Id::ETS);
-        reverse_cast:
-          start: >-
-            static_cast<Es2pandaLanguage>(
-          end: '->GetId())'
-        var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: 'Language'
-      max_ptr_depth: 0
-      optional: true
-    new_args:
-    - type:
-        name: 'Es2pandaLanguage'
-        ptr_depth: 0
-      name: '|arg_name|'
-      namespace: ''
-    cast:
-        expression: >-
-          ark::es2panda::Language |arg_name|E2p {static_cast<Language::Id>(|arg_name|)};
-        default_expression: ark::es2panda::Language |arg_name|E2p {Language::Id::ETS};
-        reverse_cast:
-          start: >-
-            static_cast<Es2pandaLanguage>(
-          end: '.GetId())'
-        var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
         name: 'ScriptExtension'
       min_ptr_depth: 1
     new_args:
@@ -2840,28 +2791,6 @@ change_types:
             name: Variable
             ptr_depth: 1
             namespace: varbinder
-      name: '|arg_name|'
-    cast:
-        reverse_cast: ''
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: 'DynamicImportVariables'
-        namespace: 'varbinder'
-    new_args:
-    - type:
-        name: "ArenaUnorderedMap"
-        ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
-        template_args:
-        - type:
-            name: Variable
-            ptr_depth: 1
-            namespace: varbinder
-            const: const
-        - type:
-            name: DynamicImportData
-            ptr_depth: 0
       name: '|arg_name|'
     cast:
         reverse_cast: ''
@@ -3660,129 +3589,63 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: "ConstructorData"
+        name: ConstructorData
         current_class: TSInterfaceDeclaration
       max_ptr_depth: 0
       min_ptr_depth: 0
-      optional: true
-    default_new_args:
-      - name: 'id'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: 'typeParams'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: 'body'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: isStatic
-        type:
-          name: bool
-      - name: isExternal
-        type:
-          name: bool
     new_args:
-      - name: 'id'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: 'typeParams'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: 'body'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: isStatic
-        type:
-          name: bool
-      - name: isExternal
-        type:
-          name: bool
-      - type:
-          name: 'Es2pandaLanguage'
-          ptr_depth: 0
-        name: 'language'
+    - name: id
+      type:
+        name: es2panda_AstNode
+        ptr_depth: 1
+    - name: typeParams
+      type:
+        name: es2panda_AstNode
+        ptr_depth: 1
+    - name: body
+      type:
+        name: es2panda_AstNode
+        ptr_depth: 1
+    - name: isStatic
+      type:
+        name: bool
+    - name: isExternal
+      type:
+        name: bool
     cast:
-      expression: "\
-        auto es2pandaId = reinterpret_cast<ir::Identifier *>(id);\n
-        auto es2pandaTypeParams = reinterpret_cast<ir::TSTypeParameterDeclaration *>(typeParams);\n
-        auto es2pandaBody = reinterpret_cast<ir::TSInterfaceBody *>(body);\n
-        ark::es2panda::Language es2pandaLang {static_cast<Language::Id>(language)};\n
-        "
-      default_expression: "\
-        auto es2pandaId = reinterpret_cast<ir::Identifier *>(id);\n
-        auto es2pandaTypeParams = reinterpret_cast<ir::TSTypeParameterDeclaration *>(typeParams);\n
-        auto es2pandaBody = reinterpret_cast<ir::TSInterfaceBody *>(body);\n
-        ark::es2panda::Language es2pandaLang {Language::Id::ETS};\n
-        "
-      var_name: "ir::TSInterfaceDeclaration::ConstructorData {es2pandaId, es2pandaTypeParams, es2pandaBody, isStatic, isExternal, es2pandaLang}"
+      expression: "auto es2pandaId = reinterpret_cast<ir::Identifier *>(id);\n auto es2pandaTypeParams = reinterpret_cast<ir::TSTypeParameterDeclaration\
+        \ *>(typeParams);\n auto es2pandaBody = reinterpret_cast<ir::TSInterfaceBody *>(body);\n "
+      var_name: ir::TSInterfaceDeclaration::ConstructorData {es2pandaId, es2pandaTypeParams, es2pandaBody, isStatic, isExternal}
 
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: "ScriptFunctionData"
+        name: ScriptFunctionData
         current_class: ScriptFunction
       max_ptr_depth: 0
       min_ptr_depth: 0
-      optional: true
     new_args:
-      - name: '|arg_name|body'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: '|arg_name|signature'
-        type:
-          name: es2panda_FunctionSignature
-          ptr_depth: 1
-      - name: '|arg_name|funcFlags'
-        type:
-          name: int
-          ptr_depth: 0
-      - name: '|arg_name|flags'
-        type:
-          name: int
-      - type:
-          name: 'Es2pandaLanguage'
-          ptr_depth: 0
-        name: '|arg_name|lang'
-    default_new_args:
-      - name: '|arg_name|body'
-        type:
-          name: es2panda_AstNode
-          ptr_depth: 1
-      - name: '|arg_name|signature'
-        type:
-          name: es2panda_FunctionSignature
-          ptr_depth: 1
-      - name: '|arg_name|funcFlags'
-        type:
-          name: int
-          ptr_depth: 0
-      - name: '|arg_name|flags'
-        type:
-          name: int
+    - name: '|arg_name|body'
+      type:
+        name: es2panda_AstNode
+        ptr_depth: 1
+    - name: '|arg_name|signature'
+      type:
+        name: es2panda_FunctionSignature
+        ptr_depth: 1
+    - name: '|arg_name|funcFlags'
+      type:
+        name: int
+        ptr_depth: 0
+    - name: '|arg_name|flags'
+      type:
+        name: int
     cast:
-      expression: "
-        auto *|arg_name|bodyE2p = reinterpret_cast<ir::AstNode *>(|arg_name|body);\n
-        auto |arg_name|signatureE2p = std::move(*reinterpret_cast<ir::FunctionSignature *>(|arg_name|signature));\n
-        auto |arg_name|funcFlagsE2p = E2pToIrScriptFunctionFlags((Es2pandaScriptFunctionFlags)|arg_name|funcFlags);\n
-        auto |arg_name|flagsE2p = E2pToIrModifierFlags((Es2pandaModifierFlags)|arg_name|flags);\n
-        ark::es2panda::Language |arg_name|langE2p {static_cast<Language::Id>(|arg_name|lang)};\n
-        "
-      default_expression: "
-        auto *|arg_name|bodyE2p = reinterpret_cast<ir::AstNode *>(|arg_name|body);\n
-        auto |arg_name|signatureE2p = std::move(*reinterpret_cast<ir::FunctionSignature *>(|arg_name|signature));\n
-        auto |arg_name|funcFlagsE2p = E2pToIrScriptFunctionFlags((Es2pandaScriptFunctionFlags)|arg_name|funcFlags);\n
-        auto |arg_name|flagsE2p = E2pToIrModifierFlags((Es2pandaModifierFlags)|arg_name|flags);\n
-        ark::es2panda::Language |arg_name|langE2p {Language::Id::ETS};\n
-        "
-      var_name: "ir::ScriptFunction::ScriptFunctionData {|arg_name|bodyE2p, std::move(|arg_name|signatureE2p),
-        |arg_name|funcFlagsE2p, |arg_name|flagsE2p, |arg_name|langE2p}"
+      expression: " auto *|arg_name|bodyE2p = reinterpret_cast<ir::AstNode *>(|arg_name|body);\n auto |arg_name|signatureE2p\
+        \ = std::move(*reinterpret_cast<ir::FunctionSignature *>(|arg_name|signature));\n auto |arg_name|funcFlagsE2p = E2pToIrScriptFunctionFlags((Es2pandaScriptFunctionFlags)|arg_name|funcFlags);\n\
+        \ auto |arg_name|flagsE2p = E2pToIrModifierFlags((Es2pandaModifierFlags)|arg_name|flags);\n "
+      var_name: ir::ScriptFunction::ScriptFunctionData {|arg_name|bodyE2p, std::move(|arg_name|signatureE2p), |arg_name|funcFlagsE2p,
+        |arg_name|flagsE2p}
 
   - es2panda_arg:
       name: '|arg_name|'
@@ -3819,59 +3682,6 @@ change_types:
           \t(*|arg_name|MemberProxyType) = reinterpret_cast<es2panda_Type *>(resMethod.memberProxyType);\n
           \tauto apiRes = reinterpret_cast<es2panda_Signature *>(resMethod.globalSignature)"
       var_name: "checker::ETSEnumType::Method {es2pandaGlobalSignature, es2pandaMemberProxyType}"
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: DynamicImportData
-        namespace: varbinder
-      max_ptr_depth: 1
-      min_ptr_depth: 1
-    new_args:
-      - name: '|arg_name|'
-        type:
-          name: es2panda_DynamicImportData
-          ptr_depth: 1
-        namespace: 'varbinder::'
-    cast:
-      expression: "\
-        auto |arg_name|import = reinterpret_cast<const ir::ETSImportDeclaration *>(|arg_name|->import);\n
-        auto |arg_name|specifier = reinterpret_cast<const ir::AstNode *>(|arg_name|->specifier);\n
-        auto |arg_name|variable = reinterpret_cast<varbinder::Variable *>(|arg_name|->variable);\n
-        auto |arg_name|E2p = reinterpret_cast<Context *>(context)->allocator->New<varbinder::DynamicImportData>()
-        |arg_name|E2p->import = |arg_name|import;\n
-        |arg_name|E2p->specifier = |arg_name|specifier;\n
-        |arg_name|E2p->variable = |arg_name|variable;\n"
-      reverse_cast:
-        start: DynamicImportDataToE2pPtr(reinterpret_cast<Context *>(context)->allocator,
-        end: )
-      var_name: "|arg_name|E2p"
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: DynamicImportData
-        namespace: varbinder
-      max_ptr_depth: 0
-    new_args:
-      - name: '|arg_name|'
-        type:
-          name: es2panda_DynamicImportData
-          ptr_depth: 0
-        namespace: 'varbinder::'
-    cast:
-      expression: "\
-        auto |arg_name|import = reinterpret_cast<const ir::ETSImportDeclaration *>(|arg_name|.import);\n
-        auto |arg_name|specifier = reinterpret_cast<const ir::AstNode *>(|arg_name|.specifier);\n
-        auto |arg_name|variable = reinterpret_cast<varbinder::Variable *>(|arg_name|.variable);\n
-        varbinder::DynamicImportData |arg_name|E2p;
-        |arg_name|E2p.import = |arg_name|import;\n
-        |arg_name|E2p.specifier = |arg_name|specifier;\n
-        |arg_name|E2p.variable = |arg_name|variable;\n"
-      reverse_cast:
-        start: DynamicImportDataToE2p(
-        end: )
-      var_name: "|arg_name|E2p"
 
   - es2panda_arg:
       name: '|arg_name|'

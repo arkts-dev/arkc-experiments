@@ -495,7 +495,7 @@ static bool CheckObjectTypeAndSuperType(ETSChecker *checker, ETSObjectType *type
 
     if (classDef->Super() == nullptr || !classDef->Super()->IsTypeNode()) {
         type->AddObjectFlag(ETSObjectFlags::RESOLVED_SUPER);
-        if (type != checker->GlobalETSObjectType() && !type->IsGradual() && !type->IsNotBaseObject()) {
+        if (type != checker->GlobalETSObjectType() && !type->IsNotBaseObject()) {
             type->SetSuperType(checker->GlobalETSObjectType());
         }
         return true;
@@ -564,7 +564,7 @@ static bool ComputeSuperType(ETSChecker *checker, ETSObjectType *type)
         checker->LogError(diagnostic::EXTENDING_FINAL, {}, classDef->Super()->Start());
         /* It still makes sense to treat superObj as the supertype in future checking */
     }
-    if (checker->GetSuperType(superObj) == nullptr && !superObj->IsGradual()) {
+    if (checker->GetSuperType(superObj) == nullptr) {
         superObj = checker->GlobalETSObjectType();
     }
     type->SetSuperType(superObj);
@@ -950,14 +950,6 @@ void ETSChecker::CreateTypeForClassOrInterfaceTypeParameters(ETSObjectType *type
     type->AddObjectFlag(ETSObjectFlags::INCOMPLETE_INSTANTIATION);
 }
 
-static bool IsInInteropDeclProgram(ir::AstNode *node)
-{
-    while (node->Parent() != nullptr) {
-        node = node->Parent();
-    }
-    return node->AsETSModule()->Program()->IsDeclForDynamicStaticInterop();
-}
-
 Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl)
 {
     auto *var = interfaceDecl->Id()->Variable();
@@ -971,9 +963,6 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
         interfaceType = CreateETSObjectTypeOrBuiltin(interfaceDecl, checker::ETSObjectFlags::INTERFACE);
         interfaceType->SetVariable(var);
         var->SetTsType(interfaceType);
-        if (IsInInteropDeclProgram(interfaceDecl)) {
-            interfaceType->AddObjectFlag(checker::ETSObjectFlags::GRADUAL);
-        }
     } else if (var->TsType()->IsETSObjectType()) {
         interfaceType = var->TsType()->AsETSObjectType();
     } else {
@@ -996,9 +985,8 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     }
 
     GetInterfaces(interfaceType);
-    if (!interfaceType->IsGradual()) {
-        interfaceType->SetSuperType(GlobalETSObjectType());
-    }
+    interfaceType->SetSuperType(GlobalETSObjectType());
+
     ctScope.TryCheckConstraints();
 
     // Skip this check if the builtins are not initialized.
@@ -1011,39 +999,6 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     CheckInterfaceAnnotations(interfaceDecl);
 
     return interfaceType;
-}
-
-void ETSChecker::CheckDynamicInheritanceAndImplement(ETSObjectType *const interfaceOrClassType)
-{
-    auto getTypeString = [](ETSObjectType *type) { return type->IsInterface() ? "interface" : "class"; };
-    auto extendsOrImplements = [](ETSObjectType *type) { return type->IsInterface() ? "extends" : "implements"; };
-    auto isFromDynamicDecl = [](ETSObjectType *type) {
-        auto declNode = type->GetDeclNode();
-        if (declNode->IsTSInterfaceDeclaration()) {
-            return declNode->AsTSInterfaceDeclaration()->Language().IsDynamic();
-        }
-        if (declNode->IsClassDefinition()) {
-            return declNode->AsClassDefinition()->Language().IsDynamic();
-        }
-        return false;
-    };
-    if (isFromDynamicDecl(interfaceOrClassType)) {
-        return;
-    }
-    for (ETSObjectType *interType : interfaceOrClassType->Interfaces()) {
-        if (isFromDynamicDecl(interType)) {
-            LogError(diagnostic::INTERFACE_OR_CLASS_CANNOT_IMPL_OR_EXTEND_DYNAMIC,
-                     {getTypeString(interfaceOrClassType), interfaceOrClassType->Name(),
-                      extendsOrImplements(interfaceOrClassType), getTypeString(interType), interType->Name()},
-                     interfaceOrClassType->GetDeclNode()->Start());
-        }
-    }
-    if (interfaceOrClassType->SuperType() != nullptr && isFromDynamicDecl(interfaceOrClassType->SuperType())) {
-        LogError(diagnostic::INTERFACE_OR_CLASS_CANNOT_IMPL_OR_EXTEND_DYNAMIC,
-                 {getTypeString(interfaceOrClassType), interfaceOrClassType->Name(), "extends",
-                  getTypeString(interfaceOrClassType->SuperType()), interfaceOrClassType->SuperType()->Name()},
-                 interfaceOrClassType->GetDeclNode()->Start());
-    }
 }
 
 Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
@@ -1065,9 +1020,6 @@ Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
         var->SetTsType(classType);
         if (classDef->IsAbstract()) {
             classType->AddObjectFlag(checker::ETSObjectFlags::ABSTRACT);
-        }
-        if (IsInInteropDeclProgram(classDef)) {
-            classType->AddObjectFlag(checker::ETSObjectFlags::GRADUAL);
         }
     } else if (var->TsType()->IsETSObjectType()) {
         classType = var->TsType()->AsETSObjectType();
@@ -1969,7 +1921,6 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         return;
     }
 
-    CheckDynamicInheritanceAndImplement(classType);
     CheckConstructors(classDef, classType);
     CheckValidInheritance(classType, classDef);
     CheckConstFields(classType);
@@ -3218,9 +3169,6 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
 
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef);
-    if (target->HasObjectFlag(ETSObjectFlags::LAZY_IMPORT_OBJECT)) {
-        searchFlag |= PropertySearchFlags::SEARCH_INSTANCE;
-    }
     auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
     auto *prop = PreferPartialInheritedField(this, target, searchName, searchFlag);
 

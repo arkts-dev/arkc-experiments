@@ -41,20 +41,6 @@ namespace ark::es2panda::compiler::ast_verifier {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    // For dynamic imports imported identifier name does not match variable name
-    // Example:
-    // import { A as AA } from "dynamic_import_tests"
-    // Variable name will be AA
-    // But imported identifier name is A
-    auto parent = ast->Parent();
-    while (parent != nullptr) {
-        if (parent->IsETSImportDeclaration() && parent->AsETSImportDeclaration()->IsPureDynamic()) {
-            return {CheckDecision::CORRECT, CheckAction::CONTINUE};
-        }
-
-        parent = parent->Parent();
-    }
-
     AddCheckMessage("IDENTIFIER_NAME_DIFFERENCE", *id);
     return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
 }

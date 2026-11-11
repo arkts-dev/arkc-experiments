@@ -80,7 +80,7 @@ void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
 
 bool ETSChecker::CheckNonNullish(ir::Expression const *expr)
 {
-    if (!expr->TsType()->PossiblyETSNullish() || expr->TsType()->IsETSRelaxedAnyType()) {
+    if (!expr->TsType()->PossiblyETSNullish()) {
         return true;
     }
 
@@ -353,11 +353,6 @@ bool Type::IsETSArrowType() const
 bool Type::IsETSMethodType() const
 {
     return HasTypeFlag(TypeFlag::ETS_METHOD);
-}
-
-bool Type::IsETSRelaxedAnyType() const
-{
-    return IsETSAnyType() && AsETSAnyType()->IsRelaxed();
 }
 
 [[maybe_unused]] static bool IsSaneETSReferenceType(Type const *type)
@@ -654,7 +649,6 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return GuaranteedTypeForUncheckedCallReturn(method->FindGetter());
     }
-    // NOTE(vpukhov): mark ETSDynamicType properties
     if (prop->Declaration() == nullptr || prop->Declaration()->Node() == nullptr) {
         return nullptr;
     }

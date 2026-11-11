@@ -19,7 +19,7 @@
 #include "ir/irnode.h"
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/switchCaseStatement.h"
-#include "compiler/core/dynamicContext.h"
+#include "compiler/core/controlFlowContext.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/checker.h"
 

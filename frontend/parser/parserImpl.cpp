@@ -75,7 +75,6 @@ void ParserImpl::ParseGlobal()
     ES2PANDA_ASSERT(Context()->parserProgram != nullptr);
     SetProgram(Context()->parserProgram);
     GetContext().SetProgram(Context()->parserProgram);
-    GetContext().SetLanguage(ToLanguage(Context()->parserProgram->Extension()));
 
     ES2PANDA_ASSERT(Context()->parserProgram == GetProgram());
     auto lexer = InitLexer();
@@ -198,7 +197,7 @@ ir::ClassElement *ParserImpl::ParseClassStaticBlock()
         Allocator(), ir::ScriptFunction::ScriptFunctionData {
             body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
             ir::ScriptFunctionFlags::EXPRESSION | ir::ScriptFunctionFlags::STATIC_BLOCK,
-            ir::ModifierFlags::STATIC, context_.GetLanguage()});
+            ir::ModifierFlags::STATIC});
     // clang-format on
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
@@ -241,9 +240,8 @@ ir::MethodDefinition *ParserImpl::BuildImplicitConstructor(ir::ClassDefinitionMo
     auto sfFlags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED |
                    ir::ScriptFunctionFlags::SYNTHETIC;
     auto *func = AllocNode<ir::ScriptFunction>(
-        Allocator(),
-        ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
-                                                sfFlags, flags, context_.GetLanguage()});
+        Allocator(), ir::ScriptFunction::ScriptFunctionData {
+                         body, ir::FunctionSignature(nullptr, std::move(params), nullptr), sfFlags, flags});
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     auto *key = AllocNode<ir::Identifier>("constructor", Allocator());
@@ -293,7 +291,7 @@ ir::ClassDefinition *ParserImpl::ParseClassDefinition(ir::ClassDefinitionModifie
     ArenaVector<ir::TSClassImplements *> implements(Allocator()->Adapter());
     auto *classDefinition =
         AllocNode<ir::ClassDefinition>(Allocator(), identNode, nullptr, superTypeParams, std::move(implements), ctor,
-                                       superClass, std::move(properties), modifiers, flags, GetContext().GetLanguage());
+                                       superClass, std::move(properties), modifiers, flags);
     ES2PANDA_ASSERT(classDefinition != nullptr);
     classDefinition->SetInternalName(privateBinding.View());
 
@@ -312,7 +310,6 @@ ParserImpl::ClassBody ParserImpl::ParseClassBody(ir::ClassDefinitionModifiers mo
 
     ir::MethodDefinition *ctor = nullptr;
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
-
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
         lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
@@ -469,10 +466,9 @@ ir::ScriptFunction *ParserImpl::ParseFunction(ParserStatus newStatus)
     auto *funcNode = AllocNode<ir::ScriptFunction>(
         Allocator(),
         ir::ScriptFunction::ScriptFunctionData {body,
-                                                std::move(signature),      // CC-OFFNXT(G.FMT.02-CPP) project code style
-                                                functionContext.Flags(),   // CC-OFFNXT(G.FMT.02-CPP) project code style
-                                                {},                        // CC-OFFNXT(G.FMT.02-CPP) project code style
-                                                context_.GetLanguage()});  // CC-OFF(G.FMT.02-CPP) project code style
+                                                std::move(signature),     // CC-OFFNXT(G.FMT.02-CPP) project code style
+                                                functionContext.Flags(),  // CC-OFFNXT(G.FMT.02-CPP) project code style
+                                                {}});                     // CC-OFF(G.FMT.02-CPP) project code style
     ES2PANDA_ASSERT(funcNode != nullptr);
 
     funcNode->SetRange({startLoc, endLoc});

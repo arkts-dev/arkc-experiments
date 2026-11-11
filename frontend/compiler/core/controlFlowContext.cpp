@@ -14,7 +14,7 @@
  */
 
 #include "ir/statement.h"
-#include "dynamicContext.h"
+#include "controlFlowContext.h"
 
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/type.h"
@@ -30,18 +30,19 @@
 #include "ir/statements/labelledStatement.h"
 
 namespace ark::es2panda::compiler {
-DynamicContext::DynamicContext(CodeGen *cg, LabelTarget target) : cg_(cg), target_(target), prev_(Cg()->dynamicContext_)
+ControlFlowContext::ControlFlowContext(CodeGen *cg, LabelTarget target)
+    : cg_(cg), target_(target), prev_(Cg()->controlFlowContext_)
 {
-    Cg()->dynamicContext_ = this;
+    Cg()->controlFlowContext_ = this;
 }
 
-DynamicContext::~DynamicContext()
+ControlFlowContext::~ControlFlowContext()
 {
-    Cg()->dynamicContext_ = prev_;
+    Cg()->controlFlowContext_ = prev_;
 }
 
 LabelContext::LabelContext(CodeGen *cg, const ir::LabelledStatement *labelledStmt)
-    : DynamicContext(cg, LabelTarget(labelledStmt->Ident()->Name())), labelledStmt_(labelledStmt)
+    : ControlFlowContext(cg, LabelTarget(labelledStmt->Ident()->Name())), labelledStmt_(labelledStmt)
 {
     if (!labelledStmt->Body()->IsBlockStatement()) {
         return;

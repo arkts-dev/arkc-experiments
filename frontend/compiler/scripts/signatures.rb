@@ -22,7 +22,6 @@ module Signatures
   BUILTINS = Hash.new()
   PRIMITIVES = Hash.new()
   TYPEDESCRIPTORS = Hash.new()
-  DYNAMIC = Hash.new()
 
   def wrap_data(data)
     refs = Hash.new()
@@ -69,9 +68,6 @@ module Signatures
         Signatures::SIGNATURES[signature.ref] = sig
     end
 
-    data.dynamiclangs.each do |lang|
-      Signatures::DYNAMIC[lang.name] = OpenStruct.new(lang)
-    end
   end
   module_function :wrap_data
 end

@@ -63,7 +63,7 @@ ir::ETSModule *MetadataDeserializationPhase::CreateModule(parser::Program *progr
     const auto moduleInfo = program->ModuleInfo();
     const auto moduleId = ctx->AllocNode<ir::Identifier>(util::StringView {moduleInfo.moduleName}, allocator);
     const auto module = ctx->AllocNode<ir::ETSModule>(allocator, ArenaVector<ir::Statement *> {allocator->Adapter()},
-                                                      moduleId, ir::ModuleFlag::ETSSCRIPT, moduleInfo.lang, program);
+                                                      moduleId, ir::ModuleFlag::ETSSCRIPT, program);
     module->SetScope(ArenaAllocator::New<varbinder::ModuleScope>(allocator));
     return module;
 }

@@ -2021,7 +2021,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
         auto *mexpr = node->AsMemberExpression();
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
             mexpr->TsType()->IsETSFunctionType() && mexpr->Object()->TsType()->IsETSObjectType() &&
-            mexpr->PropVar() != nullptr && !mexpr->PropVar()->HasFlag(varbinder::VariableFlags::DYNAMIC)) {
+            mexpr->PropVar() != nullptr) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
             return IsValidFunctionDeclVar(mexpr->PropVar()) && !IsInCalleePosition(mexpr) && !IsOverloadedName(mexpr);
         }

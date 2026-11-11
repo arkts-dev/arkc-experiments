@@ -629,10 +629,9 @@ Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variab
                                             const InsertBindingFlags flags)
 {
     bool isAssign = (flags & InsertBindingFlags::ASSIGN) != 0;
-    bool isDynamic = (flags & InsertBindingFlags::DYNAMIC) != 0;
     bool isForeign = (flags & InsertBindingFlags::FOREIGN) != 0;
 
-    if (!isDynamic && isForeign && !var->Declaration()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {
+    if (isForeign && !var->Declaration()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {
         ES2PANDA_ASSERT(var->Declaration()->Name().Utf8().find(compiler::Signatures::ETS_GLOBAL) == std::string::npos);
         const auto *const node = var->Declaration()->Node();
 
@@ -662,11 +661,6 @@ bool GlobalScope::IsForeignBinding(const util::StringView &name) const
     ES2PANDA_ASSERT(foreignBindings_.find(name) != foreignBindings_.end());
 
     return foreignBindings_.at(name);
-}
-
-Scope::InsertResult GlobalScope::InsertDynamicBinding(const util::StringView &name, Variable *const var)
-{
-    return InsertImpl(name, var, InsertBindingFlags::FOREIGN | InsertBindingFlags::DYNAMIC);
 }
 
 // ModuleScope
@@ -754,7 +748,6 @@ bool ModuleScope::ExportAnalysis()
     std::set<util::StringView> exportedNames;
 
     for (const auto &[exportDecl, decls] : exports_) {
-
         if (exportDecl->IsExportNamedDeclaration()) {
             const auto *exportNamedDecl = exportDecl->AsExportNamedDeclaration();
 

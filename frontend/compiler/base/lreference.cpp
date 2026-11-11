@@ -189,15 +189,6 @@ void ETSLReference::SetValueComputed(const ir::MemberExpression *memberExpr) con
 {
     const auto *const objectType = etsg_->Checker()->GetApparentType(memberExpr->Object()->TsType());
 
-    if (objectType->IsETSAnyType()) {
-        if (memberExpr->Property()->TsType()->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
-            etsg_->StoreByIndexAny(memberExpr, baseReg_, propReg_);
-        } else {
-            etsg_->StoreByValueAny(memberExpr, baseReg_, propReg_);
-        }
-        return;
-    }
-
     if (objectType->IsETSArrayType() || objectType->IsETSResizableArrayType()) {
         auto vRegtype = etsg_->GetVRegType(baseReg_);
         ES2PANDA_ASSERT(vRegtype != nullptr);
@@ -254,11 +245,6 @@ void ETSLReference::SetValue() const
 
     if (memberExpr->IsComputed()) {
         SetValueComputed(memberExpr);
-        return;
-    }
-
-    if (objectType->IsETSAnyType()) {
-        etsg_->StorePropertyByNameAny(memberExpr, baseReg_, memberExpr->Property()->AsIdentifier()->Name());
         return;
     }
 

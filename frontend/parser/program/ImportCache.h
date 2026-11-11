@@ -37,9 +37,8 @@ enum class ModuleKind : uint8_t {
     MODULE,
     SOURCE_DECL,
     ETSCACHE_DECL,
-    DECLLESS_DYNAMIC,
-
-    SIMULT_MAIN,
+    // Value 5 is retired.
+    SIMULT_MAIN = 6,
 
     METADATA_DECL
 };

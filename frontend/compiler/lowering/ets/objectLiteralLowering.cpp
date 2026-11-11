@@ -320,7 +320,6 @@ bool ObjectLiteralLowering::PerformForProgram(parser::Program *program)
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx = Context()](ir::AstNode *ast) -> ir::AstNode * {
-            // Skip processing invalid and dynamic objects
             if (ast->IsObjectExpression()) {
                 auto *exprType = ast->AsObjectExpression()->TsType();
                 if (exprType == nullptr) {
@@ -339,7 +338,6 @@ bool ObjectLiteralLowering::PerformForProgram(parser::Program *program)
 
 bool ObjectLiteralLowering::PostconditionForProgram(const parser::Program *program)
 {
-    // In all object literal contexts (except dynamic) a substitution should take place
     return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) -> bool {
         return ast->IsObjectExpression() && ast->AsObjectExpression()->TsType()->IsETSObjectType();
     });

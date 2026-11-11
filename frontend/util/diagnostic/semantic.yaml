@@ -768,9 +768,7 @@ semantic:
   id: 275
   message: "{} is an interface therefore cannot be instantiated."
 
-- name: INTERFACE_OR_CLASS_CANNOT_IMPL_OR_EXTEND_DYNAMIC
-  id: 24143
-  message: "{} {} can not {} {} {} which is from dynamic declaration file."
+# Diagnostic ID 24143 is retired.
 
 - name: INTERFACE_PROPERTY_COLLISION
   id: 73710

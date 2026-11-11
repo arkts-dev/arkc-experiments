@@ -281,7 +281,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/compileJob.cpp
   compiler/core/compileQueue.cpp
   compiler/core/compilerImpl.cpp
-  compiler/core/dynamicContext.cpp
+  compiler/core/controlFlowContext.cpp
   compiler/core/emitter.cpp
   compiler/core/labelTarget.cpp
   compiler/core/programElement.cpp
@@ -324,7 +324,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/lateInitialization.cpp
   compiler/lowering/ets/lambdaLowering.cpp
   compiler/lowering/ets/fixedarrayLowering.cpp
-  compiler/lowering/ets/dynamicImport.cpp
   compiler/lowering/ets/iterableSpreadLowering.cpp
   compiler/lowering/ets/restTupleLowering.cpp
   compiler/lowering/ets/spreadLowering.cpp
@@ -351,7 +350,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/overloadMappingLowering.cpp
   compiler/lowering/ets/overrideBridgesLowering.cpp
   compiler/lowering/ets/recordLowering.cpp
-  compiler/lowering/ets/relaxedAnyLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/restArgsLowering.cpp
   compiler/lowering/ets/packageImplicitImport.cpp

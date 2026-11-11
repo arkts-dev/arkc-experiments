@@ -63,7 +63,6 @@ public:
     [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept override;
 
     void LoadVar(const ir::Identifier *node, varbinder::Variable const *var);
-    void LoadDynamicNamespaceVariable(const ir::AstNode *node, varbinder::Variable const *var);
     void StoreVar(const ir::Identifier *node, const varbinder::ConstScopeFindResult &result);
 
     void LoadStaticProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &fullName);
@@ -77,15 +76,6 @@ public:
                        const util::StringView &name);
     void LoadProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
                       const util::StringView &fullName);
-
-    void StoreByIndexAny(const ir::MemberExpression *node, VReg objectReg, VReg index);
-    void LoadByIndexAny(const ir::MemberExpression *node, VReg objectReg);
-
-    void StoreByValueAny(const ir::MemberExpression *node, VReg objectReg, VReg value);
-    void LoadByValueAny(const ir::MemberExpression *node, VReg objectReg);
-
-    void StorePropertyByNameAny(const ir::AstNode *const node, const VReg objReg, const util::StringView &fullName);
-    void LoadPropertyByNameAny(const ir::AstNode *const node, const VReg objReg, const util::StringView &fullName);
 
     void StorePropertyByName(const ir::AstNode *node, VReg objReg,
                              checker::ETSChecker::NamedAccessMeta const &fieldMeta);
@@ -321,42 +311,6 @@ public:
 #endif  // PANDA_WITH_ETS
     }
 
-    void EmitAnyLdbyname(const ir::AstNode *const node, const VReg objReg, const util::StringView &prop)
-    {
-        Ra().Emit<AnyLdbyname>(node, objReg, prop, 0);
-    }
-
-    void EmitAnyStbyname(const ir::AstNode *const node, const VReg objReg, const util::StringView &prop)
-    {
-        Ra().Emit<AnyStbyname>(node, objReg, prop, 0);
-    }
-
-    void EmitAnyLdbyidx(const ir::AstNode *node, VReg objectReg, VReg propReg)
-    {
-        LoadAccumulator(node, propReg);  // a simplification for the instruction format handling
-        Ra().Emit<AnyLdbyidx>(node, objectReg, 0);
-    }
-
-    void EmitAnyStbyidx(const ir::AstNode *node, VReg objectReg, VReg propReg)
-    {
-        Ra().Emit<AnyStbyidx>(node, objectReg, propReg, 0);
-    }
-
-    void EmitAnyLdbyval(const ir::AstNode *node, VReg objectReg, VReg propReg)
-    {
-        Ra().Emit<AnyLdbyval>(node, objectReg, propReg, 0);
-    }
-
-    void EmitAnyStbyval(const ir::AstNode *node, VReg objectReg, VReg propReg)
-    {
-        Ra().Emit<AnyStbyval>(node, objectReg, propReg, 0);
-    }
-
-    void EmitAnyIsinstance(const ir::AstNode *node, VReg typeReg)
-    {
-        Ra().Emit<AnyIsinstance>(node, typeReg, 0);
-    }
-
     void CallExact(const ir::AstNode *node, checker::Signature *signature,
                    const ArenaVector<ir::Expression *> &arguments)
     {
@@ -443,40 +397,6 @@ public:
     void CallVirtual(const ir::AstNode *const node, const util::StringView name, const VReg athis, const VReg arg0)
     {
         Ra().Emit<CallVirtShort>(node, AssemblerSignatureReference(name), athis, arg0);
-    }
-
-    struct CallDynamicData {
-        const ir::AstNode *node = nullptr;
-        VReg obj;
-        VReg param2;
-    };
-
-    void CallDynamic(CallDynamicData data, checker::Signature *signature,
-                     const ArenaVector<ir::Expression *> &arguments)
-    {
-        CallDynamicImpl<CallShort, Call, CallRange>(data, signature, arguments);
-    }
-
-    void CallDynamic(CallDynamicData data, VReg param3, checker::Signature *signature,
-                     const ArenaVector<ir::Expression *> &arguments)
-    {
-        CallDynamicImpl<CallShort, Call, CallRange>(data, param3, signature, arguments);
-    }
-
-    void CallAnyNew(const ir::AstNode *const node, const Span<ir::Expression const *const> arguments, const VReg athis)
-    {
-        CallAnyImpl<AnyCallNew0, AnyCallNewShort, AnyCallNewRange>(node, arguments, athis);
-    }
-
-    void CallAnyThis(const ir::AstNode *const node, util::StringView prop,
-                     const Span<ir::Expression const *const> arguments, const VReg athis)
-    {
-        CallAnyImpl<AnyCallThis0, AnyCallThisShort, AnyCallThisRange>(node, prop, arguments, athis);
-    }
-
-    void CallAny(const ir::AstNode *const node, const Span<ir::Expression const *const> arguments, const VReg athis)
-    {
-        CallAnyImpl<AnyCall0, AnyCallShort, AnyCallRange>(node, arguments, athis);
     }
 
     // until a lowering for implicit super is available
@@ -774,144 +694,6 @@ private:
     }
 #undef COMPILE_ARG
 
-#define COMPILE_ARG(idx, shift)                                                                       \
-    ES2PANDA_ASSERT((idx) < arguments.size());                                                        \
-    ES2PANDA_ASSERT((idx) + (shift) < signature->Params().size() || signature->RestVar() != nullptr); \
-    auto *paramType##idx = (idx) + (shift) < signature->Params().size()                               \
-                               ? signature->Params()[(idx) + (shift)]->TsType()                       \
-                               : signature->RestVar()->TsType();                                      \
-    auto ttctx##idx = TargetTypeContext(this, paramType##idx);                                        \
-    VReg arg##idx = AllocReg();                                                                       \
-    arguments[idx]->Compile(this);                                                                    \
-    ApplyConversionAndStoreAccumulator(arguments[idx], arg##idx, paramType##idx)
-
-    template <typename Short, typename General, typename Range>
-    void CallDynamicImpl(CallDynamicData data, checker::Signature *signature,
-                         const ArenaVector<ir::Expression *> &arguments)
-    {
-        RegScope rs(this);
-        const auto name = AssemblerReference(signature);
-
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().Emit<Short>(data.node, name, data.obj, data.param2);
-                break;
-            }
-            case 1U: {
-                COMPILE_ARG(0, 2U);
-                Ra().Emit<General, 3U>(data.node, name, data.obj, data.param2, arg0, dummyReg_);
-                break;
-            }
-            case 2U: {
-                COMPILE_ARG(0, 2U);
-                COMPILE_ARG(1, 2U);
-                Ra().Emit<General>(data.node, name, data.obj, data.param2, arg0, arg1);
-                break;
-            }
-            default: {
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ARG(idx, 2U);
-                }
-
-                Rra().Emit<Range>(data.node, data.obj, arguments.size() + 2U, name, data.obj);
-                break;
-            }
-        }
-    }
-
-    template <typename Short, typename General, typename Range>
-    void CallDynamicImpl(CallDynamicData data, VReg param3, checker::Signature *signature,
-                         const ArenaVector<ir::Expression *> &arguments)
-    {
-        RegScope rs(this);
-        const auto name = AssemblerReference(signature);
-
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().Emit<General, 3U>(data.node, name, data.obj, data.param2, param3, dummyReg_);
-                break;
-            }
-            case 1U: {
-                COMPILE_ARG(0, 3U);
-                Ra().Emit<General>(data.node, name, data.obj, data.param2, param3, arg0);
-                break;
-            }
-            default: {
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ARG(idx, 3U);
-                }
-
-                Rra().Emit<Range>(data.node, data.obj, arguments.size() + 3U, name, data.obj);
-                break;
-            }
-        }
-    }
-
-#undef COMPILE_ARG
-
-#define COMPILE_ANY_ARG(idx)                                   \
-    ES2PANDA_ASSERT((idx) < arguments.size());                 \
-    auto *param##idx = arguments[idx];                         \
-    auto *paramType##idx = param##idx->TsType();               \
-    auto ttctx##idx = TargetTypeContext(this, paramType##idx); \
-    arguments[idx]->Compile(this);                             \
-    VReg arg##idx = AllocReg();                                \
-    ApplyConversion(arguments[idx], nullptr);                  \
-    ApplyConversionAndStoreAccumulator(arguments[idx], arg##idx, paramType##idx)
-
-    template <typename Zero, typename Short, typename Range>
-    void CallAnyImpl(const ir::AstNode *node, util::StringView prop, const Span<ir::Expression const *const> arguments,
-                     const VReg athis)
-    {
-        RegScope rs(this);
-
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().Emit<Zero>(node, prop, athis, 0);
-                break;
-            }
-            case 1U: {
-                COMPILE_ANY_ARG(0);
-                Ra().Emit<Short>(node, prop, athis, arg0, 0);
-                break;
-            }
-            default: {
-                VReg argStart = NextReg();
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ANY_ARG(idx);
-                }
-
-                Rra().Emit<Range>(node, argStart, arguments.size(), prop, athis, argStart, arguments.size(), 0);
-            }
-        }
-    }
-
-    template <typename Zero, typename Short, typename Range>
-    void CallAnyImpl(const ir::AstNode *node, const Span<ir::Expression const *const> arguments, const VReg athis)
-    {
-        RegScope rs(this);
-
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().Emit<Zero>(node, athis, 0);
-                break;
-            }
-            case 1U: {
-                COMPILE_ANY_ARG(0);
-                Ra().Emit<Short>(node, athis, arg0, 0);
-                break;
-            }
-            default: {
-                VReg argStart = NextReg();
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ANY_ARG(idx);
-                }
-
-                Rra().Emit<Range>(node, argStart, arguments.size(), athis, argStart, arguments.size(), 0);
-            }
-        }
-    }
-#undef COMPILE_ANY_ARG
     // NOLINTEND(cppcoreguidelines-macro-usage, readability-container-size-empty, modernize-loop-convert)
 
     void ToBinaryResult(const ir::AstNode *node, Label *ifFalse);

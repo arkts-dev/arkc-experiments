@@ -24,7 +24,7 @@
 namespace ark::es2panda::compiler {
 class CatchTable;
 class LabelPair;
-class DynamicContext;
+class ControlFlowContext;
 
 class DebugInfo {
 public:
@@ -215,7 +215,7 @@ private:
     SArenaVector<CatchTable *> catchList_;
     TypeMap typeMap_;
     ProgramElement *programElement_ {};
-    DynamicContext *dynamicContext_ {};
+    ControlFlowContext *controlFlowContext_ {};
     SArenaUnorderedMap<varbinder::Scope const *, std::pair<const compiler::IRNode *, const compiler::IRNode *>>
         scopeInsnRanges_;
 
@@ -233,7 +233,7 @@ private:
     friend class LocalRegScope;
     friend class ParamRegScope;
     friend class FunctionRegScope;
-    friend class DynamicContext;
+    friend class ControlFlowContext;
 };
 }  // namespace ark::es2panda::compiler
 

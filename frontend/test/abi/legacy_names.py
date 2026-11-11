@@ -18,11 +18,16 @@ import re
 VOCABULARY = ("ASYNC", "ASSERT", "ASSIGN", "ASCII", "ASAN", "ASM", "ASSEMBL", "ASHR", "JSON")
 # This diagnostic describes the ArkTS 'as const' expression, not AssemblyScript.
 CORE_NAMES = {"AS_CONST_USAGE"}
+# Host shared-library filename macros are required by native compiler plugins.
+NATIVE_LIBRARY_NAMES = {"DYNAMIC_LIBRARY_PREFIX", "DYNAMIC_LIBRARY_SUFFIX"}
+PROTOCOL = re.compile(r"std[./]interop[./]js[./]JSValue|\$jscall|\$jsnew|\$dynmodule")
+ANY_INSTRUCTION = re.compile(r"\bAny(?:Ldby|Stby|Call|Isinstance)[A-Za-z_0-9]*\b")
 NON_CODE = re.compile(
     r'R"(?P<delimiter>[^ ()\\\t\r\n]{0,16})\([\s\S]*?\)(?P=delimiter)"'
     r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
 )
 IDENTIFIER = re.compile(r"\b(?:AS|JS)[A-Za-z_0-9]+\b")
+REMNANT = re.compile(r"\b[A-Za-z_0-9]*(?:dynamic|gradual|gradula|JSValue|JSCall|JSNew|BUILTIN_JS)[A-Za-z_0-9]*\b", re.I)
 
 
 def main():
@@ -35,8 +40,27 @@ def main():
         generated = args.generated_keywords.parent
         files.extend(sorted(p for p in generated.rglob("*") if p.suffix in (".cpp", ".h")))
     failures = []
+    if (args.source / "util/language.h").exists():
+        failures.append("Retired frontend Language header is present")
+    if (args.source / "linter").exists():
+        failures.append("Retired frontend/linter directory is present")
     for path in files:
+        text = path.read_text()
+        for match in PROTOCOL.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(f"{path}:{line}: retired interop protocol: {match.group()}")
         source = NON_CODE.sub(lambda match: "\n" * match.group().count("\n"), path.read_text())
+        for match in re.finditer(r"\b(?:Language|Es2pandaLanguage|ToLanguage)\b", source):
+            line = source.count("\n", 0, match.start()) + 1
+            failures.append(f"{path}:{line}: retired language state: {match.group()}")
+        for match in ANY_INSTRUCTION.finditer(source):
+            line = source.count("\n", 0, match.start()) + 1
+            failures.append(f"{path}:{line}: retired any instruction: {match.group()}")
+        for match in REMNANT.finditer(source):
+            if match.group() in NATIVE_LIBRARY_NAMES:
+                continue
+            line = source.count("\n", 0, match.start()) + 1
+            failures.append(f"{path}:{line}: retired implementation: {match.group()}")
         for match in IDENTIFIER.finditer(source):
             name = match.group()
             ast_name = name.startswith("AST") and (len(name) == 3 or name[3].isupper() or name[3] == "_")

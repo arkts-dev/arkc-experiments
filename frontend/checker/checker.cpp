@@ -149,11 +149,6 @@ bool Checker::IsAnyError()
     return DiagnosticEngine().IsAnyError();
 }
 
-bool Checker::IsDeclForDynamicStaticInterop() const
-{
-    return Program()->IsDeclForDynamicStaticInterop();
-}
-
 ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
     : checker_(checker), prevScope_(checker_->scope_), prevProgram_(checker_->Program())
 {
@@ -260,7 +255,7 @@ bool InferMatchContext::IsErrorInRange(const util::DiagnosticBase &errorLog) con
     return ctxStart <= errorIndex && errorIndex <= ctxEnd;
 }
 SignatureCollectContext::SignatureCollectContext(Checker *checker, varbinder::LocalVariable *overloadDeclaration,
-                                 bool isCreateSyntheticVar)
+                                                 bool isCreateSyntheticVar)
     : checker_(checker), isCreateSyntheticVar_(isCreateSyntheticVar)
 {
     preOverloadDeclaration_ = checker_->Context().ContainingOverloadDeclaration() != nullptr

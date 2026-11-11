@@ -22,30 +22,31 @@
 namespace ark::es2panda::varbinder {
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARATION_KINDS(_)             \
-    _(VAR, VarDecl)                      \
-    _(LET, LetDecl)                      \
-    _(CONST, ConstDecl)                  \
-    _(LABEL, LabelDecl)                  \
-    _(READONLY, ReadonlyDecl)            \
-    _(FUNC, FunctionDecl)                \
-    _(PARAM, ParameterDecl)              \
-    _(IMPORT, ImportDecl)                \
-    _(DYNAMIC_IMPORT, DynamicImportDecl) \
-    _(EXPORT, ExportDecl)                \
-    _(ANNOTATIONDECL, AnnotationDecl)    \
-    _(ANNOTATIONUSAGE, AnnotationUsage)  \
-    /* TS */                             \
-    _(TYPE_ALIAS, TypeAliasDecl)         \
-    _(NAMESPACE, NameSpaceDecl)          \
-    _(INTERFACE, InterfaceDecl)          \
-    _(ENUM_LITERAL, EnumLiteralDecl)     \
-    _(TYPE_PARAMETER, TypeParameterDecl) \
-    _(PROPERTY, PropertyDecl)            \
-    _(CLASS, ClassDecl)                  \
-    _(METHOD, MethodDecl)                \
+#define DECLARATION_KINDS(_)                 \
+    _(VAR, VarDecl)                          \
+    _(LET, LetDecl)                          \
+    _(CONST, ConstDecl)                      \
+    _(LABEL, LabelDecl)                      \
+    _(READONLY, ReadonlyDecl)                \
+    _(FUNC, FunctionDecl)                    \
+    _(PARAM, ParameterDecl)                  \
+    _(IMPORT, ImportDecl)                    \
+    _(RETIRED_IMPORT_TAG, RetiredImportDecl) \
+    _(EXPORT, ExportDecl)                    \
+    _(ANNOTATIONDECL, AnnotationDecl)        \
+    _(ANNOTATIONUSAGE, AnnotationUsage)      \
+    /* TS */                                 \
+    _(TYPE_ALIAS, TypeAliasDecl)             \
+    _(NAMESPACE, NameSpaceDecl)              \
+    _(INTERFACE, InterfaceDecl)              \
+    _(ENUM_LITERAL, EnumLiteralDecl)         \
+    _(TYPE_PARAMETER, TypeParameterDecl)     \
+    _(PROPERTY, PropertyDecl)                \
+    _(CLASS, ClassDecl)                      \
+    _(METHOD, MethodDecl)                    \
     _(ENUM, EnumDecl)
 
+// The retired import tag reserves published enum value 9; it has no declaration implementation.
 enum class DeclType {
     NONE,
 // CC-OFFNXT(G.PRE.02) name part
@@ -165,7 +166,7 @@ enum class VariableFlags : uint64_t {
     ANNOTATIONUSAGE = 1ULL << 34ULL,
     NAMESPACE = 1ULL << 35ULL,
     INIT_IN_STATIC_BLOCK = 1ULL << 36ULL,
-    DYNAMIC = 1ULL << 37ULL,
+    // Bit 37 is retired.
     OVERLOAD = 1ULL << 38ULL,
 
     HOIST_VAR = HOIST | VAR,
@@ -202,16 +203,13 @@ enum class ScopeFlags : uint32_t {
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::ResolveBindingOptions> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::varbinder::ResolveBindingOptions> : std::true_type {};
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::VariableFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::varbinder::VariableFlags> : std::true_type {};
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::ScopeFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::varbinder::ScopeFlags> : std::true_type {};
 
 }  // namespace enumbitops
 

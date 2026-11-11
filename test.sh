@@ -24,7 +24,7 @@ Brief profiles (interpreter for runner execution):
   names          Fast AS/JS implementation-prefix audit
   astchecker     ETS syntax/type/diagnostic tests
   runtime        Complete frontend runtime regression suite
-  plugin         Core, unions, any, functions, object-literal CMake groups
+  plugin         Core, unions, functions, object-literal interpreter groups
   func           Functional algorithms only
   brief          Run the name audit and four brief profiles; collect failures
 

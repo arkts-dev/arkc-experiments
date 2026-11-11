@@ -450,7 +450,7 @@ static bool CheckOverridenFieldInitialization(ir::ClassProperty *st, ir::ClassDe
 static void CheckOverridenField(ir::ClassProperty *st, ETSChecker *checker, ir::ClassDefinition *classDef)
 {
     auto *superType = classDef->Super()->TsType()->AsETSObjectType();
-    ES2PANDA_ASSERT(classDef->Super() != nullptr && superType != nullptr && !superType->IsGradual());
+    ES2PANDA_ASSERT(classDef->Super() != nullptr && superType != nullptr);
     varbinder::LocalVariable *propVar = nullptr;
     while (superType != nullptr) {
         propVar = superType->GetProperty(st->Id()->Name(), PropertySearchFlags::SEARCH_INSTANCE_FIELD);
@@ -2236,9 +2236,7 @@ checker::Type *ETSAnalyzer::GetSmartTypeForAssignment(ir::AssignmentExpression *
                                                       checker::Type *const leftType, checker::Type *const rightType,
                                                       ir::Expression *const relationNode) const
 {
-    auto isLazyImportObject =
-        leftType->IsETSObjectType() && leftType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::LAZY_IMPORT_OBJECT);
-    if (leftType->IsTypeError() || isLazyImportObject) {
+    if (leftType->IsTypeError()) {
         return rightType;
     }
 
@@ -2859,20 +2857,6 @@ static bool LambdaIsField(ir::CallExpression *expr)
     return me->PropVar() != nullptr;
 }
 
-static Signature *CreateRelaxedAnySyntheticCallSignature(ETSChecker *checker)
-{
-    auto *info = checker->CreateSignatureInfo();
-    info->minArgCount = 0;
-
-    auto *paramVar =
-        varbinder::Scope::CreateVar(checker->ProgramAllocator(), "args", varbinder::VariableFlags::NONE, nullptr);
-    paramVar->SetTsType(checker->CreateETSArrayType(checker->GlobalETSRelaxedAnyType(), false));
-    info->restVar = paramVar;
-    // owner is not set
-
-    return checker->CreateSignature(info, checker->GlobalETSRelaxedAnyType(), ir::ScriptFunctionFlags::NONE, false);
-}
-
 static checker::Signature *ResolveSignature(ETSChecker *checker, ir::CallExpression *expr, checker::Type *calleeType)
 {
     if (calleeType->IsETSExtensionFuncHelperType()) {
@@ -2893,15 +2877,8 @@ static checker::Signature *ResolveSignature(ETSChecker *checker, ir::CallExpress
         return signature;
     }
 
-    auto noSignatures = ArenaVector<checker::Signature *> {checker->Allocator()->Adapter()};
-    if (calleeType->IsETSRelaxedAnyType()) {
-        noSignatures.push_back(CreateRelaxedAnySyntheticCallSignature(checker));
-    }
-
     auto &signatures = expr->IsETSConstructorCall() ? calleeType->AsETSObjectType()->ConstructSignatures()
-                       : calleeType->IsETSRelaxedAnyType()
-                           ? noSignatures
-                           : calleeType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
+                                                    : calleeType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
 
     return checker->FirstMatchSignatures(signatures, expr);
 }
@@ -2967,7 +2944,7 @@ static Type *GetReturnType(ETSChecker *checker, ir::CallExpression *expr, Type *
     }
 
     if (!calleeType->IsETSFunctionType() && !expr->IsETSConstructorCall() &&
-        !calleeType->IsETSExtensionFuncHelperType() && !calleeType->IsETSRelaxedAnyType()) {
+        !calleeType->IsETSExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
         return checker->GlobalTypeError();
     }
@@ -3208,7 +3185,7 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     if (returnType->IsTypeError()) {
         return returnType;
     }
-    if (calleeType->IsETSArrowType() || calleeType->IsETSRelaxedAnyType()) {
+    if (calleeType->IsETSArrowType()) {
         expr->SetUncheckedType(
             checker->GuaranteedTypeForUncheckedCast(checker->GlobalETSAnyType(), expr->Signature()->ReturnType()));
     } else {
@@ -3588,10 +3565,6 @@ checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checke
         return checker->InvalidateType(expr);
     }
 
-    if (baseType->IsETSRelaxedAnyType()) {
-        return expr->AdjustType(checker, checker->GlobalETSRelaxedAnyType());
-    }
-
     if (baseType->IsETSArrayType()) {
         if (expr->Property()->AsIdentifier()->Name().Is("length")) {
             return expr->AdjustType(checker, checker->GlobalIntBuiltinType());
@@ -3677,21 +3650,6 @@ checker::Type *ETSAnalyzer::Check(ir::MemberExpression *expr) const
     }
 
     return ResolveMemberExpressionByBaseType(checker, baseType, expr);
-}
-
-checker::Type *ETSAnalyzer::CheckDynamic(ir::ObjectExpression *expr) const
-{
-    ETSChecker *checker = GetETSChecker();
-    for (ir::Expression *propExpr : expr->Properties()) {
-        ES2PANDA_ASSERT(propExpr->IsProperty());
-        ir::Property *prop = propExpr->AsProperty();
-        ir::Expression *value = prop->Value();
-        value->Check(checker);
-        ES2PANDA_ASSERT(value->TsType());
-    }
-
-    expr->SetTsType(expr->PreferredType());
-    return expr->PreferredType();
 }
 
 static bool ValidatePreferredType(ETSChecker *checker, ir::ObjectExpression *expr)
@@ -4954,12 +4912,6 @@ checker::Type *ETSAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
                                                       ? importDecl->Parent()->AsETSModule()->Scope()->AsGlobalScope()
                                                       : checker->VarBinder()->GetScope()->AsGlobalScope());
 
-    if (importDecl->IsPureDynamic()) {
-        auto *type = checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier())->AsETSObjectType();
-        checker->SetrModuleObjectTsType(st->Local(), type);
-        return type;
-    }
-
     return checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier());
 }
 
@@ -6123,13 +6075,11 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     auto *interfaceType = stmtType->AsETSObjectType();
     checker->CheckInterfaceAnnotations(st);
 
-    if (!interfaceType->IsGradual()) {
-        interfaceType->SetSuperType(checker->GlobalETSObjectType());
-    }
+    interfaceType->SetSuperType(checker->GlobalETSObjectType());
+
     checker->CheckInvokeMethodsLegitimacy(interfaceType);
 
     st->SetTsType(stmtType);  // NOTE(vpukhov): #31391
-    checker->CheckDynamicInheritanceAndImplement(interfaceType->AsETSObjectType());
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_INTERFACE, interfaceType);
 

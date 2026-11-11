@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_IR_ETS_MODULE_H
 #define ES2PANDA_IR_ETS_MODULE_H
 
-#include "util/language.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/annotationAllowed.h"
 #include "ir/expressions/identifier.h"
@@ -39,8 +38,7 @@ enum class ModuleFlag : uint32_t {
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::ModuleFlag> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::ModuleFlag> : std::true_type {};
 
 namespace ark::es2panda::ir {
 
@@ -48,11 +46,10 @@ class ETSModule : public AnnotationAllowed<BlockStatement> {
 public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit ETSModule(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList, Identifier *ident,
-                       ModuleFlag flag, Language lang, parser::Program *program)
+                       ModuleFlag flag, parser::Program *program)
         : AnnotationAllowed<BlockStatement>(allocator, std::move(statementList)),
           ident_(ident),
           flag_(flag),
-          lang_(lang),
           program_(program)
     {
         SetType(AstNodeType::ETS_MODULE);
@@ -86,11 +83,6 @@ public:
     const ir::ClassDefinition *GlobalClass() const
     {
         return GetHistoryNodeAs<ETSModule>()->globalClass_;
-    }
-
-    [[nodiscard]] es2panda::Language Language() const noexcept
-    {
-        return GetHistoryNodeAs<ETSModule>()->lang_;
     }
 
     ir::ClassDefinition *GlobalClass()
@@ -159,7 +151,6 @@ private:
 
     Identifier *ident_;
     ModuleFlag flag_;
-    es2panda::Language lang_;
     parser::Program *program_;
     ir::ClassDefinition *globalClass_ {};
 };

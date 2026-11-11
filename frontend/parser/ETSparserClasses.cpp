@@ -27,7 +27,6 @@
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"
 #include "util/helpers.h"
-#include "util/language.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/ETSBinder.h"
 #include "lexer/lexer.h"
@@ -857,8 +856,7 @@ ir::TSInterfaceDeclaration *ETSParser::ParseInterfaceBody(ir::Identifier *name, 
     const auto isExternal = IsExternal();
     auto *interfaceDecl = AllocNode<ir::TSInterfaceDeclaration>(
         Allocator(), std::move(extends),
-        ir::TSInterfaceDeclaration::ConstructorData {name, typeParamDecl, body, isStatic, isExternal,
-                                                     GetContext().GetLanguage()});
+        ir::TSInterfaceDeclaration::ConstructorData {name, typeParamDecl, body, isStatic, isExternal});
 
     Lexer()->NextToken();
     GetContext().Status() &= ~ParserStatus::ALLOW_THIS_TYPE;
@@ -928,9 +926,9 @@ ir::ClassDefinition *ETSParser::ParseClassDefinition(ir::ClassDefinitionModifier
         std::tie(ctor, properties, bodyRange) = ParseClassBody(modifiers, flags);
     }
 
-    auto *classDefinition = AllocNode<ir::ClassDefinition>(
-        Allocator(), identNode, typeParamDecl, superTypeParams, std::move(implements), ctor, superClass,
-        std::move(properties), modifiers, flags, GetContext().GetLanguage());
+    auto *classDefinition =
+        AllocNode<ir::ClassDefinition>(Allocator(), identNode, typeParamDecl, superTypeParams, std::move(implements),
+                                       ctor, superClass, std::move(properties), modifiers, flags);
     ES2PANDA_ASSERT(classDefinition != nullptr);
 
     classDefinition->SetRange(bodyRange);
@@ -1198,8 +1196,8 @@ ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, i
     }
 
     auto *func = AllocNode<ir::ScriptFunction>(
-        Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), functionContext.Flags(), flags,
-                                                             GetContext().GetLanguage()});
+        Allocator(),
+        ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), functionContext.Flags(), flags});
     ES2PANDA_ASSERT(func != nullptr);
     if ((flags & ir::ModifierFlags::STATIC) == 0 && (flags & ir::ModifierFlags::DEFAULT) == 0 && body == nullptr) {
         func->AddModifier(ir::ModifierFlags::ABSTRACT);

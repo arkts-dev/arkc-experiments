@@ -1133,12 +1133,7 @@ void ETSObjectType::IsSupertypeOf(TypeRelation *relation, Type *source)
     }
 
     auto const sourceObj = source->AsETSObjectType();
-    if (IsGradual() != sourceObj->IsGradual()) {
-        relation->Result(false);
-        return;
-    }
     // #23072 - superType_ of the current object is not intialized in recursive generics
-    // NOTE(dslynko, #32028): JSValue should not be ETSObjectType
     if (GetConstOriginalBaseType() == checker->GlobalETSAnyType()) {  // Fastpath, all objects are subtypes of Any
         relation->Result(true);
         return;
@@ -1695,11 +1690,6 @@ const ArenaVector<ETSObjectType *> &ETSObjectType::ReExports() const
 
 util::StringView ETSObjectType::AssemblerName() const
 {
-    if (IsGradual()) {
-        // We need to emit "Any" as the closest common ancestor between "Object" and "JSValue"
-        //  in order to avoid generation of "JSValue" in bytecode in signatures or instructions.
-        return compiler::Signatures::ANY_ASSEMBLY_TYPE;
-    }
     return internalName_;
 }
 

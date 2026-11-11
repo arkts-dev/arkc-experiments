@@ -92,11 +92,6 @@ public:
         return inputFile_.GetValue();
     }
 
-    bool IsDynamic() const
-    {
-        return extension_ != ScriptExtension::ETS;
-    }
-
     const std::array<bool, gen::ast_verifier::COUNT> &GetAstVerifierWarnings() const
     {
         return verifierWarnings_;

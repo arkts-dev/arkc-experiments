@@ -55,7 +55,7 @@ static bool OptimizeBytecode(ark::pandasm::Program *prog, const std::string &out
     // Set default value instead of maximum set in ark::bytecodeopt::SetCompilerOptions()
     ark::compiler::CompilerLogger::Init({"all"});
     ark::compiler::g_options.SetCompilerMaxBytecodeSize(ark::compiler::g_options.GetCompilerMaxBytecodeSize());
-    return ark::bytecodeopt::OptimizeBytecode(prog, &maps, output, options.IsDynamic(), true);
+    return ark::bytecodeopt::OptimizeBytecode(prog, &maps, output, false, true);
 }
 #endif
 

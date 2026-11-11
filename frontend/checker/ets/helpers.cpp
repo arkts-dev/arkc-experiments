@@ -1944,12 +1944,9 @@ void ETSChecker::BindingsModuleObjectAddProperty(checker::ETSObjectType *moduleO
         if (!node->IsValidInCurrentPhase()) {
             continue;
         }
-        auto isFromDynamicDefaultImport =
-            (node->IsDefaultExported() && var->HasFlag(varbinder::VariableFlags::DYNAMIC));
         auto isReExportDefault = node->IsDefaultExported() && !importDecl->Specifiers().empty() &&
                                  !importDecl->Specifiers()[0]->IsImportNamespaceSpecifier();
-        if ((node->IsExported() || isFromDynamicDefaultImport || node->HasExportAlias() || isReExportDefault) &&
-            foundInSpecifiers) {
+        if ((node->IsExported() || node->HasExportAlias() || isReExportDefault) && foundInSpecifiers) {
             if (node->IsMethodDefinition()) {
                 BuildExportedFunctionSignature(this, var);
             }

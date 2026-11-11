@@ -390,8 +390,7 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
     auto *classDef = AllocNode<ir::ClassDefinition>(
         Allocator(), ident,
         flags.isLocal ? baseClassDefinitionFlag | ir::ClassDefinitionModifiers::LOCAL : baseClassDefinitionFlag,
-        enumDecl->IsDeclare() ? ir::ModifierFlags::FINAL | ir::ModifierFlags::DECLARE : ir::ModifierFlags::FINAL,
-        enumDecl->Language());
+        enumDecl->IsDeclare() ? ir::ModifierFlags::FINAL | ir::ModifierFlags::DECLARE : ir::ModifierFlags::FINAL);
     classDef->SetAnnotations(std::move(enumDecl->Annotations()));
     classDef->SetSuper(superClass);
     auto *classDecl = AllocNode<ir::ClassDeclaration>(classDef, Allocator());
@@ -435,7 +434,7 @@ void EnumLoweringPhase::CreateCCtorForEnumClass(ir::ClassDefinition *const enumC
         Allocator(),
         ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
                                                 ir::ScriptFunctionFlags::STATIC_BLOCK | ir::ScriptFunctionFlags::HIDDEN,
-                                                ir::ModifierFlags::STATIC, Language(Language::Id::ETS)});
+                                                ir::ModifierFlags::STATIC});
 
     ES2PANDA_ASSERT(func != nullptr);
     func->SetIdent(id);
@@ -489,11 +488,10 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 
     auto *func = AllocNode<ir::ScriptFunction>(
         Allocator(),
-        ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
-                                                scriptFlags,  // CC-OFF(G.FMT.02) project code style
-                                                ir::ModifierFlags::CONSTRUCTOR |
-                                                    ir::ModifierFlags::PRIVATE,  // CC-OFF(G.FMT.02) project code style
-                                                Language(Language::Id::ETS)});   // CC-OFF(G.FMT.02) project code style
+        ir::ScriptFunction::ScriptFunctionData {
+            body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
+            scriptFlags,                                                    // CC-OFF(G.FMT.02) project code style
+            ir::ModifierFlags::CONSTRUCTOR | ir::ModifierFlags::PRIVATE});  // CC-OFF(G.FMT.02) project code style
 
     func->SetIdent(AllocNode<ir::Identifier>("constructor", Allocator()));
 

@@ -24,7 +24,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/classDeclaration.h"
-#include "util/language.h"
 #include "util/nameMangler.h"
 
 namespace ark::es2panda::ir {
@@ -58,7 +57,7 @@ enum class ClassDefinitionModifiers : uint32_t {
     NUMERIC_ENUM_TRANSFORMED = 1U << 15U,
     FROM_STRUCT = 1U << 16U,
     FUNCTIONAL_REFERENCE = 1U << 17U,
-    LAZY_IMPORT_OBJECT_CLASS = 1U << 18U,
+    // Bit 18 is retired.
     INIT_IN_CCTOR = 1U << 19U,
     DECLARATION_ID_REQUIRED = DECLARATION | ID_REQUIRED,
     ETS_MODULE = NAMESPACE_TRANSFORMED | GLOBAL
@@ -67,8 +66,7 @@ enum class ClassDefinitionModifiers : uint32_t {
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::ClassDefinitionModifiers> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::ClassDefinitionModifiers> : std::true_type {};
 
 namespace ark::es2panda::ir {
 
@@ -84,7 +82,7 @@ public:
                              TSTypeParameterInstantiation *superTypeParams,
                              ArenaVector<TSClassImplements *> &&implements, MethodDefinition *ctor,
                              Expression *superClass, ArenaVector<AstNode *> &&body, ClassDefinitionModifiers modifiers,
-                             ModifierFlags flags, Language lang)
+                             ModifierFlags flags)
         : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
           ident_(ident),
           typeParams_(typeParams),
@@ -94,7 +92,6 @@ public:
           superClass_(superClass),
           body_(std::move(body)),
           modifiers_(modifiers),
-          lang_(lang),
           capturedVars_(body_.get_allocator()),
           localVariableIsNeeded_(body_.get_allocator()),
           localIndex_(classCounter_++),
@@ -104,13 +101,12 @@ public:
     }
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ArenaVector<AstNode *> &&body,
-                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang)
+                             ClassDefinitionModifiers modifiers, ModifierFlags flags)
         : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
           ident_(ident),
           implements_(allocator->Adapter()),
           body_(std::move(body)),
           modifiers_(modifiers),
-          lang_(lang),
           capturedVars_(allocator->Adapter()),
           localVariableIsNeeded_(allocator->Adapter()),
           localIndex_(classCounter_++),
@@ -120,13 +116,12 @@ public:
     }
 
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ClassDefinitionModifiers modifiers,
-                             ModifierFlags flags, Language lang)
+                             ModifierFlags flags)
         : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
           ident_(ident),
           implements_(allocator->Adapter()),
           body_(allocator->Adapter()),
           modifiers_(modifiers),
-          lang_(lang),
           capturedVars_(allocator->Adapter()),
           localVariableIsNeeded_(allocator->Adapter()),
           localIndex_(classCounter_++),
@@ -245,11 +240,6 @@ public:
         return (Modifiers() & ClassDefinitionModifiers::NAMESPACE_TRANSFORMED) != 0;
     }
 
-    [[nodiscard]] bool IsLazyImportObjectClass() const noexcept
-    {
-        return (Modifiers() & ClassDefinitionModifiers::LAZY_IMPORT_OBJECT_CLASS) != 0;
-    }
-
     [[nodiscard]] bool IsFromStruct() const noexcept
     {
         return (Modifiers() & ClassDefinitionModifiers::FROM_STRUCT) != 0;
@@ -268,11 +258,6 @@ public:
     [[nodiscard]] bool IsFromLambda() const noexcept
     {
         return Ident()->Name().StartsWith(util::LAMBDA_CLASS_PREFIX);
-    }
-
-    [[nodiscard]] es2panda::Language Language() const noexcept
-    {
-        return GetHistoryNodeAs<ClassDefinition>()->lang_;
     }
 
     void SetGlobalInitialized() noexcept
@@ -298,11 +283,6 @@ public:
     void SetNamespaceTransformed() noexcept
     {
         AddClassModifiers(ClassDefinitionModifiers::NAMESPACE_TRANSFORMED);
-    }
-
-    void SetLazyImportObjectClass() noexcept
-    {
-        AddClassModifiers(ClassDefinitionModifiers::LAZY_IMPORT_OBJECT_CLASS);
     }
 
     void SetFromStructModifier() noexcept
@@ -514,7 +494,6 @@ public:
     void SetInternalName(util::StringView internalName);
 
 protected:
-
     void AddClassModifiers(ClassDefinitionModifiers const flags) noexcept
     {
         if (!All(Modifiers(), flags)) {
@@ -559,7 +538,6 @@ private:
     EPtr<Expression> superClass_ {};
     ArenaVector<AstNode *> body_;
     ClassDefinitionModifiers modifiers_;
-    es2panda::Language lang_;
     ArenaSet<varbinder::Variable *> capturedVars_;
     ArenaSet<varbinder::Variable *> localVariableIsNeeded_;
     EPtr<TSEnumDeclaration> origEnumDecl_ {};

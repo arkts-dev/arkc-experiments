@@ -540,11 +540,6 @@ static void CastTupleElementFromClassMemberType(checker::ETSChecker *checker,
 
 checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, checker::Type *baseType)
 {
-    if (baseType->IsETSRelaxedAnyType()) {
-        Property()->Check(checker);
-        return checker->GlobalETSRelaxedAnyType();
-    }
-
     if (baseType->IsETSArrayType()) {
         auto *dflt = baseType->AsETSArrayType()->ElementType();
         if (!checker->ValidateArrayIndex(property_)) {

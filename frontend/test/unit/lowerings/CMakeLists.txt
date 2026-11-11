@@ -34,10 +34,6 @@ if (NOT PANDA_ENABLE_ADDRESS_SANITIZER)
     )
 endif()
 
-ets2panda_add_gtest(relaxed_any_lowering_test
-    CPP_SOURCES relaxed_any_lowering.cpp
-)
-
 # ets2panda_add_gtest(convert_primitive_cast_method_call
 #     CPP_SOURCES convert_primitive_cast_method_call.cpp
 # )

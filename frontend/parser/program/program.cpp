@@ -58,16 +58,12 @@ Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, 
         default:
             textView = importInfo_.Data().DataFor<CacheType::SOURCES>();
     }
-    bool isDynamic = importInfo_.Lang() != Language::Id::ETS;
-    es2panda::SourceFile sf {importInfo_.TextSource(), textView, importInfo_.ResolvedSource(), false, isDynamic};
+    es2panda::SourceFile sf {importInfo_.TextSource(), textView, importInfo_.ResolvedSource(), false};
     SetSource(sf);
 }
 
 std::string Program::RelativeFilePath(const public_lib::Context *context) const
 {
-    if (importInfo_.Lang() != Language::Id::ETS) {
-        return std::string {importInfo_.TextSource()};
-    }
     if (!Is<util::ModuleKind::MODULE>()) {
         return std::string {ModuleName()};
     }
@@ -79,9 +75,6 @@ std::string Program::RelativeFilePath(const public_lib::Context *context) const
 
 std::optional<std::string> Program::TryRelativeFilePathViaArkTsPaths(const public_lib::Context *context) const
 {
-    if (importInfo_.Lang() != Language::Id::ETS) {
-        return std::nullopt;
-    }
     if (!Is<util::ModuleKind::MODULE>()) {
         return std::nullopt;
     }

@@ -16,10 +16,8 @@
 #include "arktsconfig.h"
 #include "importPathManager.h"
 #include "libarkbase/os/filesystem.h"
-#include "util/language.h"
 #include "util/diagnosticEngine.h"
 #include "util/path.h"
-#include "generated/signatures.h"
 #include "util/helpers.h"
 
 #include <fstream>
@@ -218,15 +216,6 @@ ArkTsConfig::DependenciesLookupResult ArkTsConfig::FindInDependencies(std::strin
     return std::nullopt;
 }
 
-static std::string ValidLanguages()
-{
-    JsonArrayBuilder builder;
-    for (auto &l : Language::All()) {
-        builder.Add(l.ToString());
-    }
-    return std::move(builder).Build();
-}
-
 bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, PathsMap &pathsMap, const std::string &baseUrl)
 {
     // Paths semantic should be simplified #23246
@@ -268,15 +257,6 @@ static constexpr auto ALIAS = "alias";        // CC-OFF(G.NAM.03-CPP) project co
 static constexpr auto SOURCEFILEPATH = "sourceFilePath";
 static constexpr auto MAIN_FILE = "mainFile";
 
-static void ParseLanguage(const std::string *langValue, std::optional<Language> &lang)
-{
-    if (langValue != nullptr) {
-        lang = Language::FromString(*langValue);
-    } else {
-        lang = Language {Language::Id::ETS};
-    }
-}
-
 static std::string MakeAbsolutePath(const std::string &path, const std::string &base)
 {
     return IsAbsolute(path) ? ark::os::GetAbsolutePath(path) : MakeAbsolute(path, base);
@@ -297,37 +277,23 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     }
 
     auto langValue = data->get()->GetValue<JsonObject::StringT>(LANGUAGE);
-    std::optional<Language> lang = std::nullopt;
-    ParseLanguage(langValue, lang);
-    const auto &diagParams = util::DiagnosticMessageParams {LANGUAGE, key, ValidLanguages()};
-    if (!Check(lang != std::nullopt && lang->IsValid(), diagnostic::INVALID_LANGUAGE, diagParams)) {
-        return false;
-    }
-
-    auto isSupportLang = compiler::Signatures::Dynamic::IsSupported(*lang);
-    if (lang->IsDynamic() && !Check(isSupportLang, diagnostic::UNSUPPORTED_LANGUAGE_FOR_INTEROP, {lang->ToString()})) {
+    const auto &diagParams = util::DiagnosticMessageParams {LANGUAGE, key, "[ets]"};
+    if (!Check(langValue == nullptr || *langValue == "ets", diagnostic::INVALID_LANGUAGE, diagParams)) {
         return false;
     }
 
     auto ohmUrl = data->get()->GetValue<JsonObject::StringT>(OHM_URL);
-    if (ohmUrl == nullptr && lang && lang->IsDynamic()) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::NO_OHMURL, util::DiagnosticMessageParams {key});
-    }
     std::string ohmUrlValue = (ohmUrl == nullptr) ? "" : *ohmUrl;
 
     auto pathValue = data->get()->GetValue<JsonObject::StringT>(PATH);
     std::string normalizedPath {};
-    // NOTE(itrubachev): path in dependencies must be mandatory. Need to fix interop tests
     if (pathValue != nullptr) {
         normalizedPath = MakeAbsolutePath(*pathValue, baseUrl_);
         if (!Check(ark::os::IsFileExists(normalizedPath), diagnostic::INVALID_PATH, {normalizedPath, key, baseUrl_})) {
             return false;
         }
     } else {
-        // NOTE(itrubachev): path in dependencies must be mandatory. Now it can be not specified only for interop
-        if (!Check(lang && lang->IsDynamic(), diagnostic::INVALID_PATH, {key})) {
-            return false;
-        }
+        return Check(false, diagnostic::INVALID_PATH, {key});
     }
 
     auto mainFile = data->get()->GetValue<JsonObject::StringT>(MAIN_FILE);
@@ -339,9 +305,8 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
         sourcePath = MakeAbsolutePath(*sourcePathValue, baseUrl_);
     }
     std::vector<std::string> aliases = ParseStringArray(data, ALIAS);
-    auto res =
-        dependenciesMap.insert({key, ArkTsConfig::ExternalModuleData(*lang, normalizedPath, sourcePath, ohmUrlValue,
-                                                                     mainFilevalue, std::move(aliases))});
+    auto res = dependenciesMap.insert({key, ArkTsConfig::ExternalModuleData(normalizedPath, sourcePath, ohmUrlValue,
+                                                                            mainFilevalue, std::move(aliases))});
     return Check(res.second, diagnostic::DUPLICATED_DEPENDENCIES, {normalizedPath, key});
 }
 
@@ -658,27 +623,18 @@ std::optional<std::string> ArkTsConfig::TryResolveWithDependencyAliases(std::str
     return std::nullopt;
 }
 
-std::optional<std::string> ArkTsConfig::ResolvePath(std::string_view path, bool isDynamic) const
+std::optional<std::string> ArkTsConfig::ResolvePath(std::string_view path) const
 {
     std::optional<std::string> result = TryResolveWithDependencies(path);
     if (result) {
         return result;
     }
 
-    if (isDynamic) {
-        result = TryResolveWithDependencyAliases(path);
-        if (result) {
-            return result;
-        }
-        result = TryResolveWithPaths(path);
-    } else {
-        result = TryResolveWithPaths(path);
-        if (result) {
-            return result;
-        }
-        // not sure whether it is needed at all
-        result = TryResolveWithDependencyAliases(path);
+    result = TryResolveWithPaths(path);
+    if (result) {
+        return result;
     }
+    result = TryResolveWithDependencyAliases(path);
     return result;
 }
 

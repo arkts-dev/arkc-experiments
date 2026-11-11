@@ -185,8 +185,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
         ctx->Allocator(),
         ir::ScriptFunction::ScriptFunctionData {
             ctx->GetChecker()->AsETSChecker()->CreateGetterOrSetterBodyForOptional(isSetter, isOptional && !isDeclare),
-            std::move(signature), scriptFunctionFlags, flags,
-            classScope->Node()->AsTSInterfaceDeclaration()->Language()});
+            std::move(signature), scriptFunctionFlags, flags});
 
     func->SetRange(field->Range());
 

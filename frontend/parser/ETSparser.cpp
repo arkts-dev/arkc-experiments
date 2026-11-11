@@ -43,7 +43,6 @@
 #include "parser/parserStatusContext.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
-#include "util/language.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/ETSBinder.h"
 #include "lexer/lexer.h"
@@ -187,8 +186,8 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     etsnolintParser.ApplyETSNolintsToStatements(statements);
 
     auto ident = AllocNode<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, Allocator());
-    auto *etsModule = AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT,
-                                               GetContext().GetLanguage(), GetProgram());
+    auto *etsModule =
+        AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT, GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
     etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
     for (auto topLevelStatement : topLevelStatements) {
@@ -238,7 +237,6 @@ void ETSParser::ParseInSimultMode()
 
     SetProgram(Context()->parserProgram);
     GetContext().SetProgram(Context()->parserProgram);
-    GetContext().SetLanguage(ToLanguage(Context()->parserProgram->Extension()));
 
     // NOTE(dkofanov): direct-sources to be removed.
     std::vector<parser::Program *> directImportsFromMainSource {};
@@ -266,14 +264,9 @@ void ETSParser::ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElem
     ES2PANDA_ASSERT(!notParsedElement->isParsed);
     notParsedElement->isParsed = true;
 
-    const auto &data = notParsedElement->program->GetImportInfo();
     ES2PANDA_ASSERT(notParsedElement->program != GetGlobalProgram());
-    ES2PANDA_ASSERT(data.Lang() != Language::Id::COUNT);
-    auto preservedLang = GetContext().SetLanguage(data.Lang());
 
     ParseSource(notParsedElement->program);
-
-    GetContext().SetLanguage(preservedLang);
 }
 
 void ETSParser::ParseSource(parser::Program *program)
@@ -376,8 +369,7 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
     ir::ScriptFunctionFlags funcFlags =
         isDeclare ? (functionContext.Flags() | ir::ScriptFunctionFlags::EXTERNAL) : functionContext.Flags();
     auto *funcNode = AllocNode<ir::ScriptFunction>(
-        Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), funcFlags, mFlags,
-                                                             GetContext().GetLanguage()});
+        Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), funcFlags, mFlags});
     ES2PANDA_ASSERT(funcNode != nullptr);
     funcNode->SetRange({startLoc, endLoc});
     // clang-format on

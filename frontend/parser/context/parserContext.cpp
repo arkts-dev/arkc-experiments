@@ -18,12 +18,7 @@
 
 namespace ark::es2panda::parser {
 
-ParserContext::ParserContext(const Program *program, ParserStatus status)
-    : program_(program),
-      status_(status),
-      lang_(program != nullptr ? ToLanguage(program->Extension()) : Language::Id::COUNT)
-{
-}
+ParserContext::ParserContext(const Program *program, ParserStatus status) : program_(program), status_(status) {}
 
 const ParserContext *ParserContext::FindLabel(const util::StringView &label) const
 {

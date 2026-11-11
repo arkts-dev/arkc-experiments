@@ -62,13 +62,8 @@ SourceFile::SourceFile(std::string_view fn, std::string_view s, bool m, std::str
 {
 }
 
-SourceFile::SourceFile(std::string_view fn, std::string_view s, std::string_view rp, bool m, bool d)
-    : filePath(fn),
-      fileFolder(DirName(fn)),
-      source(s),
-      resolvedPath(DirName(rp)),
-      isModule(m),
-      isDeclForDynamicStaticInterop(d)
+SourceFile::SourceFile(std::string_view fn, std::string_view s, std::string_view rp, bool m)
+    : filePath(fn), fileFolder(DirName(fn)), source(s), resolvedPath(DirName(rp)), isModule(m)
 {
 }
 

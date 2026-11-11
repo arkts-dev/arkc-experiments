@@ -23,7 +23,6 @@ namespace ark::es2panda::checker {
 class Signature;
 }
 
-
 namespace ark::es2panda::compiler {
 
 class VReg;
@@ -43,7 +42,6 @@ public:
 #undef DECLARE_ETSCOMPILER_COMPILE_METHOD
 
 private:
-    void GetDynamicNameParts(const ir::CallExpression *expr, ArenaVector<util::StringView> &parts) const;
     void CompileCastPrimitives(const ir::Expression *expr, checker::Type const *targetType) const;
     void CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const;
     void EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg, checker::Signature *signature) const;

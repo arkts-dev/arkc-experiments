@@ -1142,7 +1142,7 @@ void UpdateDeclarationFromSignature(ETSChecker *checker, ir::CallExpression *exp
 
     auto signatureVar = callIdentifier->Variable();
     if (signatureVar == nullptr || !signatureVar->HasFlag(varbinder::VariableFlags::METHOD) ||
-        !signature->HasFunction() || signature->Function()->IsDynamic()) {
+        !signature->HasFunction()) {
         return;
     }
 

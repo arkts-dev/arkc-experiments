@@ -24,7 +24,6 @@
 #include <vector>
 #include "util/diagnostic.h"
 #include "generated/options.h"
-#include "util/language.h"
 
 namespace ark::es2panda::ir {
 class AstNode;
@@ -69,27 +68,11 @@ enum class CompilationMode {
     SIMULTANEOUS_INCREMENTAL,
 };
 // CC-OFFNXT(G.FUD.06) switch-case, ODR
-inline Language ToLanguage(ScriptExtension ext)
-{
-    switch (ext) {
-        case ScriptExtension::JS:
-            return Language(Language::Id::JS);
-        case ScriptExtension::TS:
-            return Language(Language::Id::TS);
-        case ScriptExtension::AS:
-            return Language(Language::Id::AS);
-        case ScriptExtension::ETS:
-            return Language(Language::Id::ETS);
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
 struct SourceFile {
     SourceFile(std::string_view fn, std::string_view s);
     SourceFile(std::string_view fn, std::string_view s, bool m);
     SourceFile(std::string_view fn, std::string_view s, bool m, std::string_view d);
-    SourceFile(std::string_view fn, std::string_view s, std::string_view rp, bool m, bool d);
+    SourceFile(std::string_view fn, std::string_view s, std::string_view rp, bool m);
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     std::string_view filePath {};
@@ -97,8 +80,6 @@ struct SourceFile {
     std::string_view source {};
     std::string_view resolvedPath {};
     bool isModule {};
-    // NOTE(dkofanov): Should be aligned with 'Program::moduleInfo_'.
-    bool isDeclForDynamicStaticInterop {};
     std::string_view dest {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };

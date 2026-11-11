@@ -58,7 +58,7 @@ enum class GlobalTypeId : std::size_t {
     ETS_UNDEFINED,
     ETS_UNION_UNDEFINED_NULL,
     ETS_ANY,
-    ETS_RELAXED_ANY,
+    RESERVED_ETS_TYPE_1,  // Retired type ID; keep subsequent public enum values stable.
     ETS_NEVER,
     ETS_UNION_UNDEFINED_NULL_OBJECT,
     ETS_BOOLEAN_BUILTIN,
@@ -248,7 +248,6 @@ public:
     Type *GlobalETSNullType();
     Type *GlobalETSUndefinedType();
     Type *GlobalETSAnyType();
-    Type *GlobalETSRelaxedAnyType();
     Type *GlobalETSNeverType();
     Type *GlobalETSUnionUndefinedNull();
     Type *GlobalETSUnionUndefinedNullObject();

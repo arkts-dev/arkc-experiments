@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_UTIL_IMPORT_PATH_MANAGER_H
 #define ES2PANDA_UTIL_IMPORT_PATH_MANAGER_H
 
-#include "language.h"
 #if defined PANDA_TARGET_MOBILE
 #define USE_UNIX_SYSCALL
 #endif
@@ -95,9 +94,7 @@ struct ModuleInfo {
     ModuleKind kind {};
     // NOTE(dkofanov): Should be refactored and aligned with 'ModuleKind' and
     // 'Program::MaybeTransformToDeclarationModule'.
-    bool isDeclForDynamicStaticInterop {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
-    Language lang = Language(Language::Id::ETS);
 };
 
 class ImportPathManager;
@@ -107,9 +104,7 @@ private:
     static constexpr std::string_view ABC_SUFFIX = ".abc";
 
 public:
-    // NOTE(dkofanov): 'lang' and 'isExternalModule' are to be reduced.
-    ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, Language::Id lang = Language::Id::ETS,
-               bool isExternalModule = false);
+    ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, bool isExternalModule = false);
     ImportInfo() = default;
     ImportInfo(const ImportInfo &other);
     const ImportInfo &operator=(const ImportInfo &other);  // NOLINT(misc-unconventional-assign-operator)
@@ -132,7 +127,6 @@ public:
 
     bool PointsToPackage() const
     {
-        // External-library check is intended to avoid interpreting dynamic-path as directory.
         return !ResolvedPathIsVirtual() && ark::os::file::File::IsDirectory(std::string(resolvedSource_));
     }
 
@@ -208,17 +202,11 @@ private:
 
     // NOTE(dkofanov): #32416 These fields should be refactored:
     const ArkTsConfig::ExternalModuleData *extModuleData_ {};
-    Language::Id lang_ {Language::Id::ETS};
 
     // NOTE(dkofanov): #32416 These interfaces are deprecated:
 public:
     std::string_view DeclPath() const;
     bool HasSpecifiedDeclPath() const;
-
-    auto Lang() const
-    {
-        return lang_;
-    }
 
     friend ImportPathManager;
 };
@@ -291,10 +279,8 @@ public:
 
     parser::Program *IntroduceStdlibImportProgram(std::string &&contents);
 
-
     parser::Program *SearchResolved(const ImportInfo &importInfo) const;
     void RemoveProgramFromResolvedSources(ArenaString filename);
-
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *FindOrIntroduceProgram(std::string_view absolutePath);
@@ -343,9 +329,6 @@ private:
     void SetupGlobalProgram(public_lib::Context *ctx);
 
     struct ResolvedPathRes {
-        // On successfull resolving, 2 variants are possible:
-        // `resolvedPath` is a module-path - if dynamic path was resolved;
-        // `resolvedPath` is a realpath - if static path was resolved.
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
         std::string resolvedPath;
         bool resolvedIsExternalModule {false};
@@ -358,7 +341,6 @@ private:
     std::string TryMatchDependencies(std::string_view fixedPath) const;
     ResolvedPathRes TryResolvePath(std::string resolvedPathPrototype) const;
     void TryMatchStaticResolvedPath(ResolvedPathRes *result) const;
-    void TryMatchDynamicResolvedPath(ResolvedPathRes *result) const;
     bool DeclarationIsInCache(ImportInfo &importInfo);
 
     template <ModuleKind KIND, typename VarBinderT = void>
@@ -399,7 +381,6 @@ private:
 
     std::string_view pathDelimiter_ {ark::os::file::File::GetPathDelim()};
     mutable lexer::SourcePosition srcPos_ {};
-    bool isDynamic_ = false;
     std::unordered_set<std::string> processedAbcFiles_;
 
     FileDependenciesMap fileDependencies_;

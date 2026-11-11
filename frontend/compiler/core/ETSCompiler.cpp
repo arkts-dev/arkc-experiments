@@ -232,18 +232,10 @@ void ETSCompiler::Compile(const ir::ETSNewClassInstanceExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
 
-    if (expr->TsType()->IsETSAnyType()) {
-        compiler::RegScope rs(etsg);
-        auto objReg = etsg->AllocReg();
-        expr->GetTypeRef()->Compile(etsg);
-        etsg->StoreAccumulator(expr->GetTypeRef(), objReg);
-        etsg->CallAnyNew(expr, Span<ir::Expression const *const>(expr->GetArguments()), objReg);
-    } else {
-        auto *nonConstExpr = const_cast<ir::ETSNewClassInstanceExpression *>(expr);
-        ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), nonConstExpr,
-                             expr->Signature(), nonConstExpr->GetArguments());
-        etsg->InitObject(expr, expr->Signature(), expr->GetArguments());
-    }
+    auto *nonConstExpr = const_cast<ir::ETSNewClassInstanceExpression *>(expr);
+    ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), nonConstExpr,
+                         expr->Signature(), nonConstExpr->GetArguments());
+    etsg->InitObject(expr, expr->Signature(), expr->GetArguments());
     etsg->SetAccumulatorType(expr->TsType());
 }
 
@@ -942,45 +934,9 @@ bool ETSCompiler::HandleStaticProperties(const ir::MemberExpression *expr, ETSGe
     return false;
 }
 
-void ETSCompiler::Compile(const ir::ObjectExpression *expr) const
+void ETSCompiler::Compile([[maybe_unused]] const ir::ObjectExpression *expr) const
 {
-    ETSGen *etsg = GetETSGen();
-    compiler::RegScope rs {etsg};
-    compiler::VReg objReg = etsg->AllocReg();
-
-    auto alloc = const_cast<checker::ETSChecker *>(etsg->Checker())->Allocator();  // #31970
-    auto *signatureInfo = alloc->New<checker::SignatureInfo>(alloc);
-    auto *createObjSig = alloc->New<checker::Signature>(signatureInfo, nullptr, nullptr);
-    createObjSig->SetInternalName(compiler::Signatures::BUILTIN_JSRUNTIME_CREATE_OBJECT);
-    compiler::VReg dummyReg = compiler::VReg::RegStart();
-    etsg->CallDynamic(ETSGen::CallDynamicData {expr, dummyReg, dummyReg}, createObjSig,
-                      ArenaVector<ir::Expression *>(alloc->Adapter()));
-
-    etsg->SetAccumulatorType(expr->TsType());
-    etsg->StoreAccumulator(expr, objReg);
-
-    for (ir::Expression *propExpr : expr->Properties()) {
-        ES2PANDA_ASSERT(propExpr->IsProperty());
-        ir::Property *prop = propExpr->AsProperty();
-        ir::Expression *key = prop->Key();
-        ir::Expression *value = prop->Value();
-
-        util::StringView pname;
-        if (key->IsStringLiteral()) {
-            pname = key->AsStringLiteral()->Str();
-        } else if (key->IsIdentifier()) {
-            pname = key->AsIdentifier()->Name();
-        } else {
-            ES2PANDA_UNREACHABLE();
-        }
-
-        value->Compile(etsg);
-        etsg->ApplyConversion(value, key->TsType());
-        etsg->StoreProperty(expr, key->TsType(), objReg, etsg->FormClassPropReference(prop->Variable()));
-    }
-
-    etsg->LoadAccumulator(expr, objReg);
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
+    ES2PANDA_UNREACHABLE();
 }
 
 void ETSCompiler::Compile(const ir::SequenceExpression *expr) const
@@ -1521,19 +1477,6 @@ void ETSCompiler::CompileCastPrimitives(const ir::Expression *expr, checker::Typ
     etsg->SetAccumulatorType(targetType);
 }
 
-// NOTE(gogabr): will be needed once we forbid as conversions
-/*
-static void CastIfDynamic(ETSGen *etsg, ir::Expression const *expr, checker::TypeFlag typeFlag)
-{
-    // CC-OFFNXT(redundant_code[C++]) tmp code
-    if (checker::ETSChecker::TypeKind(expr->TsType()) == checker::TypeFlag::ETS_DYNAMIC_TYPE) {
-        etsg->CastDynamicToe(expr, typeFlag);
-        return;
-    }
-    ES2PANDA_UNREACHABLE();
-}
-*/
-
 void ETSCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const
 {
     ETSGen *etsg = GetETSGen();
@@ -1567,26 +1510,6 @@ void ETSCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
             etsg->CastToReftype(expr, targetType, expr->isUncheckedCast_);
             break;
         }
-        // NOTE(gogabr): will be needed once we forbid as conversion
-        /*
-        // CC-OFFNXT(redundant_code[C++]) tmp code
-        case checker::TypeFlag::DOUBLE:
-        case checker::TypeFlag::STRING:
-        case checker::TypeFlag::ETS_BOOLEAN: {
-            CastIfDynamic(etsg, expr->Expr(), targetType->TypeFlags());
-            break;  // no further conversion
-        }
-        case checker::TypeFlag::BYTE:
-        case checker::TypeFlag::SHORT:
-        case checker::TypeFlag::INT:
-        case checker::TypeFlag::LONG:
-        case checker::TypeFlag::FLOAT:
-        case checker::TypeFlag::CHAR: {
-            CastIfDynamic(etsg, expr->Expr(), targetType->TypeFlags());
-            CompileCastPrimitives(expr, targetType);
-            break;
-        }
-        */
         default: {
             CompileCastPrimitives(expr, targetType);
             break;

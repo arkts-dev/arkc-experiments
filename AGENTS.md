@@ -6,7 +6,7 @@ Build: `./setup.sh`, then `./build.sh`. Coverage is mandatory; keep the flags in
 
 ArkUI3 source workload and integration tooling live in `runtime/tests/arkui3/`. Downloaded dependencies, SDKs, build products and reports are ignored, under `runtime/third_party/`, `.venv/` and `build/`. Do not reintroduce source references to the original sibling repositories.
 
-Frontend coverage cleanup must retain both stackless and stackful modes, including their mode-specific branches and supporting code, even when the coverage workload leaves them uncovered.
+Frontend coverage cleanup must retain both stackless and stackful modes, binary metadata, and comparable selectively disabled or switchable features, including their mode-specific branches and supporting code, even when the coverage workload leaves them uncovered. Coverage is evidence, not feature-removal authority. Trace callers and workload provenance; an execution solely from a unit test does not establish production use. Document the compatibility impact of proposed feature removals.
 
 Frontend cleanup uses dependency batches: remove consumers, wiring and stale includes together, regenerate/build once, then run focused frontend and interpreter checks before committing. Periodically sweep touched files for unused includes. Finish every configure/object/library build before running language suites or apps; never rebuild or reconfigure concurrently with their execution. For frontend dead-code cleanup, do not run JIT or AOT tests, including final validation. CTS 7.0 runs in interpreter mode only. Do not use `./ci.sh`, `./test.sh full`, `./test.sh checker` (backend JIT/AOT), or mixed-mode Ninja aggregates for this cleanup; follow the interpreter-only commands in `README.md` under Frontend cleanup batches.
 

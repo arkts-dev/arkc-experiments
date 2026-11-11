@@ -26,7 +26,6 @@
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"
 #include "util/helpers.h"
-#include "util/language.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/ETSBinder.h"
 #include "lexer/lexer.h"
@@ -171,13 +170,11 @@ ir::TSEnumDeclaration *ETSParser::ParseEnumMembers(ir::Identifier *const key, co
     if (typeAnnotation == nullptr) {
         enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
             Allocator(), key, std::move(members),
-            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()},
-            GetContext().GetLanguage());
+            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()});
     } else {
         enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
             Allocator(), key, std::move(members),
-            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()}, typeAnnotation,
-            GetContext().GetLanguage());
+            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()}, typeAnnotation);
     }
 
     ES2PANDA_ASSERT(enumDeclaration != nullptr);

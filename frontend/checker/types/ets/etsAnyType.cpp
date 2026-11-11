@@ -14,11 +14,9 @@
  */
 
 #include "etsAnyType.h"
-#include <cstddef>
-
-#include "checker/ETSchecker.h"
-#include "checker/ets/conversion.h"
-#include "etsTypeParameter.h"
+#include "checker/types/typeRelation.h"
+#include "checker/types/ets/etsObjectType.h"
+#include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
 void ETSAnyType::Identical(TypeRelation *relation, Type *other)
@@ -69,7 +67,7 @@ void ETSAnyType::IsSupertypeOf(TypeRelation *relation, Type *source)
 
 void ETSAnyType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
-    ss << (IsRelaxed() ? compiler::Signatures::ANY : compiler::Signatures::ANY_TYPE_NAME);
+    ss << compiler::Signatures::ANY_TYPE_NAME;
 }
 
 void ETSAnyType::ToAssemblerType(std::stringstream &ss) const
@@ -90,6 +88,6 @@ void ETSAnyType::ToDebugInfoType(std::stringstream &ss) const
 Type *ETSAnyType::Instantiate(ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                               [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<ETSAnyType>(isRelaxed_);
+    return allocator->New<ETSAnyType>();
 }
 }  // namespace ark::es2panda::checker

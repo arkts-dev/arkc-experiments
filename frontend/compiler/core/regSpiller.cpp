@@ -61,35 +61,6 @@ std::uint32_t &RegSpiller::SpillIndex() noexcept
     return spillIndex_;
 }
 
-RegScope DynamicRegSpiller::Start(CodeGen &cg)
-{
-    SetCodeGen(cg);
-    regEnd_ = GetCodeGen()->NextReg().GetIndex();
-    return RegScope {&cg};
-}
-
-RegSpiller::SpillInfo DynamicRegSpiller::Restore()
-{
-    const auto newSpillIndex = --SpillIndex();
-    return RegSpiller::SpillInfo(VReg {VReg::REG_START - newSpillIndex}, VReg {regEnd_ - SpillIndex()});
-}
-
-bool DynamicRegSpiller::Restored() const
-{
-    return SpillIndex() == 0;
-}
-
-IRNode *DynamicRegSpiller::MoveReg(const ir::AstNode *const node, const VReg vd, const VReg vs,
-                                   [[maybe_unused]] const bool spillMov)
-{
-    return GetCodeGen()->AllocMov(node, vd, vs);
-}
-
-void DynamicRegSpiller::Finalize() noexcept
-{
-    ES2PANDA_ASSERT(SpillIndex() == 0);
-}
-
 RegScope StaticRegSpiller::Start(CodeGen &cg)
 {
     SetCodeGen(cg);

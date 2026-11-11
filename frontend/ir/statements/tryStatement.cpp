@@ -17,7 +17,7 @@
 #include "ir/statement.h"
 #include "tryStatement.h"
 
-#include "compiler/core/dynamicContext.h"
+#include "compiler/core/controlFlowContext.h"
 #include "compiler/base/catchTable.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"

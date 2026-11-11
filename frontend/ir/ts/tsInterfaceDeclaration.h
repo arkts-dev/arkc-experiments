@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_IR_TS_INTERFACE_DECLARATION_H
 #define ES2PANDA_IR_TS_INTERFACE_DECLARATION_H
 
-#include "util/language.h"
 #include "varbinder/scope.h"
 #include "ir/annotationAllowed.h"
 #include "ir/statement.h"
@@ -41,7 +40,6 @@ public:
         TSInterfaceBody *body;
         bool isStatic;
         bool isExternal;
-        es2panda::Language lang;
     };
     // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
@@ -53,8 +51,7 @@ public:
           body_(data.body),
           extends_(std::move(extends)),
           isStatic_(data.isStatic),
-          isExternal_(data.isExternal),
-          lang_(data.lang)
+          isExternal_(data.isExternal)
     {
         if (isStatic_) {
             AddModifier(ir::ModifierFlags::STATIC);
@@ -145,11 +142,6 @@ public:
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
 
-    [[nodiscard]] es2panda::Language Language() const noexcept
-    {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->lang_;
-    }
-
     ClassDeclaration *GetAnonClass() noexcept
     {
         return GetHistoryNodeAs<TSInterfaceDeclaration>()->anonClass_;
@@ -190,7 +182,6 @@ private:
     util::StringView internalName_ {};
     bool isStatic_;
     bool isExternal_;
-    es2panda::Language lang_;
     ClassDeclaration *anonClass_ {nullptr};
 };
 }  // namespace ark::es2panda::ir

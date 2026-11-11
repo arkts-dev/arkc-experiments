@@ -174,9 +174,8 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::ETSModule *
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(ns->Ident()->Range());
 
-    auto *classDef = NodeAllocator::Alloc<ir::ClassDefinition>(allocator_, allocator_, ident,
-                                                               ir::ClassDefinitionModifiers::CLASS_DECL,
-                                                               ir::ModifierFlags::ABSTRACT, ns->Language());
+    auto *classDef = NodeAllocator::Alloc<ir::ClassDefinition>(
+        allocator_, allocator_, ident, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::ABSTRACT);
     ES2PANDA_ASSERT(classDef != nullptr);
     classDef->SetRange(ns->Range());
     classDef->AddModifier(ns->Modifiers());
@@ -452,8 +451,7 @@ ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_v
 
     auto *func = NodeAllocator::Alloc<ir::ScriptFunction>(
         allocator_, allocator_,
-        ir::ScriptFunction::ScriptFunctionData {
-            body, std::move(funcSignature), functionFlags, {}, Language(Language::Id::ETS)});
+        ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature), functionFlags, {}});
     ES2PANDA_ASSERT(func != nullptr);
     func->SetIdent(ident);
     func->AddModifier(functionModifiers);
@@ -605,7 +603,7 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
         allocator_, allocator_,
         ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
                                                 ir::ScriptFunctionFlags::STATIC_BLOCK | ir::ScriptFunctionFlags::HIDDEN,
-                                                ir::ModifierFlags::STATIC, Language(Language::Id::ETS)});
+                                                ir::ModifierFlags::STATIC});
     ES2PANDA_ASSERT(func != nullptr);
     func->SetRange({classDef->Start(), classDef->Start()});
     func->SetIdent(id);
@@ -670,10 +668,8 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
     auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::ETS_GLOBAL, allocator_);
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(rangeToStartOfFile);
-    auto lang =
-        globalProgram_->IsDeclForDynamicStaticInterop() ? Language(Language::Id::JS) : Language(Language::Id::ETS);
     auto *classDef = NodeAllocator::Alloc<ir::ClassDefinition>(
-        allocator_, allocator_, ident, ir::ClassDefinitionModifiers::GLOBAL, ir::ModifierFlags::ABSTRACT, lang);
+        allocator_, allocator_, ident, ir::ClassDefinitionModifiers::GLOBAL, ir::ModifierFlags::ABSTRACT);
     ES2PANDA_ASSERT(classDef != nullptr);
     classDef->SetRange(rangeToStartOfFile);
     auto *classDecl = NodeAllocator::Alloc<ir::ClassDeclaration>(allocator_, classDef, allocator_);
@@ -700,8 +696,6 @@ void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initS
 void GlobalClassHandler::MaybeAddMainFunction()
 {
     ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
-    //  NOTE (DZ): static `Is()` and dynamic `ModuleInfo()` module types can differ sometimes (why?).
-    //  Here we need just actual dynamic module type.
     if (globalProgram_->ModuleInfo().kind == util::ModuleKind::MODULE &&
         !HasMethod(globalClass, compiler::Signatures::MAIN)) {
         ir::MethodDefinition *mainMethod =

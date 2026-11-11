@@ -28,7 +28,6 @@
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
-#include "util/language.h"
 
 namespace ark::es2panda::ir {
 
@@ -197,7 +196,6 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
         dumper->GetDeclgen()->AddNode(id_->Name().Mutf8(), this);
         return;
     }
-
 
     DumpAnnotations(dumper);
 

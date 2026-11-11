@@ -1126,9 +1126,6 @@ void InitScopesPhaseETS::VisitETSReExportDeclaration(ir::ETSReExportDeclaration 
     if (!reExport->GetETSImportDeclarations()->IsValid()) {
         return;
     }
-    if (reExport->GetETSImportDeclarations()->Language().IsDynamic()) {
-        VarBinder()->AsETSBinder()->AddDynamicImport(reExport->GetETSImportDeclarations());
-    }
     VarBinder()->AsETSBinder()->AddReExportImport(reExport);
     Iterate(reExport);
 }
@@ -1148,9 +1145,6 @@ void InitScopesPhaseETS::VisitETSImportDeclaration(ir::ETSImportDeclaration *imp
         return;
     }
     ImportDeclarationContext importCtx(VarBinder());
-    if (importDecl->Language().IsDynamic()) {
-        VarBinder()->AsETSBinder()->AddDynamicImport(importDecl);
-    }
     Iterate(importDecl);
 }
 

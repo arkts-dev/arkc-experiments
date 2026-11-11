@@ -68,11 +68,6 @@ options:
   default: false
   description: Dump the constructed CFG into a .dot file
 
-- name: dump-dynamic-ast
-  type: bool
-  default: false
-  description: Dump AST with synthetic nodes for dynamic languages
-
 - name: dump-ast-only-silent
   type: bool
   default: false
@@ -375,11 +370,6 @@ options:
   type: bool
   default: true
   description: "(experimental) Use StringBuilder.concat instead of StringBuilder.append"
-
-- name: permit-relaxed-any
-  type: bool
-  default: false
-  description: "Permit experimental 'any' type annotation"
 
 - name: emit-metadata
   type: bool

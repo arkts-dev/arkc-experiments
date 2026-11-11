@@ -95,23 +95,6 @@ private:
     bool hasSpill_ = false;
 };
 
-class DynamicRegSpiller final : public RegSpiller {
-public:
-    explicit DynamicRegSpiller() = default;
-    NO_COPY_SEMANTIC(DynamicRegSpiller);
-    NO_MOVE_SEMANTIC(DynamicRegSpiller);
-    ~DynamicRegSpiller() override = default;
-
-    [[nodiscard]] RegScope Start(CodeGen &cg) override;
-    [[nodiscard]] SpillInfo Restore() override;
-    [[nodiscard]] bool Restored() const override;
-    [[nodiscard]] IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov) override;
-    void Finalize() noexcept override;
-
-private:
-    std::uint32_t regEnd_ {0};
-};
-
 class StaticRegSpiller final : public RegSpiller {
 public:
     explicit StaticRegSpiller() = default;

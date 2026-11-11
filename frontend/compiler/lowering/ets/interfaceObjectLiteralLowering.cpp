@@ -104,9 +104,8 @@ static ir::ClassDeclaration *BuildClass(checker::ETSChecker *checker, util::Stri
     auto *allocator = checker->ProgramAllocator();
     auto *classId = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
 
-    auto *classDef =
-        checker->ProgramAllocNode<ir::ClassDefinition>(allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL,
-                                                       ir::ModifierFlags::NONE, Language(Language::Id::ETS));
+    auto *classDef = checker->ProgramAllocNode<ir::ClassDefinition>(
+        allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::NONE);
 
     auto *classDecl = checker->ProgramAllocNode<ir::ClassDeclaration>(classDef, allocator);
 
@@ -389,10 +388,6 @@ ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringVi
 
     auto *classDef = classDecl->Definition();
     auto *classType = classDef->TsType()->AsETSObjectType();
-    if (classType->IsGradual()) {
-        return classDecl;
-    }
-
     classDef->SetAnonymousModifier();
 
     auto const range = decl->Range();
@@ -449,9 +444,7 @@ static checker::Type *GenerateAnonClassFromInterface(public_lib::Context *ctx, i
         GenerateAnonClass(ctx, anonClassName.View(), ifaceNode, classBodyBuilder,
                           ifaceNode->AsTSInterfaceDeclaration()->TsType(), compiler::NearestScope(astNode));
 
-    if (!classDecl->Definition()->TsType()->AsETSObjectType()->IsGradual()) {
-        ifaceNode->SetAnonClass(classDecl);
-    }
+    ifaceNode->SetAnonClass(classDecl);
 
     return classDecl->Definition()->TsType();
 }
@@ -479,9 +472,7 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
     auto *classDecl =
         GenerateAnonClass(ctx, anonClassName.View(), abstractClassNode, classBodyBuilder,
                           abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(astNode));
-    if (!classDecl->Definition()->TsType()->AsETSObjectType()->IsGradual()) {
-        abstractClassNode->SetAnonClass(classDecl);
-    }
+    abstractClassNode->SetAnonClass(classDecl);
 }
 
 using InterfaceMethod = std::tuple<util::StringView, checker::Signature *, bool>;
@@ -583,7 +574,7 @@ static bool CheckInterfaceShouldGenerateAnonClass(checker::ETSChecker *checker,
     };
 
     checker::Type const *const iType = interfaceDecl->Check(checker);
-    if (iType == nullptr || !iType->IsETSObjectType() || iType->AsETSObjectType()->IsGradual()) {
+    if (iType == nullptr || !iType->IsETSObjectType()) {
         return false;
     }
 
@@ -776,8 +767,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
                                         objectExpr->AsObjectExpression()->TsType(), compiler::NearestScope(objectExpr));
 
     checker::Type *const classType = classDecl->Definition()->Check(checker);
-    return classType->IsETSObjectType() && !classType->AsETSObjectType()->IsGradual() ? classType
-                                                                                      : checker->GlobalTypeError();
+    return classType->IsETSObjectType() ? classType : checker->GlobalTypeError();
 }
 
 static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSignature(checker::ETSObjectType *targetType,
@@ -883,7 +873,7 @@ static bool CheckInterfaceCanGenerateAnonClass(checker::ETSChecker *checker, ir:
     };
 
     checker::Type const *const iType = interfaceDecl->Check(checker);
-    if (iType == nullptr || !iType->IsETSObjectType() || iType->AsETSObjectType()->IsGradual()) {
+    if (iType == nullptr || !iType->IsETSObjectType()) {
         return false;
     }
 
@@ -952,8 +942,7 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
                           abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(objectExpr));
 
     checker::Type *const classType = classDecl->Definition()->Check(checker);
-    return classType->IsETSObjectType() && !classType->AsETSObjectType()->IsGradual() ? classType
-                                                                                      : checker->GlobalTypeError();
+    return classType->IsETSObjectType() ? classType : checker->GlobalTypeError();
 }
 
 static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ETSObjectType *targetType,
@@ -1062,7 +1051,6 @@ static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
             GenerateAnonClassFromInterface(ctx, ast->AsTSInterfaceDeclaration(), ast);
         } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
                    ast->AsClassDefinition()->IsAbstract() &&
-                   !ast->AsClassDefinition()->TsType()->AsETSObjectType()->IsGradual() &&
                    isRequired(ast->AsClassDefinition()->TsType()->AsETSObjectType()) &&
                    CheckAbstractClassShouldGenerateAnonClass(ast->AsClassDefinition())) {
             GenerateAnonClassFromAbstractClass(ctx, ast->AsClassDefinition(), ast);
@@ -1078,8 +1066,7 @@ static void TraverseObjectLiteralExpressions(parser::Program *program, F const &
             return;
         }
         auto objExpr = ast->AsObjectExpression();
-        if ((IsInterfaceType(objExpr->TsType()) || IsAbstractClassType(objExpr->TsType())) &&
-            !objExpr->TsType()->AsETSObjectType()->IsGradual()) {
+        if ((IsInterfaceType(objExpr->TsType()) || IsAbstractClassType(objExpr->TsType()))) {
             cb(ast->AsObjectExpression());
         }
     });
