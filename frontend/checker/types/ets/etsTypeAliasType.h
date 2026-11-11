@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_ETS_TYPE_ALIAS_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_ETS_TYPE_ALIAS_TYPE_H
 
+#include <vector>
+
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
@@ -92,7 +94,7 @@ public:
 private:
     ETSTypeAliasType *GetInstantiatedType(util::StringView hash);
     void EmplaceInstantiatedType(util::StringView hash, ETSTypeAliasType *emplaceType);
-    bool SubstituteTypeArgs(TypeRelation *const relation, ArenaVector<Type *> &newTypeArgs,
+    bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
                             const Substitution *const substitution);
     Type *GetIdenticalTarget(TypeRelation *relation);
 

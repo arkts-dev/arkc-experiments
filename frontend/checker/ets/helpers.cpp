@@ -2903,25 +2903,6 @@ void ETSChecker::EmplaceSubstituted(ArenaSubstitution *substitution, ETSTypePara
     substitution->emplace(tparam, typeArg);
 }
 
-util::StringView ETSChecker::GetHashFromTypeArguments(const ArenaVector<Type *> &typeArgTypes)
-{
-    std::stringstream ss;
-
-    for (auto *it : typeArgTypes) {
-        it->ToString(ss, true);
-        ss << compiler::Signatures::MANGLE_SEPARATOR;
-
-        // In case of ETSTypeParameters storing the name might not be sufficient as there can
-        // be multiple different type parameters with the same name. For those we test identity based
-        // on their memory address equality, so we store them in the hash to keep it unique.
-        // To make it consistent we store it for every type.
-        // NOTE (mmartin): change bare address to something more appropriate unique representation
-        ss << it << compiler::Signatures::MANGLE_SEPARATOR;
-    }
-
-    return util::UString(ss.str(), ProgramAllocator()).View();
-}
-
 util::StringView ETSChecker::GetHashFromFunctionType(ir::ETSFunctionType *type)
 {
     std::stringstream ss;

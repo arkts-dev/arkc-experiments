@@ -16,6 +16,9 @@
 #include "ir/astNode.h"
 #include "etsTypeAliasType.h"
 
+#include <sstream>
+#include <string>
+
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::checker {
@@ -265,7 +268,7 @@ void ETSTypeAliasType::EmplaceInstantiatedType(util::StringView hash, ETSTypeAli
     instantiationMap.try_emplace(hash, emplaceType);
 }
 
-bool ETSTypeAliasType::SubstituteTypeArgs(TypeRelation *const relation, ArenaVector<Type *> &newTypeArgs,
+bool ETSTypeAliasType::SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
                                           const Substitution *const substitution)
 {
     bool anyChange = false;
@@ -286,6 +289,18 @@ void ETSTypeAliasType::SetTypeArguments(ArenaVector<Type *> typeArguments)
     typeArguments_ = std::move(typeArguments);
 }
 
+static std::string HashTypeArguments(const std::vector<Type *> &typeArgs)
+{
+    std::stringstream ss;
+    for (auto *arg : typeArgs) {
+        arg->ToString(ss, true);
+        ss << compiler::Signatures::MANGLE_SEPARATOR;
+        // Type-parameter names can collide, so retain the pointer component of the existing key.
+        ss << arg << compiler::Signatures::MANGLE_SEPARATOR;
+    }
+    return ss.str();
+}
+
 Type *ETSTypeAliasType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     if (substitution == nullptr || substitution->empty()) {
@@ -294,24 +309,26 @@ Type *ETSTypeAliasType::Substitute(TypeRelation *relation, const Substitution *s
 
     auto *const checker = relation->GetChecker()->AsETSChecker();
 
-    ArenaVector<Type *> newTypeArgs {checker->Allocator()->Adapter()};
+    std::vector<Type *> newTypeArgs;
 
     if (!SubstituteTypeArgs(relation, newTypeArgs, substitution)) {
         return this;
     }
 
-    const util::StringView hash = checker->GetHashFromTypeArguments(newTypeArgs);
+    const std::string hash = HashTypeArguments(newTypeArgs);
+    const util::StringView lookupKey {std::string_view {hash}};
 
-    ETSTypeAliasType *copiedType = GetInstantiatedType(hash);
+    ETSTypeAliasType *copiedType = GetInstantiatedType(lookupKey);
     if (copiedType != nullptr) {
         return copiedType;
     }
 
     copiedType = checker->CreateETSTypeAliasType(name_, declNode_, isRecursive_);
     copiedType->base_ = base_ == nullptr ? this : base_;
-    copiedType->typeArguments_ = std::move(newTypeArgs);
+    copiedType->typeArguments_.insert(copiedType->typeArguments_.end(), newTypeArgs.begin(), newTypeArgs.end());
 
-    EmplaceInstantiatedType(hash, copiedType);
+    const util::StringView storedKey = util::UString(hash, checker->ProgramAllocator()).View();
+    EmplaceInstantiatedType(storedKey, copiedType);
 
     if (targetType_ != nullptr) {
         copiedType->SetTargetType(targetType_->Substitute(relation, substitution));
