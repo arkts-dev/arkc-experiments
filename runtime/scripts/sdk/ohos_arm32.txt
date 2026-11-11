@@ -1,6 +1,5 @@
 bin/ark
 bin/aspt_converter
-bin/dependency_analyzer
 lib/libarkaotmanager.so
 lib/libarkassembler.so
 lib/libarkbase.so

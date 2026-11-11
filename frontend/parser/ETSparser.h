@@ -201,8 +201,6 @@ private:
     void ParseSource(parser::Program *program);
     ir::ETSModule *ParseETSGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements);
     ir::ExpressionStatement *ParseFileHeaderFlag();
-    ir::ETSModule *ParseImportsAndReExportOnly(lexer::SourcePosition startLoc,
-                                               ArenaVector<ir::Statement *> &statements);
     ir::AstNode *ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers) override;
     void *ApplyAnnotationsToClassElement(ir::AstNode *property, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                          lexer::SourcePosition pos);

@@ -45,7 +45,6 @@
 /ets2panda/scripts/arkui* @titova_tatiana ^igelhaus @Prof
 /ets2panda/test/ast @ozerovnikita ^igelhaus ^Prof
 /ets2panda/test/benchmarks @pishin
-/ets2panda/test/depanalyzer @trubachevilya ^Nojpg ^v-cherkashin @shimenkovmikhail ^igelhaus ^Prof
 /ets2panda/test/srcdump @xingshunxiang @mbolshov ^igelhaus ^Prof
 /ets2panda/test/test-lists @igelhaus ^Prof @kuchkovairina
 /ets2panda/test/utils @mbolshov ^igelhaus ^Prof

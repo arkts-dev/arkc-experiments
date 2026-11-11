@@ -70,7 +70,7 @@ enum class ParserStatus : uint64_t {
     HAS_RECEIVER = 1ULL << 36ULL,
     PARSE_TRAILING_BLOCK = 1ULL << 37ULL,
 
-    DEPENDENCY_ANALYZER_MODE = 1ULL << 38ULL,
+    // Bit 38 is reserved for the retired dependency-analyzer mode.
 
     STATIC_BLOCK = 1ULL << 39ULL,
     IN_PACKAGE = 1ULL << 40ULL,
@@ -141,11 +141,6 @@ public:
     [[nodiscard]] ParserStatus &Status() noexcept
     {
         return status_;
-    }
-
-    [[nodiscard]] bool IsDependencyAnalyzerMode() const noexcept
-    {
-        return (status_ & ParserStatus::DEPENDENCY_ANALYZER_MODE) != 0;
     }
 
     [[nodiscard]] bool AllowReceiver() const noexcept

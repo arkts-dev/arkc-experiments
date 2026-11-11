@@ -26,8 +26,6 @@ add_dependencies(frontend_bins
   es2panda
   es2panda-lib
   es2panda-public
-  dependency_analyzer
-  dependency_analyzer_lib
 )
 
 set(ES2PANDA_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
@@ -801,7 +799,6 @@ SET(ES2PANDA_LIB_DIR public)
 add_subdirectory(${ES2PANDA_LIB_DIR})
 
 add_subdirectory(aot)
-add_subdirectory(driver/dependency_analyzer)
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)

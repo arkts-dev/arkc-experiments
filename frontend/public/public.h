@@ -38,8 +38,6 @@ void SetPhaseManager(PhaseManager *phaseManager);
 PhaseManager *GetPhaseManager();
 }  // namespace ark::es2panda::compiler
 
-class DepAnalyzer;
-
 namespace ark::es2panda::public_lib {
 
 struct ConfigImpl {
@@ -120,7 +118,6 @@ struct Context {
     // This map will contain more than one entry
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> output = {};
 
-    DepAnalyzer *depAnalyzer = nullptr;
     util::DiagnosticEngine *diagnosticEngine = nullptr;
 
     es2panda_ContextState state = ES2PANDA_STATE_NEW;

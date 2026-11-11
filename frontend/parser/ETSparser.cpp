@@ -20,7 +20,6 @@
 #include "program/program.h"
 #include "program/ImportCache.h"
 #include "public/public.h"
-#include "driver/dependency_analyzer/dep_analyzer.h"
 
 #include "parser/parserStatusContext.h"
 #include "util/es2pandaMacros.h"
@@ -185,24 +184,6 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     return etsModule;
 }
 
-ir::ETSModule *ETSParser::ParseImportsAndReExportOnly(lexer::SourcePosition startLoc,
-                                                      ArenaVector<ir::Statement *> &statements)
-{
-    ETSNolintParser etsnolintParser(this);
-    etsnolintParser.CollectETSNolints();
-
-    auto imports = ParseImportDeclarations();
-    statements.insert(statements.end(), imports.begin(), imports.end());
-    etsnolintParser.ApplyETSNolintsToStatements(statements);
-
-    auto ident = AllocNode<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, Allocator());
-    auto *etsModule = AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT,
-                                               GetContext().GetLanguage(), GetProgram());
-    ES2PANDA_ASSERT(etsModule != nullptr);
-    etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
-    return etsModule;
-}
-
 parser::Program *ETSParser::IntroduceStdlibImportProgram(std::string &&importSrc)
 {
     auto *stdlibImportProgram = GetImportPathManager()->IntroduceStdlibImportProgram(std::move(importSrc));
@@ -275,14 +256,6 @@ void ETSParser::ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElem
     ES2PANDA_ASSERT(data.Lang() != Language::Id::COUNT);
     auto preservedLang = GetContext().SetLanguage(data.Lang());
 
-    // Check if already visited in dep_analyzer
-    if (GetContext().IsDependencyAnalyzerMode()) {
-        const auto *depAnalyzer = Context()->depAnalyzer;
-        ES2PANDA_ASSERT(depAnalyzer != nullptr);
-        if (depAnalyzer->GetAlreadyProcessedFiles().count(std::string {data.ResolvedSource()}) > 0) {
-            return;
-        }
-    }
     ParseSource(notParsedElement->program);
 
     GetContext().SetLanguage(preservedLang);
@@ -305,12 +278,7 @@ void ETSParser::ParseSource(parser::Program *program)
             statements.push_back(st);
         }
     }
-    ir::ETSModule *script = nullptr;
-    if (GetContext().IsDependencyAnalyzerMode()) {
-        script = ParseImportsAndReExportOnly(startLoc, statements);
-    } else {
-        script = ParseETSGlobalScript(startLoc, statements);
-    }
+    auto *script = ParseETSGlobalScript(startLoc, statements);
     if ((GetContext().Status() & ParserStatus::IN_PACKAGE) != 0) {
         GetContext().Status() &= ~ParserStatus::IN_PACKAGE;
     }
