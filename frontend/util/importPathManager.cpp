@@ -1149,6 +1149,7 @@ void ImportPathManager::LookupDiskData(ImportInfo *importInfo)
     }
 
     if (pf->IsMetadataUsed()) {
+        parser::ImportCache<parser::CacheType::METADATA>::ActivateCache();
         importInfo->SetBinFile(*pf);
         return;
     }

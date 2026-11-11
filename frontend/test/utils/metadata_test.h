@@ -42,7 +42,6 @@ public:
 
     void SetUp() override
     {
-        parser::ImportCache<parser::CacheType::METADATA>::ActivateCache();
         EnableMetadataEmitting();
         SetWorkingDirWithConfig();
     }
