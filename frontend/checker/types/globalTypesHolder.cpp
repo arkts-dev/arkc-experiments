@@ -16,24 +16,6 @@
 #include "globalTypesHolder.h"
 
 #include "checker/types/typeError.h"
-#include "checker/types/ts/numberType.h"
-#include "checker/types/ts/anyType.h"
-#include "checker/types/ts/stringType.h"
-#include "checker/types/ts/booleanType.h"
-#include "checker/types/ts/voidType.h"
-#include "checker/types/ts/nullType.h"
-#include "checker/types/ts/undefinedType.h"
-#include "checker/types/ts/unknownType.h"
-#include "checker/types/ts/neverType.h"
-#include "checker/types/ts/nonPrimitiveType.h"
-#include "checker/types/ts/bigintType.h"
-#include "checker/types/ts/booleanLiteralType.h"
-#include "checker/types/ts/bigintLiteralType.h"
-#include "checker/types/ts/numberLiteralType.h"
-#include "checker/types/ts/stringLiteralType.h"
-#include "checker/types/ts/tupleType.h"
-#include "checker/types/ts/objectLiteralType.h"
-#include "checker/types/ts/unionType.h"
 #include "checker/types/ets/byteType.h"
 #include "checker/types/ets/charType.h"
 #include "checker/types/ets/doubleType.h"
@@ -99,38 +81,6 @@ void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
 
     addTypes("Tuple", GlobalTypeId::ETS_TUPLE0_CLASS, GlobalTypeId::ETS_TUPLE16_CLASS);
     builtinNameMappings_.emplace("TupleN", GlobalTypeId::ETS_TUPLEN_CLASS);
-}
-
-void GlobalTypesHolder::AddTSSpecificTypes(ArenaAllocator *allocator)
-{
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NUMBER)] = allocator->New<NumberType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ANY)] = allocator->New<AnyType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::STRING)] = allocator->New<StringType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::BOOLEAN)] = allocator->New<BooleanType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::VOID)] = allocator->New<VoidType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NULL_ID)] = allocator->New<NullType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::UNDEFINED)] = allocator->New<UndefinedType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::UNKNOWN)] = allocator->New<UnknownType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NEVER)] = allocator->New<NeverType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NON_PRIMITIVE)] = allocator->New<NonPrimitiveType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::BIGINT)] = allocator->New<BigintType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::FALSE_ID)] = allocator->New<BooleanLiteralType>(false);
-    globalTypes_[static_cast<size_t>(GlobalTypeId::TRUE_ID)] = allocator->New<BooleanLiteralType>(true);
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NUMBER_OR_BIGINT)] =
-        allocator->New<UnionType>(allocator, std::initializer_list<Type *> {GlobalNumberType(), GlobalBigintType()});
-    globalTypes_[static_cast<size_t>(GlobalTypeId::STRING_OR_NUMBER)] =
-        allocator->New<UnionType>(allocator, std::initializer_list<Type *> {GlobalStringType(), GlobalNumberType()});
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ZERO)] = allocator->New<NumberLiteralType>(0);
-    globalTypes_[static_cast<size_t>(GlobalTypeId::EMPTY_STRING)] = allocator->New<StringLiteralType>("");
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ZERO_BIGINT)] = allocator->New<BigintLiteralType>("0n", false);
-    globalTypes_[static_cast<size_t>(GlobalTypeId::PRIMITIVE)] = allocator->New<UnionType>(
-        allocator,
-        std::initializer_list<Type *> {GlobalNumberType(), GlobalStringType(), GlobalBigintType(), GlobalBooleanType(),
-                                       GlobalVoidType(), GlobalUndefinedType(), GlobalNullType()});
-    globalTypes_[static_cast<size_t>(GlobalTypeId::EMPTY_TUPLE)] = allocator->New<TupleType>(allocator);
-    globalTypes_[static_cast<size_t>(GlobalTypeId::EMPTY_OBJECT)] = allocator->New<ObjectLiteralType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::RESOLVING_RETURN_TYPE)] = allocator->New<AnyType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ERROR_TYPE)] = allocator->New<AnyType>();
 }
 
 void GlobalTypesHolder::AddEtsSpecificTypes(ArenaAllocator *allocator)
@@ -207,9 +157,6 @@ GlobalTypesHolder::GlobalTypesHolder(ArenaAllocator *allocator)
       extensionGetterMaps_(allocator->Adapter()),
       extensionSetterMaps_(allocator->Adapter())
 {
-    // TS specific types
-    AddTSSpecificTypes(allocator);
-
     // ETS specific types
     AddEtsSpecificTypes(allocator);
 
@@ -225,121 +172,6 @@ GlobalTypesHolder::GlobalTypesHolder(ArenaAllocator *allocator)
 
     // Tuple types
     AddTupleTypes(allocator);
-}
-
-Type *GlobalTypesHolder::GlobalNumberType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NUMBER));
-}
-
-Type *GlobalTypesHolder::GlobalAnyType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ANY));
-}
-
-Type *GlobalTypesHolder::GlobalStringType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING));
-}
-
-Type *GlobalTypesHolder::GlobalBooleanType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOOLEAN));
-}
-
-Type *GlobalTypesHolder::GlobalVoidType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::VOID));
-}
-
-Type *GlobalTypesHolder::GlobalNullType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NULL_ID));
-}
-
-Type *GlobalTypesHolder::GlobalUndefinedType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNDEFINED));
-}
-
-Type *GlobalTypesHolder::GlobalUnknownType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNKNOWN));
-}
-
-Type *GlobalTypesHolder::GlobalNeverType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NEVER));
-}
-
-Type *GlobalTypesHolder::GlobalNonPrimitiveType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NON_PRIMITIVE));
-}
-
-Type *GlobalTypesHolder::GlobalBigintType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BIGINT));
-}
-
-Type *GlobalTypesHolder::GlobalFalseType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FALSE_ID));
-}
-
-Type *GlobalTypesHolder::GlobalTrueType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TRUE_ID));
-}
-
-Type *GlobalTypesHolder::GlobalNumberOrBigintType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NUMBER_OR_BIGINT));
-}
-
-Type *GlobalTypesHolder::GlobalStringOrNumberType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING_OR_NUMBER));
-}
-
-Type *GlobalTypesHolder::GlobalZeroType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ZERO));
-}
-
-Type *GlobalTypesHolder::GlobalEmptyStringType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::EMPTY_STRING));
-}
-
-Type *GlobalTypesHolder::GlobalZeroBigintType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ZERO_BIGINT));
-}
-
-Type *GlobalTypesHolder::GlobalPrimitiveType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::PRIMITIVE));
-}
-
-Type *GlobalTypesHolder::GlobalEmptyTupleType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::EMPTY_TUPLE));
-}
-
-Type *GlobalTypesHolder::GlobalEmptyObjectType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::EMPTY_OBJECT));
-}
-
-Type *GlobalTypesHolder::GlobalResolvingReturnType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::RESOLVING_RETURN_TYPE));
-}
-
-Type *GlobalTypesHolder::GlobalErrorType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ERROR_TYPE));
 }
 
 Type *GlobalTypesHolder::GlobalByteType()

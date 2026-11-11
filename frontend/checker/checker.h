@@ -48,15 +48,12 @@ class Variable;
 
 namespace ark::es2panda::checker {
 class ETSChecker;
-class InterfaceType;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
 
 using StringLiteralPool = std::unordered_map<util::StringView, Type *>;
 using NumberLiteralPool = std::unordered_map<double, Type *>;
 using FunctionParamsResolveResult = std::variant<std::vector<varbinder::LocalVariable *> &, bool>;
-using InterfacePropertyMap =
-    std::unordered_map<util::StringView, std::pair<varbinder::LocalVariable *, InterfaceType *>>;
 using TypeOrNode = std::variant<Type *, ir::AstNode *>;
 using IndexInfoTypePair = std::pair<Type *, Type *>;
 using PropertyMap = std::unordered_map<util::StringView, varbinder::LocalVariable *>;
@@ -199,7 +196,6 @@ public:
                             const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos);
     bool AreTypesComparable(Type *source, Type *target);
     bool IsTypeEqualityComparableTo(Type *source, Type *target);
-    bool IsAllTypesAssignableTo(Type *source, Type *target);
     void SetAnalyzer(SemanticAnalyzer *analyzer);
     checker::SemanticAnalyzer *GetAnalyzer() const;
 

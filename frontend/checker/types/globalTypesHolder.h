@@ -228,34 +228,10 @@ public:
     void AddETSEscompatLayer();
     void AddEtsSpecificTypes(ArenaAllocator *allocator);
     void AddEtsSpecificBuiltinTypes();
-    void AddTSSpecificTypes(ArenaAllocator *allocator);
     void AddFunctionTypes(ArenaAllocator *allocator);
     void AddTupleTypes(ArenaAllocator *allocator);
 
     // TS specific types
-    Type *GlobalNumberType();
-    Type *GlobalAnyType();
-    Type *GlobalStringType();
-    Type *GlobalBooleanType();
-    Type *GlobalVoidType();
-    Type *GlobalNullType();
-    Type *GlobalUndefinedType();
-    Type *GlobalUnknownType();
-    Type *GlobalNeverType();
-    Type *GlobalNonPrimitiveType();
-    Type *GlobalBigintType();
-    Type *GlobalFalseType();
-    Type *GlobalTrueType();
-    Type *GlobalNumberOrBigintType();
-    Type *GlobalStringOrNumberType();
-    Type *GlobalZeroType();
-    Type *GlobalEmptyStringType();
-    Type *GlobalZeroBigintType();
-    Type *GlobalPrimitiveType();
-    Type *GlobalEmptyTupleType();
-    Type *GlobalEmptyObjectType();
-    Type *GlobalResolvingReturnType();
-    Type *GlobalErrorType();
 
     // ETS specific types
     Type *GlobalByteType();

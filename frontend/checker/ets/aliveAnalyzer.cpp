@@ -48,7 +48,6 @@
 #include "varbinder/variable.h"
 #include "varbinder/declaration.h"
 #include "checker/ETSchecker.h"
-#include "checker/types/ts/voidType.h"
 #include "ir/base/catchClause.h"
 
 namespace ark::es2panda::checker {

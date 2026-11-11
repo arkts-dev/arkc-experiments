@@ -19,7 +19,6 @@
 #include "compiler/core/ETSGen.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
-#include "checker/types/ts/indexInfo.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/expressions/identifier.h"

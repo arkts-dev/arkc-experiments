@@ -18,7 +18,6 @@
 #include "checker/checker.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsEnumType.h"
-#include "checker/types/ts/indexInfo.h"
 #include "checker/types/signature.h"
 
 namespace ark::es2panda::checker {
@@ -152,19 +151,6 @@ bool TypeRelation::SignatureIsCoveredBy(Signature *super, Signature *sub)
     Result(false);
     sub->IsCoveredBy(this, super);
     return IsTrue();
-}
-
-bool TypeRelation::IsIdenticalTo(IndexInfo *source, IndexInfo *target)
-{
-    if (source == target) {
-        Result(true);
-        return true;
-    }
-
-    result_ = RelationResult::FALSE;
-    target->Identical(this, source);
-
-    return result_ == RelationResult::TRUE;
 }
 
 bool TypeRelation::IsAssignableTo(Type *source, Type *target)

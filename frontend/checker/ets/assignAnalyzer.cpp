@@ -64,7 +64,6 @@
 #include "checker/ETSAnalyzerHelpers.h"
 #include "ir/base/catchClause.h"
 #include "parser/program/program.h"
-#include "checker/types/ts/objectType.h"
 
 namespace ark::es2panda::checker {
 

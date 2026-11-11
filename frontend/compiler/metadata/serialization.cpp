@@ -17,7 +17,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "schemaMetadataGenerated.h"
-#include "checker/types/ts/unionType.h"
 
 #include <string>
 

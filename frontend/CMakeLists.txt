@@ -635,35 +635,6 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/etsUnionType.cpp
   checker/types/ets/etsVoidType.cpp
   checker/types/ets/etsWildcardType.cpp
-  checker/types/ts/anyType.cpp
-  checker/types/ts/arrayType.cpp
-  checker/types/ts/bigintLiteralType.cpp
-  checker/types/ts/bigintType.cpp
-  checker/types/ts/booleanLiteralType.cpp
-  checker/types/ts/booleanType.cpp
-  checker/types/ts/constructorType.cpp
-  checker/types/ts/enumLiteralType.cpp
-  checker/types/ts/enumType.cpp
-  checker/types/ts/functionType.cpp
-  checker/types/ts/indexInfo.cpp
-  checker/types/ts/interfaceType.cpp
-  checker/types/ts/neverType.cpp
-  checker/types/ts/nonPrimitiveType.cpp
-  checker/types/ts/nullType.cpp
-  checker/types/ts/numberLiteralType.cpp
-  checker/types/ts/numberType.cpp
-  checker/types/ts/objectDescriptor.cpp
-  checker/types/ts/objectLiteralType.cpp
-  checker/types/ts/objectType.cpp
-  checker/types/ts/stringLiteralType.cpp
-  checker/types/ts/stringType.cpp
-  checker/types/ts/tupleType.cpp
-  checker/types/ts/typeParameter.cpp
-  checker/types/ts/typeReference.cpp
-  checker/types/ts/undefinedType.cpp
-  checker/types/ts/unionType.cpp
-  checker/types/ts/unknownType.cpp
-  checker/types/ts/voidType.cpp
   util/arktsconfig.cpp
   util/dtoa_helper.cpp
   util/diagnostic.cpp

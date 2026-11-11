@@ -17,7 +17,6 @@
 
 #include "public/public.h"
 #include "checker/types/globalTypesHolder.h"
-#include "checker/types/ts/unionType.h"
 
 namespace ark::es2panda::checker {
 Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine)
@@ -54,18 +53,6 @@ void Checker::LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::
                             const lexer::SourcePosition &pos)
 {
     diagnosticEngine_.LogDiagnostic(kind, list, pos);
-}
-
-bool Checker::IsAllTypesAssignableTo(Type *source, Type *target)
-{
-    if (source->TypeFlags() == TypeFlag::UNION) {
-        auto &types = source->AsUnionType()->ConstituentTypes();
-
-        return std::all_of(types.begin(), types.end(),
-                           [this, target](auto *it) { return IsAllTypesAssignableTo(it, target); });
-    }
-
-    return relation_->IsAssignableTo(source, target);
 }
 
 bool Checker::IsTypeIdenticalTo(Type *source, Type *target)
