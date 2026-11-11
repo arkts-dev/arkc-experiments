@@ -28,7 +28,6 @@ add_dependencies(frontend_bins
   es2panda-public
   dependency_analyzer
   dependency_analyzer_lib
-  declgen_ets2ts
 )
 
 set(ES2PANDA_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
@@ -205,18 +204,12 @@ panda_gen(
         ${DIAGNOSTIC_DIR}/semantic.yaml
         ${DIAGNOSTIC_DIR}/warning.yaml
         ${DIAGNOSTIC_DIR}/fatal.yaml
-        ${CMAKE_CURRENT_SOURCE_DIR}/declgen_ets2ts/declgen_ets2ts_error.yaml
-        ${CMAKE_CURRENT_SOURCE_DIR}/declgen_ets2ts/declgen_ets2ts_warning.yaml
-        ${CMAKE_CURRENT_SOURCE_DIR}/declgen_ets2ts/isolated_declgen.yaml
         ${DIAGNOSTIC_DIR}/arktsconfig_error.yaml
     TARGET_NAME es2panda_diagnostic_gen
     TEMPLATES diagnostic.h.erb
     SOURCE ${DIAGNOSTIC_DIR}
     DESTINATION ${GENERATED_DIR}
     API
-        ${DIAGNOSTIC_DIR}/diagnostic.rb
-        ${DIAGNOSTIC_DIR}/diagnostic.rb
-        ${DIAGNOSTIC_DIR}/diagnostic.rb
         ${DIAGNOSTIC_DIR}/diagnostic.rb
         ${DIAGNOSTIC_DIR}/diagnostic.rb
         ${DIAGNOSTIC_DIR}/diagnostic.rb
@@ -772,13 +765,6 @@ panda_target_compile_options(es2panda-lib
   PRIVATE -fexceptions -Werror=shadow
 )
 
-if (EN_ISOLATED_DECLGEN)
-  message(STATUS "Isolated declgen enabled")
-  panda_target_compile_definitions(es2panda-lib
-    PRIVATE -DENABLE_ISOLATED_DECLGEN
-  )
-endif()
-
 panda_target_link_libraries(es2panda-lib
   PUBLIC arkbase hmicuuc.z
   PRIVATE arkassembler arkdisassembler arkfile
@@ -815,12 +801,7 @@ SET(ES2PANDA_LIB_DIR public)
 add_subdirectory(${ES2PANDA_LIB_DIR})
 
 add_subdirectory(aot)
-add_subdirectory(declgen_ets2ts)
 add_subdirectory(driver/dependency_analyzer)
-
-if(PANDA_TARGET_LINUX AND PANDA_WITH_ETS)
-  add_subdirectory(arkts_bindings)
-endif()
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)

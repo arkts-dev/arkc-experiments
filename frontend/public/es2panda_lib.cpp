@@ -59,7 +59,6 @@
 #include "util/options.h"
 #include "compiler/lowering/util.h"
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
-#include "declgen_ets2ts/declgenEts2Ts.h"
 
 // NOLINTBEGIN
 
@@ -1479,72 +1478,6 @@ extern "C" es2panda_AstNode **AllDeclarationsByNameFromProgram([[maybe_unused]] 
     return apiRes;
 }
 
-extern "C" __attribute__((unused)) es2panda_TsDeclgen *CreateTsDeclgen(
-    es2panda_Context *ctx, size_t fileNamesCount, const char *const *inputFiles, const char *const *outputDeclEts,
-    const char *const *outputEts, bool exportAll, bool isolated, const char *recordFile, bool genAnnotations)
-{
-    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
-    if (fileNamesCount == 0) {
-        return nullptr;
-    }
-    if (!ctxImpl->config->options->IsSimultaneous()) {
-        ES2PANDA_ASSERT(fileNamesCount == 1);
-    }
-    ark::es2panda::declgen_ets2ts::DeclgenOptions declgenOptions;
-    declgenOptions.exportAll = exportAll;
-    declgenOptions.isolated = isolated;
-    declgenOptions.genAnnotations = genAnnotations;
-    declgenOptions.recordFile = recordFile ? recordFile : "";
-    declgenOptions.outputDeclEts = outputDeclEts[0] ? outputDeclEts[0] : "";
-    declgenOptions.outputEts = outputEts[0] ? outputEts[0] : "";
-
-    std::unordered_map<std::string, size_t> inputFileIndexMap;
-    for (size_t i = 0; i < fileNamesCount; ++i) {
-        inputFileIndexMap.emplace(std::string(inputFiles[i]), i);
-    }
-
-    auto *declgen = new ark::es2panda::declgen_ets2ts::TSDeclGenerator(ctxImpl, inputFileIndexMap, outputDeclEts,
-                                                                       outputEts, fileNamesCount);
-    if (!declgen->SetDeclgenOptions(declgenOptions)) {
-        delete declgen;
-        return nullptr;
-    }
-    return reinterpret_cast<es2panda_TsDeclgen *>(declgen);
-}
-
-extern "C" __attribute__((unused)) void DestroyTsDeclgen(es2panda_TsDeclgen *declgen)
-{
-    auto *declgenImpl = reinterpret_cast<ark::es2panda::declgen_ets2ts::TSDeclGenerator *>(declgen);
-    delete declgenImpl;
-}
-
-extern "C" __attribute__((unused)) int GenerateTsDeclarationsAfterParsed(es2panda_TsDeclgen *declgen)
-{
-    auto *declgenImpl = reinterpret_cast<ark::es2panda::declgen_ets2ts::TSDeclGenerator *>(declgen);
-    if (declgenImpl->GenerateTsDeclarationsAfterParsedPhase()) {
-        return 0;
-    }
-    return 1;
-}
-
-extern "C" __attribute__((unused)) int GenerateTsDeclarationsAfterCheck(es2panda_TsDeclgen *declgen)
-{
-    auto *declgenImpl = reinterpret_cast<ark::es2panda::declgen_ets2ts::TSDeclGenerator *>(declgen);
-    if (declgenImpl->GenerateTsDeclarationsAfterCheckPhase()) {
-        return 0;
-    }
-    return 1;
-}
-
-extern "C" __attribute__((unused)) int WriteTsDeclarations(es2panda_TsDeclgen *declgen)
-{
-    auto *declgenImpl = reinterpret_cast<ark::es2panda::declgen_ets2ts::TSDeclGenerator *>(declgen);
-    if (declgenImpl->Write()) {
-        return 0;
-    }
-    return 1;
-}
-
 inline static parser::Program *FindProgramInContextByPath(Context *ctxImpl, const std::string &inputPathStr)
 {
     if (!ctxImpl->config->options->IsSimultaneous()) {
@@ -1800,11 +1733,11 @@ es2panda_Impl g_impl = {
     FirstDeclarationByNameFromProgram,
     AllDeclarationsByNameFromNode,
     AllDeclarationsByNameFromProgram,
-    CreateTsDeclgen,
-    GenerateTsDeclarationsAfterParsed,
-    GenerateTsDeclarationsAfterCheck,
-    WriteTsDeclarations,
-    DestroyTsDeclgen,
+    nullptr,  // ReservedManualSlot73
+    nullptr,  // ReservedManualSlot74
+    nullptr,  // ReservedManualSlot75
+    nullptr,  // ReservedManualSlot76
+    nullptr,  // ReservedManualSlot77
     FormOutputPathForFile,
     InsertETSImportDeclarationAndParse,
     GenerateStaticDeclarationsFromContext,

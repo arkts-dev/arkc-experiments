@@ -48,9 +48,10 @@ enum DiagnosticType {
     WARNING,
     PLUGIN_ERROR,
     PLUGIN_WARNING,
-    DECLGEN_ETS2TS_ERROR,
-    DECLGEN_ETS2TS_WARNING,
-    ISOLATED_DECLGEN,
+    // Retired tool categories retain their numeric slots for diagnostic consumers.
+    RESERVED_6 = 6,
+    RESERVED_7 = 7,
+    RESERVED_8 = 8,
     ARKTS_CONFIG_ERROR,
     SUGGESTION,
     COUNT,

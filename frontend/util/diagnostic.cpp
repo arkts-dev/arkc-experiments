@@ -172,12 +172,6 @@ const char *DiagnosticTypeToString(DiagnosticType type)
             return "Plugin warning";
         case DiagnosticType::PLUGIN_ERROR:
             return "Plugin error";
-        case DiagnosticType::DECLGEN_ETS2TS_ERROR:
-            return "Declgen ets2ts error";
-        case DiagnosticType::DECLGEN_ETS2TS_WARNING:
-            return "Declgen ets2ts warning";
-        case DiagnosticType::ISOLATED_DECLGEN:
-            return "Isolated declgen error";
         case DiagnosticType::ARKTS_CONFIG_ERROR:
             return "ArkTS config error";
         case DiagnosticType::SUGGESTION:
@@ -202,12 +196,6 @@ const char *DiagnosticTypePrefixSymbol(DiagnosticType type)
             return "WP";
         case DiagnosticType::PLUGIN_ERROR:
             return "EP";
-        case DiagnosticType::DECLGEN_ETS2TS_ERROR:
-            return "ED";
-        case DiagnosticType::DECLGEN_ETS2TS_WARNING:
-            return "WD";
-        case DiagnosticType::ISOLATED_DECLGEN:
-            return "EID";
         case DiagnosticType::ARKTS_CONFIG_ERROR:
             return "EAC";
         case DiagnosticType::SUGGESTION:

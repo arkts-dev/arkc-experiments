@@ -203,8 +203,9 @@ void DiagnosticEngine::InitializeSignalHandlers()
 
 bool DiagnosticEngine::IsAnyError() const noexcept
 {
+    // Retired diagnostic IDs have empty storage and no category handler.
     for (size_t i = DiagnosticType::BEGIN; i < DiagnosticType::COUNT; ++i) {
-        if (IsError(static_cast<DiagnosticType>(i)) && !diagnostics_[i].empty()) {
+        if (!diagnostics_[i].empty() && IsError(static_cast<DiagnosticType>(i))) {
             return true;
         }
     }
@@ -215,7 +216,7 @@ const DiagnosticBase &DiagnosticEngine::GetAnyError() const
 {
     ES2PANDA_ASSERT(IsAnyError());
     for (size_t i = DiagnosticType::BEGIN; i < DiagnosticType::COUNT; ++i) {
-        if (IsError(static_cast<DiagnosticType>(i)) && !diagnostics_[i].empty()) {
+        if (!diagnostics_[i].empty() && IsError(static_cast<DiagnosticType>(i))) {
             return *diagnostics_[i].front();
         }
     }
@@ -229,12 +230,9 @@ bool DiagnosticEngine::IsError(DiagnosticType type) const
         case DiagnosticType::SYNTAX:
         case DiagnosticType::SEMANTIC:
         case DiagnosticType::PLUGIN_ERROR:
-        case DiagnosticType::DECLGEN_ETS2TS_ERROR:
-        case DiagnosticType::ISOLATED_DECLGEN:
         case DiagnosticType::ARKTS_CONFIG_ERROR:
             return true;
         case DiagnosticType::WARNING:
-        case DiagnosticType::DECLGEN_ETS2TS_WARNING:
         case DiagnosticType::PLUGIN_WARNING:
             return wError_;
         case DiagnosticType::SUGGESTION:

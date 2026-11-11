@@ -103,7 +103,6 @@ std::unique_ptr<lexer::Lexer> ETSParser::InitLexer()
 
 static void DoSomethingSpecificToMainProgram(ETSParser *parser)
 {
-#ifndef ENABLE_ISOLATED_DECLGEN
     std::vector<parser::Program *> directImportsFromMainSource {};
     for (auto directImport : parser->GetImportPathManager()->GetParseQueue()) {
         if (directImport.program == parser->Context()->parserProgram) {
@@ -113,7 +112,6 @@ static void DoSomethingSpecificToMainProgram(ETSParser *parser)
         directImportsFromMainSource.emplace_back(directImport.program);
     }
     parser->AddDirectImportsToDirectExternalDecls(directImportsFromMainSource);
-#endif
 
     auto mainProg = parser->Context()->parserProgram;
     if (mainProg->ModuleInfo().kind == util::ModuleKind::PACKAGE) {

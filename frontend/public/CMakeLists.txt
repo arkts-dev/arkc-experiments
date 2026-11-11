@@ -654,8 +654,6 @@ set_property(
 
 set(ES2PANDA_PUBLIC_SOURCES
     ${LIB_NAME}.cpp
-    ../declgen_ets2ts/declgenEts2Ts.cpp
-    ../declgen_ets2ts/isolatedDeclgenChecker.cpp
     ../util/generateBin.cpp
     ../util/options.cpp
     ../util/plugin.cpp

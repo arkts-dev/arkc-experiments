@@ -1,3 +1,0 @@
-import st from "@ohos.lang.interop";
-export declare function greet(name: string, age?: number): string;
-export declare function multiply(x: number, y?: number): number;

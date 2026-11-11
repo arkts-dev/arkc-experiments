@@ -1143,8 +1143,6 @@ ark_gen("gen") {
 # libes2panda does not include bytecode optimizer, because it is used in
 # libarkruntime, and conflict with JIT setup ensues
 libes2panda_public_sources = [
-  "declgen_ets2ts/declgenEts2Ts.cpp",
-  "declgen_ets2ts/isolatedDeclgenChecker.cpp",
   "public/${LIB_NAME}.cpp",
   "util/generateBin.cpp",
   "util/options.cpp",
@@ -1402,9 +1400,6 @@ ark_gen("es2panda_diagnostic_gen") {
     "util/diagnostic/semantic.yaml",
     "util/diagnostic/warning.yaml",
     "util/diagnostic/fatal.yaml",
-    "declgen_ets2ts/declgen_ets2ts_error.yaml",
-    "declgen_ets2ts/declgen_ets2ts_warning.yaml",
-    "declgen_ets2ts/isolated_declgen.yaml",
     "util/diagnostic/arktsconfig_error.yaml",
   ]
   template_files = [ "diagnostic.h.erb" ]

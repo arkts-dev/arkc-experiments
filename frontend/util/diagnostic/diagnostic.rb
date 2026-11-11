@@ -142,8 +142,7 @@ module Diagnostic
 
     valid_kinds = Set[
       'warning', 'syntax', 'semantic', 'fatal',
-      'declgen_ets2ts_error', 'declgen_ets2ts_warning',
-      'isolated_declgen', 'arkts_config_error'
+      'arkts_config_error'
     ]
     allowed_fields = Set['name', 'id', 'message', 'strict', 'softlist', 'hardlist', 'code_fix_ids']
 

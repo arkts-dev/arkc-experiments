@@ -124,7 +124,6 @@ add_subdirectory(tsconfig)
 add_subdirectory(options)
 add_subdirectory(unit)
 add_subdirectory(depanalyzer)
-add_subdirectory(arkts_bindings)
 add_subdirectory(metadata)
 
 set(FLATBUFFERS_CXX_FLAGS "-Wno-error")
