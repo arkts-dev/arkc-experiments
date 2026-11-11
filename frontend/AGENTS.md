@@ -91,7 +91,6 @@ Use the closest `AGENTS.md` first:
 - `test/AGENTS.md`
 - `public/AGENTS.md`
 - `util/AGENTS.md`
-- `linter/AGENTS.md`
 - `docs/AGENTS.md`
 
 ## Additional Docs
