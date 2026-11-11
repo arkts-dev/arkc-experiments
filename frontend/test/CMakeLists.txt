@@ -97,7 +97,6 @@ function(ets2panda_add_gtest TARGET)
                 arkassembler
                 arkbytecodeopt
                 abc2program
-                ${LSP_LIB}
             INCLUDE_DIRS
                 ${ES2PANDA_PATH}
                 ${ES2PANDA_BINARY_ROOT}

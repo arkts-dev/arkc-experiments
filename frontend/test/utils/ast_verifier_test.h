@@ -25,7 +25,6 @@
 namespace ir_alias = ark::es2panda::ir;
 namespace verifier_alias = ark::es2panda::compiler::ast_verifier;
 
-class LSPAPITests;
 
 namespace test::utils {
 
@@ -210,7 +209,6 @@ private:
     ark::es2panda::ArenaAllocator *allocator_;
     ark::es2panda::compiler::PhaseManager *phaseManager_;
 
-    friend class ::LSPAPITests;
 };
 
 }  // namespace test::utils

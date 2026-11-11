@@ -25,10 +25,6 @@ if (ark_standalone_build) {
   import("//build/ohos.gni")
 }
 
-declare_args() {
-  lsp_benchmark_build_enable = false
-}
-
 config("libes2panda_public_config") {
   include_dirs = [
     "$target_gen_dir",
@@ -1302,11 +1298,7 @@ ohos_shared_library("libes2panda_public") {
   configs = [ ":libes2panda_config" ]
   deps = [
     ":libes2panda_public_frontend_static",
-    "./lsp:libes2panda_lsp_static",
   ]
-  if (lsp_benchmark_build_enable) {
-    deps += [ "test/unit/lsp/benchmark:lsp_benchmark_build" ]
-  }
   if (is_mingw || is_win) {
     output_extension = "dll"
   } else {
@@ -1456,42 +1448,4 @@ ark_gen("gen_es2panda_compiler") {
   sources = "compiler/templates"
   destination = "$target_gen_dir/generated"
   api = [ "compiler/scripts/signatures.rb" ]
-}
-
-template("panda_code_fix_gen") {
-  code_fix_api = "$ark_es2panda_root/lsp/code_fix_register.rb"
-  api_list = []
-  foreach(i, invoker.data) {
-    api_list += [ code_fix_api ]
-  }
-
-  ark_gen("$target_name") {
-    data = invoker.data
-    template_files = invoker.template_files
-    sources = invoker.sources
-    destination = invoker.destination
-    api = api_list
-    if (defined(invoker.requires)) {
-      requires = invoker.requires
-    }
-    if (defined(invoker.extra_dependencies)) {
-      extra_dependencies = invoker.extra_dependencies
-    }
-  }
-}
-
-panda_code_fix_gen("es2panda_lsp_code_fix_register_gen") {
-  data = [
-    "util/diagnostic/syntax.yaml",
-    "util/diagnostic/semantic.yaml",
-    "util/diagnostic/warning.yaml",
-    "util/diagnostic/fatal.yaml",
-    "declgen_ets2ts/declgen_ets2ts_error.yaml",
-    "declgen_ets2ts/declgen_ets2ts_warning.yaml",
-    "declgen_ets2ts/isolated_declgen.yaml",
-    "util/diagnostic/arktsconfig_error.yaml",
-  ]
-  template_files = [ "code_fix_register.h.erb" ]
-  sources = "lsp"
-  destination = "$target_gen_dir/generated"
 }

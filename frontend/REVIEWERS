@@ -23,9 +23,7 @@
 /ets2panda/aot @dkofanov  ^igelhaus ^Prof
 /ets2panda/arkts_bindings @mbolshov @lirismankarina @okolnovevgeny ^igelhaus ^Prof
 /ets2panda/ast_verifier ^mbolshov @dkofanov ^igelhaus ^Prof
-/ets2panda/bindings ^igelhaus ^Prof @Nojpg @Ascnbio @jokerxd-liu @oh-rgx1 ^H_awson
 /ets2panda/lexer @akmaevaleksey ^csabaosztrogonac @igelhaus ^zelentsovdmitry @Prof @gcw_HJ4zMsdn
-/ets2panda/lsp ^igelhaus ^Prof @Nojpg @jokerxd-liu @oh-rgx1 ^H_awson
 /ets2panda/public @mbolshov @zhelyapovaleksey ^igelhaus ^Prof
 /ets2panda/test ^akmaevaleksey ^igelhaus ^Prof
 /legacy_bin/ @ctw-ian @jokerxd-liu @huyunhui1 ^zmw1 ^ElevenDuan
@@ -94,7 +92,6 @@
 /ets2panda/test/test-lists/declgenets2ts ^Nojpg ^v-cherkashin @trubachevilya @shimenkovmikhail ^igelhaus ^Prof ^luobohua @luchenxu @Wangyuzhong11
 /ets2panda/test/test-lists/parser @chernykhsergey ^igelhaus ^Prof
 /ets2panda/test/unit/arktsconfig-parser @trubachevilya ^Nojpg ^v-cherkashin @shimenkovmikhail ^igelhaus ^Prof
-/ets2panda/test/unit/lsp @Nojpg @jokerxd-liu ^igelhaus ^Prof @oh-rgx1 ^H_awson
 /ets2panda/test/unit/plugin* @xingshunxiang @zhelyapovaleksey ^mbolshov ^igelhaus ^Prof
 /ets2panda/test/unit/public @zhelyapovaleksey ^mbolshov ^igelhaus ^Prof
 /ets2panda/util/diagnostic/*yaml @ozerovnikita @alexey-kanatov @shimenkovmikhail @^igelhaus ^Prof

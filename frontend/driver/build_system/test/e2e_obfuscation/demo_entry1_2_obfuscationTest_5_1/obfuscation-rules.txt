@@ -1,4 +1,0 @@
--enable-bytecode-obfuscation
--print-seeds
-
--keep package entry.Index { *; }

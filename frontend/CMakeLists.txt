@@ -818,13 +818,6 @@ add_subdirectory(aot)
 add_subdirectory(declgen_ets2ts)
 add_subdirectory(driver/dependency_analyzer)
 
-if(PANDA_TARGET_LINUX OR PANDA_TARGET_WINDOWS)
-  SET(LSP_LIB "es2panda_lsp")
-  add_subdirectory(lsp)
-  set(ES2PANDA_NAPI_LIB_DIR "bindings")
-  add_subdirectory(${ES2PANDA_NAPI_LIB_DIR})
-endif()
-
 if(PANDA_TARGET_LINUX AND PANDA_WITH_ETS)
   add_subdirectory(arkts_bindings)
 endif()

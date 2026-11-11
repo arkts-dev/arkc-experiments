@@ -286,20 +286,6 @@ function ts_linter() {
     rm -rf "$linter_root"/node_modules
 }
 
-function es2panda_driver() {
-    echo "> Building es2panda driver"
-    local ts_bindings_root="$ETS_FRONTEND_ROOT/ets2panda/bindings"
-    (cd "$ts_bindings_root" && npm install && npm run run)
-    local build_system_root="$ETS_FRONTEND_ROOT/ets2panda/driver/build_system"
-    (cd "$build_system_root" && npm install && npm run build)
-    mkdir -p "$PANDA_SDK_PATH"/driver/build_system
-    cp -r "$build_system_root"/dist "$PANDA_SDK_PATH"/driver/build_system/
-    cp -rL "$build_system_root"/node_modules "$PANDA_SDK_PATH"/driver/build_system/
-    cp "$build_system_root"/package.json "$PANDA_SDK_PATH"/driver/build_system/
-
-    rm -rf "$ts_bindings_root"/dist "$ts_bindings_root"/ts_bindings.node "$ts_bindings_root"/tsconfig.tsbuildinfo "$build_system_root"/dist
-}
-
 function ets_std_lib() {
     echo "> Copying ets std lib into SDK..."
     mkdir -p "$PANDA_SDK_PATH"/ets/stdlib
@@ -346,8 +332,6 @@ function print_help() {
     --windows_tools         Run building windows tools
 
     --ts_linter             Run building ts_linter
-
-    --es2panda_driver       Run building build_system
 
     --ets_std_lib           Copy ets std lib into SDK
 
@@ -431,7 +415,6 @@ function set_default() {
     LINUX_TOOLS="true"
     WINDOWS_TOOLS="true"
     TS_LINTER="true"
-    ES2PANDA_DRIVER="true"
     ETS_STD_LIB="true"
     ETS_SDK="true"
     ICU_DAT_FILE="true"
@@ -491,11 +474,6 @@ function parse_options() {
             ;;
         --ts_linter)
             TS_LINTER="true"
-            has_args="true"
-            shift
-            ;;
-        --es2panda_driver)
-            ES2PANDA_DRIVER="true"
             has_args="true"
             shift
             ;;
@@ -601,10 +579,6 @@ function build_sdk_targets() {
 
     if [ "$TS_LINTER" = "true" ]; then
         ts_linter
-    fi
-
-    if [ "$ES2PANDA_DRIVER" = "true" ]; then
-        es2panda_driver
     fi
 
     if [ "$ETS_STD_LIB" = "true" ]; then
