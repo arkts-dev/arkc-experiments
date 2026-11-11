@@ -2285,7 +2285,7 @@ bool Checker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const s2
 std::string Checker::GetAsyncImplName(const util::StringView &name)
 {
     std::string newName =
-        util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(util::NameMangler::ASYNC, name);
+        util::NameMangler::CreateMangledNameByTypeAndName(util::NameMangler::ASYNC, name);
     return newName;
 }
 

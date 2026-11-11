@@ -721,7 +721,7 @@ void ObjectType::ToString(std::stringstream &ss, bool precise) const
 {
     if (IsPartial()) {
         ss << "Partial" << compiler::Signatures::GENERIC_BEGIN;
-        ss << util::NameMangler::GetInstance()->GetOriginalClassNameFromPartial(name_.Mutf8());
+        ss << util::NameMangler::GetOriginalClassNameFromPartial(name_.Mutf8());
         ss << compiler::Signatures::GENERIC_END;
         return;
     }

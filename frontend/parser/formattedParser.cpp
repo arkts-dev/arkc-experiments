@@ -388,10 +388,10 @@ ArenaVector<ir::Statement *> Parser::CreateFormattedStatements(std::string_view 
 ir::AstNode *Parser::CreateFormattedClassFieldDefinition(std::string_view sourceCode,
                                                          std::vector<ir::AstNode *> &insertingNodes)
 {
-    thread_local static ArenaVector<ir::AstNode *> const DUMMY_ARRAY {Allocator()->Adapter()};
+    ArenaVector<ir::AstNode *> const emptyProperties {Allocator()->Adapter()};
     insertingNodes_.swap(insertingNodes);
 
-    auto *const property = CreateClassElement(sourceCode, DUMMY_ARRAY, ir::ClassDefinitionModifiers::NONE);
+    auto *const property = CreateClassElement(sourceCode, emptyProperties, ir::ClassDefinitionModifiers::NONE);
     ES2PANDA_ASSERT(property != nullptr);
     if (!property->IsTSInterfaceBody() || property->AsTSInterfaceBody()->Body().empty()) {
         LogError(diagnostic::INVALID_CLASS_FIELD, {}, Lexer()->GetToken().Start());
@@ -405,10 +405,10 @@ ir::AstNode *Parser::CreateFormattedClassFieldDefinition(std::string_view source
 ir::AstNode *Parser::CreateFormattedClassMethodDefinition(std::string_view sourceCode,
                                                           std::vector<ir::AstNode *> &insertingNodes)
 {
-    thread_local static ArenaVector<ir::AstNode *> const DUMMY_ARRAY {Allocator()->Adapter()};
+    ArenaVector<ir::AstNode *> const emptyProperties {Allocator()->Adapter()};
     insertingNodes_.swap(insertingNodes);
 
-    auto *const property = CreateClassElement(sourceCode, DUMMY_ARRAY, ir::ClassDefinitionModifiers::NONE);
+    auto *const property = CreateClassElement(sourceCode, emptyProperties, ir::ClassDefinitionModifiers::NONE);
     ES2PANDA_ASSERT(property != nullptr);
     if (!property->IsMethodDefinition()) {
         LogError(diagnostic::INVALID_CLASS_METHOD, {}, Lexer()->GetToken().Start());

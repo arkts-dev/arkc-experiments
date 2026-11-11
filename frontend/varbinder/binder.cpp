@@ -1355,11 +1355,11 @@ void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
     } else {
         std::string newName;
         if (func->IsGetter()) {
-            newName = util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(
+            newName = util::NameMangler::CreateMangledNameByTypeAndName(
                 util::NameMangler::GET, util::Helpers::FunctionName(Allocator(), func));
             ss << newName;
         } else if (func->IsSetter()) {
-            newName = util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(
+            newName = util::NameMangler::CreateMangledNameByTypeAndName(
                 util::NameMangler::SET, util::Helpers::FunctionName(Allocator(), func));
             ss << newName;
         } else {

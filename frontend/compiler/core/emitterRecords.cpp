@@ -510,7 +510,7 @@ void Emitter::EmitRecordTable(varbinder::RecordTable *table, bool programIsExter
         if (external != traverseExternals) {  // #28197
             continue;
         }
-        std::string newBaseName = util::NameMangler::GetInstance()->CreateMangledNameForAnnotation(
+        std::string newBaseName = util::NameMangler::CreateMangledNameForAnnotation(
             baseName, annoDecl->GetBaseName()->Name().Mutf8());
         GenCustomAnnotationRecord(annoDecl, newBaseName, external);
     }
@@ -945,7 +945,7 @@ LiteralArrayVector Emitter::CreateLiteralArray(std::string &baseName, [[maybe_un
 
     static uint32_t litArrayValueCount = 0;
     std::string litArrayName =
-        util::NameMangler::GetInstance()->AppendToAnnotationName(baseName, std::to_string(litArrayValueCount++));
+        util::NameMangler::AppendToAnnotationName(baseName, std::to_string(litArrayValueCount++));
     result.emplace_back(litArrayName, literals);
     return result;
 }
@@ -963,7 +963,7 @@ void Emitter::CreateLiteralArrayProp(const ir::ClassProperty *prop, std::string 
 
     auto value = prop->Value();
     if (value != nullptr) {
-        std::string newBaseName = util::NameMangler::GetInstance()->AppendToAnnotationName(baseName, field.name);
+        std::string newBaseName = util::NameMangler::AppendToAnnotationName(baseName, field.name);
         auto litArray = CreateLiteralArray(newBaseName, value);
         auto const metaValue = litArray.back().first;
 
@@ -1024,7 +1024,7 @@ pandasm::AnnotationElement Emitter::ProcessArrayType(const ir::ClassProperty *pr
 {
     ES2PANDA_ASSERT(prop->Id() != nullptr);
     auto propName = prop->Id()->Name().Mutf8();
-    std::string newBaseName = util::NameMangler::GetInstance()->AppendToAnnotationName(baseName, propName);
+    std::string newBaseName = util::NameMangler::AppendToAnnotationName(baseName, propName);
     auto litArrays = CreateLiteralArray(newBaseName, init);
     auto const value = litArrays.back().first;
 
@@ -1144,7 +1144,7 @@ std::vector<pandasm::AnnotationData> Emitter::GenCustomAnnotations(
     for (auto *anno : annotationUsages) {
         auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
         if (!annoDecl->IsSourceRetention()) {
-            std::string newBaseName = util::NameMangler::GetInstance()->CreateMangledNameForAnnotation(
+            std::string newBaseName = util::NameMangler::CreateMangledNameForAnnotation(
                 baseName, anno->GetBaseName()->Name().Mutf8());
             annotations.emplace_back(GenCustomAnnotation(anno, newBaseName));
         }

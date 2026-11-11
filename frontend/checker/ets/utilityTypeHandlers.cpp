@@ -323,7 +323,7 @@ static std::pair<util::StringView, util::StringView> GetPartialClassName(Checker
     // Partial class name for class 'T' will be '%%partial-T'
     auto const addSuffix = [checker](util::StringView name) {
         std::string newName =
-            util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(util::NameMangler::PARTIAL, name);
+            util::NameMangler::CreateMangledNameByTypeAndName(util::NameMangler::PARTIAL, name);
         return util::UString(newName, checker->Allocator()).View();
     };
 

@@ -50,7 +50,7 @@ static std::string GetAccessClassName(const checker::UnionType *unionType)
 {
     std::stringstream ss;
     unionType->ToString(ss, false);
-    std::string newName = util::NameMangler::GetInstance()->CreateMangledNameForUnionProperty(ss.str());
+    std::string newName = util::NameMangler::CreateMangledNameForUnionProperty(ss.str());
     ReplaceAll(newName, "[]", "[$]$");
     return newName;
 }

@@ -168,7 +168,7 @@ static util::StringView CreateCalleeName(ArenaAllocator *allocator)
 {
     std::lock_guard lock(g_calleeCountMutex);
     auto name = util::UString(
-        util::StringView(util::NameMangler::GetInstance()->CreateMangledNameForLambdaInvoke(g_calleeCount++)),
+        util::StringView(util::NameMangler::CreateMangledNameForLambdaInvoke(g_calleeCount++)),
         allocator);
     return name.View();
 }
@@ -1393,7 +1393,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     auto *varBinder = ctx->GetChecker()->Binder();
 
     auto lambdaClassName = util::UString {
-        std::string_view {util::NameMangler::GetInstance()->CreateMangledNameForLambdaObject(info->name)}, allocator};
+        std::string_view {util::NameMangler::CreateMangledNameForLambdaObject(info->name)}, allocator};
 
     ES2PANDA_ASSERT(lambdaProviderClass);
     auto providerTypeNode = allocator->New<ir::OpaqueTypeNode>(lambdaProviderClass, allocator);

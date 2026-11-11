@@ -33,27 +33,17 @@ public:
         SET,
     };
 
-    static NameMangler *GetInstance()
-    {
-        static NameMangler *manglerInstance;
-        if (manglerInstance == nullptr) {
-            manglerInstance = new NameMangler();
-        }
+    static std::string CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName);
+    static std::string CreateMangledNameForLambdaInvoke(size_t invokeCounter);
+    static std::string CreateMangledNameForLambdaObject(const util::StringView &lambdaInvokeName);
+    static std::string CreateMangledNameForUnionProperty(const std::string &propTypeName);
+    static std::string CreateMangledNameForAnnotation(const std::string &baseName, const std::string &annotationName);
+    static std::string AppendToAnnotationName(const std::string &annotationName, const std::string &secondPart);
 
-        return manglerInstance;
-    };
-
-    std::string CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName);
-    std::string CreateMangledNameForLambdaInvoke(size_t invokeCounter);
-    std::string CreateMangledNameForLambdaObject(const util::StringView &lambdaInvokeName);
-    std::string CreateMangledNameForUnionProperty(const std::string &propTypeName);
-    std::string CreateMangledNameForAnnotation(const std::string &baseName, const std::string &annotationName);
-    std::string AppendToAnnotationName(const std::string &annotationName, const std::string &secondPart);
-
-    std::string GetOriginalClassNameFromPartial(const std::string &partialName);
+    static std::string GetOriginalClassNameFromPartial(const std::string &partialName);
 
 private:
-    NameMangler() = default;
+    NameMangler() = delete;
 };
 }  // namespace ark::es2panda::util
 
