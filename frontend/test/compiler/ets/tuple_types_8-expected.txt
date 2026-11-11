@@ -180,7 +180,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -206,12 +206,12 @@
                             "type": "Identifier",
                             "name": "a",
                             "typeAnnotation": {
-                              "type": "ETSTuple",
+                              "type": "Tuple",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "number",
@@ -256,9 +256,9 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "number",
@@ -419,9 +419,9 @@
                             "typeAnnotation": {
                               "type": "TSArrayType",
                               "elementType": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "number",
@@ -547,12 +547,12 @@
                             "type": "Identifier",
                             "name": "c",
                             "typeAnnotation": {
-                              "type": "ETSTuple",
+                              "type": "Tuple",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "number",
@@ -600,9 +600,9 @@
                               "spreadType": {
                                 "type": "TSArrayType",
                                 "elementType": {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "number",

@@ -78,11 +78,11 @@ enum class ParserStatus : uint64_t {
 }  // namespace ark::es2panda::parser
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::parser::ParserStatus> : std::true_type {};
+struct enumbitops::IsAllowedType<ark::es2panda::parser::ParserStatus> final : std::true_type {};
 
 namespace ark::es2panda::parser {
 
-class ParserContext {
+class ParserContext final {
 public:
     // NOLINTNEXTLINE(modernize-avoid-c-arrays)
     inline static constexpr char const DEFAULT_SOURCE_FILE[] = "<auxiliary_tmp>.ets";

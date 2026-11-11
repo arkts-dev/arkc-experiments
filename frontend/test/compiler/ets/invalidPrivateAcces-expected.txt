@@ -89,7 +89,7 @@
                       "expression": false,
                       "params": [],
                       "returnType": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 3,
@@ -285,9 +285,9 @@
                 }
               },
               "superClass": {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "Base",
@@ -372,7 +372,7 @@
                       "expression": false,
                       "params": [],
                       "returnType": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 7,
@@ -396,9 +396,9 @@
                                   "type": "Identifier",
                                   "name": "base",
                                   "typeAnnotation": {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "Base",
@@ -449,11 +449,11 @@
                                   }
                                 },
                                 "init": {
-                                  "type": "ETSNewClassInstanceExpression",
+                                  "type": "NewClassInstanceExpression",
                                   "typeReference": {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "Base",

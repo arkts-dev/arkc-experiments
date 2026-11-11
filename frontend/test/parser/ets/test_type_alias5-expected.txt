@@ -20,7 +20,7 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSNullType",
+        "type": "NullType",
         "loc": {
           "start": {
             "line": 16,

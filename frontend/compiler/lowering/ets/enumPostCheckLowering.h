@@ -34,7 +34,7 @@ enum class EnumCastType {
     CAST_TO_STRING_ENUM,
 };
 
-class EnumPostCheckLoweringPhase : public PhaseForProgramsToBeEmitted {
+class EnumPostCheckLoweringPhase final : public PhaseForProgramsToBeEmitted {
 public:
     EnumPostCheckLoweringPhase() noexcept = default;
     std::string_view Name() const override
@@ -45,9 +45,9 @@ public:
 
     void Setup() override
     {
-        parser_ = Context()->parser->AsETSParser();
-        varbinder_ = Context()->parserProgram->VarBinder()->AsETSBinder();
-        checker_ = Context()->GetChecker()->AsETSChecker();
+        parser_ = Context()->parser;
+        varbinder_ = Context()->parserProgram->Binder();
+        checker_ = Context()->GetChecker();
     }
 
 private:
@@ -60,12 +60,12 @@ private:
     ir::AstNode *GenerateValueOfCall(ir::AstNode *const node);
     ir::Expression *GenerateFromValueCall(ir::Expression *const node, util::StringView name);
     ir::Expression *HandleEnumTypeCasting(checker::Type *type, ir::Expression *expr, ir::TSAsExpression *tsAsExpr);
-    ir::Expression *HandleUnionTypeForCalls(checker::ETSUnionType *unionType, ir::Expression *expr,
+    ir::Expression *HandleUnionTypeForCalls(checker::UnionType *unionType, ir::Expression *expr,
                                             ir::TSAsExpression *tsAsExpr, EnumCastType castType);
 
-    parser::ETSParser *parser_ {nullptr};
-    checker::ETSChecker *checker_ {nullptr};
-    varbinder::ETSBinder *varbinder_ {nullptr};
+    parser::Parser *parser_ {nullptr};
+    checker::Checker *checker_ {nullptr};
+    varbinder::Binder *varbinder_ {nullptr};
 };
 
 }  // namespace ark::es2panda::compiler

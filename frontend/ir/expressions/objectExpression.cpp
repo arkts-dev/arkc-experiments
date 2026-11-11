@@ -118,7 +118,7 @@ void ObjectExpression::SetOptional(bool optional)
 bool ObjectExpression::HasMethodDefinition() const noexcept
 {
     return std::any_of(properties_.cbegin(), properties_.cend(), [](Expression *expr) -> bool {
-        return expr->IsProperty() && util::Helpers::IsETSMethodType(expr->TsType());
+        return expr->IsProperty() && util::Helpers::IsMethodType(expr->TsType());
     });
 }
 

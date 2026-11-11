@@ -61,7 +61,7 @@ bool AmbientLowering::PerformForProgram(parser::Program *program)
 template <ir::MethodDefinitionKind KIND>
 ir::MethodDefinition *CreateMethodFunctionDefinition(ir::DummyNode *node, public_lib::Context *ctx)
 {
-    auto parser = ctx->parser->AsETSParser();
+    auto parser = ctx->parser;
     auto allocator = ctx->allocator;
 
     auto indexName = node->GetIndexName();

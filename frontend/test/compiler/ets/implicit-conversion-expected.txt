@@ -71,7 +71,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -97,9 +97,9 @@
                             "type": "Identifier",
                             "name": "apple",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Byte",
@@ -208,9 +208,9 @@
                             "type": "Identifier",
                             "name": "banana",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Short",
@@ -319,9 +319,9 @@
                             "type": "Identifier",
                             "name": "cherry",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Int",
@@ -430,9 +430,9 @@
                             "type": "Identifier",
                             "name": "date",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Long",
@@ -608,9 +608,9 @@
                             "type": "Identifier",
                             "name": "elderberry",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Float",
@@ -786,9 +786,9 @@
                             "type": "Identifier",
                             "name": "fig",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Float",
@@ -964,9 +964,9 @@
                             "type": "Identifier",
                             "name": "grape",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Double",
@@ -1075,9 +1075,9 @@
                             "type": "Identifier",
                             "name": "honeydewmelon",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Double",
@@ -1318,9 +1318,9 @@
                             "type": "Identifier",
                             "name": "raspberry",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Short",
@@ -1496,9 +1496,9 @@
                             "type": "Identifier",
                             "name": "strawberry",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Int",
@@ -1674,9 +1674,9 @@
                             "type": "Identifier",
                             "name": "tomato",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Long",

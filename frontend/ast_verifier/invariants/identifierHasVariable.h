@@ -22,7 +22,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class IdentifierHasVariable : public InvariantBase<VerifierInvariants::IDENTIFIER_HAS_VARIABLE> {
+class IdentifierHasVariable final : public InvariantBase<VerifierInvariants::IDENTIFIER_HAS_VARIABLE> {
 public:
     using Base::Base;
     class ExceptionsMatcher;

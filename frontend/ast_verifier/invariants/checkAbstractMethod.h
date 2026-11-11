@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class CheckAbstractMethod : public InvariantBase<VerifierInvariants::CHECK_ABSTRACT_METHOD> {
+class CheckAbstractMethod final : public InvariantBase<VerifierInvariants::CHECK_ABSTRACT_METHOD> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

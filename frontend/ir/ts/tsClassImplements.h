@@ -21,7 +21,7 @@
 namespace ark::es2panda::ir {
 class TSTypeParameterInstantiation;
 
-class TSClassImplements : public Expression {
+class TSClassImplements final : public Expression {
 public:
     explicit TSClassImplements(Expression *expression, TSTypeParameterInstantiation *typeParameters)
         : Expression(AstNodeType::TS_CLASS_IMPLEMENTS), expression_(expression), typeParameters_(typeParameters)
@@ -52,8 +52,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

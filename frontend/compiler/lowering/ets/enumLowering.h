@@ -17,7 +17,7 @@
 #define ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 
 #include "compiler/lowering/phase.h"
-#include "ir/ets/etsPrimitiveType.h"
+#include "ir/ets/primitiveType.h"
 
 namespace ark::es2panda::lexer {
 class Number;
@@ -25,7 +25,7 @@ class Number;
 
 namespace ark::es2panda::compiler {
 
-class EnumLoweringPhase : public PhaseForAllPrograms {
+class EnumLoweringPhase final : public PhaseForAllPrograms {
 public:
     static constexpr std::string_view STRING_REFERENCE_TYPE {"String"};
     static constexpr std::string_view STRING_TYPE {"string"};
@@ -34,14 +34,14 @@ public:
     static constexpr std::string_view PARAM_NAME {"name"};
     static constexpr std::string_view PARAM_VALUE {"value"};
     static constexpr std::string_view PARAM_ORDINAL {"ordinal"};
-    static constexpr std::string_view ITEMS_ARRAY_NAME {checker::ETSEnumType::ITEMS_ARRAY_NAME};
+    static constexpr std::string_view ITEMS_ARRAY_NAME {checker::EnumType::ITEMS_ARRAY_NAME};
     static constexpr std::string_view BASE_CLASS_NAME {"BaseEnum"};
     static constexpr std::string_view ORDINAL_NAME {"#ordinal"};
-    static constexpr auto ORDINAL_TYPE {ir::PrimitiveType::INT};
+    static constexpr auto ORDINAL_TYPE {ir::PrimitiveKind::INT};
 
     enum EnumType { NOT_SPECIFIED = 0, INT = 1, LONG = 2, DOUBLE = 3, FLOAT = 4, BYTE = 5, SHORT = 6, STRING = 7 };
 
-    struct DeclarationFlags {
+    struct DeclarationFlags final {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
         bool isTopLevel;
         bool isLocal;
@@ -63,23 +63,23 @@ public:
     void Setup() override
     {
         context_ = Context();
-        checker_ = Context()->GetChecker()->AsETSChecker();
-        varbinder_ = Context()->parserProgram->VarBinder()->AsETSBinder();
+        checker_ = Context()->GetChecker();
+        varbinder_ = Context()->parserProgram->Binder();
     }
 
     bool PerformForProgram(parser::Program *program) override;
-    checker::ETSChecker *Checker()
+    checker::Checker *Checker()
     {
         return checker_;
     }
 
-    varbinder::ETSBinder *Varbinder()
+    varbinder::Binder *Varbinder()
     {
         return varbinder_;
     }
 
 private:
-    struct FunctionInfo {
+    struct FunctionInfo final {
         ArenaVector<ir::Expression *> &&params;
         ArenaVector<ir::Statement *> &&body;
         ir::TypeNode *returnTypeAnnotation;
@@ -131,7 +131,7 @@ private:
                                     ir::Identifier *const itemsArrayIdent);
     void CreateEnumFromValueMethod(ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *const enumClass,
                                    ir::Identifier *const itemsArrayIdent,
-                                   std::optional<ir::PrimitiveType> primitiveType);
+                                   std::optional<ir::PrimitiveKind> primitiveType);
     void CreateEnumValuesMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass,
                                 ir::Identifier *const itemsArrayIdent);
     void CreateEnumGetOrdinalMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass);
@@ -152,9 +152,9 @@ private:
 
 private:
     public_lib::Context *context_ {nullptr};
-    checker::ETSChecker *checker_ {nullptr};
+    checker::Checker *checker_ {nullptr};
     parser::Program *program_ {nullptr};
-    varbinder::ETSBinder *varbinder_ {nullptr};
+    varbinder::Binder *varbinder_ {nullptr};
 };
 
 }  // namespace ark::es2panda::compiler

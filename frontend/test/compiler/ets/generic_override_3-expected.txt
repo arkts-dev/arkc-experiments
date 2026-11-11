@@ -268,9 +268,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "A",
@@ -291,9 +291,9 @@
               "type": "TSTypeParameterInstantiation",
               "params": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "T",
@@ -759,14 +759,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "equivalent",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "C",
@@ -787,9 +787,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "T",
@@ -900,9 +900,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "A",
@@ -923,9 +923,9 @@
                       "type": "TSTypeParameterInstantiation",
                       "params": [
                         {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "T",
@@ -1059,9 +1059,9 @@
                 "annotations": [
                   {
                     "expr_": {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "TSQualifiedName",
                           "left": {
@@ -1312,9 +1312,9 @@
           {
             "type": "TSClassImplements",
             "expression": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Base",
@@ -1420,14 +1420,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "equivalent",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "C",
@@ -1448,9 +1448,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "T",
@@ -1561,9 +1561,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "B",
@@ -1584,9 +1584,9 @@
                       "type": "TSTypeParameterInstantiation",
                       "params": [
                         {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "T",
@@ -1723,11 +1723,11 @@
                     {
                       "type": "ReturnStatement",
                       "argument": {
-                        "type": "ETSNewClassInstanceExpression",
+                        "type": "NewClassInstanceExpression",
                         "typeReference": {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "B",
@@ -1748,9 +1748,9 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "T",
@@ -1877,9 +1877,9 @@
                 "annotations": [
                   {
                     "expr_": {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "TSQualifiedName",
                           "left": {

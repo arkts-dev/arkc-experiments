@@ -1,0 +1,186 @@
+/*
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/srcDump.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/ts/tsQualifiedName.h"
+#include "typeReference.h"
+
+#include "checker/checker.h"
+
+namespace ark::es2panda::ir {
+
+void TypeReference::SetPart(TypeReferencePart *part)
+{
+    auto newNode = this->GetOrCreateHistoryNodeAs<TypeReference>();
+    newNode->part_ = part;
+
+    if (part != nullptr) {
+        part->SetParent(newNode);
+    }
+}
+
+void TypeReference::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+{
+    auto const part = Part();
+    if (auto *transformedNode = cb(part); part != transformedNode) {
+        part->SetTransformedNode(transformationName, transformedNode);
+        SetPart(transformedNode->AsTypeReferencePart());
+    }
+
+    TransformAnnotations(cb, transformationName);
+}
+
+void TypeReference::Iterate(const NodeTraverser &cb) const
+{
+    auto const part = GetHistoryNodeAs<TypeReference>()->part_;
+    cb(part);
+    IterateAnnotations(cb);
+}
+
+ir::Identifier *TypeReference::BaseName() const
+{
+    ir::TypeReferencePart *partIter = Part();
+
+    while (partIter->Previous() != nullptr) {
+        partIter = partIter->Previous();
+    }
+
+    ir::Expression *baseName = partIter->Name();
+
+    if (baseName->IsIdentifier()) {
+        return baseName->AsIdentifier();
+    }
+
+    if (baseName->IsTSQualifiedName()) {
+        ir::TSQualifiedName *iter = baseName->AsTSQualifiedName();
+
+        while (iter->Left()->IsTSQualifiedName()) {
+            iter = iter->Left()->AsTSQualifiedName();
+        }
+        return iter->Left()->AsIdentifier();
+    }
+
+    if (baseName->IsMemberExpression()) {
+        ir::MemberExpression *iter = baseName->AsMemberExpression();
+
+        while (iter->Property()->IsMemberExpression()) {
+            iter = iter->Property()->AsMemberExpression();
+        }
+        return iter->Property()->AsIdentifier();
+    }
+
+    if (baseName->IsLiteral()) {
+        ES2PANDA_ASSERT(baseName->OriginalNode() != nullptr && baseName->OriginalNode()->IsIdentifier());
+        return baseName->OriginalNode()->AsIdentifier();
+    }
+
+    ES2PANDA_UNREACHABLE();
+    return nullptr;
+}
+
+void TypeReference::Dump(ir::AstDumper *dumper) const
+{
+    dumper->Add({{"type", "TypeReference"}, {"part", Part()}, {"annotations", AstDumper::Optional(Annotations())}});
+}
+
+void TypeReference::Dump(ir::SrcDumper *dumper) const
+{
+    DumpAnnotations(dumper);
+    ES2PANDA_ASSERT(Part() != nullptr);
+    Part()->Dump(dumper);
+}
+
+static checker::Type *HandleUnsafeVarianceModifier(checker::Checker *checker, checker::Type *baseType,
+                                                   const ir::AnnotationUsage *annotation)
+{
+    if (baseType->IsTypeParameter() &&
+        annotation->GetBaseName()->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE)) {
+        auto *const annotatedType =
+            baseType->Instantiate(checker->Allocator(), checker->Relation(), checker->GetGlobalTypesHolder())
+                ->AsTypeParameter();
+        annotatedType->SetAllowUnsafeVariance(true);
+        return annotatedType;
+    }
+
+    return baseType;
+}
+
+checker::Type *TypeReference::HandleTypeRefAnnotations(checker::Checker *checker, checker::Type *originalType)
+{
+    if (!HasAnnotations()) {
+        return originalType;
+    }
+
+    auto *annotatedType = originalType;
+
+    for (auto *anno : Annotations()) {
+        annotatedType = HandleUnsafeVarianceModifier(checker, originalType, anno);
+    }
+
+    return annotatedType;
+}
+
+checker::Type *TypeReference::GetType(checker::Checker *checker)
+{
+    if (TsType() != nullptr) {
+        return TsType();
+    }
+    auto *type = Part()->GetType(checker);
+    if (IsReadonlyType()) {
+        type = checker->GetReadonlyType(type);
+    }
+
+    type = HandleTypeRefAnnotations(checker, type);
+
+    return SetTsType(type);
+}
+
+TypeReference *TypeReference::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    TypeReferencePart *partClone = nullptr;
+    if (Part() != nullptr) {
+        auto *const clone = Part()->Clone(allocator, nullptr);
+        ES2PANDA_ASSERT(clone != nullptr);
+        partClone = clone->AsTypeReferencePart();
+    }
+    auto *const clone = allocator->New<TypeReference>(partClone, allocator);
+    ES2PANDA_ASSERT(clone != nullptr);
+    clone->SetRange(Range());
+
+    if (partClone != nullptr) {
+        partClone->SetParent(clone);
+    }
+
+    clone->AddModifier(Modifiers());
+
+    if (parent != nullptr) {
+        clone->SetParent(parent);
+    }
+
+    if (HasAnnotations()) {
+        clone->SetAnnotations(Annotations());
+    }
+
+    return clone;
+}
+
+}  // namespace ark::es2panda::ir

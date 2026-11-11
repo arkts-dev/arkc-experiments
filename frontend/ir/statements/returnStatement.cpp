@@ -16,7 +16,7 @@
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "returnStatement.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -54,14 +54,14 @@ void ReturnStatement::Dump(ir::SrcDumper *dumper) const
     dumper->Add(";");
 }
 
-void ReturnStatement::SetReturnType(checker::ETSChecker *checker, checker::Type *type)
+void ReturnStatement::SetReturnType(checker::Checker *checker, checker::Type *type)
 {
     returnType_ = type;
     if (argument_ == nullptr) {
         return;
     }
     checker::Type *argumentType = argument_->Check(checker);
-    if (type->IsETSReferenceType() && !argumentType->IsETSReferenceType()) {
+    if (type->IsReferenceType() && !argumentType->IsReferenceType()) {
         auto *const relation = checker->Relation();
         relation->SetNode(argument_);
         relation->SetFlags(checker::TypeRelationFlag::NONE);

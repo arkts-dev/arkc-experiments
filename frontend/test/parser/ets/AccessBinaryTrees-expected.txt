@@ -48,12 +48,12 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSUnionType",
+              "type": "UnionType",
               "types": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "TreeNode",
@@ -97,7 +97,7 @@
                   }
                 },
                 {
-                  "type": "ETSNullType",
+                  "type": "NullType",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -164,12 +164,12 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSUnionType",
+              "type": "UnionType",
               "types": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "TreeNode",
@@ -213,7 +213,7 @@
                   }
                 },
                 {
-                  "type": "ETSNullType",
+                  "type": "NullType",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -280,7 +280,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 19,
@@ -356,17 +356,17 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "left",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "TreeNode",
@@ -410,7 +410,7 @@
                             }
                           },
                           {
-                            "type": "ETSNullType",
+                            "type": "NullType",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -465,17 +465,17 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "right",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "TreeNode",
@@ -519,7 +519,7 @@
                             }
                           },
                           {
-                            "type": "ETSNullType",
+                            "type": "NullType",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -574,12 +574,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "item",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -1010,7 +1010,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 27,
@@ -1650,7 +1650,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 36,
@@ -1719,7 +1719,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 37,
@@ -1788,7 +1788,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 38,
@@ -1864,12 +1864,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "item",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 40,
@@ -1910,12 +1910,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "depth",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 40,
@@ -1957,9 +1957,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "TreeNode",
@@ -2061,11 +2061,11 @@
                           {
                             "type": "ReturnStatement",
                             "argument": {
-                              "type": "ETSNewClassInstanceExpression",
+                              "type": "NewClassInstanceExpression",
                               "typeReference": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "TreeNode",
@@ -2541,11 +2541,11 @@
                     {
                       "type": "ReturnStatement",
                       "argument": {
-                        "type": "ETSNewClassInstanceExpression",
+                        "type": "NewClassInstanceExpression",
                         "typeReference": {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "TreeNode",
@@ -2766,7 +2766,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 51,
@@ -2792,7 +2792,7 @@
                             "type": "Identifier",
                             "name": "ret",
                             "typeAnnotation": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 52,
@@ -2874,7 +2874,7 @@
                               "type": "Identifier",
                               "name": "n",
                               "typeAnnotation": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 54,
@@ -3104,7 +3104,7 @@
                                   "type": "Identifier",
                                   "name": "minDepth",
                                   "typeAnnotation": {
-                                    "type": "ETSPrimitiveType",
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 55,
@@ -3217,7 +3217,7 @@
                                   "type": "Identifier",
                                   "name": "maxDepth",
                                   "typeAnnotation": {
-                                    "type": "ETSPrimitiveType",
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 56,
@@ -3379,7 +3379,7 @@
                                   "type": "Identifier",
                                   "name": "stretchDepth",
                                   "typeAnnotation": {
-                                    "type": "ETSPrimitiveType",
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 57,
@@ -3491,7 +3491,7 @@
                                   "type": "Identifier",
                                   "name": "check",
                                   "typeAnnotation": {
-                                    "type": "ETSPrimitiveType",
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 58,
@@ -4018,7 +4018,7 @@
                                         "type": "Identifier",
                                         "name": "iterations",
                                         "typeAnnotation": {
-                                          "type": "ETSPrimitiveType",
+                                          "type": "PrimitiveType",
                                           "loc": {
                                             "start": {
                                               "line": 63,
@@ -4259,7 +4259,7 @@
                                           "type": "Identifier",
                                           "name": "i",
                                           "typeAnnotation": {
-                                            "type": "ETSPrimitiveType",
+                                            "type": "PrimitiveType",
                                             "loc": {
                                               "start": {
                                                 "line": 66,
@@ -5433,7 +5433,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 79,
@@ -5472,11 +5472,11 @@
                             }
                           },
                           "init": {
-                            "type": "ETSNewClassInstanceExpression",
+                            "type": "NewClassInstanceExpression",
                             "typeReference": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "AccessBinaryTrees",

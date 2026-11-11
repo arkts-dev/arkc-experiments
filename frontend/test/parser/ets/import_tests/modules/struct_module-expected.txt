@@ -2,7 +2,7 @@
   "type": "Program",
   "statements": [
     {
-      "type": "ETSStructDeclaration",
+      "type": "StructDeclaration",
       "definition": {
         "id": {
           "type": "Identifier",
@@ -60,7 +60,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,

@@ -214,12 +214,12 @@
                             "type": "Identifier",
                             "name": "expected",
                             "typeAnnotation": {
-                              "type": "ETSFunctionType",
+                              "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "Int",

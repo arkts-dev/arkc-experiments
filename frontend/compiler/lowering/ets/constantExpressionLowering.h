@@ -47,7 +47,7 @@ inline ir::Literal *AsSupportedLiteral(ir::Expression *const node)
 
 class NodeCalculator;
 
-class ConstantExpressionLoweringImpl {
+class ConstantExpressionLoweringImpl final {
 public:
     explicit ConstantExpressionLoweringImpl(public_lib::Context *context) : context_(context) {}
 
@@ -61,7 +61,7 @@ private:
     using DNId = uint32_t;
     inline static constexpr DNId INVALID_DNID = -1;
 
-    struct DAGNode {
+    struct DAGNode final {
         using InputsT = std::vector<DNId>;
         using UsersT = std::vector<DNId>;
         explicit DAGNode(ir::Expression *expr) : irNode_ {expr} {}
@@ -261,7 +261,7 @@ private:
     friend NodeCalculator;
 };
 
-class ConstantExpressionLowering : public PhaseForSourcePrograms {
+class ConstantExpressionLowering final : public PhaseForSourcePrograms {
     std::string_view Name() const override
     {
         return "ConstantExpressionLowering";

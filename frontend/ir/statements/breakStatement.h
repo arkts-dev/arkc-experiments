@@ -19,17 +19,17 @@
 #include "ir/statement.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
 class Identifier;
 
-class BreakStatement : public Statement {
+class BreakStatement final : public Statement {
 public:
     ~BreakStatement() override = default;
 
@@ -72,8 +72,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

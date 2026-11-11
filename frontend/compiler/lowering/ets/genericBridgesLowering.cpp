@@ -173,7 +173,7 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
                                            checker::Signature const *baseSignature,
                                            ir::ScriptFunction *const derivedFunction) const
 {
-    auto *parser = Context()->parser->AsETSParser();
+    auto *parser = Context()->parser;
     std::vector<ir::AstNode *> typeNodes {};
     ES2PANDA_ASSERT(baseSignature);
     typeNodes.reserve(2U * baseSignature->Params().size() + 2U);
@@ -195,27 +195,27 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     bridgeMethod->SetParent(const_cast<ir::ClassDefinition *>(classDefinition));
     configureModifiersAndFlags(bridgeMethod->Function(), methodDefinition->Function());
 
-    auto *varBinder = Context()->GetChecker()->VarBinder()->AsETSBinder();
+    auto *varBinder = Context()->GetChecker()->Binder();
     auto *scope = NearestScope(methodDefinition);
     auto scopeGuard = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    InitScopesPhaseETS::RunExternalNode(bridgeMethod, varBinder);
+    ScopesInitPhase::RunExternalNode(bridgeMethod, varBinder);
 
     varbinder::BoundContext boundCtx {varBinder->GetRecordTable(), const_cast<ir::ClassDefinition *>(classDefinition),
                                       true};
-    varBinder->AsETSBinder()->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
+    varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
-    auto *checker = Context()->GetChecker()->AsETSChecker();
+    auto *checker = Context()->GetChecker();
     auto const checkerCtx =
         checker::SavedCheckerContext(checker,
                                      checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY |
                                          checker::CheckerStatus::IN_BRIDGE_TEST,
-                                     classDefinition->TsType()->AsETSObjectType());
+                                     classDefinition->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     //  Note: we need to create and set function/method type here because the general method `BuildMethodSignature(...)`
     //  is not suitable for this case. Moreover, we have to save and restore proper type for `methodDefinition` because
     //  call to `BuildFunctionSignature(...)` breaks it!
-    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsETSFunctionType();
+    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsFunctionType();
 
     checker->BuildFunctionSignature(bridgeMethod->Function());
     bridgeMethod->Function()->Signature()->AddSignatureFlag(checker::SignatureFlags::BRIDGE);
@@ -236,14 +236,14 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
                                                 ir::MethodDefinition *const derivedMethod,
                                                 Substitutions const &substitutions) const
 {
-    auto *const checker = Context()->GetChecker()->AsETSChecker();
+    auto *const checker = Context()->GetChecker();
     auto *const relation = checker->Relation();
 
     auto const overrides = [checker, relation, classDefinition](checker::Signature const *source,
                                                                 checker::Signature const *target) -> bool {
         checker::SavedCheckerContext const checkerCtx(
             checker, checker->Context().Status() | checker::CheckerStatus::IN_BRIDGE_TEST,
-            classDefinition->TsType()->AsETSObjectType());
+            classDefinition->TsType()->AsObjectType());
         checker::SavedTypeRelationFlagsContext const savedFlags(relation, checker::TypeRelationFlag::BRIDGE_CHECK);
         return relation->SignatureIsSupertypeOf(const_cast<checker::Signature *>(target),
                                                 const_cast<checker::Signature *>(source));
@@ -264,12 +264,12 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
     baseSignature2 = baseSignature2->Substitute(relation, &substitutions.derivedConstraints);
 
     ir::ScriptFunction *derivedFunction = nullptr;
-    checker::ETSFunctionType const *methodType = derivedMethod->Id()->Variable()->TsType()->AsETSFunctionType();
+    checker::FunctionType const *methodType = derivedMethod->Id()->Variable()->TsType()->AsFunctionType();
     for (auto *signature : methodType->CallSignatures()) {
         signature = signature->Substitute(relation, &substitutions.derivedConstraints);
         // A special case is when the overriding function's return type is going to be unboxed.
         if ((overrides(signature, baseSignature1) || checker->HasSameAssemblySignature(baseSignature1, signature)) &&
-            baseSignature1->ReturnType()->IsETSUnboxableObject() == signature->ReturnType()->IsETSUnboxableObject()) {
+            baseSignature1->ReturnType()->IsUnboxableObject() == signature->ReturnType()->IsUnboxableObject()) {
             //  NOTE: we already have custom-implemented method with the required bridge signature.
             //  Probably sometimes we will issue warning notification here...
             return;
@@ -344,13 +344,13 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
                                                ArenaVector<ir::AstNode *> const &items) const
 {
     //  Collect type parameters defaults/constraints in the derived class
-    auto *checker = Context()->GetChecker()->AsETSChecker();
+    auto *checker = Context()->GetChecker();
     substitutions.derivedConstraints = checker::Substitution {};
 
-    auto const *const classType = classDefinition->TsType()->AsETSObjectType();
-    auto const &typeParameters = classType->GetConstOriginalBaseType()->AsETSObjectType()->TypeArguments();
+    auto const *const classType = classDefinition->TsType()->AsObjectType();
+    auto const &typeParameters = classType->GetConstOriginalBaseType()->AsObjectType()->TypeArguments();
     for (auto *const parameter : typeParameters) {
-        auto *const typeParameter = parameter->AsETSTypeParameter();
+        auto *const typeParameter = parameter->AsTypeParameter();
         checker->EmplaceSubstituted(&substitutions.derivedConstraints, typeParameter,
                                     typeParameter->GetConstraintType());
     }
@@ -368,19 +368,19 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
 }
 
 GenericBridgesPhase::Substitutions GenericBridgesPhase::GetSubstitutions(
-    checker::ETSObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const
+    checker::ObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const
 {
     auto const &typeArguments = objectType->TypeArguments();
     auto const parameterNumber = typeParameters.size();
     ES2PANDA_ASSERT(parameterNumber == typeArguments.size());
 
-    auto *checker = Context()->GetChecker()->AsETSChecker();
+    auto *checker = Context()->GetChecker();
     Substitutions substitutions {};
 
     //  We need to check if the class derived from base generic class (or implementing generic interface)
     //  has either explicit class type substitutions or type parameters with narrowing constraints.
     for (std::size_t i = 0U; i < parameterNumber; ++i) {
-        auto *const typeParameter = typeParameters[i]->AsETSTypeParameter();
+        auto *const typeParameter = typeParameters[i]->AsTypeParameter();
         checker::Type *const typeArgument = typeArguments[i];
 
         //  Collect type parameters defaults/constraints in the base class
@@ -391,11 +391,11 @@ GenericBridgesPhase::Substitutions GenericBridgesPhase::GetSubstitutions(
     return substitutions;
 }
 
-static std::unordered_set<checker::ETSObjectType *> CollectInterfacesTransitive(checker::ETSObjectType *type)
+static std::unordered_set<checker::ObjectType *> CollectInterfacesTransitive(checker::ObjectType *type)
 {
-    std::unordered_set<checker::ETSObjectType *> collected;
+    std::unordered_set<checker::ObjectType *> collected;
 
-    auto traverse = [&collected](auto &&self, checker::ETSObjectType *t) {
+    auto traverse = [&collected](auto &&self, checker::ObjectType *t) {
         if (!collected.insert(t).second) {
             return;
         }
@@ -411,10 +411,10 @@ static std::unordered_set<checker::ETSObjectType *> CollectInterfacesTransitive(
 
 void GenericBridgesPhase::ProcessInterfaces(ir::ClassDefinition *const classDefinition) const
 {
-    auto interfaces = CollectInterfacesTransitive(classDefinition->TsType()->AsETSObjectType());
+    auto interfaces = CollectInterfacesTransitive(classDefinition->TsType()->AsObjectType());
 
     for (auto const *interfaceType : interfaces) {
-        auto const &typeParameters = interfaceType->GetConstOriginalBaseType()->AsETSObjectType()->TypeArguments();
+        auto const &typeParameters = interfaceType->GetConstOriginalBaseType()->AsObjectType()->TypeArguments();
         if (!typeParameters.empty()) {
             auto const &interfaceBody = interfaceType->GetDeclNode()->AsTSInterfaceDeclaration()->Body()->Body();
             if (HasBridgeCandidates(classDefinition, interfaceBody)) {
@@ -427,7 +427,7 @@ void GenericBridgesPhase::ProcessInterfaces(ir::ClassDefinition *const classDefi
 }
 
 void GenericBridgesPhase::ProcessClassWithGenericSupertype(const ir::ClassDefinition *const classDefinition,
-                                                           const checker::ETSObjectType *const superType,
+                                                           const checker::ObjectType *const superType,
                                                            const ArenaVector<checker::Type *> &typeParameters) const
 {
     //  Check if the class derived from base generic class has either explicit class type substitutions
@@ -441,10 +441,10 @@ void GenericBridgesPhase::ProcessClassWithGenericSupertype(const ir::ClassDefini
     // If it has, then probably the generic bridges should be created.
     auto const &superClassBody = superType->GetDeclNode()->AsClassDefinition()->Body();
     CreateGenericBridges(classDefinition, substitutions, superClassBody);
-    const ArenaVector<checker::ETSObjectType *> &interfaces = superType->Interfaces();
-    for (const checker::ETSObjectType *const interface : interfaces) {
+    const ArenaVector<checker::ObjectType *> &interfaces = superType->Interfaces();
+    for (const checker::ObjectType *const interface : interfaces) {
         Substitutions interfaceSubstitutions =
-            GetSubstitutions(interface, interface->GetConstOriginalBaseType()->AsETSObjectType()->TypeArguments());
+            GetSubstitutions(interface, interface->GetConstOriginalBaseType()->AsObjectType()->TypeArguments());
         const auto &interfaceBody = interface->GetDeclNode()->AsTSInterfaceDeclaration()->Body()->Body();
         CreateGenericBridges(classDefinition, interfaceSubstitutions, interfaceBody);
     }
@@ -457,13 +457,13 @@ ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefini
 
     //  Check if the base class is a generic class.
     if (classDefinition->Super() == nullptr || classDefinition->Super()->TsType() == nullptr ||
-        !classDefinition->Super()->TsType()->IsETSObjectType()) {
+        !classDefinition->Super()->TsType()->IsObjectType()) {
         return classDefinition;
     }
 
-    const auto *superType = classDefinition->Super()->TsType()->AsETSObjectType();
+    const auto *superType = classDefinition->Super()->TsType()->AsObjectType();
     while (superType != nullptr) {
-        auto const &typeParameters = superType->GetConstOriginalBaseType()->AsETSObjectType()->TypeArguments();
+        auto const &typeParameters = superType->GetConstOriginalBaseType()->AsObjectType()->TypeArguments();
         if (!typeParameters.empty()) {
             ProcessClassWithGenericSupertype(classDefinition, superType, typeParameters);
         }

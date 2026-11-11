@@ -64,7 +64,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,
@@ -133,7 +133,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 18,
@@ -680,12 +680,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "p",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -1068,14 +1068,14 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "s",
                           "typeAnnotation": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "String",
@@ -1643,9 +1643,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "A",
@@ -1731,7 +1731,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 42,
@@ -1800,7 +1800,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 43,
@@ -2347,12 +2347,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "p",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 51,
@@ -2735,14 +2735,14 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "s",
                           "typeAnnotation": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "String",

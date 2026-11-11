@@ -33,8 +33,9 @@ def main():
     parser.add_argument("--work", type=pathlib.Path, required=True)
     args = parser.parse_args()
     root = args.source.resolve()
-    published = json.loads(pathlib.Path(__file__).with_name("ast_node_tags.json").read_text())["tags"]
-    golden = [{"cpp":tag, "c":"AST_NODE_TYPE_"+tag, "value":value} for tag,value in published]
+    rename = json.loads((args.source / "public/compat_names.json").read_text())
+    published = json.loads((args.source / "public/abi_ast_node_tags.json").read_text())["tags"]
+    golden = [{"cpp":rename.get(tag, tag), "c":"AST_NODE_TYPE_"+tag, "value":value} for tag,value in published]
     mapping = (root / "ir/astNodeMapping.h").read_text()
     canonical = "AST_NODE_MAPPING_IMPL" if "#define AST_NODE_MAPPING_IMPL(" in mapping else "AST_NODE_MAPPING"
     sys.path.insert(0, str(root / "public/headers_parser"))

@@ -38,7 +38,7 @@ enum class NumberFlags : uint32_t {
 }  // namespace ark::es2panda::lexer
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::lexer::NumberFlags> : std::true_type {
+struct enumbitops::IsAllowedType<ark::es2panda::lexer::NumberFlags> final : std::true_type {
 };
 
 namespace ark::es2panda::lexer {
@@ -46,7 +46,7 @@ namespace ark::es2panda::lexer {
 // NOLINTBEGIN(readability-identifier-naming)
 // NOLINTBEGIN(fuchsia-multiple-inheritance)
 template <class... Ts>
-struct overloaded : Ts... {
+struct overloaded final : Ts... {
     using Ts::operator()...;
 };
 
@@ -58,7 +58,7 @@ template <typename>
 inline constexpr bool dependent_false_v = false;
 // NOLINTEND(readability-identifier-naming)
 
-class Number {
+class Number final {
 public:
     enum class TypeRank {
         // Keep this order

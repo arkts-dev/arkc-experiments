@@ -18,11 +18,11 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ts/tsEnumDeclaration.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
-#include "checker/types/ets/etsEnumType.h"
-#include "checker/types/ets/etsResizableArrayType.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "ir/statements/annotationDeclaration.h"
@@ -32,52 +32,52 @@
 
 namespace ark::es2panda::checker {
 
-ByteType *ETSChecker::CreateByteType(int8_t value)
+ByteType *Checker::CreateByteType(int8_t value)
 {
     return Allocator()->New<ByteType>(value);
 }
 
-ETSBooleanType *ETSChecker::CreateETSBooleanType(bool value)
+BooleanType *Checker::CreateBooleanType(bool value)
 {
-    return Allocator()->New<ETSBooleanType>(value);
+    return Allocator()->New<BooleanType>(value);
 }
 
-DoubleType *ETSChecker::CreateDoubleType(double value)
+DoubleType *Checker::CreateDoubleType(double value)
 {
     return Allocator()->New<DoubleType>(value);
 }
 
-FloatType *ETSChecker::CreateFloatType(float value)
+FloatType *Checker::CreateFloatType(float value)
 {
     return Allocator()->New<FloatType>(value);
 }
 
-IntType *ETSChecker::CreateIntType(int32_t value)
+IntType *Checker::CreateIntType(int32_t value)
 {
     return Allocator()->New<IntType>(value);
 }
 
-LongType *ETSChecker::CreateLongType(int64_t value)
+LongType *Checker::CreateLongType(int64_t value)
 {
     return Allocator()->New<LongType>(value);
 }
 
-ShortType *ETSChecker::CreateShortType(int16_t value)
+ShortType *Checker::CreateShortType(int16_t value)
 {
     return Allocator()->New<ShortType>(value);
 }
 
-CharType *ETSChecker::CreateCharType(char16_t value)
+CharType *Checker::CreateCharType(char16_t value)
 {
     return Allocator()->New<CharType>(value);
 }
 
-ETSBigIntType *ETSChecker::CreateETSBigIntLiteralType(util::StringView value)
+BigIntType *Checker::CreateBigIntLiteralType(util::StringView value)
 {
-    return Allocator()->New<ETSBigIntType>(Allocator(), GlobalBuiltinETSBigIntType(), Relation(), value);
+    return Allocator()->New<BigIntType>(Allocator(), GlobalBuiltinBigIntType(), Relation(), value);
 }
 
-ETSStringType *ETSChecker::CreateETSStringLiteralType(util::StringView value)
+StringType *Checker::CreateStringLiteralType(util::StringView value)
 {
     auto valueString = std::string(value);
     auto it = stringLiteralTypes_.find(valueString);
@@ -87,52 +87,51 @@ ETSStringType *ETSChecker::CreateETSStringLiteralType(util::StringView value)
     }
 
     // Key not found
-    ETSStringType *newValue =
-        Allocator()->New<ETSStringType>(Allocator(), GlobalBuiltinETSStringType(), Relation(), value);
+    StringType *newValue = Allocator()->New<StringType>(Allocator(), GlobalBuiltinStringType(), Relation(), value);
     stringLiteralTypes_.emplace(std::move(valueString), newValue);
     return newValue;
 }
 
-ETSResizableArrayType *ETSChecker::CreateETSMultiDimResizableArrayType(Type *element, size_t dimSize)
+ResizableArrayType *Checker::CreateMultiDimResizableArrayType(Type *element, size_t dimSize)
 {
-    ETSObjectType *type = GlobalBuiltinETSResizableArrayType();
+    ObjectType *type = GlobalBuiltinResizableArrayType();
     ES2PANDA_ASSERT(type != nullptr);
-    ETSResizableArrayType *const arrayType = type->AsETSResizableArrayType();
+    ResizableArrayType *const arrayType = type->AsResizableArrayType();
     ES2PANDA_ASSERT(arrayType->TypeArguments().size() == 1U);
 
     Type *baseArrayType = element;
-    ES2PANDA_ASSERT(!element->IsETSPrimitiveType());
+    ES2PANDA_ASSERT(!element->IsPrimitiveType());
 
     for (size_t dim = 0; dim < dimSize; ++dim) {
         auto tmpSubstitution = Substitution {};
-        EmplaceSubstituted(&tmpSubstitution, arrayType->TypeArguments()[0]->AsETSTypeParameter()->GetOriginal(),
+        EmplaceSubstituted(&tmpSubstitution, arrayType->TypeArguments()[0]->AsTypeParameter()->GetOriginal(),
                            baseArrayType);
         baseArrayType = arrayType->Substitute(Relation(), &tmpSubstitution);
     }
-    return baseArrayType->AsETSResizableArrayType();
+    return baseArrayType->AsResizableArrayType();
 }
 
-ETSResizableArrayType *ETSChecker::CreateETSResizableArrayType(Type *element)
+ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 {
-    ETSObjectType *type = GlobalBuiltinETSResizableArrayType();
+    ObjectType *type = GlobalBuiltinResizableArrayType();
     ES2PANDA_ASSERT(type != nullptr);
-    ETSResizableArrayType *arrayType = type->AsETSResizableArrayType();
+    ResizableArrayType *arrayType = type->AsResizableArrayType();
     ES2PANDA_ASSERT(arrayType->TypeArguments().size() == 1U);
 
     auto substitution = Substitution {};
-    ES2PANDA_ASSERT(!element->IsETSPrimitiveType());
-    EmplaceSubstituted(&substitution, arrayType->TypeArguments()[0]->AsETSTypeParameter()->GetOriginal(), element);
+    ES2PANDA_ASSERT(!element->IsPrimitiveType());
+    EmplaceSubstituted(&substitution, arrayType->TypeArguments()[0]->AsTypeParameter()->GetOriginal(), element);
     return arrayType->Substitute(Relation(), &substitution);
 }
 
-ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isValueArray)
+ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray)
 {
     auto res = arrayTypes_.find({elementType, isValueArray});
     if (res != arrayTypes_.end()) {
         return res->second;
     }
 
-    auto *arrayType = Allocator()->New<ETSArrayType>(elementType, isValueArray);
+    auto *arrayType = Allocator()->New<ArrayType>(elementType, isValueArray);
 
     ES2PANDA_ASSERT(arrayType != nullptr);
 
@@ -144,7 +143,7 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isValueArra
     return arrayType;
 }
 
-Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes, bool needSubtypeReduction)
+Type *Checker::CreateUnionType(Span<Type *const> constituentTypes, bool needSubtypeReduction)
 {
     if (constituentTypes.empty()) {
         return nullptr;
@@ -164,7 +163,7 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes, bool ne
 
     ArenaVector<Type *> newConstituentTypes(Allocator()->Adapter());
     newConstituentTypes.assign(constituentTypes.begin(), constituentTypes.end());
-    ETSUnionType::LinearizeAndEraseIdentical(Relation(), newConstituentTypes, needSubtypeReduction);
+    UnionType::LinearizeAndEraseIdentical(Relation(), newConstituentTypes, needSubtypeReduction);
     if (newConstituentTypes.size() == 1) {
         cache.insert({hash, newConstituentTypes.front()});
         return newConstituentTypes.front();
@@ -172,13 +171,13 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes, bool ne
 
     if (!needSubtypeReduction) {
         std::vector<Type *> tobeNormalized(constituentTypes.begin(), constituentTypes.end());
-        auto normalizedUnion = CreateETSUnionType(Span<Type *const>(tobeNormalized), true);
-        auto type = Allocator()->New<ETSUnionType>(this, std::move(newConstituentTypes), normalizedUnion);
+        auto normalizedUnion = CreateUnionType(Span<Type *const>(tobeNormalized), true);
+        auto type = Allocator()->New<UnionType>(this, std::move(newConstituentTypes), normalizedUnion);
         cache.insert({hash, type});
         return type;
     }
 
-    auto *normalizedUnion = Allocator()->New<ETSUnionType>(this, std::move(newConstituentTypes));
+    auto *normalizedUnion = Allocator()->New<UnionType>(this, std::move(newConstituentTypes));
     auto ut = normalizedUnion->GetAssemblerType().Mutf8();
     if (std::count_if(ut.begin(), ut.end(), [](char c) { return c == ','; }) > 0) {
         UnionAssemblerTypes().insert(normalizedUnion->GetAssemblerType());
@@ -187,7 +186,7 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes, bool ne
     return normalizedUnion;
 }
 
-ETSTupleType *ETSChecker::CreateETSTupleType(Span<Type *const> elements, bool readonly)
+TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
 {
     std::stringstream ss;
     ss << "tup" << (readonly ? "-ro" : "");
@@ -198,13 +197,13 @@ ETSTupleType *ETSChecker::CreateETSTupleType(Span<Type *const> elements, bool re
 
     auto &cache = tupleInstantiationCacheMap_;
     if (auto it = cache.find(hash); it != cache.end()) {
-        return it->second->AsETSTupleType();
+        return it->second->AsTupleType();
     }
 
     ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
     copiedTypes.assign(elements.begin(), elements.end());
 
-    auto type = Allocator()->New<ETSTupleType>(this, std::move(copiedTypes));
+    auto type = Allocator()->New<TupleType>(this, std::move(copiedTypes));
     if (readonly) {
         type->AddTypeFlag(TypeFlag::READONLY);
     }
@@ -212,10 +211,9 @@ ETSTupleType *ETSChecker::CreateETSTupleType(Span<Type *const> elements, bool re
     return type;
 }
 
-ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, const ir::AstNode *declNode,
-                                                     bool isRecursive)
+TypeAliasType *Checker::CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive)
 {
-    return Allocator()->New<ETSTypeAliasType>(this, name, declNode, isRecursive);
+    return Allocator()->New<TypeAliasType>(this, name, declNode, isRecursive);
 }
 
 // the "inference" routine of the generic type inference _mutates_ arrow function signature
@@ -232,10 +230,10 @@ static bool WorkaroundForSignatureMutationsInTypeInference(Signature *signature)
     }
 
     auto callee = ast->Parent()->Parent()->AsCallExpression()->Callee()->TsType();
-    if (callee == nullptr || !callee->IsETSMethodType()) {
+    if (callee == nullptr || !callee->IsMethodType()) {
         return false;
     }
-    for (auto sig : callee->AsETSFunctionType()->CallSignatures()) {
+    for (auto sig : callee->AsFunctionType()->CallSignatures()) {
         if (!sig->TypeParams().empty()) {
             return true;
         }
@@ -243,7 +241,7 @@ static bool WorkaroundForSignatureMutationsInTypeInference(Signature *signature)
     return false;
 }
 
-ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
+FunctionType *Checker::CreateArrowType(Signature *signature)
 {
     bool noCaching = false;
     auto const typeRef = [&noCaching](Type *t) {
@@ -274,14 +272,14 @@ ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
     if (auto it = cache.find(hash); !noCaching && it != cache.end()) {
         return it->second;
     }
-    auto type = Allocator()->New<ETSFunctionType>(this, signature);
+    auto type = Allocator()->New<FunctionType>(this, signature);
     cache.insert({hash, type});
     return type;
 }
 
-ETSFunctionType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
+FunctionType *Checker::CreateMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
 {
-    return Allocator()->New<ETSFunctionType>(this, name, std::move(signatures));
+    return Allocator()->New<FunctionType>(this, name, std::move(signatures));
 }
 
 static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir::ScriptFunctionFlags inFunctionFlags)
@@ -314,7 +312,7 @@ static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir:
     return outFlags;
 }
 
-Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func)
+Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func)
 {
     if (info == nullptr) {  // #23134
         ES2PANDA_ASSERT(IsAnyError());
@@ -328,8 +326,8 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
     return signature;
 }
 
-Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff,
-                                       bool hasReceiver)
+Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff,
+                                    bool hasReceiver)
 {
     if (info == nullptr) {  // #23134
         ES2PANDA_ASSERT(IsAnyError());
@@ -345,20 +343,20 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
     return signature;
 }
 
-SignatureInfo *ETSChecker::CreateSignatureInfo()
+SignatureInfo *Checker::CreateSignatureInfo()
 {
     return Allocator()->New<SignatureInfo>(Allocator());
 }
 
-ETSTypeParameter *ETSChecker::CreateTypeParameter()
+TypeParameter *Checker::CreateTypeParameter()
 {
-    return Allocator()->New<ETSTypeParameter>();
+    return Allocator()->New<TypeParameter>();
 }
 
-ETSExtensionFuncHelperType *ETSChecker::CreateETSExtensionFuncHelperType(ETSFunctionType *classMethodType,
-                                                                         ETSFunctionType *extensionFunctionType)
+ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(FunctionType *classMethodType,
+                                                                FunctionType *extensionFunctionType)
 {
-    return Allocator()->New<ETSExtensionFuncHelperType>(classMethodType, extensionFunctionType);
+    return Allocator()->New<ExtensionFuncHelperType>(classMethodType, extensionFunctionType);
 }
 
 static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::AstNode *node)
@@ -377,13 +375,13 @@ static bool IsStdCoreBuiltin(ir::AstNode *declNode, std::string_view internalNam
     return GetObjectTypeDeclNames(declNode).second.Utf8() == internalName;
 }
 
-static ETSObjectType *CreateBuiltinObjectType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags,
-                                              ETSObjectFlags addFlags = ETSObjectFlags::NO_OPTS)
+static ObjectType *CreateBuiltinObjectType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags,
+                                           ObjectFlags addFlags = ObjectFlags::NO_OPTS)
 {
-    return checker->CreateETSObjectType(declNode, flags | addFlags);
+    return checker->CreateObjectType(declNode, flags | addFlags);
 }
 
-static Type *SetGlobalTypeIfAbsent(ETSChecker *checker, GlobalTypeId slotId, Type *type)
+static Type *SetGlobalTypeIfAbsent(Checker *checker, GlobalTypeId slotId, Type *type)
 {
     auto &slot = checker->GetGlobalTypesHolder()->GlobalTypes()[helpers::ToUnderlying(slotId)];
     if (slot == nullptr) {
@@ -392,149 +390,147 @@ static Type *SetGlobalTypeIfAbsent(ETSChecker *checker, GlobalTypeId slotId, Typ
     return slot;
 }
 
-static ETSObjectType *InitializeObjectBuiltinType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     auto *objectType = CreateBuiltinObjectType(checker, declNode, flags);
-    auto *objType = SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_OBJECT_BUILTIN, objectType)->AsETSObjectType();
-    auto null = checker->GlobalETSNullType();
-    auto undef = checker->GlobalETSUndefinedType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_UNION_UNDEFINED_NULL_OBJECT,
-                          checker->CreateETSUnionType({objType, null, undef}));
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_UNION_UNDEFINED_NULL, checker->CreateETSUnionType({null, undef}));
+    auto *objType = SetGlobalTypeIfAbsent(checker, GlobalTypeId::OBJECT_BUILTIN, objectType)->AsObjectType();
+    auto null = checker->GlobalNullType();
+    auto undef = checker->GlobalUndefinedType();
+    SetGlobalTypeIfAbsent(checker, GlobalTypeId::UNION_UNDEFINED_NULL_OBJECT,
+                          checker->CreateUnionType({objType, null, undef}));
+    SetGlobalTypeIfAbsent(checker, GlobalTypeId::UNION_UNDEFINED_NULL, checker->CreateUnionType({null, undef}));
     return objType;
 }
 
-static ETSObjectType *InitializeStringBuiltinType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     auto *const allocator = checker->Allocator();
-    auto stringFlags = ETSObjectFlags::BUILTIN_STRING | ETSObjectFlags::STRING;
+    auto stringFlags = ObjectFlags::BUILTIN_STRING | ObjectFlags::STRING;
     auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
-    auto *stringObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_STRING_BUILTIN, stringType)->AsETSObjectType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_STRING,
-                          allocator->New<ETSStringType>(allocator, stringObj, checker->Relation()));
+    auto *stringObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
+    SetGlobalTypeIfAbsent(checker, GlobalTypeId::STRING,
+                          allocator->New<StringType>(allocator, stringObj, checker->Relation()));
     return stringObj;
 }
 
-static ETSObjectType *InitializeBigIntBuiltinType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_BIGINT);
-    auto *bigIntObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_BIG_INT_BUILTIN, bigIntType)->AsETSObjectType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_BIG_INT,
-                          checker->Allocator()->New<ETSBigIntType>(checker->Allocator(), bigIntObj));
+    auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BIGINT);
+    auto *bigIntObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
+    SetGlobalTypeIfAbsent(checker, GlobalTypeId::BIG_INT,
+                          checker->Allocator()->New<BigIntType>(checker->Allocator(), bigIntObj));
     return bigIntObj;
 }
 
-static ETSObjectType *InitializeArrayBuiltinType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     if (declNode->AsClassDefinition()->InternalName().Utf8() != compiler::Signatures::STD_CORE_ARRAY) {
-        return checker->CreateETSObjectType(declNode, flags);
+        return checker->CreateObjectType(declNode, flags);
     }
 
-    auto *arrayType = CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_ARRAY);
-    auto *arrayObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_ARRAY_BUILTIN, arrayType)->AsETSObjectType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_ARRAY,
-                          checker->Allocator()->New<ETSResizableArrayType>(checker->Allocator(), arrayObj));
+    auto *arrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_ARRAY);
+    auto *arrayObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::ARRAY_BUILTIN, arrayType)->AsObjectType();
+    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ARRAY,
+                          checker->Allocator()->New<ResizableArrayType>(checker->Allocator(), arrayObj));
     return arrayObj;
 }
 
-static ETSObjectType *InitializeReadonlyArrayBuiltinType(ETSChecker *checker, ir::AstNode *declNode,
-                                                         ETSObjectFlags flags)
+static ObjectType *InitializeReadonlyArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     if (declNode->IsClassDefinition() ||
         declNode->AsTSInterfaceDeclaration()->InternalName().Utf8() != compiler::Signatures::STD_CORE_READONLYARRAY) {
-        return checker->CreateETSObjectType(declNode, flags);
+        return checker->CreateObjectType(declNode, flags);
     }
 
-    auto *readonlyArrayType = CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_READONLY_ARRAY);
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_READONLY_ARRAY, readonlyArrayType)->AsETSObjectType();
+    auto *readonlyArrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_READONLY_ARRAY);
+    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::READONLY_ARRAY, readonlyArrayType)->AsObjectType();
 }
 
-static ETSObjectType *InitializeIterableBuiltinType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeIterableBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     if (!declNode->IsTSInterfaceDeclaration() || !IsStdCoreBuiltin(declNode, "std.core.Iterable")) {
-        return checker->CreateETSObjectType(declNode, flags);
+        return checker->CreateObjectType(declNode, flags);
     }
 
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_ITERABLE_BUILTIN,
+    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ITERABLE_BUILTIN,
                                  CreateBuiltinObjectType(checker, declNode, flags))
-        ->AsETSObjectType();
+        ->AsObjectType();
 }
 
-static ETSObjectType *InitializeIteratorBuiltinType(ETSChecker *checker, ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeIteratorBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     if (!declNode->IsTSInterfaceDeclaration() || !IsStdCoreBuiltin(declNode, "std.core.Iterator")) {
-        return checker->CreateETSObjectType(declNode, flags);
+        return checker->CreateObjectType(declNode, flags);
     }
 
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_ITERATOR_BUILTIN,
+    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ITERATOR_BUILTIN,
                                  CreateBuiltinObjectType(checker, declNode, flags))
-        ->AsETSObjectType();
+        ->AsObjectType();
 }
 
-static ETSObjectType *InitializeIteratorResultBuiltinType(ETSChecker *checker, ir::AstNode *declNode,
-                                                          ETSObjectFlags flags)
+static ObjectType *InitializeIteratorResultBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     if (!declNode->IsClassDefinition() || !IsStdCoreBuiltin(declNode, "std.core.IteratorResult")) {
-        return checker->CreateETSObjectType(declNode, flags);
+        return checker->CreateObjectType(declNode, flags);
     }
 
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ETS_ITERATOR_RESULT_BUILTIN,
+    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ITERATOR_RESULT_BUILTIN,
                                  CreateBuiltinObjectType(checker, declNode, flags))
-        ->AsETSObjectType();
+        ->AsObjectType();
 }
 
-static ETSObjectType *InitializeComplexGlobalBuiltinObjectType(ETSChecker *checker, GlobalTypeId globalId,
-                                                               ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeComplexGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId,
+                                                            ir::AstNode *declNode, ObjectFlags flags)
 {
     switch (globalId) {
-        case GlobalTypeId::ETS_OBJECT_BUILTIN:
+        case GlobalTypeId::OBJECT_BUILTIN:
             return InitializeObjectBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_STRING_BUILTIN:
+        case GlobalTypeId::STRING_BUILTIN:
             return InitializeStringBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_BIG_INT_BUILTIN:
+        case GlobalTypeId::BIG_INT_BUILTIN:
             return InitializeBigIntBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_ARRAY_BUILTIN:
+        case GlobalTypeId::ARRAY_BUILTIN:
             return InitializeArrayBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_READONLY_ARRAY:
+        case GlobalTypeId::READONLY_ARRAY:
             return InitializeReadonlyArrayBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_ITERABLE_BUILTIN:
+        case GlobalTypeId::ITERABLE_BUILTIN:
             return InitializeIterableBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_ITERATOR_BUILTIN:
+        case GlobalTypeId::ITERATOR_BUILTIN:
             return InitializeIteratorBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ETS_ITERATOR_RESULT_BUILTIN:
+        case GlobalTypeId::ITERATOR_RESULT_BUILTIN:
             return InitializeIteratorResultBuiltinType(checker, declNode, flags);
         default:
             return nullptr;
     }
 }
 
-static ETSObjectType *InitializeSimpleGlobalBuiltinObjectType(ETSChecker *checker, GlobalTypeId globalId,
-                                                              ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeSimpleGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId,
+                                                           ir::AstNode *declNode, ObjectFlags flags)
 {
     switch (globalId) {
-        case GlobalTypeId::ETS_BOOLEAN_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_BOOLEAN);
-        case GlobalTypeId::ETS_BYTE_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_BYTE);
-        case GlobalTypeId::ETS_CHAR_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_CHAR);
-        case GlobalTypeId::ETS_SHORT_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_SHORT);
-        case GlobalTypeId::ETS_INT_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_INT);
-        case GlobalTypeId::ETS_LONG_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_LONG);
-        case GlobalTypeId::ETS_FLOAT_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_FLOAT);
-        case GlobalTypeId::ETS_DOUBLE_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ETSObjectFlags::BUILTIN_DOUBLE);
+        case GlobalTypeId::BOOLEAN_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BOOLEAN);
+        case GlobalTypeId::BYTE_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BYTE);
+        case GlobalTypeId::CHAR_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_CHAR);
+        case GlobalTypeId::SHORT_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_SHORT);
+        case GlobalTypeId::INT_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_INT);
+        case GlobalTypeId::LONG_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_LONG);
+        case GlobalTypeId::FLOAT_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_FLOAT);
+        case GlobalTypeId::DOUBLE_BUILTIN:
+            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_DOUBLE);
         default:
             return CreateBuiltinObjectType(checker, declNode, flags);
     }
 }
 
-static ETSObjectType *InitializeGlobalBuiltinObjectType(ETSChecker *checker, GlobalTypeId globalId,
-                                                        ir::AstNode *declNode, ETSObjectFlags flags)
+static ObjectType *InitializeGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId, ir::AstNode *declNode,
+                                                     ObjectFlags flags)
 {
     auto *const complexType = InitializeComplexGlobalBuiltinObjectType(checker, globalId, declNode, flags);
     if (complexType != nullptr) {
@@ -543,21 +539,21 @@ static ETSObjectType *InitializeGlobalBuiltinObjectType(ETSChecker *checker, Glo
     return InitializeSimpleGlobalBuiltinObjectType(checker, globalId, declNode, flags);
 }
 
-ETSObjectType *ETSChecker::CreateETSObjectTypeOrBuiltin(ir::AstNode *declNode, ETSObjectFlags flags)
+ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags)
 {
     if (LIKELY(HasStatus(CheckerStatus::BUILTINS_INITIALIZED))) {
-        return CreateETSObjectType(declNode, flags);
+        return CreateObjectType(declNode, flags);
     }
     // Note (zengran): should be determined whether is a builtin type through InternalName instead of DeclName.
     auto const globalId = GetGlobalTypesHolder()->NameToId(GetObjectTypeDeclNames(declNode).first);
     if (!globalId.has_value()) {
-        return CreateETSObjectType(declNode, flags);
+        return CreateObjectType(declNode, flags);
     }
     return InitializeGlobalBuiltinObjectType(this, globalId.value(), declNode, flags);
 }
 
-ETSObjectType *ETSChecker::CreateETSObjectType(
-    ir::AstNode *declNode, ETSObjectFlags flags,
+ObjectType *Checker::CreateObjectType(
+    ir::AstNode *declNode, ObjectFlags flags,
     /* this parameter maintanis the behavior of the broken ast-cache logic, avoid it whenever possible */
     std::optional<std::pair<ArenaAllocator *, TypeRelation *>> caches)
 {
@@ -566,12 +562,12 @@ ETSObjectType *ETSChecker::CreateETSObjectType(
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
-        ETSEnumType *enumObject = nullptr;
+        EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
-            enumObject = allocator->New<ETSNumericEnumType>(Allocator(), name, internalName, declNode, relation);
+            enumObject = allocator->New<NumericEnumType>(Allocator(), name, internalName, declNode, relation);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            enumObject = allocator->New<ETSStringEnumType>(Allocator(), name, internalName, declNode, relation);
+            enumObject = allocator->New<StringEnumType>(Allocator(), name, internalName, declNode, relation);
         }
 
         ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
@@ -581,21 +577,20 @@ ETSObjectType *ETSChecker::CreateETSObjectType(
         return enumObject;
     }
 
-    ETSObjectType *objectType = nullptr;
+    ObjectType *objectType = nullptr;
     if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType =
-            allocator->New<ETSResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, relation));
+        objectType = allocator->New<ResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, relation));
         return objectType;
     }
 
     objectType =
-        allocator->New<ETSObjectType>(Allocator(), name, internalName, std::make_tuple(declNode, flags, relation));
+        allocator->New<ObjectType>(Allocator(), name, internalName, std::make_tuple(declNode, flags, relation));
 
     return objectType;
 }
 
-std::tuple<util::StringView, SignatureInfo *> ETSChecker::CreateBuiltinArraySignatureInfo(const ETSArrayType *arrayType,
-                                                                                          size_t dim)
+std::tuple<util::StringView, SignatureInfo *> Checker::CreateBuiltinArraySignatureInfo(const ArrayType *arrayType,
+                                                                                       size_t dim)
 {
     std::stringstream ss;
     arrayType->ToAssemblerTypeWithRank(ss);
@@ -625,18 +620,18 @@ std::tuple<util::StringView, SignatureInfo *> ETSChecker::CreateBuiltinArraySign
     return {internalName, info};
 }
 
-Signature *ETSChecker::CreateBuiltinArraySignature(const ETSArrayType *arrayType, size_t dim)
+Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, size_t dim)
 {
     auto currentChecker =
         compiler::GetPhaseManager()->Context() != nullptr ? compiler::GetPhaseManager()->Context()->GetChecker() : this;
-    auto &globalArraySignatures = currentChecker->AsETSChecker()->globalArraySignatures_;
+    auto &globalArraySignatures = currentChecker->globalArraySignatures_;
     auto res = globalArraySignatures.find(arrayType);
     if (res != globalArraySignatures.end()) {
         return res->second;
     }
 
     auto [internalName, info] = CreateBuiltinArraySignatureInfo(arrayType, dim);
-    auto *signature = CreateSignature(info, GlobalETSUndefinedType(), ir::ScriptFunctionFlags::NONE, false);
+    auto *signature = CreateSignature(info, GlobalUndefinedType(), ir::ScriptFunctionFlags::NONE, false);
     ES2PANDA_ASSERT(signature != nullptr);
     signature->SetInternalName(internalName);
     globalArraySignatures.insert({arrayType, signature});
@@ -644,15 +639,15 @@ Signature *ETSChecker::CreateBuiltinArraySignature(const ETSArrayType *arrayType
     return signature;
 }
 
-ETSObjectType *ETSChecker::CreatePromiseOf(Type *type)
+ObjectType *Checker::CreatePromiseOf(Type *type)
 {
     ES2PANDA_ASSERT(type);
     const auto typeArg = MaybeBoxType(type);
 
-    ETSObjectType *const promiseType = GlobalBuiltinPromiseType();
+    ObjectType *const promiseType = GlobalBuiltinPromiseType();
     ES2PANDA_ASSERT(promiseType != nullptr);
     ES2PANDA_ASSERT(promiseType->TypeArguments().size() == 1U);
-    const auto globalBuiltinPromiseTypeParam = promiseType->TypeArguments()[0]->AsETSTypeParameter()->GetOriginal();
+    const auto globalBuiltinPromiseTypeParam = promiseType->TypeArguments()[0]->AsTypeParameter()->GetOriginal();
 
     auto substitution = Substitution {};
     EmplaceSubstituted(&substitution, globalBuiltinPromiseTypeParam, typeArg);
@@ -666,9 +661,9 @@ static bool IsInValidKeyofTypeNode(ir::AstNode *node)
            (node->Modifiers() & ir::ModifierFlags::PROTECTED) != 0;
 }
 
-static void ProcessTypeMembers(ETSChecker *checker, ETSObjectType *type, std::vector<Type *> &literals)
+static void ProcessTypeMembers(Checker *checker, ObjectType *type, std::vector<Type *> &literals)
 {
-    if (type == checker->GlobalETSObjectType()) {
+    if (type == checker->GlobalObjectType()) {
         return;
     }
 
@@ -678,10 +673,10 @@ static void ProcessTypeMembers(ETSChecker *checker, ETSObjectType *type, std::ve
             if (IsInValidKeyofTypeNode(overload)) {
                 continue;
             }
-            literals.push_back(checker->CreateETSStringLiteralType(overload->Key()->Variable()->Name()));
+            literals.push_back(checker->CreateStringLiteralType(overload->Key()->Variable()->Name()));
         }
         if (!IsInValidKeyofTypeNode(method->Declaration()->Node())) {
-            literals.push_back(checker->CreateETSStringLiteralType(method->Name()));
+            literals.push_back(checker->CreateStringLiteralType(method->Name()));
         }
     }
 
@@ -689,16 +684,16 @@ static void ProcessTypeMembers(ETSChecker *checker, ETSObjectType *type, std::ve
         if (IsInValidKeyofTypeNode(field->Declaration()->Node())) {
             continue;
         }
-        literals.push_back(checker->CreateETSStringLiteralType(field->Name()));
+        literals.push_back(checker->CreateStringLiteralType(field->Name()));
     }
 }
 
-Type *ETSChecker::CreateUnionFromKeyofType(ETSObjectType *const type)
+Type *Checker::CreateUnionFromKeyofType(ObjectType *const type)
 {
     std::vector<Type *> stringLiterals;
-    std::deque<ETSObjectType *> superTypes;
+    std::deque<ObjectType *> superTypes;
     superTypes.push_back(type);
-    auto enqueueSupers = [&](ETSObjectType *currentType) {
+    auto enqueueSupers = [&](ObjectType *currentType) {
         if (currentType->SuperType() != nullptr) {
             superTypes.push_back(currentType->SuperType());
         }
@@ -715,7 +710,7 @@ Type *ETSChecker::CreateUnionFromKeyofType(ETSObjectType *const type)
         enqueueSupers(currentType);
     }
 
-    return stringLiterals.empty() ? GlobalETSNeverType() : CreateETSUnionType(std::move(stringLiterals));
+    return stringLiterals.empty() ? GlobalNeverType() : CreateUnionType(std::move(stringLiterals));
 }
 
 }  // namespace ark::es2panda::checker

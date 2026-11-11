@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class AsyncMethodLoweringStackless : public PhaseForProgramsToBeEmitted {
+class AsyncMethodLoweringStackless final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;

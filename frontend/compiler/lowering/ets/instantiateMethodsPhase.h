@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class InstantiateMethodsPhase : public PhaseForProgramsToBeEmitted {
+class InstantiateMethodsPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

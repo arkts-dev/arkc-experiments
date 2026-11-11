@@ -20,7 +20,7 @@
 #include "util/eheap.h"
 #include "util/diagnostic.h"
 #include "util/generateBin.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 
 #include "es2panda.h"
 
@@ -67,12 +67,12 @@ SourceFile::SourceFile(std::string_view fn, std::string_view s, std::string_view
 {
 }
 
-Compiler::Compiler(ScriptExtension ext) : Compiler(ext, DEFAULT_THREAD_COUNT, {}) {}
+Compiler::Compiler() : Compiler(DEFAULT_THREAD_COUNT, {}) {}
 
-Compiler::Compiler(ScriptExtension ext, size_t threadCount) : Compiler(ext, threadCount, {}) {}
+Compiler::Compiler(size_t threadCount) : Compiler(threadCount, {}) {}
 
-Compiler::Compiler(ScriptExtension ext, size_t threadCount, std::vector<util::Plugin> &&plugins)
-    : plugins_(std::move(plugins)), compiler_(new compiler::CompilerImpl(threadCount, &plugins_)), ext_(ext)
+Compiler::Compiler(size_t threadCount, std::vector<util::Plugin> &&plugins)
+    : plugins_(std::move(plugins)), compiler_(new compiler::CompilerImpl(threadCount, &plugins_))
 {
 }
 
@@ -92,8 +92,7 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
     context.allocator = &allocator;
 
     try {
-        return compiler_->Compile(compiler::CompilationUnit {input, options, parseStatus, ext_, diagnosticEngine},
-                                  &context);
+        return compiler_->Compile(compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine}, &context);
     } catch (util::ThrowableDiagnostic &e) {
         diagnosticEngine.EnsureLocations();
         e.EnsureLocation();
@@ -104,7 +103,7 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
 
 std::string Compiler::GetPhasesList() const
 {
-    return compiler::CompilerImpl::GetPhasesList(ext_);
+    return compiler::CompilerImpl::GetPhasesList();
 }
 
 void Compiler::DumpAsm(const pandasm::Program *prog)

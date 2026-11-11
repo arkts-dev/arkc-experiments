@@ -71,12 +71,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "arg1",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 17,

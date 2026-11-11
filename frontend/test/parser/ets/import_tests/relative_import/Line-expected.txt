@@ -128,9 +128,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Point",
@@ -212,9 +212,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Point",
@@ -319,14 +319,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "start",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Point",
@@ -396,14 +396,14 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "end",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Point",

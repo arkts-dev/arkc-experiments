@@ -16,7 +16,7 @@
 #include "util/helpers.h"
 #include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
-#include "ir/ets/etsGenericInstantiatedNode.h"
+#include "ir/ets/genericInstantiatedNode.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -28,8 +28,8 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
@@ -55,7 +55,7 @@
 #include "ir/typed.h"
 #include "lambdaLowering.h"
 
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
@@ -74,7 +74,7 @@ enum class InvokeType : std::uint8_t {
     OPTIONAL_PARAM_NO_REST = 1U << 1U,  // 0-16 arity invoke signatures with optional params (16+ arity will be invokeN)
 };
 
-struct LambdaInfo {
+struct LambdaInfo final {
     ir::ClassDeclaration *calleeClass = nullptr;
     ir::TSInterfaceDeclaration *calleeInterface = nullptr;
     ir::ScriptFunction *enclosingFunction = nullptr;
@@ -83,12 +83,12 @@ struct LambdaInfo {
     ArenaSet<varbinder::Variable *> *capturedVars = nullptr;
     ir::Expression *callReceiver = nullptr;
     bool isFunctionReference = false;
-    checker::ETSObjectType *objType = nullptr;
+    checker::ObjectType *objType = nullptr;
     ir::TSTypeParameterInstantiation *funcRefTypeParams = nullptr;
     bool isFunctionAsync = false;
 };
 
-struct CalleeMethodInfo {
+struct CalleeMethodInfo final {
     util::StringView calleeName;
     ir::AstNode *body = nullptr;
     checker::Type *forcedReturnType = nullptr;
@@ -96,7 +96,7 @@ struct CalleeMethodInfo {
     ir::ScriptFunctionFlags auxFunctionFlags = ir::ScriptFunctionFlags::NONE;
 };
 
-struct LambdaClassInvokeInfo {
+struct LambdaClassInvokeInfo final {
     checker::Signature *lambdaSignature = nullptr;
     ir::MethodDefinition *callee = nullptr;
     ir::ClassDefinition *classDefinition = nullptr;
@@ -136,7 +136,7 @@ static bool IsInsideObjectLiteralMethod(const ir::AstNode *ast)
     return false;
 }
 
-static ir::AstNode const *FindIfNeedThis(const ir::ArrowFunctionExpression *lambda, const checker::ETSChecker *checker)
+static ir::AstNode const *FindIfNeedThis(const ir::ArrowFunctionExpression *lambda, const checker::Checker *checker)
 {
     const auto *lambdaClass = ContainingClass(lambda);
     return lambda->FindChild([&checker, &lambdaClass](const ir::AstNode *ast) {
@@ -173,12 +173,11 @@ static util::StringView CreateCalleeName(ArenaAllocator *allocator)
     return name.View();
 }
 
-static void ProcessTypeParameterProperties(checker::ETSTypeParameter *oldTypeParam,
-                                           checker::ETSTypeParameter *newTypeParam,
+static void ProcessTypeParameterProperties(checker::TypeParameter *oldTypeParam, checker::TypeParameter *newTypeParam,
                                            ir::TSTypeParameter *newTypeParamNode, checker::Substitution *substitution,
                                            public_lib::Context *ctx)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *allocator = ctx->allocator;
     if (auto *oldConstraint = oldTypeParam->GetConstraintType(); oldConstraint != nullptr) {
         auto *newConstraint = oldConstraint->Substitute(checker->Relation(), substitution);
@@ -201,17 +200,17 @@ static void ProcessTypeParameterProperties(checker::ETSTypeParameter *oldTypePar
 
 // NOTE (smartin): The two methods 'CreateNewTypeParamVectors' and 'SetConstraintTypeAndDefaultTypeForTypeParams'
 // contain very similar logic that can be found in 'CloneTypeParamsForClass'. Merge these later if possible
-static void FillNewTypeParamVectors(ArenaAllocator *allocator, std::vector<checker::ETSTypeParameter *> &newTypeParams,
+static void FillNewTypeParamVectors(ArenaAllocator *allocator, std::vector<checker::TypeParameter *> &newTypeParams,
                                     ArenaVector<ir::TSTypeParameter *> &newTypeParamNodes,
                                     const checker::Signature *const lambdaSig,
                                     checker::Substitution *const substitution)
 {
     for (auto *ix : lambdaSig->TypeParams()) {
-        auto *oldTypeParam = ix->AsETSTypeParameter();
+        auto *oldTypeParam = ix->AsTypeParameter();
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParam->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam = allocator->New<checker::ETSTypeParameter>();
+        auto *newTypeParam = allocator->New<checker::TypeParameter>();
         newTypeParam->SetDeclNode(newTypeParamNode);
 
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
@@ -229,16 +228,16 @@ static void FillNewTypeParamVectors(ArenaAllocator *allocator, std::vector<check
 }
 
 static void SetConstraintTypeAndDefaultTypeForTypeParams(public_lib::Context *ctx,
-                                                         const std::vector<checker::ETSTypeParameter *> &newTypeParams,
+                                                         const std::vector<checker::TypeParameter *> &newTypeParams,
                                                          const ArenaVector<ir::TSTypeParameter *> &newTypeParamNodes,
                                                          const checker::Signature *const lambdaSig,
                                                          const checker::Substitution *const substitution)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     for (size_t ix = 0; ix < lambdaSig->TypeParams().size(); ix++) {
-        auto *oldTypeParam = lambdaSig->TypeParams()[ix]->AsETSTypeParameter();
+        auto *oldTypeParam = lambdaSig->TypeParams()[ix]->AsTypeParameter();
 
         if (auto *oldConstraint = oldTypeParam->GetConstraintType(); oldConstraint != nullptr) {
             auto *newConstraint = oldConstraint->Substitute(checker->Relation(), substitution);
@@ -268,7 +267,7 @@ static ir::TSTypeParameterDeclaration *CloneTypeParamsForSignature(public_lib::C
     }
 
     auto *allocator = ctx->allocator;
-    auto newTypeParams = std::vector<checker::ETSTypeParameter *> {};
+    auto newTypeParams = std::vector<checker::TypeParameter *> {};
     auto newTypeParamNodes = ArenaVector<ir::TSTypeParameter *>(allocator->Adapter());
 
     FillNewTypeParamVectors(allocator, newTypeParams, newTypeParamNodes, lambdaSig, lciInfo->substitution);
@@ -292,17 +291,17 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
     auto *allocator = ctx->allocator;
 
     auto *newScope = allocator->New<varbinder::LocalScope>(allocator, enclosingScope);
-    auto newTypeParams = std::vector<checker::ETSTypeParameter *> {};
+    auto newTypeParams = std::vector<checker::TypeParameter *> {};
     auto newTypeParamNodes = ArenaVector<ir::TSTypeParameter *>(allocator->Adapter());
     auto substitution = checker::Substitution {};
 
     for (size_t ix = 0; ix < oldIrTypeParams->Params().size(); ix++) {
         auto *oldTypeParamNode = oldIrTypeParams->Params()[ix];
-        auto *oldTypeParam = enclosingFunction->Signature()->TypeParams()[ix]->AsETSTypeParameter();
+        auto *oldTypeParam = enclosingFunction->Signature()->TypeParams()[ix]->AsTypeParameter();
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParamNode->Name()->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam = allocator->New<checker::ETSTypeParameter>();
+        auto *newTypeParam = allocator->New<checker::TypeParameter>();
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
@@ -321,7 +320,7 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
     }
 
     for (size_t ix = 0; ix < oldIrTypeParams->Params().size(); ix++) {
-        auto *oldTypeParam = enclosingFunction->Signature()->TypeParams()[ix]->AsETSTypeParameter();
+        auto *oldTypeParam = enclosingFunction->Signature()->TypeParams()[ix]->AsTypeParameter();
         ProcessTypeParameterProperties(oldTypeParam, newTypeParams[ix], newTypeParamNodes[ix], &substitution, ctx);
     }
 
@@ -344,22 +343,22 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
     auto *allocator = ctx->allocator;
 
     auto *newScope = allocator->New<varbinder::LocalScope>(allocator, enclosingScope);
-    auto newTypeParams = ArenaVector<checker::ETSTypeParameter *>(allocator->Adapter());
+    auto newTypeParams = ArenaVector<checker::TypeParameter *>(allocator->Adapter());
     auto newTypeParamNodes = ArenaVector<ir::TSTypeParameter *>(allocator->Adapter());
     auto substitution = checker::Substitution {};
 
     for (size_t ix = 0; ix < oldIrTypeParams->Params().size(); ix++) {
         auto *oldTypeParamNode = oldIrTypeParams->Params()[ix];
 
-        auto *classType = classDef->TsType()->AsETSObjectType();
-        auto *oldTypeParam = classType->TypeArguments()[ix]->AsETSTypeParameter();
+        auto *classType = classDef->TsType()->AsObjectType();
+        auto *oldTypeParam = classType->TypeArguments()[ix]->AsTypeParameter();
 
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParamNode->Name()->Name(), allocator);
 
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
 
-        auto *newTypeParam = allocator->New<checker::ETSTypeParameter>();
+        auto *newTypeParam = allocator->New<checker::TypeParameter>();
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
@@ -379,8 +378,8 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
     }
 
     for (size_t ix = 0; ix < oldIrTypeParams->Params().size(); ix++) {
-        auto *classType = classDef->TsType()->AsETSObjectType();
-        auto *oldTypeParam = classType->TypeArguments()[ix]->AsETSTypeParameter();
+        auto *classType = classDef->TsType()->AsObjectType();
+        auto *oldTypeParam = classType->TypeArguments()[ix]->AsTypeParameter();
 
         ProcessTypeParameterProperties(oldTypeParam, newTypeParams[ix], newTypeParamNodes[ix], &substitution, ctx);
     }
@@ -396,9 +395,8 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
 using ParamsAndVarMap =
     std::pair<ArenaVector<ir::Expression *>, ArenaMap<varbinder::Variable *, varbinder::Variable *>>;
 
-inline static varbinder::Variable *InitNewParameterVariable(varbinder::VarBinder *varBinder,
-                                                            ir::ETSParameterExpression *param,
-                                                            checker::Type *newParamType,
+inline static varbinder::Variable *InitNewParameterVariable(varbinder::Binder *varBinder,
+                                                            ir::ParameterExpression *param, checker::Type *newParamType,
                                                             varbinder::ParamScope *paramScope)
 {
     ES2PANDA_ASSERT(param != nullptr);
@@ -415,8 +413,8 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
                                              varbinder::ParamScope *paramScope, checker::Substitution *substitution)
 {
     auto allocator = ctx->allocator;
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto varBinder = ctx->GetChecker()->VarBinder();
+    auto checker = ctx->GetChecker();
+    auto varBinder = ctx->GetChecker()->Binder();
     auto resParams = ArenaVector<ir::Expression *>(allocator->Adapter());
     auto varMap = ArenaMap<varbinder::Variable *, varbinder::Variable *>(allocator->Adapter());
 
@@ -426,22 +424,21 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
         auto *newType = capturedVar->TsType()->Substitute(checker->Relation(), substitution);
         auto newId = util::NodeAllocator::ForceSetParent<ir::Identifier>(
             allocator, capturedVar->Name(), allocator->New<ir::OpaqueTypeNode>(newType, allocator), allocator);
-        auto param =
-            util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(allocator, newId, false, allocator);
+        auto param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, newId, false, allocator);
         auto *var = InitNewParameterVariable(varBinder, param, newType, paramScope);
         resParams.push_back(param);
         varMap[capturedVar] = var;
     }
 
     for (auto *oldParam : lambda->Function()->Params()) {
-        auto *oldParamType = oldParam->AsETSParameterExpression()->Ident()->TsType();
+        auto *oldParamType = oldParam->AsParameterExpression()->Ident()->TsType();
         auto *newParamType = oldParamType->Substitute(checker->Relation(), substitution);
-        auto *newParam = oldParam->AsETSParameterExpression()->Clone(allocator, nullptr);
+        auto *newParam = oldParam->AsParameterExpression()->Clone(allocator, nullptr);
         ES2PANDA_ASSERT(newParam != nullptr);
 
         if (newParam->IsOptional()) {
             newParam->SetOptional(false);
-            newParamType = checker->CreateETSUnionType({newParamType, checker->GlobalETSUndefinedType()});
+            newParamType = checker->CreateUnionType({newParamType, checker->GlobalUndefinedType()});
         }
 
         newParam->SetTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(newParamType, allocator));
@@ -454,19 +451,19 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
             newParam->TypeAnnotation()->SetParent(newParam->Ident());
         }
         resParams.push_back(newParam);
-        varMap[oldParam->AsETSParameterExpression()->Variable()] = var;
+        varMap[oldParam->AsParameterExpression()->Variable()] = var;
 
-        if (newParam->TypeAnnotation()->IsETSFunctionType()) {
+        if (newParam->TypeAnnotation()->IsFunctionType()) {
             // Parameter can be a function with other parameters inside
             // Restart varbinder to set correct scopes for inner parameters
-            InitScopesPhaseETS::RunExternalNode(newParam->TypeAnnotation(), varBinder);
+            ScopesInitPhase::RunExternalNode(newParam->TypeAnnotation(), varBinder);
         }
     }
 
     return {resParams, varMap};
 }
 
-static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *checker, varbinder::Scope *paramScope,
+static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker, varbinder::Scope *paramScope,
                                     checker::Substitution *substitution,
                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> const &varMap)
 {
@@ -496,9 +493,9 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *chec
             node->AsCallExpression()->SetSignature(
                 node->AsCallExpression()->Signature()->Substitute(checker->Relation(), substitution));
         }
-        if (node->IsETSNewClassInstanceExpression()) {
-            node->AsETSNewClassInstanceExpression()->SetSignature(
-                node->AsETSNewClassInstanceExpression()->Signature()->Substitute(checker->Relation(), substitution));
+        if (node->IsNewClassInstanceExpression()) {
+            node->AsNewClassInstanceExpression()->SetSignature(
+                node->AsNewClassInstanceExpression()->Signature()->Substitute(checker->Relation(), substitution));
         }
         if (node->IsScriptFunction()) {
             node->AsScriptFunction()->SetSignature(
@@ -514,17 +511,17 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *chec
 static ir::MethodDefinition *CheckCalleeMethodCtx(public_lib::Context *ctx, LambdaInfo const *info,
                                                   ir::ScriptFunction *func, ir::MethodDefinition *method)
 {
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto *varBinder = ctx->GetChecker()->Binder();
     auto bctx = info->calleeClass != nullptr
                     ? varbinder::BoundContext {varBinder->GetRecordTable(), info->calleeClass->Definition(), true}
                     : varbinder::BoundContext {varBinder->GetRecordTable(), info->calleeInterface, true};
     varBinder->ResolveReferencesForScopeWithContext(func, func->Scope());
-    auto *objType = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()->AsETSObjectType()
-                                                 : info->calleeInterface->TsType()->AsETSObjectType();
+    auto *objType = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()->AsObjectType()
+                                                 : info->calleeInterface->TsType()->AsObjectType();
     auto checkerStatus =
         info->calleeClass != nullptr ? checker::CheckerStatus::IN_CLASS : checker::CheckerStatus::IN_INTERFACE;
     auto checkerCtx = checker::SavedCheckerContext(ctx->GetChecker(), checkerStatus, objType);
-    method->Check(ctx->GetChecker()->AsETSChecker());
+    method->Check(ctx->GetChecker());
     return method;
 }
 
@@ -533,10 +530,10 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
                                                varbinder::Scope *scopeForMethod)
 {
     auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto *varBinder = ctx->GetChecker()->Binder();
 
-    auto *objType = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()->AsETSObjectType()
-                                                 : info->calleeInterface->TsType()->AsETSObjectType();
+    auto *objType = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()->AsObjectType()
+                                                 : info->calleeInterface->TsType()->AsObjectType();
     auto *funcScope = func->Scope();
     auto *paramScope = funcScope->ParamScope();
     auto isStatic = ((info->callReceiver != nullptr || info->calleeInterface != nullptr) ? ir::ModifierFlags::NONE
@@ -568,7 +565,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     method->Id()->SetVariable(var);
     if (info->callReceiver != nullptr) {
         auto paramScopeCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(varBinder, paramScope);
-        varBinder->AddMandatoryParam(varbinder::TypedBinder::MANDATORY_PARAM_THIS);
+        varBinder->AddMandatoryParam(varbinder::Binder::MANDATORY_PARAM_THIS);
         objType->AddProperty<checker::PropertyType::INSTANCE_METHOD>(var->AsLocalVariable());
     } else {
         objType->AddProperty<checker::PropertyType::STATIC_METHOD>(var->AsLocalVariable());
@@ -598,8 +595,8 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
                                                 LambdaInfo const *info, CalleeMethodInfo const *cmInfo)
 {
     auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *varBinder = ctx->GetChecker()->Binder();
+    auto *checker = ctx->GetChecker();
 
     auto *classScope = info->calleeClass != nullptr ? info->calleeClass->Definition()->Scope()->AsClassScope()
                                                     : info->calleeInterface->Scope()->AsClassScope();
@@ -618,7 +615,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     auto [params, vMap] = CreateLambdaCalleeParameters(ctx, lambda, *info->capturedVars, paramScope, &substitution);
     auto varMap = std::move(vMap);
 
-    auto arrowReturnType = lambda->TsType()->AsETSFunctionType()->ArrowSignature()->ReturnType();
+    auto arrowReturnType = lambda->TsType()->AsFunctionType()->ArrowSignature()->ReturnType();
     auto *alternative = arrowReturnType->Substitute(checker->Relation(), &substitution);
     auto *returnType = cmInfo->forcedReturnType != nullptr ? cmInfo->forcedReturnType : alternative;
     auto returnTypeAnnotation = allocator->New<ir::OpaqueTypeNode>(returnType, allocator);
@@ -640,7 +637,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     ES2PANDA_ASSERT(funcScope);
     auto *tsType =
         info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
-    funcScope->BindName(tsType->AsETSObjectType()->AssemblerName());
+    funcScope->BindName(tsType->AsObjectType()->AssemblerName());
     func->SetScope(funcScope);
     ProcessCalleeMethodBody(cmInfo->body, checker, paramScope, &substitution, varMap);
 
@@ -672,18 +669,18 @@ static ir::MethodDefinition *CreateCalleeStackfull(public_lib::Context *ctx, ir:
     ES2PANDA_ASSERT(!ctx->config->options->IsStacklessCoros());
 
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *body = lambda->Function()->Body()->AsBlockStatement();
     const bool isAsync = lambda->Function()->IsAsyncFunc();
 
     auto calleeName = info->name;
     if (isAsync) {
-        calleeName = (util::UString {checker::ETSChecker::GetAsyncImplName(info->name), allocator}).View();
+        calleeName = (util::UString {checker::Checker::GetAsyncImplName(info->name), allocator}).View();
     }
 
     checker::Type *forcedReturnType = nullptr;
     if (isAsync) {
-        forcedReturnType = checker->GlobalETSAnyType();
+        forcedReturnType = checker->GlobalAnyType();
     }
 
     CalleeMethodInfo cmInfo;
@@ -745,15 +742,15 @@ static ir::MethodDefinition *CreateCallee(public_lib::Context *ctx, ir::ArrowFun
 // avoid it as parameter and field name in our generated code.
 static util::StringView AvoidMandatoryThis(util::StringView name)
 {
-    return (name == varbinder::TypedBinder::MANDATORY_PARAM_THIS) ? "$extensionThis" : name;
+    return (name == varbinder::Binder::MANDATORY_PARAM_THIS) ? "$extensionThis" : name;
 }
 
 static void CreateLambdaClassFields(public_lib::Context *ctx, ir::ClassDefinition *classDefinition,
                                     LambdaInfo const *info, checker::Substitution *substitution)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
     auto props = ArenaVector<ir::AstNode *>(allocator->Adapter());
 
     checker::Type *objectType = info->objType != nullptr
@@ -783,15 +780,15 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
                                          LambdaInfo const *info, checker::Substitution *substitution)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     auto params = ArenaVector<ir::Expression *>(allocator->Adapter());
     auto makeParam = [checker, allocator, substitution, &params](util::StringView name, checker::Type *type) {
         auto *substitutedType = type->Substitute(checker->Relation(), substitution);
         auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
             allocator, name, allocator->New<ir::OpaqueTypeNode>(substitutedType, allocator), allocator);
-        auto *param = util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(allocator, id, false, allocator);
+        auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
         params.push_back(param);
     };
 
@@ -842,7 +839,7 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
 
 static std::string GetArrayReallocationStringFixedArray(std::size_t startIdx)
 {
-    // NOTE(vpukhov): this is a clear null-safety violation (when elementType->IsETSReferenceType()) that should be
+    // NOTE(vpukhov): this is a clear null-safety violation (when elementType->IsReferenceType()) that should be
     // rewitten with a runtime intrinsic
     std::stringstream statements;
     statements << "let @@I1: int = @@I2.length > " << startIdx << " ? (@@I3.length - " << startIdx << ") : 0;";
@@ -870,42 +867,41 @@ static std::string GetArrayReallocationStringResizableArray(std::size_t startIdx
 static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReallocation(
     public_lib::Context *ctx, LambdaClassInvokeInfo const *lciInfo, size_t startIdx)
 {
-    if (!lciInfo->lambdaSignature->HasRestParameter() ||
-        lciInfo->lambdaSignature->RestVar()->TsType()->IsETSTupleType()) {
+    if (!lciInfo->lambdaSignature->HasRestParameter() || lciInfo->lambdaSignature->RestVar()->TsType()->IsTupleType()) {
         return ArenaVector<ir::Statement *>(ctx->allocator->Adapter());
     }
 
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     auto *restParameterType = lciInfo->lambdaSignature->RestVar()->TsType();
     auto *restParameterSubstituteType = restParameterType->Substitute(checker->Relation(), lciInfo->substitution);
     auto *elementType = checker->GetElementTypeOfArray(restParameterSubstituteType);
     bool const isValueArray =
-        restParameterSubstituteType->IsETSArrayType() && restParameterSubstituteType->AsETSArrayType()->IsValueArray();
+        restParameterSubstituteType->IsArrayType() && restParameterSubstituteType->AsArrayType()->IsValueArray();
 
     ir::Statement *args = nullptr;
-    if (restParameterSubstituteType->IsETSArrayType()) {
+    if (restParameterSubstituteType->IsArrayType()) {
         auto restParameterLen = Gensym(allocator);
         auto tmpArray = GenName(allocator).View();
         args = parser->CreateFormattedStatement(
             GetArrayReallocationStringFixedArray(startIdx), restParameterLen, lciInfo->restParameterIdentifier,
             lciInfo->restParameterIdentifier, tmpArray,
             CreateUninitializedFixedArray(ctx, restParameterLen->Clone(allocator, nullptr),
-                                          checker->CreateETSArrayType(elementType, isValueArray)),
+                                          checker->CreateArrayType(elementType, isValueArray)),
             lciInfo->restArgumentIdentifier, tmpArray, restParameterLen->Clone(allocator, nullptr),
             lciInfo->restArgumentIdentifier, lciInfo->restParameterIdentifier, elementType);
     } else {
-        ES2PANDA_ASSERT(restParameterSubstituteType->IsETSResizableArrayType() ||
-                        restParameterSubstituteType->IsETSReadonlyArrayType());
+        ES2PANDA_ASSERT(restParameterSubstituteType->IsResizableArrayType() ||
+                        restParameterSubstituteType->IsReadonlyArrayType());
         auto *arrayelementType = checker->GetElementTypeOfArray(restParameterSubstituteType);
         auto restParameterLen = Gensym(allocator);
         args = parser->CreateFormattedStatement(
             GetArrayReallocationStringResizableArray(startIdx), restParameterLen, lciInfo->restParameterIdentifier,
             lciInfo->restParameterIdentifier, lciInfo->restArgumentIdentifier, arrayelementType,
             CreateUninitializedResizableArray(ctx, restParameterLen->Clone(allocator, nullptr),
-                                              checker->CreateETSResizableArrayType(arrayelementType)),
+                                              checker->CreateResizableArrayType(arrayelementType)),
             restParameterLen->Clone(allocator, nullptr), lciInfo->restArgumentIdentifier,
             lciInfo->restParameterIdentifier, arrayelementType);
     }
@@ -917,21 +913,21 @@ static void CreateInvokeMethodRestParameter(public_lib::Context *ctx, LambdaClas
                                             ArenaVector<ir::Expression *> *params)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     auto *restIdent = Gensym(allocator);
     ES2PANDA_ASSERT(restIdent != nullptr);
     lciInfo->restParameterIdentifier = restIdent->Name();
     auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, restIdent);
     ES2PANDA_ASSERT(spread != nullptr);
-    auto *arr = checker->CreateETSArrayType(checker->GlobalETSAnyType(), false);
+    auto *arr = checker->CreateArrayType(checker->GlobalAnyType(), false);
 
     auto *typeAnnotation = allocator->New<ir::OpaqueTypeNode>(arr, allocator);
 
     spread->SetTypeAnnotation(typeAnnotation);
     spread->SetTsType(arr);
     restIdent->SetTsType(arr);
-    auto *param = allocator->New<ir::ETSParameterExpression>(spread, nullptr, allocator);
+    auto *param = allocator->New<ir::ParameterExpression>(spread, nullptr, allocator);
 
     restIdent->SetParent(spread);
     spread->SetParent(param);
@@ -943,17 +939,17 @@ static ir::Expression *SetRestIdentOfCallArguments(public_lib::Context *ctx, Lam
     auto *allocator = ctx->allocator;
 
     auto restType = lciInfo->lambdaSignature->RestVar()->TsType();
-    if (restType->IsETSTupleType()) {
+    if (restType->IsTupleType()) {
         ArenaVector<ir::Expression *> tupleElements(allocator->Adapter());
         // NOLINTNEXTLINE (bugprone-too-small-loop-variable)
-        for (std::uint16_t i = 0; i < restType->AsETSTupleType()->GetTupleSize(); ++i) {
+        for (std::uint16_t i = 0; i < restType->AsTupleType()->GetTupleSize(); ++i) {
             auto ident = allocator->New<ir::Identifier>(lciInfo->restParameterIdentifier, allocator);
             auto number = allocator->New<ir::NumberLiteral>(lexer::Number(i));
             auto indexed = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
                 allocator, ident, number, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
 
             auto typeNode =
-                allocator->New<ir::OpaqueTypeNode>(restType->AsETSTupleType()->GetTupleTypesList()[i], allocator);
+                allocator->New<ir::OpaqueTypeNode>(restType->AsTupleType()->GetTupleTypesList()[i], allocator);
             auto cast = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(allocator, indexed, typeNode, false);
             tupleElements.push_back(cast);
         }
@@ -965,12 +961,12 @@ static ir::Expression *SetRestIdentOfCallArguments(public_lib::Context *ctx, Lam
     }
     auto *restIdent =
         util::NodeAllocator::ForceSetParent<ir::Identifier>(allocator, lciInfo->restArgumentIdentifier, allocator);
-    if (restType->IsETSArrayType()) {
+    if (restType->IsArrayType()) {
         auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restIdent);
         restIdent->SetParent(spread);
         return spread;
     }
-    ES2PANDA_ASSERT(restType->IsETSResizableArrayType() || restType->IsETSReadonlyArrayType());
+    ES2PANDA_ASSERT(restType->IsResizableArrayType() || restType->IsReadonlyArrayType());
     auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restIdent);
     restIdent->SetParent(spread);
     return spread;
@@ -980,8 +976,8 @@ static ir::Expression *GetInvokeCallArgumentAtIdx(public_lib::Context *ctx, Lamb
                                                   size_t idx, bool wrapToObject)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     const auto *lambdaParam = lciInfo->lambdaSignature->Params().at(idx);
     if (idx < lciInfo->arity) {
@@ -1004,7 +1000,7 @@ static ir::Expression *GetInvokeCallArgumentAtIdx(public_lib::Context *ctx, Lamb
 static void AddCapturedVarsToCallArguments(public_lib::Context *ctx, LambdaInfo const *info,
                                            ArenaVector<ir::Expression *> &callArguments)
 {
-    auto *parser = ctx->parser->AsETSParser();
+    auto *parser = ctx->parser;
     for (const auto *const captured : *info->capturedVars) {
         auto *arg = parser->CreateFormattedExpression("this.@@I1", AvoidMandatoryThis(captured->Name()));
         callArguments.push_back(arg);
@@ -1037,8 +1033,8 @@ static ArenaVector<ir::Expression *> CreateCallArgumentsForLambdaClassInvokeN(pu
                                                                               LambdaClassInvokeInfo const *lciInfo)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     auto callArguments = ArenaVector<ir::Expression *>(allocator->Adapter());
     AddCapturedVarsToCallArguments(ctx, info, callArguments);
@@ -1089,7 +1085,7 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
                                                           LambdaClassInvokeInfo const *lciInfo, bool wrapToObject)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
+    auto *parser = ctx->parser;
 
     auto callArguments = [&lciInfo, &ctx, &info, &wrapToObject]() {
         switch (lciInfo->invokeType) {
@@ -1153,11 +1149,11 @@ static void AddReturnStmtToInvokeBodyStatements(public_lib::Context *ctx, Lambda
                                                 ArenaVector<ark::es2panda::ir::Statement *> &bodyStmts)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    const auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *anyType = checker->GlobalETSAnyType();
+    auto *parser = ctx->parser;
+    const auto *checker = ctx->GetChecker();
+    auto *anyType = checker->GlobalAnyType();
 
-    if (!lciInfo->lambdaSignature->ReturnType()->IsETSUndefinedType()) {
+    if (!lciInfo->lambdaSignature->ReturnType()->IsUndefinedType()) {
         auto *returnExpr = parser->CreateFormattedExpression("@@E1 as @@T2", call, anyType);
         auto *returnStmt = util::NodeAllocator::ForceSetParent<ir::ReturnStatement>(allocator, returnExpr);
         bodyStmts.push_back(returnStmt);
@@ -1176,8 +1172,8 @@ static void AddRestParameterDestructuringToInvokeBodyStatements(public_lib::Cont
                                                                 ArenaVector<ir::Statement *> &bodyStmts)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     ES2PANDA_ASSERT(lciInfo->restParameterIdentifier != "");
     auto *tempVarNames = allocator->New<ArenaVector<util::UString>>(allocator->Adapter());
@@ -1223,8 +1219,8 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
                                           LambdaClassInvokeInfo *lciInfo, util::StringView methodName)
 {
     auto *allocator = ctx->allocator;
-    const auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *anyType = checker->GlobalETSAnyType();
+    const auto *checker = ctx->GetChecker();
+    auto *anyType = checker->GlobalAnyType();
 
     auto *invokeSigTypeParams = CloneTypeParamsForSignature(ctx, lciInfo, info->funcRefTypeParams != nullptr);
 
@@ -1233,7 +1229,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
         const auto *lparam = lciInfo->lambdaSignature->Params().at(idx);
         auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
             allocator, lparam->Name(), allocator->New<ir::OpaqueTypeNode>(anyType, allocator), allocator);
-        auto *param = util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(allocator, id, false, allocator);
+        auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
         params.push_back(param);
     }
 
@@ -1272,8 +1268,8 @@ static ir::BlockStatement *CreateLambdaClassInvokeNBody(public_lib::Context *ctx
                                                         LambdaClassInvokeInfo *lciInfo)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
+    auto *checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
 
     auto bodyStmts = CreateRestArgumentsArrayReallocation(ctx, lciInfo, lciInfo->lambdaSignature->MinArgCount());
     auto *tempVarNames = allocator->New<ArenaVector<util::UString>>(allocator->Adapter());
@@ -1299,8 +1295,8 @@ static ir::BlockStatement *CreateLambdaClassInvokeNBody(public_lib::Context *ctx
 static void CreateLambdaClassInvokeN(public_lib::Context *ctx, LambdaInfo const *info, LambdaClassInvokeInfo *lciInfo)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *anyType = checker->GlobalETSAnyType();
+    auto *checker = ctx->GetChecker();
+    auto *anyType = checker->GlobalAnyType();
 
     auto params = ArenaVector<ir::Expression *>(allocator->Adapter());
     CreateInvokeMethodRestParameter(ctx, lciInfo, &params);
@@ -1333,20 +1329,19 @@ static void CreateLambdaClassInvokeN(public_lib::Context *ctx, LambdaInfo const 
     invokeMethod->SetParent(lciInfo->classDefinition);
 }
 
-static checker::ETSObjectType *FunctionTypeToLambdaProviderType(checker::ETSChecker *checker,
-                                                                checker::Signature *signature)
+static checker::ObjectType *FunctionTypeToLambdaProviderType(checker::Checker *checker, checker::Signature *signature)
 {
     if (signature->RestVar() != nullptr) {
         ES2PANDA_ASSERT(checker->GlobalBuiltinLambdaType(signature->ArgCount(), true));
-        return checker->GlobalBuiltinLambdaType(signature->ArgCount(), true)->AsETSObjectType();
+        return checker->GlobalBuiltinLambdaType(signature->ArgCount(), true)->AsObjectType();
     }
-    return checker->GlobalBuiltinLambdaType(signature->ArgCount(), false)->AsETSObjectType();
+    return checker->GlobalBuiltinLambdaType(signature->ArgCount(), false)->AsObjectType();
 }
 
 static util::StringView GetInvokeMethodNameStringView(public_lib::Context *ctx, const std::size_t arity,
                                                       const bool hasRestParam)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     return util::UString {checker->FunctionalInterfaceInvokeName(arity, hasRestParam), ctx->allocator}.View();
 }
@@ -1383,19 +1378,19 @@ static void CorrectTheTrueThisForExtensionLambda(public_lib::Context *ctx, ir::C
         auto *functionParamScope = scriptFunc->Scope()->ParamScope();
         auto *theTrueThisVar = functionParamScope->Params()[0];
         auto &bindings = const_cast<varbinder::Scope::VariableMap &>(functionScope->Bindings());
-        bindings.erase(varbinder::ETSBinder::MANDATORY_PARAM_THIS);
-        bindings.insert({varbinder::ETSBinder::MANDATORY_PARAM_THIS, theTrueThisVar});
+        bindings.erase(varbinder::Binder::MANDATORY_PARAM_THIS);
+        bindings.insert({varbinder::Binder::MANDATORY_PARAM_THIS, theTrueThisVar});
     }
 }
 
 static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Context *ctx, LambdaInfo const *info,
                                                                ir::TSTypeParameterDeclaration *newTypeParams,
-                                                               checker::ETSObjectType *fnInterface,
-                                                               checker::ETSObjectType *lambdaProviderClass)
+                                                               checker::ObjectType *fnInterface,
+                                                               checker::ObjectType *lambdaProviderClass)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto *parser = ctx->parser;
+    auto *varBinder = ctx->GetChecker()->Binder();
 
     auto lambdaClassName = util::UString {
         std::string_view {util::NameMangler::GetInstance()->CreateMangledNameForLambdaObject(info->name)}, allocator};
@@ -1473,7 +1468,7 @@ static void GenerateRestInvokeForOptionalParams(public_lib::Context *ctx, Lambda
 static void GenerateSmallerArityRestInvokesForLambdaN(public_lib::Context *ctx, LambdaInfo const *info,
                                                       LambdaClassInvokeInfo &lciInfo)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     const auto *const signature = lciInfo.lambdaSignature;
 
     for (size_t arity = signature->MinArgCount(); arity < checker->GlobalBuiltinFunctionTypeVariadicThreshold();
@@ -1510,11 +1505,11 @@ static void GenerateInvokesForDefinedArityLambda(public_lib::Context *ctx, Lambd
     }
 }
 
-static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ETSFunctionType *fntype,
+static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::FunctionType *fntype,
                                                ir::MethodDefinition *callee, const LambdaInfo *info)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto *checker = ctx->GetChecker();
+    auto *varBinder = ctx->GetChecker()->Binder();
 
     auto [newTypeParams, subst0] = CloneTypeParameters(ctx, info, ctx->parserProgram->GlobalClassScope());
     auto &substitution = subst0;  // NOTE(gogabr): needed to capture in a lambda later.
@@ -1547,7 +1542,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
         GenerateInvokesForLambdaN(ctx, info, lciInfo);
     }
 
-    InitScopesPhaseETS::RunExternalNode(classDeclaration, varBinder);
+    ScopesInitPhase::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
     classDeclaration->Check(checker);
     CorrectTheTrueThisForExtensionLambda(ctx, classDeclaration, signature->MinArgCount(),
@@ -1555,14 +1550,13 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     return classDeclaration;
 }
 
-static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Context *ctx,
-                                                                ir::TypedAstNode *lambdaOrFuncRef,
-                                                                ir::ClassDeclaration *lambdaClass,
-                                                                const LambdaInfo *info)
+static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context *ctx,
+                                                             ir::TypedAstNode *lambdaOrFuncRef,
+                                                             ir::ClassDeclaration *lambdaClass, const LambdaInfo *info)
 {
     auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *varBinder = ctx->GetChecker()->Binder();
+    auto *checker = ctx->GetChecker();
 
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
     if (info->callReceiver != nullptr) {
@@ -1574,15 +1568,15 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
         args.push_back(id);
     }
 
-    checker::ETSObjectType *constructedType = lambdaClass->Definition()->TsType()->AsETSObjectType();
+    checker::ObjectType *constructedType = lambdaClass->Definition()->TsType()->AsObjectType();
     if (info->enclosingFunction != nullptr) {
         constructedType = constructedType->SubstituteArguments(
             checker->Relation(),
             (info->enclosingFunction->Signature()->TypeParams().empty() && info->callReceiver == nullptr)
-                ? info->calleeClass->Definition()->TsType()->AsETSObjectType()->TypeArguments()
+                ? info->calleeClass->Definition()->TsType()->AsObjectType()->TypeArguments()
                 : info->enclosingFunction->Signature()->TypeParams());
     }
-    auto *newExpr = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+    auto *newExpr = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));
     auto *lambdaOrFuncRefParent = lambdaOrFuncRef->Parent();
     ES2PANDA_ASSERT(newExpr);
@@ -1597,13 +1591,13 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
 
     checker::Type *objectType =
         info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
-    auto checkerCtx = checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
-                                                   objectType->AsETSObjectType());
+    auto checkerCtx =
+        checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, objectType->AsObjectType());
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
     newExpr->Check(checker);
 
-    // NOTE: We need to set back the TsType, which is ETSFunctionType, to ensure to insert correct invoke calls.
-    ES2PANDA_ASSERT(lambdaOrFuncRef->TsType()->IsETSFunctionType());
+    // NOTE: We need to set back the TsType, which is FunctionType, to ensure to insert correct invoke calls.
+    ES2PANDA_ASSERT(lambdaOrFuncRef->TsType()->IsFunctionType());
     newExpr->SetTsType(lambdaOrFuncRef->TsType());
 
     return newExpr;
@@ -1612,10 +1606,10 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
 static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     lambda->Check(checker);
-    ES2PANDA_ASSERT(lambda->TsType()->IsETSFunctionType());
+    ES2PANDA_ASSERT(lambda->TsType()->IsFunctionType());
 
     LambdaInfo info;
     ir::AstNode *enclosingClass = nullptr;
@@ -1648,7 +1642,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     info.isFunctionAsync = lambda->Function()->IsAsyncFunc();
 
     auto *callee = CreateCallee(ctx, lambda, &info);
-    auto *lambdaType = lambda->TsType()->AsETSFunctionType();
+    auto *lambdaType = lambda->TsType()->AsFunctionType();
     auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info);
     return CreateConstructorCall(ctx, lambda, lambdaClass, &info);
 }
@@ -1659,7 +1653,7 @@ static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *
     auto *allocator = ctx->allocator;
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     for (auto *p : signature->Params()) {
-        params.push_back(util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(
+        params.push_back(util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(
             allocator,
             allocator->New<ir::Identifier>(p->Name(), allocator->New<ir::OpaqueTypeNode>(p->TsType(), allocator),
                                            allocator),
@@ -1677,10 +1671,9 @@ static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *
     ArenaVector<ir::Expression *> callArgs {allocator->Adapter()};
 
     for (auto *p : func->Params()) {
-        ir::Identifier *clone = p->AsETSParameterExpression()->Ident()->Clone(allocator, nullptr);
+        ir::Identifier *clone = p->AsParameterExpression()->Ident()->Clone(allocator, nullptr);
         ES2PANDA_ASSERT(clone != nullptr);
-        if (clone->IsIdentifier() && (clone->IsReference(ScriptExtension::ETS)) &&
-            (clone->TypeAnnotation() != nullptr)) {
+        if (clone->IsIdentifier() && (clone->IsReference()) && (clone->TypeAnnotation() != nullptr)) {
             clone->SetTsTypeAnnotation(nullptr);
         }
         callArgs.push_back(clone);
@@ -1688,7 +1681,7 @@ static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *
     auto *callExpr = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, funcRef, std::move(callArgs),
                                                                              nullptr, false);
     ir::Statement *stmt;
-    if (signature->ReturnType()->IsETSUndefinedType()) {
+    if (signature->ReturnType()->IsUndefinedType()) {
         stmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(allocator, callExpr);
     } else {
         stmt = util::NodeAllocator::ForceSetParent<ir::ReturnStatement>(allocator, callExpr);
@@ -1703,9 +1696,9 @@ static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *
 static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ctx, ir::Expression *funcRef)
 {
     auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-    ES2PANDA_ASSERT(funcRef->TsType()->IsETSArrowType());
-    auto signature = funcRef->TsType()->AsETSFunctionType()->ArrowSignature();
+    auto *varBinder = ctx->GetChecker()->Binder();
+    ES2PANDA_ASSERT(funcRef->TsType()->IsArrowType());
+    auto signature = funcRef->TsType()->AsFunctionType()->ArrowSignature();
 
     auto *parent = funcRef->Parent();
     auto *func = GetWrappingLambdaParentFunction(ctx, funcRef, signature);
@@ -1716,7 +1709,7 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
 
     auto *nearestScope = NearestScope(lambda);
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
-    InitScopesPhaseETS::RunExternalNode(lambda, varBinder);
+    ScopesInitPhase::RunExternalNode(lambda, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(lambda, nearestScope);
 
     auto [enclosingClass, _] = FindEnclosingClassAndFunction(parent);
@@ -1724,9 +1717,9 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
                                                         : enclosingClass->AsTSInterfaceDeclaration()->TsType();
 
     auto checkerCtx =
-        checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, tsType->AsETSObjectType());
+        checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, tsType->AsObjectType());
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
-    lambda->Check(ctx->GetChecker()->AsETSChecker());
+    lambda->Check(ctx->GetChecker());
 
     return lambda;
 }
@@ -1739,10 +1732,10 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
 
     if (method->Parent()->Parent()->IsClassDeclaration()) {
         info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
-        info.calleeClass->Check(ctx->GetChecker()->AsETSChecker());
+        info.calleeClass->Check(ctx->GetChecker());
     } else if (method->Parent()->Parent()->IsTSInterfaceDeclaration()) {
         info.calleeInterface = method->Parent()->Parent()->AsTSInterfaceDeclaration();
-        info.calleeInterface->Check(ctx->GetChecker()->AsETSChecker());
+        info.calleeInterface->Check(ctx->GetChecker());
     } else {
         ES2PANDA_UNREACHABLE();
     }
@@ -1765,8 +1758,8 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
         info.objType = funcRef->AsMemberExpression()->ObjType();
     }
 
-    if (funcRef->Parent()->IsETSGenericInstantiatedNode()) {
-        info.funcRefTypeParams = funcRef->Parent()->AsETSGenericInstantiatedNode()->TypeParams();
+    if (funcRef->Parent()->IsGenericInstantiatedNode()) {
+        info.funcRefTypeParams = funcRef->Parent()->AsGenericInstantiatedNode()->TypeParams();
     }
 
     return info;
@@ -1800,19 +1793,19 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
     auto *funcRefType = funcRef->TsType();
-    if (funcRef->Parent()->IsETSGenericInstantiatedNode()) {
+    if (funcRef->Parent()->IsGenericInstantiatedNode()) {
         // The lambda classes are generated postorder, so the function reference will be seen before the instantiation
         // node. To generate correct code, we need to check if there exist a corresponding instantiation node (which is
         // always it's parent) for this function ref
         funcRefType = funcRef->Parent()->AsTyped()->TsType();
     }
 
-    ES2PANDA_ASSERT(funcRefType->IsETSArrowType());
-    auto *lambdaClass = CreateLambdaClass(ctx, funcRefType->AsETSFunctionType(), method, &info);
+    ES2PANDA_ASSERT(funcRefType->IsArrowType());
+    auto *lambdaClass = CreateLambdaClass(ctx, funcRefType->AsFunctionType(), method, &info);
     auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
     ES2PANDA_ASSERT(constructorCall);
-    if (constructorCall->TsType()->IsETSObjectType()) {
-        constructorCall->TsType()->AsETSObjectType()->AddObjectFlag(checker::ETSObjectFlags::FUNCTIONAL_REFERENCE);
+    if (constructorCall->TsType()->IsObjectType()) {
+        constructorCall->TsType()->AsObjectType()->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL_REFERENCE);
     }
 
     return constructorCall;
@@ -1820,7 +1813,7 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
 
 static bool IsVariableOriginalAccessor(const varbinder::Variable *var)
 {
-    return checker::ETSChecker::IsVariableGetterSetter(var) && !(checker::ETSChecker::IsVariableExtensionAccessor(var));
+    return checker::Checker::IsVariableGetterSetter(var) && !(checker::Checker::IsVariableExtensionAccessor(var));
 }
 
 static varbinder::Variable *GetNodeOrPropertyVariable(ir::AstNode const *node)
@@ -1841,20 +1834,20 @@ static varbinder::Variable *GetNodeOrPropertyVariable(ir::AstNode const *node)
     return memberExpr->Property()->Variable();
 }
 
-static bool IsFunctionOrMethodCall(checker::ETSChecker *checker, ir::CallExpression const *node)
+static bool IsFunctionOrMethodCall(checker::Checker *checker, ir::CallExpression const *node)
 {
     auto const *callee = node->Callee();
-    if (callee->TsType() != nullptr && callee->TsType()->IsETSExtensionFuncHelperType()) {
+    if (callee->TsType() != nullptr && callee->TsType()->IsExtensionFuncHelperType()) {
         return true;
     }
 
     // NOTE: Skip if invoke pattern Union.<method>()
-    // Not skip if invoke pattern Union.<field>() where field is of ETSArrowType
+    // Not skip if invoke pattern Union.<field>() where field is of ArrowType
     if (callee->IsMemberExpression()) {
         auto me = callee->AsMemberExpression();
         ES2PANDA_ASSERT(me->TsType() != nullptr);
-        if (me->Object()->TsType() != nullptr && checker->GetApparentType(me->Object()->TsType())->IsETSUnionType() &&
-            me->TsType()->IsETSMethodType()) {
+        if (me->Object()->TsType() != nullptr && checker->GetApparentType(me->Object()->TsType())->IsUnionType() &&
+            me->TsType()->IsMethodType()) {
             return true;
         }
     }
@@ -1873,12 +1866,12 @@ static bool IsTypeErrorCall(ir::CallExpression const *node)
 static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpression *call)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
     bool modified = false;
 
     for (auto *arg : call->Arguments()) {
-        if (!arg->IsSpreadElement() || !arg->TsType()->IsETSTupleType()) {
+        if (!arg->IsSpreadElement() || !arg->TsType()->IsTupleType()) {
             newArgs.push_back(arg);
             continue;
         }
@@ -1890,7 +1883,7 @@ static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpre
         ss << "@@E4 as FixedArray<Any>";
 
         ArenaVector<ir::Expression *> tupleElements(allocator->Adapter());
-        for (std::size_t idx = 0U; idx < arg->TsType()->AsETSTupleType()->GetTupleSize(); ++idx) {
+        for (std::size_t idx = 0U; idx < arg->TsType()->AsTupleType()->GetTupleSize(); ++idx) {
             auto *ident = genSymIdent->Clone(allocator, nullptr);
             auto *number = allocator->New<ir::NumberLiteral>(lexer::Number(static_cast<uint64_t>(idx)));
             auto *indexed = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
@@ -1902,15 +1895,15 @@ static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpre
 
         auto typeNode = util::NodeAllocator::ForceSetParent<ir::OpaqueTypeNode>(allocator, arg->TsType(), allocator);
 
-        auto *blockExpression = ctx->parser->AsETSParser()->CreateFormattedExpression(
-            ss.str(), genSymIdent, typeNode, arg->AsSpreadElement()->Argument(), arrayExpr);
+        auto *blockExpression = ctx->parser->CreateFormattedExpression(ss.str(), genSymIdent, typeNode,
+                                                                       arg->AsSpreadElement()->Argument(), arrayExpr);
 
         auto *spreadElement = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(
             allocator, ir::AstNodeType::SPREAD_ELEMENT, allocator, blockExpression);
         newArgs.push_back(spreadElement);
         spreadElement->SetParent(call);
 
-        CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, spreadElement);
+        CheckLoweredNode(checker->Binder(), checker, spreadElement);
     }
     if (modified) {
         call->Arguments() = std::move(newArgs);
@@ -1922,13 +1915,13 @@ static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpre
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     auto *oldCallee = call->Callee();
     auto *oldType = checker->GetApparentType(oldCallee->TsType());
     ES2PANDA_ASSERT(oldType != nullptr);
     const size_t arity = call->Arguments().size();
-    auto *ifaceType = oldType->AsETSFunctionType()->ArrowToFunctionalInterfaceDesiredArity(checker, arity);
+    auto *ifaceType = oldType->AsFunctionType()->ArrowToFunctionalInterfaceDesiredArity(checker, arity);
     ES2PANDA_ASSERT(ifaceType != nullptr);
 
     /* Pull out substituted call signature */
@@ -1973,7 +1966,7 @@ static bool IsEnumFunctionCall(const ir::Identifier *const id)
 {
     if (id->Parent() != nullptr && id->Parent()->IsMemberExpression()) {
         const auto *const expr = id->Parent()->AsMemberExpression();
-        if (expr->Object()->TsType()->IsETSEnumType()) {
+        if (expr->Object()->TsType()->IsEnumType()) {
             return true;
         }
     }
@@ -2002,7 +1995,7 @@ static bool IsOverloadedName(const ir::Expression *const expr)
 
 [[nodiscard]] static bool IsMethodInLiteral(ir::ArrowFunctionExpression const *const expr) noexcept
 {
-    return expr->Parent()->IsProperty() && expr->Parent()->AsProperty()->TsType()->IsETSMethodType();
+    return expr->Parent()->IsProperty() && expr->Parent()->AsProperty()->TsType()->IsMethodType();
 }
 
 static bool IsConvertibleFunctionReference(const ir::AstNode *node)
@@ -2010,9 +2003,9 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
     if (node->IsIdentifier()) {
         auto *id = node->AsIdentifier();
         auto *var = id->Variable();
-        // We are running this lowering only for ETS files
-        // so it is correct to pass ETS extension here to isReference()
-        return (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
+        // We are running this lowering only for  files
+        // so it is correct to pass  extension here to isReference()
+        return (id->IsReference() && id->TsType() != nullptr && id->TsType()->IsFunctionType() &&
                 !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var) &&
                 !IsOverloadedName(id));
     }
@@ -2020,7 +2013,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
     if (node->IsMemberExpression()) {
         auto *mexpr = node->AsMemberExpression();
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
-            mexpr->TsType()->IsETSFunctionType() && mexpr->Object()->TsType()->IsETSObjectType() &&
+            mexpr->TsType()->IsFunctionType() && mexpr->Object()->TsType()->IsObjectType() &&
             mexpr->PropVar() != nullptr) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
             return IsValidFunctionDeclVar(mexpr->PropVar()) && !IsInCalleePosition(mexpr) && !IsOverloadedName(mexpr);
@@ -2036,11 +2029,11 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
         return ConvertLambda(ctx, node->AsArrowFunctionExpression());
     }
 
-    if (node->IsETSGenericInstantiatedNode()) {
+    if (node->IsGenericInstantiatedNode()) {
         // Because of postorder iteration, the explicitly instantiated function reference was handled, we can replace
         // the instantiation node with the already instantiated one
         auto *nodeParent = node->Parent();
-        node = node->AsETSGenericInstantiatedNode()->GetExpression();
+        node = node->AsGenericInstantiatedNode()->GetExpression();
         node->SetParent(nodeParent);
     }
 
@@ -2111,13 +2104,13 @@ static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode 
     }
 
     auto type = node->AsExpression()->AsTypeNode()->TsType();
-    if (type == nullptr || !type->IsETSArrowType()) {
+    if (type == nullptr || !type->IsArrowType()) {
         return node;
     }
 
     auto allocator = ctx->allocator;
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto *functionalInterface = type->AsETSFunctionType()->ArrowToFunctionalInterface(checker);
+    auto checker = ctx->GetChecker();
+    auto *functionalInterface = type->AsFunctionType()->ArrowToFunctionalInterface(checker);
 
     SetLoweredTypeAnnotationOwnerType(node, functionalInterface);
     auto newTypeNode = allocator->New<ir::OpaqueTypeNode>(functionalInterface, allocator);
@@ -2127,9 +2120,9 @@ static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode 
 
 bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 {
-    auto *varBinder = Context()->GetChecker()->VarBinder()->AsETSBinder();
+    auto *varBinder = Context()->GetChecker()->Binder();
     varbinder::RecordTableContext bctx {varBinder, program == Context()->parserProgram ? nullptr : program};
-    parser::SavedFormattingFileName savedFormattingName(Context()->parser->AsETSParser(), "lambda-conversion");
+    parser::SavedFormattingFileName savedFormattingName(Context()->parser, "lambda-conversion");
 
     // For reproducibility of results when several compilation sessions are executed during
     // the same process's lifetime.
@@ -2145,8 +2138,7 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
         [ctx = Context()](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); }, Name());
 
     auto insertInvokeIfNeeded = [ctx = Context()](ir::AstNode *node) {
-        if (node->IsCallExpression() &&
-            !IsFunctionOrMethodCall(ctx->GetChecker()->AsETSChecker(), node->AsCallExpression()) &&
+        if (node->IsCallExpression() && !IsFunctionOrMethodCall(ctx->GetChecker(), node->AsCallExpression()) &&
             !IsRedirectingConstructorCall(node->AsCallExpression()) && !IsTypeErrorCall(node->AsCallExpression())) {
             return InsertInvokeCall(ctx, node->AsCallExpression());
         }

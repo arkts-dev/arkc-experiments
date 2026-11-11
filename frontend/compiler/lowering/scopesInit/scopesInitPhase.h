@@ -18,7 +18,7 @@
 
 #include "compiler/lowering/phase.h"
 #include "util/helpers.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "checker/checker.h"
 #include "ir/visitor/IterateAstVisitor.h"
 #include "ir/expressions/blockExpression.h"
@@ -29,7 +29,7 @@ namespace ark::es2panda::compiler {
  * Responsible for initialization of scopes. Should be called right after Parser stage.
  */
 // NOLINTNEXTLINE(fuchsia-multiple-inheritance)
-class ScopesInitPhase : public Phase, public ir::visitor::IterateAstVisitor {
+class ScopesInitPhase final : public Phase, public ir::visitor::IterateAstVisitor {
 public:
     static constexpr std::string_view NAME = "ScopesInitPhase";
 
@@ -37,8 +37,6 @@ public:
     {
         return NAME;
     }
-
-    bool Perform() override;
 
 protected:
     parser::Program *GetProgram() const
@@ -101,14 +99,9 @@ protected:
     {
         LogDiagnostic(kind, util::DiagnosticMessageParams {}, pos);
     }
-
-    void VisitFunctionExpression(ir::FunctionExpression *funcExpr) override;
     void VisitScriptFunction(ir::ScriptFunction *scriptFunction) override;
     void VisitBlockStatement(ir::BlockStatement *blockStmt) override;
     void VisitImportDeclaration(ir::ImportDeclaration *importDeclaration) override;
-    void VisitClassStaticBlock(ir::ClassStaticBlock *staticBlock) override;
-    void VisitClassDefinition(ir::ClassDefinition *classDef) override;
-    void VisitMethodDefinition(ir::MethodDefinition *methodDefinition) override;
     void VisitForUpdateStatement(ir::ForUpdateStatement *forUpdateStmt) override;
     void VisitForInStatement(ir::ForInStatement *forInStmt) override;
     void VisitForOfStatement(ir::ForOfStatement *forOfStmt) override;
@@ -116,22 +109,18 @@ protected:
     void VisitVariableDeclarator(ir::VariableDeclarator *varDecl) override;
     void VisitSwitchStatement(ir::SwitchStatement *switchStmt) override;
     void VisitWhileStatement(ir::WhileStatement *whileStmt) override;
-    void VisitETSStructDeclaration(ir::ETSStructDeclaration *structDecl) override;
+    void VisitStructDeclaration(ir::StructDeclaration *structDecl) override;
     void VisitClassDeclaration(ir::ClassDeclaration *classDecl) override;
     void VisitDoWhileStatement(ir::DoWhileStatement *doWhileStmt) override;
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
-    void VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *importSpec) override;
-    void VisitImportSpecifier(ir::ImportSpecifier *importSpec) override;
-    void VisitImportDefaultSpecifier(ir::ImportDefaultSpecifier *importSpec) override;
     void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
-    void VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr) override;
     void VisitAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl) override;
     void VisitAnnotationUsage(ir::AnnotationUsage *annoUsage) override;
 
 protected:
     varbinder::Scope *GetScope()
     {
-        return VarBinder()->GetScope();
+        return Binder()->GetScope();
     }
 
     ArenaAllocator *Allocator()
@@ -149,14 +138,13 @@ protected:
         return program_;
     }
 
-    [[nodiscard]] varbinder::VarBinder *VarBinder() const
+    [[nodiscard]] varbinder::Binder *Binder() const
     {
-        return program_->VarBinder();
+        return program_->Binder();
     }
 
 protected:
-    virtual void CreateFuncDecl(ir::ScriptFunction *func);
-    virtual util::StringView FormInterfaceOrEnumDeclarationIdBinding(ir::Identifier *id);
+    void CreateFuncDecl(ir::ScriptFunction *func);
     void HandleFunction(ir::ScriptFunction *function);
     varbinder::FunctionParamScope *HandleFunctionSig(ir::TSTypeParameterDeclaration *typeParams,
                                                      const ArenaVector<ir::Expression *> &params,
@@ -176,8 +164,6 @@ protected:
     }
 
 protected:
-    virtual varbinder::Decl *BindClassName(ir::ClassDefinition *classDef);
-
     template <class Scope, class Node>
     static void BindScopeNode(Scope *scope, Node *node)
     {
@@ -194,57 +180,27 @@ protected:
     std::tuple<varbinder::Decl *, varbinder::Variable *> AddOrGetVarDecl(ir::VariableDeclaratorFlag flag,
                                                                          const ir::Identifier *id);
 
-    virtual void BindVarDecl([[maybe_unused]] ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl,
-                             [[maybe_unused]] varbinder::Variable *var);
-    virtual void AttachLabelToScope(ir::AstNode *node);
-
 private:
     parser::Program *program_ {};
-};
 
-/**
- * Specialization for typed script languages (typescript, ets)
- */
-class ScopeInitTyped : public ScopesInitPhase {
-protected:
 public:
     void VisitTSModuleDeclaration(ir::TSModuleDeclaration *moduleDecl) override;
 
     void VisitTSModuleBlock(ir::TSModuleBlock *block) override;
 
-    void VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl) override;
-
-    util::StringView FormInterfaceOrEnumDeclarationIdBinding(ir::Identifier *id) override;
-
-    virtual bool AllowInterfaceRedeclaration()
+    bool AllowInterfaceRedeclaration()
     {
         return false;
     }
 
-    void VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfDecl) override;
-
-    void VisitTSEnumMember(ir::TSEnumMember *enumMember) override;
-
-    void VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl) override;
-
-    void VisitTSTypeParameter(ir::TSTypeParameter *typeParam) override;
-
     void VisitTSTypeParameterDeclaration(ir::TSTypeParameterDeclaration *paramDecl) override;
 
-    void VisitClassDefinition(ir::ClassDefinition *classDef) override;
-};
-
-class InitScopesPhaseETS : public ScopeInitTyped {
 public:
-    InitScopesPhaseETS() = default;
-    NO_COPY_SEMANTIC(InitScopesPhaseETS);
-    NO_MOVE_SEMANTIC(InitScopesPhaseETS);
-
     /**
      * Set scopes for ast-subtree
      * @param node ast-subtree, for this node and all children scopes will be initialized.
-     * @param varbinder ref to VarBinder. All varbinder scopes should be set to current context.
-     * Note: It's programmer responsibility to prepare VarBinder (remove previous names, set current scope, etc...)
+     * @param varbinder ref to Binder. All varbinder scopes should be set to current context.
+     * Note: It's programmer responsibility to prepare Binder (remove previous names, set current scope, etc...)
      *
      * Example: // CC-OFF(G.CMT.04) false positive
      * f<T>(x: Int) :  {
@@ -276,9 +232,9 @@ public:
      *            function_scope:
      *                [z]
      */
-    static void RunExternalNode(ir::AstNode *node, varbinder::VarBinder *varbinder);
+    static void RunExternalNode(ir::AstNode *node, varbinder::Binder *varbinder);
     /**
-     * Same as previous, just uses varbinder from ctx->VarBinder()
+     * Same as previous, just uses varbinder from ctx->Binder()
      */
     static void RunExternalNode(ir::AstNode *node, parser::Program *ctx);
 
@@ -291,24 +247,21 @@ public:
      */
     bool Perform() override;
 
-    ~InitScopesPhaseETS() override = default;
-
 private:
     void HandleProgram(parser::Program *program);
 
-    void HandleETSModule(ir::BlockStatement *script);
+    void HandleModule(ir::BlockStatement *script);
 
     void ParseGlobalClass(ir::ClassDefinition *global);
 
     void AddGlobalDeclaration(ir::AstNode *node);
 
-    varbinder::Decl *BindClassName([[maybe_unused]] ir::ClassDefinition *identNode) override
+    varbinder::Decl *BindClassName([[maybe_unused]] ir::ClassDefinition *identNode)
     {
         return nullptr;
     }
 
-    void BindVarDecl(ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl,
-                     varbinder::Variable *var) override;
+    void BindVarDecl(ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl, varbinder::Variable *var);
     void DeclareClassMethod(ir::MethodDefinition *method);
     void MaybeAddOverload(ir::MethodDefinition *method, ir::Identifier *methodName, varbinder::Variable *found,
                           varbinder::ClassScope *clsScope, varbinder::LocalScope *targetScope);
@@ -320,14 +273,14 @@ private:
     void VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *importSpec) override;
     void VisitImportSpecifier([[maybe_unused]] ir::ImportSpecifier *importSpec) override;
     void VisitImportDefaultSpecifier([[maybe_unused]] ir::ImportDefaultSpecifier *importSpec) override {};
-    void VisitETSReExportDeclaration(ir::ETSReExportDeclaration *reExport) override;
-    void VisitETSParameterExpression(ir::ETSParameterExpression *paramExpr) override;
-    void VisitETSImportDeclaration(ir::ETSImportDeclaration *importDecl) override;
+    void VisitReExportDeclaration(ir::ReExportDeclaration *reExport) override;
+    void VisitParameterExpression(ir::ParameterExpression *paramExpr) override;
+    void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl) override;
     void VisitTSEnumMember(ir::TSEnumMember *enumMember) override;
     void VisitOverloadDeclaration(ir::OverloadDeclaration *overload) override;
     void VisitMethodDefinition(ir::MethodDefinition *method) override;
-    void VisitETSFunctionType(ir::ETSFunctionType *funcType) override;
-    void VisitETSNewClassInstanceExpression(ir::ETSNewClassInstanceExpression *newClassExpr) override;
+    void VisitFunctionType(ir::FunctionType *funcType) override;
+    void VisitNewClassInstanceExpression(ir::NewClassInstanceExpression *newClassExpr) override;
     void VisitTSTypeParameter(ir::TSTypeParameter *typeParam) override;
     void VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl) override;
     void VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl) override;
@@ -338,13 +291,13 @@ private:
     void VisitClassProperty(ir::ClassProperty *classProp) override;
     void VisitBreakStatement(ir::BreakStatement *stmt) override;
     void VisitContinueStatement(ir::ContinueStatement *stmt) override;
-    void AttachLabelToScope(ir::AstNode *node) override;
+    void AttachLabelToScope(ir::AstNode *node);
     void VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr) override
     {
         Iterate(arrowExpr);
     }
 
-    util::StringView FormInterfaceOrEnumDeclarationIdBinding(ir::Identifier *id) override
+    util::StringView FormInterfaceOrEnumDeclarationIdBinding(ir::Identifier *id)
     {
         return id->Name();
     }

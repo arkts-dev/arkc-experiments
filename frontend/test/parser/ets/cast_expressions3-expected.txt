@@ -220,9 +220,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "A",
@@ -269,9 +269,9 @@
           {
             "type": "TSClassImplements",
             "expression": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "I",
@@ -478,9 +478,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "B",
@@ -827,7 +827,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -866,11 +866,11 @@
                             }
                           },
                           "init": {
-                            "type": "ETSNewClassInstanceExpression",
+                            "type": "NewClassInstanceExpression",
                             "typeReference": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "C",
@@ -995,9 +995,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "C",
@@ -1121,9 +1121,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "B",
@@ -1247,9 +1247,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "A",
@@ -1373,9 +1373,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "I",
@@ -1499,9 +1499,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "B",
@@ -1625,9 +1625,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "A",
@@ -1751,9 +1751,9 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "I",

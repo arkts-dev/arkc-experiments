@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -21,11 +21,11 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsParameterExpression.h"
-#include "ir/ets/etsPrimitiveType.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/primitiveType.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -56,31 +56,31 @@
 #include "ir/typeNode.h"
 #include "enumLowering.h"
 
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsEnumType.h"
+#include "checker/checker.h"
+#include "checker/types/ets/enumType.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/ets/binaryExpressionLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "lexer/token/number.h"
 #include "util/es2pandaMacros.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
 namespace {
 
-[[nodiscard]] ir::ETSParameterExpression *MakeFunctionParam(public_lib::Context *ctx, const util::StringView &name,
-                                                            ir::TypeNode *const typeAnnotation)
+[[nodiscard]] ir::ParameterExpression *MakeFunctionParam(public_lib::Context *ctx, const util::StringView &name,
+                                                         ir::TypeNode *const typeAnnotation)
 {
     auto *const paramIdent = ctx->AllocNode<ir::Identifier>(name, typeAnnotation, ctx->Allocator());
     paramIdent->SetRange(typeAnnotation->Range());
-    auto *const param = ctx->AllocNode<ir::ETSParameterExpression>(paramIdent, false, ctx->Allocator());
+    auto *const param = ctx->AllocNode<ir::ParameterExpression>(paramIdent, false, ctx->Allocator());
 
     return param;
 }
 
-[[nodiscard]] ir::Identifier *MakeParamRefIdent(public_lib::Context *ctx, ir::ETSParameterExpression *paramExpr)
+[[nodiscard]] ir::Identifier *MakeParamRefIdent(public_lib::Context *ctx, ir::ParameterExpression *paramExpr)
 {
     auto *const refIdent = ctx->AllocNode<ir::Identifier>(paramExpr->Ident()->Name(), ctx->Allocator());
     ES2PANDA_ASSERT(refIdent);
@@ -89,11 +89,11 @@ namespace {
     return refIdent;
 }
 
-[[nodiscard]] ir::ETSTypeReference *MakeTypeReference(public_lib::Context *ctx, const util::StringView &name)
+[[nodiscard]] ir::TypeReference *MakeTypeReference(public_lib::Context *ctx, const util::StringView &name)
 {
     auto *const ident = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
-    auto *const referencePart = ctx->AllocNode<ir::ETSTypeReferencePart>(ident, ctx->Allocator());
-    return ctx->AllocNode<ir::ETSTypeReference>(referencePart, ctx->Allocator());
+    auto *const referencePart = ctx->AllocNode<ir::TypeReferencePart>(ident, ctx->Allocator());
+    return ctx->AllocNode<ir::TypeReference>(referencePart, ctx->Allocator());
 }
 
 ir::MethodDefinition *MakeMethodDef(public_lib::Context *ctx, ir::ClassDefinition *enumClass,
@@ -289,7 +289,7 @@ ir::Expression *EnumLoweringPhase::CheckEnumTypeForItemFields(EnumType enumType,
 void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *const enumDecl,
                                              ir::ClassDefinition *const enumClass, EnumType enumType)
 {
-    static_assert(ORDINAL_TYPE == ir::PrimitiveType::INT);
+    static_assert(ORDINAL_TYPE == ir::PrimitiveKind::INT);
     int32_t ordinal = 0;
     auto createEnumItemField = [this, enumClass, enumType, &ordinal](ir::TSEnumMember *const member) {
         auto *const enumMemberIdent =
@@ -310,7 +310,7 @@ void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *const 
 
         auto enumTypeAnnotation1 = enumTypeAnnotation->Clone(Allocator(), nullptr);
         auto *const newExpression =
-            AllocNode<ir::ETSNewClassInstanceExpression>(enumTypeAnnotation1, std::move(newExprArgs));
+            AllocNode<ir::NewClassInstanceExpression>(enumTypeAnnotation1, std::move(newExprArgs));
 
         auto *field = AllocNode<ir::ClassProperty>(
             enumMemberIdent, newExpression, enumTypeAnnotation,
@@ -341,22 +341,22 @@ ir::TypeNode *EnumLoweringPhase::CreateType(EnumLoweringPhase::EnumType enumType
     } else {
         switch (enumType) {
             case EnumLoweringPhase::EnumType::INT: {
-                return context_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, context_->Allocator());
+                return context_->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::INT, context_->Allocator());
             }
             case EnumLoweringPhase::EnumType::LONG: {
-                return context_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::LONG, context_->Allocator());
+                return context_->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::LONG, context_->Allocator());
             }
             case EnumLoweringPhase::EnumType::DOUBLE: {
-                return context_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::DOUBLE, context_->Allocator());
+                return context_->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::DOUBLE, context_->Allocator());
             }
             case EnumLoweringPhase::EnumType::FLOAT: {
-                return context_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::FLOAT, context_->Allocator());
+                return context_->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::FLOAT, context_->Allocator());
             }
             case EnumLoweringPhase::EnumType::BYTE: {
-                return context_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::BYTE, context_->Allocator());
+                return context_->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::BYTE, context_->Allocator());
             }
             case EnumLoweringPhase::EnumType::SHORT: {
-                return context_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::SHORT, context_->Allocator());
+                return context_->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::SHORT, context_->Allocator());
             }
             case EnumLoweringPhase::EnumType::STRING: {
                 return MakeTypeReference(context_, EnumLoweringPhase::STRING_REFERENCE_TYPE);
@@ -384,8 +384,8 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
     auto *typeParam = AllocNode<ir::TSTypeParameterInstantiation>(std::move(typeParamsVector));
 
     auto *identRef = AllocNode<ir::Identifier>(util::StringView(BASE_CLASS_NAME), Allocator());
-    auto *typeRefPart = AllocNode<ir::ETSTypeReferencePart>(identRef, typeParam, nullptr, Allocator());
-    auto *superClass = AllocNode<ir::ETSTypeReference>(typeRefPart, Allocator());
+    auto *typeRefPart = AllocNode<ir::TypeReferencePart>(identRef, typeParam, nullptr, Allocator());
+    auto *superClass = AllocNode<ir::TypeReference>(typeRefPart, Allocator());
 
     auto *classDef = AllocNode<ir::ClassDefinition>(
         Allocator(), ident,
@@ -453,7 +453,7 @@ void EnumLoweringPhase::CreateCCtorForEnumClass(ir::ClassDefinition *const enumC
 ir::ClassProperty *EnumLoweringPhase::CreateOrdinalField(ir::ClassDefinition *const enumClass)
 {
     auto *const fieldIdent = Allocator()->New<ir::Identifier>(ORDINAL_NAME, Allocator());
-    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ORDINAL_TYPE, Allocator());
+    auto *const intTypeAnnotation = Allocator()->New<ir::PrimitiveType>(ORDINAL_TYPE, Allocator());
     auto *field =
         AllocNode<ir::ClassProperty>(fieldIdent, nullptr, intTypeAnnotation,
                                      ir::ModifierFlags::PRIVATE | ir::ModifierFlags::READONLY, Allocator(), false);
@@ -468,7 +468,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 {
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
 
-    auto *const intTypeAnnotation = AllocNode<ir::ETSPrimitiveType>(ORDINAL_TYPE, Allocator());
+    auto *const intTypeAnnotation = AllocNode<ir::PrimitiveType>(ORDINAL_TYPE, Allocator());
     auto *const inputOrdinalParam = MakeFunctionParam(context_, PARAM_ORDINAL, intTypeAnnotation);
     params.push_back(inputOrdinalParam);
 
@@ -551,7 +551,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
         ES2PANDA_ASSERT(scope);
         scope->EraseBinding(ident->Name());
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+        ScopesInitPhase::RunExternalNode(enumClassDecl, varbinder_);
         var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::ALL);
     } else if (flags.isTopLevel) {
         auto *scope = program_->GlobalClassScope();
@@ -559,7 +559,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
         ES2PANDA_ASSERT(scope);
         scope->StaticDeclScope()->EraseBinding(ident->Name());
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+        ScopesInitPhase::RunExternalNode(enumClassDecl, varbinder_);
         var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::ALL);
         if (var != nullptr) {
             program_->GlobalScope()->InsertBinding(ident->Name(), var);
@@ -568,7 +568,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
         auto *scope = enumDecl->Parent()->Scope();
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
         scope->AsClassScope()->StaticDeclScope()->EraseBinding(ident->Name());
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+        ScopesInitPhase::RunExternalNode(enumClassDecl, varbinder_);
         var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::DECLARATION);
     } else {
         ES2PANDA_UNREACHABLE();
@@ -580,23 +580,23 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
     }
 }
 
-constexpr ir::PrimitiveType MapEnum(EnumLoweringPhase::EnumType type)
+constexpr ir::PrimitiveKind MapEnum(EnumLoweringPhase::EnumType type)
 {
     switch (type) {
         case EnumLoweringPhase::EnumType::INT:
-            return ir::PrimitiveType::INT;
+            return ir::PrimitiveKind::INT;
         case EnumLoweringPhase::EnumType::LONG:
-            return ir::PrimitiveType::LONG;
+            return ir::PrimitiveKind::LONG;
         case EnumLoweringPhase::EnumType::FLOAT:
-            return ir::PrimitiveType::FLOAT;
+            return ir::PrimitiveKind::FLOAT;
         case EnumLoweringPhase::EnumType::DOUBLE:
-            return ir::PrimitiveType::DOUBLE;
+            return ir::PrimitiveKind::DOUBLE;
         case EnumLoweringPhase::EnumType::SHORT:
-            return ir::PrimitiveType::SHORT;
+            return ir::PrimitiveKind::SHORT;
         case EnumLoweringPhase::EnumType::BYTE:
-            return ir::PrimitiveType::BYTE;
+            return ir::PrimitiveKind::BYTE;
         default:
-            return ir::PrimitiveType::VOID;
+            return ir::PrimitiveKind::VOID;
     }
 }
 
@@ -604,7 +604,7 @@ template <EnumLoweringPhase::EnumType TYPE>
 ir::ClassDeclaration *EnumLoweringPhase::CreateEnumNumericClassFromEnumDeclaration(
     ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags)
 {
-    constexpr ir::PrimitiveType ENUM_TYPE = MapEnum(TYPE);
+    constexpr ir::PrimitiveKind ENUM_TYPE = MapEnum(TYPE);
 
     auto *const enumClassDecl = CreateClass(enumDecl, flags, TYPE);
     auto *const enumClass = enumClassDecl->Definition();
@@ -636,8 +636,8 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumNumericClassFromEnumDeclarati
 
 static EnumLoweringPhase::DeclarationFlags GetDeclFlags(ir::TSEnumDeclaration *const enumDecl)
 {
-    return {enumDecl->Parent() != nullptr && enumDecl->Parent()->IsETSModule() &&
-                enumDecl->Parent()->AsETSModule()->IsETSScript(),
+    return {enumDecl->Parent() != nullptr && enumDecl->Parent()->IsModule() &&
+                enumDecl->Parent()->AsModule()->IsScript(),
             enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement(),
             enumDecl->Parent() != nullptr && enumDecl->Parent()->IsClassDefinition() &&
                 enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()};
@@ -648,28 +648,28 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClassByPrimitiveType(ir::TSEn
                                                                         bool &hasLoggedError,
                                                                         ir::TypeNode *typeAnnotation)
 {
-    ir::PrimitiveType primitiveType = typeAnnotation->AsETSPrimitiveType()->GetPrimitiveType();
-    if ((primitiveType == ir::PrimitiveType::BYTE) &&
+    ir::PrimitiveKind primitiveType = typeAnnotation->AsPrimitiveType()->GetPrimitiveType();
+    if ((primitiveType == ir::PrimitiveKind::BYTE) &&
         CheckEnumMemberType<EnumType::BYTE>(enumDecl->Members(), hasLoggedError, true)) {
         return CreateEnumNumericClassFromEnumDeclaration<EnumType::BYTE>(enumDecl, flags);
     }
-    if ((primitiveType == ir::PrimitiveType::SHORT) &&
+    if ((primitiveType == ir::PrimitiveKind::SHORT) &&
         CheckEnumMemberType<EnumType::SHORT>(enumDecl->Members(), hasLoggedError, true)) {
         return CreateEnumNumericClassFromEnumDeclaration<EnumType::SHORT>(enumDecl, flags);
     }
-    if ((primitiveType == ir::PrimitiveType::FLOAT) &&
+    if ((primitiveType == ir::PrimitiveKind::FLOAT) &&
         CheckEnumMemberType<EnumType::FLOAT>(enumDecl->Members(), hasLoggedError, true)) {
         return CreateEnumNumericClassFromEnumDeclaration<EnumType::FLOAT>(enumDecl, flags);
     }
-    if ((primitiveType == ir::PrimitiveType::LONG) &&
+    if ((primitiveType == ir::PrimitiveKind::LONG) &&
         CheckEnumMemberType<EnumType::LONG>(enumDecl->Members(), hasLoggedError, true)) {
         return CreateEnumNumericClassFromEnumDeclaration<EnumType::LONG>(enumDecl, flags);
     }
-    if ((primitiveType == ir::PrimitiveType::INT) &&
+    if ((primitiveType == ir::PrimitiveKind::INT) &&
         CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, true)) {
         return CreateEnumNumericClassFromEnumDeclaration<EnumType::INT>(enumDecl, flags);
     }
-    if ((primitiveType == ir::PrimitiveType::DOUBLE) &&
+    if ((primitiveType == ir::PrimitiveKind::DOUBLE) &&
         CheckEnumMemberType<EnumType::DOUBLE>(enumDecl->Members(), hasLoggedError, true)) {
         return CreateEnumNumericClassFromEnumDeclaration<EnumType::DOUBLE>(enumDecl, flags);
     }
@@ -710,13 +710,13 @@ checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(c
     auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
     ir::TypeNode *typeAnnotation = enumDecl->TypeAnnotation();
 
-    auto isStringEnum = typeAnnotation->IsETSTypeReference() &&
-                        (typeAnnotation->AsETSTypeReference()->BaseName()->Name() == STRING_REFERENCE_TYPE ||
-                         typeAnnotation->AsETSTypeReference()->BaseName()->Name() == STRING_TYPE);
+    auto isStringEnum = typeAnnotation->IsTypeReference() &&
+                        (typeAnnotation->AsTypeReference()->BaseName()->Name() == STRING_REFERENCE_TYPE ||
+                         typeAnnotation->AsTypeReference()->BaseName()->Name() == STRING_TYPE);
 
     auto isNumberEnum =
-        typeAnnotation->IsETSTypeReference() && typeAnnotation->AsETSTypeReference()->BaseName()->Name() == NUMBER_TYPE;
-    if (!typeAnnotation->IsETSPrimitiveType() && !isStringEnum && !isNumberEnum) {
+        typeAnnotation->IsTypeReference() && typeAnnotation->AsTypeReference()->BaseName()->Name() == NUMBER_TYPE;
+    if (!typeAnnotation->IsPrimitiveType() && !isStringEnum && !isNumberEnum) {
         // # 5524 This will be removed when type aliases are supported.
         LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, itemInit->Start());
         return ast;
@@ -786,10 +786,6 @@ checker::AstNodePtr EnumLoweringPhase::TransformEnumChildrenRecursively(checker:
 
 bool EnumLoweringPhase::PerformForProgram(parser::Program *program)
 {
-    if (program->Extension() != ScriptExtension::ETS) {
-        return true;
-    }
-
     program_ = program;
 
     program->Ast()->TransformChildrenRecursively(
@@ -855,7 +851,7 @@ ir::MemberExpression *CreateStaticAccessMemberExpression(public_lib::Context *ct
                                                 ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
 }
 
-ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::ETSParameterExpression *const parameter,
+ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::ParameterExpression *const parameter,
                                          const util::UString &messageString)
 {
     auto *const paramRefIdent = MakeParamRefIdent(ctx, parameter);
@@ -868,7 +864,7 @@ ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::ETSParame
     newExprArgs.push_back(newExprArg);
 
     auto *const exceptionReference = MakeTypeReference(ctx, "Error");
-    auto *const newExpr = ctx->AllocNode<ir::ETSNewClassInstanceExpression>(exceptionReference, std::move(newExprArgs));
+    auto *const newExpr = ctx->AllocNode<ir::NewClassInstanceExpression>(exceptionReference, std::move(newExprArgs));
     return ctx->AllocNode<ir::ThrowStatement>(newExpr);
 }
 
@@ -892,7 +888,7 @@ ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib::Contex
                                                               ir::Identifier *const namesArrayIdentifier,
                                                               ir::Identifier *const loopIdentifier)
 {
-    static_assert(EnumLoweringPhase::ORDINAL_TYPE == ir::PrimitiveType::INT);
+    static_assert(EnumLoweringPhase::ORDINAL_TYPE == ir::PrimitiveKind::INT);
     auto *const lengthIdent = ctx->AllocNode<ir::Identifier>("length", ctx->Allocator());
     auto *const propertyAccessExpr = CreateStaticAccessMemberExpression(ctx, enumClassIdentifier, namesArrayIdentifier);
     auto *const arrayLengthExpr = ctx->AllocNode<ir::MemberExpression>(
@@ -934,7 +930,7 @@ ir::UpdateExpression *CreateForLoopUpdate(public_lib::Context *ctx, ir::Identifi
 
 ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::ClassDefinition *const enumClass,
                                       ir::Identifier *const itemsArrayIdent, std::string_view methodName,
-                                      ir::ETSParameterExpression *inputIdent)
+                                      ir::ParameterExpression *inputIdent)
 {
     auto *const forLoopIIdent = ctx->AllocNode<ir::Identifier>(EnumLoweringPhase::IDENTIFIER_I, ctx->Allocator());
     auto *const forLoopInitVarDecl =
@@ -948,13 +944,13 @@ ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::ClassDefinit
         itemsArrayStaticAccessForCond, forLoopIdentCloneForCond, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
     ir::BinaryExpression *condExpr = nullptr;
     auto *const paramRefIdent = MakeParamRefIdent(ctx, inputIdent);
-    if (methodName == checker::ETSEnumType::GET_VALUE_OF_METHOD_NAME) {
+    if (methodName == checker::EnumType::GET_VALUE_OF_METHOD_NAME) {
         auto *const getNameCall =
-            CreateCallInstanceMethod(ctx, checker::ETSEnumType::GET_NAME_METHOD_NAME, itemsArrayElementForCond);
+            CreateCallInstanceMethod(ctx, checker::EnumType::GET_NAME_METHOD_NAME, itemsArrayElementForCond);
         condExpr = ctx->AllocNode<ir::BinaryExpression>(paramRefIdent, getNameCall, lexer::TokenType::PUNCTUATOR_EQUAL);
-    } else if (methodName == checker::ETSEnumType::FROM_VALUE_METHOD_NAME) {
+    } else if (methodName == checker::EnumType::FROM_VALUE_METHOD_NAME) {
         auto *const valueOfCall =
-            CreateCallInstanceMethod(ctx, checker::ETSEnumType::VALUE_OF_METHOD_NAME, itemsArrayElementForCond);
+            CreateCallInstanceMethod(ctx, checker::EnumType::VALUE_OF_METHOD_NAME, itemsArrayElementForCond);
         condExpr = ctx->AllocNode<ir::BinaryExpression>(valueOfCall, paramRefIdent, lexer::TokenType::PUNCTUATOR_EQUAL);
     }
     ES2PANDA_ASSERT(condExpr != nullptr);
@@ -981,7 +977,7 @@ void EnumLoweringPhase::CreateEnumGetValueOfMethod(const ir::TSEnumDeclaration *
     auto *const stringTypeAnnotation = MakeTypeReference(context_, STRING_REFERENCE_TYPE);  // NOTE String -> Builtin?
     auto *const inputNameIdent = MakeFunctionParam(context_, PARAM_NAME, stringTypeAnnotation);
     auto *const forLoop = CreateForLoop(context_, enumClass, itemsArrayIdent,
-                                        checker::ETSEnumType::GET_VALUE_OF_METHOD_NAME, inputNameIdent);
+                                        checker::EnumType::GET_VALUE_OF_METHOD_NAME, inputNameIdent);
 
     util::UString messageString(util::StringView("No enum constant "), Allocator());
     messageString.Append(enumClass->Ident()->Name());
@@ -999,7 +995,7 @@ void EnumLoweringPhase::CreateEnumGetValueOfMethod(const ir::TSEnumDeclaration *
 
     auto *const function = MakeFunction({std::move(params), std::move(body), enumTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
-    auto *const functionIdent = AllocNode<ir::Identifier>(checker::ETSEnumType::GET_VALUE_OF_METHOD_NAME, Allocator());
+    auto *const functionIdent = AllocNode<ir::Identifier>(checker::EnumType::GET_VALUE_OF_METHOD_NAME, Allocator());
 
     function->SetIdent(functionIdent);
     MakeMethodDef(context_, enumClass, functionIdent, function);
@@ -1008,22 +1004,22 @@ void EnumLoweringPhase::CreateEnumGetValueOfMethod(const ir::TSEnumDeclaration *
 void EnumLoweringPhase::CreateEnumFromValueMethod(ir::TSEnumDeclaration *const enumDecl,
                                                   ir::ClassDefinition *const enumClass,
                                                   ir::Identifier *const itemsArrayIdent,
-                                                  std::optional<ir::PrimitiveType> primitiveType)
+                                                  std::optional<ir::PrimitiveKind> primitiveType)
 {
     ir::TypeNode *typeAnnotation;
     if (primitiveType.has_value()) {
         if (enumDecl->TypeAnnotation() != nullptr) {
             typeAnnotation = enumDecl->TypeAnnotation()->Clone(Allocator(), enumClass);
         } else {
-            typeAnnotation = AllocNode<ir::ETSPrimitiveType>(primitiveType.value(), Allocator())->AsTypeNode();
+            typeAnnotation = AllocNode<ir::PrimitiveType>(primitiveType.value(), Allocator())->AsTypeNode();
         }
     } else {
         typeAnnotation = MakeTypeReference(context_, STRING_REFERENCE_TYPE)->AsTypeNode();
     }
 
     auto *const inputValueIdent = MakeFunctionParam(context_, PARAM_VALUE, typeAnnotation);
-    auto *const forLoop = CreateForLoop(context_, enumClass, itemsArrayIdent,
-                                        checker::ETSEnumType::FROM_VALUE_METHOD_NAME, inputValueIdent);
+    auto *const forLoop =
+        CreateForLoop(context_, enumClass, itemsArrayIdent, checker::EnumType::FROM_VALUE_METHOD_NAME, inputValueIdent);
 
     util::UString messageString(util::StringView("No enum "), Allocator());
     messageString.Append(enumClass->Ident()->Name());
@@ -1041,7 +1037,7 @@ void EnumLoweringPhase::CreateEnumFromValueMethod(ir::TSEnumDeclaration *const e
 
     auto *const function = MakeFunction({std::move(params), std::move(body), enumTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
-    auto *const functionIdent = AllocNode<ir::Identifier>(checker::ETSEnumType::FROM_VALUE_METHOD_NAME, Allocator());
+    auto *const functionIdent = AllocNode<ir::Identifier>(checker::EnumType::FROM_VALUE_METHOD_NAME, Allocator());
 
     function->SetIdent(functionIdent);
     MakeMethodDef(context_, enumClass, functionIdent, function);
@@ -1062,7 +1058,7 @@ void EnumLoweringPhase::CreateEnumValuesMethod(const ir::TSEnumDeclaration *cons
 
     auto *const function = MakeFunction({std::move(params), std::move(body), enumArrayTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
-    auto *const functionIdent = AllocNode<ir::Identifier>(checker::ETSEnumType::VALUES_METHOD_NAME, Allocator());
+    auto *const functionIdent = AllocNode<ir::Identifier>(checker::EnumType::VALUES_METHOD_NAME, Allocator());
     function->SetIdent(functionIdent);
 
     MakeMethodDef(context_, enumClass, functionIdent, function);
@@ -1077,12 +1073,12 @@ void EnumLoweringPhase::CreateEnumGetOrdinalMethod(const ir::TSEnumDeclaration *
     body.push_back(returnStmt);
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
-    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ORDINAL_TYPE, Allocator());
+    auto *const intTypeAnnotation = Allocator()->New<ir::PrimitiveType>(ORDINAL_TYPE, Allocator());
 
     auto *const function =
         MakeFunction({std::move(params), std::move(body), intTypeAnnotation, enumDecl, ir::ModifierFlags::PUBLIC});
 
-    auto *const functionIdent = AllocNode<ir::Identifier>(checker::ETSEnumType::GET_ORDINAL_METHOD_NAME, Allocator());
+    auto *const functionIdent = AllocNode<ir::Identifier>(checker::EnumType::GET_ORDINAL_METHOD_NAME, Allocator());
     function->SetIdent(functionIdent);
 
     MakeMethodDef(context_, enumClass, functionIdent, function);
@@ -1094,8 +1090,7 @@ void EnumLoweringPhase::CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *c
     auto *const inputTypeAnnotation = MakeTypeReference(context_, enumClass->Ident()->Name());
     auto *const inputNameIdent = MakeFunctionParam(context_, "e", inputTypeAnnotation);
     auto *const paramRefIdent = MakeParamRefIdent(context_, inputNameIdent);
-    auto *const callExpr =
-        CreateCallInstanceMethod(context_, checker::ETSEnumType::GET_NAME_METHOD_NAME, paramRefIdent);
+    auto *const callExpr = CreateCallInstanceMethod(context_, checker::EnumType::GET_NAME_METHOD_NAME, paramRefIdent);
     auto *const returnStmt = AllocNode<ir::ReturnStatement>(callExpr);
     ArenaVector<ir::Statement *> body(Allocator()->Adapter());
     body.push_back(returnStmt);
@@ -1105,7 +1100,7 @@ void EnumLoweringPhase::CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *c
     auto *const stringTypeAnnotation = MakeTypeReference(context_, STRING_REFERENCE_TYPE);
     auto *const function = MakeFunction({std::move(params), std::move(body), stringTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
-    auto *const functionIdent = AllocNode<ir::Identifier>(checker::ETSEnumType::DOLLAR_GET_METHOD_NAME, Allocator());
+    auto *const functionIdent = AllocNode<ir::Identifier>(checker::EnumType::DOLLAR_GET_METHOD_NAME, Allocator());
     function->SetIdent(functionIdent);
 
     MakeMethodDef(context_, enumClass, functionIdent, function);

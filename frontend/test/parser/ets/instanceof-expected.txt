@@ -174,14 +174,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "v",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Object",
@@ -252,7 +252,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -291,9 +291,9 @@
                           }
                         },
                         "right": {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "string",
@@ -419,9 +419,9 @@
                             }
                           },
                           "right": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Array",

@@ -119,14 +119,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "arg1",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Class1",
@@ -147,9 +147,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "T",
@@ -412,7 +412,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 20,

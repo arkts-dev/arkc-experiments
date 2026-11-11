@@ -17,6 +17,7 @@
 require 'digest'
 require 'json'
 require 'set'
+require_relative 'compat_names.rb'
 
 module Es2pandaLibApi
   def abi_arguments(arguments, ignore_const = false)
@@ -81,8 +82,10 @@ module Es2pandaLibApi
 
   # Retired exports are omitted from every binding surface and keep null ABI slots.
   def abi_enabled?(name)
-    @retired_exports ||= abi_registry.filter_map { |entry| entry[0] if entry[2] == 'retired' }.to_set
-    !@retired_exports.include?(abi_export_name(name))
+    return true if (@active_export_aliases ||= abi_export_aliases(abi_registry)).key?(name)
+
+    @retired_exports ||= abi_registry.filter_map { |entry| SourceNames.source_symbol(entry[0]) if entry[2] == 'retired' }.to_set
+    !@retired_exports.include?(name)
   end
 
   def abi_signature(declaration)

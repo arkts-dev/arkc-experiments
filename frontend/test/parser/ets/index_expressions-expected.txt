@@ -234,7 +234,7 @@
                 "type": "TSTypeParameterInstantiation",
                 "params": [
                   {
-                    "type": "ETSPrimitiveType",
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 17,

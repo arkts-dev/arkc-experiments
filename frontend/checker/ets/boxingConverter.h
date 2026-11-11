@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_BOXING_CONVERTER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_BOXING_CONVERTER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_BOXING_CONVERTER_H
+#define ES2PANDA_COMPILER_CHECKER_BOXING_CONVERTER_H
 
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/ets/typeConverter.h"
 
 namespace ark::es2panda::checker {
-class BoxingConverter : public TypeConverter {
+class BoxingConverter final : public TypeConverter {
 public:
-    BoxingConverter(ETSChecker *checker, TypeRelation *relation, Type *source)
+    BoxingConverter(Checker *checker, TypeRelation *relation, Type *source)
         : TypeConverter(checker, relation, nullptr, source)
     {
-        if (!source->IsETSPrimitiveType()) {
+        if (!source->IsPrimitiveType()) {
             Relation()->Result(false);
             return;
         }
@@ -34,14 +34,14 @@ public:
         Relation()->Result(true);
     }
 
-    BoxingConverter(ETSChecker *checker, TypeRelation *relation, Type *source, Type *target)
+    BoxingConverter(Checker *checker, TypeRelation *relation, Type *source, Type *target)
         : TypeConverter(checker, relation, target, source)
     {
-        if (!target->IsETSObjectType() || relation->IsTrue()) {
+        if (!target->IsObjectType() || relation->IsTrue()) {
             return;
         }
 
-        if (!source->IsETSPrimitiveType()) {
+        if (!source->IsPrimitiveType()) {
             Relation()->Result(false);
             return;
         }
@@ -51,7 +51,7 @@ public:
         Relation()->Result(relation->IsAssignableTo(Result(), target));
     }
 
-    static Type *Convert(ETSChecker const *checker, Type const *source);
+    static Type *Convert(Checker const *checker, Type const *source);
 };
 }  // namespace ark::es2panda::checker
 

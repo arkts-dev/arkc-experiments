@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class EveryChildInParentRange : public InvariantBase<VerifierInvariants::EVERY_CHILD_IN_PARENT_RANGE> {
+class EveryChildInParentRange final : public InvariantBase<VerifierInvariants::EVERY_CHILD_IN_PARENT_RANGE> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

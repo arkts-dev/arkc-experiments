@@ -71,9 +71,9 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "number",
@@ -305,9 +305,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "Base",

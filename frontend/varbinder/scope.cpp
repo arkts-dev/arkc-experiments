@@ -287,8 +287,7 @@ Variable *Scope::AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl)
     return var;
 }
 
-Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                          [[maybe_unused]] ScriptExtension extension)
+Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     VariableFlags flags = VariableFlags::LEXICAL;
     switch (newDecl->Type()) {
@@ -342,8 +341,7 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
 }
 
 template <typename T>
-Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                [[maybe_unused]] ScriptExtension extension)
+Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     if (!currentVariable) {
         return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::HOIST_VAR)).first->second;
@@ -359,37 +357,22 @@ Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVari
             return currentVariable;
         }
         default: {
-            ES2PANDA_ASSERT(extension == ScriptExtension::JS);
+            ES2PANDA_ASSERT(false);
             return nullptr;
         }
     }
 }
 
 template <typename T>
-Variable *VariableScope::AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                     ScriptExtension extension)
+Variable *VariableScope::AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
-    VariableFlags flags = (extension == ScriptExtension::JS) ? VariableFlags::HOIST_VAR : VariableFlags::HOIST;
+    VariableFlags flags = VariableFlags::HOIST;
 
     if (!currentVariable) {
         return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
     }
 
-    if (extension != ScriptExtension::JS || IsModuleScope()) {
-        return nullptr;
-    }
-
-    switch (currentVariable->Declaration()->Type()) {
-        case DeclType::VAR:
-        case DeclType::FUNC: {
-            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
-            return currentVariable;
-        }
-        default: {
-            ES2PANDA_ASSERT(extension == ScriptExtension::JS);
-            return nullptr;
-        }
-    }
+    return nullptr;
 }
 
 template <typename T>
@@ -424,7 +407,7 @@ Variable *ParamScope::AddParameter(ArenaAllocator *allocator, Decl *newDecl, Var
     return param;
 }
 
-std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator *allocator, varbinder::VarBinder *vb,
+std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator *allocator, varbinder::Binder *vb,
                                                                   ir::Expression *parameter)
 {
     auto [name, pattern] = util::Helpers::ParamName(allocator, parameter, params_.size());
@@ -468,15 +451,13 @@ void FunctionParamScope::BindName(ArenaAllocator *allocator, util::StringView na
 }
 
 Variable *FunctionParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allocator,
-                                         [[maybe_unused]] Variable *currentVariable, [[maybe_unused]] Decl *newDecl,
-                                         [[maybe_unused]] ScriptExtension extension)
+                                         [[maybe_unused]] Variable *currentVariable, [[maybe_unused]] Decl *newDecl)
 {
     ES2PANDA_UNREACHABLE();
 }
 
 Variable *AnnotationParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allocator,
-                                           [[maybe_unused]] Variable *currentVariable, [[maybe_unused]] Decl *newDecl,
-                                           [[maybe_unused]] ScriptExtension extension)
+                                           [[maybe_unused]] Variable *currentVariable, [[maybe_unused]] Decl *newDecl)
 {
     auto *ident = newDecl->Node()->AsClassProperty()->Id();
     ES2PANDA_ASSERT(ident != nullptr);
@@ -498,17 +479,16 @@ Variable *FunctionScope::InsertBindingIfAbsentInScope(ArenaAllocator *allocator,
     return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag)).first->second;
 }
 
-Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                    [[maybe_unused]] ScriptExtension extension)
+Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     ir::Identifier *ident {};
     Variable *var {};
     switch (newDecl->Type()) {
         case DeclType::VAR: {
-            return AddVar<LocalVariable>(allocator, currentVariable, newDecl, extension);
+            return AddVar<LocalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::FUNC: {
-            return AddFunction<LocalVariable>(allocator, currentVariable, newDecl, extension);
+            return AddFunction<LocalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::ENUM: {
             return InsertBinding(newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)).first->second;
@@ -549,15 +529,14 @@ Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *current
     return var;
 }
 
-Variable *GlobalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                  [[maybe_unused]] ScriptExtension extension)
+Variable *GlobalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     switch (newDecl->Type()) {
         case DeclType::VAR: {
-            return AddVar<GlobalVariable>(allocator, currentVariable, newDecl, extension);
+            return AddVar<GlobalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::FUNC: {
-            return AddFunction<GlobalVariable>(allocator, currentVariable, newDecl, extension);
+            return AddFunction<GlobalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::ENUM: {
             return InsertBinding(newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)).first->second;
@@ -631,8 +610,9 @@ Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variab
     bool isAssign = (flags & InsertBindingFlags::ASSIGN) != 0;
     bool isForeign = (flags & InsertBindingFlags::FOREIGN) != 0;
 
-    if (isForeign && !var->Declaration()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {
-        ES2PANDA_ASSERT(var->Declaration()->Name().Utf8().find(compiler::Signatures::ETS_GLOBAL) == std::string::npos);
+    if (isForeign && !var->Declaration()->Name().Is(compiler::Signatures::GLOBAL_CLASS)) {
+        ES2PANDA_ASSERT(var->Declaration()->Name().Utf8().find(compiler::Signatures::GLOBAL_CLASS) ==
+                        std::string::npos);
         const auto *const node = var->Declaration()->Node();
 
         if (!(node->IsExported() || node->IsDefaultExported() || node->HasExportAlias())) {
@@ -665,15 +645,14 @@ bool GlobalScope::IsForeignBinding(const util::StringView &name) const
 
 // ModuleScope
 
-Variable *ModuleScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                  [[maybe_unused]] ScriptExtension extension)
+Variable *ModuleScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     switch (newDecl->Type()) {
         case DeclType::VAR: {
-            return AddVar<LocalVariable>(allocator, currentVariable, newDecl, extension);
+            return AddVar<LocalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::FUNC: {
-            return AddFunction<LocalVariable>(allocator, currentVariable, newDecl, extension);
+            return AddFunction<LocalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::ENUM: {
             return InsertBinding(newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)).first->second;
@@ -780,10 +759,9 @@ bool ModuleScope::ExportAnalysis()
 
 // LocalScope
 
-Variable *LocalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                 [[maybe_unused]] ScriptExtension extension)
+Variable *LocalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
-    return AddLocal(allocator, currentVariable, newDecl, extension);
+    return AddLocal(allocator, currentVariable, newDecl);
 }
 
 Variable *ClassScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
@@ -899,8 +877,7 @@ void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStat
     }
 }
 
-Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable, Decl *newDecl,
-                                 [[maybe_unused]] ScriptExtension extension)
+Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable, Decl *newDecl)
 {
     bool isStatic = newDecl->Node()->IsStatic();
     BindingProps props;
@@ -935,7 +912,7 @@ Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Var
         }
     }
 
-    auto *var = props.GetTargetScope()->AddBinding(allocator, nullptr, newDecl, extension);
+    auto *var = props.GetTargetScope()->AddBinding(allocator, nullptr, newDecl);
     if (var == nullptr) {
         return nullptr;
     }
@@ -1015,21 +992,19 @@ void LoopScope::ConvertToVariableScope(ArenaAllocator *allocator)
     }
 }
 
-Variable *CatchParamScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                      [[maybe_unused]] ScriptExtension extension)
+Variable *CatchParamScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     return currentVariable != nullptr ? nullptr : AddParameter(allocator, newDecl, VariableFlags::INITIALIZED);
 }
 
-Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                 [[maybe_unused]] ScriptExtension extension)
+Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     if (!newDecl->IsVarDecl() &&
         (paramScope_->FindLocal(newDecl->Name(), varbinder::ResolveBindingOptions::BINDINGS) != nullptr)) {
         return nullptr;
     }
 
-    return AddLocal(allocator, currentVariable, newDecl, extension);
+    return AddLocal(allocator, currentVariable, newDecl);
 }
 
 Variable *CatchScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const

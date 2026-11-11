@@ -21,7 +21,7 @@
 
 namespace ark::es2panda::compiler {
 
-class PluginPhase : public Phase {
+class PluginPhase final : public Phase {
 public:
     constexpr PluginPhase(char const *name, es2panda_ContextState contextState,
                           void (util::Plugin::*methodCall)(es2panda_Context *) const) noexcept

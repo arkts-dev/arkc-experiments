@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_LONG_TYPE_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_LONG_TYPE_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_LONG_TYPE_H
+#define ES2PANDA_COMPILER_CHECKER_TYPES_LONG_TYPE_H
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
-class LongType : public Type {
+class LongType final : public Type {
 public:
     using UType = int64_t;
 

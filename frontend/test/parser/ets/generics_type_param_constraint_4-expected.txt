@@ -54,14 +54,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "x",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "T",
@@ -132,7 +132,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -319,9 +319,9 @@
                 }
               },
               "constraint": {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "func",
@@ -342,9 +342,9 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "K",

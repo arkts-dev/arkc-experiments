@@ -64,7 +64,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,
@@ -133,7 +133,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 18,
@@ -202,7 +202,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 19,
@@ -271,7 +271,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 20,
@@ -340,7 +340,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 21,
@@ -409,7 +409,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 22,
@@ -478,7 +478,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 23,
@@ -547,7 +547,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 24,
@@ -616,7 +616,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 25,
@@ -685,7 +685,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 26,
@@ -754,7 +754,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 27,
@@ -823,7 +823,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 28,
@@ -892,7 +892,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 29,
@@ -961,7 +961,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 30,
@@ -1030,7 +1030,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 31,
@@ -1099,7 +1099,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 32,
@@ -1168,7 +1168,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 33,
@@ -1237,7 +1237,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 34,
@@ -1306,7 +1306,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 35,
@@ -1375,7 +1375,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 36,
@@ -1444,7 +1444,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 37,
@@ -1513,7 +1513,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 38,
@@ -1582,7 +1582,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 39,
@@ -1651,7 +1651,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 40,

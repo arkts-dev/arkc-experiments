@@ -18,18 +18,18 @@
 
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
-#include "checker/types/ets/etsArrayType.h"
+#include "checker/types/ets/arrayType.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 namespace ark::es2panda::ir {
-class ArrayExpression : public AnnotatedExpression {
+class ArrayExpression final : public AnnotatedExpression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     ArrayExpression() = delete;
@@ -53,8 +53,8 @@ public:
     explicit ArrayExpression(Tag tag, ArrayExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
-    friend class compiler::ETSCompiler;
+    friend class checker::SemanticAnalyzer;
+    friend class compiler::AstCompiler;
 
     [[nodiscard]] Expression *GetElementNodeAtIdx(const size_t idx) const noexcept
     {
@@ -111,9 +111,7 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
-    bool TrySetPreferredTypeForNestedArrayExpr(checker::ETSChecker *checker, ArrayExpression *nestedArrayExpr,
+    bool TrySetPreferredTypeForNestedArrayExpr(checker::Checker *checker, ArrayExpression *nestedArrayExpr,
                                                std::size_t idx) const;
 
     void Accept(ASTVisitorT *v) override
@@ -121,9 +119,8 @@ public:
         v->Accept(this);
     }
 
-    void SetPreferredTypeOnFuncParam(checker::ETSChecker *checker, checker::Type *param,
-                                     checker::TypeRelationFlag flags);
-    void SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *checker, checker::Type *param,
+    void SetPreferredTypeOnFuncParam(checker::Checker *checker, checker::Type *param, checker::TypeRelationFlag flags);
+    void SetPreferredTypeBasedOnFuncParam(checker::Checker *checker, checker::Type *param,
                                           checker::TypeRelationFlag flags);
 
 private:

@@ -48,7 +48,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,
@@ -101,7 +101,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 18,
@@ -177,12 +177,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "x",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -223,12 +223,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "y",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -551,12 +551,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "x",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -796,7 +796,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 29,
@@ -963,7 +963,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 32,
@@ -989,9 +989,9 @@
                             "type": "Identifier",
                             "name": "instance",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "A",
@@ -1048,11 +1048,11 @@
                             }
                           },
                           "init": {
-                            "type": "ETSNewClassInstanceExpression",
+                            "type": "NewClassInstanceExpression",
                             "typeReference": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "A",

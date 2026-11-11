@@ -58,12 +58,12 @@ enum class OperandType {
     NONE
 };
 
-struct OutVReg {
+struct OutVReg final {
     const VReg *reg;
     OperandType type;
 };
 
-class FormatItem {
+class FormatItem final {
 public:
     constexpr FormatItem(OperandKind kind, uint32_t bitWidth) : kind_(kind), bitWidth_(bitWidth) {}
 
@@ -87,7 +87,7 @@ private:
     uint32_t bitWidth_;
 };
 
-class Format {
+class Format final {
 public:
     constexpr Format(const FormatItem *item, size_t size) : item_(item), size_(size) {}
 

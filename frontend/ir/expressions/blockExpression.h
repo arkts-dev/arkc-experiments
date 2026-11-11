@@ -22,9 +22,9 @@
 
 namespace ark::es2panda::ir {
 
-class BlockExpression : public Expression {
+class BlockExpression final : public Expression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     BlockExpression() = delete;
@@ -102,8 +102,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -16,8 +16,8 @@
 #ifndef PANDA_IMPORTEXPORTDECLS_H
 #define PANDA_IMPORTEXPORTDECLS_H
 
-#include <parser/ETSparser.h>
-#include "varbinder/ETSBinder.h"
+#include <parser/parser.h>
+#include "varbinder/binder.h"
 #include "compiler/lowering/phase.h"
 #include "ir/visitor/IterateAstVisitor.h"
 #include "globalClassHandler.h"
@@ -25,11 +25,11 @@
 namespace ark::es2panda::compiler {
 
 class SavedImportExportDeclsContext;
-class ImportExportDecls : ir::visitor::EmptyAstVisitor {
+class ImportExportDecls final : ir::visitor::EmptyAstVisitor {
 public:
     ImportExportDecls() = default;
     explicit ImportExportDecls(public_lib::Context *ctx)
-        : varbinder_(ctx->parserProgram->VarBinder()->AsETSBinder()), parser_(ctx->parser->AsETSParser()), ctx_(ctx)
+        : varbinder_(ctx->parserProgram->Binder()), parser_(ctx->parser), ctx_(ctx)
     {
     }
 
@@ -68,18 +68,18 @@ private:
     void VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl) override;
     void VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl) override;
     void VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl) override;
-    void VisitETSImportDeclaration(ir::ETSImportDeclaration *importDecl) override;
+    void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl) override;
     void VisitAnnotationDeclaration(ir::AnnotationDeclaration *annotationDecl) override;
-    void VisitETSModule(ir::ETSModule *etsModule) override;
+    void VisitModule(ir::Module *etsModule) override;
 
 private:
-    void ProcessDestructuringElements(ir::ETSDestructuring *destructuring, ir::VariableDeclaration *varDecl);
+    void ProcessDestructuringElements(ir::Destructuring *destructuring, ir::VariableDeclaration *varDecl);
 
-    varbinder::ETSBinder *varbinder_ {nullptr};
+    varbinder::Binder *varbinder_ {nullptr};
     std::map<util::StringView, ir::AstNode *> fieldMap_;
     std::map<util::StringView, lexer::SourcePosition> exportNameMap_;
     std::set<util::StringView> exportedTypes_;
-    parser::ETSParser *parser_ {nullptr};
+    parser::Parser *parser_ {nullptr};
     public_lib::Context *ctx_ {nullptr};
     std::map<util::StringView, util::StringView> importedSpecifiersForExportCheck_;
     lexer::SourcePosition lastExportErrorPos_ {};
@@ -88,7 +88,7 @@ private:
     friend class SavedImportExportDeclsContext;
 };
 
-class SavedImportExportDeclsContext {
+class SavedImportExportDeclsContext final {
 public:
     explicit SavedImportExportDeclsContext(ImportExportDecls *imExDecl, parser::Program *program)
         : imExDecl_(imExDecl),

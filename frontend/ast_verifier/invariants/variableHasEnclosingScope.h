@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class VariableHasEnclosingScope : public InvariantBase<VerifierInvariants::VARIABLE_HAS_ENCLOSING_SCOPE> {
+class VariableHasEnclosingScope final : public InvariantBase<VerifierInvariants::VARIABLE_HAS_ENCLOSING_SCOPE> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

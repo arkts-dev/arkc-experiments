@@ -20,10 +20,10 @@
 #include "compiler/lowering/phase.h"
 #include "panda_executable_path_getter.h"
 #include "compiler/core/regSpiller.h"
-#include "compiler/core/ETSCompiler.h"
-#include "compiler/core/ETSemitter.h"
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSAnalyzer.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/codeGen.h"
+#include "checker/SemanticAnalyzer.h"
 #include "ir/astNode.h"
 #include "util/eheap.h"
 #include "util/options.h"
@@ -44,7 +44,7 @@ public:
     CheckerTest()
         : allocator_(ark::es2panda::EHeap::NewAllocator()),
           publicContext_ {std::make_unique<plib_alias::Context>()},
-          phaseManager_ {ark::es2panda::ScriptExtension::ETS, Allocator()},
+          phaseManager_ {Allocator()},
           es2pandaPath_ {PandaExecutablePathGetter::Get()[0]},
           checker_(allocator_.get(), diagnosticEngine_)
     {
@@ -65,7 +65,7 @@ public:
         ark::es2panda::ScopedAllocatorsManager::Initialize();
     }
 
-    checker_alias::ETSChecker *Checker()
+    checker_alias::Checker *Checker()
     {
         return &checker_;
     }
@@ -89,19 +89,19 @@ public:
     {
         return publicContext_->parserProgram;
     }
-    checker_alias::Type *FindClassType(varbinder_alias::ETSBinder *varbinder, std::string_view className);
+    checker_alias::Type *FindClassType(varbinder_alias::Binder *varbinder, std::string_view className);
 
-    checker_alias::Type *FindTypeAlias(checker_alias::ETSChecker *checker, std::string_view aliasName);
+    checker_alias::Type *FindTypeAlias(checker_alias::Checker *checker, std::string_view aliasName);
 
     void InitializeChecker(std::string_view fileName, std::string_view src)
     {
         auto es2pandaPathPtr = es2pandaPath_.c_str();
         ASSERT(es2pandaPathPtr);
 
-        InitializeChecker<parser_alias::ETSParser, varbinder_alias::ETSBinder, checker_alias::ETSChecker,
-                          checker_alias::ETSAnalyzer, compiler_alias::ETSCompiler, compiler_alias::ETSGen,
-                          compiler_alias::StaticRegSpiller, compiler_alias::ETSFunctionEmitter,
-                          compiler_alias::ETSEmitter>(&es2pandaPathPtr, fileName, src, &checker_);
+        InitializeChecker<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
+                          checker_alias::SemanticAnalyzer, compiler_alias::AstCompiler, compiler_alias::CodeGen,
+                          compiler_alias::RegSpiller, compiler_alias::FunctionEmitter, compiler_alias::Emitter>(
+            &es2pandaPathPtr, fileName, src, &checker_);
     }
 
     template <typename CustomFunc>
@@ -112,12 +112,11 @@ public:
         ASSERT(es2pandaPathPtr);
 
         return std::unique_ptr<ark::pandasm::Program>(
-            InitializeCheckerWithCustomFunc<parser_alias::ETSParser, varbinder_alias::ETSBinder,
-                                            checker_alias::ETSChecker, checker_alias::ETSAnalyzer,
-                                            compiler_alias::ETSCompiler, compiler_alias::ETSGen,
-                                            compiler_alias::StaticRegSpiller, compiler_alias::ETSFunctionEmitter,
-                                            compiler_alias::ETSEmitter, CustomFunc>(&es2pandaPathPtr, fileName, src,
-                                                                                    &checker_, customFunc));
+            InitializeCheckerWithCustomFunc<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
+                                            checker_alias::SemanticAnalyzer, compiler_alias::AstCompiler,
+                                            compiler_alias::CodeGen, compiler_alias::RegSpiller,
+                                            compiler_alias::FunctionEmitter, compiler_alias::Emitter, CustomFunc>(
+                &es2pandaPathPtr, fileName, src, &checker_, customFunc));
     }
 
     template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
@@ -135,10 +134,10 @@ public:
         };
     }
 
-    template <typename Parser, typename VarBinder, typename Checker, typename Analyzer, typename AstCompiler,
+    template <typename Parser, typename Binder, typename Checker, typename Analyzer, typename AstCompiler,
               typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
     void InitializeChecker(char const *const *argv, std::string_view fileName, std::string_view src,
-                           checker_alias::ETSChecker *checker)
+                           checker_alias::Checker *checker)
     {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
         auto options = std::make_unique<util_alias::Options>(argv[0], diagnosticEngine_);
@@ -150,9 +149,9 @@ public:
         mask.set(ark::Logger::Component::ES2PANDA);
         ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
 
-        ark::es2panda::Compiler compiler(options->GetExtension(), options->GetThread());
+        ark::es2panda::Compiler compiler(options->GetThread());
         ark::es2panda::SourceFile input(fileName, src, options->IsModule());
-        compiler_alias::CompilationUnit unit {input, *options, 0, options->GetExtension(), diagnosticEngine_};
+        compiler_alias::CompilationUnit unit {input, *options, 0, diagnosticEngine_};
 
         auto config = plib_alias::ConfigImpl {};
         publicContext_->config = &config;
@@ -174,7 +173,7 @@ public:
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
         parser_alias::ImportCache<parser_alias::CacheType::SOURCES>::ActivateCache();
-        auto phaseManager = new compiler_alias::PhaseManager(publicContext_.get(), unit.ext, allocator_.get());
+        auto phaseManager = new compiler_alias::PhaseManager(publicContext_.get(), allocator_.get());
         publicContext_->phaseManager = phaseManager;
 
         parser.ParseGlobal();
@@ -185,10 +184,10 @@ public:
         }
     }
 
-    template <typename Parser, typename VarBinder, typename Checker, typename Analyzer, typename AstCompiler,
+    template <typename Parser, typename Binder, typename Checker, typename Analyzer, typename AstCompiler,
               typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename CustomFunc>
     ark::pandasm::Program *InitializeCheckerWithCustomFunc(char const *const *argv, std::string_view fileName,
-                                                           std::string_view src, checker_alias::ETSChecker *checker,
+                                                           std::string_view src, checker_alias::Checker *checker,
                                                            CustomFunc customFunc)
     {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
@@ -205,9 +204,9 @@ public:
         mask.set(ark::Logger::Component::ES2PANDA);
         ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
 
-        ark::es2panda::Compiler compiler(options->GetExtension(), options->GetThread());
+        ark::es2panda::Compiler compiler(options->GetThread());
         ark::es2panda::SourceFile input(fileName, src, options->IsModule());
-        compiler_alias::CompilationUnit unit {input, *options, 0, options->GetExtension(), diagnosticEngine_};
+        compiler_alias::CompilationUnit unit {input, *options, 0, diagnosticEngine_};
 
         auto config = plib_alias::ConfigImpl {};
         publicContext_->config = &config;
@@ -223,7 +222,7 @@ public:
         publicContext_->PushChecker(checker);
         auto analyzer = Analyzer(checker);
         checker->SetAnalyzer(&analyzer);
-        auto phaseManager = new compiler_alias::PhaseManager(publicContext_.get(), unit.ext, allocator_.get());
+        auto phaseManager = new compiler_alias::PhaseManager(publicContext_.get(), allocator_.get());
         publicContext_->phaseManager = phaseManager;
         publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
 
@@ -258,7 +257,7 @@ private:
     ark::es2panda::compiler::PhaseManager phaseManager_;
     std::string es2pandaPath_;
     util_alias::DiagnosticEngine diagnosticEngine_;
-    checker_alias::ETSChecker checker_;
+    checker_alias::Checker checker_;
     bool metadataEnabled_ = false;
 };
 

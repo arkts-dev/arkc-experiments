@@ -20,13 +20,13 @@
 #include "ir/annotationAllowed.h"
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
 class ScriptFunction;
 
-class ArrowFunctionExpression : public AnnotationAllowed<Expression> {
+class ArrowFunctionExpression final : public AnnotationAllowed<Expression> {
 public:
     ArrowFunctionExpression() = delete;
     ~ArrowFunctionExpression() override = default;
@@ -59,11 +59,9 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
     void CleanCheckInformation() override;
-    ir::TypeNode *CreateTypeAnnotation(checker::ETSChecker *checker);
-    ir::TypeNode *CreateReturnNodeFromType(checker::ETSChecker *checker, checker::Type *returnType);
+    ir::TypeNode *CreateTypeAnnotation(checker::Checker *checker);
+    ir::TypeNode *CreateReturnNodeFromType(checker::Checker *checker, checker::Type *returnType);
     bool IsVarFromSubscope(const varbinder::Variable *var) const;
 
     void Accept(ASTVisitorT *v) override

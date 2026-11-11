@@ -24,9 +24,9 @@ class LoopScope;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
-class ETSObjectType;
-class ETSUnionType;
+class SemanticAnalyzer;
+class ObjectType;
+class UnionType;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
@@ -39,7 +39,7 @@ inline constexpr char const ITERATOR_RESULT_NAME[] = "IteratorResult";
 // NOLINTEND(modernize-avoid-c-arrays)
 
 class ForOfStatement final : public LoopStatement {
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
 public:
     ForOfStatement() = delete;
@@ -122,8 +122,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -131,12 +129,12 @@ public:
     }
 
 protected:
-    [[nodiscard]] checker::Type *CheckIteratorMethod(checker::ETSChecker *checker);
-    [[nodiscard]] checker::Type *CheckIteratorMethodForObject(checker::ETSChecker *checker,
-                                                              checker::ETSObjectType *sourceType);
+    [[nodiscard]] checker::Type *CheckIteratorMethod(checker::Checker *checker);
+    [[nodiscard]] checker::Type *CheckIteratorMethodForObject(checker::Checker *checker,
+                                                              checker::ObjectType *sourceType);
 
 private:
-    checker::Type *CreateUnionIteratorTypes(checker::ETSChecker *checker, checker::ETSUnionType *exprType);
+    checker::Type *CreateUnionIteratorTypes(checker::Checker *checker, checker::UnionType *exprType);
 
     AstNode *left_;
     Expression *right_;

@@ -28,188 +28,187 @@ enum class GlobalTypeId : std::size_t {
     FLOAT,
     DOUBLE,
     CHAR,
-    ETS_BOOLEAN,
-    ETS_STRING,
-    ETS_VOID,
-    ETS_OBJECT_BUILTIN,
-    ETS_NULL,
-    ETS_UNDEFINED,
-    ETS_UNION_UNDEFINED_NULL,
-    ETS_ANY,
+    BOOLEAN,
+    STRING,
+    VOID,
+    OBJECT_BUILTIN,
+    NULL_TYPE,
+    UNDEFINED,
+    UNION_UNDEFINED_NULL,
+    ANY,
     // ID 38 is retired.
-    ETS_NEVER = 39,
-    ETS_UNION_UNDEFINED_NULL_OBJECT,
-    ETS_BOOLEAN_BUILTIN,
-    ETS_BYTE_BUILTIN,
-    ETS_CLASS_BUILTIN,
-    ETS_CHAR_BUILTIN,
-    ETS_COMPARABLE_BUILTIN,
-    ETS_CONSOLE_BUILTIN,
-    ETS_DATE_BUILTIN,
-    ETS_DOUBLE_BUILTIN,
-    ETS_EXCEPTION_BUILTIN,
-    ETS_FLOAT_BUILTIN,
-    ETS_FLOATING_BUILTIN,
-    ETS_INT_BUILTIN,
-    ETS_INTEGRAL_BUILTIN,
-    ETS_LONG_BUILTIN,
-    ETS_NUMERIC_BUILTIN,
-    ETS_MAP_BUILTIN,
-    ETS_RECORD_BUILTIN,
-    ETS_ERROR_BUILTIN,
-    ETS_RUNTIME_BUILTIN,
-    ETS_RUNTIME_LINKER_BUILTIN,
-    ETS_SET_BUILTIN,
-    ETS_SHORT_BUILTIN,
-    ETS_STACK_TRACE_ELEMENT_BUILTIN,
-    ETS_STACK_TRACE_BUILTIN,
-    ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN,
-    ETS_ARITHMETIC_ERROR_BUILTIN,
-    ETS_CLASS_CAST_ERROR_BUILTIN,
-    ETS_ASSERTION_ERROR_BUILTIN,
-    ETS_DIVIDE_BY_ZERO_ERROR_BUILTIN,
-    ETS_NULL_POINTER_ERROR_BUILTIN,
-    ETS_UNCAUGHT_EXCEPTION_ERROR_BUILTIN,
-    ETS_STRING_BUILTIN,
-    ETS_STRING_BUILDER_BUILTIN,
-    ETS_TYPE_BUILTIN,
-    ETS_TYPES_BUILTIN,
-    ETS_PROMISE_BUILTIN,
-    ETS_FUNCTION_BUILTIN,
-    ETS_ITERABLE_BUILTIN,
-    ETS_ITERATOR_BUILTIN,
-    ETS_ITERATOR_RESULT_BUILTIN,
-    ETS_REGEXP_BUILTIN,
-    ETS_ARRAY_BUILTIN,
-    ETS_BOX_BUILTIN,
-    ETS_BOOLEAN_BOX_BUILTIN,
-    ETS_BYTE_BOX_BUILTIN,
-    ETS_CHAR_BOX_BUILTIN,
-    ETS_SHORT_BOX_BUILTIN,
-    ETS_INT_BOX_BUILTIN,
-    ETS_LONG_BOX_BUILTIN,
-    ETS_FLOAT_BOX_BUILTIN,
-    ETS_DOUBLE_BOX_BUILTIN,
-    ETS_BIG_INT_BUILTIN,
-    ETS_BIG_INT,
-    ETS_ARRAY,
-    ETS_READONLY_ARRAY,
+    NEVER = 39,
+    UNION_UNDEFINED_NULL_OBJECT,
+    BOOLEAN_BUILTIN,
+    BYTE_BUILTIN,
+    CLASS_BUILTIN,
+    CHAR_BUILTIN,
+    COMPARABLE_BUILTIN,
+    CONSOLE_BUILTIN,
+    DATE_BUILTIN,
+    DOUBLE_BUILTIN,
+    EXCEPTION_BUILTIN,
+    FLOAT_BUILTIN,
+    FLOATING_BUILTIN,
+    INT_BUILTIN,
+    INTEGRAL_BUILTIN,
+    LONG_BUILTIN,
+    NUMERIC_BUILTIN,
+    MAP_BUILTIN,
+    RECORD_BUILTIN,
+    ERROR_BUILTIN,
+    RUNTIME_BUILTIN,
+    RUNTIME_LINKER_BUILTIN,
+    SET_BUILTIN,
+    SHORT_BUILTIN,
+    STACK_TRACE_ELEMENT_BUILTIN,
+    STACK_TRACE_BUILTIN,
+    ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN,
+    ARITHMETIC_ERROR_BUILTIN,
+    CLASS_CAST_ERROR_BUILTIN,
+    ASSERTION_ERROR_BUILTIN,
+    DIVIDE_BY_ZERO_ERROR_BUILTIN,
+    NULL_POINTER_ERROR_BUILTIN,
+    UNCAUGHT_EXCEPTION_ERROR_BUILTIN,
+    STRING_BUILTIN,
+    STRING_BUILDER_BUILTIN,
+    TYPE_BUILTIN,
+    TYPES_BUILTIN,
+    PROMISE_BUILTIN,
+    FUNCTION_BUILTIN,
+    ITERABLE_BUILTIN,
+    ITERATOR_BUILTIN,
+    ITERATOR_RESULT_BUILTIN,
+    REGEXP_BUILTIN,
+    ARRAY_BUILTIN,
+    BOX_BUILTIN,
+    BOOLEAN_BOX_BUILTIN,
+    BYTE_BOX_BUILTIN,
+    CHAR_BOX_BUILTIN,
+    SHORT_BOX_BUILTIN,
+    INT_BOX_BUILTIN,
+    LONG_BOX_BUILTIN,
+    FLOAT_BOX_BUILTIN,
+    DOUBLE_BOX_BUILTIN,
+    BIG_INT_BUILTIN,
+    BIG_INT,
+    ARRAY,
+    READONLY_ARRAY,
 
-    ETS_FUNCTION0_CLASS,
-    ETS_FUNCTION1_CLASS,
-    ETS_FUNCTION2_CLASS,
-    ETS_FUNCTION3_CLASS,
-    ETS_FUNCTION4_CLASS,
-    ETS_FUNCTION5_CLASS,
-    ETS_FUNCTION6_CLASS,
-    ETS_FUNCTION7_CLASS,
-    ETS_FUNCTION8_CLASS,
-    ETS_FUNCTION9_CLASS,
-    ETS_FUNCTION10_CLASS,
-    ETS_FUNCTION11_CLASS,
-    ETS_FUNCTION12_CLASS,
-    ETS_FUNCTION13_CLASS,
-    ETS_FUNCTION14_CLASS,
-    ETS_FUNCTION15_CLASS,
-    ETS_FUNCTION16_CLASS,
-    ETS_FUNCTIONN_CLASS,
+    FUNCTION0_CLASS,
+    FUNCTION1_CLASS,
+    FUNCTION2_CLASS,
+    FUNCTION3_CLASS,
+    FUNCTION4_CLASS,
+    FUNCTION5_CLASS,
+    FUNCTION6_CLASS,
+    FUNCTION7_CLASS,
+    FUNCTION8_CLASS,
+    FUNCTION9_CLASS,
+    FUNCTION10_CLASS,
+    FUNCTION11_CLASS,
+    FUNCTION12_CLASS,
+    FUNCTION13_CLASS,
+    FUNCTION14_CLASS,
+    FUNCTION15_CLASS,
+    FUNCTION16_CLASS,
+    FUNCTIONN_CLASS,
 
-    ETS_LAMBDA0_CLASS,
-    ETS_LAMBDA1_CLASS,
-    ETS_LAMBDA2_CLASS,
-    ETS_LAMBDA3_CLASS,
-    ETS_LAMBDA4_CLASS,
-    ETS_LAMBDA5_CLASS,
-    ETS_LAMBDA6_CLASS,
-    ETS_LAMBDA7_CLASS,
-    ETS_LAMBDA8_CLASS,
-    ETS_LAMBDA9_CLASS,
-    ETS_LAMBDA10_CLASS,
-    ETS_LAMBDA11_CLASS,
-    ETS_LAMBDA12_CLASS,
-    ETS_LAMBDA13_CLASS,
-    ETS_LAMBDA14_CLASS,
-    ETS_LAMBDA15_CLASS,
-    ETS_LAMBDA16_CLASS,
-    ETS_LAMBDAN_CLASS,
+    LAMBDA0_CLASS,
+    LAMBDA1_CLASS,
+    LAMBDA2_CLASS,
+    LAMBDA3_CLASS,
+    LAMBDA4_CLASS,
+    LAMBDA5_CLASS,
+    LAMBDA6_CLASS,
+    LAMBDA7_CLASS,
+    LAMBDA8_CLASS,
+    LAMBDA9_CLASS,
+    LAMBDA10_CLASS,
+    LAMBDA11_CLASS,
+    LAMBDA12_CLASS,
+    LAMBDA13_CLASS,
+    LAMBDA14_CLASS,
+    LAMBDA15_CLASS,
+    LAMBDA16_CLASS,
+    LAMBDAN_CLASS,
 
-    ETS_FUNCTIONR0_CLASS,
-    ETS_FUNCTIONR1_CLASS,
-    ETS_FUNCTIONR2_CLASS,
-    ETS_FUNCTIONR3_CLASS,
-    ETS_FUNCTIONR4_CLASS,
-    ETS_FUNCTIONR5_CLASS,
-    ETS_FUNCTIONR6_CLASS,
-    ETS_FUNCTIONR7_CLASS,
-    ETS_FUNCTIONR8_CLASS,
-    ETS_FUNCTIONR9_CLASS,
-    ETS_FUNCTIONR10_CLASS,
-    ETS_FUNCTIONR11_CLASS,
-    ETS_FUNCTIONR12_CLASS,
-    ETS_FUNCTIONR13_CLASS,
-    ETS_FUNCTIONR14_CLASS,
-    ETS_FUNCTIONR15_CLASS,
-    ETS_FUNCTIONR16_CLASS,
+    FUNCTIONR0_CLASS,
+    FUNCTIONR1_CLASS,
+    FUNCTIONR2_CLASS,
+    FUNCTIONR3_CLASS,
+    FUNCTIONR4_CLASS,
+    FUNCTIONR5_CLASS,
+    FUNCTIONR6_CLASS,
+    FUNCTIONR7_CLASS,
+    FUNCTIONR8_CLASS,
+    FUNCTIONR9_CLASS,
+    FUNCTIONR10_CLASS,
+    FUNCTIONR11_CLASS,
+    FUNCTIONR12_CLASS,
+    FUNCTIONR13_CLASS,
+    FUNCTIONR14_CLASS,
+    FUNCTIONR15_CLASS,
+    FUNCTIONR16_CLASS,
 
-    ETS_LAMBDAR0_CLASS,
-    ETS_LAMBDAR1_CLASS,
-    ETS_LAMBDAR2_CLASS,
-    ETS_LAMBDAR3_CLASS,
-    ETS_LAMBDAR4_CLASS,
-    ETS_LAMBDAR5_CLASS,
-    ETS_LAMBDAR6_CLASS,
-    ETS_LAMBDAR7_CLASS,
-    ETS_LAMBDAR8_CLASS,
-    ETS_LAMBDAR9_CLASS,
-    ETS_LAMBDAR10_CLASS,
-    ETS_LAMBDAR11_CLASS,
-    ETS_LAMBDAR12_CLASS,
-    ETS_LAMBDAR13_CLASS,
-    ETS_LAMBDAR14_CLASS,
-    ETS_LAMBDAR15_CLASS,
-    ETS_LAMBDAR16_CLASS,
+    LAMBDAR0_CLASS,
+    LAMBDAR1_CLASS,
+    LAMBDAR2_CLASS,
+    LAMBDAR3_CLASS,
+    LAMBDAR4_CLASS,
+    LAMBDAR5_CLASS,
+    LAMBDAR6_CLASS,
+    LAMBDAR7_CLASS,
+    LAMBDAR8_CLASS,
+    LAMBDAR9_CLASS,
+    LAMBDAR10_CLASS,
+    LAMBDAR11_CLASS,
+    LAMBDAR12_CLASS,
+    LAMBDAR13_CLASS,
+    LAMBDAR14_CLASS,
+    LAMBDAR15_CLASS,
+    LAMBDAR16_CLASS,
 
-    ETS_TUPLE0_CLASS,
-    ETS_TUPLE1_CLASS,
-    ETS_TUPLE2_CLASS,
-    ETS_TUPLE3_CLASS,
-    ETS_TUPLE4_CLASS,
-    ETS_TUPLE5_CLASS,
-    ETS_TUPLE6_CLASS,
-    ETS_TUPLE7_CLASS,
-    ETS_TUPLE8_CLASS,
-    ETS_TUPLE9_CLASS,
-    ETS_TUPLE10_CLASS,
-    ETS_TUPLE11_CLASS,
-    ETS_TUPLE12_CLASS,
-    ETS_TUPLE13_CLASS,
-    ETS_TUPLE14_CLASS,
-    ETS_TUPLE15_CLASS,
-    ETS_TUPLE16_CLASS,
-    ETS_TUPLEN_CLASS,
+    TUPLE0_CLASS,
+    TUPLE1_CLASS,
+    TUPLE2_CLASS,
+    TUPLE3_CLASS,
+    TUPLE4_CLASS,
+    TUPLE5_CLASS,
+    TUPLE6_CLASS,
+    TUPLE7_CLASS,
+    TUPLE8_CLASS,
+    TUPLE9_CLASS,
+    TUPLE10_CLASS,
+    TUPLE11_CLASS,
+    TUPLE12_CLASS,
+    TUPLE13_CLASS,
+    TUPLE14_CLASS,
+    TUPLE15_CLASS,
+    TUPLE16_CLASS,
+    TUPLEN_CLASS,
 
     TYPE_ERROR,
 
     COUNT,
 };
 
-using ExtensionAccessorMap =
-    ArenaUnorderedMap<util::StringView, ArenaUnorderedMap<checker::ETSObjectType *, Signature *>>;
+using ExtensionAccessorMap = ArenaUnorderedMap<util::StringView, ArenaUnorderedMap<checker::ObjectType *, Signature *>>;
 
-class GlobalTypesHolder {
+class GlobalTypesHolder final {
 public:
     explicit GlobalTypesHolder(ArenaAllocator *allocator);
     ~GlobalTypesHolder() = default;
     NO_COPY_SEMANTIC(GlobalTypesHolder);
     NO_MOVE_SEMANTIC(GlobalTypesHolder);
 
-    void AddETSEscompatLayer();
+    void AddEscompatLayer();
     void AddEtsSpecificTypes(ArenaAllocator *allocator);
     void AddEtsSpecificBuiltinTypes();
     void AddFunctionTypes(ArenaAllocator *allocator);
     void AddTupleTypes(ArenaAllocator *allocator);
 
-    // ETS specific types
+    //  specific types
     Type *GlobalByteType();
     Type *GlobalShortType();
     Type *GlobalIntType();
@@ -217,17 +216,17 @@ public:
     Type *GlobalFloatType();
     Type *GlobalDoubleType();
     Type *GlobalCharType();
-    Type *GlobalETSBooleanType();
-    Type *GlobalETSStringLiteralType();
-    Type *GlobalETSVoidType();
-    Type *GlobalETSObjectType();
-    Type *GlobalETSNullType();
-    Type *GlobalETSUndefinedType();
-    Type *GlobalETSAnyType();
-    Type *GlobalETSNeverType();
-    Type *GlobalETSUnionUndefinedNull();
-    Type *GlobalETSUnionUndefinedNullObject();
-    Type *GlobalETSBooleanBuiltinType();
+    Type *GlobalBooleanType();
+    Type *GlobalStringLiteralType();
+    Type *GlobalVoidType();
+    Type *GlobalObjectType();
+    Type *GlobalNullType();
+    Type *GlobalUndefinedType();
+    Type *GlobalAnyType();
+    Type *GlobalNeverType();
+    Type *GlobalUnionUndefinedNull();
+    Type *GlobalUnionUndefinedNullObject();
+    Type *GlobalBooleanBuiltinType();
     Type *GlobalByteBuiltinType();
     Type *GlobalClassBuiltinType();
     Type *GlobalCharBuiltinType();
@@ -249,9 +248,9 @@ public:
     Type *GlobalArrayIndexOutOfBoundsErrorBuiltinType();
     Type *GlobalArithmeticErrorBuiltinType();
     [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept;
-    Type *GlobalETSStringBuiltinType();
-    Type *GlobalETSBigIntBuiltinType();
-    Type *GlobalETSBigIntLiteralType();
+    Type *GlobalStringBuiltinType();
+    Type *GlobalBigIntBuiltinType();
+    Type *GlobalBigIntLiteralType();
     Type *GlobalStringBuilderBuiltinType();
     Type *GlobalTypeBuiltinType();
     Type *GlobalTypesBuiltinType();
@@ -279,7 +278,7 @@ public:
     [[nodiscard]] Type *GlobalTupleBuiltinType(size_t nargs) const noexcept;
     [[nodiscard]] size_t VariadicTupleTypeThreshold() const noexcept;
 
-    // ETS escompat layer
+    //  escompat layer
     Type *GlobalArrayBuiltinType();
     Type *GlobalReadonlyArray();
     Type *GlobalAssertionErrorBuiltinType();
@@ -315,29 +314,29 @@ public:
         return std::nullopt;
     }
 
-    Signature *FindExtensionSetterInMap(util::StringView name, ETSObjectType *type)
+    Signature *FindExtensionSetterInMap(util::StringView name, ObjectType *type)
     {
         return FindExtensionAccessorInMap(name, type, extensionSetterMaps_);
     }
 
-    Signature *FindExtensionGetterInMap(util::StringView name, ETSObjectType *type)
+    Signature *FindExtensionGetterInMap(util::StringView name, ObjectType *type)
     {
         return FindExtensionAccessorInMap(name, type, extensionGetterMaps_);
     }
 
-    void InsertExtensionSetterToMap(util::StringView name, ETSObjectType *type, Signature *sig)
+    void InsertExtensionSetterToMap(util::StringView name, ObjectType *type, Signature *sig)
     {
         InsertExtensionAccessorToMap(name, type, sig, extensionSetterMaps_);
     }
 
-    void InsertExtensionGetterToMap(util::StringView name, ETSObjectType *type, Signature *sig)
+    void InsertExtensionGetterToMap(util::StringView name, ObjectType *type, Signature *sig)
     {
         InsertExtensionAccessorToMap(name, type, sig, extensionGetterMaps_);
     }
 
 private:
-    Signature *FindExtensionAccessorInMap(util::StringView name, ETSObjectType *type, ExtensionAccessorMap &maps) const;
-    void InsertExtensionAccessorToMap(util::StringView name, ETSObjectType *type, Signature *sig,
+    Signature *FindExtensionAccessorInMap(util::StringView name, ObjectType *type, ExtensionAccessorMap &maps) const;
+    void InsertExtensionAccessorToMap(util::StringView name, ObjectType *type, Signature *sig,
                                       ExtensionAccessorMap &maps);
 
     Holder globalTypes_ {};

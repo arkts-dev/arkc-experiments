@@ -19,16 +19,16 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/etsFunctionType.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/functionType.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "arrowFunctionExpression.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::ir {
 void ArrowFunctionExpression::SetFunction(ScriptFunction *func)
@@ -99,15 +99,15 @@ ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const al
     return clone;
 }
 
-ir::TypeNode *ArrowFunctionExpression::CreateReturnNodeFromType(checker::ETSChecker *checker, checker::Type *returnType)
+ir::TypeNode *ArrowFunctionExpression::CreateReturnNodeFromType(checker::Checker *checker, checker::Type *returnType)
 {
     /*
     Construct a synthetic Node with the correct ts_type_.
     */
     ES2PANDA_ASSERT(returnType != nullptr);
     auto *ident = checker->AllocNode<ir::Identifier>(util::StringView(""), checker->Allocator());
-    auto *const part = checker->AllocNode<ir::ETSTypeReferencePart>(ident, checker->Allocator());
-    auto *returnNode = checker->AllocNode<ir::ETSTypeReference>(part, checker->Allocator());
+    auto *const part = checker->AllocNode<ir::TypeReferencePart>(ident, checker->Allocator());
+    auto *returnNode = checker->AllocNode<ir::TypeReference>(part, checker->Allocator());
     ES2PANDA_ASSERT(returnNode);
     returnNode->SetTsType(returnType);
     return returnNode;
@@ -118,10 +118,10 @@ void ArrowFunctionExpression::CleanCheckInformation()
     SetTsType(nullptr);
     ir::ScriptFunction *const lambda = Function();
     for (auto *p : lambda->Params()) {
-        if (!p->IsETSParameterExpression()) {
+        if (!p->IsParameterExpression()) {
             continue;
         }
-        auto *const lambdaParam = p->AsETSParameterExpression()->Ident();
+        auto *const lambdaParam = p->AsParameterExpression()->Ident();
         if (lambdaParam->TypeAnnotation() == nullptr) {
             lambdaParam->Variable()->SetTsType(nullptr);
             lambdaParam->SetTsType(nullptr);
@@ -152,7 +152,7 @@ void ArrowFunctionExpression::CleanCheckInformation()
     });
 }
 
-ir::TypeNode *ArrowFunctionExpression::CreateTypeAnnotation(checker::ETSChecker *checker)
+ir::TypeNode *ArrowFunctionExpression::CreateTypeAnnotation(checker::Checker *checker)
 {
     ir::TypeNode *returnNode = nullptr;
     /*
@@ -181,8 +181,8 @@ ir::TypeNode *ArrowFunctionExpression::CreateTypeAnnotation(checker::ETSChecker 
     checker->CopyParams(Function()->Params(), params, nullptr);
 
     auto signature = ir::FunctionSignature(nullptr, std::move(params), returnNode);
-    auto *funcType = checker->AllocNode<ir::ETSFunctionType>(std::move(signature), ir::ScriptFunctionFlags::NONE,
-                                                             checker->Allocator());
+    auto *funcType =
+        checker->AllocNode<ir::FunctionType>(std::move(signature), ir::ScriptFunctionFlags::NONE, checker->Allocator());
     return funcType;
 }
 

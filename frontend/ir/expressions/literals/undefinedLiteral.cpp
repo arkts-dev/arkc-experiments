@@ -16,8 +16,8 @@
 #include "ir/astNode.h"
 #include "undefinedLiteral.h"
 
-#include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
+#include "compiler/core/codeGen.h"
+#include "checker/checker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -39,16 +39,9 @@ void UndefinedLiteral::Dump(ir::SrcDumper *dumper) const
     dumper->Add("undefined");
 }
 
-void UndefinedLiteral::Compile(compiler::ETSGen *etsg) const
-{
-    etsg->LoadAccumulatorUndefined(this);
-}
 
-checker::VerifiedType UndefinedLiteral::Check(checker::ETSChecker *checker)
-{
-    SetTsType(checker->GlobalETSUndefinedType());
-    return {this, TsType()};
-}
+
+
 
 UndefinedLiteral *UndefinedLiteral::Clone(ArenaAllocator *allocator, AstNode *parent)
 {

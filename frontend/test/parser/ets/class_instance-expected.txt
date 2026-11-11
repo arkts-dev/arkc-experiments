@@ -342,7 +342,7 @@
                 "type": "TSTypeParameterInstantiation",
                 "params": [
                   {
-                    "type": "ETSPrimitiveType",
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 19,
@@ -422,9 +422,9 @@
               }
             },
             "value": {
-              "type": "ETSNewClassInstanceExpression",
+              "type": "NewClassInstanceExpression",
               "typeReference": {
-                "type": "ETSPrimitiveType",
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -491,9 +491,9 @@
               }
             },
             "value": {
-              "type": "ETSNewClassInstanceExpression",
+              "type": "NewClassInstanceExpression",
               "typeReference": {
-                "type": "ETSPrimitiveType",
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 21,

@@ -175,14 +175,14 @@ After phase CheckerPhase:
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "o",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Object",
@@ -253,7 +253,7 @@ After phase CheckerPhase:
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -292,7 +292,7 @@ After phase CheckerPhase:
                           }
                         },
                         "right": {
-                          "type": "ETSPrimitiveType",
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 21,

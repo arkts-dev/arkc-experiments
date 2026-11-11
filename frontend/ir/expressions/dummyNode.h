@@ -29,12 +29,11 @@ enum class DummyNodeFlag : uint32_t { NONE = 0U, INDEXER = 1U << 0U };
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::DummyNodeFlag> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::DummyNodeFlag> final : std::true_type {};
 
 namespace ark::es2panda::ir {
 
-class DummyNode : public AstNode {
+class DummyNode final : public AstNode {
 public:
     DummyNode() = delete;
     ~DummyNode() override = default;
@@ -107,8 +106,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

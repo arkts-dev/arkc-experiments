@@ -124,12 +124,12 @@ class AstComparator:
 
     @staticmethod
     def remove_duplicate_undefined_types(ast: AstNode) -> None:
-        """Removes duplicate ETSUndefinedType nodes from lists within the AST."""
+        """Removes duplicate UndefinedType nodes from lists within the AST."""
 
         if isinstance(ast, list):
             seen_undefined = False
             for i in range(len(ast) - 1, -1, -1):
-                if not isinstance(ast[i], dict) or ast[i].get("type") != "ETSUndefinedType":
+                if not isinstance(ast[i], dict) or ast[i].get("type") != "UndefinedType":
                     AstComparator.remove_duplicate_undefined_types(ast[i])
                 elif not seen_undefined:
                     seen_undefined = True
@@ -142,16 +142,16 @@ class AstComparator:
 
     @staticmethod
     def replace_null_literals(ast: AstNode) -> None:
-        """Replaces all NullLiteral values with ETSNullType."""
+        """Replaces all NullLiteral values with NullType."""
 
         if isinstance(ast, list):
             for item in ast:
                 AstComparator.replace_null_literals(item)
 
         elif isinstance(ast, dict):
-            if ast.get("type") in ("ETSNullType", "NullLiteral"):
+            if ast.get("type") in ("NullType", "NullLiteral"):
                 ast.clear()
-                ast["type"] = "ETSNullType or NullLiteral"
+                ast["type"] = "NullType or NullLiteral"
 
             for value in ast.values():
                 AstComparator.replace_null_literals(value)

@@ -353,7 +353,6 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         }
     }
 
-
     if (!dumper->IsDeclgen() || !IsPrivate()) {
         DumpSingleOverload(this, dumper);
     }

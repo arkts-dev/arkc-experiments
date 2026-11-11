@@ -299,6 +299,10 @@ module Es2pandaLibApi
         found_change_type = deep_replace(found_change_type, replacements)
 
         clever_replacements = []
+        if @is_enum_type
+          enum_name = @es2panda_arg['type'].name
+          clever_replacements << ["Es2panda#{enum_name}", "Es2panda#{SourceNames.public_name(enum_name)}"]
+        end
         template_args = []
 
         if found_change_type&.new_args&.length && ((found_change_type.new_args.length > 1 &&
@@ -1165,7 +1169,7 @@ module Es2pandaLibApi
       { 'name' => 'function', 'namespace' => 'std' },
       { 'name' => 'ExternalSource', 'namespace' => 'parser' },
       { 'name' => 'DirectExternalSource', 'namespace' => 'parser' },
-      { 'name' => 'ETSNolintsCollectionMap', 'namespace' => 'parser' }
+      { 'name' => 'NolintsCollectionMap', 'namespace' => 'parser' }
     ] }
   end
 
@@ -1302,9 +1306,9 @@ module Es2pandaLibApi
 
   def ast_type_additional_children
     %w[
-      ETSStringType
-      ETSEnumType
-      ETSBigIntType
+      StringType
+      EnumType
+      BigIntType
     ]
   end
 
@@ -1319,16 +1323,16 @@ module Es2pandaLibApi
       TypeRelation
       GlobalTypesHolder
       Checker
-      ETSChecker
+      Checker
       CheckerContext
       ResolveResult
       SignatureInfo
       Signature
-      VarBinder
-      ETSBinder
+      Binder
+      Binder
       RecordTable
       BoundContext
-      ETSParser
+      Parser
       ASTVerifier
       CheckMessage
       RecordTableHolder
@@ -1355,7 +1359,7 @@ module Es2pandaLibApi
   def code_gen_children
     %w[
       CodeGen
-      ETSGen
+      CodeGen
     ]
   end
 
@@ -1476,7 +1480,7 @@ module Es2pandaLibApi
     end
 
     res = extends.gsub(/[<>]/, ' ').split.last.split('::').last(2).join('.')
-    res unless %w[T TypedBinder TypedParser].include?(res)
+    res unless %w[T Binder Parser].include?(res)
   end
 
   def template_extends(extends)

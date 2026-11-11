@@ -28,7 +28,7 @@
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsDestructuring.h"
+#include "ir/ets/destructuring.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/doWhileStatement.h"
@@ -59,15 +59,15 @@
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/expressions/typeofExpression.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsStructDeclaration.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/structDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "varbinder/variable.h"
 #include "varbinder/scope.h"
 #include "varbinder/declaration.h"
-#include "checker/ETSchecker.h"
-#include "checker/ETSAnalyzerHelpers.h"
+#include "checker/checker.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "ir/base/catchClause.h"
 #include "parser/program/program.h"
 
@@ -105,7 +105,7 @@ static bool IsNamespaceInitializerBlockMethod(const ir::AstNode *node)
 }
 
 template <typename... Ts>
-struct ScopeGuard {
+struct ScopeGuard final {
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     std::tuple<Ts...> values;
     std::tuple<Ts &...> refs;
@@ -131,11 +131,11 @@ static std::string Capitalize(const util::StringView &str)
     return ret;
 }
 
-AssignAnalyzer::AssignAnalyzer(ETSChecker *checker) : checker_(checker) {}
+AssignAnalyzer::AssignAnalyzer(Checker *checker) : checker_(checker) {}
 
 void AssignAnalyzer::Analyze(const ir::AstNode *node)
 {
-    const auto program = checker_->VarBinder()->Program();
+    const auto program = checker_->Binder()->Program();
     globalClass_ = program->GlobalClass();
 
     AnalyzeClassDef(globalClass_);
@@ -168,7 +168,7 @@ void AssignAnalyzer::AnalyzeNode(const ir::AstNode *node, const ir::AstNode *cur
 
     switch (node->Type()) {
         case ir::AstNodeType::STRUCT_DECLARATION: {
-            AnalyzeStructDecl(node->AsETSStructDeclaration());
+            AnalyzeStructDecl(node->AsStructDeclaration());
             break;
         }
         case ir::AstNodeType::CLASS_DECLARATION: {
@@ -280,8 +280,8 @@ bool AssignAnalyzer::AnalyzeStmtNode2(const ir::AstNode *node, const ir::AstNode
 bool AssignAnalyzer::AnalyzeExprNode1(const ir::AstNode *node, const ir::AstNode *currentTopLevelDecl)
 {
     switch (node->Type()) {
-        case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION: {
-            AnalyzeNewClass(node->AsETSNewClassInstanceExpression(), currentTopLevelDecl);
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
+            AnalyzeNewClass(node->AsNewClassInstanceExpression(), currentTopLevelDecl);
             break;
         }
         case ir::AstNodeType::CALL_EXPRESSION: {
@@ -357,7 +357,7 @@ void AssignAnalyzer::AnalyzeBlock(const ir::BlockStatement *blockStmt, const ir:
     AnalyzeStats(blockStmt->Statements(), currentTopLevelDecl);
 }
 
-void AssignAnalyzer::AnalyzeStructDecl(const ir::ETSStructDeclaration *structDecl)
+void AssignAnalyzer::AnalyzeStructDecl(const ir::StructDeclaration *structDecl)
 {
     AnalyzeNode(structDecl->Definition());
 }
@@ -978,8 +978,8 @@ void AssignAnalyzer::AnalyzeCond(const ir::AstNode *node, const ir::AstNode *cur
     const ir::Expression *expr = node->AsExpression();
 
     if (auto etype = expr->TsType();
-        etype != nullptr && etype->IsETSBooleanType() && etype->HasTypeFlag(TypeFlag::CONSTANT)) {
-        const ETSBooleanType *condType = etype->AsETSBooleanType();
+        etype != nullptr && etype->IsBooleanType() && etype->HasTypeFlag(TypeFlag::CONSTANT)) {
+        const BooleanType *condType = etype->AsBooleanType();
         if (inits_.IsReset()) {
             Merge();
         }
@@ -1088,8 +1088,8 @@ void AssignAnalyzer::AnalyzeAssignExpr(const ir::AssignmentExpression *assignExp
 {
     const ir::AstNode *declNode = GetDeclaringNode(assignExpr->Left());
 
-    if (assignExpr->Left()->IsETSDestructuring()) {
-        auto *dstrNode = assignExpr->Left()->AsETSDestructuring();
+    if (assignExpr->Left()->IsDestructuring()) {
+        auto *dstrNode = assignExpr->Left()->AsDestructuring();
         for (auto *elem : dstrNode->Elements()) {
             LetInit(elem);
         }
@@ -1140,7 +1140,7 @@ void AssignAnalyzer::AnalyzeCondExpr(const ir::ConditionalExpression *condExpr, 
         inits_ = testValue.value() ? initsWhenTrue_ : initsWhenFalse_;
         uninits_ = testValue.value() ? uninitsWhenTrue_ : uninitsWhenFalse_;
 
-        if (auto *const branchType = takenBranch->TsType(); branchType != nullptr && branchType->IsETSBooleanType()) {
+        if (auto *const branchType = takenBranch->TsType(); branchType != nullptr && branchType->IsBooleanType()) {
             AnalyzeCond(takenBranch, currentTopLevelDecl);
         } else {
             AnalyzeExpr(takenBranch, currentTopLevelDecl);
@@ -1155,7 +1155,7 @@ void AssignAnalyzer::AnalyzeCondExpr(const ir::ConditionalExpression *condExpr, 
 
     ES2PANDA_ASSERT(condExpr->Consequent()->TsType() && condExpr->Alternate()->TsType());
 
-    if (condExpr->Consequent()->TsType()->IsETSBooleanType() && condExpr->Alternate()->TsType()->IsETSBooleanType()) {
+    if (condExpr->Consequent()->TsType()->IsBooleanType() && condExpr->Alternate()->TsType()->IsBooleanType()) {
         AnalyzeCond(condExpr->Consequent(), currentTopLevelDecl);
 
         Set initsAfterThenWhenTrue = initsWhenTrue_;
@@ -1205,7 +1205,7 @@ void AssignAnalyzer::AnalyzeMemberExpr(const ir::MemberExpression *membExpr, con
     }
 }
 
-void AssignAnalyzer::AnalyzeNewClass(const ir::ETSNewClassInstanceExpression *newClass,
+void AssignAnalyzer::AnalyzeNewClass(const ir::NewClassInstanceExpression *newClass,
                                      const ir::AstNode *currentTopLevelDecl)
 {
     AnalyzeExpr(newClass->GetTypeRef(), currentTopLevelDecl);
@@ -1478,15 +1478,15 @@ static bool IsDefaultValueType(const Type *type, bool isNonReadonlyField)
         return false;
     }
 
-    ES2PANDA_ASSERT(!type->IsETSPrimitiveType());
+    ES2PANDA_ASSERT(!type->IsPrimitiveType());
 
-    bool boxedPrimitive = (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive());
-    bool nullOrUndefined = type->IsETSUndefinedType() || type->IsETSNullType();
+    bool boxedPrimitive = (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive());
+    bool nullOrUndefined = type->IsUndefinedType() || type->IsNullType();
     if (boxedPrimitive || nullOrUndefined) {
         return true;
     }
 
-    if (type->PossiblyETSUndefined()) {
+    if (type->PossiblyUndefined()) {
         if (!type->HasTypeFlag(checker::TypeFlag::GENERIC)) {
             return true;
         }

@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_FLOAT_TYPE_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_FLOAT_TYPE_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_FLOAT_TYPE_H
+#define ES2PANDA_COMPILER_CHECKER_TYPES_FLOAT_TYPE_H
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
-class FloatType : public Type {
+class FloatType final : public Type {
 public:
     using UType = float;
 

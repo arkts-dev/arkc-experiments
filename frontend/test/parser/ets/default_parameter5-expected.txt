@@ -71,7 +71,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -271,12 +271,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -317,12 +317,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a1",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -363,12 +363,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "gensym%%_1",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -410,7 +410,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -436,7 +436,7 @@
                             "type": "Identifier",
                             "name": "a2",
                             "typeAnnotation": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -748,9 +748,9 @@
                 "annotations": [
                   {
                     "expr_": {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "TSQualifiedName",
                           "left": {

@@ -19,7 +19,7 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::ir {
-class TypeofExpression : public Expression {
+class TypeofExpression final : public Expression {
 public:
     ~TypeofExpression() override = default;
 
@@ -43,8 +43,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

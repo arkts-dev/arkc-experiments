@@ -111,14 +111,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "value",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "string",
@@ -181,9 +181,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "ArkComponent",
@@ -431,14 +431,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "value",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "string",
@@ -501,9 +501,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "ArkComponent",
@@ -751,14 +751,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "value",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "string",
@@ -821,9 +821,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "ArkComponent",
@@ -1160,9 +1160,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "ArkComponent",
@@ -1204,9 +1204,9 @@
           {
             "type": "TSClassImplements",
             "expression": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "CustomComponent",
@@ -1412,9 +1412,9 @@
                 }
               },
               "constraint": {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "ArkCommonStruct0",
@@ -1434,9 +1434,9 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "T",
@@ -1532,9 +1532,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "ArkStructCommon",
@@ -1620,25 +1620,25 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "builder",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSFunctionType",
+                            "type": "FunctionType",
                             "params": [
                               {
-                                "type": "ETSParameterExpression",
+                                "type": "ParameterExpression",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "instance",
                                   "typeAnnotation": {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "S",
@@ -1701,7 +1701,7 @@
                               }
                             ],
                             "returnType": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 39,
@@ -1725,7 +1725,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 39,
@@ -1773,17 +1773,17 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "factory",
                       "typeAnnotation": {
-                        "type": "ETSFunctionType",
+                        "type": "FunctionType",
                         "params": [],
                         "returnType": {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "S",
@@ -1856,17 +1856,17 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Partial",
@@ -1886,9 +1886,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "S",
@@ -1961,7 +1961,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 39,
@@ -2010,9 +2010,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "S",
@@ -2071,9 +2071,9 @@
                         }
                       },
                       "constraint": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "ArkCommonStruct0",
@@ -2093,9 +2093,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "S",
@@ -2252,9 +2252,9 @@
                                               "type": "Identifier",
                                               "name": "instance",
                                               "typeAnnotation": {
-                                                "type": "ETSTypeReference",
+                                                "type": "TypeReference",
                                                 "part": {
-                                                  "type": "ETSTypeReferencePart",
+                                                  "type": "TypeReferencePart",
                                                   "name": {
                                                     "type": "Identifier",
                                                     "name": "S",
@@ -2759,25 +2759,25 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "builder",
                           "typeAnnotation": {
-                            "type": "ETSUnionType",
+                            "type": "UnionType",
                             "types": [
                               {
-                                "type": "ETSFunctionType",
+                                "type": "FunctionType",
                                 "params": [
                                   {
-                                    "type": "ETSParameterExpression",
+                                    "type": "ParameterExpression",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "instance",
                                       "typeAnnotation": {
-                                        "type": "ETSTypeReference",
+                                        "type": "TypeReference",
                                         "part": {
-                                          "type": "ETSTypeReferencePart",
+                                          "type": "TypeReferencePart",
                                           "name": {
                                             "type": "Identifier",
                                             "name": "S",
@@ -2840,7 +2840,7 @@
                                   }
                                 ],
                                 "returnType": {
-                                  "type": "ETSPrimitiveType",
+                                  "type": "PrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 39,
@@ -2864,7 +2864,7 @@
                                 }
                               },
                               {
-                                "type": "ETSUndefinedType",
+                                "type": "UndefinedType",
                                 "loc": {
                                   "start": {
                                     "line": 1,
@@ -2912,17 +2912,17 @@
                         }
                       },
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "factory",
                           "typeAnnotation": {
-                            "type": "ETSFunctionType",
+                            "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "S",
@@ -2996,9 +2996,9 @@
                       }
                     ],
                     "returnType": {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "Identifier",
                           "name": "S",
@@ -3057,9 +3057,9 @@
                             }
                           },
                           "constraint": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "ArkCommonStruct0",
@@ -3079,9 +3079,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "S",
@@ -3279,9 +3279,9 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "S",
@@ -3459,17 +3459,17 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Partial",
@@ -3489,9 +3489,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "T",
@@ -3564,7 +3564,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 49,
@@ -3613,7 +3613,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 49,
@@ -3720,17 +3720,17 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Partial",
@@ -3750,9 +3750,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "T",
@@ -3825,7 +3825,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 51,
@@ -3874,7 +3874,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 51,
@@ -3981,25 +3981,25 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "builder",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSFunctionType",
+                            "type": "FunctionType",
                             "params": [
                               {
-                                "type": "ETSParameterExpression",
+                                "type": "ParameterExpression",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "instance",
                                   "typeAnnotation": {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "T",
@@ -4062,7 +4062,7 @@
                               }
                             ],
                             "returnType": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 53,
@@ -4086,7 +4086,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 53,
@@ -4134,17 +4134,17 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Partial",
@@ -4164,9 +4164,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "T",
@@ -4239,7 +4239,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 53,
@@ -4288,7 +4288,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 53,
@@ -4570,25 +4570,25 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "builder",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSFunctionType",
+                            "type": "FunctionType",
                             "params": [
                               {
-                                "type": "ETSParameterExpression",
+                                "type": "ParameterExpression",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "instance",
                                   "typeAnnotation": {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "T",
@@ -4651,7 +4651,7 @@
                               }
                             ],
                             "returnType": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 58,
@@ -4675,7 +4675,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 58,
@@ -4724,7 +4724,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 58,
@@ -4920,9 +4920,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "ArkCommonStruct0",
@@ -4942,9 +4942,9 @@
               "type": "TSTypeParameterInstantiation",
               "params": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "Column",
@@ -5247,9 +5247,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "ArkCommonStruct0",
@@ -5269,9 +5269,9 @@
               "type": "TSTypeParameterInstantiation",
               "params": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "ArkMyStructComponent",
@@ -5391,17 +5391,17 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Partial",
@@ -5421,9 +5421,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "ArkMyStructComponent",
@@ -5496,7 +5496,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 66,
@@ -5545,7 +5545,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 66,
@@ -5652,25 +5652,25 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "builder",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
+                        "type": "UnionType",
                         "types": [
                           {
-                            "type": "ETSFunctionType",
+                            "type": "FunctionType",
                             "params": [
                               {
-                                "type": "ETSParameterExpression",
+                                "type": "ParameterExpression",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "instance",
                                   "typeAnnotation": {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "ArkMyStructComponent",
@@ -5733,7 +5733,7 @@
                               }
                             ],
                             "returnType": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 67,
@@ -5757,7 +5757,7 @@
                             }
                           },
                           {
-                            "type": "ETSUndefinedType",
+                            "type": "UndefinedType",
                             "loc": {
                               "start": {
                                 "line": 67,
@@ -6009,9 +6009,9 @@
                 }
               },
               "constraint": {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "A",
@@ -6031,9 +6031,9 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "T",
@@ -6155,9 +6155,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "T",
@@ -6254,14 +6254,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "T",
@@ -6504,14 +6504,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "sVar",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "S",
@@ -6573,14 +6573,14 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Partial",
@@ -6600,9 +6600,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "S",
@@ -6699,7 +6699,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 75,
@@ -6732,9 +6732,9 @@
                         }
                       },
                       "constraint": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "A",
@@ -6754,9 +6754,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "S",
@@ -7123,14 +7123,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "initializers",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Partial",
@@ -7150,9 +7150,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "T",
@@ -7249,7 +7249,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 79,
@@ -7588,17 +7588,17 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "exec",
                       "typeAnnotation": {
-                        "type": "ETSFunctionType",
+                        "type": "FunctionType",
                         "params": [],
                         "returnType": {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "Value",
@@ -7672,9 +7672,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "Value",

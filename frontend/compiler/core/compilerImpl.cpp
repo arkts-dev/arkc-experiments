@@ -17,23 +17,22 @@
 
 #include "es2panda.h"
 #include "ast_verifier/ASTVerifier.h"
-#include "checker/ETSAnalyzer.h"
-#include "checker/ETSchecker.h"
+#include "checker/SemanticAnalyzer.h"
+#include "checker/checker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
-#include "compiler/core/ETSCompiler.h"
-#include "compiler/core/ETSGen.h"
-#include "compiler/core/ETSemitter.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/codeGen.h"
+#include "compiler/core/emitter.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "parser/program/ImportCache.h"
-#include "parser/parserImpl.h"
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/eheap.h"
 #include "util/perfMetrics.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -56,31 +55,30 @@ void CompilerImpl::CompileFunctions(public_lib::Context *context)
     queue_.Schedule(context);
 
     auto *emitter = context->emitter;
-    if (emitter->IsETSEmitter()) {
-        emitter->AsETSEmitter()->SetupDependenciesForTheProgram(context->parserProgram);
+    {
+        emitter->SetupDependenciesForTheProgram(context->parserProgram);
     }
     /* Main thread can also be used instead of idling */
     queue_.Consume();
     queue_.Wait([emitter](CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
 }
 
-template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
 static public_lib::Context::CodeGenCb MakeCompileJob()
 {
     return [](public_lib::Context *context, varbinder::FunctionScope *scope,
               compiler::ProgramElement *programElement) -> void {
-        if constexpr (std::is_same_v<FunctionEmitter, compiler::ETSFunctionEmitter>) {
-            if (!compiler::ETSFunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(),
-                                                                  context->parserProgram)) {
+        {
+            if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(),
+                                                               context->parserProgram)) {
                 return;
             }
         }
-        RegSpiller regSpiller;
+        compiler::RegSpiller regSpiller;
         auto allocator = ScopedAllocatorsManager::CreateAllocator();
         AstCompiler astcompiler;
         compiler::SetPhaseManager(context->phaseManager);
-        CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
-        FunctionEmitter funcEmitter(&cg, programElement);
+        compiler::CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
+        compiler::FunctionEmitter funcEmitter(&cg, programElement);
         funcEmitter.Generate();
     };
 }
@@ -244,7 +242,6 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
     return true;
 }
 
-
 static void MarkAsLowered(public_lib::Context *ctx)
 {
     ctx->parserProgram->GetExternalDecls()->Visit([](auto *extProg) {
@@ -260,9 +257,8 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitPr
     ES2PANDA_PERF_SCOPE("@EmitProgram");
     compilerImpl->CompileFunctions(context);
 
-    if (context->emitter->IsETSEmitter() &&
-        (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL)) {
-        return context->emitter->AsETSEmitter()->EmitRecordsSimultIncMode();
+    if ((context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL)) {
+        return context->emitter->EmitRecordsSimultIncMode();
     }
 
     context->emitter->EmitRecords();
@@ -278,8 +274,7 @@ static bool ParseAndRunPhases(public_lib::Context *context)
     ES2PANDA_ASSERT(context->parserProgram == nullptr);
     ES2PANDA_PERF_SCOPE("@phases");
 
-    if (context->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS &&
-        context->config->options->GetExtension() == ScriptExtension::ETS) {
+    if (context->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS) {
         if (!context->sourceFile->filePath.empty()) {
             context->sourceFileNames.emplace_back(os::GetAbsolutePath(context->sourceFile->filePath));
         } else if (auto compilationList = FindProjectSources(context->config->options->ArkTSConfig());
@@ -293,14 +288,14 @@ static bool ParseAndRunPhases(public_lib::Context *context)
             context->diagnosticEngine->LogDiagnostic(diagnostic::NO_INPUT, util::DiagnosticMessageParams {});
             return false;
         }
-        context->parser->AsETSParser()->ParseInSimultMode();
+        context->parser->ParseInSimultMode();
     } else {
         context->parser->ParseGlobal();
     }
     ES2PANDA_ASSERT(context->parserProgram != nullptr);
 
     // Phase termination and internal errors can return false without emitting diagnostics.
-    ES2PANDA_ASSERT(context->parserProgram->VarBinder()->Extension() == ScriptExtension::ETS);
+    ES2PANDA_ASSERT(context->parserProgram->Binder() != nullptr);
     if (!RunVerifierAndPhases(context)) {
         return false;
     }
@@ -332,8 +327,6 @@ static void ClearContext(public_lib::Context *context)
 }
 
 // NOTE(dkofanov): should be alligned with the public-lib context initialization and processing.
-template <typename Parser, typename Checker, typename Analyzer, typename AstCompiler, typename CodeGen,
-          typename RegSpiller, typename FunctionEmitter, typename Emitter>
 static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compile(const CompilationUnit &unit,
                                                                                   CompilerImpl *compilerImpl,
                                                                                   public_lib::Context *context)
@@ -344,7 +337,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->config = &config;
     context->config->options = &unit.options;
 
-    auto phaseManager = compiler::PhaseManager(context, unit.ext, context->allocator);
+    auto phaseManager = compiler::PhaseManager(context, context->allocator);
     context->phaseManager = &phaseManager;
 
     context->queue = compilerImpl->Queue();
@@ -354,18 +347,18 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->input = unit.input.source;
     context->sourceFileName = unit.input.filePath;
     context->sourceFile = &unit.input;
-    auto parser = Parser(context, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+    auto parser = parser::Parser(context, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;
 
-    auto checker = Checker(context->allocator, unit.diagnosticEngine);
+    auto checker = checker::Checker(context->allocator, unit.diagnosticEngine);
     context->PushChecker(&checker);
-    auto analyzer = Analyzer(&checker);
+    auto analyzer = checker::SemanticAnalyzer(&checker);
     checker.SetAnalyzer(&analyzer);
     context->PushAnalyzer(checker.GetAnalyzer());
-    context->codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
+    context->codeGenCb = MakeCompileJob();
     context->diagnosticEngine = &unit.diagnosticEngine;
 
-    auto emitter = Emitter(context);
+    auto emitter = compiler::Emitter(context);
     context->emitter = &emitter;
 
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res = {};
@@ -389,22 +382,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> CompilerImpl::Compile(const CompilationUnit &unit,
                                                                                          public_lib::Context *context)
 {
-    switch (unit.ext) {
-        case ScriptExtension::ETS: {
-            return compiler::Compile<parser::ETSParser, checker::ETSChecker, checker::ETSAnalyzer,
-                                     compiler::ETSCompiler, compiler::ETSGen, compiler::StaticRegSpiller,
-                                     compiler::ETSFunctionEmitter, compiler::ETSEmitter>(unit, this, context);
-        }
-        case ScriptExtension::JS:
-        case ScriptExtension::TS:
-        case ScriptExtension::AS: {
-            unit.diagnosticEngine.LogDiagnostic(diagnostic::UNKNOWN_EXT, util::DiagnosticMessageParams {});
-            return {};
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
+    return compiler::Compile(unit, this, context);
 }
 
 void CompilerImpl::DumpAsm(const ark::pandasm::Program *prog)
@@ -412,10 +390,10 @@ void CompilerImpl::DumpAsm(const ark::pandasm::Program *prog)
     Emitter::DumpAsm(prog);
 }
 
-std::string CompilerImpl::GetPhasesList(const ScriptExtension ext)
+std::string CompilerImpl::GetPhasesList()
 {
     std::stringstream ss;
-    auto phaseManager = compiler::PhaseManager(ext, nullptr);
+    auto phaseManager = compiler::PhaseManager(nullptr);
     while (auto phase = phaseManager.NextPhase()) {
         ss << " " << phase->Name() << std::endl;
     }

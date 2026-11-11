@@ -97,7 +97,7 @@ options:
 
 - name: ets-warnings
   description: Enable ETS-warnings
-  enum: &ETSWarnings
+  enum: &Warnings
     # Warinings that keep code in subset:
     subset_aware:
     - ets-prohibit-top-level-statements  # Prohibit top-level statements
@@ -118,13 +118,13 @@ options:
     description: Specify warnings to enable. Overrided by ':disable=' suboption.
     type: arg_list_t
     default: [ subset_aware, subset_unaware ]
-    possible_values: *ETSWarnings
+    possible_values: *Warnings
     delimiter: ":"
   - name: disable
     description: Specify warnings to disable. Overrides ':enable=' suboption.
     type: arg_list_t
     default: []
-    possible_values: *ETSWarnings
+    possible_values: *Warnings
     delimiter: ":"
   - name: base-path
     type: std::string

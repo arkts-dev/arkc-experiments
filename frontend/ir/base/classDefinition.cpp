@@ -412,7 +412,7 @@ void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
         dumper->Add("abstract ");
     }
 
-    if (parent_->IsETSStructDeclaration() || IsFromStruct()) {
+    if (parent_->IsStructDeclaration() || IsFromStruct()) {
         dumper->Add("struct ");
     } else if (IsNamespaceTransformed()) {
         dumper->Add("namespace ");

@@ -39,12 +39,11 @@ enum class TokenFlags : uint32_t {
 }  // namespace ark::es2panda::lexer
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::lexer::TokenFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::lexer::TokenFlags> final : std::true_type {};
 
 namespace ark::es2panda::lexer {
 
-class Token {
+class Token final {
 public:
     Token() = default;
     DEFAULT_COPY_SEMANTIC(Token);
@@ -52,7 +51,7 @@ public:
     ~Token() = default;
 
     friend class Lexer;
-    friend class ETSLexer;
+    friend class Lexer;
 
     TokenType Type() const
     {

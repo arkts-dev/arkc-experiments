@@ -22,11 +22,11 @@
 #include <memory>
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 class TryLabelSet;
 }  // namespace ark::es2panda::compiler
 
@@ -34,7 +34,7 @@ namespace ark::es2panda::ir {
 class BlockStatement;
 class CatchClause;
 
-class TryStatement : public Statement {
+class TryStatement final : public Statement {
 public:
     explicit TryStatement(BlockStatement *block, ArenaVector<CatchClause *> &&catchClauses, BlockStatement *finalizer,
                           ArenaVector<std::pair<compiler::LabelPair, const Statement *>> finalizerInsertions)
@@ -65,8 +65,8 @@ public:
     }
 
     explicit TryStatement(TryStatement const &other, ArenaAllocator *allocator);
-    friend class checker::ETSAnalyzer;
-    friend class compiler::ETSCompiler;
+    friend class checker::SemanticAnalyzer;
+    friend class compiler::AstCompiler;
 
     BlockStatement *FinallyBlock() const
     {
@@ -118,8 +118,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

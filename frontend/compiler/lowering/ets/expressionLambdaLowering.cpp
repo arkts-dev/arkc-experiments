@@ -15,14 +15,14 @@
 
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/ets/etsPrimitiveType.h"
+#include "ir/ets/primitiveType.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "expressionLambdaLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::compiler {
 static ir::AstNode *ConvertExpression(public_lib::Context *ctx, ir::ArrowFunctionExpression *const arrow)
@@ -35,8 +35,8 @@ static ir::AstNode *ConvertExpression(public_lib::Context *ctx, ir::ArrowFunctio
 
     ArenaVector<ir::Statement *> statements(adapter);
 
-    if ((function->ReturnTypeAnnotation() != nullptr && function->ReturnTypeAnnotation()->IsETSPrimitiveType() &&
-         function->ReturnTypeAnnotation()->AsETSPrimitiveType()->GetPrimitiveType() == ir::PrimitiveType::VOID)) {
+    if ((function->ReturnTypeAnnotation() != nullptr && function->ReturnTypeAnnotation()->IsPrimitiveType() &&
+         function->ReturnTypeAnnotation()->AsPrimitiveType()->GetPrimitiveType() == ir::PrimitiveKind::VOID)) {
         statements.emplace_back(ctx->AllocNode<ir::ExpressionStatement>(expr));
     } else {
         statements.emplace_back(ctx->AllocNode<ir::ReturnStatement>(expr));

@@ -82,12 +82,12 @@
                             "type": "Identifier",
                             "name": "b",
                             "typeAnnotation": {
-                              "type": "ETSUnionType",
+                              "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "Int",
@@ -131,7 +131,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSNullType",
+                                  "type": "NullType",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -225,12 +225,12 @@
                             "type": "Identifier",
                             "name": "a",
                             "typeAnnotation": {
-                              "type": "ETSUnionType",
+                              "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "Double",
@@ -274,7 +274,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSNullType",
+                                  "type": "NullType",
                                   "loc": {
                                     "start": {
                                       "line": 18,

@@ -15,8 +15,8 @@
 
 #include "ir/ts/tsQualifiedName.h"
 #include "util/helpers.h"
-#include "ir/ets/etsModule.h"
-#include "ir/ets/etsPackageDeclaration.h"
+#include "ir/ets/module.h"
+#include "ir/ets/packageDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
 #include "importPathManager.h"
@@ -27,7 +27,7 @@
 #include "util/diagnosticEngine.h"
 #include "generated/diagnostic.h"
 
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "ir/expressions/literals/stringLiteral.h"
 
@@ -39,7 +39,7 @@
 
 #include "util/es2pandaMacros.h"
 #include "util/path.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -76,15 +76,15 @@ namespace fs = std::experimental::filesystem;
 
 namespace ark::es2panda::parser {
 
-template <util::ModuleKind KIND, typename VarBinderT>
+template <util::ModuleKind KIND>
 ProgramAdapter<KIND> *Program::New(const util::ImportInfo &importInfo, public_lib::Context *context)
 {
-    varbinder::VarBinder *actualVB = nullptr;
-    if constexpr (!std::is_same_v<VarBinderT, void>) {
+    varbinder::Binder *actualVB = nullptr;
+    if (context->parserProgram == nullptr) {
         ES2PANDA_ASSERT(context->parserProgram == nullptr);
-        actualVB = context->Allocator()->New<VarBinderT>(context);
+        actualVB = context->Allocator()->New<varbinder::Binder>(context);
     } else {
-        actualVB = context->parserProgram->VarBinder();
+        actualVB = context->parserProgram->Binder();
     }
     ES2PANDA_ASSERT(actualVB != nullptr);
     return context->Allocator()->New<ProgramAdapter<KIND>>(importInfo, context->Allocator(), actualVB);
@@ -145,8 +145,8 @@ static std::string ExtractMnameFromPandafile(const panda_file::File &pf, const p
     type = pandasm::Type(type.GetNameWithoutRank(), type.GetRank());
     auto recordName = type.GetPandasmName();
 
-    // rely on the following mangling: <moduleName>.ETSGLOBAL
-    auto etsGlobalSuffix = std::string(".") + std::string(compiler::Signatures::ETS_GLOBAL);
+    // rely on the following mangling: <moduleName>.GLOBAL_CLASS_NAME
+    auto etsGlobalSuffix = std::string(".") + std::string(compiler::Signatures::GLOBAL_CLASS);
     ES2PANDA_ASSERT(Helpers::EndsWith(recordName, etsGlobalSuffix));
     auto mname = recordName.substr(0, recordName.size() - etsGlobalSuffix.size());
     return mname;
@@ -269,10 +269,10 @@ parser::PackageProgram *ImportPathManager::NewEmptyPackage(const ImportInfo &imp
     auto package = parser::Program::New<ModuleKind::PACKAGE>(importInfo, Context());
     package->SetPackageInfo(importInfo.ModuleName(), util::ModuleKind::PACKAGE);
 
-    auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
+    auto ident = allocator->New<ir::Identifier>(compiler::Signatures::GLOBAL_CLASS, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
     auto etsModule =
-        allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT, package);
+        allocator->New<ir::Module>(allocator, std::move(stmts), ident, ir::ModuleFlag::SCRIPT_CLASS_NAME, package);
     package->SetAst(etsModule);
     return package;
 }
@@ -295,7 +295,7 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
 
     util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
     importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
-    ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE, varbinder::ETSBinder>(importInfo);
+    ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE>(importInfo);
     AddOutputMatching(normalizedPathForGlobalProg, FormAbcFilePath(ctx->parserProgram->GetImportInfo()));
 
     // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
@@ -314,15 +314,10 @@ void ImportPathManager::SetupGlobalProgram()
         ES2PANDA_ASSERT(Context()->config->options->GetExtension() == ScriptExtension::ETS);
         util::ImportInfo importInfo {*this, STDLIB_MAIN_PROG_NAME};
         importInfo.SetData<ModuleKind::MODULE, false>(STDLIB_MAIN_PROG_NAME, "");
-        Context()->parserProgram = IntroduceProgram<ModuleKind::MODULE, varbinder::ETSBinder>(importInfo);
+        Context()->parserProgram = IntroduceProgram<ModuleKind::MODULE>(importInfo);
         return;
     }
-    switch (Context()->config->options->GetExtension()) {
-        case ScriptExtension::ETS:
-            return SetupGlobalProgram(Context());
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
+    return SetupGlobalProgram(Context());
 }
 
 static ArenaString OhmurlToMname(ArenaString &&ohmurl)
@@ -366,20 +361,20 @@ void ImportPathManager::IntroduceMainProgramForSimult()
     // NOTE(dkofanov): special empty programs for simult and stdlib should be removed.
     util::ImportInfo importInfo {*this, SIMULT_MAIN_PROG_NAME};
     importInfo.SetData<ModuleKind::SIMULT_MAIN, false>(SIMULT_MAIN_PROG_NAME, "");
-    auto program = IntroduceProgram<ModuleKind::SIMULT_MAIN, varbinder::ETSBinder>(importInfo);
+    auto program = IntroduceProgram<ModuleKind::SIMULT_MAIN>(importInfo);
 
     auto allocator = Context()->allocator;
-    auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
+    auto ident = allocator->New<ir::Identifier>(compiler::Signatures::GLOBAL_CLASS, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
     auto etsModule =
-        allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT, program);
+        allocator->New<ir::Module>(allocator, std::move(stmts), ident, ir::ModuleFlag::SCRIPT_CLASS_NAME, program);
     program->SetAst(etsModule);
     Context()->parserProgram = program;
 }
 
 static bool IsExtensionForPackageFraction(const std::string &extension)
 {
-    return extension == ImportPathManager::ETS_SUFFIX;
+    return extension == ImportPathManager::SUFFIX;
 }
 
 parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedDirectory(const ImportInfo &importInfo)
@@ -504,9 +499,6 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
         }
 
         outputDir = fs::absolute(opts->GetOutput()).string();
-    } else if (Context()->emitter != nullptr && !Context()->emitter->IsETSEmitter()) {
-        return fs::absolute(std::string {ImportInfo::DUMMY_PATH} + std::string {ImportPathManager::ABC_SUFFIX})
-            .string();
     } else if (!opts->ArkTSConfig().CacheDir().empty()) {
         outputDir = fs::absolute(opts->ArkTSConfig().CacheDir()).string();
     } else {
@@ -523,7 +515,7 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
     return "";
 }
 
-class EtscacheFileLock {
+class EtscacheFileLock final {
 public:
     NO_MOVE_SEMANTIC(EtscacheFileLock);
     NO_COPY_SEMANTIC(EtscacheFileLock);
@@ -559,7 +551,7 @@ private:
 #endif
     }
 
-    class ExlusiveFileWriter {
+    class ExlusiveFileWriter final {
     protected:
 #ifdef PANDA_TARGET_WINDOWS
         using FD = HANDLE;
@@ -577,8 +569,8 @@ private:
             FlockTrace(filename, "Waiting RO unlock");
 #ifdef PANDA_TARGET_WINDOWS
             auto const fd =
-                ::CreateFileW(Utf8ToWString(filename).c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+                ::CreateFileW(Utf8ToWString(filename).c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL_TYPE,
+                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL_TYPE);
             if (fd == INVALID_HANDLE_VALUE) {
                 std::cerr << "File opening error '" << filename << "': " << GetErrorMessage(::GetLastError())
                           << std::endl;
@@ -621,7 +613,7 @@ private:
 #endif
 #ifdef PANDA_TARGET_WINDOWS
             FD fd = ::CreateFileW(Utf8ToWString(filename).c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                  NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+                                  NULL_TYPE, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL_TYPE);
             if (fd == INVALID_HANDLE_VALUE) {
                 std::cerr << "File opening error '" << filename << "': " << GetErrorMessage(::GetLastError())
                           << std::endl;
@@ -669,7 +661,7 @@ private:
             ES2PANDA_ASSERT(!written_);
 #ifdef PANDA_TARGET_WINDOWS
             DWORD bytesWritten = 0;
-            if (!::WriteFile(fd_, text.data(), text.size(), &bytesWritten, NULL)) {
+            if (!::WriteFile(fd_, text.data(), text.size(), &bytesWritten, NULL_TYPE)) {
                 std::cerr << "Error writing to the file '" << filename_ << "': " << GetErrorMessage(::GetLastError())
                           << std::endl;
             } else {
@@ -721,8 +713,8 @@ private:
             LPSTR messageBuffer = nullptr;
             size_t const size = ::FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
                                                      FORMAT_MESSAGE_IGNORE_INSERTS,
-                                                 NULL, errorMessageID, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-                                                 reinterpret_cast<LPSTR>(&messageBuffer), 0, NULL);
+                                                 NULL_TYPE, errorMessageID, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+                                                 reinterpret_cast<LPSTR>(&messageBuffer), 0, NULL_TYPE);
             std::string message(messageBuffer, size);
             ::LocalFree(messageBuffer);
             return message;
@@ -733,7 +725,7 @@ private:
             if (str.empty()) {
                 return {};
             }
-            auto const size_needed = ::MultiByteToWideChar(CP_UTF8, 0, str.data(), int(str.size()), NULL, 0);
+            auto const size_needed = ::MultiByteToWideChar(CP_UTF8, 0, str.data(), int(str.size()), NULL_TYPE, 0);
             auto result = std::wstring(size_t(size_needed), L'\0');
             ::MultiByteToWideChar(CP_UTF8, 0, str.data(), int(str.size()), result.data(), size_needed);
             return result;
@@ -802,8 +794,8 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
             return IntroduceProgram<ModuleKind::MODULE>(importInfo);
         case ModuleKind::SOURCE_DECL:
             return IntroduceProgram<ModuleKind::SOURCE_DECL>(importInfo);
-        case ModuleKind::ETSCACHE_DECL:
-            return IntroduceProgram<ModuleKind::ETSCACHE_DECL>(importInfo);
+        case ModuleKind::CACHE_DECL:
+            return IntroduceProgram<ModuleKind::CACHE_DECL>(importInfo);
         case ModuleKind::PACKAGE:
             return IntroduceProgram<ModuleKind::PACKAGE>(importInfo);
         case ModuleKind::METADATA_DECL:
@@ -821,7 +813,7 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
     }
 }
 
-template <ModuleKind KIND, typename VarBinderT>
+template <ModuleKind KIND>
 parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
     ES2PANDA_ASSERT(importInfo.Data().Kind() == KIND);
@@ -829,7 +821,7 @@ parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportIn
     if constexpr (KIND == ModuleKind::PACKAGE) {
         newProg = RegisterSourcesForPackageFromGlobbedDirectory(importInfo);
     } else {
-        newProg = parser::Program::New<KIND, VarBinderT>(importInfo, Context());
+        newProg = parser::Program::New<KIND>(importInfo, Context());
         ES2PANDA_ASSERT(!importInfo.ModuleName().empty());
         newProg->SetPackageInfo(importInfo.ModuleName(), KIND);
     }
@@ -837,7 +829,7 @@ parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportIn
     return newProg;
 }
 
-class ImportPathManager::ResolvedSources {
+class ImportPathManager::ResolvedSources final {
 public:
     explicit ResolvedSources(ImportPathManager *ipm) : ipm_ {ipm} {}
 
@@ -924,8 +916,8 @@ public:
                         const auto &programs = extDecls->Get<ModuleKind::PACKAGE>();
                         return std::find(programs.begin(), programs.end(), newProg) != programs.end();
                     }
-                    case ModuleKind::ETSCACHE_DECL: {
-                        const auto &programs = extDecls->Get<ModuleKind::ETSCACHE_DECL>();
+                    case ModuleKind::CACHE_DECL: {
+                        const auto &programs = extDecls->Get<ModuleKind::CACHE_DECL>();
                         return std::find(programs.begin(), programs.end(), newProg) != programs.end();
                     }
                     case ModuleKind::METADATA_DECL: {
@@ -942,7 +934,7 @@ public:
             extDecls->Add(newProg);
         } else {
             [[maybe_unused]] const auto &imd = newProg->GetImportInfo();
-            ES2PANDA_ASSERT((imd.Kind() == ModuleKind::SOURCE_DECL) || (imd.Kind() == ModuleKind::ETSCACHE_DECL));
+            ES2PANDA_ASSERT((imd.Kind() == ModuleKind::SOURCE_DECL) || (imd.Kind() == ModuleKind::CACHE_DECL));
             ES2PANDA_ASSERT(!pointedProgram->IsDeclarationModule());
         }
     }
@@ -996,7 +988,7 @@ public:
 private:
     ImportPathManager *ipm_ {};
     ArenaMap<ArenaString, parser::Program *, CompareByLength> progsByResolvedPath_;
-    struct Module {
+    struct Module final {
         parser::Program *implProg {};
         ArenaVector<parser::Program *> declProgs {};
     };
@@ -1064,9 +1056,9 @@ parser::Program *ImportPathManager::FindOrIntroduceProgram(std::string_view abso
     return LookupImportDataAndIntroduceProgram<ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>(&importInfo);
 }
 
-// NOTE(dkofanov): Packages are to be removed. Now 'ETSPackageDeclaration' is used to override modulename.
+// NOTE(dkofanov): Packages are to be removed. Now 'PackageDeclaration' is used to override modulename.
 parser::Program *ImportPathManager::EnsurePackageIsRegisteredByPackageFraction(parser::Program *fractionBeingParsed,
-                                                                               ir::ETSPackageDeclaration *packageDecl)
+                                                                               ir::PackageDeclaration *packageDecl)
 {
     ES2PANDA_ASSERT(packageDecl->Program() == fractionBeingParsed);
     auto packageNameNode = packageDecl->Name();
@@ -1169,14 +1161,14 @@ void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)
         return;
     }
 
-    importInfo->SetTextFile<ModuleKind::ETSCACHE_DECL>(cachefile, DE());
+    importInfo->SetTextFile<ModuleKind::CACHE_DECL>(cachefile, DE());
 }
 
 void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
     if (importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC()) {
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->DeclPath()), DE());
-    } else if (Helpers::EndsWith(importInfo->ResolvedSource(), D_ETS_SUFFIX)) {
+    } else if (Helpers::EndsWith(importInfo->ResolvedSource(), D_SUFFIX)) {
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->ResolvedSource()), DE());
     } else {
         importInfo->SetTextFile<ModuleKind::MODULE>(std::string(importInfo->ResolvedSource()), DE());
@@ -1290,7 +1282,7 @@ static ArenaString CheckAndRebaseOhmurl(const ImportPathManager &ipm, std::strin
                                         std::string_view newBase)
 {
     if (!Helpers::StartsWith(path, oldBase)) {
-        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::SOURCE_OUTSIDE_ETS_PATH,
+        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::SOURCE_OUTSIDE_PATH,
                                                        util::DiagnosticMessageParams {path}, ipm.SrcPos());
         ES2PANDA_UNREACHABLE();
     }

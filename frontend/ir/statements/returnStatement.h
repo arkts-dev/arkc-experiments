@@ -19,25 +19,23 @@
 #include "ir/statement.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
-namespace ark::es2panda::compiler {
-class ETSCompiler;
-}  // namespace ark::es2panda::compiler
+  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
-class ReturnStatement : public Statement {
+class ReturnStatement final : public Statement {
 public:
     explicit ReturnStatement() : ReturnStatement(nullptr) {}
     explicit ReturnStatement(Expression *argument) : Statement(AstNodeType::RETURN_STATEMENT), argument_(argument) {}
 
     // NOTE: csabahurton. these friend relationships can be removed once there are getters for private fields
-    friend class compiler::ETSCompiler;
+    friend class compiler::AstCompiler;
 
     Expression *Argument() noexcept
     {
@@ -66,14 +64,12 @@ public:
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
-    void SetReturnType(checker::ETSChecker *checker, checker::Type *type) override;
+    void SetReturnType(checker::Checker *checker, checker::Type *type) override;
     void SetArgument(Expression *arg);
 
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

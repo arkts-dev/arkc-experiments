@@ -20,7 +20,7 @@
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "compiler/core/controlFlowContext.h"
-#include "compiler/core/ETSGen.h"
+#include "compiler/core/codeGen.h"
 #include "checker/checker.h"
 
 namespace ark::es2panda::ir {
@@ -31,7 +31,7 @@ namespace ark::es2panda::compiler {
 class Label;
 
 template <typename CodeGen>
-class SwitchBuilder {
+class SwitchBuilder final {
 public:
     SwitchBuilder(CodeGen *cg, const ir::SwitchStatement *stmt)
         : cg_(cg), end_(cg->AllocLabel()), labelCtx_(cg, LabelTarget(end_, LabelTarget::BREAK_LABEL)), stmt_(stmt)
@@ -56,7 +56,7 @@ public:
     void CompileTagOfSwitch(const VReg tag)
     {
         stmt_->Discriminant()->Compile(cg_);
-        if constexpr (std::is_same_v<CodeGen, ETSGen>) {
+        if constexpr (std::is_same_v<CodeGen, CodeGen>) {
             cg_->ApplyConversion(stmt_->Discriminant(), stmt_->Discriminant()->TsType());
         }
         cg_->StoreAccumulator(stmt_->Discriminant(), tag);

@@ -137,7 +137,7 @@ private:
     std::string file_;
 };
 
-class AsSrc {
+class AsSrc final {
 public:
     explicit AsSrc(const checker::Type *type) : type_(const_cast<checker::Type *>(type)) {}
 
@@ -155,13 +155,13 @@ using DiagnosticMessageElement =
                  const checker::Type *const, const checker::Signature *const>;
 using DiagnosticMessageParams = std::vector<DiagnosticMessageElement>;
 
-struct DiagnosticWithParams {
+struct DiagnosticWithParams final {
     const diagnostic::DiagnosticKind &kind;     // NOLINT(readability-identifier-naming)
     const DiagnosticMessageParams params = {};  // NOLINT(readability-identifier-naming)
 };
 
 // NOLINTNEXTLINE(fuchsia-multiple-inheritance)
-class ThrowableDiagnostic : public DiagnosticBase, public std::exception {
+class ThrowableDiagnostic final : public DiagnosticBase, public std::exception {
 public:
     ThrowableDiagnostic() = default;
     ThrowableDiagnostic(DiagnosticType type, std::string_view message, std::string_view file = "", size_t line = 0,
@@ -209,7 +209,7 @@ private:
     std::string message_ {};
 };
 
-class Suggestion : public DiagnosticBase {
+class Suggestion final : public DiagnosticBase {
 public:
     explicit Suggestion(const diagnostic::DiagnosticKind *kind, std::vector<std::string> &params,
                         const char *substitutionCode, const char *title, const lexer::SourceRange *range);
@@ -246,7 +246,7 @@ private:
     const lexer::SourceRange *range_;
 };
 
-class Diagnostic : public DiagnosticBase {
+class Diagnostic final : public DiagnosticBase {
 public:
     explicit Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
                         const util::DiagnosticMessageParams &diagnosticParams);

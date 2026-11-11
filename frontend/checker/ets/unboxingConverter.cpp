@@ -15,34 +15,34 @@
 
 #include "unboxingConverter.h"
 #include "checker/types/ets/types.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
 
-checker::Type *UnboxingConverter::Convert(checker::ETSChecker const *checker, checker::Type *type)
+checker::Type *UnboxingConverter::Convert(checker::Checker const *checker, checker::Type *type)
 {
-    if (type->IsETSUndefinedType()) {
-        return checker->GlobalETSUndefinedType();
+    if (type->IsUndefinedType()) {
+        return checker->GlobalUndefinedType();
     }
 
-    ES2PANDA_ASSERT(type->IsETSObjectType());
-    switch (type->AsETSObjectType()->UnboxableKind()) {
-        case ETSObjectFlags::BUILTIN_BOOLEAN:
-            return checker->GlobalETSBooleanType();
-        case ETSObjectFlags::BUILTIN_BYTE:
+    ES2PANDA_ASSERT(type->IsObjectType());
+    switch (type->AsObjectType()->UnboxableKind()) {
+        case ObjectFlags::BUILTIN_BOOLEAN:
+            return checker->GlobalBooleanType();
+        case ObjectFlags::BUILTIN_BYTE:
             return checker->GlobalByteType();
-        case ETSObjectFlags::BUILTIN_SHORT:
+        case ObjectFlags::BUILTIN_SHORT:
             return checker->GlobalShortType();
-        case ETSObjectFlags::BUILTIN_CHAR:
+        case ObjectFlags::BUILTIN_CHAR:
             return checker->GlobalCharType();
-        case ETSObjectFlags::BUILTIN_INT:
+        case ObjectFlags::BUILTIN_INT:
             return checker->GlobalIntType();
-        case ETSObjectFlags::BUILTIN_LONG:
+        case ObjectFlags::BUILTIN_LONG:
             return checker->GlobalLongType();
-        case ETSObjectFlags::BUILTIN_FLOAT:
+        case ObjectFlags::BUILTIN_FLOAT:
             return checker->GlobalFloatType();
-        case ETSObjectFlags::BUILTIN_DOUBLE:
+        case ObjectFlags::BUILTIN_DOUBLE:
             return checker->GlobalDoubleType();
         default:
             ES2PANDA_UNREACHABLE();

@@ -49,7 +49,8 @@ TEST_F(ModuleAnnotations, module_annotation)
     )";
 
     auto test = [this](pandasm::Program *program) {
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ETSGLOBAL", true, {"ExportedClass", "ExportedNamespace"});
+        AnnotationEmitTest::CheckModuleAnnotation(program, "ETSGLOBAL", true,
+                                                  {"ExportedClass", "ExportedNamespace"});
         AnnotationEmitTest::CheckModuleAnnotation(program, "ExportedClass", false);
         AnnotationEmitTest::CheckModuleAnnotation(program, "ExportedNamespace", true, {});
     };

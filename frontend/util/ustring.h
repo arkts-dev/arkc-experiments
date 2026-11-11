@@ -20,7 +20,7 @@
 #include "util/eheap.h"
 
 namespace ark::es2panda::util {
-class StringView {
+class StringView final {
 public:
     explicit StringView() noexcept = default;
     explicit StringView(const ArenaString *str) noexcept : sv_(*str) {}
@@ -150,7 +150,7 @@ public:
     template <typename T>
     static void Mutf8Encode(T *str, char32_t cu);
 
-    class Iterator {
+    class Iterator final {
     public:
         static char32_t constexpr INVALID_CP = std::numeric_limits<char32_t>::max();
 
@@ -224,7 +224,7 @@ public:
         mutable std::string_view::const_iterator iter_;
     };
 
-    class Constants {
+    class Constants final {
     public:
         static constexpr uint16_t UTF8_2BYTE_REQUIRED = 2;
         static constexpr uint16_t UTF8_3BYTE_REQUIRED = 3;
@@ -539,7 +539,7 @@ namespace std {
 
 template <>
 // NOLINTNEXTLINE(altera-struct-pack-align)
-struct hash<ark::es2panda::util::StringView> {
+struct hash<ark::es2panda::util::StringView> final {
     std::size_t operator()(const ark::es2panda::util::StringView &str) const
     {
         return std::hash<std::string_view> {}(str.Utf8());

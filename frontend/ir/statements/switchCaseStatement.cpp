@@ -19,7 +19,7 @@
 #include "ir/statement.h"
 #include "ir/statements/switchStatement.h"
 #include "switchCaseStatement.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 #include "checker/ets/typeRelationContext.h"
 #include "ir/astDump.h"
@@ -85,7 +85,7 @@ void SwitchCaseStatement::Dump(ir::SrcDumper *dumper) const
 }
 
 // Auxilary function extracted from the 'Check' method for 'SwitchStatement' to reduce function's size.
-void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker::Type *comparedExprType,
+void SwitchCaseStatement::CheckAndTestCase(checker::Checker *checker, checker::Type *comparedExprType,
                                            ir::Expression *node, bool &isDefaultCase)
 {
     auto *relation = checker->Relation();
@@ -95,8 +95,8 @@ void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker
 
         if (relation->IsSupertypeOf(checker->GlobalCharBuiltinType(), caseType)) {
             // No easier way to check for integral types
-            validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::ETS_INTEGRAL);
-        } else if (caseType->IsETSEnumType() || comparedExprType->IsETSEnumType()) {
+            validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
+        } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
             validCaseType = checker->Relation()->IsIdenticalTo(caseType, comparedExprType);
         } else {
             const checker::AssignmentContext ctx {

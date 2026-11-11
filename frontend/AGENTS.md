@@ -31,7 +31,7 @@ The patch is blocked if any of the following is true:
 - Do not bloat public interfaces when a file-local `static` helper is enough.
 - Do not hardcode type names (`"escompat.Record"`, etc.) or compare types by pointers.
 - Use `TypeRelation` APIs (`IsSupertypeOf`, `IsIdenticalTo`, ...) for type logic.
-- Do not introduce new state flags (`CheckerStatus`, `AstNodeFlags`, `ETSObjectFlags`, ...).
+- Do not introduce new state flags (`CheckerStatus`, `AstNodeFlags`, `ObjectFlags`, ...).
 - Treat frontend structures as immutable unless explicitly designed otherwise.
   - Checker and binder must not mutate AST shape.
   - Checker may only set type/variable metadata and must not create or rewrite AST structure.

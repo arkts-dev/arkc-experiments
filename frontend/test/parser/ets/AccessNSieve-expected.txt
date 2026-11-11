@@ -64,7 +64,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,
@@ -133,7 +133,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 18,
@@ -202,7 +202,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 19,
@@ -271,9 +271,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Array",
@@ -294,7 +294,7 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 1,
@@ -410,7 +410,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 22,
@@ -733,7 +733,7 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -902,12 +902,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "m",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -949,7 +949,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 26,
@@ -975,7 +975,7 @@
                             "type": "Identifier",
                             "name": "count",
                             "typeAnnotation": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 27,
@@ -1057,7 +1057,7 @@
                               "type": "Identifier",
                               "name": "i",
                               "typeAnnotation": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1379,7 +1379,7 @@
                               "type": "Identifier",
                               "name": "i",
                               "typeAnnotation": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 33,
@@ -1632,7 +1632,7 @@
                                           "type": "Identifier",
                                           "name": "k",
                                           "typeAnnotation": {
-                                            "type": "ETSPrimitiveType",
+                                            "type": "PrimitiveType",
                                             "loc": {
                                               "start": {
                                                 "line": 35,
@@ -2226,7 +2226,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 44,
@@ -2252,7 +2252,7 @@
                             "type": "Identifier",
                             "name": "sum",
                             "typeAnnotation": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 45,
@@ -2334,7 +2334,7 @@
                               "type": "Identifier",
                               "name": "i",
                               "typeAnnotation": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 46,
@@ -2531,7 +2531,7 @@
                                   "type": "Identifier",
                                   "name": "m",
                                   "typeAnnotation": {
-                                    "type": "ETSPrimitiveType",
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 47,
@@ -2989,7 +2989,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 53,
@@ -3015,7 +3015,7 @@
                             "type": "Identifier",
                             "name": "ret",
                             "typeAnnotation": {
-                              "type": "ETSPrimitiveType",
+                              "type": "PrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 54,
@@ -3552,7 +3552,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 59,
@@ -3591,11 +3591,11 @@
                             }
                           },
                           "init": {
-                            "type": "ETSNewClassInstanceExpression",
+                            "type": "NewClassInstanceExpression",
                             "typeReference": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "AccessNSieve",

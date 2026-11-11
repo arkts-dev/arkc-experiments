@@ -16,9 +16,9 @@
 #include "ir/statement.h"
 #include "controlFlowContext.h"
 
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
-#include "compiler/core/ETSGen.h"
+#include "compiler/core/codeGen.h"
 #include "compiler/base/catchTable.h"
 #include "ir/expressions/identifier.h"
 #include "ir/base/catchClause.h"
@@ -61,7 +61,7 @@ LabelContext::~LabelContext()
     Cg()->SetLabel(labelledStmt_, label_);
 }
 
-CatchTable *ETSCatchContext::AddNewCathTable(const util::StringView assemblerType)
+CatchTable *CatchContext::AddNewCathTable(const util::StringView assemblerType)
 {
     auto *cg = Cg();
 
@@ -71,7 +71,7 @@ CatchTable *ETSCatchContext::AddNewCathTable(const util::StringView assemblerTyp
     return catchTable;
 }
 
-CatchTable *ETSCatchContext::AddNewCathTable(const util::StringView assemblerType, const LabelPair tryLabelPair)
+CatchTable *CatchContext::AddNewCathTable(const util::StringView assemblerType, const LabelPair tryLabelPair)
 {
     auto *cg = Cg();
 
@@ -81,7 +81,7 @@ CatchTable *ETSCatchContext::AddNewCathTable(const util::StringView assemblerTyp
     return catchTable;
 }
 
-void ETSTryContext::EmitFinalizer(
+void TryContext::EmitFinalizer(
     LabelPair trycatchLabelPair,
     const ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> &finalizerInsertions)
 {
@@ -90,7 +90,7 @@ void ETSTryContext::EmitFinalizer(
     if (!hasFinalizer_ || (tryStmt_->FinallyBlock() == nullptr)) {
         return;
     }
-    auto *etsg = static_cast<ETSGen *>(Cg());
+    auto *etsg = static_cast<CodeGen *>(Cg());
 
     CatchTable *finalizerTable = AddNewCathTable("", trycatchLabelPair);
     ES2PANDA_ASSERT(finalizerTable != nullptr);
@@ -117,14 +117,14 @@ void ETSTryContext::EmitFinalizer(
     etsg->SetLabel(tryStmt_, finalizerTable->LabelSet().CatchEnd());
 }
 
-struct FinalizerReturnState {
+struct FinalizerReturnState final {
     bool isReturn;
     const ir::ReturnStatement *returnStmt;
     const checker::Type *returnType;
     bool isReturnVoid;
 };
 
-auto GetFinalizerReturnState(ETSGen *etsg, const ir::Statement *statement) -> FinalizerReturnState
+auto GetFinalizerReturnState(CodeGen *etsg, const ir::Statement *statement) -> FinalizerReturnState
 {
     FinalizerReturnState state {false, nullptr, etsg->ReturnType(), false};
     state.isReturn = statement->IsReturnStatement();
@@ -133,12 +133,12 @@ auto GetFinalizerReturnState(ETSGen *etsg, const ir::Statement *statement) -> Fi
     }
 
     state.returnStmt = statement->AsReturnStatement();
-    state.isReturnVoid = state.returnType->IsETSVoidType();
+    state.isReturnVoid = state.returnType->IsVoidType();
 
     return state;
 }
 
-void ETSTryContext::EmitFinalizerInsertion(ETSGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement)
+void TryContext::EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement)
 {
     etsg->SetLabel(tryStmt_, labelPair.Begin());
 

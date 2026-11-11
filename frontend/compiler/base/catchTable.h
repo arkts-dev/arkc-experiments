@@ -22,7 +22,7 @@
 namespace ark::es2panda::compiler {
 class CodeGen;
 
-class TryLabelSet {
+class TryLabelSet final {
 public:
     explicit TryLabelSet(CodeGen *cg);
     explicit TryLabelSet(CodeGen *cg, LabelPair tryLabelPair);
@@ -66,7 +66,7 @@ private:
     LabelPair catch_;
 };
 
-class CatchTable {
+class CatchTable final {
 public:
     CatchTable(CodeGen *cg, uint32_t depth, util::StringView exceptionType)
         : labelSet_(cg), depth_(depth), exceptionType_(exceptionType)

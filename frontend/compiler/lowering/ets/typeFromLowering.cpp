@@ -19,8 +19,8 @@
 #include "ir/expressions/memberExpression.h"
 #include "typeFromLowering.h"
 
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/checker.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/astNode.h"
@@ -36,10 +36,10 @@ static std::string TypeToString(const std::string &name)
     return src;
 }
 
-std::string PrimitiveTypeToString(const checker::Type *type, checker::ETSChecker *checker)
+std::string PrimitiveTypeToString(const checker::Type *type, checker::Checker *checker)
 {
     switch (checker->TypeKind(type)) {
-        case checker::TypeFlag::ETS_BOOLEAN:
+        case checker::TypeFlag::BOOLEAN:
             return std::string(compiler::Signatures::BOOLEANTYPE_VAL);
         case checker::TypeFlag::BYTE:
             return std::string(compiler::Signatures::BYTETYPE_VAL);
@@ -55,7 +55,7 @@ std::string PrimitiveTypeToString(const checker::Type *type, checker::ETSChecker
             return std::string(compiler::Signatures::FLOATTYPE_VAL);
         case checker::TypeFlag::DOUBLE:
             return std::string(compiler::Signatures::DOUBLETYPE_VAL);
-        case checker::TypeFlag::ETS_VOID:
+        case checker::TypeFlag::VOID:
             return std::string(compiler::Signatures::VOIDTYPE_VAL);
         default:
             ES2PANDA_UNREACHABLE();
@@ -64,11 +64,11 @@ std::string PrimitiveTypeToString(const checker::Type *type, checker::ETSChecker
 
 std::string HandleSpecialTypes(checker::Type *type)
 {
-    if (type->IsETSUndefinedType()) {
+    if (type->IsUndefinedType()) {
         return std::string(compiler::Signatures::UNDEFINEDTYPE_REF);
     }
 
-    if (type->IsETSNullType()) {
+    if (type->IsNullType()) {
         return std::string(compiler::Signatures::NULLTYPE_REF);
     }
 
@@ -89,46 +89,46 @@ static bool IsTypeFrom(ir::Expression *callee)
            memberExpr->Property()->AsIdentifier()->Name() == compiler::Signatures::FROM;
 }
 
-std::string HandleTypeParameter(ir::Expression *param, checker::ETSChecker *checker)
+std::string HandleTypeParameter(ir::Expression *param, checker::Checker *checker)
 {
     auto *source = param->TsType();
-    if (source->IsETSObjectType()) {
-        auto *objType = source->AsETSObjectType();
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BOOLEAN)) {
+    if (source->IsObjectType()) {
+        auto *objType = source->AsObjectType();
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_BOOLEAN)) {
             return std::string(compiler::Signatures::BOOLEANTYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BYTE)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_BYTE)) {
             return std::string(compiler::Signatures::BYTETYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_CHAR)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_CHAR)) {
             return std::string(compiler::Signatures::CHARTYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_SHORT)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_SHORT)) {
             return std::string(compiler::Signatures::SHORTTYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_INT)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_INT)) {
             return std::string(compiler::Signatures::INTTYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_LONG)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_LONG)) {
             return std::string(compiler::Signatures::LONGTYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_FLOAT)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_FLOAT)) {
             return std::string(compiler::Signatures::FLOATTYPE_VAL);
         }
-        if (objType->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_DOUBLE)) {
+        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_DOUBLE)) {
             return std::string(compiler::Signatures::DOUBLETYPE_VAL);
         }
         if (objType->Name() == "Void") {
             return std::string(compiler::Signatures::VOIDTYPE_VAL);
         }
-        return TypeToString(std::string(source->AsETSObjectType()->AssemblerName()));
+        return TypeToString(std::string(source->AsObjectType()->AssemblerName()));
     }
 
-    if (source->IsETSPrimitiveType()) {
+    if (source->IsPrimitiveType()) {
         return PrimitiveTypeToString(source, checker);
     }
 
-    if (source->IsETSArrayType()) {
+    if (source->IsArrayType()) {
         return TypeToString(std::string(compiler::Signatures::STD_CORE_ARRAY));
     }
 
@@ -137,24 +137,24 @@ std::string HandleTypeParameter(ir::Expression *param, checker::ETSChecker *chec
 
 static ir::Expression *ReplaceTypeFrom(public_lib::Context *ctx, ir::CallExpression *ast)
 {
-    auto parser = ctx->parser->AsETSParser();
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto parser = ctx->parser;
+    auto checker = ctx->GetChecker();
     auto *typeParams = ast->AsCallExpression()->TypeParams();
 
     ES2PANDA_ASSERT(typeParams != nullptr && typeParams->Params().size() == 1);
 
     auto *param = typeParams->Params().front();
-    if (param->IsETSUnionType()) {
+    if (param->IsUnionType()) {
         checker->LogError(diagnostic::TYPE_FROM_UNION_TYPE_UNSUPPORTED, {}, ast->Start());
         return ast;
     }
 
-    if (param->IsETSTuple()) {
+    if (param->IsTuple()) {
         checker->LogError(diagnostic::TYPE_FROM_TUPLE_TYPE_UNSUPPORTED, {}, ast->Start());
         return ast;
     }
 
-    if (param->IsETSStringLiteralType()) {
+    if (param->IsStringLiteralType()) {
         checker->LogError(diagnostic::TYPE_FROM_STRING_LITERAL_TYPE_UNSUPPORTED, {}, ast->Start());
         return ast;
     }
@@ -168,8 +168,8 @@ static ir::Expression *ReplaceTypeFrom(public_lib::Context *ctx, ir::CallExpress
     auto loweringResult = parser->CreateExpression(src);
     loweringResult->SetParent(ast->Parent());
 
-    InitScopesPhaseETS::RunExternalNode(loweringResult, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
+    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
     loweringResult->Check(checker);
     return loweringResult;
 }

@@ -23,7 +23,7 @@ struct es2panda_Context;
 
 namespace ark::es2panda::util {
 
-class Plugin {
+class Plugin final {
 public:
     explicit Plugin(util::StringView const &name);
     ~Plugin() = default;

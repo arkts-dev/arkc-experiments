@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ExportAnonymousConstPhase : public PhaseForSourcePrograms {
+class ExportAnonymousConstPhase final : public PhaseForSourcePrograms {
 public:
     std::string_view Name() const override
     {

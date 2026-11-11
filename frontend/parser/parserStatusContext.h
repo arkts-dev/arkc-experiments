@@ -16,7 +16,7 @@
 #ifndef PARSER_STATUS_CONTEXT_H
 #define PARSER_STATUS_CONTEXT_H
 
-#include "parserImpl.h"
+#include "parser.h"
 
 namespace ark::es2panda::parser {
 
@@ -46,7 +46,7 @@ private:
     ParserStatus savedStatus_;
 };
 
-class SwitchContext : public SavedStatusContext<ParserStatus::IN_SWITCH> {
+class SwitchContext final : public SavedStatusContext<ParserStatus::IN_SWITCH> {
 public:
     explicit SwitchContext(ParserContext *ctx) : SavedStatusContext(ctx) {}
     NO_COPY_SEMANTIC(SwitchContext);
@@ -54,7 +54,7 @@ public:
     ~SwitchContext() = default;
 };
 
-class IterationContext : public SavedStatusContext<ParserStatus::IN_ITERATION> {
+class IterationContext final : public SavedStatusContext<ParserStatus::IN_ITERATION> {
 public:
     explicit IterationContext(ParserContext *ctx) : SavedStatusContext(ctx) {}
 
@@ -63,7 +63,7 @@ public:
     ~IterationContext() = default;
 };
 
-class FunctionParameterContext : public SavedStatusContext<ParserStatus::FUNCTION_PARAM> {
+class FunctionParameterContext final : public SavedStatusContext<ParserStatus::FUNCTION_PARAM> {
 public:
     explicit FunctionParameterContext(ParserContext *ctx) : SavedStatusContext(ctx) {}
 
@@ -75,7 +75,7 @@ public:
 class SavedParserContext {
 public:
     template <typename... Args>
-    explicit SavedParserContext(ParserImpl *parser, Args &&...args) : parser_(parser), prev_(parser->context_)
+    explicit SavedParserContext(Parser *parser, Args &&...args) : parser_(parser), prev_(parser->context_)
     {
         parser_->context_ = ParserContext(&prev_, std::forward<Args>(args)...);
     }
@@ -89,13 +89,13 @@ public:
     }
 
 private:
-    ParserImpl *parser_;
+    Parser *parser_;
     ParserContext prev_;
 };
 
 class FunctionContext : public SavedParserContext {
 public:
-    explicit FunctionContext(ParserImpl *parser, ParserStatus newStatus) : SavedParserContext(parser, newStatus)
+    explicit FunctionContext(Parser *parser, ParserStatus newStatus) : SavedParserContext(parser, newStatus)
     {
         if ((newStatus & ParserStatus::GENERATOR_FUNCTION) != 0) {
             flags_ |= ir::ScriptFunctionFlags::GENERATOR;
@@ -133,9 +133,9 @@ private:
     ir::ScriptFunctionFlags flags_ {ir::ScriptFunctionFlags::NONE};
 };
 
-class ArrowFunctionContext : public FunctionContext {
+class ArrowFunctionContext final : public FunctionContext {
 public:
-    explicit ArrowFunctionContext(ParserImpl *parser, bool isAsync)
+    explicit ArrowFunctionContext(Parser *parser, bool isAsync)
         : FunctionContext(parser, InitialFlags(parser->context_.Status()))
     {
         if (isAsync) {

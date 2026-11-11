@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/ets/intrinsicNode.h"
 #include "initModuleLowering.h"
 
 #include "compiler/lowering/util.h"
@@ -46,7 +46,7 @@ static bool IsInitModuleCall(ir::AstNode *node)
 static ir::AstNode *TransformInitModuleCallExpression(ir::CallExpression *callExpr, public_lib::Context *ctx,
                                                       parser::Program *program)
 {
-    auto *parser = ctx->parser->AsETSParser();
+    auto *parser = ctx->parser;
     auto *allocator = ctx->allocator;
     auto dependentProg =
         parser->GetImportPathManager()->GatherImportInfo(program, callExpr->Arguments().front()->AsStringLiteral());
@@ -61,12 +61,12 @@ static ir::AstNode *TransformInitModuleCallExpression(ir::CallExpression *callEx
 
     ArenaVector<ir::Expression *> params(allocator->Adapter());
     auto moduleStr = util::UString {
-        std::string(dependentProg->ModuleInfo().modulePrefix).append(compiler::Signatures::ETS_GLOBAL), allocator};
+        std::string(dependentProg->ModuleInfo().modulePrefix).append(compiler::Signatures::GLOBAL_CLASS), allocator};
     auto moduleName = util::NodeAllocator::Alloc<ir::StringLiteral>(allocator, moduleStr.View());
 
     params.emplace_back(moduleName);
-    // Note (daizihan): #27086, we should not use stringLiteral as argument in ETSIntrinsicNode, should be TypeNode.
-    auto moduleNode = util::NodeAllocator::Alloc<ir::ETSIntrinsicNode>(allocator, "typereference", std::move(params));
+    // Note (daizihan): #27086, we should not use stringLiteral as argument in IntrinsicNode, should be TypeNode.
+    auto moduleNode = util::NodeAllocator::Alloc<ir::IntrinsicNode>(allocator, "typereference", std::move(params));
     auto initIdent =
         util::NodeAllocator::Alloc<ir::Identifier>(allocator, compiler::Signatures::CLASS_INITIALIZE_METHOD, allocator);
     auto callee = util::NodeAllocator::Alloc<ir::MemberExpression>(

@@ -26,11 +26,10 @@ namespace ark::es2panda::compiler {
 
 void HandleGenerateDecl(public_lib::Context *context, const parser::Program *program, const std::string &outputPath);
 
-class CompilationUnit {
+class CompilationUnit final {
 public:
-    explicit CompilationUnit(const SourceFile &i, const util::Options &o, uint32_t s, ScriptExtension e,
-                             util::DiagnosticEngine &de)
-        : input(i), options(o), rawParserStatus(s), ext(e), diagnosticEngine(de)
+    explicit CompilationUnit(const SourceFile &i, const util::Options &o, uint32_t s, util::DiagnosticEngine &de)
+        : input(i), options(o), rawParserStatus(s), diagnosticEngine(de)
     {
     }
 
@@ -38,12 +37,12 @@ public:
     const SourceFile &input;
     const util::Options &options;
     uint32_t rawParserStatus;
-    ScriptExtension ext;
+
     util::DiagnosticEngine &diagnosticEngine;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
-class CompilerImpl {
+class CompilerImpl final {
 public:
     explicit CompilerImpl(size_t threadCount, std::vector<util::Plugin> const *plugins)
         : queue_(threadCount), plugins_(plugins)
@@ -62,7 +61,7 @@ public:
     }
 
     static void DumpAsm(const ark::pandasm::Program *prog);
-    static std::string GetPhasesList(ScriptExtension ext);
+    static std::string GetPhasesList();
 
     void CompileFunctions(public_lib::Context *context);
 

@@ -23,7 +23,7 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
@@ -41,7 +41,7 @@
 #include "ir/typeNode.h"
 #include "interfaceObjectLiteralLowering.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/util.h"
@@ -49,13 +49,13 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::ETSParameterExpression *AddParam(public_lib::Context *ctx, util::StringView name, ir::TypeNode *type)
+static ir::ParameterExpression *AddParam(public_lib::Context *ctx, util::StringView name, ir::TypeNode *type)
 {
     auto *paramIdent = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
     if (type != nullptr) {
         paramIdent->SetTypeAnnotation(type);
     }
-    return ctx->AllocNode<ir::ETSParameterExpression>(paramIdent, false, ctx->Allocator());
+    return ctx->AllocNode<ir::ParameterExpression>(paramIdent, false, ctx->Allocator());
 }
 
 using ClassInitializerBuilder = std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
@@ -98,8 +98,7 @@ static ir::MethodDefinition *CreateClassInstanceInitializer(public_lib::Context 
     return ctor;
 }
 
-static ir::ClassDeclaration *BuildClass(checker::ETSChecker *checker, util::StringView name,
-                                        const ClassBuilder &builder)
+static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name, const ClassBuilder &builder)
 {
     auto *allocator = checker->Allocator();
     auto *classId = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
@@ -109,7 +108,7 @@ static ir::ClassDeclaration *BuildClass(checker::ETSChecker *checker, util::Stri
 
     auto *classDecl = checker->ProgramAllocNode<ir::ClassDeclaration>(classDef, allocator);
 
-    auto *const varBinder = checker->VarBinder()->AsETSBinder();
+    auto *const varBinder = checker->Binder();
     auto *const program = varBinder->Program();
 
     program->Ast()->AddStatement(classDecl);
@@ -123,7 +122,7 @@ static ir::ClassDeclaration *BuildClass(checker::ETSChecker *checker, util::Stri
 
     classDef->AddProperties(std::move(classBody));
 
-    compiler::InitScopesPhaseETS::RunExternalNode(classDecl, varBinder);
+    compiler::ScopesInitPhase::RunExternalNode(classDecl, varBinder);
     varBinder->ResolveReference(classDecl);
 
     classDecl->Check(checker);
@@ -162,30 +161,30 @@ bool InterfaceObjectLiteralLowering::ShouldLowerObjectLiteral() const
 
 static inline bool IsInterfaceType(const checker::Type *type)
 {
-    return type != nullptr && type->IsETSObjectType() &&
-           type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::INTERFACE);
+    return type != nullptr && type->IsObjectType() &&
+           type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::INTERFACE);
 }
 
 static inline bool IsAbstractClassType(const checker::Type *type)
 {
-    return type != nullptr && type->IsETSObjectType() &&
-           type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT);
+    return type != nullptr && type->IsObjectType() &&
+           type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::ABSTRACT);
 }
 
 static ir::AstNode *CreateAnonClassImplCtor(public_lib::Context *ctx, ReadonlyFields &readonlyFields)
 {
-    auto *const parser = ctx->parser->AsETSParser();
-    checker::ETSChecker::ClassInitializerBuilder initBuilder =
+    auto *const parser = ctx->parser;
+    checker::Checker::ClassInitializerBuilder initBuilder =
         [ctx, parser, readonlyFields](ArenaVector<ir::Statement *> *statements, ArenaVector<ir::Expression *> *params) {
             for (auto [anonClassFieldName, paramName, retType] : readonlyFields) {
-                ir::ETSParameterExpression *param =
+                ir::ParameterExpression *param =
                     AddParam(ctx, paramName, ctx->AllocNode<ir::OpaqueTypeNode>(retType, ctx->Allocator()));
                 params->push_back(param);
                 auto *paramIdent = ctx->AllocNode<ir::Identifier>(paramName, ctx->Allocator());
                 statements->push_back(
                     parser->CreateFormattedStatement("this.@@I1 = @@I2;", anonClassFieldName, paramIdent));
             }
-            AddParam(ctx, varbinder::VarBinder::MANDATORY_PARAM_THIS, nullptr);
+            AddParam(ctx, varbinder::Binder::MANDATORY_PARAM_THIS, nullptr);
         };
 
     return CreateClassInstanceInitializer(ctx, initBuilder);
@@ -195,7 +194,7 @@ static ir::ClassProperty *CreateAnonClassField(public_lib::Context *ctx, ir::Met
                                                checker::Type *fieldType, bool isSetter,
                                                util::UString anonClassFieldName)
 {
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
     // Field type annotation
     std::stringstream sourceCode;
     // Field modifiers flags
@@ -217,7 +216,7 @@ static ir::MethodDefinition *CreateAnonClassFieldGetterSetter(public_lib::Contex
                                                               checker::Type *fieldType, bool isSetter,
                                                               util::UString anonClassFieldName)
 {
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
     // Field type annotation
     ES2PANDA_ASSERT(ifaceMethod->Function());
     ES2PANDA_ASSERT(fieldType != nullptr);
@@ -282,7 +281,7 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
 
 static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
                           const ArenaVector<ir::AstNode *> &ifaceBody, ReadonlyFields &readonlyFields,
-                          checker::ETSObjectType *currentType = nullptr)
+                          checker::ObjectType *currentType = nullptr)
 {
     for (auto *it : ifaceBody) {
         if (it->IsOverloadDeclaration()) {
@@ -317,11 +316,10 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
             auto prop = currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ifaceMethod->Id()->Name());
             auto funcType = (prop != nullptr) ? prop->TsType() : nullptr;
             if (funcType != nullptr) {
-                ES2PANDA_ASSERT(funcType->IsETSFunctionType() &&
-                                (funcType->AsETSFunctionType()->FindGetter() != nullptr ||
-                                 funcType->AsETSFunctionType()->FindSetter() != nullptr));
-                auto *sig = isSetter ? funcType->AsETSFunctionType()->FindSetter()
-                                     : funcType->AsETSFunctionType()->FindGetter();
+                ES2PANDA_ASSERT(funcType->IsFunctionType() && (funcType->AsFunctionType()->FindGetter() != nullptr ||
+                                                               funcType->AsFunctionType()->FindSetter() != nullptr));
+                auto *sig =
+                    isSetter ? funcType->AsFunctionType()->FindSetter() : funcType->AsFunctionType()->FindGetter();
                 copyIfaceMethod->Function()->SetSignature(sig);
             }
         }
@@ -333,12 +331,12 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
 // CC-OFFNXT(G.FUN.01-CPP) solid logic
 static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
                               ir::TSInterfaceDeclaration *ifaceNode, ReadonlyFields &readonlyFields,
-                              checker::ETSObjectType *interfaceType = nullptr)
+                              checker::ObjectType *interfaceType = nullptr)
 {
     FillClassBody(ctx, classBody, ifaceNode->Body()->Body(), readonlyFields, interfaceType);
-    for (auto *extendedIface : ifaceNode->TsType()->AsETSObjectType()->Interfaces()) {
+    for (auto *extendedIface : ifaceNode->TsType()->AsObjectType()->Interfaces()) {
         auto *const subInterfaceNode = extendedIface->GetDeclNode()->AsTSInterfaceDeclaration();
-        subInterfaceNode->Check(ctx->GetChecker()->AsETSChecker());
+        subInterfaceNode->Check(ctx->GetChecker());
         FillAnonClassBody(ctx, classBody, subInterfaceNode, readonlyFields, extendedIface);
     }
 }
@@ -356,7 +354,7 @@ static std::string GenerateAnonClassName(std::string_view const originalName, bo
 
 // Annotate synthetic class so we can determine it's origin in a runtime
 // Now implemented for the anon class generated from an interface only
-static void AnnotateGeneratedAnonClass(checker::ETSChecker *checker, ir::ClassDefinition *classDef)
+static void AnnotateGeneratedAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)
 {
     auto *annoId = checker->ProgramAllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, checker->Allocator());
     annoId->SetAnnotationUsage();
@@ -367,26 +365,26 @@ static void AnnotateGeneratedAnonClass(checker::ETSChecker *checker, ir::ClassDe
     annoId->SetParent(annoUsage);
     classDef->EmplaceAnnotation(annoUsage);
     RefineSourceRanges(annoUsage);
-    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, annoUsage);
+    CheckLoweredNode(checker->Binder(), checker, annoUsage);
 }
 
 ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringView const className,
                                         ir::AstNode const *const decl,
-                                        const checker::ETSChecker::ClassBuilder &bodyBuilder, checker::Type *declTsType,
+                                        const checker::Checker::ClassBuilder &bodyBuilder, checker::Type *declTsType,
                                         varbinder::Scope *useSiteScope)
 {
     ES2PANDA_ASSERT(decl != nullptr && (decl->IsTSInterfaceDeclaration() || decl->IsClassDefinition()));
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
 
     auto scopeCtx = checker::ScopeContext(checker, useSiteScope);
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), useSiteScope);
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), useSiteScope);
 
     auto *classDecl = BuildClass(checker, className, bodyBuilder);
     RefineSourceRanges(classDecl);
 
     auto *classDef = classDecl->Definition();
-    auto *classType = classDef->TsType()->AsETSObjectType();
+    auto *classType = classDef->TsType()->AsObjectType();
     classDef->SetAnonymousModifier();
 
     auto const range = decl->Range();
@@ -400,7 +398,7 @@ ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringVi
         ArenaVector<checker::Type *> typeArgs(allocator->Adapter());
         for (auto const *const param : typeParams->Params()) {
             auto const *const var = param->Name()->Variable();
-            ES2PANDA_ASSERT(var != nullptr && var->TsType()->IsETSTypeParameter());
+            ES2PANDA_ASSERT(var != nullptr && var->TsType()->IsTypeParameter());
             typeArgs.emplace_back(var->TsType());
         }
         classType->SetTypeArguments(std::move(typeArgs));
@@ -413,10 +411,10 @@ ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringVi
             ctx->AllocNode<ir::TSClassImplements>(ctx->AllocNode<ir::OpaqueTypeNode>((declTsType), allocator));
         classImplements->SetParent(classDef);
         classDef->EmplaceImplements(classImplements);
-        classType->RemoveObjectFlag(checker::ETSObjectFlags::RESOLVED_INTERFACES);
+        classType->RemoveObjectFlag(checker::ObjectFlags::RESOLVED_INTERFACES);
         checker->GetInterfacesOfClass(classType);
     } else {
-        classType->SetSuperType(declTsType->AsETSObjectType());
+        classType->SetSuperType(declTsType->AsObjectType());
     }
 
     return classDecl;
@@ -431,7 +429,7 @@ static checker::Type *GenerateAnonClassFromInterface(public_lib::Context *ctx, i
 
     auto const classBodyBuilder = [ctx, ifaceNode](ArenaVector<ir::AstNode *> &classBody) -> void {
         if (ifaceNode->TsType() == nullptr) {
-            ifaceNode->Check(ctx->GetChecker()->AsETSChecker());
+            ifaceNode->Check(ctx->GetChecker());
         }
         ReadonlyFields readonlyFields {};
         FillAnonClassBody(ctx, classBody, ifaceNode, readonlyFields);
@@ -456,10 +454,10 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
     }
 
     auto classBodyBuilder = [ctx](ArenaVector<ir::AstNode *> &classBody) -> void {
-        checker::ETSChecker::ClassInitializerBuilder initBuilder =
+        checker::Checker::ClassInitializerBuilder initBuilder =
             [ctx]([[maybe_unused]] ArenaVector<ir::Statement *> *statements,
                   [[maybe_unused]] ArenaVector<ir::Expression *> *params) {
-                AddParam(ctx, varbinder::VarBinder::MANDATORY_PARAM_THIS, nullptr);
+                AddParam(ctx, varbinder::Binder::MANDATORY_PARAM_THIS, nullptr);
             };
 
         auto *ctor = CreateClassInstanceInitializer(ctx, initBuilder);
@@ -477,7 +475,7 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
 using InterfaceMethod = std::tuple<util::StringView, checker::Signature *, bool>;
 using InterfaceMethods = std::vector<InterfaceMethod>;
 
-static bool AreSignaturesMatching(checker::ETSChecker *checker, checker::TypeRelation *relation,
+static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelation *relation,
                                   checker::Signature *existingSig, checker::Signature *newSig)
 {
     // Direct comparison first
@@ -514,7 +512,7 @@ static void MethodsHaveBody(checker::TypeRelation *relation, ir::TSInterfaceDecl
 
     //  Collect all the methods declared in interface and check if it has default implementation somewhere
     auto const addMethod = [&methods, relation](ir::MethodDefinition const *const methodDef) -> void {
-        auto *checker = relation->GetChecker()->AsETSChecker();
+        auto *checker = relation->GetChecker();
         auto const *const function = methodDef->Function();
         auto const &name = function->Id()->Name();
         auto *const signature = const_cast<checker::Signature *>(function->Signature());
@@ -558,13 +556,12 @@ static void MethodsHaveBody(checker::TypeRelation *relation, ir::TSInterfaceDecl
     }
 }
 
-static bool CheckInterfaceShouldGenerateAnonClass(checker::ETSChecker *checker,
-                                                  ir::TSInterfaceDeclaration *interfaceDecl)
+static bool CheckInterfaceShouldGenerateAnonClass(checker::Checker *checker, ir::TSInterfaceDeclaration *interfaceDecl)
 {
     InterfaceMethods methods {};
 
     // Iterate through all the implemented interfaces
-    auto const checkMethods = [&methods, checker](auto &&self, checker::ETSObjectType const *interfaceType) -> void {
+    auto const checkMethods = [&methods, checker](auto &&self, checker::ObjectType const *interfaceType) -> void {
         MethodsHaveBody(checker->Relation(), interfaceType->GetDeclNode()->AsTSInterfaceDeclaration(), methods);
 
         for (auto const *type : interfaceType->Interfaces()) {
@@ -573,11 +570,11 @@ static bool CheckInterfaceShouldGenerateAnonClass(checker::ETSChecker *checker,
     };
 
     checker::Type const *const iType = interfaceDecl->Check(checker);
-    if (iType == nullptr || !iType->IsETSObjectType()) {
+    if (iType == nullptr || !iType->IsObjectType()) {
         return false;
     }
 
-    checkMethods(checkMethods, iType->AsETSObjectType());
+    checkMethods(checkMethods, iType->AsObjectType());
 
     for (auto const &[_1, _2, hasBody] : methods) {
         if (!hasBody) {
@@ -657,8 +654,8 @@ static void AddCapturedVariables(public_lib::Context *ctx, ArenaVector<ir::AstNo
     for (auto const &[variable, fieldName, ident] : capturedVariables) {
         constexpr auto const FIELD_DECLARATION = "public @@I1 : @@T2;";
 
-        auto *const field = ctx->parser->AsETSParser()->CreateFormattedClassFieldDefinition(
-            FIELD_DECLARATION, fieldName, variable->TsType());
+        auto *const field =
+            ctx->parser->CreateFormattedClassFieldDefinition(FIELD_DECLARATION, fieldName, variable->TsType());
         classBody.emplace_back(field);
 
         auto *const property = ctx->AllocNode<ir::Property>(
@@ -681,8 +678,7 @@ static void TransformMethodBody(public_lib::Context *ctx, ir::AstNode *const bod
             }
 
             // Process captured variables.
-            if (node->IsIdentifier() && node->Variable() != nullptr &&
-                node->AsIdentifier()->IsReference(ScriptExtension::ETS)) {
+            if (node->IsIdentifier() && node->Variable() != nullptr && node->AsIdentifier()->IsReference()) {
                 return TransformIdentifier(ctx, node->AsIdentifier(), functionScope, capturedVariables);
             }
 
@@ -694,7 +690,7 @@ static void TransformMethodBody(public_lib::Context *ctx, ir::AstNode *const bod
 static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
                                   ir::ObjectExpression *const objectExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
 
     std::vector<CapturedVariable> capturedVariables {};
@@ -706,7 +702,7 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
         auto *const property = (*it)->AsProperty();
         auto *const value = property->Value();
         if (!value->IsArrowFunctionExpression() || property->TsType() == nullptr ||
-            !property->TsType()->IsETSMethodType()) {
+            !property->TsType()->IsMethodType()) {
             ++it;
         } else {
             auto *const key = property->Key();
@@ -748,7 +744,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
                                                                 ir::TSInterfaceDeclaration *const interfaceDecl,
                                                                 ir::ObjectExpression *const objectExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     auto const classBodyBuilder = [=](ArenaVector<ir::AstNode *> &classBody) -> void {
         if (interfaceDecl->TsType() == nullptr) {
@@ -766,10 +762,10 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
                                         objectExpr->AsObjectExpression()->TsType(), compiler::NearestScope(objectExpr));
 
     checker::Type *const classType = classDecl->Definition()->Check(checker);
-    return classType->IsETSObjectType() ? classType : checker->GlobalTypeError();
+    return classType->IsObjectType() ? classType : checker->GlobalTypeError();
 }
 
-static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSignature(checker::ETSObjectType *targetType,
+static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSignature(checker::ObjectType *targetType,
                                                                                      util::StringView name)
 {
     if (targetType != nullptr) {
@@ -778,8 +774,8 @@ static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSigna
                                               checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                               checker::PropertySearchFlags::SEARCH_INSTANCE_DECL |
                                               checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-        if (lv != nullptr && lv->TsType() != nullptr && lv->TsType()->IsETSFunctionType()) {
-            return lv->TsType()->AsETSFunctionType()->CallSignatures();
+        if (lv != nullptr && lv->TsType() != nullptr && lv->TsType()->IsFunctionType()) {
+            return lv->TsType()->AsFunctionType()->CallSignatures();
         }
     }
     return ArenaVector<ark::es2panda::checker::Signature *>();
@@ -800,8 +796,8 @@ static bool HasMatchingObjectLiteralProperty(checker::TypeRelation *relation, ir
 
         checker::SavedTypeRelationFlagsContext ctx(relation, checker::TypeRelationFlag::OVERRIDING_CONTEXT);
         auto *valType = propExpr->AsProperty()->Value()->TsType();
-        if (valType->IsETSArrowType() &&
-            relation->SignatureIsSupertypeOf(signature, valType->AsETSFunctionType()->ArrowSignature())) {
+        if (valType->IsArrowType() &&
+            relation->SignatureIsSupertypeOf(signature, valType->AsFunctionType()->ArrowSignature())) {
             return true;
         }
     }
@@ -814,7 +810,7 @@ static void CheckInterface(checker::TypeRelation *relation, ir::TSInterfaceDecla
 {
     auto checkOverriding = [&methods, objectExpr, relation](ir::MethodDefinition const *methodDef,
                                                             checker::Signature *sig) {
-        auto *checker = relation->GetChecker()->AsETSChecker();
+        auto *checker = relation->GetChecker();
         auto *func = methodDef->Function();
         auto &name = func->Id()->Name();
         auto *signature = const_cast<checker::Signature *>(func->Signature());
@@ -845,7 +841,7 @@ static void CheckInterface(checker::TypeRelation *relation, ir::TSInterfaceDecla
         }
 
         auto *methodDef = node->AsMethodDefinition();
-        auto *objType = objectExpr->TsType()->AsETSObjectType();
+        auto *objType = objectExpr->TsType()->AsObjectType();
         auto signatures = GetInterfaceGenericSignature(objType, methodDef->Key()->AsIdentifier()->Name());
         for (auto *sig : signatures) {
             if (!methodDef->Function()->IsGetterOrSetter()) {
@@ -855,14 +851,14 @@ static void CheckInterface(checker::TypeRelation *relation, ir::TSInterfaceDecla
     }
 }
 
-static bool CheckInterfaceCanGenerateAnonClass(checker::ETSChecker *checker, ir::TSInterfaceDeclaration *interfaceDecl,
+static bool CheckInterfaceCanGenerateAnonClass(checker::Checker *checker, ir::TSInterfaceDeclaration *interfaceDecl,
                                                ir::ObjectExpression *objectExpr)
 {
     InterfaceMethods methods {};
 
     // Iterate through all the implemented interfaces
     auto const checkMethods = [&methods, objectExpr, checker](auto &&self,
-                                                              checker::ETSObjectType const *interfaceType) -> void {
+                                                              checker::ObjectType const *interfaceType) -> void {
         CheckInterface(checker->Relation(), interfaceType->GetDeclNode()->AsTSInterfaceDeclaration(), objectExpr,
                        methods);
 
@@ -872,11 +868,11 @@ static bool CheckInterfaceCanGenerateAnonClass(checker::ETSChecker *checker, ir:
     };
 
     checker::Type const *const iType = interfaceDecl->Check(checker);
-    if (iType == nullptr || !iType->IsETSObjectType()) {
+    if (iType == nullptr || !iType->IsObjectType()) {
         return false;
     }
 
-    checkMethods(checkMethods, iType->AsETSObjectType());
+    checkMethods(checkMethods, iType->AsObjectType());
 
     for (auto const &[_1, _2, hasBody] : methods) {
         if (!hasBody) {
@@ -890,7 +886,7 @@ static bool CheckInterfaceCanGenerateAnonClass(checker::ETSChecker *checker, ir:
 static checker::Type *ProcessInterfaceWithMethods(public_lib::Context *ctx, ir::TSInterfaceDeclaration *interfaceDecl,
                                                   ir::ObjectExpression *objectExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *const helperClass = interfaceDecl->GetAnonClass();
 
     if (objectExpr->HasMethodDefinition()) {
@@ -919,15 +915,15 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
                                                                     ir::ClassDefinition *abstractClassNode,
                                                                     ir::ObjectExpression *objectExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     auto classBodyBuilder = [ctx, objectExpr](ArenaVector<ir::AstNode *> &classBody) -> void {
         AddMethodsFromLiteral(ctx, classBody, objectExpr);
 
-        checker::ETSChecker::ClassInitializerBuilder initBuilder =
+        checker::Checker::ClassInitializerBuilder initBuilder =
             [ctx]([[maybe_unused]] ArenaVector<ir::Statement *> *statements,
                   [[maybe_unused]] ArenaVector<ir::Expression *> *params) {
-                AddParam(ctx, varbinder::VarBinder::MANDATORY_PARAM_THIS, nullptr);
+                AddParam(ctx, varbinder::Binder::MANDATORY_PARAM_THIS, nullptr);
             };
 
         auto *ctor = CreateClassInstanceInitializer(ctx, initBuilder);
@@ -941,13 +937,13 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
                           abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(objectExpr));
 
     checker::Type *const classType = classDecl->Definition()->Check(checker);
-    return classType->IsETSObjectType() ? classType : checker->GlobalTypeError();
+    return classType->IsObjectType() ? classType : checker->GlobalTypeError();
 }
 
-static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ETSObjectType *targetType,
+static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ObjectType *targetType,
                                       ir::ObjectExpression *objExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *declNode = targetType->GetDeclNode();
 
     if (declNode->IsTSInterfaceDeclaration()) {
@@ -979,8 +975,8 @@ static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ETSObje
 
 static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpression *objExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *targetType = objExpr->TsType()->AsETSObjectType();
+    auto *checker = ctx->GetChecker();
+    auto *targetType = objExpr->TsType()->AsObjectType();
     checker->CheckObjectLiteralKeys(objExpr->Properties());
 
     checker::Type *resultType = ProcessDeclNode(ctx, targetType, objExpr);
@@ -992,13 +988,13 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 
     if (!targetType->TypeArguments().empty()) {
         ArenaVector<checker::Type *> typeArgTypes(targetType->TypeArguments());
-        checker::InstantiationContext instantiationCtx(checker, resultType->AsETSObjectType(), std::move(typeArgTypes),
+        checker::InstantiationContext instantiationCtx(checker, resultType->AsObjectType(), std::move(typeArgTypes),
                                                        objExpr->Start());
         resultType = instantiationCtx.Result();
     }
 
     if (const auto *const parent = objExpr->Parent();
-        parent->IsArrayExpression() && !parent->AsArrayExpression()->TsType()->IsETSTupleType()) {
+        parent->IsArrayExpression() && !parent->AsArrayExpression()->TsType()->IsTupleType()) {
         for (auto *elem : parent->AsArrayExpression()->Elements()) {
             if (elem->IsObjectExpression()) {
                 elem->AsObjectExpression()->SetTsType(resultType);
@@ -1010,7 +1006,7 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 
 static bool CheckAbstractClassShouldGenerateAnonClass(ir::ClassDefinition *classDef)
 {
-    auto constructorSigs = classDef->TsType()->AsETSObjectType()->ConstructSignatures();
+    auto constructorSigs = classDef->TsType()->AsObjectType()->ConstructSignatures();
     if (auto res = std::find_if(constructorSigs.cbegin(), constructorSigs.cend(),
                                 [](checker::Signature *sig) -> bool { return sig->MinArgCount() == 0; });
         res == constructorSigs.cend()) {
@@ -1033,7 +1029,7 @@ static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
                    ((cmode == CompilationMode::SIMULTANEOUS || cmode == CompilationMode::SIMULTANEOUS_INCREMENTAL) &&
                     program->IsBuiltSimultaneously());
 
-    auto const isRequired = [&requiredTypes, isLocal](checker::ETSObjectType *type) {
+    auto const isRequired = [&requiredTypes, isLocal](checker::ObjectType *type) {
         if (isLocal && (type->GetDeclNode()->IsExported() || type->GetDeclNode()->IsDefaultExported())) {
             return true;
         }
@@ -1044,13 +1040,12 @@ static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
         if (!ast->IsTyped() || ast->AsTyped()->TsType() == nullptr) {
             return;
         }
-        if (ast->IsTSInterfaceDeclaration() &&
-            isRequired(ast->AsTSInterfaceDeclaration()->TsType()->AsETSObjectType()) &&
-            CheckInterfaceShouldGenerateAnonClass(ctx->GetChecker()->AsETSChecker(), ast->AsTSInterfaceDeclaration())) {
+        if (ast->IsTSInterfaceDeclaration() && isRequired(ast->AsTSInterfaceDeclaration()->TsType()->AsObjectType()) &&
+            CheckInterfaceShouldGenerateAnonClass(ctx->GetChecker(), ast->AsTSInterfaceDeclaration())) {
             GenerateAnonClassFromInterface(ctx, ast->AsTSInterfaceDeclaration(), ast);
         } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
                    ast->AsClassDefinition()->IsAbstract() &&
-                   isRequired(ast->AsClassDefinition()->TsType()->AsETSObjectType()) &&
+                   isRequired(ast->AsClassDefinition()->TsType()->AsObjectType()) &&
                    CheckAbstractClassShouldGenerateAnonClass(ast->AsClassDefinition())) {
             GenerateAnonClassFromAbstractClass(ctx, ast->AsClassDefinition(), ast);
         }
@@ -1079,7 +1074,7 @@ bool InterfaceObjectLiteralLowering::PerformForProgram(parser::Program *prog)
     }
     // NOTE: InterfaceObjectLiteralLowering runs twice in the pipeline (before and after lambda conversion).
     // We automatically derive the mode from the current phase position to avoid constructor/call parameters.
-    auto *varbinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto *varbinder = ctx->GetChecker()->Binder();
     auto *savedProgram = varbinder->Program();
     auto *savedRecordTable = varbinder->GetRecordTable();
     auto *savedTopScope = varbinder->TopScope();
@@ -1087,7 +1082,7 @@ bool InterfaceObjectLiteralLowering::PerformForProgram(parser::Program *prog)
         std::unordered_set<ir::AstNode *> requiredTypes {};
         ProgramsToBeEmittedSelector::Apply(ctx, [&requiredTypes](parser::Program *program) {
             TraverseObjectLiteralExpressions(program, [&requiredTypes](ir::ObjectExpression *objExpr) {
-                requiredTypes.insert(objExpr->TsType()->AsETSObjectType()->GetDeclNode());
+                requiredTypes.insert(objExpr->TsType()->AsObjectType()->GetDeclNode());
             });
         });
         ctx->parserProgram->GetExternalDecls()->Visit([ctx, varbinder, &requiredTypes](auto *extProg) {

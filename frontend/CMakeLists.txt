@@ -58,7 +58,6 @@ endif()
 file(MAKE_DIRECTORY "${GENERATED_DIR}")
 set(DEFAULT_CACHE_DIR "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}stdlib${DELIM}decls")
 file(MAKE_DIRECTORY "${DEFAULT_CACHE_DIR}")
-if(PANDA_WITH_ETS)
     function(gen_arktsconfig DST_CONFIG_FILE IS_CONFIG_FOR_SDK_ARTIFACTS)
         function (write_cfg DST_PATH BASE_URL STDLIB_DECL_DIR SDK_SRC_DIR)
             message("Generate ${DST_PATH} (calulated 'baseUrl': ${BASE_URL})")
@@ -134,7 +133,7 @@ if(PANDA_WITH_ETS)
             set(STDLIB_DECL_DIR ".${DELIM}ets${DELIM}stdlib${DELIM}decls")
             set(SDK_SRC_DIR ".${DELIM}ets${DELIM}sdk")
             write_cfg(${DST_CONFIG_FILE} ${BASE_URL} ${STDLIB_DECL_DIR} ${SDK_SRC_DIR})
-        else()
+else()
             get_filename_component(DST_DIR ${DST_CONFIG_FILE} DIRECTORY)
             cmake_path(RELATIVE_PATH CMAKE_BINARY_DIR BASE_DIRECTORY ${DST_DIR} OUTPUT_VARIABLE RELATIVE_BASEURL)
             set(BASE_URL "${RELATIVE_BASEURL}")
@@ -153,7 +152,6 @@ if(PANDA_WITH_ETS)
     gen_arktsconfig(${CMAKE_BINARY_DIR}/bin-gtests/arktsconfig.json FALSE)
     gen_arktsconfig(${DEFAULT_ARKTSCONFIG}/arktsconfig.json FALSE)
     gen_arktsconfig(${GENERATED_DIR}/arktsconfig.json FALSE)
-endif()
 
 add_custom_command(
   OUTPUT ${GENERATED_STAMP}
@@ -180,7 +178,8 @@ panda_gen(
     TEMPLATES options.h.erb
     SOURCE ${PANDA_ROOT}/templates/options
     DESTINATION ${GENERATED_DIR}
-    API ${PANDA_ROOT}/templates/common.rb
+    API ${CMAKE_CURRENT_SOURCE_DIR}/util/optionsGenerator.rb
+    EXTRA_DEPENDENCIES ${PANDA_ROOT}/templates/common.rb
 )
 
 set(DIAGNOSTIC_DIR
@@ -241,8 +240,6 @@ panda_gen(
 )
 
 set(ES2PANDA_LIB_SRC
-  checker/astCheck.cpp
-  compiler/core/astCompile.cpp
   ir/visitor/IterateAstVisitor.cpp
   ast_verifier/ASTVerifier.cpp
   ast_verifier/helpers.cpp
@@ -266,9 +263,9 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/invariants/variableHasScope.cpp
   ast_verifier/invariants/variableNameIdentifierNameSame.cpp
   es2panda.cpp
-  varbinder/TypedBinder.cpp
-  varbinder/ETSBinder.cpp
-  varbinder/varbinder.cpp
+  varbinder/binderTypes.cpp
+  varbinder/binder.cpp
+  varbinder/binderCore.cpp
   varbinder/recordTable.cpp
   varbinder/scope.cpp
   varbinder/variable.cpp
@@ -286,11 +283,10 @@ set(ES2PANDA_LIB_SRC
   compiler/core/regAllocator.cpp
   compiler/core/regScope.cpp
   compiler/core/regSpiller.cpp
-  compiler/core/ETSCompiler.cpp
-  compiler/core/ETSCompilerUnrechable.cpp
-  compiler/core/ETSemitter.cpp
-  compiler/core/ETSGen.cpp
-  compiler/core/ETSfunction.cpp
+  compiler/core/astCompiler.cpp
+  compiler/core/emitterRecords.cpp
+  compiler/core/codeGenExpressions.cpp
+  compiler/core/functionCompiler.cpp
   compiler/core/targetTypeContext.cpp
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
@@ -427,8 +423,8 @@ set(ES2PANDA_LIB_SRC
   ir/statements/blockStatement.cpp
   ir/statements/breakStatement.cpp
   ir/statements/classDeclaration.cpp
-  ir/ets/etsStructDeclaration.cpp
-  ir/ets/etsReExportDeclaration.cpp
+  ir/ets/structDeclaration.cpp
+  ir/ets/reExportDeclaration.cpp
   ir/statements/continueStatement.cpp
   ir/statements/doWhileStatement.cpp
   ir/statements/emptyStatement.cpp
@@ -439,7 +435,6 @@ set(ES2PANDA_LIB_SRC
   ir/statements/functionDeclaration.cpp
   ir/statements/ifStatement.cpp
   ir/statements/labelledStatement.cpp
-  ir/statements/loopStatement.cpp
   ir/statements/returnStatement.cpp
   ir/statements/switchCaseStatement.cpp
   ir/statements/switchStatement.cpp
@@ -448,27 +443,27 @@ set(ES2PANDA_LIB_SRC
   ir/statements/variableDeclaration.cpp
   ir/statements/variableDeclarator.cpp
   ir/statements/whileStatement.cpp
-  ir/ets/etsClassLiteral.cpp
-  ir/ets/etsDestructuring.cpp
-  ir/ets/etsIntrinsicNode.cpp
-  ir/ets/etsFunctionType.cpp
-  ir/ets/etsGenericInstantiatedNode.cpp
-  ir/ets/etsIntrinsicNode.cpp
-  ir/ets/etsKeyofType.cpp
-  ir/ets/etsNewArrayInstanceExpression.cpp
-  ir/ets/etsNewClassInstanceExpression.cpp
-  ir/ets/etsNewMultiDimArrayInstanceExpression.cpp
-  ir/ets/etsPackageDeclaration.cpp
-  ir/ets/etsParameterExpression.cpp
-  ir/ets/etsPrimitiveType.cpp
-  ir/ets/etsNonNullishTypeNode.cpp
-  ir/ets/etsNullishTypes.cpp
-  ir/ets/etsModule.cpp
-  ir/ets/etsStringLiteralType.cpp
-  ir/ets/etsTuple.cpp
-  ir/ets/etsTypeReference.cpp
-  ir/ets/etsTypeReferencePart.cpp
-  ir/ets/etsUnionType.cpp
+  ir/ets/classLiteral.cpp
+  ir/ets/destructuring.cpp
+  ir/ets/intrinsicNode.cpp
+  ir/ets/functionType.cpp
+  ir/ets/genericInstantiatedNode.cpp
+  ir/ets/intrinsicNode.cpp
+  ir/ets/keyofType.cpp
+  ir/ets/newArrayInstanceExpression.cpp
+  ir/ets/newClassInstanceExpression.cpp
+  ir/ets/newMultiDimArrayInstanceExpression.cpp
+  ir/ets/packageDeclaration.cpp
+  ir/ets/parameterExpression.cpp
+  ir/ets/primitiveType.cpp
+  ir/ets/nonNullishTypeNode.cpp
+  ir/ets/nullishTypes.cpp
+  ir/ets/module.cpp
+  ir/ets/stringLiteralType.cpp
+  ir/ets/tuple.cpp
+  ir/ets/typeReference.cpp
+  ir/ets/typeReferencePart.cpp
+  ir/ets/unionType.cpp
   ir/ts/tsArrayType.cpp
   ir/ts/tsAsExpression.cpp
   ir/ts/tsClassImplements.cpp
@@ -489,36 +484,35 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsTypeParameterInstantiation.cpp
   lexer/keywordsUtil.cpp
   lexer/lexer.cpp
-  lexer/ETSLexer.cpp
+  lexer/lexerTokens.cpp
   lexer/token/number.cpp
   lexer/token/sourceLocation.cpp
   lexer/token/token.cpp
   parser/context/parserContext.cpp
   parser/expressionParser.cpp
-  parser/parserImpl.cpp
-  parser/ETSFormattedParser.cpp
-  parser/ETSparser.cpp
-  parser/ETSparserAnnotations.cpp
-  parser/ETSparserClasses.cpp
-  parser/ETSparserEnums.cpp
-  parser/ETSparserExpressions.cpp
-  parser/ETSparserNamespaces.cpp
-  parser/ETSparserStatements.cpp
-  parser/ETSparserTypes.cpp
-  parser/ETSNolintParser.cpp
-  parser/TypedParser.cpp
+  parser/parserCore.cpp
+  parser/formattedParser.cpp
+  parser/parser.cpp
+  parser/parserAnnotations.cpp
+  parser/parserClasses.cpp
+  parser/parserEnums.cpp
+  parser/parserExpressions.cpp
+  parser/parserNamespaces.cpp
+  parser/parserStatements.cpp
+  parser/parserTypes.cpp
+  parser/nolintParser.cpp
+  parser/parserTypeGrammar.cpp
   parser/program/ImportCache.cpp
   parser/program/program.cpp
   parser/statementParser.cpp
   public/public.cpp
   checker/checker.cpp
   checker/checkerContext.cpp
-  checker/ETSAnalyzer.cpp
-  checker/ETSAnalyzerHelpers.cpp
-  checker/ETSAnalyzerUnreachable.cpp
-  checker/ETSchecker.cpp
+  checker/semanticAnalyzer.cpp
+  checker/semanticAnalyzerHelpers.cpp
+  checker/checkerTypes.cpp
   checker/ets/aliveAnalyzer.cpp
-  checker/ets/etsWarningAnalyzer.cpp
+  checker/ets/warningAnalyzer.cpp
   checker/ets/arithmetic.cpp
   checker/ets/assignAnalyzer.cpp
   checker/ets/baseAnalyzer.cpp
@@ -546,29 +540,29 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/intType.cpp
   checker/types/ets/longType.cpp
   checker/types/ets/shortType.cpp
-  checker/types/ets/etsAnyType.cpp
-  checker/types/ets/etsArrayType.cpp
-  checker/types/ets/etsBooleanType.cpp
-  checker/types/ets/etsEnumType.cpp
-  checker/types/ets/etsExtensionFuncHelperType.cpp
-  checker/types/ets/etsFunctionType.cpp
-  checker/types/ets/etsNonNullishType.cpp
-  checker/types/ets/etsNeverType.cpp
-  checker/types/ets/etsReadonlyType.cpp
-  checker/types/ets/etsResizableArrayType.cpp
-  checker/types/ets/etsNullishTypes.cpp
-  checker/types/ets/etsObjectType.cpp
-  checker/types/ets/etsStringType.cpp
-  checker/types/ets/etsBigIntType.cpp
-  checker/types/ets/etsTupleType.cpp
-  checker/types/ets/etsTypeAliasType.cpp
-  checker/types/ets/etsTypeParameter.cpp
-  checker/types/ets/etsPartialTypeParameter.cpp
-  checker/types/ets/etsReturnTypeUtilityType.cpp
-  checker/types/ets/etsAwaitedType.cpp
-  checker/types/ets/etsUnionType.cpp
-  checker/types/ets/etsVoidType.cpp
-  checker/types/ets/etsWildcardType.cpp
+  checker/types/ets/anyType.cpp
+  checker/types/ets/arrayType.cpp
+  checker/types/ets/booleanType.cpp
+  checker/types/ets/enumType.cpp
+  checker/types/ets/extensionFuncHelperType.cpp
+  checker/types/ets/functionType.cpp
+  checker/types/ets/nonNullishType.cpp
+  checker/types/ets/neverType.cpp
+  checker/types/ets/readonlyType.cpp
+  checker/types/ets/resizableArrayType.cpp
+  checker/types/ets/nullishTypes.cpp
+  checker/types/ets/objectType.cpp
+  checker/types/ets/stringType.cpp
+  checker/types/ets/bigIntType.cpp
+  checker/types/ets/tupleType.cpp
+  checker/types/ets/typeAliasType.cpp
+  checker/types/ets/typeParameter.cpp
+  checker/types/ets/partialTypeParameter.cpp
+  checker/types/ets/returnTypeUtilityType.cpp
+  checker/types/ets/awaitedType.cpp
+  checker/types/ets/unionType.cpp
+  checker/types/ets/voidType.cpp
+  checker/types/ets/wildcardType.cpp
   util/arktsconfig.cpp
   util/dtoa_helper.cpp
   util/diagnostic.cpp
@@ -634,7 +628,7 @@ if(ES2PANDA_ENABLE_PCH AND NOT PANDA_USE_PREBUILT_TARGETS)
       PRIVATE
           util/ustring.h
           ir/astNode.h
-          compiler/core/ETSGen.h
+          compiler/core/codeGen.h
           public/public.h
   )
 endif()

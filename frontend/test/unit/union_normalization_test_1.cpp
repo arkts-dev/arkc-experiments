@@ -17,12 +17,12 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 
-#include "checker/ETSAnalyzer.h"
-#include "checker/ETSchecker.h"
+#include "checker/SemanticAnalyzer.h"
+#include "checker/checker.h"
 #include "compiler/core/compilerImpl.h"
-#include "compiler/core/ETSCompiler.h"
-#include "compiler/core/ETSemitter.h"
-#include "compiler/core/ETSGen.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/lowering/phase.h"
 #include "es2panda.h"
@@ -30,7 +30,7 @@
 #include "public/public.h"
 #include "util/arktsconfig.h"
 #include "util/generateBin.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "test/utils/panda_executable_path_getter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "test/unit/union_normalisation_test.h"
@@ -48,16 +48,16 @@ TEST_F(UnionNormalizationTest, UnionWithObject)
 
     std::vector<checker::Type *> unionConstituents;
     unionConstituents.emplace_back(checker->GlobalIntBuiltinType());
-    unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalETSObjectType());
-    unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalETSStringBuiltinType());
+    unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalObjectType());
+    unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalStringBuiltinType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const un = checker->CreateETSUnionType(std::move(unionConstituents));
-    ASSERT_TRUE(un->IsETSUnionType());
-    auto *const normalizedType = un->AsETSUnionType()->NormalizedType();
+    auto *const un = checker->CreateUnionType(std::move(unionConstituents));
+    ASSERT_TRUE(un->IsUnionType());
+    auto *const normalizedType = un->AsUnionType()->NormalizedType();
     ASSERT_NE(normalizedType, nullptr);
-    ASSERT_TRUE(normalizedType->IsETSObjectType());
-    ASSERT_EQ(normalizedType, checker->GlobalETSObjectType());
+    ASSERT_TRUE(normalizedType->IsObjectType());
+    ASSERT_EQ(normalizedType, checker->GlobalObjectType());
 }
 
 TEST_F(UnionNormalizationTest, UnionWithIdenticalTypes1)
@@ -68,7 +68,7 @@ TEST_F(UnionNormalizationTest, UnionWithIdenticalTypes1)
     auto program = Program();
     ASSERT(program);
 
-    auto *const baseType = FindClassType(program->VarBinder()->AsETSBinder(), "Base");
+    auto *const baseType = FindClassType(program->Binder(), "Base");
     ASSERT_NE(baseType, nullptr);
 
     auto checker = Checker();
@@ -77,18 +77,18 @@ TEST_F(UnionNormalizationTest, UnionWithIdenticalTypes1)
     std::vector<checker::Type *> unionConstituents;
     unionConstituents.emplace_back(checker->GlobalDoubleBuiltinType());
     unionConstituents.emplace_back(baseType);
-    unionConstituents.emplace_back(checker->GlobalBuiltinETSStringType());
+    unionConstituents.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents.emplace_back(checker->GlobalDoubleBuiltinType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType = checker->CreateETSUnionType(std::move(unionConstituents));
+    auto *const normalizedType = checker->CreateUnionType(std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
-    ASSERT_TRUE(normalizedType->IsETSUnionType());
-    auto *const unionType = normalizedType->AsETSUnionType();
+    ASSERT_TRUE(normalizedType->IsUnionType());
+    auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE3);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), baseType);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX2), checker->GlobalBuiltinETSStringType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX2), checker->GlobalBuiltinStringType());
 }
 
 TEST_F(UnionNormalizationTest, DISABLED_UnionWithIdenticalTypes2)
@@ -99,7 +99,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithIdenticalTypes2)
     auto program = Program();
     ASSERT(program);
 
-    auto *const baseType = FindClassType(program->VarBinder()->AsETSBinder(), "Base");
+    auto *const baseType = FindClassType(program->Binder(), "Base");
     ASSERT_NE(baseType, nullptr);
 
     auto checker = Checker();
@@ -114,10 +114,10 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithIdenticalTypes2)
     unionConstituents.emplace_back(checker->GlobalDoubleType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType = checker->CreateETSUnionType(std::move(unionConstituents));
+    auto *const normalizedType = checker->CreateUnionType(std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
-    ASSERT_TRUE(normalizedType->IsETSUnionType());
-    auto *const unionType = normalizedType->AsETSUnionType();
+    ASSERT_TRUE(normalizedType->IsUnionType());
+    auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), baseType);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
@@ -132,18 +132,18 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric1)
     ASSERT(checker);
 
     std::vector<checker::Type *> unionConstituents;
-    unionConstituents.emplace_back(checker->GlobalETSBooleanType());
+    unionConstituents.emplace_back(checker->GlobalBooleanType());
     unionConstituents.emplace_back(checker->GlobalIntType());
     unionConstituents.emplace_back(checker->GlobalDoubleType());
     unionConstituents.emplace_back(checker->GlobalShortType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType = checker->CreateETSUnionType(std::move(unionConstituents));
+    auto *const normalizedType = checker->CreateUnionType(std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
-    ASSERT_TRUE(normalizedType->IsETSUnionType());
-    auto *const unionType = normalizedType->AsETSUnionType();
+    ASSERT_TRUE(normalizedType->IsUnionType());
+    auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType());
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
 }
 
@@ -155,26 +155,26 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric2)
     auto program = Program();
     ASSERT(program);
 
-    auto *const baseType = FindClassType(program->VarBinder()->AsETSBinder(), "Base");
+    auto *const baseType = FindClassType(program->Binder(), "Base");
     ASSERT_NE(baseType, nullptr);
 
     auto checker = Checker();
     ASSERT(checker);
 
     std::vector<checker::Type *> unionConstituents;
-    unionConstituents.emplace_back(checker->GlobalBuiltinETSStringType());
+    unionConstituents.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents.emplace_back(checker->GlobalIntType());
     unionConstituents.emplace_back(baseType);
     unionConstituents.emplace_back(checker->GlobalDoubleType());
     unionConstituents.emplace_back(checker->GlobalShortType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType = checker->CreateETSUnionType(std::move(unionConstituents));
+    auto *const normalizedType = checker->CreateUnionType(std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
-    ASSERT_TRUE(normalizedType->IsETSUnionType());
-    auto *const unionType = normalizedType->AsETSUnionType();
+    ASSERT_TRUE(normalizedType->IsUnionType());
+    auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE3);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GlobalBuiltinETSStringType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GlobalBuiltinStringType());
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), baseType);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX2), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
 }

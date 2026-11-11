@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_UTIL_H
 #define ES2PANDA_COMPILER_LOWERING_UTIL_H
 
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -30,7 +30,7 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node);
 bool HasGlobalClassParent(const ir::AstNode *node);
 varbinder::Scope *NearestScope(const ir::AstNode *ast);
 std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, varbinder::Scope *findFrom);
-checker::ETSObjectType const *ContainingClass(const ir::AstNode *ast);
+checker::ObjectType const *ContainingClass(const ir::AstNode *ast);
 ir::Identifier *Gensym(ArenaAllocator *allocator);
 util::UString GenName(ArenaAllocator *allocator);
 [[nodiscard]] std::string GenName();
@@ -41,10 +41,9 @@ void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &ran
 [[nodiscard]] bool IsSyntheticIdentifier(const ir::AstNode *node) noexcept;
 
 // Rerun varbinder on the node.
-varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, ir::AstNode *node);
+varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinder, ir::AstNode *node);
 // Rerun varbinder and checker on the node.
-void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
-             ir::AstNode *node);
+void Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node);
 
 // NOTE: used to get the declaration from identifier in Plugin API
 ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node);
@@ -53,10 +52,10 @@ std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node);
 // NOTE: used to get the license string from the input root node.
 
 // Note: run varbinder on the new node generated in lowering phases
-void BindLoweredNode(varbinder::ETSBinder *varBinder, ir::AstNode *node);
+void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node);
 
 // Note: run varbinder and checker on the new node generated in lowering phases
-void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node);
+void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node);
 
 bool IsAnonymousClassType(const checker::Type *type);
 bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node);

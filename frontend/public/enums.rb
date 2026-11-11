@@ -13,6 +13,7 @@
 
 require 'delegate'
 require 'ostruct'
+require_relative 'compat_names.rb'
 
 module Enums
   class EnumData < SimpleDelegator
@@ -62,7 +63,7 @@ module Enums
     end
 
     def name_to_upper_snake
-      dig(:name)&.gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2')
+      SourceNames.public_name(dig(:name))&.gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2')
                         &.gsub(/([a-z\d])([A-Z])/, '\1_\2')
                         &.upcase
     end

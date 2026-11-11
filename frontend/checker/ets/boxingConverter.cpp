@@ -14,19 +14,19 @@
  */
 
 #include "boxingConverter.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "util/helpers.h"
 #include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {
 
-Type *BoxingConverter::Convert(ETSChecker const *checker, Type const *source)
+Type *BoxingConverter::Convert(Checker const *checker, Type const *source)
 {
     auto typeHolder = checker->GetGlobalTypesHolder();
 
-    switch (checker::ETSChecker::TypeKind(source)) {
-        case checker::TypeFlag::ETS_BOOLEAN:
-            return typeHolder->GlobalETSBooleanBuiltinType();
+    switch (checker::Checker::TypeKind(source)) {
+        case checker::TypeFlag::BOOLEAN:
+            return typeHolder->GlobalBooleanBuiltinType();
         case checker::TypeFlag::BYTE:
             return typeHolder->GlobalByteBuiltinType();
         case checker::TypeFlag::SHORT:
@@ -41,8 +41,8 @@ Type *BoxingConverter::Convert(ETSChecker const *checker, Type const *source)
             return typeHolder->GlobalFloatBuiltinType();
         case checker::TypeFlag::DOUBLE:
             return typeHolder->GlobalDoubleBuiltinType();
-        case checker::TypeFlag::ETS_VOID:
-            return typeHolder->GlobalETSUndefinedType();
+        case checker::TypeFlag::VOID:
+            return typeHolder->GlobalUndefinedType();
         default:
             ES2PANDA_UNREACHABLE();
     }

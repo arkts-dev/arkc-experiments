@@ -33,16 +33,14 @@ namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
-namespace ark::es2panda::public_lib {
-struct Context;
-}  // namespace ark::es2panda::public_lib
+  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::compiler {
-class ETSGen;
+class CodeGen;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::checker {
-class ETSChecker;
+class Checker;
 class Type;
 class VerifiedType;
 }  // namespace ark::es2panda::checker
@@ -735,8 +733,8 @@ public:
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
-    virtual void Compile([[maybe_unused]] compiler::ETSGen *etsg) const {};
-    virtual checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) = 0;
+    void Compile(compiler::CodeGen *etsg) const;
+    checker::VerifiedType Check(checker::Checker *checker);
 
     void SetTransformedNode(std::string_view transformationName, AstNode *transformedNode);
 
@@ -864,7 +862,7 @@ private:
  * This class is a wrapper for vector and ensures that vector does not invalidate iterators during iteration.
  */
 template <typename T>
-class VectorIterationGuard {
+class VectorIterationGuard final {
 public:
     using ValueType = typename T::value_type;
     static_assert(std::is_same_v<std::remove_const_t<T>, ArenaVector<ValueType>>);
@@ -907,9 +905,9 @@ struct Node2Enum;
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define REGISTER_MAPPING(nodeType, className)                                                          \
     template <>                                                                                        \
-    struct Node2Enum<ir::className> {                                                                  \
+    struct Node2Enum<ir::className> final {                                                                  \
         static inline auto ENUM = ir::AstNodeType::nodeType; /* CC-OFF(G.PRE.02) qualified name part*/ \
-    };                                                       // CC-OFF(G.PRE.09) code gen
+    };  // CC-OFF(G.PRE.09) code gen
 AST_NODE_MAPPING(REGISTER_MAPPING)
 #undef REGISTER_MAPPING
 
@@ -917,9 +915,9 @@ AST_NODE_MAPPING(REGISTER_MAPPING)
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define REGISTER_MAPPING(nodeType1, nodeType2, baseClass, reinterpretClass)                             \
     template <>                                                                                         \
-    struct Node2Enum<ir::baseClass> {                                                                   \
+    struct Node2Enum<ir::baseClass> final {                                                                   \
         static inline auto ENUM = ir::AstNodeType::nodeType1; /* CC-OFF(G.PRE.02) qualified name part*/ \
-    };                                                        // CC-OFF(G.PRE.09) code gen
+    };  // CC-OFF(G.PRE.09) code gen
 AST_NODE_REINTERPRET_MAPPING(REGISTER_MAPPING)
 #undef REGISTER_MAPPING
 

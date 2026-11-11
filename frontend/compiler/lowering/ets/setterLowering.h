@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class SetterLowering : public PhaseForProgramsToBeEmitted {
+class SetterLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

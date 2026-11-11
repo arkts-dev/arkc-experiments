@@ -27,9 +27,9 @@ using AstNodePtr = ir::AstNode *;
 
 static ir::AstNode *ConvertExponentiation(ir::BinaryExpression *binaryExpr, public_lib::Context *ctx)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
-    auto *varbinder = checker->VarBinder()->AsETSBinder();
+    auto *checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
+    auto *varbinder = checker->Binder();
 
     std::string const str = "Math.pow(@@E1, @@E2)";
     auto *parent = binaryExpr->Parent();
@@ -55,7 +55,7 @@ bool BinaryExpressionLowering::PerformForProgram(parser::Program *program)
                 ir::BinaryExpression *binaryExpr = ast->AsBinaryExpression();
                 auto *left = binaryExpr->Left();
                 bool leftIsBigInt =
-                    (left->TsType() != nullptr && left->TsType()->IsETSBigIntType()) || left->IsBigIntLiteral();
+                    (left->TsType() != nullptr && left->TsType()->IsBigIntType()) || left->IsBigIntLiteral();
                 if (binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXPONENTIATION && !leftIsBigInt) {
                     return ConvertExponentiation(binaryExpr, ctx);
                 }

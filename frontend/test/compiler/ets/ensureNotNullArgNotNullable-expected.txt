@@ -20,12 +20,12 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSUnionType",
+        "type": "UnionType",
         "types": [
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Long",
@@ -69,7 +69,7 @@
             }
           },
           {
-            "type": "ETSNullType",
+            "type": "NullType",
             "loc": {
               "start": {
                 "line": 16,
@@ -180,14 +180,14 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "t",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "tmp",
@@ -258,7 +258,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -423,7 +423,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 22,

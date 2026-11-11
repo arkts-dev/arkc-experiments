@@ -20,7 +20,7 @@
 #include "util/ustring.h"
 
 namespace ark::es2panda::ir {
-class ValidationInfo {
+class ValidationInfo final {
 public:
     ValidationInfo() noexcept = default;
     ValidationInfo(util::StringView m, lexer::SourcePosition p) noexcept : msg(m), pos(p) {}

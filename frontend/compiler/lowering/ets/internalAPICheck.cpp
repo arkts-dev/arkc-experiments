@@ -18,15 +18,15 @@
 #include "ir/expression.h"
 #include "internalAPICheck.h"
 #include "checker/types/signature.h"
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/functionDeclaration.h"
@@ -39,7 +39,7 @@ namespace ark::es2panda::compiler {
 constexpr std::string_view ACCESS_RESTRICTION_ANNOTATION = "arkruntime.annotation.AccessRestriction";
 constexpr std::string_view ACCESS_RESTRICTION_MODULES = "modules";
 
-struct RestrictionInfo {
+struct RestrictionInfo final {
     std::string annotationName;
     std::vector<std::string> modules;
 };
@@ -103,12 +103,12 @@ static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(ir::Annotat
         }
 
         auto *leftVar = left->AsIdentifier()->Variable();
-        if (leftVar == nullptr || leftVar->TsType() == nullptr || !leftVar->TsType()->IsETSObjectType()) {
+        if (leftVar == nullptr || leftVar->TsType() == nullptr || !leftVar->TsType()->IsObjectType()) {
             return nullptr;
         }
 
-        baseVar = leftVar->TsType()->AsETSObjectType()->GetProperty(baseName->Name(),
-                                                                    checker::PropertySearchFlags::SEARCH_DECL);
+        baseVar =
+            leftVar->TsType()->AsObjectType()->GetProperty(baseName->Name(), checker::PropertySearchFlags::SEARCH_DECL);
         if (baseVar == nullptr) {
             return nullptr;
         }
@@ -231,8 +231,8 @@ static RestrictionInfo const *GetAppliedRestriction(ir::AstNode const *declNode,
 
 static lexer::SourcePosition GetReportPosition(ir::AstNode const *useSite)
 {
-    if (useSite->IsETSNewClassInstanceExpression()) {
-        auto *typeRef = useSite->AsETSNewClassInstanceExpression()->GetTypeRef();
+    if (useSite->IsNewClassInstanceExpression()) {
+        auto *typeRef = useSite->AsNewClassInstanceExpression()->GetTypeRef();
         if (typeRef != nullptr) {
             return typeRef->Start();
         }
@@ -278,7 +278,7 @@ static std::string GetRestrictedEntityName(ir::AstNode const *declNode)
     return std::string {};
 }
 
-static void LogRestrictedUse(checker::ETSChecker *checker, ir::AstNode const *useSite, ir::AstNode const *declNode,
+static void LogRestrictedUse(checker::Checker *checker, ir::AstNode const *useSite, ir::AstNode const *declNode,
                              RestrictionInfo const &info)
 {
     checker->LogError(diagnostic::ARKRUNTIME_INTERNAL_API_ACCESS,
@@ -320,7 +320,7 @@ static bool IsDeclarationNameReference(ir::AstNode const *node)
     return false;
 }
 
-static void CheckTypeReference(checker::ETSChecker *checker, std::string_view moduleName, ir::AstNode const *node,
+static void CheckTypeReference(checker::Checker *checker, std::string_view moduleName, ir::AstNode const *node,
                                checker::Type const *type, RestrictionCache &cache)
 {
     if (type == nullptr || IsDeclarationNameReference(node)) {
@@ -336,8 +336,8 @@ static void CheckTypeReference(checker::ETSChecker *checker, std::string_view mo
         return;
     }
 
-    if (type->IsETSObjectType()) {
-        auto *declNode = type->AsETSObjectType()->GetDeclNode();
+    if (type->IsObjectType()) {
+        auto *declNode = type->AsObjectType()->GetDeclNode();
         auto *info = declNode != nullptr ? GetAppliedRestriction(declNode, node, moduleName, cache) : nullptr;
         if (info != nullptr) {
             LogRestrictedUse(checker, node, declNode, *info);
@@ -345,7 +345,7 @@ static void CheckTypeReference(checker::ETSChecker *checker, std::string_view mo
     }
 }
 
-static void CheckResolvedVariable(checker::ETSChecker *checker, std::string_view moduleName, ir::AstNode const *useSite,
+static void CheckResolvedVariable(checker::Checker *checker, std::string_view moduleName, ir::AstNode const *useSite,
                                   varbinder::Variable const *var, RestrictionCache &cache)
 {
     if (var == nullptr || var->Declaration() == nullptr || IsDeclarationNameReference(useSite)) {
@@ -367,9 +367,8 @@ static void CheckResolvedVariable(checker::ETSChecker *checker, std::string_view
     }
 }
 
-static void CheckResolvedSignature(checker::ETSChecker *checker, std::string_view moduleName,
-                                   ir::AstNode const *useSite, checker::Signature const *signature,
-                                   RestrictionCache &cache)
+static void CheckResolvedSignature(checker::Checker *checker, std::string_view moduleName, ir::AstNode const *useSite,
+                                   checker::Signature const *signature, RestrictionCache &cache)
 {
     if (signature == nullptr || !signature->HasFunction()) {
         return;
@@ -384,7 +383,7 @@ static void CheckResolvedSignature(checker::ETSChecker *checker, std::string_vie
 
 static void EnforceChecks(public_lib::Context *ctx, parser::Program *program)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto moduleName = std::string {program->ModuleName()};
     if (moduleName.empty()) {
         moduleName = program->RelativeFilePath(ctx);
@@ -398,8 +397,8 @@ static void EnforceChecks(public_lib::Context *ctx, parser::Program *program)
                 CheckResolvedVariable(checker, moduleName, node, ident->Variable(), cache);
                 CheckTypeReference(checker, moduleName, node, ident->Variable()->TsType(), cache);
             }
-        } else if (node->IsETSTypeReference()) {
-            CheckTypeReference(checker, moduleName, node, node->AsETSTypeReference()->TsType(), cache);
+        } else if (node->IsTypeReference()) {
+            CheckTypeReference(checker, moduleName, node, node->AsTypeReference()->TsType(), cache);
         } else if (node->IsMemberExpression()) {
             auto *memberExpr = node->AsMemberExpression();
             if (memberExpr->PropVar() != nullptr) {
@@ -407,9 +406,8 @@ static void EnforceChecks(public_lib::Context *ctx, parser::Program *program)
             }
         } else if (node->IsCallExpression()) {
             CheckResolvedSignature(checker, moduleName, node, node->AsCallExpression()->Signature(), cache);
-        } else if (node->IsETSNewClassInstanceExpression()) {
-            CheckResolvedSignature(checker, moduleName, node, node->AsETSNewClassInstanceExpression()->Signature(),
-                                   cache);
+        } else if (node->IsNewClassInstanceExpression()) {
+            CheckResolvedSignature(checker, moduleName, node, node->AsNewClassInstanceExpression()->Signature(), cache);
         }
     });
 }

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class PromiseVoidInferencePhase : public PhaseForProgramsToBeEmitted {
+class PromiseVoidInferencePhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

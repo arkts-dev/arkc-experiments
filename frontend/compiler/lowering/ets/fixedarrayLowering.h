@@ -17,14 +17,14 @@
 #define ES2PANDA_COMPILER_LOWERING_FIXEDARRAY_LOWERING_H
 
 #include "compiler/lowering/phase.h"
-#include "parser/ETSparser.h"
-#include "varbinder/ETSBinder.h"
+#include "parser/parser.h"
+#include "varbinder/binder.h"
 #include "ir/astNode.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 
 namespace ark::es2panda::compiler {
 
-class FixedArrayLowering : public PhaseForProgramsToBeEmitted {  // #22952: could be a PhaseForDeclarations
+class FixedArrayLowering final : public PhaseForProgramsToBeEmitted {  // #22952: could be a PhaseForDeclarations
 public:
     std::string_view Name() const override
     {

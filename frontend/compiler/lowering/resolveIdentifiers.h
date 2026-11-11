@@ -19,7 +19,7 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
-class ResolveIdentifiers : public Phase {
+class ResolveIdentifiers final : public Phase {
 public:
     void Setup() override;
 

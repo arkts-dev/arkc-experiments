@@ -25,7 +25,7 @@ static void MergeExternalFilesIntoCompiledProgram(parser::PackageProgram *const 
     ES2PANDA_ASSERT(package->Ast()->Statements().empty());
     for (auto *const extProg : package->GetUnmergedPackagePrograms()) {
         for (auto *const stmt : extProg->Ast()->Statements()) {
-            if (stmt->IsETSPackageDeclaration()) {
+            if (stmt->IsPackageDeclaration()) {
                 continue;
             }
 
@@ -45,7 +45,7 @@ static void ValidateImportDeclarationsSourcePath(const public_lib::Context *cons
 {
     for (const auto *const stmt : importDeclarations) {
         auto *importManager = ctx->parser->GetImportPathManager();
-        auto *referencedProg = importManager->SearchResolved(stmt->AsETSImportDeclaration()->ImportInfo());
+        auto *referencedProg = importManager->SearchResolved(stmt->AsResolvedImportDeclaration()->ImportInfo());
         const bool doesImportFromPackage =
             (referencedProg != nullptr) && (referencedProg->ModuleName() == package->ModuleName());
         if (doesImportFromPackage) {
@@ -63,7 +63,7 @@ static void ValidateNoImportComesFromSamePackage(const public_lib::Context *cons
         std::vector<const ir::Statement *> importDeclarations {};
         const auto &progStatements = package->Ast()->Statements();
         std::copy_if(progStatements.begin(), progStatements.end(), std::back_inserter(importDeclarations),
-                     [](const ir::Statement *const stmt) { return stmt->IsETSImportDeclaration(); });
+                     [](const ir::Statement *const stmt) { return stmt->IsResolvedImportDeclaration(); });
 
         // Validate if all import declaration refers to a path outside of the package module
         ValidateImportDeclarationsSourcePath(ctx, package, importDeclarations);

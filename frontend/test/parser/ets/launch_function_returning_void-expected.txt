@@ -265,9 +265,9 @@
                             "type": "Identifier",
                             "name": "r",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "Promise",
@@ -288,7 +288,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSPrimitiveType",
+                                      "type": "PrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 21,

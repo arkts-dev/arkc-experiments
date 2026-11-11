@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ArrayForOfLowering : public PhaseForProgramsToBeEmitted {
+class ArrayForOfLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;

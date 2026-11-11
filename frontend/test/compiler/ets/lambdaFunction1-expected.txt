@@ -71,7 +71,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 30,
@@ -267,12 +267,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 34,
@@ -313,12 +313,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "b",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 34,
@@ -360,7 +360,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 34,
@@ -487,15 +487,15 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSFunctionType",
+              "type": "FunctionType",
               "params": [
                 {
-                  "type": "ETSParameterExpression",
+                  "type": "ParameterExpression",
                   "name": {
                     "type": "Identifier",
                     "name": "a",
                     "typeAnnotation": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 34,
@@ -536,12 +536,12 @@
                   }
                 },
                 {
-                  "type": "ETSParameterExpression",
+                  "type": "ParameterExpression",
                   "name": {
                     "type": "Identifier",
                     "name": "b",
                     "typeAnnotation": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 34,
@@ -583,7 +583,7 @@
                 }
               ],
               "returnType": {
-                "type": "ETSPrimitiveType",
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 34,
@@ -800,7 +800,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 16,
@@ -853,10 +853,10 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSFunctionType",
+              "type": "FunctionType",
               "params": [],
               "returnType": {
-                "type": "ETSPrimitiveType",
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 18,
@@ -945,20 +945,20 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a",
                       "typeAnnotation": {
-                        "type": "ETSFunctionType",
+                        "type": "FunctionType",
                         "params": [
                           {
-                            "type": "ETSParameterExpression",
+                            "type": "ParameterExpression",
                             "name": {
                               "type": "Identifier",
                               "name": "a",
                               "typeAnnotation": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -999,12 +999,12 @@
                             }
                           },
                           {
-                            "type": "ETSParameterExpression",
+                            "type": "ParameterExpression",
                             "name": {
                               "type": "Identifier",
                               "name": "b",
                               "typeAnnotation": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -1046,7 +1046,7 @@
                           }
                         ],
                         "returnType": {
-                          "type": "ETSPrimitiveType",
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -1101,7 +1101,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1414,7 +1414,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 39,
@@ -1453,11 +1453,11 @@
                             }
                           },
                           "init": {
-                            "type": "ETSNewClassInstanceExpression",
+                            "type": "NewClassInstanceExpression",
                             "typeReference": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "A",

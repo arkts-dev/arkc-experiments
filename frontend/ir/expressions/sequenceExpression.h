@@ -19,9 +19,9 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::ir {
-class SequenceExpression : public Expression {
+class SequenceExpression final : public Expression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     SequenceExpression() = delete;
@@ -53,8 +53,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

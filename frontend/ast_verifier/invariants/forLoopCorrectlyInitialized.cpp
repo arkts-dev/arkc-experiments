@@ -41,7 +41,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 {
     auto const *left = ast->AsForInStatement()->Left();
     if (left == nullptr) {
-        AddCheckMessage("NULL FOR-IN-LEFT", *ast);
+        AddCheckMessage("NULL_TYPE FOR-IN-LEFT", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
@@ -57,7 +57,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 {
     auto const *left = ast->AsForOfStatement()->Left();
     if (left == nullptr) {
-        AddCheckMessage("NULL FOR-OF-LEFT", *ast);
+        AddCheckMessage("NULL_TYPE FOR-OF-LEFT", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
@@ -75,7 +75,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     if (test == nullptr) {
         auto const *body = ast->AsForUpdateStatement()->Body();
         if (body == nullptr) {
-            AddCheckMessage("NULL FOR-TEST AND FOR-BODY", *ast);
+            AddCheckMessage("NULL_TYPE FOR-TEST AND FOR-BODY", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
 
@@ -83,7 +83,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     }
 
     if (!test->IsExpression()) {
-        AddCheckMessage("NULL FOR VAR", *ast);
+        AddCheckMessage("NULL_TYPE FOR VAR", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/astNode.h"
@@ -29,11 +29,11 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "varbinder/variableFlags.h"
-#include "checker/types/ets/etsTupleType.h"
-#include "checker/ETSchecker.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::checker {
-void ETSChecker::ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType *obj, ir::Expression const *expr)
+void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, ir::Expression const *expr)
 {
     if ((Context().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
         return;
@@ -47,7 +47,7 @@ void ETSChecker::ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType 
         ES2PANDA_ASSERT(var->Declaration() != nullptr);
         ES2PANDA_ASSERT(var->Declaration()->Node()->Parent()->IsClassDefinition());
         auto *propDeclaringObjType =
-            var->Declaration()->Node()->Parent()->AsClassDefinition()->TsType()->AsETSObjectType();
+            var->Declaration()->Node()->Parent()->AsClassDefinition()->TsType()->AsObjectType();
         if ((Relation()->IsIdenticalTo(Context().ContainingClass(), propDeclaringObjType) ||
              Relation()->IsIdenticalTo(Context().ContainingClass()->GetOriginalBaseType(),
                                        propDeclaringObjType->GetOriginalBaseType())) &&
@@ -67,7 +67,7 @@ void ETSChecker::ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType 
     }
 }
 
-bool ETSChecker::IsStaticInvoke(ir::MemberExpression *const expr)
+bool Checker::IsStaticInvoke(ir::MemberExpression *const expr)
 {
     ir::Identifier *ident = nullptr;
     if (expr->Object()->IsIdentifier()) {
@@ -87,7 +87,7 @@ bool ETSChecker::IsStaticInvoke(ir::MemberExpression *const expr)
             (ident->Variable()->Declaration()->IsClassDecl() || ident->Variable()->Declaration()->IsImportDecl()));
 }
 
-void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type)
+void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type)
 {
     ir::CallExpression *callExpr = nullptr;
     if (ident->Parent()->IsMemberExpression() && IsStaticInvoke(ident->Parent()->AsMemberExpression())) {
@@ -137,10 +137,10 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
         ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
         std::ignore = TypeError(ident->Variable(), diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
     }
-    if (type->IsETSFunctionType()) {
+    if (type->IsFunctionType()) {
         return;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+
     if (TryTransformingToStaticInvoke(ident, type)) {
         return;
     }
@@ -148,23 +148,23 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
     std::ignore = TypeError(ident->Variable(), diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
 }
 
-void ETSChecker::ValidateNewClassInstanceIdentifier(ir::Identifier *const ident)
+void Checker::ValidateNewClassInstanceIdentifier(ir::Identifier *const ident)
 {
     auto const resolved = ident->Variable();
     ES2PANDA_ASSERT(resolved != nullptr);
 
-    if (ident->Parent()->AsETSNewClassInstanceExpression()->GetTypeRef() == ident &&
+    if (ident->Parent()->AsNewClassInstanceExpression()->GetTypeRef() == ident &&
         !resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) && !resolved->TsType()->IsTypeError()) {
         LogError(diagnostic::REF_INVALID, {ident->Name()}, ident->Start());
     }
 }
 
-void ETSChecker::ValidateMemberIdentifier(ir::Identifier *const ident)
+void Checker::ValidateMemberIdentifier(ir::Identifier *const ident)
 {
     auto const resolved = ident->Variable();
     // Handles Enum[enumVar] MemberExpression
     if (resolved->Declaration()->Node()->IsClassDefinition() &&
-        resolved->Declaration()->Node()->AsClassDefinition()->TsType()->IsETSEnumType() &&
+        resolved->Declaration()->Node()->AsClassDefinition()->TsType()->IsEnumType() &&
         ident->Parent()->AsMemberExpression()->HasMemberKind(ir::MemberExpressionKind::ELEMENT_ACCESS)) {
         return;
     }
@@ -176,7 +176,7 @@ void ETSChecker::ValidateMemberIdentifier(ir::Identifier *const ident)
     }
 }
 
-void ETSChecker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type)
+void Checker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type)
 {
     auto const resolved = ident->Variable();
     auto const resovledType = resolved->TsType();
@@ -193,14 +193,14 @@ void ETSChecker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type 
     }
 
     if (assignmentExpr->Right() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
-        !type->IsETSFunctionType() && resovledType != nullptr &&
+        !type->IsFunctionType() && resovledType != nullptr &&
         !resovledType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
         WrongContextErrorClassifyByType(ident);
         return;
     }
 }
 
-bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type)
+bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type)
 {
     auto const resolved = ident->Variable();
     const auto *const binaryExpr = ident->Parent()->AsBinaryExpression();
@@ -218,7 +218,7 @@ bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident,
     if (binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-        if ((resolved != nullptr) && (!resolved->Declaration()->PossibleTDZ() && !type->IsETSFunctionType())) {
+        if ((resolved != nullptr) && (!resolved->Declaration()->PossibleTDZ() && !type->IsFunctionType())) {
             WrongContextErrorClassifyByType(ident);
         }
         isFinished = true;
@@ -230,7 +230,7 @@ bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident,
     return isFinished;
 }
 
-void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
+void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
 {
     varbinder::Variable *const resolved = ident->Variable();
     if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationUsage()) {
@@ -238,17 +238,17 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     }
 
     auto *smartType = Context().GetSmartCast(resolved);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
     bool isValidResolved =
         resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !IsVariableGetterSetter(resolved) &&
-        !(resolvedType->IsETSFunctionType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
+        !(resolvedType->IsFunctionType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+
             ValidateCallExpressionIdentifier(ident, resolvedType);
             break;
-        case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION:
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION:
             ValidateNewClassInstanceIdentifier(ident);
             break;
         case ir::AstNodeType::MEMBER_EXPRESSION:
@@ -278,7 +278,7 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     }
 }
 
-void ETSChecker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Expression *expr)
+void Checker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Expression *expr)
 {
     if (IsVariableGetterSetter(variable) || IsInGeneratedSetterForReadonlyProperty()) {
         return;
@@ -316,8 +316,8 @@ void ETSChecker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir:
     }
 }
 
-void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *const typeAliasNode,
-                                                       const ir::TSTypeParameterInstantiation *const exactTypeParams)
+void Checker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *const typeAliasNode,
+                                                    const ir::TSTypeParameterInstantiation *const exactTypeParams)
 {
     static std::string_view const TRANSFORMATION_NAME = __func__;
 
@@ -328,7 +328,6 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
         return;
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const clonedNode = typeAliasNode->TypeAnnotation()->Clone(Allocator(), typeAliasNode);
 
     // Basic check, we really don't want to change the original type nodes, more precise checking should be made
@@ -342,11 +341,11 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
     clonedNode->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this, &checkTypealias, &exactTypeParams, typeAliasNode](ir::AstNode *const node) -> ir::AstNode * {
-            if (!node->IsETSTypeReference()) {
+            if (!node->IsTypeReference()) {
                 return node;
             }
 
-            const auto *const nodeIdent = node->AsETSTypeReference()->Part()->GetIdent();
+            const auto *const nodeIdent = node->AsTypeReference()->Part()->GetIdent();
 
             size_t typeParamIdx = 0;
             for (const auto *const typeParam : typeAliasNode->TypeParams()->Params()) {
@@ -368,12 +367,11 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
                 typeParamType = typeAliasNode->TypeParams()->Params().at(typeParamIdx)->DefaultType();
             }
 
-            if (!typeParamType->IsETSTypeReference()) {
+            if (!typeParamType->IsTypeReference()) {
                 checkTypealias = false;
                 return node;
             }
 
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             return typeParamType->Clone(Allocator(), nullptr);
         },
         TRANSFORMATION_NAME);
@@ -383,16 +381,15 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
     }
 }
 
-bool ETSChecker::IsArrayExprSizeValidForTuple(const ir::ArrayExpression *const arrayExpr,
-                                              const ETSTupleType *const tuple)
+bool Checker::IsArrayExprSizeValidForTuple(const ir::ArrayExpression *const arrayExpr, const TupleType *const tuple)
 {
     std::size_t size = 0;
 
     for (ir::Expression *const element : arrayExpr->Elements()) {
         if (element->IsSpreadElement()) {
             const Type *const argType = element->AsSpreadElement()->Argument()->Check(this);
-            if (argType->IsETSTupleType()) {
-                size += argType->AsETSTupleType()->GetTupleSize();
+            if (argType->IsTupleType()) {
+                size += argType->AsTupleType()->GetTupleSize();
                 continue;
             }
             LogError(diagnostic::INVALID_SPREAD_IN_TUPLE, {argType}, element->Start());

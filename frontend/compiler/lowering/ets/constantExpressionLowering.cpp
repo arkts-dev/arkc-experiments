@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/statements/expressionStatement.h"
@@ -21,11 +21,11 @@
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/etsNewArrayInstanceExpression.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
-#include "ir/ets/etsPrimitiveType.h"
-#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "ir/ets/primitiveType.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -49,7 +49,7 @@
 #include <cstdint>
 #include <limits>
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/types/typeError.h"
 #include "compiler/lowering/util.h"
 #include "ir/expression.h"
@@ -61,31 +61,31 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::PrimitiveType TryExtractPrimitiveType(ir::TypeNode *constraint);
+static ir::PrimitiveKind TryExtractPrimitiveType(ir::TypeNode *constraint);
 template <bool EXPLICIT = false>
 static bool CheckCastLiteral(util::DiagnosticEngine *de, ir::TypeNode *constraint, ir::Literal *literal);
 template <bool EXPLICIT>
 static bool CheckCastNumber(util::DiagnosticEngine *de, ir::TypeNode *constraint, lexer::Number &number);
 
-static ir::PrimitiveType GetPrimitiveType(const lexer::Number &number)
+static ir::PrimitiveKind GetPrimitiveType(const lexer::Number &number)
 {
     if (number.IsByte()) {
-        return ir::PrimitiveType::BYTE;
+        return ir::PrimitiveKind::BYTE;
     }
     if (number.IsShort()) {
-        return ir::PrimitiveType::SHORT;
+        return ir::PrimitiveKind::SHORT;
     }
     if (number.IsInt()) {
-        return ir::PrimitiveType::INT;
+        return ir::PrimitiveKind::INT;
     }
     if (number.IsLong()) {
-        return ir::PrimitiveType::LONG;
+        return ir::PrimitiveKind::LONG;
     }
     if (number.IsFloat()) {
-        return ir::PrimitiveType::FLOAT;
+        return ir::PrimitiveKind::FLOAT;
     }
     if (number.IsDouble()) {
-        return ir::PrimitiveType::DOUBLE;
+        return ir::PrimitiveKind::DOUBLE;
     }
     ES2PANDA_UNREACHABLE();
 }
@@ -341,7 +341,7 @@ static void HandleUndefinedInLogicalExpression(public_lib::Context *context, ir:
 
     if (bexpr->Left() == node || bexpr->Right() == node) {
         auto *undef = util::NodeAllocator::Alloc<ir::UndefinedLiteral>(context->allocator);
-        undef->SetTsType(context->GetChecker()->AsETSChecker()->GlobalETSUndefinedType());
+        undef->SetTsType(context->GetChecker()->GlobalUndefinedType());
         undef->SetParent(parent);
 
         if (bexpr->Left() == node) {
@@ -352,7 +352,7 @@ static void HandleUndefinedInLogicalExpression(public_lib::Context *context, ir:
     }
 }
 
-class NodeCalculator {
+class NodeCalculator final {
 public:
     using DAGNode = ConstantExpressionLoweringImpl::DAGNode;
     using TypeRank = lexer::Number::TypeRank;
@@ -1253,20 +1253,20 @@ static bool TryCastInteger(lexer::Number &number)
     return false;
 }
 
-static ir::PrimitiveType TryExtractPrimitiveType(ir::TypeNode *constraint)
+static ir::PrimitiveKind TryExtractPrimitiveType(ir::TypeNode *constraint)
 {
-    if (constraint->IsETSPrimitiveType()) {
-        return constraint->AsETSPrimitiveType()->GetPrimitiveType();
+    if (constraint->IsPrimitiveType()) {
+        return constraint->AsPrimitiveType()->GetPrimitiveType();
     }
     // NOTE(dkofanov): Check for known primitive type alias. Need to consider a 'number'->'double' lowering.
-    if (auto typeRef = Cast<ir::ETSTypeReference>(constraint); typeRef != nullptr) {
+    if (auto typeRef = Cast<ir::TypeReference>(constraint); typeRef != nullptr) {
         if (auto part = typeRef->Part(); part->Name()->IsIdentifier() && (part->Previous() == nullptr)) {
-            const static std::map<std::string_view, ir::PrimitiveType> MAP {
-                {"Number", ir::PrimitiveType::DOUBLE}, {"number", ir::PrimitiveType::DOUBLE},
-                {"Double", ir::PrimitiveType::DOUBLE}, {"Float", ir::PrimitiveType::FLOAT},
-                {"Long", ir::PrimitiveType::LONG},     {"Int", ir::PrimitiveType::INT},
-                {"Short", ir::PrimitiveType::SHORT},   {"Char", ir::PrimitiveType::CHAR},
-                {"Byte", ir::PrimitiveType::BYTE},     {"Boolean", ir::PrimitiveType::BOOLEAN},
+            const static std::map<std::string_view, ir::PrimitiveKind> MAP {
+                {"Number", ir::PrimitiveKind::DOUBLE}, {"number", ir::PrimitiveKind::DOUBLE},
+                {"Double", ir::PrimitiveKind::DOUBLE}, {"Float", ir::PrimitiveKind::FLOAT},
+                {"Long", ir::PrimitiveKind::LONG},     {"Int", ir::PrimitiveKind::INT},
+                {"Short", ir::PrimitiveKind::SHORT},   {"Char", ir::PrimitiveKind::CHAR},
+                {"Byte", ir::PrimitiveKind::BYTE},     {"Boolean", ir::PrimitiveKind::BOOLEAN},
             };
 
             if (auto it = MAP.find(part->Name()->AsIdentifier()->Name().Utf8()); it != MAP.end()) {
@@ -1274,16 +1274,16 @@ static ir::PrimitiveType TryExtractPrimitiveType(ir::TypeNode *constraint)
             }
         }
     }
-    return ir::PrimitiveType::VOID;
+    return ir::PrimitiveKind::VOID;
 }
 
-static void LogErrorUnconverted(ir::PrimitiveType dst, ir::PrimitiveType src, util::DiagnosticEngine *de,
+static void LogErrorUnconverted(ir::PrimitiveKind dst, ir::PrimitiveKind src, util::DiagnosticEngine *de,
                                 lexer::SourcePosition pos)
 {
-    if ((dst == ir::PrimitiveType::FLOAT) && (src == ir::PrimitiveType::DOUBLE)) {
+    if ((dst == ir::PrimitiveKind::FLOAT) && (src == ir::PrimitiveKind::DOUBLE)) {
         de->LogDiagnostic(diagnostic::CONSTANT_FLOATING_POINT_COVERSION, util::DiagnosticMessageParams {}, pos);
-    } else if (((dst != ir::PrimitiveType::FLOAT) && (dst != ir::PrimitiveType::DOUBLE)) &&
-               ((src == ir::PrimitiveType::FLOAT) || (src == ir::PrimitiveType::DOUBLE))) {
+    } else if (((dst != ir::PrimitiveKind::FLOAT) && (dst != ir::PrimitiveKind::DOUBLE)) &&
+               ((src == ir::PrimitiveKind::FLOAT) || (src == ir::PrimitiveKind::DOUBLE))) {
         de->LogDiagnostic(diagnostic::CONSTANT_FLOATING_POINT_COVERSION, util::DiagnosticMessageParams {}, pos);
     } else {
         de->LogDiagnostic(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, util::DiagnosticMessageParams {}, pos);
@@ -1291,33 +1291,33 @@ static void LogErrorUnconverted(ir::PrimitiveType dst, ir::PrimitiveType src, ut
 }
 
 template <bool EXPLICIT>
-static bool TryCastNumber(lexer::Number &number, ir::PrimitiveType dst)
+static bool TryCastNumber(lexer::Number &number, ir::PrimitiveKind dst)
 {
     bool converted = false;
     switch (dst) {
-        case ir::PrimitiveType::DOUBLE:
+        case ir::PrimitiveKind::DOUBLE:
             // Keep the original floating-point literal kind. An unsuffixed real literal
             // must stay 'double', while an 'f'-suffixed literal must stay 'float'.
             // The checker applies regular assignment/widening rules afterwards.
             converted = (!EXPLICIT && number.IsReal()) || TryCastInteger<double>(number);
             break;
-        case ir::PrimitiveType::FLOAT:
+        case ir::PrimitiveKind::FLOAT:
             // Do not narrow a real literal to 'float' during constant-expression lowering:
             // `3.14` must remain `double` so the checker can report the CTE for
             // `double -> float`, while `3.14f` already has the correct type. Explicit
             // `as float` is different: it must perform the conversion.
             converted = (!EXPLICIT && number.IsReal()) || TryCastInteger<float>(number);
             break;
-        case ir::PrimitiveType::LONG:
+        case ir::PrimitiveKind::LONG:
             converted = TryCastInteger<int64_t>(number);
             break;
-        case ir::PrimitiveType::INT:
+        case ir::PrimitiveKind::INT:
             converted = TryCastInteger<int32_t>(number);
             break;
-        case ir::PrimitiveType::SHORT:
+        case ir::PrimitiveKind::SHORT:
             converted = TryCastInteger<int16_t>(number);
             break;
-        case ir::PrimitiveType::BYTE:
+        case ir::PrimitiveKind::BYTE:
             converted = TryCastInteger<int8_t>(number);
             break;
         default:
@@ -1338,7 +1338,7 @@ static bool CheckCastLiteral(util::DiagnosticEngine *de, ir::TypeNode *constrain
             return true;
         }
 
-        if (auto typeRef = Cast<ir::ETSTypeReference>(constraint); typeRef != nullptr) {
+        if (auto typeRef = Cast<ir::TypeReference>(constraint); typeRef != nullptr) {
             if (auto part = typeRef->Part(); part->Name()->IsIdentifier() && (part->Previous() == nullptr)) {
                 auto name = part->Name()->AsIdentifier()->Name().Utf8();
                 return name == "bigint" || name == "BigInt";
@@ -1348,15 +1348,15 @@ static bool CheckCastLiteral(util::DiagnosticEngine *de, ir::TypeNode *constrain
     }
 
     auto dst = TryExtractPrimitiveType(constraint);
-    if (dst == ir::PrimitiveType::VOID) {
+    if (dst == ir::PrimitiveKind::VOID) {
         // NOTE(dkofanov): ConstFolding supported only for primitives or strings.
         return false;
     }
 
-    if (literal->IsBooleanLiteral() || literal->IsCharLiteral() || (dst == ir::PrimitiveType::BOOLEAN) ||
-        (dst == ir::PrimitiveType::CHAR)) {
-        return (literal->IsBooleanLiteral() && (dst == ir::PrimitiveType::BOOLEAN)) ||
-               (literal->IsCharLiteral() && (dst == ir::PrimitiveType::CHAR));
+    if (literal->IsBooleanLiteral() || literal->IsCharLiteral() || (dst == ir::PrimitiveKind::BOOLEAN) ||
+        (dst == ir::PrimitiveKind::CHAR)) {
+        return (literal->IsBooleanLiteral() && (dst == ir::PrimitiveKind::BOOLEAN)) ||
+               (literal->IsCharLiteral() && (dst == ir::PrimitiveKind::CHAR));
     }
 
     auto &number = literal->AsNumberLiteral()->Number();
@@ -1371,10 +1371,10 @@ template <bool EXPLICIT>
 static bool CheckCastNumber(util::DiagnosticEngine *de, ir::TypeNode *constraint, lexer::Number &number)
 {
     auto dst = TryExtractPrimitiveType(constraint);
-    if (dst == ir::PrimitiveType::VOID) {
+    if (dst == ir::PrimitiveKind::VOID) {
         return false;
     }
-    if (dst == ir::PrimitiveType::BOOLEAN || dst == ir::PrimitiveType::CHAR) {
+    if (dst == ir::PrimitiveKind::BOOLEAN || dst == ir::PrimitiveKind::CHAR) {
         return false;
     }
 
@@ -1514,14 +1514,14 @@ static ir::Expression *AsRValue(ir::Identifier *ident)
     if (auto arrexp = Cast<ir::ArrayExpression>(parent); (arrexp != nullptr) && isIn(arrexp->Elements())) {
         return rvnode;
     }
-    if (auto newarr = Cast<ir::ETSNewArrayInstanceExpression>(parent);
+    if (auto newarr = Cast<ir::NewArrayInstanceExpression>(parent);
         (newarr != nullptr) && (newarr->Dimension() == rvnode)) {
         return rvnode;
     }
-    if (auto ar = Cast<ir::ETSNewMultiDimArrayInstanceExpression>(parent); (ar != nullptr) && isIn(ar->Dimensions())) {
+    if (auto ar = Cast<ir::NewMultiDimArrayInstanceExpression>(parent); (ar != nullptr) && isIn(ar->Dimensions())) {
         return rvnode;
     }
-    if (auto cls = Cast<ir::ETSNewClassInstanceExpression>(parent); (cls != nullptr) && isIn(cls->GetArguments())) {
+    if (auto cls = Cast<ir::NewClassInstanceExpression>(parent); (cls != nullptr) && isIn(cls->GetArguments())) {
         return rvnode;
     }
     if (auto indexexp = Cast<ir::MemberExpression>(parent);
@@ -1589,7 +1589,7 @@ static varbinder::Variable *ResolveMemberExpressionProperty(const ir::MemberExpr
     auto decl = var->Declaration();
     varbinder::LocalScope *scope = nullptr;
     if (decl->IsClassDecl()) {
-        // NOTE(gogabr) : for some reason, ETSGLOBAL points to class declaration instead of definition.
+        // NOTE(gogabr) : for some reason, GLOBAL_CLASS_NAME points to class declaration instead of definition.
         auto *declNode = decl->AsClassDecl()->Node();
         auto *classDef = declNode->IsClassDefinition()    ? declNode->AsClassDefinition()
                          : declNode->IsClassDeclaration() ? declNode->AsClassDeclaration()->Definition()

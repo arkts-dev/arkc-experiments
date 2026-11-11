@@ -19,19 +19,19 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::parser {
-class ETSParser;
+class Parser;
 }  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::compiler {
 
-class ObjectIteratorLowering : public PhaseForProgramsToBeEmitted {
+class ObjectIteratorLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;
 
 private:
     [[nodiscard]] ir::Statement *ProcessObjectIterator(ir::ForOfStatement *forOfStatement) const;
-    [[nodiscard]] ir::Statement *GenerateLoweredStatement(parser::ETSParser *parser, ir::ForOfStatement *forOfStatement,
+    [[nodiscard]] ir::Statement *GenerateLoweredStatement(parser::Parser *parser, ir::ForOfStatement *forOfStatement,
                                                           ir::AstNode *typeNode) const;
 
     void TransferForOfLoopBody(ir::Statement *forBody, ir::BlockStatement *whileBody) const noexcept;

@@ -19,12 +19,12 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::parser {
-class ETSParser;
+class Parser;
 }  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::compiler {
 
-class ObjectIndexLowering : public PhaseForProgramsToBeEmitted {
+class ObjectIndexLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

@@ -46,7 +46,7 @@ void SetJumpTargetPhase::FindJumpTarget(ir::AstNode *const node) const
     if (label != nullptr) {
         if (auto var = label->Variable(); var == nullptr) {
             varbinder::LetDecl *decl;
-            auto *varbinder = Context()->parserProgram->VarBinder()->AsETSBinder();
+            auto *varbinder = Context()->parserProgram->Binder();
             std::tie(decl, var) = varbinder->NewVarDecl<varbinder::LetDecl>(
                 label->Start(),
                 !label->IsErrorPlaceHolder() ? label->Name() : compiler::GenName(Context()->allocator).View());

@@ -40,7 +40,7 @@
 #include "assembly-type.h"
 
 namespace ark::es2panda::compiler {
-class Label : public IRNode {
+class Label final : public IRNode {
 public:
     explicit Label(const ir::AstNode* node, std::string id) : IRNode(node), id_(std::move(id)) {}
 
@@ -171,7 +171,7 @@ static OperandType GetOperandRegTypeForNormalCall(const std::string &calleeInter
 % members = ctor_arg_list.map {|arg| "#{arg}_;"}.join("\n    ")
 % registers = op_map['reg'].map {|reg| "&#{reg}"}.join(", ")
 % ops = (ops_list.length == 0 ? "" : ", ") + ops_list.map { |op| "#{op}_(#{op})"}.join(", ")
-class <%= class_name %> : public <%= base_class %>
+class <%= class_name %> final : public <%= base_class %>
 {
 public:
     explicit <%= class_name %>(<%= ctor_args %>) : <%= base_class %>(node)<%= ops %>
@@ -312,9 +312,6 @@ public:
 % for imm in op_map['imm']
       ins->EmplaceImm(<%= imm %>);
 % end
-% if insn.properties.include? 'literalarray_id' and insn.properties.none? 'skip_literal_id_patch'
-      programElement->LiteralBufferIns().push_back(ins);
-%end
 % for str in op_map['str']
       std::string <%= str %>mutf8 = <%= str %>.Mutf8();
       ins->EmplaceID(<%= str %>mutf8);

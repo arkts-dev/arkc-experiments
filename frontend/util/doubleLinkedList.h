@@ -21,11 +21,11 @@
 namespace ark::es2panda::util {
 
 template <typename T>
-class ArenaDoubleLinkedList {
+class ArenaDoubleLinkedList final {
 public:
     explicit ArenaDoubleLinkedList(ArenaAllocator *allocator) : allocator_ {allocator} {}
 
-    struct Item {
+    struct Item final {
         T data {};
         Item *next {nullptr};
         Item *prev {nullptr};

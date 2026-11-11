@@ -14,15 +14,15 @@
  */
 
 #include "util/helpers.h"
-#include "ir/ets/etsTuple.h"
+#include "ir/ets/tuple.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/etsParameterExpression.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -40,11 +40,11 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "restTupleLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "ir/base/scriptFunction.h"
 #include "compiler/lowering/util.h"
 #include "checker/types/type.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "varbinder/variable.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 
@@ -55,9 +55,9 @@ namespace ark::es2panda::compiler {
 static bool MethodDefinitionHasRestTuple(const ir::AstNode *def)
 {
     auto pred = [](const auto *param) {
-        return param->IsETSParameterExpression() && param->AsETSParameterExpression()->IsRestParameter() &&
-               param->AsETSParameterExpression()->TypeAnnotation() &&
-               param->AsETSParameterExpression()->TypeAnnotation()->IsETSTuple();
+        return param->IsParameterExpression() && param->AsParameterExpression()->IsRestParameter() &&
+               param->AsParameterExpression()->TypeAnnotation() &&
+               param->AsParameterExpression()->TypeAnnotation()->IsTuple();
     };
 
     bool isScriptFunction = def->IsMethodDefinition() && (def->AsMethodDefinition()->Value() != nullptr) &&
@@ -119,17 +119,17 @@ static ir::TSTypeParameterInstantiation *CreateTypeParameterInstantiation(
         return nullptr;
     }
     ArenaVector<ir::TypeNode *> selfParams(allocator->Adapter());
-    ir::ETSTypeReferencePart *referencePart = nullptr;
+    ir::TypeReferencePart *referencePart = nullptr;
 
     for (const auto &param : paramDeclaration->Params()) {
         auto *identRef = util::NodeAllocator::ForceSetParent<ir::Identifier>(
             allocator, param->AsTSTypeParameter()->Name()->Name(), allocator);
 
-        referencePart = util::NodeAllocator::ForceSetParent<ir::ETSTypeReferencePart>(allocator, identRef, nullptr,
-                                                                                      nullptr, allocator);
+        referencePart = util::NodeAllocator::ForceSetParent<ir::TypeReferencePart>(allocator, identRef, nullptr,
+                                                                                   nullptr, allocator);
 
         auto *typeReference =
-            util::NodeAllocator::ForceSetParent<ir::ETSTypeReference>(allocator, referencePart, allocator);
+            util::NodeAllocator::ForceSetParent<ir::TypeReference>(allocator, referencePart, allocator);
 
         selfParams.push_back(typeReference);
     }
@@ -144,8 +144,8 @@ static ir::CallExpression *CreateNewCallExpression(public_lib::Context *ctx, ir:
 
     ArenaVector<ir::Expression *> callArguments({}, allocator->Adapter());
     for (auto arg : funcExpr->AsFunctionExpression()->Function()->AsScriptFunction()->Params()) {
-        if (!arg->AsETSParameterExpression()->IsRestParameter()) {
-            auto *id = arg->AsETSParameterExpression()->Ident()->Clone(allocator, nullptr);
+        if (!arg->AsParameterExpression()->IsRestParameter()) {
+            auto *id = arg->AsParameterExpression()->Ident()->Clone(allocator, nullptr);
             id->SetTsTypeAnnotation(nullptr);
             callArguments.push_back(id);
         } else {
@@ -183,11 +183,11 @@ static ArenaVector<ir::Expression *> CreateFunctionRestParams(public_lib::Contex
 
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     for (auto param : funcExpr->AsFunctionExpression()->Function()->AsScriptFunction()->Params()) {
-        if (param->AsETSParameterExpression()->IsRestParameter()) {
+        if (param->AsParameterExpression()->IsRestParameter()) {
             for (auto tupleTypeAnno :
-                 param->AsETSParameterExpression()->TypeAnnotation()->AsETSTuple()->GetTupleTypeAnnotationsList()) {
+                 param->AsParameterExpression()->TypeAnnotation()->AsTuple()->GetTupleTypeAnnotationsList()) {
                 ir::Identifier *id = Gensym(allocator);
-                auto *newParam = ctx->AllocNode<ir::ETSParameterExpression>(id, false, allocator);
+                auto *newParam = ctx->AllocNode<ir::ParameterExpression>(id, false, allocator);
                 auto newAnnotation = tupleTypeAnno->Clone(allocator, id);
                 id->SetTsTypeAnnotation(newAnnotation);
                 params.push_back(newParam);
@@ -203,8 +203,8 @@ static ArenaVector<ir::Expression *> CreateFunctionNormalParams(public_lib::Cont
 
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     for (auto param : funcExpr->AsFunctionExpression()->Function()->AsScriptFunction()->Params()) {
-        if (!param->AsETSParameterExpression()->IsRestParameter()) {
-            auto newParam = param->AsETSParameterExpression()->Clone(allocator, nullptr);
+        if (!param->AsParameterExpression()->IsRestParameter()) {
+            auto newParam = param->AsParameterExpression()->Clone(allocator, nullptr);
             params.push_back(newParam);
         }
     }
@@ -238,7 +238,7 @@ static ir::ArrayExpression *CreateArrayExpression(public_lib::Context *ctx,
     auto *arrayExpr = ctx->AllocNode<ir::ArrayExpression>(std::move(elementsInit), ctx->Allocator());
     ES2PANDA_ASSERT(arrayExpr != nullptr);
     for (auto tupleElementAnno : newRestParams) {
-        auto &tupleElementName = tupleElementAnno->AsETSParameterExpression()->Ident()->AsIdentifier()->Name();
+        auto &tupleElementName = tupleElementAnno->AsParameterExpression()->Ident()->AsIdentifier()->Name();
         ir::Expression *arg = ctx->AllocNode<ir::Identifier>(tupleElementName, allocator);
         ES2PANDA_ASSERT(arg != nullptr);
         arg->SetParent(arrayExpr);
@@ -343,12 +343,12 @@ static void CreateNewMethod(public_lib::Context *ctx, ir::AstNode *node)
     for (auto definition : node->AsClassDefinition()->Body()) {
         if (definition->IsMethodDefinition() && MethodDefinitionHasRestTuple(definition->AsMethodDefinition())) {
             auto funcExpr = definition->AsMethodDefinition()->Value();
-            ir::ETSParameterExpression *restParam = funcExpr->AsFunctionExpression()
-                                                        ->Function()
-                                                        ->AsScriptFunction()
-                                                        ->Params()
-                                                        .back()
-                                                        ->AsETSParameterExpression();
+            ir::ParameterExpression *restParam = funcExpr->AsFunctionExpression()
+                                                     ->Function()
+                                                     ->AsScriptFunction()
+                                                     ->Params()
+                                                     .back()
+                                                     ->AsParameterExpression();
             ir::ScriptFunction *scriptFunc = funcExpr->AsFunctionExpression()->Function()->AsScriptFunction();
 
             ArenaVector<ir::Expression *> newNormalParams = CreateFunctionNormalParams(ctx, funcExpr);

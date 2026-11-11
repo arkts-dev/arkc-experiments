@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class LateInitializationConvert : public PhaseForProgramsToBeEmitted {
+class LateInitializationConvert final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

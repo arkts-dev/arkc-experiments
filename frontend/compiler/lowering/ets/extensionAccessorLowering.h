@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ExtensionAccessorPhase : public PhaseForProgramsToBeEmitted {
+class ExtensionAccessorPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

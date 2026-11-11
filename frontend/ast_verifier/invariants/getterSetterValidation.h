@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class GetterSetterValidation : public InvariantBase<VerifierInvariants::GETTER_SETTER_VALIDATION> {
+class GetterSetterValidation final : public InvariantBase<VerifierInvariants::GETTER_SETTER_VALIDATION> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

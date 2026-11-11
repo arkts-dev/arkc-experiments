@@ -2,7 +2,7 @@
   "type": "Program",
   "statements": [
     {
-      "type": "ETSPackageDeclaration",
+      "type": "PackageDeclaration",
       "name": {
         "type": "Identifier",
         "name": "mypack",
@@ -254,9 +254,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "number",

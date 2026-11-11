@@ -20,15 +20,15 @@
 #include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
-class ContinueStatement : public Statement {
+class ContinueStatement final : public Statement {
 public:
     ~ContinueStatement() override = default;
 
@@ -71,8 +71,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

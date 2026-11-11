@@ -13,15 +13,15 @@ Use this file for work under `compiler/core/` together with the repository-level
 ## Change Frequency and Scope
 
 - **Logic in this directory is stable**. It is **modified infrequently**; most changes happen in lexer, parser, varbinder, checker, and compiler/lowering.
-- When changes are needed, they are usually limited to the **ETS path**: ETSCompiler, ETSemitter, ETSGen, ETSfunction. The shared pipeline (scheduling and register allocation) is left unchanged.
+- When changes are needed, they are usually limited to the **ETS path**: AstCompiler, ETSemitter, CodeGen, ETSfunction. The shared pipeline (scheduling and register allocation) is left unchanged.
 
 ## Directory Layout
 
 ```
 compiler/core/
-├── *Compiler*.cpp, *.h  # Per-language entry (ETSCompiler, JSCompiler)
+├── *Compiler*.cpp, *.h  # Per-language entry (AstCompiler, JSCompiler)
 ├── *emitter*.cpp, *.h   # Bytecode emission (ETSemitter, JSemitter, emitter, pandagen)
-├── *Gen*.cpp, *.h       # ETS code generation (ETSGen, ETSGen-inl)
+├── *Gen*.cpp, *.h       # ETS code generation (CodeGen, CodeGen-inl)
 ├── compileJob.*, compileQueue.*, compilerImpl.*   # Compile jobs and implementation
 ├── codeGen.*            # Codegen driver
 ├── function.*, ETSfunction.*   # Function compilation and ETS function context
@@ -29,7 +29,7 @@ compiler/core/
 ├── envScope.*, moduleContext.*, dynamicContext.*   # Scopes and module/dynamic context
 ├── labelTarget.*, switchBuilder.*, labelPair.h    # Labels and switch generation
 ├── programElement.*, targetTypeContext.*           # Program elements and target type context
-└── ASTCompiler.h
+└── astCompiler.h
 ```
 
 ## Responsibilities
@@ -59,5 +59,5 @@ compiler/core/
 
 ## Extending or Modifying
 
-- **New instruction or emission pattern**: Extend the appropriate emitter and ETSGen; add constraints in regAllocator if needed. Preserve the existing scheduling/register design.
+- **New instruction or emission pattern**: Extend the appropriate emitter and CodeGen; add constraints in regAllocator if needed. Preserve the existing scheduling/register design.
 - **New compile entry or language**: Add a branch in compilerImpl and *Compiler; reuse the existing emitter/regAllocator design.

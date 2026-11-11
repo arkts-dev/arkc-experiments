@@ -20,7 +20,7 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSPrimitiveType",
+        "type": "PrimitiveType",
         "loc": {
           "start": {
             "line": 16,
@@ -66,9 +66,9 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTypeReference",
+        "type": "TypeReference",
         "part": {
-          "type": "ETSTypeReferencePart",
+          "type": "TypeReferencePart",
           "name": {
             "type": "Identifier",
             "name": "Array",
@@ -89,9 +89,9 @@
             "type": "TSTypeParameterInstantiation",
             "params": [
               {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "Array",
@@ -112,7 +112,7 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 1,
@@ -369,9 +369,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "x",
@@ -453,9 +453,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Matrix",

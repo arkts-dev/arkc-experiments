@@ -30,7 +30,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "objectIndexAccess.h"
 
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
@@ -39,8 +39,8 @@ static ir::AstNode *ProcessIndexSetAccess(public_lib::Context *ctx, ir::Assignme
     //  Note! We assume that parser and checker phase nave been already passed correctly, thus the class has
     //  required accessible index method[s] and all the types are properly resolved.
 
-    auto *const parser = ctx->parser->AsETSParser();
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
+    auto *const parser = ctx->parser;
+    auto *const checker = ctx->GetChecker();
     auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
 
     static std::string const CALL_EXPRESSION =
@@ -52,17 +52,17 @@ static ir::AstNode *ProcessIndexSetAccess(public_lib::Context *ctx, ir::Assignme
     ES2PANDA_ASSERT(loweringResult != nullptr);
     loweringResult->SetParent(assignmentExpression->Parent());
     loweringResult->SetRange(assignmentExpression->Range());
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(),
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(),
                                                                   NearestScope(assignmentExpression->Parent()));
-    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, loweringResult);
+    CheckLoweredNode(checker->Binder(), checker, loweringResult);
     loweringResult->AddModifier(ir::ModifierFlags::SETTER);
     return loweringResult;
 }
 
 static ir::AstNode *ProcessIndexGetAccess(public_lib::Context *ctx, ir::MemberExpression *memberExpression)
 {
-    auto *const parser = ctx->parser->AsETSParser();
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
+    auto *const parser = ctx->parser;
+    auto *const checker = ctx->GetChecker();
 
     //  Note! We assume that parser and checker phase nave been already passed correctly, thus the class has
     //  required accessible index method[s] and all the types are properly resolved.
@@ -76,7 +76,7 @@ static ir::AstNode *ProcessIndexGetAccess(public_lib::Context *ctx, ir::MemberEx
     loweringResult->SetParent(memberExpression->Parent());
     loweringResult->SetRange(memberExpression->Range());
 
-    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, loweringResult);
+    CheckLoweredNode(checker->Binder(), checker, loweringResult);
     return loweringResult;
 }
 
@@ -85,7 +85,7 @@ static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::Assignme
     auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
 
     ES2PANDA_ASSERT_POS(memberExpression->Property()->IsNumberLiteral(), memberExpression->Property()->Start());
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
+    auto *const checker = ctx->GetChecker();
     static std::size_t const TUPLE_THRESHOLD = checker->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
 
     std::size_t value = memberExpression->Property()->AsNumberLiteral()->Number().GetInt();
@@ -99,12 +99,12 @@ static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::Assignme
     auto const code = "@@E1." + std::string {compiler::Signatures::TUPLE_ARRAY} + '.' +
                       std::string {compiler::Signatures::SET_INDEX_METHOD} + '(' + std::to_string(value) + ", @@E2)";
 
-    auto *loweringResult = ctx->parser->AsETSParser()->CreateFormattedExpression(code, memberExpression->Object(),
-                                                                                 assignmentExpression->Right());
+    auto *loweringResult =
+        ctx->parser->CreateFormattedExpression(code, memberExpression->Object(), assignmentExpression->Right());
     loweringResult->SetParent(assignmentExpression->Parent());
     SetSourceRangesRecursively(loweringResult, assignmentExpression->Range());
 
-    auto *const varbinder = checker->VarBinder()->AsETSBinder();
+    auto *const varbinder = checker->Binder();
     auto *scope = NearestScope(assignmentExpression->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
     CheckLoweredNode(varbinder, checker, loweringResult);
@@ -113,10 +113,10 @@ static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::Assignme
 }
 
 static ir::AstNode *ProcessTupleGetAccess(public_lib::Context *ctx, ir::MemberExpression *memberExpression,
-                                          checker::ETSTupleType const *tupleType)
+                                          checker::TupleType const *tupleType)
 {
     ES2PANDA_ASSERT_POS(memberExpression->Property()->IsNumberLiteral(), memberExpression->Property()->Start());
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
+    auto *const checker = ctx->GetChecker();
     static std::size_t const TUPLE_THRESHOLD = checker->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
 
     static std::size_t const CODE_STRING_RESERVE = 64U;
@@ -143,12 +143,12 @@ static ir::AstNode *ProcessTupleGetAccess(public_lib::Context *ctx, ir::MemberEx
         nodes.emplace_back(memberType);
     }
 
-    loweringResult = ctx->parser->AsETSParser()->CreateFormattedExpression(code, nodes);
+    loweringResult = ctx->parser->CreateFormattedExpression(code, nodes);
     ;
     loweringResult->SetParent(memberExpression->Parent());
     loweringResult->SetRange(memberExpression->Property()->Range());
 
-    auto *const varbinder = checker->VarBinder()->AsETSBinder();
+    auto *const varbinder = checker->Binder();
     auto *scope = NearestScope(memberExpression->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
     CheckLoweredNode(varbinder, checker, loweringResult);
@@ -163,14 +163,14 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
     };
 
     const auto isTupleAccess =
-        [](const ir::MemberExpression *const memberExpr) -> std::optional<checker::ETSTupleType const *> {
+        [](const ir::MemberExpression *const memberExpr) -> std::optional<checker::TupleType const *> {
         if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
             auto *type = memberExpr->Object()->TsType();
-            while (type->IsETSTypeAliasType()) {
-                type = type->AsETSTypeAliasType()->GetTargetType();
+            while (type->IsTypeAliasType()) {
+                type = type->AsTypeAliasType()->GetTargetType();
             }
-            if (type->IsETSTupleType()) {
-                return std::make_optional(type->AsETSTupleType());
+            if (type->IsTupleType()) {
+                return std::make_optional(type->AsTupleType());
             }
         }
         return std::nullopt;

@@ -99,26 +99,7 @@ protected:
     TypedAstNode(TypedAstNode const &other) : Typed<AstNode>(static_cast<Typed<AstNode> const &>(other)) {}
 };
 
-class AnnotatedAstNode : public Annotated<AstNode> {
-public:
-    AnnotatedAstNode() = delete;
-    ~AnnotatedAstNode() override = default;
 
-    NO_COPY_OPERATOR(AnnotatedAstNode);
-    NO_MOVE_SEMANTIC(AnnotatedAstNode);
-
-protected:
-    explicit AnnotatedAstNode(AstNodeType const type, TypeNode *const typeAnnotation)
-        : Annotated<AstNode>(type, typeAnnotation)
-    {
-    }
-    explicit AnnotatedAstNode(AstNodeType const type) : Annotated<AstNode>(type) {}
-    explicit AnnotatedAstNode(AstNodeType const type, ModifierFlags const flags) : Annotated<AstNode>(type, flags) {}
-
-    AnnotatedAstNode(AnnotatedAstNode const &other) : Annotated<AstNode>(static_cast<Annotated<AstNode> const &>(other))
-    {
-    }
-};
 
 class TypedStatement : public Typed<Statement> {
 public:

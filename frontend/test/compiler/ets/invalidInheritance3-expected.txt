@@ -51,12 +51,12 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -97,12 +97,12 @@
                     }
                   },
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "b",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -209,15 +209,15 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSFunctionType",
+              "type": "FunctionType",
               "params": [
                 {
-                  "type": "ETSParameterExpression",
+                  "type": "ParameterExpression",
                   "name": {
                     "type": "Identifier",
                     "name": "a",
                     "typeAnnotation": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 17,
@@ -258,12 +258,12 @@
                   }
                 },
                 {
-                  "type": "ETSParameterExpression",
+                  "type": "ParameterExpression",
                   "name": {
                     "type": "Identifier",
                     "name": "b",
                     "typeAnnotation": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 17,
@@ -305,7 +305,7 @@
                 }
               ],
               "returnType": {
-                "type": "ETSPrimitiveType",
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -495,9 +495,9 @@
           }
         },
         "superClass": {
-          "type": "ETSTypeReference",
+          "type": "TypeReference",
           "part": {
-            "type": "ETSTypeReferencePart",
+            "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
               "name": "A",
@@ -583,7 +583,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "PrimitiveType",
               "loc": {
                 "start": {
                   "line": 21,

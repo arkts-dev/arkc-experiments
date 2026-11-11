@@ -21,7 +21,7 @@
 
 #include <algorithm>
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/callExpression.h"
@@ -30,7 +30,7 @@
 
 namespace ark::es2panda::compiler {
 
-static checker::Signature *ResolveImplicitSuperCtorSig(checker::ETSObjectType *superType)
+static checker::Signature *ResolveImplicitSuperCtorSig(checker::ObjectType *superType)
 {
     const auto &superTypeCtorSigs = superType->ConstructSignatures();
     auto anyZeroMinArg = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
@@ -54,12 +54,12 @@ static bool ShouldSkipCtor(const ir::ScriptFunction *func)
 
 static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction *func, ir::Statement *stmt)
 {
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *varBinder = ctx->GetChecker()->Binder();
+    auto *checker = ctx->GetChecker();
     BindLoweredNode(varBinder, stmt);
 
     auto *ownerType = func->Signature()->Owner();
-    ES2PANDA_ASSERT(ownerType != nullptr && ownerType->IsETSObjectType());
+    ES2PANDA_ASSERT(ownerType != nullptr && ownerType->IsObjectType());
 
     checker::CheckerStatus newStatus = checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY;
     if (ownerType->GetDeclNode() != nullptr && ownerType->GetDeclNode()->IsClassDefinition() &&
@@ -71,7 +71,7 @@ static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction 
     }
 
     auto *scope = NearestScope(stmt);
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, ownerType->AsETSObjectType(), func->Signature());
+    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, ownerType->AsObjectType(), func->Signature());
     auto scopeCtx = checker::ScopeContext(checker, scope);
     stmt->Check(checker);
 }
@@ -110,8 +110,8 @@ static void ProcessConstructor(public_lib::Context *ctx, ir::ScriptFunction *fun
     ES2PANDA_ASSERT(signature != nullptr);
 
     auto *ownerType = signature->Owner();
-    ES2PANDA_ASSERT(ownerType != nullptr && ownerType->IsETSObjectType());
-    auto *ownerClassType = ownerType->AsETSObjectType();
+    ES2PANDA_ASSERT(ownerType != nullptr && ownerType->IsObjectType());
+    auto *ownerClassType = ownerType->AsObjectType();
 
     auto *superType = ownerClassType->SuperType();
     if (superType == nullptr) {

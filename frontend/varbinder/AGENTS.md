@@ -1,4 +1,4 @@
-# VarBinder Agent Guide
+# Binder Agent Guide
 
 Use this file for work under `varbinder/` together with the repository-level `AGENTS.md`.
 
@@ -6,21 +6,21 @@ Use this file for work under `varbinder/` together with the repository-level `AG
 
 | Attribute | Value |
 |-----------|--------|
-| **Name** | VarBinder |
-| **Purpose** | Binds identifiers in the AST to declarations, builds scopes and variable/declaration maps, and provides symbol information for checker and compiler. Day-to-day changes apply only to **ETSBinder** and **ETS binding** logic. |
+| **Name** | Binder |
+| **Purpose** | Binds identifiers in the AST to declarations, builds scopes and variable/declaration maps, and provides symbol information for checker and compiler. Day-to-day changes apply only to **Binder** and **ETS binding** logic. |
 | **Primary Language** | C++ |
 
 ## In-Scope (Primary Modification Target)
 
-- **Only ETSBinder**: In practice only **ETSBinder** and ETS-specific binding are modified; TSBinder, JSBinder, ASBinder, and TypedBinder are **out of scope**.
+- **Only Binder**: In practice only **Binder** and ETS-specific binding are modified; TSBinder, JSBinder, ASBinder, and Binder are **out of scope**.
 
 ## Directory Layout
 
 ```
 varbinder/
-├── ETSBinder.*            # [in scope] ETS binder entry
-├── varbinder.*            # Base (IdentifierAnalysis, ResolveReferences)
-├── TypedBinder.*          # Shared base for TS/ETS
+├── Binder.*            # [in scope] ETS binder entry
+├── varbinder.*            # Common identifier analysis and reference resolution
+├── Binder.*          # Shared base for TS/ETS
 ├── scope.*, variable.*, variableFlags.h   # Scopes, variables, type enums (SCOPE_TYPES, VARIABLE_TYPES, etc.)
 ├── declaration.*         # Decl hierarchy (DECLARATION_KINDS)
 ├── recordTable.*         # ETS record type table
@@ -47,5 +47,5 @@ varbinder/
 
 ## Extending or Modifying
 
-- **New scope/decl/variable kind**: Extend SCOPE_TYPES, DECLARATION_KINDS, or VARIABLE_TYPES in **variableFlags.h**, implement the corresponding subclass in scope.h, declaration.h, or variable.h, and create/attach or register it in **ETSBinder**.
-- **New binding rule**: Implement binding for the new AST node in **ETSBinder.cpp** (ResolveReference or the appropriate visitor).
+- **New scope/decl/variable kind**: Extend SCOPE_TYPES, DECLARATION_KINDS, or VARIABLE_TYPES in **variableFlags.h**, implement the corresponding subclass in scope.h, declaration.h, or variable.h, and create/attach or register it in **Binder**.
+- **New binding rule**: Implement binding for the new AST node in **Binder.cpp** (ResolveReference or the appropriate visitor).

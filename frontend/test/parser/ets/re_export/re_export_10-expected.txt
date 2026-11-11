@@ -2,7 +2,7 @@
   "type": "Program",
   "statements": [
     {
-      "type": "ETSReExportDeclaration",
+      "type": "ReExportDeclaration",
       "ets_import_declarations": {
         "type": "ImportDeclaration",
         "source": {

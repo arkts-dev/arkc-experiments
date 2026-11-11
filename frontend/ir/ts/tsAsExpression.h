@@ -20,14 +20,14 @@
 #include "ir/srcDump.h"
 #include "ir/expression.h"
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 namespace ark::es2panda::ir {
-class TSAsExpression : public AnnotatedExpression {
+class TSAsExpression final : public AnnotatedExpression {
 public:
     TSAsExpression() = delete;
     ~TSAsExpression() override = default;
@@ -40,8 +40,8 @@ public:
     {
     }
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
-    friend class compiler::ETSCompiler;
+    friend class checker::SemanticAnalyzer;
+    friend class compiler::AstCompiler;
 
     [[nodiscard]] const Expression *Expr() const noexcept
     {
@@ -67,8 +67,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
     void CleanCheckInformation() override;
 
     void Accept(ASTVisitorT *v) override

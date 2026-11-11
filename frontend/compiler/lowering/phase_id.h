@@ -21,7 +21,7 @@ namespace ark::es2panda::compiler {
 constexpr int32_t INVALID_PHASE_ID = -2;
 constexpr int32_t PARSER_PHASE_ID = -1;
 
-struct PhaseId {
+struct PhaseId final {
     int32_t major;  // NOLINT(misc-non-private-member-variables-in-classes)
     int32_t minor;  // NOLINT(misc-non-private-member-variables-in-classes)
 

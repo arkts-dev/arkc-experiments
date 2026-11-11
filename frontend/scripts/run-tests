@@ -186,8 +186,6 @@ if [[ "${DO_CONFIGURE}" == 'yes' ]]; then
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
             -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
             -DPANDA_ETS_INTEROP_JS=ON \
-            -DPANDA_WITH_ECMASCRIPT=OFF \
-            -DPANDA_WITH_ETS=ON \
             "$STATIC_CORE_DIR"
     popd
 fi

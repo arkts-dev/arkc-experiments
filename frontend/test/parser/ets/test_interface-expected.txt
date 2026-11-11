@@ -54,7 +54,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 19,
@@ -143,12 +143,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "i",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -291,7 +291,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -380,12 +380,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "pi",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -528,7 +528,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -617,12 +617,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "i",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 22,
@@ -664,7 +664,7 @@
                       }
                     ],
                     "returnType": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 22,
@@ -782,12 +782,12 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "b",
                           "typeAnnotation": {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -829,7 +829,7 @@
                       }
                     ],
                     "returnType": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 24,

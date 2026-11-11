@@ -182,10 +182,10 @@
                             "type": "Identifier",
                             "name": "expected",
                             "typeAnnotation": {
-                              "type": "ETSFunctionType",
+                              "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 18,

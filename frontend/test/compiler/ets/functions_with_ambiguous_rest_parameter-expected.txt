@@ -71,7 +71,7 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "rest parameter": {
                       "type": "RestElement",
                       "argument": {
@@ -91,9 +91,9 @@
                         }
                       },
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
+                        "type": "TypeReference",
                         "part": {
-                          "type": "ETSTypeReferencePart",
+                          "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
                             "name": "Array",
@@ -114,9 +114,9 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "number",
@@ -227,7 +227,7 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -332,7 +332,7 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "rest parameter": {
                           "type": "RestElement",
                           "argument": {
@@ -352,9 +352,9 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Array",
@@ -375,9 +375,9 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "string",
@@ -488,7 +488,7 @@
                       }
                     ],
                     "returnType": {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -620,7 +620,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 24,

@@ -65,7 +65,7 @@ void OverloadDeclaration::Dump(ir::AstDumper *dumper) const
 
 void OverloadDeclaration::DumpModifier(ir::SrcDumper *dumper) const
 {
-    if (compiler::HasGlobalClassParent(this) || Parent()->IsETSModule()) {
+    if (compiler::HasGlobalClassParent(this) || Parent()->IsModule()) {
         if (IsExported()) {
             dumper->Add("export ");
         } else if (IsDefaultExported()) {

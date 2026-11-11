@@ -37,7 +37,7 @@ struct Program;
 
 namespace ark::es2panda {
 
-using ETSWarnings = util::gen::ets_warnings::Enum;
+using Warnings = util::gen::warnings::Enum;
 using ScriptExtension = util::gen::extension::Enum;
 
 constexpr std::string_view ES2PANDA_VERSION = "0.1";
@@ -48,7 +48,7 @@ class Options;
 class DiagnosticEngine;
 }  // namespace util
 namespace parser {
-class ParserImpl;
+class Parser;
 }  // namespace parser
 
 namespace compiler {
@@ -56,7 +56,7 @@ class CompilerImpl;
 }  // namespace compiler
 
 namespace varbinder {
-class VarBinder;
+class Binder;
 }  // namespace varbinder
 
 enum class CompilationMode {
@@ -68,7 +68,7 @@ enum class CompilationMode {
     SIMULTANEOUS_INCREMENTAL,
 };
 // CC-OFFNXT(G.FUD.06) switch-case, ODR
-struct SourceFile {
+struct SourceFile final {
     SourceFile(std::string_view fn, std::string_view s);
     SourceFile(std::string_view fn, std::string_view s, bool m);
     SourceFile(std::string_view fn, std::string_view s, bool m, std::string_view d);
@@ -90,11 +90,11 @@ inline constexpr char const ERROR_TYPE[] = "*ERROR_TYPE*";
 inline constexpr char const INVALID_EXPRESSION[] = "...";
 // NOLINTEND(modernize-avoid-c-arrays)
 
-class Compiler {
+class Compiler final {
 public:
-    explicit Compiler(ScriptExtension ext);
-    explicit Compiler(ScriptExtension ext, size_t threadCount);
-    explicit Compiler(ScriptExtension ext, size_t threadCount, std::vector<util::Plugin> &&plugins);
+    Compiler();
+    explicit Compiler(size_t threadCount);
+    explicit Compiler(size_t threadCount, std::vector<util::Plugin> &&plugins);
     ~Compiler();
     NO_COPY_SEMANTIC(Compiler);
     NO_MOVE_SEMANTIC(Compiler);
@@ -122,7 +122,6 @@ private:
     std::vector<util::Plugin> const plugins_ {};
     compiler::CompilerImpl *compiler_ {};
     util::ThrowableDiagnostic error_ {};
-    ScriptExtension ext_ {};
 };
 
 // g_diagnosticEngine used only for flush diagnostic before unexpected process termination:

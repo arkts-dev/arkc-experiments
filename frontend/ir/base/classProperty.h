@@ -21,7 +21,7 @@
 #include "ir/annotationAllowed.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
@@ -35,15 +35,14 @@ enum class InitMode : uint8_t {
 
 namespace enumbitops {
 template <>
-struct IsAllowedType<ark::es2panda::ir::InitMode> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::ir::InitMode> final : std::true_type {};
 }  // namespace enumbitops
 
 namespace ark::es2panda::ir {
 class Expression;
 class TypeNode;
 
-class ClassProperty : public AnnotationAllowed<ClassElement> {
+class ClassProperty final : public AnnotationAllowed<ClassElement> {
 public:
     ClassProperty() = delete;
     ~ClassProperty() override = default;
@@ -97,8 +96,6 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
     void ForceDump(ir::SrcDumper *dumper) const;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -134,8 +131,6 @@ public:
     {
         initMode_ |= InitMode::TOP_LEVEL_LEXICAL_DECL;
     }
-
-protected:
 
 private:
     void DumpPrefix(ir::SrcDumper *dumper) const;

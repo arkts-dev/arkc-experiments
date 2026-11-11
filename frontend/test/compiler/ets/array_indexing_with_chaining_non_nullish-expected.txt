@@ -397,11 +397,11 @@
                           "type": "ArrayExpression",
                           "elements": [
                             {
-                              "type": "ETSNewClassInstanceExpression",
+                              "type": "NewClassInstanceExpression",
                               "typeReference": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "Object",
@@ -460,11 +460,11 @@
                               }
                             },
                             {
-                              "type": "ETSNewClassInstanceExpression",
+                              "type": "NewClassInstanceExpression",
                               "typeReference": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "A",
@@ -920,9 +920,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Array",
@@ -944,9 +944,9 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "Identifier",
                           "name": "Object",
@@ -1071,12 +1071,12 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSUnionType",
+              "type": "UnionType",
               "types": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "Object",
@@ -1121,7 +1121,7 @@
                   }
                 },
                 {
-                  "type": "ETSUndefinedType",
+                  "type": "UndefinedType",
                   "loc": {
                     "start": {
                       "line": 19,

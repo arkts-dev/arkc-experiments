@@ -1,0 +1,331 @@
+#include "ir/intrinsicInfo.h"
+/**
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "ir/base/methodDefinition.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
+#include "intrinsicNode.h"
+#include <memory>
+
+#include "checker/checker.h"
+#include "compiler/core/codeGen.h"
+#include "public/public.h"
+
+namespace ark::es2panda::ir {
+
+void IntrinsicNode::Iterate(const NodeTraverser &cb) const
+{
+    for (auto *arg : arguments_) {
+        cb(arg);
+    }
+}
+
+void IntrinsicNode::Dump(ir::AstDumper *dumper) const
+{
+    dumper->Add({{"type", "IntrinsicNode"}, {"arguments", arguments_}});
+}
+
+void IntrinsicNode::Dump([[maybe_unused]] ir::SrcDumper *dumper) const
+{
+    dumper->Add("%%intrin%%");
+    dumper->Add(Id().Mutf8());
+    dumper->Add("(");
+    for (auto arg : arguments_) {
+        arg->Dump(dumper);
+        if (arg != arguments_.back()) {
+            dumper->Add(", ");
+        }
+    }
+    dumper->Add(")");
+}
+
+IntrinsicInfo const *GetIntrinsicInfoFor(IntrinsicNode const *node)
+{
+    return node->info_;
+}
+
+
+
+
+
+IntrinsicNode::IntrinsicNode(IntrinsicNode const &other, ArenaAllocator *const allocator)
+    : Expression(static_cast<Expression const &>(other)), info_(other.info_), arguments_(allocator->Adapter())
+{
+    for (auto *const arg : other.arguments_) {
+        arguments_.emplace_back(arg->Clone(allocator, this)->AsExpression());
+    }
+}
+
+IntrinsicNode::IntrinsicNode(util::StringView id, ArenaVector<ir::Expression *> &&arguments)
+    : Expression(AstNodeType::INTRINSIC_NODE_TYPE), info_(IntrinsicInfo::For(id)), arguments_(std::move(arguments))
+{
+}
+
+void IntrinsicNode::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+{
+    for (auto *&args : arguments_) {
+        if (auto *transformedNode = cb(args); args != transformedNode) {
+            args->SetTransformedNode(transformationName, transformedNode);
+            args = static_cast<TypeNode *>(transformedNode);
+        }
+    }
+}
+
+util::StringView IntrinsicNode::Id() const
+{
+    return info_ == nullptr ? "invalid" : info_->Name();
+}
+
+checker::Type *IntrinsicNode::ExpectedTypeAt(checker::Checker *checker, size_t idx) const
+{
+    if (auto info = GetIntrinsicInfoFor(this); LIKELY(info != nullptr)) {
+        return info->ExpectedTypeAt(checker, idx);
+    }
+    return nullptr;
+}
+
+
+
+IntrinsicNode *IntrinsicNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    IntrinsicNode *clone = allocator->New<ir::IntrinsicNode>(*this, allocator);
+    if (parent != nullptr) {
+        clone->SetParent(parent);
+    }
+    clone->SetRange(Range());
+    return clone;
+}
+
+class IntrinsicTypeReference final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "typereference";
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        CheckParams(checker, intrin);
+        if (intrin->Arguments().size() != 1 ||
+            (!intrin->Arguments()[0]->IsStringLiteral() && !intrin->Arguments()[0]->IsTypeNode())) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        return intrin->SetTsType(checker->GlobalBuiltinClassType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        if (intrin->Arguments()[0]->IsStringLiteral()) {
+            etsg->EmitLdaType(intrin, intrin->Arguments()[0]->AsStringLiteral()->Str());
+            return;
+        }
+
+        auto str = intrin->Arguments()[0]->TsType()->ToAssemblerTypeWithRank();
+        auto alloc = etsg->Allocator();
+        etsg->EmitLdaType(intrin, util::StringView(std::string_view(*alloc->New<SArenaString>(str, alloc->Adapter()))));
+    }
+};
+
+class IntrinsicCreateRawFixedArray final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "createrawfixedarray";
+    }
+
+    checker::Type *ExpectedTypeAt(checker::Checker *checker, size_t idx) const override
+    {
+        if (idx == 0U) {
+            return checker->GlobalIntType();
+        }
+        return nullptr;
+    }
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        CheckParams(checker, intrin);
+        if (intrin->Arguments().size() != 2U) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        return intrin->SetTsType(intrin->Arguments()[1U]->TsType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        auto const [size, expr] = Args<2U>(intrin);
+        auto *type = expr->TsType();
+        size->Compile(etsg);
+
+        auto const arr = etsg->AllocReg();
+        auto const dim = etsg->AllocReg();
+        etsg->ApplyConversionAndStoreAccumulator(intrin, dim, size->TsType());
+        etsg->NewArray(intrin, arr, dim, type);
+
+        etsg->SetVRegType(arr, type);
+        etsg->LoadAccumulator(intrin, arr);
+        ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), intrin->TsType()));
+    }
+};
+
+class IntrinsicCreateRawResizableArray final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "createrawresizablearray";
+    }
+
+    checker::Type *ExpectedTypeAt(checker::Checker *checker, size_t idx) const override
+    {
+        if (idx == 0U) {
+            return checker->GlobalIntType();
+        }
+        return nullptr;
+    }
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        CheckParams(checker, intrin);
+        if (intrin->Arguments().size() != 3U) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+
+        return intrin->SetTsType(intrin->Arguments()[2U]->TsType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        auto size = intrin->Arguments()[0U];
+        auto initializer = intrin->Arguments()[1U];
+        size->Compile(etsg);
+        initializer->Compile(etsg);
+
+        auto createVar = intrin->TsType()->AsObjectType()->StaticMethods()["create"];
+        ArenaVector<ir::Expression *> args(etsg->Context()->Allocator()->Adapter());
+        args.emplace_back(size);
+        args.emplace_back(initializer);
+        auto signature = createVar->Declaration()->Node()->AsMethodDefinition()->Function()->Signature();
+        etsg->CallExact(intrin, signature, args);
+    }
+};
+// NOLINTNEXTLINE (cert-err58-cpp)
+const IntrinsicInfo::InfosMap IntrinsicInfo::INFOS = IntrinsicInfo::InitIntrinsicInfos();
+
+class IntrinsicAsyncDispatch final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "asyncdispatch";
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        CheckParams(checker, intrin);
+
+        if (intrin->Arguments().size() != 0U) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+
+        return intrin->SetTsType(checker->GlobalUndefinedType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        etsg->EmitEtsAsyncDispatch(intrin);
+    }
+};
+
+class IntrinsicAsyncResolve final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "asyncresolve";
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        CheckParams(checker, intrin);
+
+        if (intrin->Arguments().size() != 1U) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+
+        return intrin->SetTsType(checker->GlobalAnyType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        compiler::RegScope rs(etsg);
+
+        const auto [value] = Args<1U>(intrin);
+        value->Compile(etsg);
+
+        const auto resultReg = etsg->AllocReg();
+        etsg->StoreAccumulator(intrin, resultReg);
+        etsg->EmitEtsAsyncResolve(intrin, resultReg);
+    }
+};
+
+class IntrinsicAsyncReject final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "asyncreject";
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        CheckParams(checker, intrin);
+
+        if (intrin->Arguments().size() != 1U) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+
+        return intrin->SetTsType(checker->GlobalAnyType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        compiler::RegScope rs(etsg);
+
+        const auto [error] = Args<1U>(intrin);
+        error->Compile(etsg);
+
+        const auto resultReg = etsg->AllocReg();
+        etsg->StoreAccumulator(intrin, resultReg);
+        etsg->EmitEtsAsyncReject(intrin, resultReg);
+    }
+};
+
+IntrinsicInfo::InfosMap IntrinsicInfo::InitIntrinsicInfos()
+{
+    IntrinsicInfo::InfosMap infos;
+    auto const registerIntrin = [&infos](std::unique_ptr<IntrinsicInfo> &&data) {
+        auto name = data->Name();
+        [[maybe_unused]] auto res = infos.emplace(name, std::move(data));
+        ES2PANDA_ASSERT(res.second);
+    };
+
+    registerIntrin(std::make_unique<IntrinsicTypeReference>());
+    registerIntrin(std::make_unique<IntrinsicCreateRawFixedArray>());
+    registerIntrin(std::make_unique<IntrinsicCreateRawResizableArray>());
+    registerIntrin(std::make_unique<IntrinsicAsyncDispatch>());
+    registerIntrin(std::make_unique<IntrinsicAsyncResolve>());
+    registerIntrin(std::make_unique<IntrinsicAsyncReject>());
+    return infos;
+}
+
+}  // namespace ark::es2panda::ir

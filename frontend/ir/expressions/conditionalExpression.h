@@ -19,11 +19,11 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
-class ConditionalExpression : public Expression {
+class ConditionalExpression final : public Expression {
 public:
     ConditionalExpression() = delete;
     ~ConditionalExpression() override = default;
@@ -90,9 +90,7 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
 
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

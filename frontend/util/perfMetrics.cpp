@@ -61,7 +61,7 @@ static int64_t PerfMetricsGetEHeapFreedSize()
     return EHeap::FreedSize();
 }
 
-class PerfMetricValue {
+class PerfMetricValue final {
 public:
     static PerfMetricValue Zero()
     {
@@ -130,7 +130,7 @@ private:
     int64_t eheapFreedSz_ {};
 };
 
-class PerfMetricRecord {
+class PerfMetricRecord final {
 public:
     explicit PerfMetricRecord(std::string_view name) : name_(name) {}
 

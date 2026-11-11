@@ -17,17 +17,17 @@
 #define ES2PANDA_IR_EXPRESSION_MEMBER_EXPRESSION_H
 
 #include "checker/checkerContext.h"
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 #include "ir/expression.h"
 #include "checker/resolveResult.h"
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::checker {
-class ETSObjectType;
-class ETSAnalyzer;
+class ObjectType;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
@@ -50,16 +50,15 @@ enum class MemberExpressionKind : uint8_t {
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::MemberExpressionKind> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::MemberExpressionKind> final : std::true_type {};
 
 namespace ark::es2panda::ir {
 
-class MemberExpression : public MaybeOptionalExpression {
-    friend class checker::ETSAnalyzer;
+class MemberExpression final : public MaybeOptionalExpression {
+    friend class checker::SemanticAnalyzer;
 
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     MemberExpression() = delete;
@@ -84,7 +83,7 @@ public:
     explicit MemberExpression(Tag tag, MemberExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class compiler::ETSCompiler;
+    friend class compiler::AstCompiler;
 
     [[nodiscard]] Expression *Object() noexcept
     {
@@ -159,17 +158,17 @@ public:
         kind_ &= ~kind;
     }
 
-    [[nodiscard]] checker::ETSObjectType *ObjType() const noexcept
+    [[nodiscard]] checker::ObjectType *ObjType() const noexcept
     {
         return objType_;
     }
 
-    [[nodiscard]] checker::ETSFunctionType *ExtensionAccessorType() const
+    [[nodiscard]] checker::FunctionType *ExtensionAccessorType() const
     {
         return extensionAccessorType_;
     }
 
-    void SetExtensionAccessorType(checker::ETSFunctionType *eAccessorType)
+    void SetExtensionAccessorType(checker::FunctionType *eAccessorType)
     {
         ES2PANDA_ASSERT(HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR));
         extensionAccessorType_ = eAccessorType;
@@ -181,7 +180,7 @@ public:
         Property()->SetVariable(propVar);
     }
 
-    void SetObjectType(checker::ETSObjectType *objType) noexcept
+    void SetObjectType(checker::ObjectType *objType) noexcept
     {
         objType_ = objType;
     }
@@ -204,15 +203,13 @@ public:
     [[nodiscard]] bool IsPrivateReference() const noexcept;
 
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
-    std::optional<std::size_t> GetTupleIndexValue(const checker::ETSChecker *checker) const;
-    checker::Type *GetTypeOfTupleElement(checker::ETSChecker *checker, checker::Type *baseType);
+    std::optional<std::size_t> GetTupleIndexValue(const checker::Checker *checker) const;
+    checker::Type *GetTypeOfTupleElement(checker::Checker *checker, checker::Type *baseType);
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void AddComponentTypeMemberAccessor(checker::Type *t, MemberAccessor m);
     const ComponentTypeMemberAccessors &GetComponentTypeMemberAccessors() const;
@@ -244,23 +241,23 @@ protected:
     }
 
 private:
-    std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(checker::ETSChecker *checker) const;
-    bool CheckRequiredCallError(checker::ETSChecker *checker,
+    std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(checker::Checker *checker) const;
+    bool CheckRequiredCallError(checker::Checker *checker,
                                 const std::vector<checker::ResolveResult *> &resolveRes) const;
-    checker::Type *AdjustType(checker::ETSChecker *checker, checker::Type *type);
-    checker::Type *SetAndAdjustType(checker::ETSChecker *checker, checker::ETSObjectType *objectType);
-    checker::Type *CheckComputed(checker::ETSChecker *checker, checker::Type *baseType);
-    checker::Type *CheckUnionMember(checker::ETSChecker *checker, checker::Type *baseType);
-    checker::Type *TraverseUnionMember(checker::ETSChecker *checker, checker::ETSUnionType *unionType);
+    checker::Type *AdjustType(checker::Checker *checker, checker::Type *type);
+    checker::Type *SetAndAdjustType(checker::Checker *checker, checker::ObjectType *objectType);
+    checker::Type *CheckComputed(checker::Checker *checker, checker::Type *baseType);
+    checker::Type *CheckUnionMember(checker::Checker *checker, checker::Type *baseType);
+    checker::Type *TraverseUnionMember(checker::Checker *checker, checker::UnionType *unionType);
 
-    bool CheckArrayIndexValue(checker::ETSChecker *checker) const;
-    checker::Type *CheckIndexAccessMethod(checker::ETSChecker *checker);
-    checker::Type *ResolveReturnTypeFromSignature(checker::ETSChecker *checker, bool isSetter,
+    bool CheckArrayIndexValue(checker::Checker *checker) const;
+    checker::Type *CheckIndexAccessMethod(checker::Checker *checker);
+    checker::Type *ResolveReturnTypeFromSignature(checker::Checker *checker, bool isSetter,
                                                   ArenaVector<ir::Expression *> &arguments,
                                                   ArenaVector<checker::Signature *> &signatures,
                                                   std::string_view const methodName);
 
-    void CollectUnionSignatures(checker::ETSChecker *checker, checker::Type *memberType, checker::Type *const type,
+    void CollectUnionSignatures(checker::Checker *checker, checker::Type *memberType, checker::Type *const type,
                                 checker::Type **commonPropType, varbinder::LocalVariable *prop);
 
     EPtr<Expression> object_ = nullptr;
@@ -269,8 +266,8 @@ private:
     bool computed_;
     bool ignoreBox_ {false};
     EPtr<checker::Type> uncheckedType_ {};
-    EPtr<checker::ETSObjectType> objType_ {};
-    EPtr<checker::ETSFunctionType> extensionAccessorType_ {};
+    EPtr<checker::ObjectType> objType_ {};
+    EPtr<checker::FunctionType> extensionAccessorType_ {};
     std::optional<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
 };
 }  // namespace ark::es2panda::ir

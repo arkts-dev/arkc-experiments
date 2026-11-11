@@ -34,7 +34,7 @@ namespace ark::pandasm {
 namespace {
 
 template <class... Ts>
-struct LiteralOverloaded : Ts... {  // NOLINT (fuchsia-multiple-inheritance)
+struct LiteralOverloaded final : Ts... {  // NOLINT (fuchsia-multiple-inheritance)
     using Ts::operator()...;
 };
 

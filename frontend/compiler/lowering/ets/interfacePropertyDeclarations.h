@@ -24,7 +24,7 @@ using InterfacePropertyType = std::unordered_set<std::string>;
 using InterfacePropertyMapType = std::unordered_map<std::string, InterfacePropertyType>;
 using VisitedInterfacesOfClass = std::unordered_set<std::string>;
 
-class OptionalInterfacePropertyCollector {
+class OptionalInterfacePropertyCollector final {
 public:
     OptionalInterfacePropertyCollector() = default;
     ~OptionalInterfacePropertyCollector() = default;
@@ -106,7 +106,7 @@ private:
 };
 
 // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
-class InterfacePropertyDeclarationsPhase : public PhaseForAllPrograms {
+class InterfacePropertyDeclarationsPhase final : public PhaseForAllPrograms {
 public:
     std::string_view Name() const override
     {

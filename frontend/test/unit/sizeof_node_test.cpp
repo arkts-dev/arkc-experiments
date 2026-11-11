@@ -18,11 +18,11 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 
-#include "ir/ets/etsModule.h"
-#include "ir/ets/etsReExportDeclaration.h"
-#include "ir/ets/etsStructDeclaration.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/module.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/structDeclaration.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 
 #include "ir/expressions/functionExpression.h"
 
@@ -405,9 +405,9 @@ size_t SizeOfNodeTest::SizeOf<VariableDeclaration>()
 }
 
 template <>
-size_t SizeOfNodeTest::SizeOf<ETSParameterExpression>()
+size_t SizeOfNodeTest::SizeOf<ParameterExpression>()
 {
-    ETSParameterExpression *node = nullptr;
+    ParameterExpression *node = nullptr;
 
     // clang-format off
     return SizeOf<AnnotationAllowed<Expression>>() +
@@ -453,9 +453,9 @@ size_t SizeOfNodeTest::SizeOf<TypeNode>()
 }
 
 template <>
-size_t SizeOfNodeTest::SizeOf<ETSTypeReference>()
+size_t SizeOfNodeTest::SizeOf<TypeReference>()
 {
-    ETSTypeReference *node = nullptr;
+    TypeReference *node = nullptr;
 
     // clang-format off
     return SizeOf<TypeNode>() +
@@ -464,9 +464,9 @@ size_t SizeOfNodeTest::SizeOf<ETSTypeReference>()
 }
 
 template <>
-size_t SizeOfNodeTest::SizeOf<ETSTypeReferencePart>()
+size_t SizeOfNodeTest::SizeOf<TypeReferencePart>()
 {
-    ETSTypeReferencePart *node = nullptr;
+    TypeReferencePart *node = nullptr;
 
     // clang-format off
     return SizeOf<TypeNode>() +
@@ -501,9 +501,9 @@ size_t SizeOfNodeTest::SizeOf<AnnotationAllowed<BlockStatement>>()
 }
 
 template <>
-size_t SizeOfNodeTest::SizeOf<ETSModule>()
+size_t SizeOfNodeTest::SizeOf<Module>()
 {
-    ETSModule *node = nullptr;
+    Module *node = nullptr;
 
     // clang-format off
     return SizeOf<AnnotationAllowed<BlockStatement>>() +
@@ -527,9 +527,9 @@ size_t SizeOfNodeTest::SizeOf<FunctionExpression>()
 }
 
 template <>
-size_t SizeOfNodeTest::SizeOf<ETSReExportDeclaration>()
+size_t SizeOfNodeTest::SizeOf<ReExportDeclaration>()
 {
-    ETSReExportDeclaration *node = nullptr;
+    ReExportDeclaration *node = nullptr;
 
     // clang-format off
     return SizeOf<Statement>() +
@@ -540,7 +540,7 @@ size_t SizeOfNodeTest::SizeOf<ETSReExportDeclaration>()
 }
 
 template <>
-size_t SizeOfNodeTest::SizeOf<ETSStructDeclaration>()
+size_t SizeOfNodeTest::SizeOf<StructDeclaration>()
 {
     return SizeOf<ClassDeclaration>();
 }
@@ -624,15 +624,15 @@ TEST_F(SizeOfNodeTest, DeclNodesDerived)
     // When you add a new field to a class, make sure you updated corresponding method.
     // Example: if you added new field to a ClassDefinition class, handle it in ClassDefinition::CopyTo/Clone.
 
-    ASSERT_EQ(sizeof(ETSParameterExpression), SizeOf<ETSParameterExpression>());
+    ASSERT_EQ(sizeof(ParameterExpression), SizeOf<ParameterExpression>());
     ASSERT_EQ(sizeof(TSTypeParameter), SizeOf<TSTypeParameter>());
     ASSERT_EQ(sizeof(TSTypeParameterDeclaration), SizeOf<TSTypeParameterDeclaration>());
-    ASSERT_EQ(sizeof(ETSTypeReference), SizeOf<ETSTypeReference>());
-    ASSERT_EQ(sizeof(ETSTypeReferencePart), SizeOf<ETSTypeReferencePart>());
-    ASSERT_EQ(sizeof(ETSModule), SizeOf<ETSModule>());
+    ASSERT_EQ(sizeof(TypeReference), SizeOf<TypeReference>());
+    ASSERT_EQ(sizeof(TypeReferencePart), SizeOf<TypeReferencePart>());
+    ASSERT_EQ(sizeof(Module), SizeOf<Module>());
     ASSERT_EQ(sizeof(FunctionExpression), SizeOf<FunctionExpression>());
-    ASSERT_EQ(sizeof(ETSReExportDeclaration), SizeOf<ETSReExportDeclaration>());
-    ASSERT_EQ(sizeof(ETSStructDeclaration), SizeOf<ETSStructDeclaration>());
+    ASSERT_EQ(sizeof(ReExportDeclaration), SizeOf<ReExportDeclaration>());
+    ASSERT_EQ(sizeof(StructDeclaration), SizeOf<StructDeclaration>());
     ASSERT_EQ(sizeof(AnnotationDeclaration), SizeOf<AnnotationDeclaration>());
 }
 }  // namespace ark::es2panda::ir

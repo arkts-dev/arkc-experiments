@@ -51,7 +51,7 @@ enum class LiteralTag {
     ASYNC_GENERATOR_METHOD,
 };
 
-class Literal {
+class Literal final {
 public:
     explicit Literal() = default;
 
@@ -130,7 +130,6 @@ private:
     LiteralTag tag_ {LiteralTag::INVALID};
     std::variant<std::string, double, uint32_t> value_ {static_cast<uint32_t>(0)};
 };
-
 
 using LiteralBuffer = std::vector<Literal>;
 

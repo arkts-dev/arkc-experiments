@@ -14,7 +14,7 @@
  */
 
 #include "ir/astNode.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/opaqueTypeNode.h"
 #include "fixedarrayLowering.h"
@@ -24,12 +24,12 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::Expression *EvaluateInitializer(public_lib::Context *ctx, ir::ETSNewClassInstanceExpression *arrayInstance,
+static ir::Expression *EvaluateInitializer(public_lib::Context *ctx, ir::NewClassInstanceExpression *arrayInstance,
                                            int argsSize)
 {
     auto *allocator = ctx->GetChecker()->Allocator();
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
+    auto checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
 
     if (argsSize == 1) {
         return parser->CreateFormattedExpression(
@@ -37,17 +37,17 @@ static ir::Expression *EvaluateInitializer(public_lib::Context *ctx, ir::ETSNewC
     }
     auto *arg = arrayInstance->GetArguments()[1];
     if (arg->IsArrowFunctionExpression()) {
-        ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::LAMBDA_NOT_SUPPORTED, {}, arg->Start());
+        ctx->GetChecker()->LogError(diagnostic::LAMBDA_NOT_SUPPORTED, {}, arg->Start());
     }
     return arg;
 }
 ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstNode *node)
 {
     auto *allocator = ctx->GetChecker()->Allocator();
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
-    auto *varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
-    auto *arrayInstance = node->AsETSNewClassInstanceExpression();
+    auto checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
+    auto *varbinder = ctx->parserProgram->Binder();
+    auto *arrayInstance = node->AsNewClassInstanceExpression();
     auto *size = arrayInstance->GetArguments()[0];
     auto argSize = arrayInstance->GetArguments().size();
     ir::Expression *initializer = nullptr;
@@ -55,7 +55,7 @@ ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstN
     auto nodeParent = node->Parent();
     auto *genSymArray = Gensym(allocator);
     ir::Expression *idx = Gensym(allocator);
-    bool isPrimitiveType = arrayInstance->TsType()->AsETSArrayType()->IsValueArray();
+    bool isPrimitiveType = arrayInstance->TsType()->AsArrayType()->IsValueArray();
 
     std::vector<ir::AstNode *> newStmts;
     std::stringstream sourceCode;
@@ -98,12 +98,12 @@ ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstN
 
 static bool IsLoweringCandidate(ir::AstNode *node)
 {
-    if (!node->IsETSNewClassInstanceExpression()) {
+    if (!node->IsNewClassInstanceExpression()) {
         return false;
     }
-    auto *arrayInstanceType = node->AsETSNewClassInstanceExpression()->TsType();
+    auto *arrayInstanceType = node->AsNewClassInstanceExpression()->TsType();
     ES2PANDA_ASSERT(arrayInstanceType != nullptr);
-    return arrayInstanceType->IsETSArrayType();
+    return arrayInstanceType->IsArrayType();
 }
 bool FixedArrayLowering::PerformForProgram(parser::Program *program)
 {

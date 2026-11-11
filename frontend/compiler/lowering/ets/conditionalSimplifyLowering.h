@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ETS_CONDITIONAL_SIMPLIFY_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_ETS_CONDITIONAL_SIMPLIFY_LOWERING_H
+#ifndef ES2PANDA_COMPILER_LOWERING_CONDITIONAL_SIMPLIFY_LOWERING_H
+#define ES2PANDA_COMPILER_LOWERING_CONDITIONAL_SIMPLIFY_LOWERING_H
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-class ConditionalSimplifyLowering : public PhaseForProgramsWithBodies {
+class ConditionalSimplifyLowering final : public PhaseForProgramsWithBodies {
 public:
     std::string_view Name() const override
     {
@@ -32,4 +32,4 @@ public:
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_ETS_CONDITIONAL_SIMPLIFY_LOWERING_H
+#endif  // ES2PANDA_COMPILER_LOWERING_CONDITIONAL_SIMPLIFY_LOWERING_H

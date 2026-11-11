@@ -82,10 +82,10 @@
                             "type": "Identifier",
                             "name": "mix",
                             "typeAnnotation": {
-                              "type": "ETSUnionType",
+                              "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "ETSUndefinedType",
+                                  "type": "UndefinedType",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -100,7 +100,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSNullType",
+                                  "type": "NullType",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -115,9 +115,9 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "Object",
@@ -364,11 +364,11 @@
                           }
                         },
                         "right": {
-                          "type": "ETSNewClassInstanceExpression",
+                          "type": "NewClassInstanceExpression",
                           "typeReference": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "Object",

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -22,8 +22,7 @@
 #include "public/public.h"
 
 #include "generated/signatures.h"
-#include "varbinder/varbinder.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "ir/astDump.h"
 #include "ir/base/classDefinition.h"
 #include "ir/statements/blockStatement.h"
@@ -37,11 +36,8 @@
 
 namespace ark::es2panda::parser {
 
-Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::VarBinder *varbinder)
-    : importInfo_(importInfo),
-      allocator_(allocator),
-      sourceFile_(util::Path {allocator}),
-      extension_(varbinder != nullptr ? varbinder->Extension() : ScriptExtension::INVALID)
+Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder)
+    : importInfo_(importInfo), allocator_(allocator), sourceFile_(util::Path {allocator})
 {
     PushVarBinder(varbinder);
 
@@ -125,17 +121,17 @@ const lexer::LineIndex &Program::GetLineIndex() const
     return *lineIndex_;
 }
 
-void Program::PushVarBinder(varbinder::VarBinder *varbinder)
+void Program::PushVarBinder(varbinder::Binder *varbinder)
 {
     varbinders_.insert_or_assign(compiler::GetPhaseManager()->GetCurrentMajor(), varbinder);
 }
 
-const varbinder::VarBinder *Program::VarBinder() const
+const varbinder::Binder *Program::Binder() const
 {
     return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
 }
 
-varbinder::VarBinder *Program::VarBinder()
+varbinder::Binder *Program::Binder()
 {
     return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
 }
@@ -238,22 +234,22 @@ void Program::VerifyDeclarationModule()
             continue;
         }
 
-        if (stmt->IsDeclare() || stmt->IsTSTypeAliasDeclaration() || stmt->IsETSImportDeclaration() ||
-            stmt->IsExportNamedDeclaration() || stmt->IsETSReExportDeclaration() || stmt->IsTSInterfaceDeclaration()) {
+        if (stmt->IsDeclare() || stmt->IsTSTypeAliasDeclaration() || stmt->IsResolvedImportDeclaration() ||
+            stmt->IsExportNamedDeclaration() || stmt->IsReExportDeclaration() || stmt->IsTSInterfaceDeclaration()) {
             continue;
         }
         stmt->AddModifier(ir::ModifierFlags::DECLARE);
     }
 }
 
-void Program::AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection)
+void Program::AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection)
 {
-    ArenaSet<ETSWarnings> tmp(allocator_->Adapter());
+    ArenaSet<Warnings> tmp(allocator_->Adapter());
     tmp.insert(warningsCollection.begin(), warningsCollection.end());
     etsnolintCollection_.insert({node, tmp});
 }
 
-bool Program::NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning)
+bool Program::NodeContainsNolint(const ir::AstNode *node, Warnings warning)
 {
     auto nodeEtsnolints = etsnolintCollection_.find(node);
     if (nodeEtsnolints == etsnolintCollection_.end()) {
@@ -283,7 +279,7 @@ void Program::Clear()
     ResetAst();
     RemoveASTLowered();
     SetProgramModified(true);
-    VarBinder()->AsETSBinder()->CleanScopesAndRecordTables(this);
+    Binder()->CleanScopesAndRecordTables(this);
     GetExternalDecls()->Direct().clear();
     GetExternalDecls()->Get<ModuleKind::MODULE>().clear();
     GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>().clear();
@@ -299,7 +295,7 @@ void Program::PromoteToMainProgram(public_lib::Context *ctx)
     auto *packages = &oldMain->externalDecls_.Get<ModuleKind::PACKAGE>();
     auto toRemove = std::find(packages->begin(), packages->end(), this);
     // NOTE(dkofanov): the later 'if' should be an assert. The case handled by 'if' relates to the broken functionality
-    // of 'ETSPackageDeclaration' expressed in `EnsurePackageIsRegisteredByPackageFraction`.
+    // of 'PackageDeclaration' expressed in `EnsurePackageIsRegisteredByPackageFraction`.
     if (toRemove != packages->end()) {
         packages->erase(toRemove);
     }
@@ -318,22 +314,20 @@ Program::~Program()  // NOLINT(modernize-use-equals-default)
 #endif
 }
 
-
 ir::ClassDefinition *Program::GlobalClass()
 {
-    return ast_->AsETSModule()->GlobalClass();
+    return ast_->AsModule()->GlobalClass();
 }
 
 const ir::ClassDefinition *Program::GlobalClass() const
 {
-    return ast_->AsETSModule()->GlobalClass();
+    return ast_->AsModule()->GlobalClass();
 }
 
 void Program::SetGlobalClass(ir::ClassDefinition *globalClass)
 {
-    ast_->AsETSModule()->SetGlobalClass(globalClass);
+    ast_->AsModule()->SetGlobalClass(globalClass);
 }
-
 
 // This shouldn't try insert package fractions to packages.
 template <util::ModuleKind... KINDS>
@@ -352,6 +346,6 @@ void ExternalDeclsImpl<KINDS...>::Add(Program *progToInsert)
 
 using ModuleKind = util::ModuleKind;
 template class ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::PACKAGE,
-                                 ModuleKind::ETSCACHE_DECL, ModuleKind::METADATA_DECL>;
+                                 ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
 
 }  // namespace ark::es2panda::parser

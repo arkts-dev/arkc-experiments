@@ -25,7 +25,7 @@ class Function;
 }  // namespace ark::pandasm
 
 namespace ark::es2panda::compiler {
-class ProgramElement {
+class ProgramElement final {
 public:
     explicit ProgramElement() = default;
     ~ProgramElement();
@@ -33,7 +33,7 @@ public:
     NO_MOVE_SEMANTIC(ProgramElement);
 
     std::set<std::string> &Strings();
-    std::vector<pandasm::Ins *> &LiteralBufferIns();
+
     std::vector<LiteralBuffer> &BuffStorage();
     pandasm::Function *Function();
     ir::ScriptFunction *SrcFunction();
@@ -42,7 +42,7 @@ public:
 
 private:
     std::set<std::string> strings_;
-    std::vector<pandasm::Ins *> literalBufferIns_;
+
     std::vector<LiteralBuffer> buffStorage_;
     pandasm::Function *asmFunc_ {};
     ir::ScriptFunction *srcFunc_ {};

@@ -19,8 +19,8 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/statements/annotationUsage.h"
@@ -50,14 +50,14 @@ static ir::Identifier *GenDefaultPropId(ArenaAllocator *allocator, util::StringV
     return UAlloc::ForceSetParent<ir::Identifier>(allocator, name, allocator);
 }
 
-static ir::ETSTypeReference *GenDefaultAnnoNameRef(ArenaAllocator *allocator)
+static ir::TypeReference *GenDefaultAnnoNameRef(ArenaAllocator *allocator)
 {
     auto defaultQualifiedAnnoName = UAlloc::ForceSetParent<ir::TSQualifiedName>(
         allocator, GenAnnoQualifiedLeft(allocator), GenDefaultAnnoId(allocator), allocator);
-    auto defaultRefPart = UAlloc::ForceSetParent<ir::ETSTypeReferencePart>(allocator, defaultQualifiedAnnoName, nullptr,
-                                                                           nullptr, allocator);
+    auto defaultRefPart =
+        UAlloc::ForceSetParent<ir::TypeReferencePart>(allocator, defaultQualifiedAnnoName, nullptr, nullptr, allocator);
 
-    auto defaultRef = UAlloc::ForceSetParent<ir::ETSTypeReference>(allocator, defaultRefPart, allocator);
+    auto defaultRef = UAlloc::ForceSetParent<ir::TypeReference>(allocator, defaultRefPart, allocator);
     return defaultRef;
 }
 
@@ -78,13 +78,13 @@ static ir::AstNode *CreateDefaultAnnotationUsageForFunction(public_lib::Context 
     int32_t requiredArgsCnt = 0;
     bool needInsert = false;
     for (auto const param : func->Params()) {
-        if (!param->IsETSParameterExpression()) {
+        if (!param->IsParameterExpression()) {
             ES2PANDA_ASSERT(param->IsIdentifier() && param->AsIdentifier()->IsErrorPlaceHolder());
             return nullptr;
         }
 
-        if (param->AsETSParameterExpression()->IsOptional() || param->AsETSParameterExpression()->IsRestParameter()) {
-            needInsert = param->AsETSParameterExpression()->IsOptional();
+        if (param->AsParameterExpression()->IsOptional() || param->AsParameterExpression()->IsRestParameter()) {
+            needInsert = param->AsParameterExpression()->IsOptional();
             break;
         }
 
@@ -95,7 +95,7 @@ static ir::AstNode *CreateDefaultAnnotationUsageForFunction(public_lib::Context 
         return nullptr;
     }
 
-    ir::ETSTypeReference *defaultRef = GenDefaultAnnoNameRef(allocator);
+    ir::TypeReference *defaultRef = GenDefaultAnnoNameRef(allocator);
     auto *minArgsCount = GenMinArgCountItem(allocator, requiredArgsCnt);
     ArenaVector<ir::AstNode *> properties(allocator->Adapter());
     properties.emplace_back(minArgsCount);
@@ -122,10 +122,6 @@ static void TryInsertDefaultAnnotation(public_lib::Context *ctx, ir::AstNode *no
 
 bool InsertOptionalParametersAnnotation::PerformForProgram(parser::Program *program)
 {
-    if (program->Extension() != ScriptExtension::ETS) {
-        return true;
-    }
-
     program->Ast()->IterateRecursivelyPostorder(
         [ctx = Context()](ir::AstNode *node) -> void { TryInsertDefaultAnnotation(ctx, node); });
 

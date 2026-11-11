@@ -19,10 +19,10 @@
 #include "ir/expression.h"
 #include "generated/tokenType.h"
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::ir {
-class UpdateExpression : public Expression {
+class UpdateExpression final : public Expression {
 public:
     UpdateExpression() = delete;
     ~UpdateExpression() override = default;
@@ -38,7 +38,7 @@ public:
     }
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     [[nodiscard]] lexer::TokenType OperatorType() const noexcept
     {
@@ -75,8 +75,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

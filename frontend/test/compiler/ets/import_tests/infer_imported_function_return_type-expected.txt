@@ -162,12 +162,12 @@
                             "type": "Identifier",
                             "name": "x",
                             "typeAnnotation": {
-                              "type": "ETSUnionType",
+                              "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
+                                  "type": "TypeReference",
                                   "part": {
-                                    "type": "ETSTypeReferencePart",
+                                    "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
                                       "name": "String",
@@ -211,7 +211,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSPrimitiveType",
+                                  "type": "PrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 19,

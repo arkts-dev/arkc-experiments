@@ -25,8 +25,7 @@
 
 namespace ark::es2panda::compiler {
 
-static void InstantiateTypeHierarchyMembers(std::unordered_set<uint64_t> *alreadySeen,
-                                            checker::ETSObjectType const *objTp)
+static void InstantiateTypeHierarchyMembers(std::unordered_set<uint64_t> *alreadySeen, checker::ObjectType const *objTp)
 {
     // Avoid cycles: if we've already normalized this type's hierarchy, skip it
     if (alreadySeen->find(objTp->Id()) != alreadySeen->end()) {
@@ -48,14 +47,14 @@ static void InstantiateTypeHierarchyMembers(std::unordered_set<uint64_t> *alread
     (void)objTp->InstanceMethods();
 }
 
-void InstantiatePropertiesReferredFromChild(checker::ETSChecker *checker, std::unordered_set<uint64_t> *alreadySeen,
+void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<uint64_t> *alreadySeen,
                                             ir::AstNode *child)
 {
     if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
         // Avoid dealing with annotation usages.
-        // ETSTypeReferenceParts only appear within ETSTypeReference, the only way to get one is
+        // TypeReferenceParts only appear within TypeReference, the only way to get one is
         // again through AnnotationUsage (since it wasn't replaced by OpaqueTypeNode).
-        if (child->Parent()->IsAnnotationUsage() || child->IsETSTypeReferencePart()) {
+        if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
             return;
         }
 
@@ -66,8 +65,8 @@ void InstantiatePropertiesReferredFromChild(checker::ETSChecker *checker, std::u
         }
 
         typeNodeType->IterateRecursively([alreadySeen](checker::Type const *tp) {
-            if (tp->IsETSObjectType()) {
-                InstantiateTypeHierarchyMembers(alreadySeen, tp->AsETSObjectType());
+            if (tp->IsObjectType()) {
+                InstantiateTypeHierarchyMembers(alreadySeen, tp->AsObjectType());
             }
         });
     } else if (child->IsTyped()) {
@@ -76,8 +75,8 @@ void InstantiatePropertiesReferredFromChild(checker::ETSChecker *checker, std::u
             return;
         }
         type->IterateRecursively([alreadySeen](checker::Type const *tp) {
-            if (tp->IsETSObjectType()) {
-                InstantiateTypeHierarchyMembers(alreadySeen, tp->AsETSObjectType());
+            if (tp->IsObjectType()) {
+                InstantiateTypeHierarchyMembers(alreadySeen, tp->AsObjectType());
             }
         });
     }
@@ -85,7 +84,7 @@ void InstantiatePropertiesReferredFromChild(checker::ETSChecker *checker, std::u
 
 // Make sure that all properties of all mentioned types are instantiated, across the whole type hierarchy.
 // This ensures that we don't run afoul of the overriding checks.
-static void InstantiateAllProperties(checker::ETSChecker *checker, ir::AstNode *ast)
+static void InstantiateAllProperties(checker::Checker *checker, ir::AstNode *ast)
 {
     std::unordered_set<uint64_t> alreadySeen;
     ast->IterateRecursively([checker, &alreadySeen](ir::AstNode *child) {
@@ -95,7 +94,7 @@ static void InstantiateAllProperties(checker::ETSChecker *checker, ir::AstNode *
 
 bool InstantiateMethodsPhase::PerformForProgram(parser::Program *program)
 {
-    InstantiateAllProperties(Context()->GetChecker()->AsETSChecker(), program->Ast());
+    InstantiateAllProperties(Context()->GetChecker(), program->Ast());
     return true;
 }
 

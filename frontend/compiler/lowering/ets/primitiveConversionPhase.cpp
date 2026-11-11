@@ -57,18 +57,18 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
     }
 
     auto *calleeObjType = calleeObj->TsType();
-    if (!calleeObjType->IsETSObjectType() || !calleeObjType->AsETSObjectType()->IsBoxedPrimitive()) {
+    if (!calleeObjType->IsObjectType() || !calleeObjType->AsObjectType()->IsBoxedPrimitive()) {
         return call;
     }
 
-    auto *staticMethodVar = calleeObjType->AsETSObjectType()->GetProperty(
+    auto *staticMethodVar = calleeObjType->AsObjectType()->GetProperty(
         calleePropId->Name(), checker::PropertySearchFlags::SEARCH_STATIC_METHOD);
     if (staticMethodVar == nullptr) {
         return call;
     }
 
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *staticSig = staticMethodVar->TsType()->AsETSFunctionType()->CallSignatures()[0];
+    auto *checker = ctx->GetChecker();
+    auto *staticSig = staticMethodVar->TsType()->AsFunctionType()->CallSignatures()[0];
     if (staticSig->Params().size() != 1 ||
         !checker->Relation()->IsIdenticalTo(staticSig->Params()[0]->TsType(), calleeObjType) ||
         !checker->Relation()->IsIdenticalTo(staticSig->ReturnType(), call->TsType())) {
@@ -82,7 +82,7 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
 
     auto *allocator = ctx->Allocator();
 
-    if (!calleeObjType->IsETSCharType() && checker->Relation()->IsIdenticalTo(calleeObjType, call->TsType())) {
+    if (!calleeObjType->IsBoxedCharType() && checker->Relation()->IsIdenticalTo(calleeObjType, call->TsType())) {
         calleeObj->SetParent(call->Parent());
         return calleeObj;
     }
@@ -96,12 +96,12 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
         allocator, allocator->New<ir::OpaqueTypeNode>(calleeObjType, allocator), calleePropId,
         ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     newCallee->SetTsType(staticMethodVar->TsType());
-    newCallee->SetObjectType(calleeObjType->AsETSObjectType());
+    newCallee->SetObjectType(calleeObjType->AsObjectType());
     auto *newCall =
         util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, newCallee, std::move(args), nullptr, false);
     newCall->SetParent(call->Parent());
 
-    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, newCall);
+    CheckLoweredNode(checker->Binder(), checker, newCall);
 
     return newCall;
 }

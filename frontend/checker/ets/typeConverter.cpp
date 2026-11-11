@@ -16,7 +16,7 @@
 #include "typeConverter.h"
 
 namespace ark::es2panda::checker {
-TypeConverter::TypeConverter(ETSChecker *checker, TypeRelation *relation, Type *target, Type *source)
+TypeConverter::TypeConverter(Checker *checker, TypeRelation *relation, Type *target, Type *source)
     : checker_(checker), relation_(relation), target_(target), source_(source)
 {
 }
@@ -46,7 +46,7 @@ TypeRelation *TypeConverter::Relation() const
     return relation_;
 }
 
-ETSChecker *TypeConverter::Checker() const
+Checker *TypeConverter::GetChecker() const
 {
     return checker_;
 }

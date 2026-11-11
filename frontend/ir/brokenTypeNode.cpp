@@ -15,7 +15,7 @@
 
 #include "ir/astNode.h"
 #include "brokenTypeNode.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -38,7 +38,7 @@ void BrokenTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(ERROR_TYPE);
 }
 
-checker::Type *BrokenTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)
+checker::Type *BrokenTypeNode::GetType([[maybe_unused]] checker::Checker *checker)
 {
     return checker->GlobalTypeError();
 }

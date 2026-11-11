@@ -25,7 +25,7 @@ class LoopScope;
 namespace ark::es2panda::ir {
 class Expression;
 
-class ForUpdateStatement : public LoopStatement {
+class ForUpdateStatement final : public LoopStatement {
 public:
     explicit ForUpdateStatement(AstNode *init, Expression *test, Expression *update, Statement *body)
         : LoopStatement(AstNodeType::FOR_UPDATE_STATEMENT), init_(init), test_(test), update_(update), body_(body)
@@ -113,8 +113,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -115,12 +115,12 @@
                                           "type": "Identifier",
                                           "name": "y",
                                           "typeAnnotation": {
-                                            "type": "ETSUnionType",
+                                            "type": "UnionType",
                                             "types": [
                                               {
-                                                "type": "ETSTypeReference",
+                                                "type": "TypeReference",
                                                 "part": {
-                                                  "type": "ETSTypeReferencePart",
+                                                  "type": "TypeReferencePart",
                                                   "name": {
                                                     "type": "Identifier",
                                                     "name": "Int",
@@ -164,9 +164,9 @@
                                                 }
                                               },
                                               {
-                                                "type": "ETSTypeReference",
+                                                "type": "TypeReference",
                                                 "part": {
-                                                  "type": "ETSTypeReferencePart",
+                                                  "type": "TypeReferencePart",
                                                   "name": {
                                                     "type": "Identifier",
                                                     "name": "Double",
@@ -388,15 +388,15 @@
                             "type": "Identifier",
                             "name": "expected",
                             "typeAnnotation": {
-                              "type": "ETSFunctionType",
+                              "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "ETSUnionType",
+                                "type": "UnionType",
                                 "types": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "Int",
@@ -440,9 +440,9 @@
                                     }
                                   },
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "Double",

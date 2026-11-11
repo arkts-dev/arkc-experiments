@@ -16,8 +16,8 @@
 #include "util/helpers.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/identifier.h"
@@ -29,7 +29,7 @@
 #include <cstddef>
 
 #include "compiler/lowering/util.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::compiler {
 
@@ -135,12 +135,12 @@ static ArenaSet<varbinder::Variable *> FindVariablesToBox(public_lib::Context *c
     return varsToBox;
 }
 
-static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpression *param,
+static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpression *param,
                                 ArenaMap<varbinder::Variable *, varbinder::Variable *> *varsMap)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *varBinder = checker->VarBinder();
+    auto *checker = ctx->GetChecker();
+    auto *varBinder = checker->Binder();
 
     auto *id = param->Ident()->AsIdentifier();
     auto *oldVar = id->Variable();
@@ -160,7 +160,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     auto *boxedType = checker->GlobalBuiltinBoxType(oldType);
     ArenaVector<ir::Expression *> newInitArgs {allocator->Adapter()};
     newInitArgs.push_back(initId);
-    auto *newInit = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+    auto *newInit = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(newInitArgs));
     newInit->SetRange(param->Range());
 
@@ -200,8 +200,8 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
 static ir::Expression *ConvertInitExpression(public_lib::Context *ctx, ir::Expression *init, checker::Type *targetType)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
     auto *initType = init->TsType();
     auto range = init->Range();
 
@@ -229,7 +229,7 @@ static ir::Expression *ConvertInitExpression(public_lib::Context *ctx, ir::Expre
 static ir::VariableDeclarator *CreateBoxedDeclarator(ArenaAllocator *allocator, ir::VariableDeclarator *declarator,
                                                      checker::Type *boxedType, ArenaVector<ir::Expression *> &&initArgs)
 {
-    auto *newInit = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+    auto *newInit = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(initArgs));
     auto *id = declarator->Id()->AsIdentifier();
     auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
@@ -264,8 +264,8 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
                                              ArenaMap<varbinder::Variable *, varbinder::Variable *> *varsMap)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *varBinder = checker->VarBinder();
+    auto *checker = ctx->GetChecker();
+    auto *varBinder = checker->Binder();
 
     auto *id = declarator->Id()->AsIdentifier();
     auto *oldVar = id->Variable();
@@ -302,18 +302,18 @@ static bool IsBeingDeclared(ir::AstNode *ast)
 {
     ES2PANDA_ASSERT(ast->IsIdentifier());
     return (ast->Parent()->IsVariableDeclarator() && ast == ast->Parent()->AsVariableDeclarator()->Id()) ||
-           (ast->Parent()->IsETSParameterExpression() && ast == ast->Parent()->AsETSParameterExpression()->Ident());
+           (ast->Parent()->IsParameterExpression() && ast == ast->Parent()->AsParameterExpression()->Ident());
 }
 
 static bool IsPartOfBoxInitializer(public_lib::Context *ctx, ir::AstNode *ast)
 {
     ES2PANDA_ASSERT(ast->IsIdentifier());
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *id = ast->AsIdentifier();
 
     // NOTE(gogabr): rely on caching for type instantiations, so we can use pointer comparison.
-    return id->Parent()->IsETSNewClassInstanceExpression() &&
-           id->Parent()->AsETSNewClassInstanceExpression()->GetTypeRef()->TsType() ==
+    return id->Parent()->IsNewClassInstanceExpression() &&
+           id->Parent()->AsNewClassInstanceExpression()->GetTypeRef()->TsType() ==
                checker->GlobalBuiltinBoxType(id->TsType());
 }
 
@@ -327,8 +327,8 @@ static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id
     if (var->HasFlag(varbinder::VariableFlags::PER_ITERATION)) {
         return id;
     }
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     // `as` is needed to account for smart types
     // proper fix should be done in the #32366
@@ -357,9 +357,9 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
 {
     ES2PANDA_ASSERT(ass->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
 
-    auto *parser = ctx->parser->AsETSParser();
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *varBinder = ctx->GetChecker()->Binder();
+    auto *checker = ctx->GetChecker();
 
     auto *oldVar = ass->Left()->Variable();
     auto *newVar = varsMap.find(oldVar)->second;
@@ -372,7 +372,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
 
     ir::Expression *res = nullptr;
     // `as never` is prohibited.
-    if (resultType->IsETSNeverType()) {
+    if (resultType->IsNeverType()) {
         res = parser->CreateFormattedExpression("@@I1.set(@@E2 as @@T3)", newVar->Name(), ass->Right(), targetType);
     } else if (rightType != nullptr && rightType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric()) {
         // Use explicit conversion for numeric types instead of implicit 'as'
@@ -395,7 +395,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     varBinder->ResolveReferencesForScopeWithContext(res, scope);
     res->Check(checker);
 
-    ES2PANDA_ASSERT(resultType->IsETSNeverType() || res->TsType() == ass->TsType());
+    ES2PANDA_ASSERT(resultType->IsNeverType() || res->TsType() == ass->TsType());
 
     return res;
 }
@@ -416,8 +416,8 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
       This ensures that varsToMap has the appropriate record by the time the variable reference is processed.
     */
     auto handleNode = [ctx, &varsToBox, &varsMap](ir::AstNode *ast) {
-        if (ast->IsETSParameterExpression() && varsToBox.count(ast->AsETSParameterExpression()->Variable()) > 0) {
-            HandleFunctionParam(ctx, ast->AsETSParameterExpression(), &varsMap);
+        if (ast->IsParameterExpression() && varsToBox.count(ast->AsParameterExpression()->Variable()) > 0) {
+            HandleFunctionParam(ctx, ast->AsParameterExpression(), &varsMap);
             return ast;  // modifications occur in the containing function
         }
         if (ast->IsVariableDeclarator() && ast->AsVariableDeclarator()->Id()->IsIdentifier() &&
@@ -441,7 +441,7 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
 
 bool BoxingForLocals::PerformForProgram(parser::Program *program)
 {
-    parser::SavedFormattingFileName savedFormattingName(Context()->parser->AsETSParser(), "boxing-for-lambdas");
+    parser::SavedFormattingFileName savedFormattingName(Context()->parser, "boxing-for-lambdas");
 
     auto ctx = Context();
     std::function<void(ir::AstNode *)> searchForFunctions = [&](ir::AstNode *ast) {

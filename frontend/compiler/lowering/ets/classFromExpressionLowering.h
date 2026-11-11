@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ClassFromExpressionLowering : public PhaseForProgramsToBeEmitted {
+class ClassFromExpressionLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

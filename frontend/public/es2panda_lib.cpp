@@ -14,7 +14,7 @@
  */
 
 #include "ir/astNodeFlags.h"
-#include "ir/ets/etsImportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "es2panda_lib.h"
@@ -25,19 +25,18 @@
 #include "util/diagnostic.h"
 #include "util/eheap.h"
 #include "util/perfMetrics.h"
-#include "varbinder/varbinder.h"
+#include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "public/public.h"
 #include "generated/signatures.h"
 #include "es2panda.h"
-#include "varbinder/ETSBinder.h"
-#include "checker/ETSAnalyzer.h"
-#include "checker/ETSchecker.h"
+#include "checker/SemanticAnalyzer.h"
+#include "checker/checker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
-#include "compiler/core/ETSCompiler.h"
-#include "compiler/core/ETSemitter.h"
-#include "compiler/core/ETSGen.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -49,14 +48,14 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/etsFunctionType.h"
+#include "ir/ets/functionType.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/ets/etsGenericInstantiatedNode.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsNewArrayInstanceExpression.h"
-#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
-#include "parser/ETSparser.h"
+#include "ir/ets/genericInstantiatedNode.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "parser/parser.h"
 #include "parser/context/parserContext.h"
 #include "parser/program/program.h"
 #include "util/generateBin.h"
@@ -71,7 +70,7 @@ namespace ark::es2panda::public_lib {
 static const char *ETSCACHE_SUFFIX = ".etscache";
 static const char *DECL_ETS_SUFFIX = ".d.ets";
 
-struct TokenTypeToStr {
+struct TokenTypeToStr final {
     lexer::TokenType token;
     char const *str;
 };
@@ -180,7 +179,6 @@ extern "C" void MemInitialize()
     ScopedAllocatorsManager::Initialize();
 }
 
-
 extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 {
     MemInitialize();
@@ -232,8 +230,6 @@ extern "C" void DestroyConfig(es2panda_Config *config)
     DestroyConfigControl(config, true);
 }
 
-
-
 extern "C" const es2panda_Options *ConfigGetOptions(es2panda_Config *config)
 {
     auto options = reinterpret_cast<ConfigImpl *>(config)->options;
@@ -243,31 +239,31 @@ extern "C" const es2panda_Options *ConfigGetOptions(es2panda_Config *config)
 static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope,
                        compiler::ProgramElement *programElement)
 {
-    if (!compiler::ETSFunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context->parserProgram)) {
+    if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context->parserProgram)) {
         return;
     }
-    compiler::StaticRegSpiller regSpiller;
+    compiler::RegSpiller regSpiller;
     auto allocator = ScopedAllocatorsManager::CreateAllocator();
-    compiler::ETSCompiler astCompiler {};
-    compiler::ETSGen cg {&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astCompiler)};
-    compiler::ETSFunctionEmitter funcEmitter {&cg, programElement};
+    compiler::AstCompiler astCompiler {};
+    compiler::CodeGen cg {&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astCompiler)};
+    compiler::FunctionEmitter funcEmitter {&cg, programElement};
     funcEmitter.Generate();
 }
 
 static void InitializeContext(Context *res)
 {
     parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
-    res->phaseManager = new compiler::PhaseManager(res, ScriptExtension::ETS, res->allocator);
+    res->phaseManager = new compiler::PhaseManager(res, res->allocator);
     res->queue = new compiler::CompileQueue(res->config->options->GetThread());
 
-    res->parser = new parser::ETSParser(res, parser::ParserStatus::NO_OPTS);
+    res->parser = new parser::Parser(res, parser::ParserStatus::NO_OPTS);
 
-    res->PushChecker(res->allocator->New<checker::ETSChecker>(res->allocator, *res->diagnosticEngine));
-    res->PushAnalyzer(res->allocator->New<checker::ETSAnalyzer>(res->GetChecker()));
+    res->PushChecker(res->allocator->New<checker::Checker>(res->allocator, *res->diagnosticEngine));
+    res->PushAnalyzer(res->allocator->New<checker::SemanticAnalyzer>(res->GetChecker()));
     res->GetChecker()->SetAnalyzer(res->GetAnalyzer());
 
     res->codeGenCb = CompileJob;
-    res->emitter = new compiler::ETSEmitter(res);
+    res->emitter = new compiler::Emitter(res);
     res->state = ES2PANDA_STATE_NEW;
 }
 
@@ -331,13 +327,11 @@ __attribute__((unused)) static std::stringstream ReadFile(char const *sourceFile
     return ss;
 }
 
-
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromMultiFile(es2panda_Config *config,
                                                                                 char const *sourceFileNames)
 {
     return CreateContext(config, "", sourceFileNames);
 }
-
 
 extern __attribute__((unused)) es2panda_Context *CreateContextSimultaneousMode(es2panda_Config *config,
                                                                                int fileNamesCount,
@@ -374,7 +368,6 @@ extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExte
     return CreateContextSimultaneousMode(config, fileNamesCount, fileNames);
 }
 
-
 __attribute__((unused)) static Context *Parse(Context *ctx)
 {
     if (ctx->state != ES2PANDA_STATE_NEW) {
@@ -388,7 +381,7 @@ __attribute__((unused)) static Context *Parse(Context *ctx)
 
     if (ctx->config->options->IsSimultaneous()) {
         ES2PANDA_ASSERT(ctx->parserProgram == nullptr);
-        ctx->parser->AsETSParser()->ParseInSimultMode();
+        ctx->parser->ParseInSimultMode();
     } else {
         ES2PANDA_ASSERT(ctx->parserProgram == nullptr);
         ctx->parser->ParseGlobal();
@@ -516,12 +509,12 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
 
     /* Main thread can also be used instead of idling */
     ctx->queue->Schedule(ctx);
-    emitter->AsETSEmitter()->SetupDependenciesForTheProgram(ctx->parserProgram);
+    emitter->SetupDependenciesForTheProgram(ctx->parserProgram);
     ctx->queue->Consume();
     ctx->queue->Wait([emitter](compiler::CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
 
     if (ctx->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-        ctx->output = emitter->AsETSEmitter()->EmitRecordsSimultIncMode();
+        ctx->output = emitter->EmitRecordsSimultIncMode();
     } else {
         emitter->EmitRecords();
         std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res;
@@ -610,7 +603,6 @@ extern "C" __attribute__((unused)) es2panda_ContextState ContextState(es2panda_C
     return s->state;
 }
 
-
 extern "C" __attribute__((unused)) es2panda_Program *ContextProgram(es2panda_Context *context)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
@@ -639,7 +631,6 @@ extern "C" __attribute__((unused)) es2panda_ExternalSource **ProgramExternalSour
     return reinterpret_cast<es2panda_ExternalSource **>(vec->data());
 }
 
-
 extern "C" __attribute__((unused)) char const *ExternalSourceName(es2panda_ExternalSource *eSource)
 {
     auto *entry = reinterpret_cast<ExternalSourceEntry *>(eSource);
@@ -661,7 +652,6 @@ extern "C" void AstNodeForEach(es2panda_AstNode *ast, void (*func)(es2panda_AstN
     node->IterateRecursively([=](ir::AstNode *child) { func(reinterpret_cast<es2panda_AstNode *>(child), arg); });
 }
 
-
 template <typename T>
 es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
 {
@@ -671,18 +661,6 @@ es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
     return reinterpret_cast<es2panda_AstNode *>(node);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 const es2panda_DiagnosticStorage *GetDiagnostics(es2panda_Context *context, size_t etype)
 {
     auto ctx = reinterpret_cast<Context *>(context);
@@ -690,30 +668,18 @@ const es2panda_DiagnosticStorage *GetDiagnostics(es2panda_Context *context, size
     return reinterpret_cast<const es2panda_DiagnosticStorage *>(&ctx->diagnosticEngine->GetDiagnosticStorage(type));
 }
 
-
-
-
 extern "C" const es2panda_DiagnosticStorage *GetPluginWarnings(es2panda_Context *context)
 {
     return GetDiagnostics(context, util::DiagnosticType::PLUGIN_WARNING);
 }
-
-
-
-
-
-
-
-
-
 
 extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 {
     ES2PANDA_PERF_SCOPE("@Recheck");
     auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
     auto context = reinterpret_cast<Context *>(ctx);
-    auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
-    auto checker = context->GetChecker()->AsETSChecker();
+    auto varbinder = context->parserProgram->Binder();
+    auto checker = context->GetChecker();
     auto phaseManager = context->phaseManager;
     if (E2pNode->IsScriptFunction() ||
         E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
@@ -728,23 +694,11 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
-
-
 extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
 {
     auto E2pNode = reinterpret_cast<ir::Identifier *>(node);
     return reinterpret_cast<es2panda_AstNode *>(compiler::DeclarationFromIdentifier(E2pNode));
 }
-
-
-
-
-
-
-
-
-
-
 
 static bool HandleMultiFileModeTemplate(
     Context *ctxImpl, const std::string &outputPath,
@@ -818,13 +772,12 @@ __attribute__((unused)) static bool HandleMultiFileMode(Context *ctxImpl, const 
     return false;
 }
 
-
 extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es2panda_Program *program,
                                                    es2panda_AstNode *importDeclaration)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
     auto *parserProgram = reinterpret_cast<parser::Program *>(program);
-    auto *importDeclE2p = reinterpret_cast<ir::ETSImportDeclaration *>(importDeclaration);
+    auto *importDeclE2p = reinterpret_cast<ir::ResolvedImportDeclaration *>(importDeclaration);
     importDeclE2p->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
 
     auto &stmt = parserProgram->Ast()->StatementsForUpdates();
@@ -839,13 +792,12 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     stmt.insert(stmt.begin() + insertIndex, importDeclE2p);
     importDeclE2p->SetParent(parserProgram->Ast());
 
-    ctx->parser->AsETSParser()->ParseSources();
+    ctx->parser->ParseSources();
 
     for ([[maybe_unused]] auto *specific : importDeclE2p->Specifiers()) {
         ES2PANDA_ASSERT(specific->Parent() != nullptr);
     }
 }
-
 
 es2panda_Impl g_impl = {
     ES2PANDA_LIB_VERSION,

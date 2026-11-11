@@ -16,20 +16,17 @@
 #include "ir/astNodeFlags.h"
 #include "checkerPhase.h"
 #include "checker/checker.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::compiler {
 
 void CheckerPhase::Setup()
 {
-    Context()->GetChecker()->Initialize(Context()->parserProgram->VarBinder());
+    Context()->GetChecker()->Initialize(Context()->parserProgram->Binder());
 
     // for ast-cache using
     // NOTE(dkofanov): If present, the whole cache should be restored at once, at program-restoration. To be moved.
-    if (Context()->parserProgram->VarBinder()->Extension() != ScriptExtension::ETS) {
-        return;
-    }
-    Context()->GetChecker()->AsETSChecker()->ReputCheckerData();
+
+    Context()->GetChecker()->ReputCheckerData();
 }
 
 static void MarkStatementsNoCleanup(parser::Program *program)
@@ -48,15 +45,15 @@ bool CheckerPhase::Perform()
     });
     MarkStatementsNoCleanup(Context()->parserProgram);
 
-    if (Context()->parserProgram->Extension() == ScriptExtension::ETS) {
+    {
         try {
-            Context()->GetChecker()->StartChecker(Context()->parserProgram->VarBinder(), *Context()->config->options);
+            Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Context()->config->options);
         } catch (std::exception &e) {
             // nothing to do - just to avoid program crash
         }
         return true;
     }
 
-    return Context()->GetChecker()->StartChecker(Context()->parserProgram->VarBinder(), *Context()->config->options);
+    return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Context()->config->options);
 }
 }  // namespace ark::es2panda::compiler

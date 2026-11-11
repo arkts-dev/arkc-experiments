@@ -37,7 +37,7 @@ public:
         return true;
     }
 
-    [[nodiscard]] virtual checker::Type *GetType([[maybe_unused]] checker::ETSChecker *checker)
+    [[nodiscard]] virtual checker::Type *GetType([[maybe_unused]] checker::Checker *checker)
     {
         return nullptr;
     }

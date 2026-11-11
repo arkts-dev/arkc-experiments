@@ -18,7 +18,7 @@
 #include "ir/srcDump.h"
 #include "tsThisType.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::ir {
 void TSThisType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -42,7 +42,7 @@ void TSThisType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("this");
 }
 
-checker::Type *TSThisType::GetType([[maybe_unused]] checker::ETSChecker *checker)
+checker::Type *TSThisType::GetType([[maybe_unused]] checker::Checker *checker)
 {
     auto *containingClass = checker->Context().ContainingClass();
     if (containingClass == nullptr) {

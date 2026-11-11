@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class RestArgsLowering : public PhaseForProgramsToBeEmitted {
+class RestArgsLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

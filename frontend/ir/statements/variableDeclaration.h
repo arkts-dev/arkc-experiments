@@ -25,9 +25,9 @@
 namespace ark::es2panda::ir {
 class VariableDeclarator;
 
-class VariableDeclaration : public AnnotationAllowed<Statement> {
+class VariableDeclaration final : public AnnotationAllowed<Statement> {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     enum class VariableDeclarationKind : uint8_t { CONST, LET, VAR };
@@ -81,8 +81,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void CleanCheckInformation() override
     {

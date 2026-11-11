@@ -85,19 +85,19 @@ enum class ForStatementKind {
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::parser::LexicalScopeType> : std::true_type {
+struct IsAllowedType<ark::es2panda::parser::LexicalScopeType> final : std::true_type {
 };
 
 template <>
-struct IsAllowedType<ark::es2panda::parser::VariableParsingFlags> : std::true_type {
+struct IsAllowedType<ark::es2panda::parser::VariableParsingFlags> final : std::true_type {
 };
 
 template <>
-struct IsAllowedType<ark::es2panda::parser::ExpressionParseFlags> : std::true_type {
+struct IsAllowedType<ark::es2panda::parser::ExpressionParseFlags> final : std::true_type {
 };
 
 template <>
-struct IsAllowedType<ark::es2panda::parser::StatementParsingFlags> : std::true_type {
+struct IsAllowedType<ark::es2panda::parser::StatementParsingFlags> final : std::true_type {
 };
 
 }  // namespace enumbitops

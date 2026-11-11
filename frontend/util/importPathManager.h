@@ -72,7 +72,7 @@ using SourceDeclarationProgram = ProgramAdapter<util::ModuleKind::SOURCE_DECL>;
 // Based on the loaded metadata from abc file
 using MetadataBasedProgram = ProgramAdapter<util::ModuleKind::METADATA_DECL>;
 // Internal, generated modules (for caching purpose):
-using LowDeclarationProgram = ProgramAdapter<util::ModuleKind::ETSCACHE_DECL>;
+using LowDeclarationProgram = ProgramAdapter<util::ModuleKind::CACHE_DECL>;
 
 }  // namespace ark::es2panda::parser
 
@@ -87,7 +87,7 @@ inline bool IsAbsolute(const std::string &path)
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
 }
 
-struct ModuleInfo {
+struct ModuleInfo final {
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ArenaString moduleName {};
     ArenaString modulePrefix {};
@@ -99,7 +99,7 @@ struct ModuleInfo {
 
 class ImportPathManager;
 
-class ImportInfo : public parser::CacheReference<> {
+class ImportInfo final : public parser::CacheReference<> {
 private:
     static constexpr std::string_view ABC_SUFFIX = ".abc";
 
@@ -211,28 +211,28 @@ public:
     friend ImportPathManager;
 };
 
-class ImportPathManager {
+class ImportPathManager final {
 public:
     static constexpr std::string_view ANNOTATION_MODULE_DECLARATION =
         "Larkruntime/annotation/ModuleDeclaration;";  // CC-OFF(G.NAM.03-CPP) project code style
     static constexpr std::string_view ABC_SUFFIX = ImportInfo::ABC_SUFFIX;
-    static constexpr std::string_view ETS_SUFFIX = ".ets";
-    static constexpr std::string_view D_ETS_SUFFIX = ".d.ets";
+    static constexpr std::string_view SUFFIX = ".ets";
+    static constexpr std::string_view D_SUFFIX = ".d.ets";
     static constexpr std::string_view CACHE_SUFFIX = ".etscache";
-    static constexpr std::string_view ETSSTDLIB_ABC_SUFFIX = "etsstdlib.abc";
+    static constexpr std::string_view STDLIB_ABC_SUFFIX = "etsstdlib.abc";
 
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr size_t extensionsSize = 9;
     // declaration file must follow source file according to spec
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr std::array<std::string_view, extensionsSize> supportedExtensions = {
-        ETS_SUFFIX, D_ETS_SUFFIX, CACHE_SUFFIX, ".sts", ".d.sts", ".ts", ".d.ts", ".js"};
+        SUFFIX, D_SUFFIX, CACHE_SUFFIX, ".sts", ".d.sts", ".ts", ".d.ts", ".js"};
     // source file must follow declaration file so that extension "best match" will succeed
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr std::array<std::string_view, extensionsSize> supportedExtensionsInversed = {
-        D_ETS_SUFFIX, ETS_SUFFIX, CACHE_SUFFIX, ".d.sts", ".sts", ".d.ts", ".ts", ".js"};
+        D_SUFFIX, SUFFIX, CACHE_SUFFIX, ".d.sts", ".sts", ".d.ts", ".ts", ".js"};
 
-    struct ParseInfo {
+    struct ParseInfo final {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
         bool isParsed {};
         parser::Program *program {nullptr};
@@ -266,7 +266,7 @@ public:
 
     parser::Program *GatherImportInfo(parser::Program *importer, ir::StringLiteral *importPath);
     parser::Program *EnsurePackageIsRegisteredByPackageFraction(parser::Program *fraction,
-                                                                ir::ETSPackageDeclaration *packageDecl);
+                                                                ir::PackageDeclaration *packageDecl);
     // API version for resolving paths. Kept only for API compatibility. Doesn't support 'dependencies'.
     util::StringView ResolvePathAPI(parser::Program *importer, ir::StringLiteral *importPath) const;
 
@@ -328,7 +328,7 @@ public:
 private:
     void SetupGlobalProgram(public_lib::Context *ctx);
 
-    struct ResolvedPathRes {
+    struct ResolvedPathRes final {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
         std::string resolvedPath;
         bool resolvedIsExternalModule {false};
@@ -343,7 +343,7 @@ private:
     void TryMatchStaticResolvedPath(ResolvedPathRes *result) const;
     bool DeclarationIsInCache(ImportInfo &importInfo);
 
-    template <ModuleKind KIND, typename VarBinderT = void>
+    template <ModuleKind KIND>
     parser::ProgramAdapter<KIND> *IntroduceProgram(const ImportInfo &importInfo);
     parser::Program *IntroduceProgram(const ImportInfo &importInfo);
 

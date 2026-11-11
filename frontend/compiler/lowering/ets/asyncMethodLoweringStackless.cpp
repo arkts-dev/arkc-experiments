@@ -19,7 +19,7 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
@@ -30,7 +30,7 @@
 #include "ir/statements/tryStatement.h"
 #include "asyncMethodLoweringStackless.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 
@@ -49,8 +49,8 @@ static void CheckNode(public_lib::Context *ctx, ir::AstNode *node)
     ES2PANDA_ASSERT(node);
     ES2PANDA_ASSERT(node->Parent());
 
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto binder = checker->VarBinder()->AsETSBinder();
+    auto checker = ctx->GetChecker();
+    auto binder = checker->Binder();
     auto scope = NearestScope(node->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, scope);
     CheckLoweredNode(binder, checker, node);
@@ -62,8 +62,8 @@ static ArenaVector<ir::Statement *> CreatePrologue(public_lib::Context *ctx)
 
     const auto alloc = ctx->Allocator();
 
-    const auto dispatchCall = util::NodeAllocator::ForceSetParent<ir::ETSIntrinsicNode>(
-        alloc, "asyncdispatch", ArenaVector<ir::Expression *>());
+    const auto dispatchCall =
+        util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(alloc, "asyncdispatch", ArenaVector<ir::Expression *>());
     ES2PANDA_ASSERT(dispatchCall);
 
     const auto dispatchStmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(alloc, dispatchCall);
@@ -95,7 +95,7 @@ static ir::Expression *CreateAsyncContextResolveValue(public_lib::Context *ctx, 
     ES2PANDA_ASSERT(stmt);
 
     const auto alloc = ctx->Allocator();
-    const auto parser = ctx->parser->AsETSParser();
+    const auto parser = ctx->parser;
 
     auto arg = stmt->Argument();
     if (!arg) {
@@ -107,7 +107,7 @@ static ir::Expression *CreateAsyncContextResolveValue(public_lib::Context *ctx, 
     auto argClone = arg->Clone(alloc, nullptr)->AsExpression();
     ES2PANDA_ASSERT(argClone);
 
-    if (argType->IsETSUndefinedType()) {
+    if (argType->IsUndefinedType()) {
         const auto argStmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(alloc, argClone);
         ES2PANDA_ASSERT(argStmt);
 
@@ -142,12 +142,12 @@ static ir::ReturnStatement *CreateReturnFromAsync(public_lib::Context *ctx, ir::
     ES2PANDA_ASSERT(val);
     ES2PANDA_ASSERT(explicitTypeAnno);
 
-    const auto parser = ctx->parser->AsETSParser();
+    const auto parser = ctx->parser;
     const auto alloc = ctx->Allocator();
 
     const auto completeSignature = isResolve ? "asyncresolve" : "asyncreject";
 
-    const auto completeCall = util::NodeAllocator::ForceSetParent<ir::ETSIntrinsicNode>(
+    const auto completeCall = util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(
         alloc, completeSignature, ArenaVector<ir::Expression *>({val}));
     ES2PANDA_ASSERT(completeCall);
 
@@ -195,11 +195,11 @@ static void AddMissingReturnStatement(public_lib::Context *ctx, ir::ScriptFuncti
         return;
     }
 
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto checker = ctx->GetChecker();
     const auto alloc = ctx->Allocator();
 
     const auto funcReturnType = func->Signature()->ReturnType();
-    const auto promiseUndefinedType = checker->CreatePromiseOf(checker->GlobalETSUndefinedType());
+    const auto promiseUndefinedType = checker->CreatePromiseOf(checker->GlobalUndefinedType());
     const auto relation = checker->Relation();
     if (!relation->IsSupertypeOf(funcReturnType, promiseUndefinedType)) {
         return;
@@ -227,7 +227,7 @@ static ArenaVector<ir::CatchClause *> CreateCatchClauses(public_lib::Context *ct
     ES2PANDA_ASSERT(errIdent);
     const auto promiseT = func->Signature()->ReturnType();
     ES2PANDA_ASSERT(promiseT);
-    ES2PANDA_ASSERT(ctx->GetChecker()->AsETSChecker()->IsPromiseType(promiseT));
+    ES2PANDA_ASSERT(ctx->GetChecker()->IsPromiseType(promiseT));
     const auto returnStmt = CreateReturnFromAsync(ctx, errIdent, promiseT, false);
     ES2PANDA_ASSERT(returnStmt);
     const auto catchBody = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(
@@ -322,7 +322,7 @@ static void IteratorCallback(public_lib::Context *ctx, ir::AstNode *node)
         }
         ES2PANDA_ASSERT(scriptFunction->Signature());
         ES2PANDA_ASSERT(scriptFunction->Signature()->ReturnType());
-        ES2PANDA_ASSERT(ctx->GetChecker()->AsETSChecker()->IsPromiseType(scriptFunction->Signature()->ReturnType()));
+        ES2PANDA_ASSERT(ctx->GetChecker()->IsPromiseType(scriptFunction->Signature()->ReturnType()));
 
         auto scriptFunctionBody = scriptFunction->Body();
         if (scriptFunctionBody == nullptr) {

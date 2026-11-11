@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ArrayLiteralLowering : public PhaseForProgramsToBeEmitted {
+class ArrayLiteralLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
     void Setup() override;
@@ -33,17 +33,17 @@ private:
                                                       checker::Type *type, ir::Expression *expr,
                                                       checker::Signature *sig);
     ir::AstNode *TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray);
-    ir::AstNode *TryTransformNewArrayExprToRefArray(ir::ETSNewArrayInstanceExpression *newExpr);
+    ir::AstNode *TryTransformNewArrayExprToRefArray(ir::NewArrayInstanceExpression *newExpr);
     ArenaVector<ir::Identifier *> TransformDimVectorToIdentVector(ArenaVector<ir::Expression *> &dimVector,
                                                                   ArenaVector<ir::Statement *> &stmts);
-    ir::AstNode *TryTransformNewMultiDimArrayToRefArray(ir::ETSNewMultiDimArrayInstanceExpression *newExpr);
-    ir::AstNode *TryTransformTupleConstructor(ir::ArrayExpression *literalArray, checker::ETSTupleType *tupleType);
+    ir::AstNode *TryTransformNewMultiDimArrayToRefArray(ir::NewMultiDimArrayInstanceExpression *newExpr);
+    ir::AstNode *TryTransformTupleConstructor(ir::ArrayExpression *literalArray, checker::TupleType *tupleType);
 
     ArenaAllocator *Allocator();
 
-    parser::ETSParser *parser_ {nullptr};
-    varbinder::ETSBinder *varbinder_ {nullptr};
-    checker::ETSChecker *checker_ {nullptr};
+    parser::Parser *parser_ {nullptr};
+    varbinder::Binder *varbinder_ {nullptr};
+    checker::Checker *checker_ {nullptr};
 };
 
 }  // namespace ark::es2panda::compiler

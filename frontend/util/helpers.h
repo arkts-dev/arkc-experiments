@@ -26,14 +26,13 @@ class Program;
 
 namespace ark::es2panda::varbinder {
 class Variable;
-class ETSBinder;
-class VarBinder;
+class Binder;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::checker {
-class ETSObjectType;
+class ObjectType;
 class Type;
-class ETSTupleType;
+class TupleType;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
@@ -53,7 +52,7 @@ class CallExpression;
 class ClassStaticBlock;
 class TSInterfaceDeclaration;
 class TSEnumDeclaration;
-class ETSImportDeclaration;
+class ResolvedImportDeclaration;
 enum class AstNodeType : uint8_t;
 }  // namespace ark::es2panda::ir
 
@@ -62,7 +61,7 @@ namespace ark::es2panda::util {
 class DiagnosticEngine;
 class UString;
 
-class NodeAllocator {
+class NodeAllocator final {
 public:
     template <typename T, typename... Args>
     static T *NoSetParent(ArenaAllocator *alloc, Args &&...args)
@@ -96,7 +95,7 @@ public:
     }
 };
 
-class Helpers {
+class Helpers final {
 public:
     Helpers() = delete;
 
@@ -140,7 +139,7 @@ public:
         return iter;
     }
 
-    static const checker::ETSObjectType *GetContainingObjectType(const ir::AstNode *node);
+    static const checker::ObjectType *GetContainingObjectType(const ir::AstNode *node);
     static const ir::TSEnumDeclaration *GetContainingEnumDeclaration(const ir::AstNode *node);
     static const ir::ClassDefinition *GetContainingClassDefinition(const ir::AstNode *node);
     static const util::StringView GetContainingObjectName(const ir::AstNode *node);
@@ -152,30 +151,28 @@ public:
     static bool IsConstantPropertyKey(const ir::Expression *expr, bool isComputed);
     [[nodiscard]] static bool IsErrorPlaceHolder(ir::Identifier const *ident, bool isNull = false) noexcept;
     [[nodiscard]] static bool IsGlobalClass(ir::AstNode const *node) noexcept;
-    [[nodiscard]] static bool IsETSMethodType(checker::Type const *type) noexcept;
+    [[nodiscard]] static bool IsMethodType(checker::Type const *type) noexcept;
     static bool IsBindingPattern(const ir::AstNode *node);
     static bool IsPattern(const ir::AstNode *node);
-    static std::vector<ir::Identifier *> CollectBindingNames(varbinder::VarBinder *vb, ir::Expression *node);
+    static std::vector<ir::Identifier *> CollectBindingNames(varbinder::Binder *vb, ir::Expression *node);
     static util::StringView FunctionName(ArenaAllocator *allocator, const ir::ScriptFunction *func);
     static void CheckImportedName(const ArenaVector<ir::ImportSpecifier *> &specifiers,
                                   const ir::ImportSpecifier *specifier, DiagnosticEngine &diagnosticEngine);
     static void CheckDefaultImportedName(const ArenaVector<ir::ImportDefaultSpecifier *> &specifiers,
                                          const ir::ImportDefaultSpecifier *specifier, const std::string &fileName);
-    static void CheckDefaultImport(const ArenaVector<ir::ETSImportDeclaration *> &statements);
+    static void CheckDefaultImport(const ArenaVector<ir::ResolvedImportDeclaration *> &statements);
     static std::tuple<util::StringView, bool> ParamName(ArenaAllocator *allocator, const ir::Expression *param,
                                                         std::uint32_t index);
     static bool IsExported(ir::AstNode const *node) noexcept;
     static bool IsArrayType(checker::Type *type);
-    static checker::Type *CreateUnionOfTupleConstituentTypes(checker::ETSChecker *checker,
-                                                             const checker::ETSTupleType *type);
+    static checker::Type *CreateUnionOfTupleConstituentTypes(checker::Checker *checker, const checker::TupleType *type);
 
     static bool IsGlobalVar(const ark::es2panda::varbinder::Variable *var);
 
     static varbinder::Scope *NearestScope(const ir::AstNode *ast);
-    static checker::ETSObjectType const *ContainingClass(const ir::AstNode *ast);
+    static checker::ObjectType const *ContainingClass(const ir::AstNode *ast);
     // Note: run varbinder and checker on the new node generated in lowering phases (without
     // ClearTypesVariablesAndScopes)
-
 
     template <typename T, typename V>
     static ArenaVector<T *> ConvertVector(const ArenaVector<V *> &src)
@@ -204,7 +201,6 @@ public:
     template <typename... Elements>
     static std::string AppendAll(Elements &&...elems);
 
-
     static std::vector<std::string> const &StdLib();
     static bool IsStdLib(const parser::Program *program);
     static bool IsStdLib(std::string_view path);
@@ -212,7 +208,7 @@ public:
                                                                checker::Type *const type);
 
     [[nodiscard]] static bool TypeContainsParameterUnderInference(checker::Type const *type);
-    [[nodiscard]] static ir::AstNode *DerefETSTypeReference(ir::AstNode *node);
+    [[nodiscard]] static ir::AstNode *DerefTypeReference(ir::AstNode *node);
 
     static std::vector<std::string> Split(const std::string &str, char delimiter);
     static std::string CalcRelativePath(const std::string &target, const std::string &base);

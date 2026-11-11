@@ -17,7 +17,7 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsPrimitiveType.h"
+#include "ir/ets/primitiveType.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "serialization.h"
@@ -29,49 +29,49 @@
 
 namespace ark::es2panda::compiler {
 
-using checker::ETSObjectFlags, checker::Type;
+using checker::ObjectFlags, checker::Type;
 using ir::MethodDefinition, ir::ClassDefinition;
 
 constexpr auto NOT_BUILTIN_TYPE_KIND = static_cast<Metadata::BuiltinTypeKind>(-1);
 
 // NOLINTNEXTLINE(cert-err58-cpp,fuchsia-statically-constructed-objects)
-const std::map<ETSObjectFlags, Metadata::BuiltinTypeKind> MetadataSerializationPhase::BUILTIN_PRIMITIVE_TYPES = {
-    {ETSObjectFlags::BUILTIN_BOOLEAN, Metadata::BuiltinTypeKind::BuiltinTypeKind_boolean},
-    {ETSObjectFlags::BUILTIN_BYTE, Metadata::BuiltinTypeKind::BuiltinTypeKind_byte_},
-    {ETSObjectFlags::BUILTIN_SHORT, Metadata::BuiltinTypeKind::BuiltinTypeKind_short_},
-    {ETSObjectFlags::BUILTIN_CHAR, Metadata::BuiltinTypeKind::BuiltinTypeKind_char_},
-    {ETSObjectFlags::BUILTIN_INT, Metadata::BuiltinTypeKind::BuiltinTypeKind_int_},
-    {ETSObjectFlags::BUILTIN_LONG, Metadata::BuiltinTypeKind::BuiltinTypeKind_long_},
-    {ETSObjectFlags::BUILTIN_FLOAT, Metadata::BuiltinTypeKind::BuiltinTypeKind_float_},
-    {ETSObjectFlags::BUILTIN_DOUBLE, Metadata::BuiltinTypeKind::BuiltinTypeKind_double_},
-    {ETSObjectFlags::BUILTIN_ARRAY, Metadata::BuiltinTypeKind::BuiltinTypeKind_array},
+const std::map<ObjectFlags, Metadata::BuiltinTypeKind> MetadataSerializationPhase::BUILTIN_PRIMITIVE_TYPES = {
+    {ObjectFlags::BUILTIN_BOOLEAN, Metadata::BuiltinTypeKind::BuiltinTypeKind_boolean},
+    {ObjectFlags::BUILTIN_BYTE, Metadata::BuiltinTypeKind::BuiltinTypeKind_byte_},
+    {ObjectFlags::BUILTIN_SHORT, Metadata::BuiltinTypeKind::BuiltinTypeKind_short_},
+    {ObjectFlags::BUILTIN_CHAR, Metadata::BuiltinTypeKind::BuiltinTypeKind_char_},
+    {ObjectFlags::BUILTIN_INT, Metadata::BuiltinTypeKind::BuiltinTypeKind_int_},
+    {ObjectFlags::BUILTIN_LONG, Metadata::BuiltinTypeKind::BuiltinTypeKind_long_},
+    {ObjectFlags::BUILTIN_FLOAT, Metadata::BuiltinTypeKind::BuiltinTypeKind_float_},
+    {ObjectFlags::BUILTIN_DOUBLE, Metadata::BuiltinTypeKind::BuiltinTypeKind_double_},
+    {ObjectFlags::BUILTIN_ARRAY, Metadata::BuiltinTypeKind::BuiltinTypeKind_array},
 };
 
 Metadata::BuiltinTypeKind MetadataSerializationPhase::GetBuiltinTypeKind(const Type *etsType)
 {
-    if (etsType->IsETSNeverType()) {
+    if (etsType->IsNeverType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_never;
     }
-    if (etsType->IsETSVoidType()) {
+    if (etsType->IsVoidType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_void_;
     }
-    if (etsType->IsETSBigIntType()) {
+    if (etsType->IsBigIntType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_bigint;
     }
-    if (etsType->IsETSStringType()) {
+    if (etsType->IsStringType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_string_;
     }
-    if (etsType->IsETSUndefinedType()) {
+    if (etsType->IsUndefinedType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_undefined;
     }
-    if (etsType->IsETSNullType()) {
+    if (etsType->IsNullType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_null;
     }
-    if (etsType->IsETSAnyType()) {
+    if (etsType->IsAnyType()) {
         return Metadata::BuiltinTypeKind::BuiltinTypeKind_any;
     }
-    if (etsType->IsETSObjectType()) {
-        if (const auto entry = BUILTIN_PRIMITIVE_TYPES.find(etsType->AsETSObjectType()->BuiltInKind());
+    if (etsType->IsObjectType()) {
+        if (const auto entry = BUILTIN_PRIMITIVE_TYPES.find(etsType->AsObjectType()->BuiltInKind());
             entry != BUILTIN_PRIMITIVE_TYPES.end()) {
             return entry->second;
         }
@@ -171,14 +171,13 @@ Offset<Vector<Offset<Metadata::FunctionDecl>>> MetadataSerializationPhase::Build
     return builder.CreateVector<Offset<Metadata::FunctionDecl>>(methods);
 }
 
-Offset<> MetadataSerializationPhase::BuildStringLiteralType(FlatBufferBuilder &builder,
-                                                            const checker::ETSStringType *type)
+Offset<> MetadataSerializationPhase::BuildStringLiteralType(FlatBufferBuilder &builder, const checker::StringType *type)
 {
     const auto stringValue = builder.CreateString(type->GetValue().Bytes(), type->GetValue().Length());
     return Metadata::CreateStringLiteralType(builder, stringValue).Union();
 }
 
-Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, const checker::ETSUnionType *type)
+Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type)
 {
     std::vector<uint8_t> typeKinds;
     std::vector<Offset<>> types;
@@ -190,7 +189,7 @@ Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, 
     return Metadata::CreateUnionType(builder, builder.CreateVector(typeKinds), builder.CreateVector(types)).Union();
 }
 
-Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, const checker::ETSObjectType *type)
+Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type)
 {
     // Non-class type references are not supported yet
     ES2PANDA_ASSERT(type->GetDeclNode()->IsClassDefinition());
@@ -199,27 +198,27 @@ Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, co
 }
 
 Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &builder,
-                                                            const checker::ETSTypeParameter *type)
+                                                            const checker::TypeParameter *type)
 {
     return Metadata::CreateTypeRef(builder, builder.CreateSharedString(std::string(type->Name()))).Union();
 }
 
 std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBufferBuilder &builder, const Type *type)
 {
-    if (type->IsETSObjectType() && type->AsETSObjectType()->IsETSStringLiteralType()) {
-        return {Metadata::Type::Type_StringLiteral, BuildStringLiteralType(builder, type->AsETSStringType())};
+    if (type->IsObjectType() && type->AsObjectType()->IsStringLiteralType()) {
+        return {Metadata::Type::Type_StringLiteral, BuildStringLiteralType(builder, type->AsStringType())};
     }
 
-    if (type->IsETSUnionType()) {
-        return {Metadata::Type::Type_Union, BuildUnionType(builder, type->AsETSUnionType())};
+    if (type->IsUnionType()) {
+        return {Metadata::Type::Type_Union, BuildUnionType(builder, type->AsUnionType())};
     }
 
-    if (type->IsETSObjectType()) {
-        return {Metadata::Type::Type_Ref, BuildRefType(builder, type->AsETSObjectType())};
+    if (type->IsObjectType()) {
+        return {Metadata::Type::Type_Ref, BuildRefType(builder, type->AsObjectType())};
     }
 
-    if (type->IsETSTypeParameter()) {
-        return {Metadata::Type::Type_Ref, BuildTypeParameterType(builder, type->AsETSTypeParameter())};
+    if (type->IsTypeParameter()) {
+        return {Metadata::Type::Type_Ref, BuildTypeParameterType(builder, type->AsTypeParameter())};
     }
 
     const auto builtinTypeKind = GetBuiltinTypeKind(type);
@@ -235,8 +234,8 @@ Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(Fla
     const auto valueParams = BuildValueParams(builder, func->Signature()->Params());
     const auto typeParams = BuildTypeParams(builder, func->Signature()->TypeParams());
     const auto isVoidReturnType =
-        func->ReturnTypeAnnotation() && func->ReturnTypeAnnotation()->IsETSPrimitiveType() &&
-        func->ReturnTypeAnnotation()->AsETSPrimitiveType()->GetPrimitiveType() == ir::PrimitiveType::VOID;
+        func->ReturnTypeAnnotation() && func->ReturnTypeAnnotation()->IsPrimitiveType() &&
+        func->ReturnTypeAnnotation()->AsPrimitiveType()->GetPrimitiveType() == ir::PrimitiveKind::VOID;
 
     // A temporary fix for the void return type because at the current stage, undefined type set instead, as a return
     // type

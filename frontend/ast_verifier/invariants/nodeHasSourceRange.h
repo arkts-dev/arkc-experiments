@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class NodeHasSourceRange : public InvariantBase<VerifierInvariants::NODE_HAS_SOURCE_RANGE> {
+class NodeHasSourceRange final : public InvariantBase<VerifierInvariants::NODE_HAS_SOURCE_RANGE> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

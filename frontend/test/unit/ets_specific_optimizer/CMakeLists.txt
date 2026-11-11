@@ -12,9 +12,9 @@
 # limitations under the License.
 
 ets2panda_add_gtest(es2panda_ets_reg_alloc_test
-    CPP_SOURCES ets_reg_acc_alloc_test.cpp    
+    CPP_SOURCES reg_acc_alloc_test.cpp
 )
 
 ets2panda_add_gtest(es2panda_ets_emitter_test
-    CPP_SOURCES ets_emitter_test.cpp    
+    CPP_SOURCES emitter_test.cpp
 )

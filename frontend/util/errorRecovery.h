@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::util {
 
-class ErrorRecursionGuard {
+class ErrorRecursionGuard final {
 public:
     explicit ErrorRecursionGuard(lexer::Lexer *lexer);
     NO_COPY_SEMANTIC(ErrorRecursionGuard);

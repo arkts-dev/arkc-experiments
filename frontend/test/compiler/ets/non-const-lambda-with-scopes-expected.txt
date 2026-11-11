@@ -147,10 +147,10 @@
                             "type": "Identifier",
                             "name": "f",
                             "typeAnnotation": {
-                              "type": "ETSFunctionType",
+                              "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "ETSPrimitiveType",
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -469,7 +469,7 @@
                                             "type": "Identifier",
                                             "name": "x",
                                             "typeAnnotation": {
-                                              "type": "ETSPrimitiveType",
+                                              "type": "PrimitiveType",
                                               "loc": {
                                                 "start": {
                                                   "line": 25,

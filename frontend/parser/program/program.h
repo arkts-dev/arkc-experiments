@@ -26,7 +26,7 @@
 #include "ir/statements/blockStatement.h"
 
 #include "lexer/token/sourceLocation.h"
-#include "varbinder/varbinder.h"
+#include "varbinder/binder.h"
 #include "varbinder/recordTable.h"
 
 #include "libarkbase/mem/pool_manager.h"
@@ -40,7 +40,7 @@ class BlockStatement;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
-class VarBinder;
+class Binder;
 class FunctionScope;
 }  // namespace ark::es2panda::varbinder
 
@@ -77,7 +77,7 @@ private:
 };
 
 template <util::ModuleKind... KINDS>
-class ExternalDeclsImpl {
+class ExternalDeclsImpl final {
 public:
     template <util::ModuleKind KIND>
     using ProgramsSubmap = ArenaVector<ProgramAdapter<KIND> *>;
@@ -197,7 +197,7 @@ private:
 
 class Program : public RecordTableHolder {
 protected:
-    Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::VarBinder *varbinder);
+    Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder);
     friend ArenaAllocator;
 
 public:
@@ -206,11 +206,11 @@ public:
     // NOTE(dkofanov): 'ModuleKind::PACKAGE' should be replaced from here and stored there implicitly. They should be
     // merged at 'PackageImplicitImport' phase and added as just a 'ModuleKind::MODULE' with a single AST-tree.
     using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::PACKAGE,
-                                            ModuleKind::ETSCACHE_DECL, ModuleKind::METADATA_DECL>;
+                                            ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
 
-    using ETSNolintsCollectionMap = ArenaUnorderedMap<const ir::AstNode *, ArenaSet<ETSWarnings>>;
+    using NolintsCollectionMap = ArenaUnorderedMap<const ir::AstNode *, ArenaSet<Warnings>>;
 
-    template <util::ModuleKind KIND = util::ModuleKind::MODULE, typename VarBinderT = void>
+    template <util::ModuleKind KIND = util::ModuleKind::MODULE>
     static ProgramAdapter<KIND> *New(const util::ImportInfo &importInfo, public_lib::Context *context);
 
     virtual ~Program();
@@ -223,11 +223,11 @@ public:
         return allocator_;
     }
 
-    void PushVarBinder(varbinder::VarBinder *varbinder);
+    void PushVarBinder(varbinder::Binder *varbinder);
 
-    const varbinder::VarBinder *VarBinder() const;
+    const varbinder::Binder *Binder() const;
 
-    varbinder::VarBinder *VarBinder();
+    varbinder::Binder *Binder();
 
     checker::Checker *Checker();
     const checker::Checker *Checker() const;
@@ -243,11 +243,6 @@ public:
     // They should be merged at PackageImplicitImport stage, but for now it handles only main-program.
     template <typename CB>
     void MaybeIteratePackage(const CB &cb);
-
-    ScriptExtension Extension() const
-    {
-        return extension_;
-    }
 
     std::string_view SourceCode() const
     {
@@ -384,7 +379,7 @@ public:
 
     bool IsDeclarationModule() const
     {
-        return Is<util::ModuleKind::SOURCE_DECL>() || Is<util::ModuleKind::ETSCACHE_DECL>();
+        return Is<util::ModuleKind::SOURCE_DECL>() || Is<util::ModuleKind::CACHE_DECL>();
     }
 
     void SetASTChecked();
@@ -441,8 +436,8 @@ public:
 
     void DumpSilent() const;
 
-    void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
-    bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
+    void AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection);
+    bool NodeContainsNolint(const ir::AstNode *node, Warnings warning);
 
     // The name "IsDied", because correct value of canary is a necessary condition for the life of "Program", but
     // not sufficient
@@ -457,8 +452,7 @@ public:
 #endif
     }
 
-
-    ArenaMap<int32_t, varbinder::VarBinder *> &VarBinders()
+    ArenaMap<int32_t, varbinder::Binder *> &VarBinders()
     {
         return varbinders_;
     }
@@ -495,8 +489,8 @@ private:
     bool isASTlowered_ {};
     bool isModified_ {true};
     bool isBuiltSimultaneously_ {false};
-    ScriptExtension extension_ {};
-    ETSNolintsCollectionMap etsnolintCollection_;
+
+    NolintsCollectionMap etsnolintCollection_;
     util::ModuleInfo moduleInfo_;
     lexer::SourcePosition packageStartPosition_ {};
 
@@ -505,7 +499,7 @@ private:
     ExternalDecls externalDecls_;
 
 private:
-    ArenaMap<int32_t, varbinder::VarBinder *> varbinders_;
+    ArenaMap<int32_t, varbinder::Binder *> varbinders_;
     ArenaVector<checker::Checker *> checkers_;
 #ifndef NDEBUG
     uint32_t poisonValue_ {POISON_VALUE};

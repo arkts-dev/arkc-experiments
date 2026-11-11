@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class OpAssignmentLowering : public PhaseForProgramsToBeEmitted {
+class OpAssignmentLowering final : public PhaseForProgramsToBeEmitted {
 public:
     static constexpr std::string_view const NAME = "OpAssignmentLowering";
     std::string_view Name() const override

@@ -28,7 +28,7 @@ namespace ark::es2panda::lexer {
 class Lexer;
 class Keywords;
 
-class KeywordsUtil {
+class KeywordsUtil final {
 public:
     explicit KeywordsUtil(Lexer *lexer, lexer::NextTokenFlags flags) : lexer_(lexer), flags_(flags) {}
     explicit KeywordsUtil(Lexer *lexer, lexer::NextTokenFlags flags, char32_t cp)

@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ETS_PARTIAL_EXPORT_CLASS_GEN
-#define ES2PANDA_COMPILER_LOWERING_ETS_PARTIAL_EXPORT_CLASS_GEN
+#ifndef ES2PANDA_COMPILER_LOWERING_PARTIAL_EXPORT_CLASS_GEN
+#define ES2PANDA_COMPILER_LOWERING_PARTIAL_EXPORT_CLASS_GEN
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-class PartialExportClassGen : public PhaseForProgramsToBeEmitted {
+class PartialExportClassGen final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
@@ -32,4 +32,4 @@ public:
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_ETS_PARTIAL_EXPORT_CLASS_GEN
+#endif  // ES2PANDA_COMPILER_LOWERING_PARTIAL_EXPORT_CLASS_GEN

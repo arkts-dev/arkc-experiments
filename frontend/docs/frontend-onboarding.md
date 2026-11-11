@@ -83,7 +83,7 @@ end
 - Do not hardcode type names (`"escompat.Record"`, `"escompat.Array"`, etc.).
 - Do not compare types by raw pointers.
 - Use `TypeRelation` (`IsSupertypeOf`, `IsIdenticalTo`, ...) for type logic.
-- Do not introduce new flags (`CheckerStatus`, `AstNodeFlags`, `ETSObjectFlags`, similar).
+- Do not introduce new flags (`CheckerStatus`, `AstNodeFlags`, `ObjectFlags`, similar).
 - Do not mutate AST shape in checker/binder.
   - Checker may set node type and variable metadata only.
   - Structural transformation belongs to lowering.
@@ -95,7 +95,7 @@ end
 - Avoid hardcoded `Is<SomeExpression>`/`Is<SomeStatement>` pattern checks for semantic logic.
   - Limited exceptions include call-site `a.b()` member-call pattern and numeric operand handling in binary operators.
 - Avoid `Is<SomeType>` checks when subtyping is involved; use `TypeRelation`.
-- Avoid narrow special-casing (`IsETSObjectType`, `IsETSUnionType`, etc.) where general type-relation or type-construction logic is required.
+- Avoid narrow special-casing (`IsObjectType`, `IsUnionType`, etc.) where general type-relation or type-construction logic is required.
 
 ## Lowering Rules
 

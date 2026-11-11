@@ -20,15 +20,15 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSFunctionType",
+        "type": "FunctionType",
         "params": [
           {
-            "type": "ETSParameterExpression",
+            "type": "ParameterExpression",
             "name": {
               "type": "Identifier",
               "name": "n",
               "typeAnnotation": {
-                "type": "ETSPrimitiveType",
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 16,
@@ -70,7 +70,7 @@
           }
         ],
         "returnType": {
-          "type": "ETSPrimitiveType",
+          "type": "PrimitiveType",
           "loc": {
             "start": {
               "line": 16,
@@ -129,9 +129,9 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTypeReference",
+        "type": "TypeReference",
         "part": {
-          "type": "ETSTypeReferencePart",
+          "type": "TypeReferencePart",
           "name": {
             "type": "Identifier",
             "name": "First",
@@ -206,12 +206,12 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSUnionType",
+        "type": "UnionType",
         "types": [
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "First",
@@ -255,9 +255,9 @@
             }
           },
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Second",
@@ -346,9 +346,9 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTypeReference",
+        "type": "TypeReference",
         "part": {
-          "type": "ETSTypeReferencePart",
+          "type": "TypeReferencePart",
           "name": {
             "type": "Identifier",
             "name": "Third",
@@ -454,12 +454,12 @@
                 "expression": true,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "n",
                       "typeAnnotation": {
-                        "type": "ETSPrimitiveType",
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 22,
@@ -581,9 +581,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "Callback",

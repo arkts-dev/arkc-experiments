@@ -27,21 +27,21 @@ class Variable;
 
 namespace ark::es2panda::checker {
 class GlobalTypesHolder;
-class ETSChecker;
-class ETSTypeParameter;
-class ETSEnumType;
+class Checker;
+class TypeParameter;
+class EnumType;
 
 // CC-OFFNXT(G.PRE.02) name part
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_TYPENAMES(typeFlag, typeName) class typeName;  // CC-OFF(G.PRE.09) code gen
 TYPE_MAPPING(DECLARE_TYPENAMES)
 #undef DECLARE_TYPENAMES
-class ETSStringType;
-class ETSBigIntType;
-class ETSResizableArrayType;
+class StringType;
+class BigIntType;
+class ResizableArrayType;
 
-using Substitution = std::map<ETSTypeParameter *, Type *>;
-using ArenaSubstitution = ArenaMap<ETSTypeParameter *, Type *>;
+using Substitution = std::map<TypeParameter *, Type *>;
+using ArenaSubstitution = ArenaMap<TypeParameter *, Type *>;
 using TypeTraverser = std::function<void(Type const *)>;
 using TypePredicate = std::function<bool(Type const *)>;
 
@@ -98,55 +98,55 @@ public:
     TYPE_MAPPING(TYPE_AS_CASTS)
 #undef TYPE_AS_CASTS
 
-    bool IsETSResizableArrayType() const;
-    bool IsETSReadonlyArrayType() const;
-    bool IsETSStringType() const;
-    bool IsETSCharType() const;
-    bool IsETSBigIntType() const;
-    bool IsETSArrowType() const;
-    bool IsETSMethodType() const;
-    bool IsETSPrimitiveType() const;
-    bool IsETSReferenceType() const;
-    bool IsETSUnboxableObject() const;
+    bool IsResizableArrayType() const;
+    bool IsReadonlyArrayType() const;
+    bool IsStringType() const;
+    bool IsBoxedCharType() const;
+    bool IsBigIntType() const;
+    bool IsArrowType() const;
+    bool IsMethodType() const;
+    bool IsPrimitiveType() const;
+    bool IsReferenceType() const;
+    bool IsUnboxableObject() const;
 
-    bool PossiblyETSNull() const;
-    bool PossiblyETSUndefined() const;
-    bool PossiblyETSNullish() const;
-    bool DefinitelyETSNullish() const;
-    bool DefinitelyNotETSNullish() const;
+    bool PossiblyNull() const;
+    bool PossiblyUndefined() const;
+    bool PossiblyNullish() const;
+    bool DefinitelyNullish() const;
+    bool DefinitelyNotNullish() const;
 
-    bool PossiblyETSString() const;
-    bool PossiblyETSValueTyped() const;
-    bool PossiblyETSValueTypedExceptNullish() const;
+    bool PossiblyString() const;
+    bool PossiblyValueTyped() const;
+    bool PossiblyValueTypedExceptNullish() const;
 
-    ETSStringType *AsETSStringType()
+    StringType *AsStringType()
     {
-        ES2PANDA_ASSERT(IsETSObjectType());
-        return reinterpret_cast<ETSStringType *>(this);
+        ES2PANDA_ASSERT(IsObjectType());
+        return reinterpret_cast<StringType *>(this);
     }
 
-    const ETSStringType *AsETSStringType() const
+    const StringType *AsStringType() const
     {
-        ES2PANDA_ASSERT(IsETSObjectType());
-        return reinterpret_cast<const ETSStringType *>(this);
+        ES2PANDA_ASSERT(IsObjectType());
+        return reinterpret_cast<const StringType *>(this);
     }
 
-    const ETSBigIntType *AsETSBigIntType() const
+    const BigIntType *AsBigIntType() const
     {
-        ES2PANDA_ASSERT(IsETSObjectType());
-        return reinterpret_cast<const ETSBigIntType *>(this);
+        ES2PANDA_ASSERT(IsObjectType());
+        return reinterpret_cast<const BigIntType *>(this);
     }
 
-    ETSResizableArrayType *AsETSResizableArrayType()
+    ResizableArrayType *AsResizableArrayType()
     {
-        ES2PANDA_ASSERT(IsETSResizableArrayType());
-        return reinterpret_cast<ETSResizableArrayType *>(this);
+        ES2PANDA_ASSERT(IsResizableArrayType());
+        return reinterpret_cast<ResizableArrayType *>(this);
     }
 
-    const ETSResizableArrayType *AsETSResizableArrayType() const
+    const ResizableArrayType *AsResizableArrayType() const
     {
-        ES2PANDA_ASSERT(IsETSResizableArrayType());
-        return reinterpret_cast<const ETSResizableArrayType *>(this);
+        ES2PANDA_ASSERT(IsResizableArrayType());
+        return reinterpret_cast<const ResizableArrayType *>(this);
     }
 
     [[nodiscard]] bool IsBuiltinNumeric() const noexcept;
@@ -156,9 +156,9 @@ public:
         return HasTypeFlag(checker::TypeFlag::CONSTANT);
     }
 
-    bool IsAnyETSArrayOrTupleType() const
+    bool IsAnyArrayOrTupleType() const
     {
-        return IsETSArrayType() || IsETSResizableArrayType() || IsETSReadonlyArrayType() || IsETSTupleType();
+        return IsArrayType() || IsResizableArrayType() || IsReadonlyArrayType() || IsTupleType();
     }
 
     TypeFlag TypeFlags() const

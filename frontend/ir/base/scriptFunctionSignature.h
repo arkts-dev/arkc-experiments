@@ -18,15 +18,15 @@
 
 #include "ir/expression.h"
 
-#include <ir/ets/etsParameterExpression.h>
+#include <ir/ets/parameterExpression.h>
 
 namespace ark::es2panda::ir {
 class TSTypeParameterDeclaration;
 class TypeNode;
 class ScriptFunction;
-class ETSFunctionType;
+class FunctionType;
 
-class FunctionSignature {
+class FunctionSignature final {
 public:
     explicit FunctionSignature(TSTypeParameterDeclaration *typeParams, ArenaVector<ir::Expression *> &&params,
                                TypeNode *returnTypeAnnotation, bool hasReceiver = false)
@@ -99,7 +99,7 @@ private:
     bool hasReceiver_;
 
     friend class ScriptFunction;
-    friend class ETSFunctionType;
+    friend class FunctionType;
     void CopyFrom(const FunctionSignature &other)
     {
         typeParams_ = other.typeParams_;

@@ -38,7 +38,7 @@ constexpr uint64_t DOUBLE_EXPONENT_MASK = 0x7FFULL << DOUBLE_SIGNIFICAND_SIZE;
 constexpr uint64_t DOUBLE_SIGNIFICAND_MASK = 0x000FFFFFFFFFFFFFULL;
 constexpr uint64_t DOUBLE_HIDDEN_BIT = 1ULL << DOUBLE_SIGNIFICAND_SIZE;
 
-class DtoaHelper {
+class DtoaHelper final {
 public:
     explicit DtoaHelper(char *buffer) : buffer_(buffer) {}
     void Dtoa(double value);
@@ -90,7 +90,7 @@ private:
     static constexpr uint32_t TEN8POW = 100000000;
 
     // DiyFp is a floating-point number type, consists of a uint64 significand and one integer exponent.
-    class DiyFp {
+    class DiyFp final {
     public:
         DiyFp() : f_(), e_() {}
         DiyFp(uint64_t fp, int exp) : f_(fp), e_(exp) {}

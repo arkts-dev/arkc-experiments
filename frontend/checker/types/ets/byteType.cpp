@@ -15,9 +15,9 @@
 
 #include "byteType.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/ets/conversion.h"
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
 void ByteType::Identical(TypeRelation *relation, Type *other)
@@ -32,14 +32,14 @@ void ByteType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe
 bool ByteType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
 {
     if (relation->InAssignmentContext()) {
-        relation->GetChecker()->AsETSChecker()->CheckUnboxedTypeWidenable(relation, target, this);
+        relation->GetChecker()->CheckUnboxedTypeWidenable(relation, target, this);
         if (!relation->IsTrue()) {
             return false;
         }
     }
 
-    if (target->IsETSObjectType()) {
-        relation->GetChecker()->AsETSChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
+    if (target->IsObjectType()) {
+        relation->GetChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
     }
 
     return relation->IsTrue();
@@ -52,8 +52,7 @@ void ByteType::Cast(TypeRelation *const relation, Type *const target)
         return;
     }
 
-    if (target->HasTypeFlag(TypeFlag::ETS_OBJECT) &&
-        target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_BYTE)) {
+    if (target->HasTypeFlag(TypeFlag::OBJECT) && target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_BYTE)) {
         conversion::Boxing(relation, this);
         return;
     }

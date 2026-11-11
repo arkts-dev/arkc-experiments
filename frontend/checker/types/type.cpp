@@ -13,50 +13,50 @@
  * limitations under the License.
  */
 
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 #include "type.h"
 
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
 
-bool Type::IsETSResizableArrayType() const
+bool Type::IsResizableArrayType() const
 {
-    return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_ARRAY);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_ARRAY);
 }
 
-bool Type::IsETSReadonlyArrayType() const
+bool Type::IsReadonlyArrayType() const
 {
-    return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_READONLY_ARRAY);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY);
 }
 
-bool Type::IsETSStringType() const
+bool Type::IsStringType() const
 {
-    return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::STRING);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::STRING);
 }
 
-bool Type::IsETSCharType() const
+bool Type::IsBoxedCharType() const
 {
-    return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_CHAR);
 }
 
-bool Type::IsETSBigIntType() const
+bool Type::IsBigIntType() const
 {
-    return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_BIGINT);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_BIGINT);
 }
 
 bool Type::IsBuiltinNumeric() const noexcept
 {
-    return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_NUMERIC);
 }
 
 bool Type::IsLambdaObject() const
 {
-    if (IsETSObjectType() && (AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::FUNCTIONAL_INTERFACE) ||
-                              AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::CLASS))) {
-        auto *invoke = AsETSObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
+    if (IsObjectType() && (AsObjectType()->HasObjectFlag(checker::ObjectFlags::FUNCTIONAL_INTERFACE) ||
+                           AsObjectType()->HasObjectFlag(checker::ObjectFlags::CLASS))) {
+        auto *invoke = AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
             compiler::Signatures::STATIC_INVOKE_METHOD);
-        if (invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsETSFunctionType()) {
+        if (invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsFunctionType()) {
             return true;
         }
     }

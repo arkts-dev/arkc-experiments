@@ -127,15 +127,15 @@ dictionary es2panda_PluginDiagnosticType {
 % Enums::enums&.each do |name, enum|
 % if enum.flags.length > 0
 % if enum.flags.length <= 32 || enum.type == "int"
-dictionary Es2panda<%= name %> {
+dictionary Es2panda<%= SourceNames.public_name(name) %> {
 % enum.all_flags_with_value&.each do |flag_name, value|
-    i32 <%= enum.name_to_upper_snake %>_<%= flag_name %> = <%= value %>;
+    i32 <%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag_name) %> = <%= value %>;
 % end
 };
 
 % else
 
-typedef u64 Es2panda<%= name %>;
+typedef u64 Es2panda<%= SourceNames.public_name(name) %>;
 
 % end
 % end
@@ -179,7 +179,7 @@ interface es2panda_Impl {
     void ReservedManualSlot76();
     void ReservedManualSlot77();
     void InsertETSImportDeclarationAndParse(es2panda_Context context, parser.Program program,
-                                            ir.ETSImportDeclaration node);
+                                            ir.ResolvedImportDeclaration node);
     void ReservedManualSlot81();
     void ReservedManualSlot82();
     void ReservedManualSlot83();
@@ -235,7 +235,7 @@ namespace <%= namespaceName %> {
 %   namespaceClasses&.each do |className, classData|
 [Entity=Class<%=
     classData.ast_node_type_value ? ", Es2pandaAstNodeType=#{classData.ast_node_type_value}" : ''
-%><%= classData.class_c_type %>] interface <%= className %><%=
+%><%= classData.class_c_type %>] interface <%= className == "Parser" ? "ETSParser" : SourceNames.public_name(className) %><%=
     ": #{classData.extends_classname}" if classData && classData.extends_classname &&
     !Es2pandaLibApi::idl_remove_extends.include?(classData.extends_classname)
 %> {

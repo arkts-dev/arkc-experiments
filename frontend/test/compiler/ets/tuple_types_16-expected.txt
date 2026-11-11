@@ -20,17 +20,17 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSFunctionType",
+        "type": "FunctionType",
         "params": [
           {
-            "type": "ETSParameterExpression",
+            "type": "ParameterExpression",
             "name": {
               "type": "Identifier",
               "name": "value",
               "typeAnnotation": {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "String",
@@ -101,7 +101,7 @@
           }
         ],
         "returnType": {
-          "type": "ETSPrimitiveType",
+          "type": "PrimitiveType",
           "loc": {
             "start": {
               "line": 16,
@@ -160,10 +160,10 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSFunctionType",
+        "type": "FunctionType",
         "params": [],
         "returnType": {
-          "type": "ETSPrimitiveType",
+          "type": "PrimitiveType",
           "loc": {
             "start": {
               "line": 17,
@@ -222,12 +222,12 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTuple",
+        "type": "Tuple",
         "types": [
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Func1",
@@ -271,9 +271,9 @@
             }
           },
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Func1",
@@ -362,12 +362,12 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTuple",
+        "type": "Tuple",
         "types": [
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Func1",
@@ -411,9 +411,9 @@
             }
           },
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Func1",
@@ -457,9 +457,9 @@
             }
           },
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Func0",
@@ -599,7 +599,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -625,9 +625,9 @@
                             "type": "Identifier",
                             "name": "t2",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "FuncTuple2",
@@ -696,14 +696,14 @@
                                   "expression": false,
                                   "params": [
                                     {
-                                      "type": "ETSParameterExpression",
+                                      "type": "ParameterExpression",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "value",
                                         "typeAnnotation": {
-                                          "type": "ETSTypeReference",
+                                          "type": "TypeReference",
                                           "part": {
-                                            "type": "ETSTypeReferencePart",
+                                            "type": "TypeReferencePart",
                                             "name": {
                                               "type": "Identifier",
                                               "name": "String",
@@ -825,14 +825,14 @@
                                   "expression": false,
                                   "params": [
                                     {
-                                      "type": "ETSParameterExpression",
+                                      "type": "ParameterExpression",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "value",
                                         "typeAnnotation": {
-                                          "type": "ETSTypeReference",
+                                          "type": "TypeReference",
                                           "part": {
-                                            "type": "ETSTypeReferencePart",
+                                            "type": "TypeReferencePart",
                                             "name": {
                                               "type": "Identifier",
                                               "name": "String",
@@ -995,9 +995,9 @@
                             "type": "Identifier",
                             "name": "t3",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
+                              "type": "TypeReference",
                               "part": {
-                                "type": "ETSTypeReferencePart",
+                                "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
                                   "name": "FuncTuple3",
@@ -1066,14 +1066,14 @@
                                   "expression": false,
                                   "params": [
                                     {
-                                      "type": "ETSParameterExpression",
+                                      "type": "ParameterExpression",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "value",
                                         "typeAnnotation": {
-                                          "type": "ETSTypeReference",
+                                          "type": "TypeReference",
                                           "part": {
-                                            "type": "ETSTypeReferencePart",
+                                            "type": "TypeReferencePart",
                                             "name": {
                                               "type": "Identifier",
                                               "name": "String",
@@ -1195,14 +1195,14 @@
                                   "expression": false,
                                   "params": [
                                     {
-                                      "type": "ETSParameterExpression",
+                                      "type": "ParameterExpression",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "value",
                                         "typeAnnotation": {
-                                          "type": "ETSTypeReference",
+                                          "type": "TypeReference",
                                           "part": {
-                                            "type": "ETSTypeReferencePart",
+                                            "type": "TypeReferencePart",
                                             "name": {
                                               "type": "Identifier",
                                               "name": "String",

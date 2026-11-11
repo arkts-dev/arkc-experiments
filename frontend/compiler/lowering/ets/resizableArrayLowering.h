@@ -21,7 +21,7 @@
 namespace ark::es2panda::compiler {
 
 // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
-class ResizableArrayConvert : public PhaseForAllPrograms {
+class ResizableArrayConvert final : public PhaseForAllPrograms {
 public:
     std::string_view Name() const override
     {

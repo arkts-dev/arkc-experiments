@@ -1,3 +1,4 @@
+#include "checker/SemanticAnalyzer.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "varbinder/variable.h"
 #include "checker.h"
 
@@ -28,7 +29,7 @@ Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEn
     globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
 }
 
-void Checker::Initialize(varbinder::VarBinder *varbinder)
+void Checker::Initialize(varbinder::Binder *varbinder)
 {
     varbinder_ = varbinder;
     scope_ = varbinder_->TopScope();
@@ -129,7 +130,7 @@ void Checker::SetProgram(parser::Program *program)
     program_ = program;
 }
 
-varbinder::VarBinder *Checker::VarBinder() const
+varbinder::Binder *Checker::Binder() const
 {
     return varbinder_;
 }
@@ -155,27 +156,9 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
     checker_->scope_ = newScope;
     if (newScope != nullptr && newScope->Node() != nullptr) {
         auto *topStatement = newScope->Node()->GetTopStatement();
-        if (topStatement->IsETSModule()) {
-            checker_->SetProgram(topStatement->AsETSModule()->Program());
+        if (topStatement->IsModule()) {
+            checker_->SetProgram(topStatement->AsModule()->Program());
         }
-    }
-}
-
-void Checker::CleanUp()
-{
-    if (!program_->IsASTLowered()) {
-        globalTypes_ = allocator_->New<GlobalTypesHolder>(allocator_);
-    }
-    context_ = CheckerContext(this, CheckerStatus::NO_OPTS);
-    relation_ = allocator_->New<TypeRelation>(this);
-    identicalResults_.Clear();
-    assignableResults_.Clear();
-    comparableResults_.Clear();
-    uncheckedCastableResults_.Clear();
-    supertypeResults_.Clear();
-    typeStack_.clear();
-    for (auto &typeCache : cachedUtilityTypes_) {
-        typeCache.clear();
     }
 }
 
@@ -283,4 +266,34 @@ SignatureCollectContext::~SignatureCollectContext()
     }
 }
 
+}  // namespace ark::es2panda::checker
+
+namespace ark::es2panda::checker {
+void Checker::CleanUp()
+{
+    if (!program_->IsASTLowered()) {
+        globalTypes_ = allocator_->New<GlobalTypesHolder>(allocator_);
+    }
+    context_ = CheckerContext(this, CheckerStatus::NO_OPTS);
+    relation_ = allocator_->New<TypeRelation>(this);
+    identicalResults_.Clear();
+    assignableResults_.Clear();
+    comparableResults_.Clear();
+    uncheckedCastableResults_.Clear();
+    supertypeResults_.Clear();
+    typeStack_.clear();
+    for (auto &typeCache : cachedUtilityTypes_) {
+        typeCache.clear();
+    }
+    arrayTypes_.clear();
+    pendingConstraintCheckRecords_.clear();
+    constraintCheckScopesCount_ = 0;
+    globalArraySignatures_.clear();
+    unionAssemblerTypes_.clear();
+    cachedComputedAbstracts_.clear();
+    functionalInterfaceCache_.clear();
+    constantBuiltinTypesCache_.clear();
+    apparentTypes_.clear();
+    elementStack_.clear();
+}
 }  // namespace ark::es2panda::checker

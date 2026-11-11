@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class CheckScopeDeclaration : public InvariantBase<VerifierInvariants::CHECK_SCOPE_DECLARATION> {
+class CheckScopeDeclaration final : public InvariantBase<VerifierInvariants::CHECK_SCOPE_DECLARATION> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

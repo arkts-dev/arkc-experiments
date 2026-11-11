@@ -19,7 +19,7 @@
 #include "util/ustring.h"
 
 namespace ark::es2panda::varbinder {
-class PrivateBinding : public util::UString {
+class PrivateBinding final : public util::UString {
 public:
     explicit PrivateBinding(ArenaAllocator *allocator, uint32_t id)
         : util::UString(std::string {PRIVATE_PREFIX}, allocator)

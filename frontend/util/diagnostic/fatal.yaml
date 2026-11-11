@@ -21,7 +21,7 @@ fatal:
   id: 21
   message: "Failed to compile from {} to {}"
 
-- name: DUMP_ETS_INVALID_EXT
+- name: DUMP_INVALID_EXT
   id: 8
   message: "--dump-ets-src-* option is valid only with ETS extension"
 
@@ -86,7 +86,7 @@ fatal:
   id: 4
   message: "Failed to load plugin {}"
 
-- name: PROJECT_EXT_NOT_ETS
+- name: PROJECT_EXT_NOT
   id: 9
   message: "Error: only '--extension=ets' is supported for project compilation mode."
 
@@ -98,7 +98,7 @@ fatal:
   id: 26
   message: "Simultaneous compilation does not work because of an input file path error."
 
-- name: SOURCE_OUTSIDE_ETS_PATH
+- name: SOURCE_OUTSIDE_PATH
   id: 20
   message: "Source file {} outside ets-path"
 

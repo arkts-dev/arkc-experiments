@@ -25,7 +25,7 @@
 #include "public/public.h"
 
 #include "util/helpers.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::ir {
 
@@ -155,11 +155,9 @@ void SrcDumper::DumpExports()
     if (dg_ == nullptr) {
         return;
     }
-    auto *varbinder = dg_->GetCtx()->GetChecker()->VarBinder();
-    if (!varbinder->IsETSBinder()) {
-        return;
-    }
-    auto const &exportMap = varbinder->AsETSBinder()->GetSelectiveExportAliasMultimap();
+    auto *varbinder = dg_->GetCtx()->GetChecker()->Binder();
+
+    auto const &exportMap = varbinder->GetSelectiveExportAliasMultimap();
     if (auto const it = exportMap.find(dg_->GetCtx()->sourceFile->filePath);
         it != exportMap.cend() && !it->second.empty()) {
         for (auto const &[_, data] : it->second) {
@@ -173,7 +171,7 @@ void SrcDumper::DumpExports()
     }
 }
 
-struct PostDumper {
+struct PostDumper final {
     explicit PostDumper(SrcDumper *dumper) : dumper_ {dumper} {}
 
     void operator()(const ir::AstNode *node)
@@ -241,7 +239,7 @@ static auto AstFromType(Declgen *dg, const checker::Type *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
     auto typeStr = type->ToString();
-    auto *parser = dg->GetCtx()->parser->AsETSParser();
+    auto *parser = dg->GetCtx()->parser;
     return parser->CreateFormattedTypeAnnotation(typeStr);
 }
 
@@ -250,15 +248,15 @@ static std::string DumpImplicitImportsOfSpecifier(Declgen *dg, ImportSpecifier *
     auto type = specifier->Imported()->Variable()->TsType();
     // NOTE: should be generalized, now only return type of a function is introduced.
     // Also a check for predefined types is needed.
-    if (!type->IsETSFunctionType()) {
+    if (!type->IsFunctionType()) {
         return "";
     }
 
-    auto rettype = type->AsETSFunctionType()->CallSignatures()[0]->ReturnType();
-    if (!rettype->IsETSObjectType()) {
+    auto rettype = type->AsFunctionType()->CallSignatures()[0]->ReturnType();
+    if (!rettype->IsObjectType()) {
         return "";
     }
-    auto ast = AstFromType(dg, type->AsETSObjectType());
+    auto ast = AstFromType(dg, type->AsObjectType());
     std::string str;
     ast->IterateRecursively([&str](ir::AstNode *node) {
         if (node->IsIdentifier()) {

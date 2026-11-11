@@ -22,7 +22,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 CheckResult EveryChildHasValidParent::operator()(const ir::AstNode *ast)
 {
     auto result = std::make_tuple(CheckDecision::CORRECT, CheckAction::CONTINUE);
-    if (ast->IsETSModule()) {
+    if (ast->IsModule()) {
         return result;
     }
 

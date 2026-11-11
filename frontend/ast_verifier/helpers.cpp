@@ -19,10 +19,10 @@
 
 #include "checker/types/typeFlag.h"
 #include "checker/types/type.h"
-#include "checker/types/ets/etsObjectType.h"
-#include "checker/types/ets/etsUnionType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/unionType.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "parser/program/program.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -31,13 +31,13 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 bool IsImportLike(const ir::AstNode *ast)
 {
-    return (ast->IsETSImportDeclaration() || ast->IsETSReExportDeclaration() || ast->IsImportSpecifier() ||
+    return (ast->IsResolvedImportDeclaration() || ast->IsReExportDeclaration() || ast->IsImportSpecifier() ||
             ast->IsImportDefaultSpecifier() || ast->IsImportNamespaceSpecifier());
 }
 
 bool IsExportLike(const ir::AstNode *ast)
 {
-    return (ast->IsExportSpecifier() || ast->IsExportNamedDeclaration() || ast->IsETSReExportDeclaration());
+    return (ast->IsExportSpecifier() || ast->IsExportNamedDeclaration() || ast->IsReExportDeclaration());
 }
 
 bool IsBooleanType(const ir::AstNode *ast)
@@ -56,11 +56,11 @@ bool IsBooleanType(const ir::AstNode *ast)
     }
 
     auto type = typedAst->TsType();
-    if (type->HasTypeFlag(checker::TypeFlag::ETS_OBJECT)) {
-        return type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BOOLEAN);
+    if (type->HasTypeFlag(checker::TypeFlag::OBJECT)) {
+        return type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_BOOLEAN);
     }
 
-    return type->IsETSBooleanType();
+    return type->IsBooleanType();
 }
 
 bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise)
@@ -83,17 +83,17 @@ bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise)
         return isBitwise;
     }
 
-    if (type->HasTypeFlag(checker::TypeFlag::ETS_OBJECT) &&
-        type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BIGINT)) {
+    if (type->HasTypeFlag(checker::TypeFlag::OBJECT) &&
+        type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_BIGINT)) {
         return true;
     }
 
-    if (type->HasTypeFlag(checker::TypeFlag::ETS_OBJECT)) {
-        return type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_TYPE) &&
-               !type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BOOLEAN);
+    if (type->HasTypeFlag(checker::TypeFlag::OBJECT)) {
+        return type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_TYPE) &&
+               !type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_BOOLEAN);
     }
 
-    return type->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
+    return type->HasTypeFlag(checker::TypeFlag::CONVERTIBLE_TO_NUMERIC);
 }
 
 bool IsStringType(const ir::AstNode *ast)
@@ -112,9 +112,9 @@ bool IsStringType(const ir::AstNode *ast)
     }
 
     auto type = typedAst->TsType();
-    if (type->HasTypeFlag(checker::TypeFlag::ETS_OBJECT)) {
-        return type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::STRING) ||
-               type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_STRING);
+    if (type->HasTypeFlag(checker::TypeFlag::OBJECT)) {
+        return type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::STRING) ||
+               type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_STRING);
     }
 
     return false;
@@ -157,10 +157,10 @@ bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *own
     if (signature->HasSignatureFlag(checker::SignatureFlags::PROTECTED)) {
         // Check if the method is inherited and is used in class in which it is inherited
         auto *classDefinitionType = GetClassDefinitionType(ast);
-        if (classDefinitionType == nullptr || !classDefinitionType->IsETSObjectType()) {
+        if (classDefinitionType == nullptr || !classDefinitionType->IsObjectType()) {
             return false;
         }
-        auto *classObjectType = classDefinitionType->AsETSObjectType();
+        auto *classObjectType = classDefinitionType->AsObjectType();
         return classObjectType->IsDescendantOf(signature->Owner());
     }
     return true;
@@ -179,10 +179,10 @@ bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNod
     if (signature->HasSignatureFlag(checker::SignatureFlags::PROTECTED)) {
         // Check if the method is inherited and is used in class in which it is inherited
         auto *tsInterfaceDeclarationType = GetTSInterfaceDeclarationType(ast);
-        if (tsInterfaceDeclarationType == nullptr || !tsInterfaceDeclarationType->IsETSObjectType()) {
+        if (tsInterfaceDeclarationType == nullptr || !tsInterfaceDeclarationType->IsObjectType()) {
             return false;
         }
-        auto *tsInterfaceObjectType = tsInterfaceDeclarationType->AsETSObjectType();
+        auto *tsInterfaceObjectType = tsInterfaceDeclarationType->AsObjectType();
         return tsInterfaceObjectType->IsDescendantOf(signature->Owner());
     }
     return true;
@@ -200,13 +200,13 @@ bool ValidatePropertyAccessForClass(const ir::AstNode *ast, const ir::AstNode *p
     }
     if (propVarDeclNode->IsProtected()) {
         auto *classDefinitionType = GetClassDefinitionType(ast);
-        if (classDefinitionType != nullptr && classDefinitionType->IsETSObjectType()) {
-            auto *classObjectType = classDefinitionType->AsETSObjectType();
+        if (classDefinitionType != nullptr && classDefinitionType->IsObjectType()) {
+            auto *classObjectType = classDefinitionType->AsObjectType();
             return classObjectType->IsPropertyOfAscendant(propVar);
         }
         auto *interfaceDefType = GetTSInterfaceDeclarationType(ast);
-        if (interfaceDefType != nullptr && interfaceDefType->IsETSObjectType()) {
-            auto *interfaceObjectType = interfaceDefType->AsETSObjectType();
+        if (interfaceDefType != nullptr && interfaceDefType->IsObjectType()) {
+            auto *interfaceObjectType = interfaceDefType->AsObjectType();
             return interfaceObjectType->IsPropertyOfAscendant(propVar);
         }
         return false;
@@ -228,13 +228,13 @@ bool ValidateVariableAccess(const varbinder::LocalVariable *propVar, const ir::M
     // NOTE: need to refactor: type of member expression object can be obtained via
     // me->ObjType() or me->Object()->TsType() and they may differ!!!!
     if (auto objType = const_cast<ir::MemberExpression *>(ast)->Object()->TsType();
-        objType != nullptr && objType->IsETSUnionType()) {
+        objType != nullptr && objType->IsUnionType()) {
         bool res = true;
-        for (auto type : objType->AsETSUnionType()->ConstituentTypes()) {
-            const_cast<ir::MemberExpression *>(ast)->SetObjectType(type->AsETSObjectType());
-            // Just to skip enclosing if clause checking whether object tsType is ETSUnionType in subsequent recursive
+        for (auto type : objType->AsUnionType()->ConstituentTypes()) {
+            const_cast<ir::MemberExpression *>(ast)->SetObjectType(type->AsObjectType());
+            // Just to skip enclosing if clause checking whether object tsType is UnionType in subsequent recursive
             // call
-            const_cast<ir::MemberExpression *>(ast)->Object()->SetTsType(type->AsETSObjectType());
+            const_cast<ir::MemberExpression *>(ast)->Object()->SetTsType(type->AsObjectType());
         }
         const_cast<ir::MemberExpression *>(ast)->SetObjectType(ast->ObjType());
         const_cast<ir::MemberExpression *>(ast)->Object()->SetTsType(objType);
@@ -269,15 +269,15 @@ bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir
     // me->ObjType() or me->Object()->TsType() and they may differ!!!!
     if (memberExpression->Object()->TsType() != nullptr) {
         // When calling enum methods member expression
-        // object has ETSEnumType instead of ETSObjectType.
+        // object has EnumType instead of ObjectType.
         const auto *const type = memberExpression->Object()->TsType();
-        if (type->IsETSEnumType()) {
+        if (type->IsEnumType()) {
             return true;
         }
 
         // When calling enum methods member expression
-        // object has ETSUnionType instead of ETSObjectType.
-        if (type->IsETSUnionType()) {
+        // object has UnionType instead of ObjectType.
+        if (type->IsUnionType()) {
             return true;
         }
     }
@@ -286,10 +286,9 @@ bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir
     if (memberObjType == nullptr) {
         return false;
     }
-    if (memberObjType->HasObjectFlag(checker::ETSObjectFlags::RESOLVED_SUPER) &&
-        memberObjType->SuperType() != nullptr &&
-        memberObjType->SuperType()->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_TYPE |
-                                                                     checker::ETSObjectFlags::GLOBAL)) {
+    if (memberObjType->HasObjectFlag(checker::ObjectFlags::RESOLVED_SUPER) && memberObjType->SuperType() != nullptr &&
+        memberObjType->SuperType()->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_TYPE |
+                                                                  checker::ObjectFlags::GLOBAL)) {
         return true;
     }
     const auto *memberObjTypeDeclNode = memberObjType->GetDeclNode();

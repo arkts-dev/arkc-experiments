@@ -18,23 +18,62 @@
 #ifndef ES2PANDA_LEXER_KEYWORDS_H
 #define ES2PANDA_LEXER_KEYWORDS_H
 
-#include "lexer/keywordsBase.h"
+#include "lexer/keywordString.h"
+#include "lexer/keywordsUtil.h"
+#include "util/es2pandaMacros.h"
 #include "libarkbase/utils/span.h"
 
 // NOLINTBEGIN(readability-identifier-naming)
 
 namespace ark::es2panda::lexer {
 % token_type_prefix = 'TokenType::'
-% Keywords::extensions.each do |extension_name, desc|
-% class_name = extension_name.upcase + 'Keywords'
-class <%=class_name%> : public Keywords {
+% extension_name = 'ets'
+% desc = Keywords::extensions.fetch(extension_name)
+% class_name = 'Keywords'
+class <%=class_name%> final {
 public:
-    explicit <%=class_name%>(Lexer* lexer, lexer::NextTokenFlags flags) : Keywords(lexer, flags) {}
-    NO_COPY_SEMANTIC(<%=class_name%>);
-    NO_MOVE_SEMANTIC(<%=class_name%>);
-    ~<%=class_name%>() = default;
 
-    Span<const KeywordString> KeywordMap(char32_t cp) const override {
+public:
+    explicit Keywords(Lexer *lexer, lexer::NextTokenFlags flags) : util_(KeywordsUtil(lexer, flags)) {}
+    NO_COPY_SEMANTIC(Keywords);
+    NO_MOVE_SEMANTIC(Keywords);
+    ~Keywords() = default;
+
+    KeywordsUtil &Util()
+    {
+        return util_;
+    }
+
+    const KeywordsUtil &Util() const
+    {
+        return util_;
+    }
+
+    void SetKeyword(KeywordString kws) const
+    {
+        if ((util_.Flags() & NextTokenFlags::KEYWORD_TO_IDENT) != 0) {
+            util_.SetKeyword({kws.Str(), TokenType::LITERAL_IDENT, kws.GetKeywordType()});
+        } else {
+            util_.CheckEscapedKeyword();
+            util_.SetKeyword(kws);
+        }
+    }
+
+private:
+    template <KeywordString HANDLER(const KeywordsUtil &, std::string_view, TokenType)>
+    void SetKeyword(KeywordString kws) const
+    {
+        if ((util_.Flags() & NextTokenFlags::KEYWORD_TO_IDENT) != 0) {
+            util_.SetKeyword({kws.Str(), TokenType::LITERAL_IDENT, kws.GetKeywordType()});
+        } else {
+            util_.SetKeyword(HANDLER(util_, kws.Str(), kws.GetTokenType()));
+        }
+    }
+
+private:
+    KeywordsUtil util_;
+public:
+    Span<const KeywordString> KeywordMap(char32_t cp) const {
         switch(cp) {
 %   desc['keyword_starts'].each do |cp|
         case '<%= cp %>': return Span<const KeywordString>(KEYWORDS_<%= cp %>);
@@ -43,7 +82,7 @@ public:
         }
     }
 
-    void ScanKeyword(char32_t cp) override {
+    void ScanKeyword(char32_t cp) {
         ES2PANDA_ASSERT((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z'));
         switch(cp) {
 %   desc['all_word_starts'].each do |cp|
@@ -53,7 +92,7 @@ public:
         }
     }
 
-    void HandlePotentialEscapedKeyword(const KeywordString& kws) const override {
+    void HandlePotentialEscapedKeyword(const KeywordString& kws) const {
         switch(kws.GetTokenType()) {
 %   desc['all_words'].select { |kw| kw&.custom_handler&.include? extension_name}.each do |kw|
         case <%=token_type_prefix + kw.token %>: Util().SetKeyword(Handle_<%=kw.name %>(Util(), "<%=kw.name %>", <%=token_type_prefix + kw.token %>)); return;
@@ -125,7 +164,6 @@ private:
 
 %   end
 };
-% end
 } // namespace ark::es2panda::lexer
 
 // NOLINTEND(readability-identifier-naming)

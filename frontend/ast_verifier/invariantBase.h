@@ -82,7 +82,7 @@ private:
     static_assert(CheckRegistry(std::make_index_sequence<sizeof...(Invs)> {}));
 };
 
-class CheckMessage {
+class CheckMessage final {
 public:
     explicit CheckMessage(util::StringView cause, const ir::AstNode *node) : cause_ {cause}, node_ {node} {}
 

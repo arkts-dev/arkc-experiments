@@ -25,11 +25,11 @@ class StringView;
 }  // namespace ark::es2panda::util
 
 namespace ark::es2panda::parser {
-class ETSParser;
+class Parser;
 
-class InnerSourceParser {
+class InnerSourceParser final {
 public:
-    explicit InnerSourceParser(ETSParser *parser);
+    explicit InnerSourceParser(Parser *parser);
     NO_COPY_SEMANTIC(InnerSourceParser);
     NO_MOVE_SEMANTIC(InnerSourceParser);
 
@@ -39,7 +39,7 @@ public:
     void *operator new[](size_t) = delete;
 
 private:
-    ETSParser *parser_;
+    Parser *parser_;
     lexer::Lexer *savedLexer_;
 };
 }  // namespace ark::es2panda::parser

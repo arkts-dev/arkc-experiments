@@ -18,13 +18,13 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
-#include "ir/ets/etsModule.h"
-#include "ir/ets/etsNullishTypes.h"
-#include "ir/ets/etsParameterExpression.h"
-#include "ir/ets/etsPrimitiveType.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
-#include "ir/ets/etsUnionType.h"
+#include "ir/ets/module.h"
+#include "ir/ets/nullishTypes.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/primitiveType.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
@@ -45,25 +45,25 @@ namespace ark::es2panda::compiler {
 using namespace flatbuffers;
 
 // NOLINTNEXTLINE(cert-err58-cpp,fuchsia-statically-constructed-objects)
-const std::map<Metadata::BuiltinTypeKind, ir::PrimitiveType> MetadataDeserializationPhase::BUILTIN_PRIMITIVE_TYPES = {
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_boolean, ir::PrimitiveType::BOOLEAN},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_byte_, ir::PrimitiveType::BYTE},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_short_, ir::PrimitiveType::SHORT},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_char_, ir::PrimitiveType::CHAR},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_int_, ir::PrimitiveType::INT},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_long_, ir::PrimitiveType::LONG},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_float_, ir::PrimitiveType::FLOAT},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_double_, ir::PrimitiveType::DOUBLE},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_void_, ir::PrimitiveType::VOID}};
+const std::map<Metadata::BuiltinTypeKind, ir::PrimitiveKind> MetadataDeserializationPhase::BUILTIN_PRIMITIVE_TYPES = {
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_boolean, ir::PrimitiveKind::BOOLEAN},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_byte_, ir::PrimitiveKind::BYTE},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_short_, ir::PrimitiveKind::SHORT},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_char_, ir::PrimitiveKind::CHAR},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_int_, ir::PrimitiveKind::INT},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_long_, ir::PrimitiveKind::LONG},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_float_, ir::PrimitiveKind::FLOAT},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_double_, ir::PrimitiveKind::DOUBLE},
+    {Metadata::BuiltinTypeKind::BuiltinTypeKind_void_, ir::PrimitiveKind::VOID}};
 
-ir::ETSModule *MetadataDeserializationPhase::CreateModule(parser::Program *program) const
+ir::Module *MetadataDeserializationPhase::CreateModule(parser::Program *program) const
 {
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
     const auto moduleInfo = program->ModuleInfo();
     const auto moduleId = ctx->AllocNode<ir::Identifier>(util::StringView {moduleInfo.moduleName}, allocator);
-    const auto module = ctx->AllocNode<ir::ETSModule>(allocator, ArenaVector<ir::Statement *> {allocator->Adapter()},
-                                                      moduleId, ir::ModuleFlag::ETSSCRIPT, program);
+    const auto module = ctx->AllocNode<ir::Module>(allocator, ArenaVector<ir::Statement *> {allocator->Adapter()},
+                                                   moduleId, ir::ModuleFlag::SCRIPT_CLASS_NAME, program);
     module->SetScope(ArenaAllocator::New<varbinder::ModuleScope>(allocator));
     return module;
 }
@@ -97,14 +97,13 @@ void MetadataDeserializationPhase::SetupGlobalClass(parser::Program *program) co
 
     const auto binderDecl = allocator->New<varbinder::ClassDecl>(program->GlobalClass()->Ident()->Name());
     binderDecl->BindNode(program->GlobalClass());
-    program->GlobalClass()->Ident()->SetVariable(
-        program->GlobalScope()->AddDecl(allocator, binderDecl, ScriptExtension::ETS));
+    program->GlobalClass()->Ident()->SetVariable(program->GlobalScope()->AddDecl(allocator, binderDecl));
 }
 
 ir::ClassDefinition *MetadataDeserializationPhase::CreateClass(parser::Program *program,
                                                                const util::StringView className) const
 {
-    const auto classDef = Context()->GetChecker()->AsETSChecker()->CreateClassPrototype(className, program);
+    const auto classDef = Context()->GetChecker()->CreateClassPrototype(className, program);
 
     classDef->SetInternalName(classDef->Ident()->Name());
     classDef->Parent()->AddModifier(ir::ModifierFlags::EXPORT);
@@ -128,7 +127,7 @@ ir::ClassProperty *MetadataDeserializationPhase::CreateField(const ir::ClassDefi
     const auto binderDecl = allocator->New<varbinder::PropertyDecl>(varDecl->Id()->Name());
     binderDecl->BindNode(varDecl);
     const auto scopeToAdd = isStatic ? classScope->StaticFieldScope() : classScope->InstanceFieldScope();
-    varDecl->Id()->SetVariable(scopeToAdd->AddDecl(allocator, binderDecl, ScriptExtension::ETS));
+    varDecl->Id()->SetVariable(scopeToAdd->AddDecl(allocator, binderDecl));
 
     return varDecl;
 }
@@ -144,12 +143,12 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
         return {{}, paramScope};
     }
 
-    const auto checker = ctx->GetChecker()->AsETSChecker();
+    const auto checker = ctx->GetChecker();
     auto valueParams = ArenaVector<ir::Expression *>(allocator->Adapter());
 
     for (const auto &fbValueParam : *fbValueParams) {
         auto id = checker->AllocNode<ir::Identifier>(fbValueParam->name()->string_view(), allocator);
-        auto valueParam = checker->AllocNode<ir::ETSParameterExpression>(id, false, allocator);
+        auto valueParam = checker->AllocNode<ir::ParameterExpression>(id, false, allocator);
         valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type()));
         id->SetVariable(paramScope->CreateVar<varbinder::ParameterDecl, varbinder::LocalVariable>(
             allocator, id->Name(), varbinder::VariableFlags::NONE, valueParam));
@@ -175,7 +174,7 @@ TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
         const auto binderTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(id->Name());
         binderTypeParamDecl->BindNode(typeParam);
         typeParams.emplace_back(typeParam);
-        id->SetVariable(typeParamScope->AddDecl(allocator, binderTypeParamDecl, ScriptExtension::ETS));
+        id->SetVariable(typeParamScope->AddDecl(allocator, binderTypeParamDecl));
     }
 
     auto typeParamsDecl =
@@ -192,8 +191,8 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::Class
 {
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
-    const auto checker = ctx->GetChecker()->AsETSChecker();
-    const auto varBinder = ctx->GetChecker()->VarBinder();
+    const auto checker = ctx->GetChecker();
+    const auto varBinder = ctx->GetChecker()->Binder();
     const auto currentScope = varBinder->GetScope();
     const auto classScope = classDef->Scope()->AsClassScope();
     const auto &[fbValueParams, fbTypeParams] = fbParams;
@@ -226,7 +225,7 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::Class
     binderDecl->BindNode(methodDef);
     const auto scopeToAdd =
         isConstructor || isStatic ? classScope->StaticMethodScope() : classScope->InstanceMethodScope();
-    const auto var = scopeToAdd->AddDecl(allocator, binderDecl, ScriptExtension::ETS);
+    const auto var = scopeToAdd->AddDecl(allocator, binderDecl);
 
     var->AddFlag(varbinder::VariableFlags::METHOD);
     methodDef->Id()->SetVariable(var);
@@ -238,7 +237,7 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::Class
 
 ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::BuiltinTypeKind kind) const
 {
-    return Context()->AllocNode<ir::ETSPrimitiveType>(BUILTIN_PRIMITIVE_TYPES.at(kind), Context()->Allocator());
+    return Context()->AllocNode<ir::PrimitiveType>(BUILTIN_PRIMITIVE_TYPES.at(kind), Context()->Allocator());
 }
 
 ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const Metadata::Type kind) const
@@ -250,7 +249,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
         case Metadata::Type_Builtin: {
             const auto builtinTypeKind = static_cast<const Metadata::BuiltinType *>(type)->kind();
             if (builtinTypeKind == Metadata::BuiltinTypeKind::BuiltinTypeKind_undefined) {
-                return ctx->AllocNode<ir::ETSUndefinedType>(allocator);
+                return ctx->AllocNode<ir::UndefinedType>(allocator);
             }
 
             if (builtinTypeKind == Metadata::BuiltinTypeKind::BuiltinTypeKind_void_) {
@@ -259,8 +258,8 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
 
             if (builtinTypeKind == Metadata::BuiltinTypeKind::BuiltinTypeKind_string_) {
                 auto id = ctx->AllocNode<ir::Identifier>("string", allocator);
-                return ctx->AllocNode<ir::ETSTypeReference>(ctx->AllocNode<ir::ETSTypeReferencePart>(id, allocator),
-                                                            allocator);
+                return ctx->AllocNode<ir::TypeReference>(ctx->AllocNode<ir::TypeReferencePart>(id, allocator),
+                                                         allocator);
             }
             return CreateBuiltinType(builtinTypeKind);
         }
@@ -269,8 +268,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
             // Currently resolution for restored AST by metadata is performed, so no need to use fqnames
             auto name = fqname.substr(fqname.find_last_of(".") + 1);
             auto id = ctx->AllocNode<ir::Identifier>(name, allocator);
-            return ctx->AllocNode<ir::ETSTypeReference>(ctx->AllocNode<ir::ETSTypeReferencePart>(id, allocator),
-                                                        allocator);
+            return ctx->AllocNode<ir::TypeReference>(ctx->AllocNode<ir::TypeReferencePart>(id, allocator), allocator);
         }
         case Metadata::Type_Union: {
             const auto unionType = static_cast<const Metadata::UnionType *>(type);
@@ -284,7 +282,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
                                                          static_cast<Metadata::Type>(fbConstituentTypeKinds->Get(i))));
             }
 
-            return ctx->AllocNode<ir::ETSUnionType>(std::move(constituentTypes), allocator);
+            return ctx->AllocNode<ir::UnionType>(std::move(constituentTypes), allocator);
         }
         case Metadata::Type_NONE:
         case Metadata::Type_Function:
@@ -301,7 +299,7 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
     const auto metadata = program->GetImportInfo().DataFor<parser::CacheType::METADATA>();
     const auto root = Metadata::GetRoot(metadata->data());
 
-    Context()->GetChecker()->Initialize(Context()->parserProgram->VarBinder());
+    Context()->GetChecker()->Initialize(Context()->parserProgram->Binder());
     program->SetAst(CreateModule(program));
     SetupGlobalClass(program);
 

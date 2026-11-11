@@ -19,12 +19,12 @@
 #include "ir/expression.h"
 #include "generated/tokenType.h"
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::ir {
-class AssignmentExpression : public Expression {
+class AssignmentExpression final : public Expression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     AssignmentExpression() = delete;
@@ -48,7 +48,7 @@ public:
     explicit AssignmentExpression(Tag tag, AssignmentExpression const &other, Expression *left, Expression *right);
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     [[nodiscard]] const Expression *Left() const noexcept
     {
@@ -152,8 +152,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -22,7 +22,7 @@
 
 namespace test::utils {
 
-class PandaExecutablePathGetter {
+class PandaExecutablePathGetter final {
 public:
     static const std::array<const char *, 1> &Get();
 };

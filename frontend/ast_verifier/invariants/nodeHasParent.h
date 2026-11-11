@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class NodeHasParent : public InvariantBase<VerifierInvariants::NODE_HAS_PARENT> {
+class NodeHasParent final : public InvariantBase<VerifierInvariants::NODE_HAS_PARENT> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

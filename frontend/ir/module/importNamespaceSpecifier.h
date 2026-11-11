@@ -21,7 +21,7 @@
 namespace ark::es2panda::ir {
 class Identifier;
 
-class ImportNamespaceSpecifier : public Statement {
+class ImportNamespaceSpecifier final : public Statement {
 public:
     explicit ImportNamespaceSpecifier(Identifier *local)
         : Statement(AstNodeType::IMPORT_NAMESPACE_SPECIFIER), local_(local)
@@ -42,8 +42,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

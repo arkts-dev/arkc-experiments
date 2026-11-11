@@ -14,16 +14,16 @@
  */
 
 #include "ir/astNode.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "stringConstructorLowering.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "parser/ETSparser.h"
-#include "varbinder/ETSBinder.h"
+#include "parser/parser.h"
+#include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "ir/opaqueTypeNode.h"
 
@@ -48,20 +48,20 @@ static constexpr char const FORMAT_TO_STRING_PRIMITIVE_EXPRESSION[] = "@@E1.toSt
 // NOLINTEND(modernize-avoid-c-arrays)
 
 static bool IsBuiltinStringConstruction(public_lib::Context *const ctx,
-                                        const ir::ETSNewClassInstanceExpression *newClassInstExpr)
+                                        const ir::NewClassInstanceExpression *newClassInstExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *constructedType = newClassInstExpr->GetTypeRef()->TsType();
     return constructedType != nullptr &&
-           checker->Relation()->IsIdenticalTo(constructedType, checker->GlobalBuiltinETSStringType());
+           checker->Relation()->IsIdenticalTo(constructedType, checker->GlobalBuiltinStringType());
 }
 
 static bool IsBuiltinStringCopyConstructor(public_lib::Context *const ctx, const checker::Signature *signature)
 {
     ES2PANDA_ASSERT(signature != nullptr);
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     return signature->Params().size() == 1 &&
-           checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), checker->GlobalBuiltinETSStringType());
+           checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), checker->GlobalBuiltinStringType());
 }
 
 static bool IsBuiltinStringCharArrayConstructor(const checker::Signature *signature, bool valueArray)
@@ -72,13 +72,13 @@ static bool IsBuiltinStringCharArrayConstructor(const checker::Signature *signat
     }
 
     auto *paramType = signature->Params()[0]->TsType();
-    if (!paramType->IsETSArrayType()) {
+    if (!paramType->IsArrayType()) {
         return false;
     }
-    if (!paramType->AsETSArrayType()->ElementType()->IsETSCharType()) {
+    if (!paramType->AsArrayType()->ElementType()->IsBoxedCharType()) {
         return false;
     }
-    return paramType->AsETSArrayType()->IsValueArray() == valueArray;
+    return paramType->AsArrayType()->IsValueArray() == valueArray;
 }
 
 static bool IsBuiltinStringCharValueArrayConstructor(const checker::Signature *signature)
@@ -92,18 +92,18 @@ static bool IsBuiltinStringCharFixedArrayConstructor(const checker::Signature *s
 }
 
 static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
-                                                 ir::ETSNewClassInstanceExpression *newClassInstExpr)
+                                                 ir::NewClassInstanceExpression *newClassInstExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
+    auto *checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
 
     auto *arg = newClassInstExpr->GetArguments()[0];
     auto *argType = arg->TsType();
 
     // For the case when the constructor parameter is "null" or "undefined"
-    if (argType->IsETSNullType() || argType->IsETSUndefinedType()) {
-        auto *literal = argType->IsETSNullType() ? ctx->AllocNode<ir::StringLiteral>("null")
-                                                 : ctx->AllocNode<ir::StringLiteral>("undefined");
+    if (argType->IsNullType() || argType->IsUndefinedType()) {
+        auto *literal = argType->IsNullType() ? ctx->AllocNode<ir::StringLiteral>("null")
+                                              : ctx->AllocNode<ir::StringLiteral>("undefined");
         ES2PANDA_ASSERT(literal != nullptr);
         literal->SetParent(newClassInstExpr->Parent());
 
@@ -114,22 +114,22 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
 
     // Enter to the old scope
     auto *scope = NearestScope(newClassInstExpr);
-    auto exprCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto exprCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
     // Generate temporary variable
     auto const tmpIdentName = GenName(ctx->Allocator());
 
     // Create BlockExpression
     ir::Expression *blockExpr = nullptr;
-    if (argType->IsETSObjectType() && argType->AsETSObjectType()->IsBoxedPrimitive()) {
+    if (argType->IsObjectType() && argType->AsObjectType()->IsBoxedPrimitive()) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_TO_STRING_PRIMITIVE_EXPRESSION, argType->ToString(), arg);
-    } else if (argType->PossiblyETSNull() && !argType->PossiblyETSUndefined()) {
+    } else if (argType->PossiblyNull() && !argType->PossiblyUndefined()) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_NULL_EXPRESSION, tmpIdentName, arg, tmpIdentName,
                                                       tmpIdentName);
-    } else if (argType->PossiblyETSUndefined() && !argType->PossiblyETSNull()) {
+    } else if (argType->PossiblyUndefined() && !argType->PossiblyNull()) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_UNDEFINED_EXPRESSION, tmpIdentName, arg,
                                                       tmpIdentName, tmpIdentName);
-    } else if (argType->PossiblyETSNullish()) {
+    } else if (argType->PossiblyNullish()) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_NULLISH_EXPRESSION, tmpIdentName, arg, tmpIdentName,
                                                       tmpIdentName, tmpIdentName);
     } else {
@@ -138,9 +138,9 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
 
     blockExpr->SetParent(newClassInstExpr->Parent());
 
-    // Run VarBinder for new BlockExpression
-    InitScopesPhaseETS::RunExternalNode(blockExpr, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(blockExpr, NearestScope(blockExpr));
+    // Run Binder for new BlockExpression
+    ScopesInitPhase::RunExternalNode(blockExpr, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(blockExpr, NearestScope(blockExpr));
 
     // Run checker
     blockExpr->Check(checker);
@@ -148,10 +148,10 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
 }
 
 static ir::Expression *ReplaceConstructorFixedArray(public_lib::Context *const ctx,
-                                                    ir::ETSNewClassInstanceExpression *newClassInstExpr)
+                                                    ir::NewClassInstanceExpression *newClassInstExpr)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
+    auto *checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
 
     auto *arg = newClassInstExpr->GetArguments()[0];
     auto *allocator = checker->Allocator();
@@ -161,15 +161,15 @@ static ir::Expression *ReplaceConstructorFixedArray(public_lib::Context *const c
     auto *newExpr = parser->CreateFormattedExpression("new String(@@E1)", convertedArg);
     newExpr->SetParent(newClassInstExpr->Parent());
     auto *scope = NearestScope(newClassInstExpr);
-    auto exprCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
-    InitScopesPhaseETS::RunExternalNode(newExpr, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(newExpr, NearestScope(newExpr));
+    auto exprCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
+    ScopesInitPhase::RunExternalNode(newExpr, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(newExpr, NearestScope(newExpr));
     newExpr->Check(checker);
     return newExpr;
 }
 
 static ir::Expression *ReplaceStringConstructor(public_lib::Context *const ctx,
-                                                ir::ETSNewClassInstanceExpression *newClassInstExpr)
+                                                ir::NewClassInstanceExpression *newClassInstExpr)
 {
     // Skip non-string constructors and invalid signatures.
     const auto *signature = newClassInstExpr->Signature();
@@ -203,8 +203,8 @@ bool StringConstructorLowering::PerformForProgram(parser::Program *const program
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx = Context()](ir::AstNode *ast) -> ir::AstNode * {
-            if (ast->IsETSNewClassInstanceExpression()) {
-                return ReplaceStringConstructor(ctx, ast->AsETSNewClassInstanceExpression());
+            if (ast->IsNewClassInstanceExpression()) {
+                return ReplaceStringConstructor(ctx, ast->AsNewClassInstanceExpression());
             }
 
             return ast;

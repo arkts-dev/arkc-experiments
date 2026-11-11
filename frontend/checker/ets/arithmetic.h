@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_ARITHMETIC_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_ARITHMETIC_H
+#ifndef ES2PANDA_COMPILER_CHECKER_ARITHMETIC_H
+#define ES2PANDA_COMPILER_CHECKER_ARITHMETIC_H
 
-#include "checker/ETSchecker.h"
-#include "checker/ETSAnalyzer.h"
+#include "checker/checker.h"
+#include "checker/SemanticAnalyzer.h"
 #include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {

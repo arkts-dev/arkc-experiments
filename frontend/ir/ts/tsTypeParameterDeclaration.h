@@ -22,7 +22,7 @@
 
 namespace ark::es2panda::ir {
 
-class TSTypeParameterDeclaration : public Expression {
+class TSTypeParameterDeclaration final : public Expression {
 public:
     explicit TSTypeParameterDeclaration(ArenaVector<TSTypeParameter *> &&params, size_t requiredParams)
         : Expression(AstNodeType::TS_TYPE_PARAMETER_DECLARATION),
@@ -93,8 +93,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

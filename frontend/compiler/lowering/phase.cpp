@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/templateLiteral.h"
@@ -102,7 +102,7 @@ const static inline char *g_pluginsAfterCheck = "plugins-after-check";
 const static inline char *g_pluginsAfterLowering = "plugins-after-lowering";
 
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) long initialization list
-std::vector<Phase *> GetETSPhaseList()
+std::vector<Phase *> GetPhaseList()
 {
     // clang-format off
     // NOLINTBEGIN
@@ -118,7 +118,7 @@ std::vector<Phase *> GetETSPhaseList()
         new DefaultParametersLowering,
         new AmbientLowering,
         new RestTupleConstructionPhase,
-        new InitScopesPhaseETS,
+        new ScopesInitPhase,
         new OptionalLowering,
         new PromiseVoidInferencePhase,
         new InterfacePropertyDeclarationsPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
@@ -190,7 +190,7 @@ std::vector<Phase *> GetETSPhaseList()
     // clang-format on
 }
 
-void DestoryETSPhaseList(std::vector<Phase *> &list)
+void DestroyPhaseList(std::vector<Phase *> &list)
 {
     for (auto *phase : list) {
         delete phase;
@@ -250,25 +250,12 @@ bool Phase::Apply(public_lib::Context *ctx)
 
 PhaseManager::~PhaseManager()
 {
-    if (ScriptExtension::ETS == ext_) {
-        DestoryETSPhaseList(phases_);
-    }
+    DestroyPhaseList(phases_);
 }
 
 void PhaseManager::InitializePhases()
 {
-    switch (ext_) {
-        case ScriptExtension::ETS:
-            phases_ = GetETSPhaseList();
-            break;
-        case ScriptExtension::AS:
-        case ScriptExtension::TS:
-        case ScriptExtension::JS:
-            // Retired language profiles have no phases.
-            break;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
+    phases_ = GetPhaseList();
 
     int id = 0;
     for (auto phase : phases_) {

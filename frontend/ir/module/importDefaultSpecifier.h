@@ -21,7 +21,7 @@
 namespace ark::es2panda::ir {
 class Identifier;
 
-class ImportDefaultSpecifier : public Statement {
+class ImportDefaultSpecifier final : public Statement {
 public:
     explicit ImportDefaultSpecifier(Identifier *local) : Statement(AstNodeType::IMPORT_DEFAULT_SPECIFIER), local_(local)
     {
@@ -41,8 +41,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

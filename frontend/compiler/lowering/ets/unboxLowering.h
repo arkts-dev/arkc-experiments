@@ -21,26 +21,26 @@
 namespace ark::es2panda::compiler {
 
 // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
-struct UnboxContext {
+struct UnboxContext final {
     void Setup(public_lib::Context *ctx)
     {
-        parser = ctx->parser->AsETSParser();
-        varbinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-        checker = ctx->GetChecker()->AsETSChecker();
+        parser = ctx->parser;
+        varbinder = ctx->GetChecker()->Binder();
+        checker = ctx->GetChecker();
         allocator = ctx->Allocator();
     }
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    parser::ETSParser *parser;
-    varbinder::ETSBinder *varbinder;
-    checker::ETSChecker *checker;
+    parser::Parser *parser;
+    varbinder::Binder *varbinder;
+    checker::Checker *checker;
     ArenaAllocator *allocator;
     std::set<ir::AstNode *> handled;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
-class UnboxPhase : public PhaseForProgramsToBeEmitted {
+class UnboxPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

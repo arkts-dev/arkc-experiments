@@ -16,8 +16,8 @@
 #include "util/helpers.h"
 #include "signature.h"
 
-#include "checker/ETSchecker.h"
-#include "ets/etsObjectType.h"
+#include "checker/checker.h"
+#include "ets/objectType.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::checker {
@@ -32,7 +32,7 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
     if (substitution == nullptr || substitution->empty()) {
         return this;
     }
-    auto *checker = relation->GetChecker()->AsETSChecker();
+    auto *checker = relation->GetChecker();
     auto *allocator = checker->Allocator();
     bool anyChange = false;
     SignatureInfo *newSigInfo = allocator->New<SignatureInfo>(allocator);
@@ -115,13 +115,12 @@ Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, Gl
     ES2PANDA_ASSERT(copiedInfo != nullptr);
     for (size_t idx = 0U; idx < signatureInfo_->params.size(); ++idx) {
         auto *const paramType = signatureInfo_->params[idx]->TsType();
-        if (paramType->HasTypeFlag(TypeFlag::GENERIC) && paramType->IsETSObjectType()) {
+        if (paramType->HasTypeFlag(TypeFlag::GENERIC) && paramType->IsObjectType()) {
             copiedInfo->params[idx]->SetTsType(paramType->Instantiate(allocator, relation, globalTypes));
-            auto originalTypeArgs = paramType->AsETSObjectType()->GetOriginalBaseType()->TypeArguments();
-            copiedInfo->params[idx]->TsType()->AsETSObjectType()->SetTypeArguments(std::move(originalTypeArgs));
+            auto originalTypeArgs = paramType->AsObjectType()->GetOriginalBaseType()->TypeArguments();
+            copiedInfo->params[idx]->TsType()->AsObjectType()->SetTypeArguments(std::move(originalTypeArgs));
         } else {
-            copiedInfo->params[idx]->SetTsType(
-                ETSChecker::TryToInstantiate(paramType, allocator, relation, globalTypes));
+            copiedInfo->params[idx]->SetTsType(Checker::TryToInstantiate(paramType, allocator, relation, globalTypes));
         }
     }
 
@@ -239,18 +238,14 @@ void Signature::IsSubtypeOf(TypeRelation *relation, Signature const *super) cons
         return;
     }
 
-    if (!relation->GetChecker()->IsETSChecker() && sub->MinArgCount() != super->MinArgCount() &&
-        sub->RestVar() == nullptr && super->RestVar() == nullptr) {
-        relation->Result(false);
-        return;
-    }
+
 
     relation->Result(MethodSignaturesAreCompatible(relation, !relation->IsOverridingCheck(), super, sub));
 }
 
 static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub)
 {
-    auto *checker = relation->GetChecker()->AsETSChecker();
+    auto *checker = relation->GetChecker();
     SavedTypeRelationFlagsContext trCtx(relation, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
 
     auto const checkCompatibility = [relation](Type *subT, Type *superT) -> bool {
@@ -371,7 +366,7 @@ void Signature::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[mayb
     }
 }
 
-Signature *Signature::ToArrowSignature(ETSChecker *checker)
+Signature *Signature::ToArrowSignature(Checker *checker)
 {
     auto *allocator = checker->Allocator();
     auto *sigInfo = allocator->New<SignatureInfo>(signatureInfo_, allocator);

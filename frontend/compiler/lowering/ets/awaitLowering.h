@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class AwaitLoweringPhase : public PhaseForProgramsToBeEmitted {
+class AwaitLoweringPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

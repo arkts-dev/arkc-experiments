@@ -60,17 +60,17 @@ enum class ClassDefinitionModifiers : uint32_t {
     // Bit 18 is retired.
     INIT_IN_CCTOR = 1U << 19U,
     DECLARATION_ID_REQUIRED = DECLARATION | ID_REQUIRED,
-    ETS_MODULE = NAMESPACE_TRANSFORMED | GLOBAL
+    MODULE = NAMESPACE_TRANSFORMED | GLOBAL
 };
 
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::ClassDefinitionModifiers> : std::true_type {};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::ClassDefinitionModifiers> final : std::true_type {};
 
 namespace ark::es2panda::ir {
 
-class ClassDefinition : public AnnotationAllowed<TypedAstNode> {
+class ClassDefinition final : public AnnotationAllowed<TypedAstNode> {
 public:
     ClassDefinition() = delete;
     ~ClassDefinition() override = default;
@@ -424,8 +424,6 @@ public:
 
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

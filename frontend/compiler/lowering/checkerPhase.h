@@ -19,7 +19,7 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
-class CheckerPhase : public Phase {
+class CheckerPhase final : public Phase {
 public:
     static constexpr std::string_view const NAME = "CheckerPhase";
     std::string_view Name() const override

@@ -20,9 +20,9 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTypeReference",
+        "type": "TypeReference",
         "part": {
-          "type": "ETSTypeReferencePart",
+          "type": "TypeReferencePart",
           "name": {
             "type": "Identifier",
             "name": "Test",
@@ -97,9 +97,9 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTypeReference",
+        "type": "TypeReference",
         "part": {
-          "type": "ETSTypeReferencePart",
+          "type": "TypeReferencePart",
           "name": {
             "type": "Identifier",
             "name": "Test",
@@ -208,9 +208,9 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "string",
@@ -328,14 +328,14 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "name",
                           "typeAnnotation": {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "string",

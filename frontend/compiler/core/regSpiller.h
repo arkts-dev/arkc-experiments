@@ -26,8 +26,8 @@ class AstNode;
 namespace ark::es2panda::compiler {
 class CodeGen;
 
-class RegSpiller {
-protected:
+class RegSpiller final {
+private:
     class SpillInfo final {
     public:
         constexpr explicit SpillInfo(VReg originReg, VReg spillReg) noexcept;
@@ -45,13 +45,7 @@ public:
     explicit RegSpiller() = default;
     NO_COPY_SEMANTIC(RegSpiller);
     NO_MOVE_SEMANTIC(RegSpiller);
-    virtual ~RegSpiller() = default;
-
-    [[nodiscard]] virtual RegScope Start(CodeGen &cg) = 0;
-    [[nodiscard]] virtual SpillInfo Restore() = 0;
-    [[nodiscard]] virtual bool Restored() const = 0;
-    [[nodiscard]] virtual IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov) = 0;
-    virtual void Finalize() noexcept = 0;
+    ~RegSpiller() = default;
 
     [[nodiscard]] CodeGen *GetCodeGen() const noexcept;
     [[nodiscard]] std::pair<SpillInfo, const checker::Type *> New() noexcept;
@@ -83,7 +77,7 @@ public:
         spillIndex_ = 0;
     }
 
-protected:
+private:
     void SetCodeGen(CodeGen &cg) noexcept;
     std::uint32_t SpillIndex() const noexcept;
     std::uint32_t &SpillIndex() noexcept;
@@ -93,20 +87,13 @@ private:
     std::uint32_t spillIndex_ {0};
     uint32_t spillRegs_ = 0;
     bool hasSpill_ = false;
-};
 
-class StaticRegSpiller final : public RegSpiller {
 public:
-    explicit StaticRegSpiller() = default;
-    NO_COPY_SEMANTIC(StaticRegSpiller);
-    NO_MOVE_SEMANTIC(StaticRegSpiller);
-    ~StaticRegSpiller() override = default;
-
-    [[nodiscard]] RegScope Start(CodeGen &cg) override;
-    [[nodiscard]] SpillInfo Restore() override;
-    [[nodiscard]] bool Restored() const override;
-    [[nodiscard]] IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov) override;
-    void Finalize() noexcept override;
+    [[nodiscard]] RegScope Start(CodeGen &cg);
+    [[nodiscard]] SpillInfo Restore();
+    [[nodiscard]] bool Restored() const;
+    [[nodiscard]] IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov);
+    void Finalize() noexcept;
 
 private:
     std::vector<SpillInfo> spills_ {};

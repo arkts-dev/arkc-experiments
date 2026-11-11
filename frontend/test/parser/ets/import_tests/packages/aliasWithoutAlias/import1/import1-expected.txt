@@ -35,7 +35,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType"
+                  "type": "PrimitiveType"
                 },
                 "body": {
                   "type": "BlockStatement",
@@ -77,7 +77,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType"
+                  "type": "PrimitiveType"
                 },
                 "body": {
                   "type": "BlockStatement",

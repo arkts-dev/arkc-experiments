@@ -30,7 +30,7 @@ static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_li
     typeAnnotationSrc << (insideAnnotdecl ? "FixedArray" : (node->IsReadonlyType() ? "ReadonlyArray" : "Array")) << "<"
                       << node->ElementType()->DumpEtsSrc() << ">";
 
-    auto *parser = ctx->parser->AsETSParser();
+    auto *parser = ctx->parser;
     ir::TypeNode *typeAnnotation = parser->CreateFormattedTypeAnnotation(typeAnnotationSrc.str());
     ES2PANDA_ASSERT(typeAnnotation != nullptr);
     if (node->HasAnnotations()) {

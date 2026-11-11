@@ -43,8 +43,8 @@ ets2panda_add_gtest(es2panda_union_normalization_tests_2
     CPP_SOURCES union_normalization_test_2.cpp
 )
 
-ets2panda_add_gtest(es2panda_globalETSObjectType_tests
-    CPP_SOURCES globalETSObjectType_test.cpp
+ets2panda_add_gtest(es2panda_global_object_type_tests
+    CPP_SOURCES globalObjectType_test.cpp
 )
 
 ets2panda_add_gtest(es2panda_union_emit_standard_test
@@ -78,8 +78,5 @@ if (PANDA_TARGET_LINUX AND NOT PANDA_TARGET_MOBILE)
     # )
 endif()
 
-if(NOT PANDA_WITH_ETS)
-    return()
-endif()
 
 add_subdirectory(ets_specific_optimizer)

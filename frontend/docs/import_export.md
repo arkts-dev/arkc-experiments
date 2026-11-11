@@ -38,7 +38,7 @@ function main() {
 }
 ```
 
-It is ensured currently via the *ETSParser::IntroduceStdlibImportProgram* method, which parse an internally created ets file  named "<default_import>.ets".
+It is ensured currently via the *Parser::IntroduceStdlibImportProgram* method, which parse an internally created ets file  named "<default_import>.ets".
 
 ### 3.1. Package level scope
 
@@ -70,7 +70,7 @@ So, all the variables in global scope are inserted into **bindings_**, and also 
 ### 4.2. How to import variables
 
 When importing variables from an external source, only the global scope of the external source is checked for the variables. Only those variables can be imported, that are not foreign (name of the variable is in `foreignBindings_` with `false` value) and marked for export.
-This **foreignBinding_** member helps to eliminate "export waterfall" that is demonstrated by the following example: 
+This **foreignBinding_** member helps to eliminate "export waterfall" that is demonstrated by the following example:
 
 
 ```
@@ -109,11 +109,11 @@ Import directive use the following form:
 
 ## 5.1. Resolving importPath
 
-The *importPath* is a string literal which can be points to a module (separate module | package module) or a folder (package folder, or a folder which contains an index.ts/index.ets file). It can be specified with a relative or an absolute path, with or without a file extension, and must be able to manage the paths entered in arktsconfig as well.  
-Resolving these paths within the compiler is the responsibility of the *importPathManager*. In the process of parsing an import path, the string literal will be passed to the importPathManager which will resolve it as an absolute path and adds it to an own list, called *parseQueue_.*  
-The latter list serves to let the compiler know what still needs to be parsed (handle and avoid duplications), and this list will be requested and traversed during the *ParseSources* call. The importPathManager also handles errors that can be caught before parsing, for example non-existent, incorrectly specified import paths, but not errors that can only be found after parsing (for example, the package folder should contains only package files that use the same package directive, etc.)  
+The *importPath* is a string literal which can be points to a module (separate module | package module) or a folder (package folder, or a folder which contains an index.ts/index.ets file). It can be specified with a relative or an absolute path, with or without a file extension, and must be able to manage the paths entered in arktsconfig as well.
+Resolving these paths within the compiler is the responsibility of the *importPathManager*. In the process of parsing an import path, the string literal will be passed to the importPathManager which will resolve it as an absolute path and adds it to an own list, called *parseQueue_.*
+The latter list serves to let the compiler know what still needs to be parsed (handle and avoid duplications), and this list will be requested and traversed during the *ParseSources* call. The importPathManager also handles errors that can be caught before parsing, for example non-existent, incorrectly specified import paths, but not errors that can only be found after parsing (for example, the package folder should contains only package files that use the same package directive, etc.)
 
-The importPath with the resolved path and two additional information - which is the language information and whether the imported element has a declaration or not - , will be stored in an ImportSource instance. The latter two information can be set under the dependencies tag in arktsconfig.json, otherwise they will be assigned a default value (the lang member will be specified from the extension, hasDecl member will be true). This instance will be passed as a parameter during the allocation of the *ETSImportDeclaration* AST node, as well as the specifiers list resolved from the binding forms explained in the next section and the import kind (type or value).
+The importPath with the resolved path and two additional information - which is the language information and whether the imported element has a declaration or not - , will be stored in an ImportSource instance. The latter two information can be set under the dependencies tag in arktsconfig.json, otherwise they will be assigned a default value (the lang member will be specified from the extension, hasDecl member will be true). This instance will be passed as a parameter during the allocation of the *ResolvedImportDeclaration* AST node, as well as the specifiers list resolved from the binding forms explained in the next section and the import kind (type or value).
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)
 
@@ -123,22 +123,22 @@ The import specifier list will be filled until an import directive can be found,
 
 ```import * as N from "./test"```
 
- It is mandatory to add importAlias, but there is a temporary exception due to stdlib sources, which will have to be handled later and eliminate from the current implementation.  
+ It is mandatory to add importAlias, but there is a temporary exception due to stdlib sources, which will have to be handled later and eliminate from the current implementation.
 The name of a compilation unit will be introduced as a result of import * as N where N is an identifier. In this case, it will be parsed by the *ParseNameSpaceSpecifier* (outdated/deprecated name, left from an old version of the standard). The allocated ImportNamespaceSpecifier AST node will be created here with the imported token, and that will be added to the specifier list.
 
 ### 5.2.2. selectiveBindings: '{' importBinding (',' importBinding)* '}'
 
-The same bound entities can use several import bindings. The same bound entities can use one import directive, or several import directives with the same import path.  
+The same bound entities can use several import bindings. The same bound entities can use one import directive, or several import directives with the same import path.
 ```import {sin as Sine, PI} from "..."```
 
 The *ParseNamedSpecifiers* method will create the *ImportSpecifier* AST Node with local name, which in case of import alias it will be a different identifier than the imported token. This specifier will be added to the specifier list.
 
 ### 5.2.3 defaultBinding: Identifier | ( '{' 'default' 'as' Identifier '}' );
 
-Default import binding allows importing a declaration exported from some module as default export. Knowing the actual name of the declaration is not required as the new name is given at importing. A compile-time error occurs if another form of import is used to import an entity initially exported as default. As for now the compiler only support the following default import syntax:  
-```import ident from "...""```  
-but not the  
-```import { default as ident} from "..." "```  
+Default import binding allows importing a declaration exported from some module as default export. Knowing the actual name of the declaration is not required as the new name is given at importing. A compile-time error occurs if another form of import is used to import an entity initially exported as default. As for now the compiler only support the following default import syntax:
+```import ident from "...""```
+but not the
+```import { default as ident} from "..." "```
 The latest one recently added to the standard (#17739)
 
 The *ParseImportDefaultSpecifier* will create an *ImportDefaultSpecifier* AST node with the imported identifier member, and it will be added to the specifiers list.
@@ -147,21 +147,21 @@ The *ParseImportDefaultSpecifier* will create an *ImportDefaultSpecifier* AST no
 
 ```import type {A} from "..."```
 
-The difference between import and import type is that the first form imports all top-level declarations which were exported, and the second imports only exported types. There are two possible import kind that can be set to the *ETSImportDeclaration* AST node:
+The difference between import and import type is that the first form imports all top-level declarations which were exported, and the second imports only exported types. There are two possible import kind that can be set to the *ResolvedImportDeclaration* AST node:
 * ir::ImportKinds::ALL;
 * ir::ImportKinds::TYPES
 
 The *ParseImportDeclarations* method itself will set the importKind member if it will met a type keyword token during the parsing process of import directive.
 
-## 5.3. Build ETSImportDeclaration nodes
+## 5.3. Build ResolvedImportDeclaration nodes
 
-The *ETSImportDeclaration* nodes will be added to the statements list.
+The *ResolvedImportDeclaration* nodes will be added to the statements list.
 
 The binder component will build/validate all the scope bindings. It's not a standalone analysis; each binder validation is triggered during the parsing process. Currently, the triggers can include:
 * Create a new scope
 * Add a declaration for the current scope. If the current scope cannot accept the binding due to the scoping rules, a SyntaxError `es2panda::Error` is raised.
 
-So the binder's BuildImportDeclaration method will be called for every *ETSImportDeclaration* nodes which will import these foreign bindings specified in the specifiers and insert it to the global scope's variable map, called *bindings_*.
+So the binder's BuildImportDeclaration method will be called for every *ResolvedImportDeclaration* nodes which will import these foreign bindings specified in the specifiers and insert it to the global scope's variable map, called *bindings_*.
 
 ## 6. Exported declarations and export directives
 
@@ -224,11 +224,11 @@ The basic rules of a default export and import are the following:
 * The original name of the default export can also be used when importing, but it is not necessary:
 
 A brief description of what happens when the compiler is running:
-* The *default* modifier itself is parsed in the *ETSParser::ParseMemberModifiers* method
-* The exported declaration itself is parsed in the *ETSParser::ParseTopLevelDeclStatement* method
+* The *default* modifier itself is parsed in the *Parser::ParseMemberModifiers* method
+* The exported declaration itself is parsed in the *Parser::ParseTopLevelDeclStatement* method
 * It gets the *ModifierFlags::DEFAULT_EXPORT* flag
 * As mentioned, only one default export is allowed per module and since every parsed program uses the same binder it is stored there as a member
-* This member of the binder is set in the *InitScopesPhaseETS::ParseGlobalClass* method, where an error is thrown if more than one default export exists
+* This member of the binder is set in the *ScopesInitPhase::ParseGlobalClass* method, where an error is thrown if more than one default export exists
 
 ### 6.3. Single export
 
@@ -256,7 +256,7 @@ function foo(): void {}
 export {foo as test_func}
 ```
 
-The selective export directive is parsed in the *ETSParser::ParseExport* method, it will calls the *ETSParser::ParseNamedSpecifiers* method to parse the export specifiers, which are the selective bindings after the *export* keyword:
+The selective export directive is parsed in the *Parser::ParseExport* method, it will calls the *Parser::ParseNamedSpecifiers* method to parse the export specifiers, which are the selective bindings after the *export* keyword:
 ```
 export {a, b, c}
 ```
@@ -284,7 +284,7 @@ As it has been mentioned above, renaming inside selective export is still under 
 
     * It will support renaming, as expected
     * It will checks for clashing names, when the given alias is a name, which is also exported, like:
-    
+
         ```
         export function foo(): void {}
         let tmp_var = "hello"
@@ -347,13 +347,13 @@ export {foo as f} from "./export"
 
 A brief description how it works:
 
- * The specifiers will be parsed in the *ETSParser::ParseExport* method, which calls the *ETSParser::ParseNamedSpecifiers* method just like in case of selective export directives or the *ETSParser::ParseNamespaceSpecifiers* method.
+ * The specifiers will be parsed in the *Parser::ParseExport* method, which calls the *Parser::ParseNamedSpecifiers* method just like in case of selective export directives or the *Parser::ParseNamespaceSpecifiers* method.
  * It will resolve the importPath in the same way as in the case of import declarations.
- * Instead of storing this specifiers in an *ExportNamedDeclaration* AST node, it will create an *ETSImportDeclaration* node passing the specifiers and the resolved path.
- * An *ETSReExportDeclaration* AST node will be created, which will contains this *ETSImportDeclaration* node and the current program path which contains the reexport directive.
- * So the binder's BuildImportDeclaration method will be called for every ETSImportDeclaration nodes which will import these foreign bindings specified in the specifiers and insert it to the appropriate global scope's variable map, retrieving the *ETSReExportDeclaration* nodes, making sure that the specifiers are not available in the place where the reexport directive is. 
- * In case of '*',  ```import * as A from '...'```, the compiler create for re-exports an **ETSObjectType** each. If there is a call to a member within *A*, and cannot find it, the search will be extended with *SearchReExportsType* function that finds the right 'ETSObjectType' if it exists.
- 
+ * Instead of storing this specifiers in an *ExportNamedDeclaration* AST node, it will create an *ResolvedImportDeclaration* node passing the specifiers and the resolved path.
+ * An *ReExportDeclaration* AST node will be created, which will contains this *ResolvedImportDeclaration* node and the current program path which contains the reexport directive.
+ * So the binder's BuildImportDeclaration method will be called for every ResolvedImportDeclaration nodes which will import these foreign bindings specified in the specifiers and insert it to the appropriate global scope's variable map, retrieving the *ReExportDeclaration* nodes, making sure that the specifiers are not available in the place where the reexport directive is.
+ * In case of '*',  ```import * as A from '...'```, the compiler create for re-exports an **ObjectType** each. If there is a call to a member within *A*, and cannot find it, the search will be extended with *SearchReExportsType* function that finds the right 'ObjectType' if it exists.
+
 **Improvement possibilities**
 
 Currently, re-export is a bit tweaked. See the following example, that is a typical usage of re-export:
@@ -419,8 +419,8 @@ Since the export type directive only support exporting types, a compile time err
 
 A brief description about how it works currently:
 
-* The keyword *type* is parsed in the *ETSParser::ParseMemberModifiers* method
-* The export type directive uses the selective export syntax, which means it is parsed in the *ETSParser::ParseExport* method, which calls the *ETSParser::ParseNamedSpecifiers* method later to parse the specifiers
+* The keyword *type* is parsed in the *Parser::ParseMemberModifiers* method
+* The export type directive uses the selective export syntax, which means it is parsed in the *Parser::ParseExport* method, which calls the *Parser::ParseNamedSpecifiers* method later to parse the specifiers
 * Just like the selective export, it uses the *ImportExportDecls* visitor to handle its logic:
 
     * The checking of the exported types is handled in the *ImportExportDecls::VerifyTypeExports* and *ImportExportDecls::HandleSimpleType* methods

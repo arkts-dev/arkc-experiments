@@ -27,18 +27,18 @@
 #include "destructuringPhase.h"
 
 #include "compiler/lowering/util.h"
-#include "ir/ets/etsDestructuring.h"
+#include "ir/ets/destructuring.h"
 
 namespace ark::es2panda::compiler {
 
 static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::AssignmentExpression *assignmentExpr)
 {
     auto *allocator = ctx->allocator;
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto *parser = ctx->parser->AsETSParser();
-    auto varBinder = checker->VarBinder()->AsETSBinder();
+    auto checker = ctx->GetChecker();
+    auto *parser = ctx->parser;
+    auto varBinder = checker->Binder();
 
-    if (!assignmentExpr->Left()->IsETSDestructuring()) {
+    if (!assignmentExpr->Left()->IsDestructuring()) {
         return assignmentExpr;
     }
 
@@ -54,7 +54,7 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
             "let @@I1:@@T2 = @@E3;", rhsArrayExp->Clone(allocator, nullptr), rhsType, assignmentExpr->Right()));
     }
 
-    ArenaVector<ir::Expression *> elements = assignmentExpr->Left()->AsETSDestructuring()->Elements();
+    ArenaVector<ir::Expression *> elements = assignmentExpr->Left()->AsDestructuring()->Elements();
     size_t i = 0;
     for (auto e : elements) {
         ES2PANDA_ASSERT(!e->IsRestElement() && !e->IsAssignmentPattern());
@@ -84,9 +84,9 @@ static void ProcessVariableDeclarator(public_lib::Context *ctx, ir::VariableDecl
     // Other cases must be catched in the checker
     auto *dstr = varDecl->Id();
     auto *init = varDecl->Init();
-    ES2PANDA_ASSERT(dstr->IsETSDestructuring() && init != nullptr);
+    ES2PANDA_ASSERT(dstr->IsDestructuring() && init != nullptr);
 
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto checker = ctx->GetChecker();
 
     auto *tmpVar = Gensym(allocator);
     auto *tmpTypeAnnotation = ctx->AllocNode<ir::OpaqueTypeNode>(init->TsType(), allocator);
@@ -96,11 +96,11 @@ static void ProcessVariableDeclarator(public_lib::Context *ctx, ir::VariableDecl
 
     tmpDeclarator->SetParent(varDecl->Parent());
     varDeclarators->emplace_back(tmpDeclarator);
-    auto varBinder = checker->VarBinder()->AsETSBinder();
+    auto varBinder = checker->Binder();
     Recheck(ctx->phaseManager, varBinder, checker, tmpDeclarator);
 
     uint32_t i = 0U;
-    for (auto *elem : dstr->AsETSDestructuring()->Elements()) {
+    for (auto *elem : dstr->AsDestructuring()->Elements()) {
         if (elem->IsOmittedExpression()) {
             i++;
             continue;
@@ -125,7 +125,7 @@ static ir::AstNode *ProcessVariableDeclaration(public_lib::Context *ctx, ir::Var
 
     ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
     for (auto *it : varDecl->Declarators()) {
-        if (!it->Id()->IsETSDestructuring()) {
+        if (!it->Id()->IsDestructuring()) {
             declarators.emplace_back(it);
             continue;
         }

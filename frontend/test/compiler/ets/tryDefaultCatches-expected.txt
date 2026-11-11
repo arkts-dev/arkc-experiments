@@ -71,7 +71,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -96,11 +96,11 @@
                           {
                             "type": "ThrowStatement",
                             "argument": {
-                              "type": "ETSNewClassInstanceExpression",
+                              "type": "NewClassInstanceExpression",
                               "typeReference": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "NullPointerError",

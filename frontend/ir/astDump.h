@@ -26,9 +26,9 @@
 #include <variant>
 
 namespace ark::es2panda::ir {
-class AstDumper {
+class AstDumper final {
 public:
-    class Nullish {
+    class Nullish final {
     public:
         explicit Nullish(const ir::AstNode *node) : node_(node) {}
 
@@ -41,7 +41,7 @@ public:
         const ir::AstNode *node_;
     };
 
-    class Optional {
+    class Optional final {
     public:
         using Val = std::variant<const char *, const AstNode *, bool, std::vector<const AstNode *>>;
         explicit Optional(const ir::AstNode *node) : value_(node) {}
@@ -70,9 +70,9 @@ public:
         Val value_;
     };
 
-    class Property {
+    class Property final {
     public:
-        class Ignore {
+        class Ignore final {
         public:
             Ignore() = default;
         };

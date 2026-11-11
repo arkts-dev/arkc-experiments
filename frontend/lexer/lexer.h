@@ -25,8 +25,9 @@
 #include "util/enumbitops.h"
 
 namespace ark::es2panda::parser {
-class ETSNolintParser;
+class NolintParser;
 }  // namespace ark::es2panda::parser
+
 
 namespace ark::es2panda::lexer {
 class Keywords;
@@ -43,7 +44,7 @@ enum class NextTokenFlags : uint32_t {
     CHAR_PERCENT_ALLOWED = 1U << 4U,
 };
 
-class LexerPosition {
+class LexerPosition final {
 public:
     explicit LexerPosition(const util::StringView &source);
     DEFAULT_COPY_SEMANTIC(LexerPosition);
@@ -99,7 +100,7 @@ private:
     size_t nextTokenLine_ {};
 };
 
-class LexerTemplateString {
+class LexerTemplateString final {
 public:
     explicit LexerTemplateString(ArenaAllocator *allocator) : str(allocator) {}
     DEFAULT_COPY_SEMANTIC(LexerTemplateString);
@@ -116,27 +117,26 @@ public:
 
 class TemplateLiteralParserContext;
 
-class Lexer {
+class Lexer final {
 public:
-    Lexer(const parser::ParserContext *parserContext, util::DiagnosticEngine &diagnosticEngine, bool startLexer = true)
-        : Lexer(parserContext, parserContext->GetProgram()->SourceCode(), diagnosticEngine, startLexer)
+    Lexer(const parser::ParserContext *parserContext, util::DiagnosticEngine &diagnosticEngine)
+        : Lexer(parserContext, parserContext->GetProgram()->SourceCode(), diagnosticEngine)
     {
     }
 
     Lexer(const parser::ParserContext *parserContext, std::string_view sourceCode,
-          util::DiagnosticEngine &diagnosticEngine, bool startLexer);
+          util::DiagnosticEngine &diagnosticEngine);
     NO_COPY_SEMANTIC(Lexer);
     NO_MOVE_SEMANTIC(Lexer);
-    virtual ~Lexer() = default;
+    ~Lexer() = default;
 
     // NOLINTNEXTLINE(google-default-arguments)
-    virtual void NextToken(NextTokenFlags flags = NextTokenFlags::NONE) = 0;
     // Check if the current '<' has a matching '>'
     // Return true if there is a matching '>' (possibly a type parameter),
     //        false if there is no match (possibly a less than sign).
     bool HasMatchingGreaterThan();
 
-    virtual void ScanAsteriskPunctuator();
+    void ScanAsteriskPunctuator();
 
     Token &GetToken();
     const Token &GetToken() const;
@@ -187,7 +187,6 @@ public:
     char32_t Lookahead();
     bool CheckArrow();
 
-
     void HandleNewlineHelper(util::UString *str, size_t *escapeEnd);
     bool HandleBackslashHelper(util::UString *str, size_t *escapeEnd);
     bool HandleDollarSignHelper(const char32_t &end);
@@ -223,7 +222,7 @@ public:
         Ret ret {};
         char *endPtr;
         // NOLINTBEGIN(cppcoreguidelines-special-member-functions)
-        struct SaveErrno {
+        struct SaveErrno final {
             explicit SaveErrno() : errno_(errno)
             {
                 errno = 0;
@@ -289,8 +288,8 @@ public:
         defaultNextTokenFlags_ = flags;
     }
 
-protected:
-    void NextToken(Keywords *kws);
+private:
+    void ScanToken(Keywords *kws);
     ArenaAllocator *Allocator();
     bool IsLineTerminatorOrEos() const;
 
@@ -325,8 +324,6 @@ protected:
     void ScanQuestionPunctuator();
     void ScanLessThanPunctuator();
     void ScanGreaterThanPunctuator();
-    virtual void ScanEqualsPunctuator();
-    virtual void ScanExclamationPunctuator();
     void ScanAmpersandPunctuator();
     void ScanVLinePunctuator();
     void ScanCircumflexPunctuator();
@@ -336,17 +333,11 @@ protected:
     void ScanPercentPunctuator();
     void ScanDotPunctuator(KeywordsUtil &kwu);
     void ScanColonPunctuator();
-    virtual bool ScanDollarPunctuator();
+    bool ScanDollarPunctuator();
     void ScanAtPunctuator();
 
-    virtual void SkipMultiLineComment();
-    virtual void ScanHashMark();
-    virtual void ScanBackTick();
-
-    virtual bool ScanCharLiteral()
-    {
-        return false;
-    }
+    void SkipMultiLineComment();
+    void ScanBackTick();
 
     char32_t ScanUnicodeEscapeSequence();
     template <int N, bool IN_AS = false>
@@ -359,11 +350,6 @@ protected:
 
     void ScanDecimalNumbers();
 
-    virtual void ScanNumberLeadingZero(bool const leadingMinus)
-    {
-        ScanNumberLeadingZeroImpl<double>(leadingMinus);
-    }
-
     template <typename RadixType, typename RadixLimit = RadixType>
     bool ScanNumberLeadingZeroImpl(bool const leadingMinus);
     void ScanNumberLeadingZeroImplNonAllowedCases();
@@ -372,11 +358,9 @@ protected:
     void ScanNumber(bool const leadingMinus = false, bool allowBigInt = true);
     std::optional<std::size_t> ScanCharLex(bool parseExponent, bool &allowBigInt, NumberFlags &flags);
     std::optional<std::size_t> ScanSignOfNumber() noexcept;
-    virtual void ConvertNumber(NumberFlags flags);
     void ScanDecimalLiteral();
     void ScanDecimalDigits(bool allowNumericSeparator);
-    virtual void CheckNumberLiteralEnd();
-    virtual void CheckNumberLiteralEndForIdentifier();
+    void CheckNumberLiteralEndImpl();
     void CheckOctal();
 
     inline static uint32_t HexValue(char32_t ch);
@@ -388,7 +372,7 @@ protected:
 
     friend class KeywordsUtil;
     friend class TemplateLiteralParserContext;
-    friend class parser::ETSNolintParser;
+    friend class parser::NolintParser;
 
     LexerPosition &Pos();
     const LexerPosition &Pos() const;
@@ -414,9 +398,46 @@ private:
     LexerPosition pos_;
     util::DiagnosticEngine &diagnosticEngine_;
     NextTokenFlags defaultNextTokenFlags_ = NextTokenFlags::NONE;
-};
 
-class TemplateLiteralParserContext {
+public:
+    // NOLINTNEXTLINE(google-default-arguments)
+    void NextToken(NextTokenFlags flags = NextTokenFlags::NONE);
+    void ScanHashMark();
+    bool ScanCharLiteral();
+
+    void ScanNumberLeadingZero(bool const leadingMinus)
+    {
+        const auto savedLexerPosition = Save();
+
+        bool allowBigint = false;
+        if (Iterator().Peek() == LEX_CHAR_LOWERCASE_N) {
+            // 0n is the only allowed bigint literal with leading 0
+            allowBigint = true;
+        }
+
+        if (!ScanNumberLeadingZeroImpl<int32_t>(leadingMinus)) {
+            Rewind(savedLexerPosition);
+            if (!ScanNumberLeadingZeroImpl<int64_t>(leadingMinus)) {
+                LogError(diagnostic::TOO_LARGE_NUM);
+            }
+        }
+
+        if ((GetToken().flags_ & TokenFlags::NUMBER_BIGINT) != 0) {
+            if (!allowBigint) {
+                LogError(diagnostic::INVALID_BIGINT);
+            }
+        }
+    }
+
+    void CheckNumberLiteralEnd();
+    bool CheckUtf16Compatible(char32_t cp) const;
+    void ConvertNumber(NumberFlags flags);
+
+private:
+    void ScanEqualsPunctuator();
+    void ScanExclamationPunctuator();};
+
+class TemplateLiteralParserContext final {
 public:
     explicit TemplateLiteralParserContext(Lexer *lexer) : lexer_(lexer), prev_(lexer_->tlCtx_) {}
     NO_MOVE_SEMANTIC(TemplateLiteralParserContext);
@@ -687,7 +708,6 @@ inline bool Lexer::IsOctalDigit(char32_t ch)
 }  // namespace ark::es2panda::lexer
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::lexer::NextTokenFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::lexer::NextTokenFlags> final : std::true_type {};
 
 #endif

@@ -13,34 +13,34 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_UNBOXING_CONVERTER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_UNBOXING_CONVERTER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_UNBOXING_CONVERTER_H
+#define ES2PANDA_COMPILER_CHECKER_UNBOXING_CONVERTER_H
 
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/ets/typeConverter.h"
 
 namespace ark::es2panda::checker {
 
-class UnboxingConverter : public TypeConverter {
+class UnboxingConverter final : public TypeConverter {
 public:
-    UnboxingConverter(ETSChecker *checker, TypeRelation *relation, Type *source)
+    UnboxingConverter(Checker *checker, TypeRelation *relation, Type *source)
         : TypeConverter(checker, relation, nullptr, source)
     {
-        if (!source->IsETSUnboxableObject()) {
+        if (!source->IsUnboxableObject()) {
             relation->Result(false);
             return;
         }
 
-        SetResult(Convert(checker, source->AsETSObjectType()));
+        SetResult(Convert(checker, source->AsObjectType()));
         relation->Result(source != Result());
     }
 
-    UnboxingConverter(ETSChecker *checker, TypeRelation *relation, Type *source, Type *target)
+    UnboxingConverter(Checker *checker, TypeRelation *relation, Type *source, Type *target)
         : TypeConverter(checker, relation, target, source)
     {
         SetResult(Source());
 
-        if (!Source()->IsETSUnboxableObject() || relation->IsTrue()) {
+        if (!Source()->IsUnboxableObject() || relation->IsTrue()) {
             return;
         }
 
@@ -48,7 +48,7 @@ public:
         Relation()->Result(Result()->TypeFlags() == target->TypeFlags());
     }
 
-    static checker::Type *Convert(checker::ETSChecker const *checker, checker::Type *type);
+    static checker::Type *Convert(checker::Checker const *checker, checker::Type *type);
 };
 }  // namespace ark::es2panda::checker
 

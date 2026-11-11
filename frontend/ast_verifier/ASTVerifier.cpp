@@ -30,7 +30,7 @@ auto VerifyNode(Inv *inv, const ir::AstNode *node)
     return CheckResult {res, action};
 }
 
-struct ASTVerifier::SinglePassVerifier {
+struct ASTVerifier::SinglePassVerifier final {
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ASTVerifier *verifier {nullptr};
     bool *astCorrect;

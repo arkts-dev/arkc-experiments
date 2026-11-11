@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class OptionalLowering : public PhaseForProgramsWithBodies {
+class OptionalLowering final : public PhaseForProgramsWithBodies {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;

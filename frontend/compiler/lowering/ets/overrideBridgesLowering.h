@@ -22,7 +22,7 @@
 
 namespace ark::es2panda::compiler {
 
-class OverrideBridgesPhase : public PhaseForProgramsToBeEmitted {
+class OverrideBridgesPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

@@ -25,9 +25,9 @@
 #include "ir/statements/variableDeclaration.h"
 #include "arrayForOfLowering.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 
 namespace ark::es2panda::compiler {
 
@@ -104,18 +104,17 @@ static std::string GetDeclarationPrefix(ir::ForOfStatement *forOfStatement)
 
 static bool IsArrayOrStringType(checker::Type *type)
 {
-    return type != nullptr && (type->IsETSArrayType() || type->IsETSStringType());
+    return type != nullptr && (type->IsArrayType() || type->IsStringType());
 }
 
 static bool IsArrayOrStringUnion(checker::Type *type)
 {
-    return type != nullptr && type->IsETSUnionType() &&
-           type->AsETSUnionType()->AllOfConstituentTypes(
-               [](checker::Type *const ct) { return IsArrayOrStringType(ct); });
+    return type != nullptr && type->IsUnionType() &&
+           type->AsUnionType()->AllOfConstituentTypes([](checker::Type *const ct) { return IsArrayOrStringType(ct); });
 }
 
 static ir::Statement *CreateLoopVariableAssignment(
-    ArenaAllocator *allocator, parser::ETSParser *parser,
+    ArenaAllocator *allocator, parser::Parser *parser,
     std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents)
 {
     auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
@@ -125,7 +124,7 @@ static ir::Statement *CreateLoopVariableAssignment(
 }
 
 static ir::Statement *CreateSimpleLoopVariableLoad(
-    ArenaAllocator *allocator, parser::ETSParser *parser, ir::ForOfStatement *forOfStatement,
+    ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
     std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType)
 {
     auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
@@ -139,7 +138,7 @@ static ir::Statement *CreateSimpleLoopVariableLoad(
 }
 
 static ir::IfStatement *CreateLoopVariableTypeGuard(
-    ArenaAllocator *allocator, parser::ETSParser *parser,
+    ArenaAllocator *allocator, parser::Parser *parser,
     std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *constituentType)
 {
     auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
@@ -153,7 +152,7 @@ static ir::IfStatement *CreateLoopVariableTypeGuard(
 }
 
 static ir::Statement *CreateUnionLoopVariableLoad(
-    ArenaAllocator *allocator, parser::ETSParser *parser, ir::ForOfStatement *forOfStatement,
+    ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
     std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType)
 {
     auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
@@ -164,7 +163,7 @@ static ir::Statement *CreateUnionLoopVariableLoad(
                                                               loopVariableType));
     }
 
-    auto const &constituentTypes = forOfStatement->Right()->TsType()->AsETSUnionType()->ConstituentTypes();
+    auto const &constituentTypes = forOfStatement->Right()->TsType()->AsUnionType()->ConstituentTypes();
     ES2PANDA_ASSERT(!constituentTypes.empty());
 
     ir::IfStatement *ifRoot = nullptr;
@@ -195,12 +194,12 @@ static ir::Statement *CreateUnionLoopVariableLoad(
 }
 
 static ir::Statement *GenerateLoopVariableLoad(
-    ArenaAllocator *allocator, parser::ETSParser *parser, ir::ForOfStatement *forOfStatement,
+    ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
     std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType)
 {
     auto *exprType = forOfStatement->Right()->TsType();
     ES2PANDA_ASSERT(exprType != nullptr);
-    if (!exprType->IsETSUnionType()) {
+    if (!exprType->IsUnionType()) {
         return CreateSimpleLoopVariableLoad(allocator, parser, forOfStatement, idents, loopVariableType);
     }
 
@@ -209,7 +208,7 @@ static ir::Statement *GenerateLoopVariableLoad(
 
 static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
 {
-    auto *const parser = context->parser->AsETSParser();
+    auto *const parser = context->parser;
     ES2PANDA_ASSERT(parser != nullptr);
     auto *const allocator = context->Allocator();
     auto *indexIdent = Gensym(allocator);
@@ -254,9 +253,9 @@ static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir:
 
 static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
 {
-    auto *const checker = context->GetChecker()->AsETSChecker();
+    auto *const checker = context->GetChecker();
 
-    auto *const varbinder = context->GetChecker()->VarBinder()->AsETSBinder();
+    auto *const varbinder = context->GetChecker()->Binder();
     ES2PANDA_ASSERT(varbinder != nullptr);
     auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(forOfStatement));
 

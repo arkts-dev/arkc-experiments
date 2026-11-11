@@ -17,8 +17,8 @@
 #include "ir/expression.h"
 #include "conditionalSimplifyLowering.h"
 
-#include "checker/ETSAnalyzerHelpers.h"
-#include "checker/ETSchecker.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/conditionalExpression.h"
@@ -30,7 +30,7 @@ namespace ark::es2panda::compiler {
 static bool IsEnumOperandInParentBinaryExpression(ir::ConditionalExpression *const expr,
                                                   const checker::Type *const replacementType)
 {
-    if (!replacementType->IsETSEnumType()) {
+    if (!replacementType->IsEnumType()) {
         return false;
     }
 
@@ -62,7 +62,7 @@ static bool IsSafeIdentifierLikeExpr(const ir::Expression *expr)
         return false;
     }
 
-    return !declarationNode->IsETSParameterExpression();
+    return !declarationNode->IsParameterExpression();
 }
 
 static bool IsSafeToEraseConstantTest(const ir::Expression *const test)
@@ -94,7 +94,7 @@ static bool IsSafeToEraseConstantTest(const ir::Expression *const test)
     return false;
 }
 
-static ir::AstNode *SimplifyConditional(checker::ETSChecker *const checker, ir::ConditionalExpression *const expr)
+static ir::AstNode *SimplifyConditional(checker::Checker *const checker, ir::ConditionalExpression *const expr)
 {
     auto const testValue = checker::TryResolveConditionalTestValue(expr->Test());
     if (!testValue.has_value() || !IsSafeToEraseConstantTest(expr->Test())) {
@@ -118,7 +118,7 @@ static ir::AstNode *SimplifyConditional(checker::ETSChecker *const checker, ir::
 
 bool ConditionalSimplifyLowering::PerformForProgram(parser::Program *program)
 {
-    auto *const checker = Context()->GetChecker()->AsETSChecker();
+    auto *const checker = Context()->GetChecker();
     program->Ast()->TransformChildrenRecursively(
         [checker](ir::AstNode *const node) {
             if (!node->IsConditionalExpression()) {

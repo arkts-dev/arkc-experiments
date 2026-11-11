@@ -16,7 +16,7 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/irnode.h"
 #include "ir/typeNode.h"
-#include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/astNode.h"
 #include "arrayConversionLowering.h"
 #include "compiler/lowering/util.h"
@@ -27,8 +27,8 @@
 namespace ark::es2panda::compiler {
 ir::AstNode *ModifySyntaxToConstructorCall([[maybe_unused]] public_lib::Context *ctx, ir::AstNode *node)
 {
-    auto *parser = ctx->parser->AsETSParser();
-    auto *arrInstance = node->AsETSNewArrayInstanceExpression();
+    auto *parser = ctx->parser;
+    auto *arrInstance = node->AsNewArrayInstanceExpression();
     auto *size = arrInstance->Dimension();
     auto *typeRef = arrInstance->TypeReference();
     if (size->IsNumberLiteral()) {
@@ -46,9 +46,8 @@ ir::AstNode *ModifySyntaxToConstructorCall([[maybe_unused]] public_lib::Context 
     SetSourceRangesRecursively(loweringResult, node->Range());
     loweringResult->SetParent(node->Parent());
     ClearTypesVariablesAndScopes(loweringResult);
-    auto classCtx =
-        varbinder::LexicalScope<varbinder::Scope>::Enter(ctx->parserProgram->VarBinder(), NearestScope(node));
-    InitScopesPhaseETS::RunExternalNode(loweringResult, ctx->parserProgram);
+    auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(ctx->parserProgram->Binder(), NearestScope(node));
+    ScopesInitPhase::RunExternalNode(loweringResult, ctx->parserProgram);
     return loweringResult;
 }
 bool ArrayConversionLowering::PerformForProgram(parser::Program *program)
@@ -56,7 +55,7 @@ bool ArrayConversionLowering::PerformForProgram(parser::Program *program)
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
-            if (!node->IsETSNewArrayInstanceExpression()) {
+            if (!node->IsNewArrayInstanceExpression()) {
                 return node;
             }
             return ModifySyntaxToConstructorCall(ctx, node);

@@ -36,7 +36,7 @@ struct Context;
 
 namespace ark::es2panda::compiler {
 
-class CompileQueue {
+class CompileQueue final {
 public:
     using JobsFinishedCb = std::function<void(CompileJob *)>;
 

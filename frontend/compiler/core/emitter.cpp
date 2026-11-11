@@ -25,7 +25,6 @@
 #include "compiler/base/literals.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
-#include "compiler/core/ETSemitter.h"
 #include "compiler/base/catchTable.h"
 #include "es2panda.h"
 #include "parser/program/program.h"
@@ -140,7 +139,7 @@ void FunctionEmitter::Generate()
 
 util::StringView FunctionEmitter::SourceCode() const
 {
-    return cg_->VarBinder()->Program()->SourceCode();
+    return cg_->Binder()->Program()->SourceCode();
 }
 
 void FunctionEmitter::GenInstructionDebugInfo(const IRNode *ins, pandasm::Ins *pandaIns)
@@ -183,27 +182,6 @@ void FunctionEmitter::GenFunctionInstructions(pandasm::Function *func)
     }
 }
 
-void FunctionEmitter::GenFunctionAnnotations(pandasm::Function *func)
-{
-    pandasm::AnnotationData funcAnnotationData("_ESAnnotation");
-    pandasm::AnnotationElement icSizeAnnotationElement(
-        "icSize",
-        std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::U32>(cg_->IcSize())));
-    funcAnnotationData.AddElement(std::move(icSizeAnnotationElement));
-
-    pandasm::AnnotationElement parameterLengthAnnotationElement(
-        "parameterLength", std::make_unique<pandasm::ScalarValue>(
-                               pandasm::ScalarValue::Create<pandasm::Value::Type::U32>(cg_->FormalParametersCount())));
-    funcAnnotationData.AddElement(std::move(parameterLengthAnnotationElement));
-
-    pandasm::AnnotationElement funcNameAnnotationElement(
-        "funcName", std::make_unique<pandasm::ScalarValue>(
-                        pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(cg_->FunctionName().Mutf8())));
-    funcAnnotationData.AddElement(std::move(funcNameAnnotationElement));
-
-    func->metadata->AddAnnotations({funcAnnotationData});
-}
-
 void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
 {
     func->catchBlocks.reserve(cg_->CatchList().size());
@@ -221,17 +199,13 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
 }
 
 static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebug, varbinder::Variable *var,
-                                 std::tuple<uint32_t, uint32_t, uint32_t> info, ScriptExtension extension,
-                                 uint32_t spillOffset)
+                                 std::tuple<uint32_t, uint32_t, uint32_t> info, uint32_t spillOffset)
 {
     const auto [start, varsLength, totalRegsNum] = info;
 
     variableDebug.name = var->Name().Mutf8();
 
-    if (extension == ScriptExtension::JS) {
-        variableDebug.signature = "any";
-        variableDebug.signatureType = "any";
-    } else {
+    {
         ES2PANDA_ASSERT(var->AsLocalVariable()->TsType() != nullptr);
         std::stringstream ss;
         var->AsLocalVariable()->TsType()->ToDebugInfoType(ss);
@@ -278,14 +252,13 @@ static bool IsVariableFirstDefByInsn(const IRNode *ins, const varbinder::Variabl
 void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const varbinder::Scope *scope, uint32_t count,
                                               uint32_t scopeStart, const VariablesStartsMap &starts) const
 {
-    const auto extension = cg_->VarBinder()->Program()->Extension();
     auto varsLength = static_cast<uint32_t>(count - scopeStart + 1);
 
     if (scope->IsFunctionScope()) {
         for (auto *param : scope->AsFunctionScope()->ParamScope()->Params()) {
             auto &variableDebug = func->localVariableDebug.emplace_back();
             GenLocalVariableInfo(variableDebug, param, std::make_tuple(scopeStart, varsLength, cg_->TotalRegsNum()),
-                                 extension, 0U);
+                                 0U);
         }
     }
     const auto &unsortedBindings = scope->Bindings();
@@ -313,7 +286,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
 
         auto &variableDebug = func->localVariableDebug.emplace_back();
         GenLocalVariableInfo(variableDebug, variable, std::make_tuple(localStart, localLength, cg_->TotalRegsNum()),
-                             extension, cg_->GetSpillDebugOffset());
+                             cg_->GetSpillDebugOffset());
     }
 }
 
@@ -391,46 +364,8 @@ Emitter::Emitter(const public_lib::Context *context) : context_(context)
     prog_ = new pandasm::Program();
 }
 
-Emitter::~Emitter()
-{
-    delete prog_;
-}
 
-static void UpdateLiteralBufferId([[maybe_unused]] ark::pandasm::Ins *ins, [[maybe_unused]] uint32_t offset)
-{
-#ifdef PANDA_WITH_ECMASCRIPT
-    switch (ins->opcode) {
-        case pandasm::Opcode::ECMA_DEFINECLASSWITHBUFFER: {
-            if (auto pos = ins->ImmSize(); pos > 0U) {
-                --pos;
-                ins->SetImm(pos, std::get<int64_t>(ins->GetImm(pos)) + offset);
-            }
-            break;
-        }
-        case pandasm::Opcode::ECMA_CREATEARRAYWITHBUFFER:
-        case pandasm::Opcode::ECMA_CREATEOBJECTWITHBUFFER:
-        case pandasm::Opcode::ECMA_CREATEOBJECTHAVINGMETHOD:
-        case pandasm::Opcode::ECMA_DEFINECLASSPRIVATEFIELDS: {
-            constexpr int BASE10 = 10;
-            if (auto pos = ins->IDSize(); pos > 0U) {
-                --pos;
-                auto storedOffset = std::strtoul(ins->GetID(pos).data(), nullptr, BASE10);
-                storedOffset += offset;
-                ins->SetID(pos, std::to_string(storedOffset));
-            }
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-            break;
-        }
-    }
-#else
-    ES2PANDA_UNREACHABLE();
-#endif
-}
-
-void Emitter::AddProgramElement(ProgramElement *programElement)
+void Emitter::AddProgramElementImpl(ProgramElement *programElement)
 {
     prog_->strings.insert(programElement->Strings().begin(), programElement->Strings().end());
 
@@ -439,9 +374,6 @@ void Emitter::AddProgramElement(ProgramElement *programElement)
         AddLiteralBuffer(buff, newLiteralBufferIndex++);
     }
 
-    for (auto *ins : programElement->LiteralBufferIns()) {
-        UpdateLiteralBufferId(ins, literalBufferIndex_);
-    }
 
     literalBufferIndex_ = newLiteralBufferIndex;
 
@@ -462,10 +394,10 @@ static std::string DumpAsmFunction(std::string name, const pandasm::Function &fu
 {
     std::stringstream ss;
 
-    ss << ".function any " << CanonicalizeName(std::move(name)) << '(';
+    ss << ".function " << func.returnType.GetPandasmName() << " " << CanonicalizeName(std::move(name)) << '(';
 
     for (uint32_t i = 0; i < func.GetParamsNum(); i++) {
-        ss << "any a" << std::to_string(i);
+        ss << func.params[i].type.GetPandasmName() << " a" << std::to_string(i);
 
         if (i != func.GetParamsNum() - 1) {
             ss << ", ";
@@ -495,7 +427,7 @@ void Emitter::DumpAsm(const pandasm::Program *prog)
 {
     auto &ss = std::cout;
 
-    ss << ".language ECMAScript" << std::endl << std::endl;
+    ss << ".language eTS" << std::endl << std::endl;
 
     for (const auto &[name, func] : prog->functionStaticTable) {
         ss << DumpAsmFunction(name, func);
@@ -524,8 +456,8 @@ void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
 
 pandasm::Program *Emitter::DumpDebugInfo()
 {
-    if (context_->parserProgram->VarBinder()->IsGenStdLib()) {
-        auto it = prog_->recordTable.find(std::string(Signatures::ETS_GLOBAL));
+    if (context_->parserProgram->Binder()->IsGenStdLib()) {
+        auto it = prog_->recordTable.find(std::string(Signatures::GLOBAL_CLASS));
         if (it != prog_->recordTable.end()) {
             prog_->recordTable.erase(it);
         }

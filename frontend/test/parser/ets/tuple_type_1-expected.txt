@@ -20,12 +20,12 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTuple",
+        "type": "Tuple",
         "types": [
           {
-            "type": "ETSTypeReference",
+            "type": "TypeReference",
             "part": {
-              "type": "ETSTypeReferencePart",
+              "type": "TypeReferencePart",
               "name": {
                 "type": "Identifier",
                 "name": "Number",
@@ -69,12 +69,12 @@
             }
           },
           {
-            "type": "ETSTuple",
+            "type": "Tuple",
             "types": [
               {
-                "type": "ETSTypeReference",
+                "type": "TypeReference",
                 "part": {
-                  "type": "ETSTypeReferencePart",
+                  "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
                     "name": "Number",
@@ -118,10 +118,10 @@
                 }
               },
               {
-                "type": "ETSTuple",
+                "type": "Tuple",
                 "types": [
                   {
-                    "type": "ETSPrimitiveType",
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -136,9 +136,9 @@
                     }
                   },
                   {
-                    "type": "ETSTypeReference",
+                    "type": "TypeReference",
                     "part": {
-                      "type": "ETSTypeReferencePart",
+                      "type": "TypeReferencePart",
                       "name": {
                         "type": "Identifier",
                         "name": "Object",
@@ -409,15 +409,15 @@
                 "expression": false,
                 "params": [
                   {
-                    "type": "ETSParameterExpression",
+                    "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
                       "typeAnnotation": {
-                        "type": "ETSTuple",
+                        "type": "Tuple",
                         "types": [
                           {
-                            "type": "ETSPrimitiveType",
+                            "type": "PrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -432,9 +432,9 @@
                             }
                           },
                           {
-                            "type": "ETSTypeReference",
+                            "type": "TypeReference",
                             "part": {
-                              "type": "ETSTypeReferencePart",
+                              "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
                                 "name": "number",
@@ -519,12 +519,12 @@
                   }
                 ],
                 "returnType": {
-                  "type": "ETSTuple",
+                  "type": "Tuple",
                   "types": [
                     {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "Identifier",
                           "name": "number",
@@ -568,9 +568,9 @@
                       }
                     },
                     {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "Identifier",
                           "name": "number",
@@ -773,12 +773,12 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTuple",
+              "type": "Tuple",
               "types": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "number",
@@ -822,9 +822,9 @@
                   }
                 },
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "number",
@@ -920,12 +920,12 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTuple",
+              "type": "Tuple",
               "types": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "Object",
@@ -969,9 +969,9 @@
                   }
                 },
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "Number",
@@ -1067,7 +1067,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTuple",
+              "type": "Tuple",
               "loc": {
                 "start": {
                   "line": 24,

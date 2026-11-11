@@ -23,7 +23,7 @@ void ImportDeclarationContext::BindImportDecl(ir::ImportDeclaration *importDecl)
 {
     varbinder::ModuleScope::ImportDeclList declList(Allocator()->Adapter());
 
-    for (const auto &[name, variable] : VarBinder()->GetScope()->CodegenOrderedBindings()) {
+    for (const auto &[name, variable] : Binder()->GetScope()->CodegenOrderedBindings()) {
         if (SavedBindings().find(name) != SavedBindings().end()) {
             continue;
         }
@@ -31,19 +31,18 @@ void ImportDeclarationContext::BindImportDecl(ir::ImportDeclaration *importDecl)
         declList.push_back(variable->Declaration()->AsImportDecl());
     }
 
-    VarBinder()->GetScope()->AsModuleScope()->AddImportDecl(importDecl, std::move(declList));
+    Binder()->GetScope()->AsModuleScope()->AddImportDecl(importDecl, std::move(declList));
 }
 
 void ExportDeclarationContext::BindExportDecl(ir::AstNode *exportDecl)
 {
-    if (VarBinder() == nullptr) {
+    if (Binder() == nullptr) {
         return;
     }
 
     varbinder::ModuleScope::ExportDeclList declList(Allocator()->Adapter());
 
-
-    for (const auto &[name, variable] : VarBinder()->GetScope()->Bindings()) {
+    for (const auto &[name, variable] : Binder()->GetScope()->Bindings()) {
         if (SavedBindings().find(name) != SavedBindings().end()) {
             continue;
         }
@@ -52,11 +51,11 @@ void ExportDeclarationContext::BindExportDecl(ir::AstNode *exportDecl)
 
         variable->AddFlag(varbinder::VariableFlags::LOCAL_EXPORT);
         auto *decl =
-            VarBinder()->AddDecl<varbinder::ExportDecl>(variable->Declaration()->Node()->Start(), exportName, name);
+            Binder()->AddDecl<varbinder::ExportDecl>(variable->Declaration()->Node()->Start(), exportName, name);
         declList.push_back(decl);
     }
 
-    auto *moduleScope = VarBinder()->GetScope()->AsModuleScope();
+    auto *moduleScope = Binder()->GetScope()->AsModuleScope();
     moduleScope->AddExportDecl(exportDecl, std::move(declList));
 }
 

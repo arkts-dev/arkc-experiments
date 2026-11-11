@@ -28,20 +28,20 @@ void ShortType::Identical(TypeRelation *relation, Type *other)
 
 void ShortType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    WideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
+    WideningConverter(relation->GetChecker(), relation, this, source);
 }
 
 bool ShortType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
 {
     if (relation->InAssignmentContext()) {
-        relation->GetChecker()->AsETSChecker()->CheckUnboxedTypeWidenable(relation, target, this);
+        relation->GetChecker()->CheckUnboxedTypeWidenable(relation, target, this);
         if (!relation->IsTrue()) {
             return false;
         }
     }
 
-    if (target->IsETSObjectType()) {
-        relation->GetChecker()->AsETSChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
+    if (target->IsObjectType()) {
+        relation->GetChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
     }
 
     return relation->IsTrue();
@@ -54,8 +54,7 @@ void ShortType::Cast(TypeRelation *const relation, Type *const target)
         return;
     }
 
-    if (target->HasTypeFlag(TypeFlag::ETS_OBJECT) &&
-        target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_SHORT)) {
+    if (target->HasTypeFlag(TypeFlag::OBJECT) && target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_SHORT)) {
         conversion::Boxing(relation, this);
         return;
     }

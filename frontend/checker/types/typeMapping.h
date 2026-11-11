@@ -20,38 +20,38 @@
 
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
-#define TYPE_MAPPING(_)                                                \
-    _(TypeFlag::BYTE, ByteType)                                        \
-    _(TypeFlag::SHORT, ShortType)                                      \
-    _(TypeFlag::INT, IntType)                                          \
-    _(TypeFlag::LONG, LongType)                                        \
-    _(TypeFlag::FLOAT, FloatType)                                      \
-    _(TypeFlag::DOUBLE, DoubleType)                                    \
-    _(TypeFlag::CHAR, CharType)                                        \
-    _(TypeFlag::ETS_BOOLEAN, ETSBooleanType)                           \
-    _(TypeFlag::ETS_VOID, ETSVoidType)                                 \
-    _(TypeFlag::ETS_NULL, ETSNullType)                                 \
-    _(TypeFlag::ETS_UNDEFINED, ETSUndefinedType)                       \
-    _(TypeFlag::ETS_ANY, ETSAnyType)                                   \
-    _(TypeFlag::ETS_NEVER, ETSNeverType)                               \
-    _(TypeFlag::FUNCTION, ETSFunctionType)                             \
-    _(TypeFlag::ETS_OBJECT, ETSObjectType)                             \
-    _(TypeFlag::ETS_ARRAY, ETSArrayType)                               \
-    _(TypeFlag::ETS_UNION, ETSUnionType)                               \
-    _(TypeFlag::ETS_WILDCARD, ETSWildcardType)                         \
-    _(TypeFlag::ETS_TYPE_PARAMETER, ETSTypeParameter)                  \
-    _(TypeFlag::ETS_NONNULLISH, ETSNonNullishType)                     \
-    _(TypeFlag::ETS_READONLY, ETSReadonlyType)                         \
-    _(TypeFlag::ETS_AWAITED, ETSAwaitedType)                           \
-    _(TypeFlag::ETS_RETURN_TYPE_UTILITY, ETSReturnTypeUtilityType)     \
-    _(TypeFlag::ETS_NUMERIC_ENUM, ETSNumericEnumType)                  \
-    _(TypeFlag::ETS_STRING_ENUM, ETSStringEnumType)                    \
-    _(TypeFlag::ETS_ENUM, ETSEnumType)                                 \
-    _(TypeFlag::ETS_EXTENSION_FUNC_HELPER, ETSExtensionFuncHelperType) \
-    _(TypeFlag::ETS_TUPLE, ETSTupleType)                               \
-    _(TypeFlag::ETS_PARTIAL_TYPE_PARAMETER, ETSPartialTypeParameter)   \
-    _(TypeFlag::TYPE_ERROR, TypeError)                                 \
-    _(TypeFlag::ETS_TYPE_ALIAS, ETSTypeAliasType)
+#define TYPE_MAPPING(_)                                         \
+    _(TypeFlag::BYTE, ByteType)                                 \
+    _(TypeFlag::SHORT, ShortType)                               \
+    _(TypeFlag::INT, IntType)                                   \
+    _(TypeFlag::LONG, LongType)                                 \
+    _(TypeFlag::FLOAT, FloatType)                               \
+    _(TypeFlag::DOUBLE, DoubleType)                             \
+    _(TypeFlag::CHAR, CharType)                                 \
+    _(TypeFlag::BOOLEAN, BooleanType)                           \
+    _(TypeFlag::VOID, VoidType)                                 \
+    _(TypeFlag::NULL_TYPE, NullType)                                 \
+    _(TypeFlag::UNDEFINED, UndefinedType)                       \
+    _(TypeFlag::ANY, AnyType)                                   \
+    _(TypeFlag::NEVER, NeverType)                               \
+    _(TypeFlag::FUNCTION, FunctionType)                         \
+    _(TypeFlag::OBJECT, ObjectType)                             \
+    _(TypeFlag::ARRAY, ArrayType)                               \
+    _(TypeFlag::UNION, UnionType)                               \
+    _(TypeFlag::WILDCARD, WildcardType)                         \
+    _(TypeFlag::TYPE_PARAMETER, TypeParameter)                  \
+    _(TypeFlag::NONNULLISH, NonNullishType)                     \
+    _(TypeFlag::READONLY_TYPE, ReadonlyType)                         \
+    _(TypeFlag::AWAITED, AwaitedType)                           \
+    _(TypeFlag::RETURN_TYPE_UTILITY, ReturnTypeUtilityType)     \
+    _(TypeFlag::NUMERIC_ENUM, NumericEnumType)                  \
+    _(TypeFlag::STRING_ENUM, StringEnumType)                    \
+    _(TypeFlag::ENUM, EnumType)                                 \
+    _(TypeFlag::EXTENSION_FUNC_HELPER, ExtensionFuncHelperType) \
+    _(TypeFlag::TUPLE, TupleType)                               \
+    _(TypeFlag::PARTIAL_TYPE_PARAMETER, PartialTypeParameter)   \
+    _(TypeFlag::TYPE_ERROR, TypeError)                          \
+    _(TypeFlag::TYPE_ALIAS, TypeAliasType)
 
 // NOLINTEND(cppcoreguidelines-macro-usage)
 

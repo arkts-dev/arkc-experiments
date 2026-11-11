@@ -27,13 +27,11 @@ ignored_list:
       - name: Scope
       - name: Type
       - name: ObjectType
-      - name: VarBinder
-      - name: ETSBinder
+      - name: Binder
       - name: BoundContext
         namespace: varbinder
       - name: Checker
-      - name: ETSChecker
-      - name: ETSParser
+      - name: Parser
       - name: Program
       - name: NumberLiteral
       - name: VerifiedType
@@ -46,15 +44,13 @@ ignored_list:
     # For classes listed below methods will not be generated
     call_class:
       - name: Annotated
+      - name: Parser
       - name: Checker
-      - name: ETSChecker
-      - name: VarBinder
-      - name: ETSBinder
+      - name: Binder
 
   # Method will not be generated if return type is one of the following
   return_type:
     - name: Checker
-    - name: ETSChecker
     - name: ArenaAllocator
     - name: Allocator
     - name: Tag
@@ -68,14 +64,14 @@ ignored_list:
     - name: tuple
     - name: UnaryPredicate
       namespace: checker
-    - name: VarBinder
+    - name: Binder
     - name: ModulesToExportedNamesWithAliases
       namespace: varbinder
     - name: T
     - name: K
     - name: ModuleEntry
       namespace: varbinder
-    - name: ETSBinder
+    - name: Binder
     - name: Context
       namespace: public_lib
     - name: VariableType
@@ -96,7 +92,7 @@ ignored_list:
     - name: WrapperDesc
     - name: Args
       namespace: parser
-    - name: ETSParser
+    - name: Parser
     - name: ScriptExtension
     - name: function
       namespace: std
@@ -191,7 +187,7 @@ ignored_list:
       name: SourceFile
       namespace: ark::es2panda
   - type:
-      name: ETSWarnings
+      name: Warnings
       namespace: parser
   - type:
       name: string
@@ -206,15 +202,13 @@ ignored_list:
 # Despite the ignored_list section, the following will be generated
 # Format: [{<class_name>: [<method_name_1, method_name_2, ...]>}, ...]
 allowed_list:
-  ETSBinder:
-    - ResolveReferenceForScope
-    - ResolveReferencesForScope
-    - ResolveReferencesForScopeWithContext
+  Parser:
+    - BuildImportDeclaration
   template_types:
-  - ETSFunctionType
-  - ETSImportDeclaration
+  - FunctionType
+  - ResolvedImportDeclaration
   - string
-  - ETSObjectType
+  - ObjectType
   - LocalVariable
   - Statement
   - FunctionScope

@@ -42,10 +42,10 @@
 
 #include "generated/signatures.h"
 #include "libarkbase/macros.h"
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
@@ -92,7 +92,7 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
 // interface Iterator<T> maybe implements by other classes
 // we need the instantiated <T>
 // so to find in interface and super
-checker::Type *FindInstantiatedTypeParamFromIterator(checker::ETSObjectType *itor)
+checker::Type *FindInstantiatedTypeParamFromIterator(checker::ObjectType *itor)
 {
     if (itor == nullptr) {
         return nullptr;
@@ -111,18 +111,18 @@ checker::Type *FindInstantiatedTypeParamFromIterator(checker::ETSObjectType *ito
     return nullptr;
 }
 
-static checker::ETSObjectType *GetIteratorMethodReturnType(const checker::ETSObjectType *type)
+static checker::ObjectType *GetIteratorMethodReturnType(const checker::ObjectType *type)
 {
     auto *const itor = type->GetProperty(compiler::Signatures::ITERATOR_METHOD,
                                          checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES |
                                              checker::PropertySearchFlags::SEARCH_IN_BASE);
     ES2PANDA_ASSERT(itor != nullptr);
-    auto const &sigs = itor->TsType()->AsETSFunctionType()->CallSignatures();
-    checker::ETSObjectType *itorReturnType = nullptr;
+    auto const &sigs = itor->TsType()->AsFunctionType()->CallSignatures();
+    checker::ObjectType *itorReturnType = nullptr;
     for (auto &sig : sigs) {
         if (sig->Params().empty()) {
-            itorReturnType = sig->ReturnType()->AsETSObjectType();
+            itorReturnType = sig->ReturnType()->AsObjectType();
             break;
         }
     }
@@ -130,19 +130,19 @@ static checker::ETSObjectType *GetIteratorMethodReturnType(const checker::ETSObj
     return itorReturnType;
 }
 
-static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::ETSChecker *checker,
-                                                              const checker::ETSUnionType *unionType)
+static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::Checker *checker,
+                                                              const checker::UnionType *unionType)
 {
     std::vector<checker::Type *> iteratorTypes;
     for (auto &constituentType : unionType->ConstituentTypes()) {
-        if (constituentType->IsETSUnionType()) {
-            auto nestedTypes = CollectUnionIteratorTypes(checker, constituentType->AsETSUnionType());
+        if (constituentType->IsUnionType()) {
+            auto nestedTypes = CollectUnionIteratorTypes(checker, constituentType->AsUnionType());
             iteratorTypes.insert(iteratorTypes.end(), nestedTypes.begin(), nestedTypes.end());
             continue;
         }
 
-        if (constituentType->IsETSObjectType()) {
-            auto *const methodReturnType = GetIteratorMethodReturnType(constituentType->AsETSObjectType());
+        if (constituentType->IsObjectType()) {
+            auto *const methodReturnType = GetIteratorMethodReturnType(constituentType->AsObjectType());
             auto *const iterValueType = FindInstantiatedTypeParamFromIterator(methodReturnType);
             iteratorTypes.emplace_back(iterValueType);
         }
@@ -150,19 +150,19 @@ static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::ETSChecke
     return iteratorTypes;
 }
 
-static checker::Type *ResolveIteratorValueType(checker::ETSChecker *checker, checker::Type const *const exprType)
+static checker::Type *ResolveIteratorValueType(checker::Checker *checker, checker::Type const *const exprType)
 {
     if (exprType == nullptr) {
         return nullptr;
     }
-    if (exprType->IsETSObjectType()) {
-        auto *const methodReturnType = GetIteratorMethodReturnType(exprType->AsETSObjectType());
+    if (exprType->IsObjectType()) {
+        auto *const methodReturnType = GetIteratorMethodReturnType(exprType->AsObjectType());
         return FindInstantiatedTypeParamFromIterator(methodReturnType);
     }
-    if (exprType->IsETSUnionType()) {
-        auto iteratorTypes = CollectUnionIteratorTypes(checker, exprType->AsETSUnionType());
+    if (exprType->IsUnionType()) {
+        auto iteratorTypes = CollectUnionIteratorTypes(checker, exprType->AsUnionType());
         ArenaVector<checker::Type *> types(iteratorTypes.begin(), iteratorTypes.end(), checker->Allocator()->Adapter());
-        return checker->CreateETSUnionType(Span<checker::Type *const>(types));
+        return checker->CreateUnionType(Span<checker::Type *const>(types));
     }
     return nullptr;
 }
@@ -194,7 +194,7 @@ static std::string GetDeclarationPrefix(ir::ForOfStatement *forOfStatement)
     return "";
 }
 
-ir::Statement *ObjectIteratorLowering::GenerateLoweredStatement(parser::ETSParser *parser,
+ir::Statement *ObjectIteratorLowering::GenerateLoweredStatement(parser::Parser *parser,
                                                                 ir::ForOfStatement *forOfStatement,
                                                                 ir::AstNode *typeNode) const
 {
@@ -205,7 +205,7 @@ ir::Statement *ObjectIteratorLowering::GenerateLoweredStatement(parser::ETSParse
     auto exprType = forOfStatement->Right()->TsType();
     std::string declPrefix = GetDeclarationPrefix(forOfStatement);
 
-    if (exprType->IsETSUnionType()) {
+    if (exprType->IsUnionType()) {
         std::string const unionWhile = "let @@I1 = (@@E2 as Iterable<@@T3>)." +
                                        std::string {compiler::Signatures::ITERATOR_METHOD} +
                                        "(); "
@@ -237,9 +237,9 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
     //  Note! We assume that parser, varbinder and checker phases have been already passed correctly, thus the
     //  class has required accessible iterator method and all the types and scopes are properly resolved.
     auto *const allocator = Context()->Allocator();
-    auto *const checker = Context()->GetChecker()->AsETSChecker();
+    auto *const checker = Context()->GetChecker();
 
-    auto *const varbinder = Context()->GetChecker()->VarBinder()->AsETSBinder();
+    auto *const varbinder = Context()->GetChecker()->Binder();
     ES2PANDA_ASSERT(varbinder != nullptr);
     auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(forOfStatement));
 
@@ -252,7 +252,7 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
     }
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(returnType, allocator);
 
-    auto *const parser = Context()->parser->AsETSParser();
+    auto *const parser = Context()->parser;
     ES2PANDA_ASSERT(parser != nullptr);
 
     ir::Statement *loweringResult = GenerateLoweredStatement(parser, forOfStatement, typeNode);
@@ -277,7 +277,7 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
 bool ObjectIteratorLowering::PerformForProgram(parser::Program *program)
 {
     auto hasIterator = [](checker::Type const *const exprType) -> bool {
-        return exprType != nullptr && (exprType->IsETSObjectType() || exprType->IsETSTypeParameter());
+        return exprType != nullptr && (exprType->IsObjectType() || exprType->IsTypeParameter());
     };
 
     program->Ast()->TransformChildrenRecursively(
@@ -286,8 +286,8 @@ bool ObjectIteratorLowering::PerformForProgram(parser::Program *program)
             // clang-format on
             if (ast->IsForOfStatement()) {
                 if (auto const *const exprType = ast->AsForOfStatement()->Right()->TsType();
-                    hasIterator(exprType) || (exprType != nullptr && exprType->IsETSUnionType() &&
-                                              exprType->AsETSUnionType()->AllOfConstituentTypes(hasIterator))) {
+                    hasIterator(exprType) || (exprType != nullptr && exprType->IsUnionType() &&
+                                              exprType->AsUnionType()->AllOfConstituentTypes(hasIterator))) {
                     return ProcessObjectIterator(ast->AsForOfStatement());
                 }
             }

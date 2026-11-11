@@ -33,7 +33,7 @@ class StringView;
 namespace ark::es2panda::lexer {
 
 class SourceLocation;
-class SourcePosition {
+class SourcePosition final {
 public:
     explicit SourcePosition() noexcept = default;
     explicit SourcePosition(const parser::Program *prog) noexcept : program_(prog) {}
@@ -63,7 +63,7 @@ private:
     const parser::Program *program_ {};
 };
 
-class SourceRange {
+class SourceRange final {
 public:
     explicit SourceRange() noexcept = default;
     SourceRange(SourcePosition s, SourcePosition e) noexcept : start(s), end(e) {}
@@ -85,7 +85,7 @@ public:
 };
 
 #pragma pack(push, 1)
-class CompressedSourceRange {
+class CompressedSourceRange final {
 public:
     explicit CompressedSourceRange() = default;
     DEFAULT_COPY_SEMANTIC(CompressedSourceRange);
@@ -147,7 +147,7 @@ private:
 };
 #pragma pack(pop)
 
-class SourceLocation {
+class SourceLocation final {
 public:
     explicit SourceLocation() noexcept = default;
     explicit SourceLocation(size_t l, size_t c, const parser::Program *prog) noexcept : line(l), col(c), program_(prog)
@@ -168,7 +168,7 @@ private:
     const parser::Program *program_ {};
 };
 
-class Range {
+class Range final {
 public:
     explicit Range(size_t bS) noexcept : byteSize(bS) {}
 
@@ -182,7 +182,7 @@ public:
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
-class OffsetEntry {
+class OffsetEntry final {
 public:
     explicit OffsetEntry(size_t l) : lineStart(l), offset_(l) {};
 
@@ -201,7 +201,7 @@ private:
     size_t offset_ {};
 };
 
-class LineIndex {
+class LineIndex final {
 public:
     explicit LineIndex(const util::StringView &source) noexcept;
     NO_COPY_SEMANTIC(LineIndex);

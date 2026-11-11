@@ -22,7 +22,7 @@
 namespace ark::es2panda::ir {
 class Identifier;
 
-class TSTypeParameter : public AnnotationAllowed<Expression> {
+class TSTypeParameter final : public AnnotationAllowed<Expression> {
 public:
     explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType,
                              ArenaAllocator *const allocator)
@@ -78,8 +78,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

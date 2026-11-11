@@ -1990,65 +1990,33 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: ETSChecker
-        namespace: 'checker'
-      min_ptr_depth: 1
-      max_ptr_depth: 1
-    new_args:
-    cast:
-      expression: >-
-        auto *|arg_name|E2p = reinterpret_cast<Context *>(context)->GetChecker()->AsETSChecker();
-      call_cast:
-        start: >-
-            (reinterpret_cast<Context *>(context)->checker->AsETSChecker())->
-      var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: ETSParser
+        name: Parser
         namespace: 'parser'
       min_ptr_depth: 1
       max_ptr_depth: 1
     new_args:
     cast:
       expression: >-
-        auto *|arg_name|E2p = reinterpret_cast<Context *>(context)->parser->AsETSParser();
+        auto *|arg_name|E2p = reinterpret_cast<Context *>(context)->parser;
       call_cast:
         start: >-
-            (reinterpret_cast<Context *>(context)->parser->AsETSParser())->
+            (reinterpret_cast<Context *>(context)->parser)->
       var_name: '|arg_name|E2p'
 
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: VarBinder
+        name: Binder
         namespace: 'varbinder'
       min_ptr_depth: 1
       max_ptr_depth: 1
     new_args:
     cast:
       expression: >-
-        auto |es2panda_arg.type.ptr_depth||arg_name|E2p = reinterpret_cast<Context *>(context)->parserProgram->VarBinder();
+        auto |es2panda_arg.type.ptr_depth||arg_name|E2p = reinterpret_cast<Context *>(context)->parserProgram->Binder();
       call_cast:
         start: >-
-            (reinterpret_cast<Context *>(context)->parserProgram->VarBinder())->
-      var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: ETSBinder
-        namespace: 'varbinder'
-      min_ptr_depth: 1
-      max_ptr_depth: 1
-    new_args:
-    cast:
-      expression: >-
-        auto |es2panda_arg.type.ptr_depth||arg_name|E2p = reinterpret_cast<Context *>(context)->parserProgram->VarBinder()->AsETSBinder();
-      call_cast:
-        start: >-
-            (reinterpret_cast<Context *>(context)->parserProgram->VarBinder()->AsETSBinder())->
+            (reinterpret_cast<Context *>(context)->parserProgram->Binder())->
       var_name: '|arg_name|E2p'
 
   - es2panda_arg:
@@ -2764,7 +2732,7 @@ change_types:
         ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
         template_args:
         - type:
-            name: ETSTypeParameter
+            name: TypeParameter
             ptr_depth: 1
         - type:
             name: Type
@@ -2806,7 +2774,7 @@ change_types:
         ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
         template_args:
         - type:
-            name: ETSArrayType
+            name: ArrayType
             ptr_depth: 1
             namespace: checker
             const: const
@@ -3673,7 +3641,7 @@ change_types:
     cast:
       expression: "\
         auto es2pandaGlobalSignature = reinterpret_cast<checker::Signature *>(globalSignature);\n
-        auto es2pandaMemberProxyType = reinterpret_cast<checker::ETSFunctionType *>(memberProxyType);\n
+        auto es2pandaMemberProxyType = reinterpret_cast<checker::FunctionType *>(memberProxyType);\n
         "
       reverse_cast:
         start: >-
@@ -3681,7 +3649,7 @@ change_types:
         end: ";\n
           \t(*|arg_name|MemberProxyType) = reinterpret_cast<es2panda_Type *>(resMethod.memberProxyType);\n
           \tauto apiRes = reinterpret_cast<es2panda_Signature *>(resMethod.globalSignature)"
-      var_name: "checker::ETSEnumType::Method {es2pandaGlobalSignature, es2pandaMemberProxyType}"
+      var_name: "checker::EnumType::Method {es2pandaGlobalSignature, es2pandaMemberProxyType}"
 
   - es2panda_arg:
       name: '|arg_name|'

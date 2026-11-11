@@ -151,13 +151,13 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSUnionType",
+              "type": "UnionType",
               "types": [
                 {
-                  "type": "ETSFunctionType",
+                  "type": "FunctionType",
                   "params": [],
                   "returnType": {
-                    "type": "ETSPrimitiveType",
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -185,7 +185,7 @@
                   }
                 },
                 {
-                  "type": "ETSNullType",
+                  "type": "NullType",
                   "loc": {
                     "start": {
                       "line": 16,

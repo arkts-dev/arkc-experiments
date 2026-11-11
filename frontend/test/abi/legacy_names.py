@@ -24,11 +24,17 @@ PROTOCOL = re.compile(r"std[./]interop[./]js[./]JSValue|\$jscall|\$jsnew|\$dynmo
 ANY_INSTRUCTION = re.compile(r"\bAny(?:Ldby|Stby|Call|Isinstance)[A-Za-z_0-9]*\b")
 NON_CODE = re.compile(
     r'R"(?P<delimiter>[^ ()\\\t\r\n]{0,16})\([\s\S]*?\)(?P=delimiter)"'
-    r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
+    r'|"(?:\\[\s\S]|[^"\\])*"|\'(?:\\[\s\S]|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
 )
 RETIRED_TYPES = {'ArrayType', 'StringLiteralType', 'EnumType', 'ObjectType', 'VoidType', 'BigintType', 'BooleanLiteralType', 'TypeReference', 'NonPrimitiveType', 'BigintLiteralType', 'UndefinedType', 'TypeParameter', 'NullType', 'UnknownType', 'AnyType', 'EnumLiteralType', 'NumberLiteralType', 'NeverType', 'StringType', 'UnionType', 'NumberType', 'BooleanType'}
 RETIRED_TYPE_FLAGS = {'TYPE_PARAMETER', 'UNION', 'NUMBER', 'UNKNOWN', 'NUMBER_LIKE', 'ENUM_LITERAL', 'ANY_OR_UNKNOWN', 'LITERAL', 'VALID_ARITHMETIC_TYPE', 'TYPE_REFERENCE', 'PRIMITIVE_OR_ANY', 'STRING', 'BOOLEAN_LIKE', 'BIGINT', 'INTERSECTION', 'ARRAY', 'ANY_OR_VOID', 'NULL_TYPE', 'BOOLEAN', 'POSSIBLY_FALSY', 'OBJECT', 'STRING_LIKE', 'UNIT', 'INDEX', 'BIGINT_LIKE', 'ENUM', 'BOOLEAN_LITERAL', 'NUMBER_LITERAL', 'UNION_OR_INTERSECTION', 'SYMBOL', 'UNDEFINED', 'DEFINITELY_FALSY', 'VOID_LIKE', 'NEVER', 'BIGINT_LITERAL', 'STRING_LITERAL', 'INDEX_ACCESS', 'VOID', 'NON_PRIMITIVE', 'PRIMITIVE', 'ANY'}
 RETIRED_PREDICATES = {"TypeIs" + name for name in RETIRED_TYPES}
+SERVICE_SUFFIXES = ("Checker", "Parser", "Binder", "Analyzer", "Gen", "Compiler", "Emitter", "FunctionEmitter", "Lexer", "LReference", "Keywords", "Function")
+RETIRED_SERVICES = {"ETS" + name for name in SERVICE_SUFFIXES}
+RETIRED_SERVICES.update("Typed" + name for name in ("Parser", "Binder"))
+RETIRED_SERVICES.update(("Static" + "RegSpiller", "ScopeInit" + "Typed", "InitScopesPhase" + "ETS", "Parser" + "Impl", "Var" + "Binder"))
+SERVICE_NAME = re.compile(r"\b(?:" + "|".join(sorted(RETIRED_SERVICES)) + r")\b")
+
 IDENTIFIER = re.compile(r"\b(?:AS|JS)[A-Za-z_0-9]+\b")
 REMNANT = re.compile(r"\b[A-Za-z_0-9]*(?:dynamic|gradual|gradula|JSValue|JSCall|JSNew|BUILTIN_JS)[A-Za-z_0-9]*\b", re.I)
 
@@ -43,15 +49,31 @@ def main():
         generated = args.generated_keywords.parent
         files.extend(sorted(p for p in generated.rglob("*") if p.suffix in (".cpp", ".h")))
     failures = []
+    # Concrete ETS-only types now use the unprefixed names.
+    global RETIRED_TYPES, RETIRED_PREDICATES, RETIRED_TYPE_FLAGS
+    RETIRED_TYPES = set()
+    RETIRED_PREDICATES = set()
+    RETIRED_TYPE_FLAGS = set()
     if (args.source / "util/language.h").exists():
         failures.append("Retired frontend Language header is present")
     if (args.source / "linter").exists():
         failures.append("Retired frontend/linter directory is present")
     for path in files:
         text = path.read_text()
+        # Published C API names may retain ABI compatibility spellings.
+        public_api = args.source / "public"
+        if not path.is_relative_to(public_api):
+            if any(re.match(re.escape(name.lower()) + r"(?:[._-]|(?:helpers|unreachable|unrechable|annotations|classes|enums|expressions|namespaces|statements|types|templates)[._-]|$)", path.name.lower()) for name in RETIRED_SERVICES):
+                failures.append(f"{path}: retired service filename")
+            for match in SERVICE_NAME.finditer(text):
+                line = text.count("\n", 0, match.start()) + 1
+                failures.append(f"{path}:{line}: retired service API: {match.group()}")
         for match in PROTOCOL.finditer(text):
             line = text.count("\n", 0, match.start()) + 1
             failures.append(f"{path}:{line}: retired interop protocol: {match.group()}")
+        if not path.is_relative_to(args.source / "public"):
+            for match in re.finditer(r"\b(?:class|struct|enum\s+class)\s+" + "ETS" + r"\w+", text):
+                failures.append(f"{path}: language-prefixed declaration: {match.group()}")
         source = NON_CODE.sub(lambda match: "\n" * match.group().count("\n"), text)
         for match in re.finditer(r"\b[A-Za-z_]\w*\b", source):
             name = match.group()

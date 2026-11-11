@@ -54,15 +54,15 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSUnionType",
+                  "type": "UnionType",
                   "types": [
                     {
-                      "type": "ETSUnionType",
+                      "type": "UnionType",
                       "types": [
                         {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "Object",
@@ -106,9 +106,9 @@
                           }
                         },
                         {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "String",
@@ -152,9 +152,9 @@
                           }
                         },
                         {
-                          "type": "ETSTypeReference",
+                          "type": "TypeReference",
                           "part": {
-                            "type": "ETSTypeReferencePart",
+                            "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
                               "name": "Number",
@@ -212,7 +212,7 @@
                       }
                     },
                     {
-                      "type": "ETSUndefinedType",
+                      "type": "UndefinedType",
                       "loc": {
                         "start": {
                           "line": 18,
@@ -363,20 +363,20 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "field",
                           "typeAnnotation": {
-                            "type": "ETSUnionType",
+                            "type": "UnionType",
                             "types": [
                               {
-                                "type": "ETSUnionType",
+                                "type": "UnionType",
                                 "types": [
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "Object",
@@ -420,9 +420,9 @@
                                     }
                                   },
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "String",
@@ -466,9 +466,9 @@
                                     }
                                   },
                                   {
-                                    "type": "ETSTypeReference",
+                                    "type": "TypeReference",
                                     "part": {
-                                      "type": "ETSTypeReferencePart",
+                                      "type": "TypeReferencePart",
                                       "name": {
                                         "type": "Identifier",
                                         "name": "Number",
@@ -526,7 +526,7 @@
                                 }
                               },
                               {
-                                "type": "ETSUndefinedType",
+                                "type": "UndefinedType",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -587,7 +587,7 @@
                         {
                           "type": "ThrowStatement",
                           "argument": {
-                            "type": "ETSNewClassInstanceExpression",
+                            "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "Identifier",
                               "name": "InvalidStoreAccessError",
@@ -767,9 +767,9 @@
           {
             "type": "TSClassImplements",
             "expression": {
-              "type": "ETSTypeReference",
+              "type": "TypeReference",
               "part": {
-                "type": "ETSTypeReferencePart",
+                "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
                   "name": "I",
@@ -852,12 +852,12 @@
             "optional": true,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSUnionType",
+              "type": "UnionType",
               "types": [
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "Object",
@@ -901,9 +901,9 @@
                   }
                 },
                 {
-                  "type": "ETSTypeReference",
+                  "type": "TypeReference",
                   "part": {
-                    "type": "ETSTypeReferencePart",
+                    "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
                       "name": "String",
@@ -947,7 +947,7 @@
                   }
                 },
                 {
-                  "type": "ETSUndefinedType",
+                  "type": "UndefinedType",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1037,12 +1037,12 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSUnionType",
+                  "type": "UnionType",
                   "types": [
                     {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "Identifier",
                           "name": "Object",
@@ -1086,9 +1086,9 @@
                       }
                     },
                     {
-                      "type": "ETSTypeReference",
+                      "type": "TypeReference",
                       "part": {
-                        "type": "ETSTypeReferencePart",
+                        "type": "TypeReferencePart",
                         "name": {
                           "type": "Identifier",
                           "name": "String",
@@ -1132,7 +1132,7 @@
                       }
                     },
                     {
-                      "type": "ETSUndefinedType",
+                      "type": "UndefinedType",
                       "loc": {
                         "start": {
                           "line": 25,
@@ -1315,17 +1315,17 @@
                     "expression": false,
                     "params": [
                       {
-                        "type": "ETSParameterExpression",
+                        "type": "ParameterExpression",
                         "name": {
                           "type": "Identifier",
                           "name": "o",
                           "typeAnnotation": {
-                            "type": "ETSUnionType",
+                            "type": "UnionType",
                             "types": [
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "Object",
@@ -1369,9 +1369,9 @@
                                 }
                               },
                               {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "String",
@@ -1415,7 +1415,7 @@
                                 }
                               },
                               {
-                                "type": "ETSUndefinedType",
+                                "type": "UndefinedType",
                                 "loc": {
                                   "start": {
                                     "line": 29,

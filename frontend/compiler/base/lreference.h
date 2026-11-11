@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_BASE_JSLREFERENCE_H
-#define ES2PANDA_COMPILER_BASE_JSLREFERENCE_H
+#ifndef ES2PANDA_COMPILER_BASE_LREFERENCE_H
+#define ES2PANDA_COMPILER_BASE_LREFERENCE_H
 
 #include "varbinder/scope.h"
 #include "ir/irnode.h"
@@ -24,7 +24,7 @@ class AstNode;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
-class ETSObjectType;
+class ObjectType;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
@@ -44,10 +44,12 @@ enum class ReferenceKind {
 };
 
 class CodeGen;
-class ETSGen;
+class CodeGen;
 
-class LReference {
+class LReference final {
 public:
+    LReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind, varbinder::ConstScopeFindResult res,
+               bool isDeclaration);
     ~LReference() = default;
     NO_COPY_SEMANTIC(LReference);
     DEFAULT_MOVE_SEMANTIC(LReference);
@@ -87,47 +89,34 @@ public:
         return isDeclaration_;
     }
 
-protected:
+private:
     using LReferenceBase =
         std::tuple<CodeGen *, const ir::AstNode *, ReferenceKind, varbinder::ConstScopeFindResult, bool>;
     static LReferenceBase CreateBase(CodeGen *cg, const ir::AstNode *node, bool isDeclaration);
-
-    explicit LReference(const ir::AstNode *node, ReferenceKind refKind, varbinder::ConstScopeFindResult res,
-                        bool isDeclaration)
-        : node_(node), refKind_(refKind), res_(res), isDeclaration_(isDeclaration)
-    {
-    }
 
 private:
     const ir::AstNode *node_;
     ReferenceKind refKind_;
     varbinder::ConstScopeFindResult res_;
     bool isDeclaration_;
-};
 
-class ETSLReference : public LReference {
 public:
-    ETSLReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind, varbinder::ConstScopeFindResult res,
-                  bool isDeclaration);
-    ~ETSLReference() = default;
-    NO_COPY_SEMANTIC(ETSLReference);
-    NO_MOVE_SEMANTIC(ETSLReference);
-
     void GetValue() const;
     void SetValue() const;
 
-    static ETSLReference Create(CodeGen *const cg, const ir::AstNode *const node, const bool isDeclaration);
+    static LReference Create(CodeGen *const cg, const ir::AstNode *const node, const bool isDeclaration);
     static ReferenceKind ResolveReferenceKind(const varbinder::Variable *variable);
 
 private:
     void SetValueComputed(const ir::MemberExpression *memberExpr) const;
     void SetValueGetterSetter(const ir::MemberExpression *memberExpr) const;
 
-    ETSGen *etsg_;
+    CodeGen *etsg_;
     const checker::Type *staticObjRef_ {};
     VReg baseReg_ {};
     VReg propReg_ {};
 };
+
 }  // namespace ark::es2panda::compiler
 
 #endif

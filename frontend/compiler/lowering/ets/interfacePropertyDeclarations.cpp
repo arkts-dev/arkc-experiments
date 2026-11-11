@@ -13,21 +13,21 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsTypeReferencePart.h"
-#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/ets/typeReference.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/typeNode.h"
 #include "interfacePropertyDeclarations.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -40,8 +40,8 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/etsUnionType.h"
-#include "ir/ets/etsNullishTypes.h"
+#include "ir/ets/unionType.h"
+#include "ir/ets/nullishTypes.h"
 #include "ir/visitor/AstVisitor.h"
 
 namespace ark::es2panda::compiler {
@@ -53,26 +53,26 @@ void InterfacePropertyDeclarationsPhase::TransformOptionalFieldTypeAnnotation(ir
         return;
     }
 
-    if (field->IsETSUnionType()) {
+    if (field->IsUnionType()) {
         bool alreadyHasUndefined = false;
-        auto unionTypes = field->AsETSUnionType()->Types();
+        auto unionTypes = field->AsUnionType()->Types();
         for (const auto &type : unionTypes) {
-            if (type->IsETSUndefinedType()) {
+            if (type->IsUndefinedType()) {
                 alreadyHasUndefined = true;
                 break;
             }
         }
         if (!alreadyHasUndefined) {
-            ArenaVector<ir::TypeNode *> types(field->AsETSUnionType()->Types(), Context()->Allocator()->Adapter());
-            types.push_back(Context()->AllocNode<ir::ETSUndefinedType>(Context()->Allocator()));
-            auto *const unionType = Context()->AllocNode<ir::ETSUnionType>(std::move(types), Context()->Allocator());
+            ArenaVector<ir::TypeNode *> types(field->AsUnionType()->Types(), Context()->Allocator()->Adapter());
+            types.push_back(Context()->AllocNode<ir::UndefinedType>(Context()->Allocator()));
+            auto *const unionType = Context()->AllocNode<ir::UnionType>(std::move(types), Context()->Allocator());
             field->SetTypeAnnotation(unionType);
         }
     } else {
         ArenaVector<ir::TypeNode *> types(Context()->Allocator()->Adapter());
         types.push_back(field->TypeAnnotation());
-        types.push_back(Context()->AllocNode<ir::ETSUndefinedType>(Context()->Allocator()));
-        auto *const unionType = Context()->AllocNode<ir::ETSUnionType>(std::move(types), Context()->Allocator());
+        types.push_back(Context()->AllocNode<ir::UndefinedType>(Context()->Allocator()));
+        auto *const unionType = Context()->AllocNode<ir::UnionType>(std::move(types), Context()->Allocator());
         field->SetTypeAnnotation(unionType);
         unionType->SetParent(field);
     }
@@ -88,7 +88,7 @@ ir::FunctionSignature InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
 {
     TransformOptionalFieldTypeAnnotation(field, true);
     ArenaVector<ir::Expression *> params(Context()->Allocator()->Adapter());
-    auto *varbinder = Context()->parserProgram->VarBinder()->AsETSBinder();
+    auto *varbinder = Context()->parserProgram->Binder();
 
     if (isSetter) {
         auto paramIdent = field->Key()->AsIdentifier()->Clone(Context()->Allocator(), nullptr);
@@ -98,10 +98,10 @@ ir::FunctionSignature InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
 
         ClearTypesVariablesAndScopes(paramIdent);
         auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, paramScope);
-        InitScopesPhaseETS::RunExternalNode(paramIdent, varbinder);
+        ScopesInitPhase::RunExternalNode(paramIdent, varbinder);
 
         auto *const paramExpression =
-            Context()->AllocNode<ir::ETSParameterExpression>(paramIdent, false, Context()->Allocator());
+            Context()->AllocNode<ir::ParameterExpression>(paramIdent, false, Context()->Allocator());
         ES2PANDA_ASSERT(paramExpression != nullptr);
         paramExpression->SetRange(paramIdent->Range());
         auto [paramVar, node] = paramScope->AddParamDecl(Context()->Allocator(), varbinder, paramExpression);
@@ -168,7 +168,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
 {
     auto ctx = Context();
     auto classScope = NearestScope(field);
-    auto *varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
+    auto *varbinder = ctx->parserProgram->Binder();
     auto *paramScope = ctx->Allocator()->New<varbinder::FunctionParamScope>(ctx->Allocator(), classScope);
     auto *functionScope = ctx->Allocator()->New<varbinder::FunctionScope>(ctx->Allocator(), paramScope);
     ES2PANDA_ASSERT(functionScope != nullptr);
@@ -184,7 +184,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
     auto *func = ctx->AllocNode<ir::ScriptFunction>(
         ctx->Allocator(),
         ir::ScriptFunction::ScriptFunctionData {
-            ctx->GetChecker()->AsETSChecker()->CreateGetterOrSetterBodyForOptional(isSetter, isOptional && !isDeclare),
+            ctx->GetChecker()->CreateGetterOrSetterBodyForOptional(isSetter, isOptional && !isDeclare),
             std::move(signature), scriptFunctionFlags, flags});
 
     func->SetRange(field->Range());
@@ -192,7 +192,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
     // Since optional prop has default body, need to set scope.
     if (isOptional && !isDeclare) {
         auto funcCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, classScope);
-        InitScopesPhaseETS::RunExternalNode(func, varbinder);
+        ScopesInitPhase::RunExternalNode(func, varbinder);
     } else {
         func->SetScope(functionScope);
     }
@@ -204,7 +204,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
     auto const &name = field->Key()->AsIdentifier()->Name();
     auto methodIdent = Context()->AllocNode<ir::Identifier>(name, Context()->Allocator());
     auto *decl = Context()->Allocator()->New<varbinder::VarDecl>(name);
-    auto var = functionScope->AddDecl(Context()->Allocator(), decl, ScriptExtension::ETS);
+    auto var = functionScope->AddDecl(Context()->Allocator(), decl);
     ES2PANDA_ASSERT(var != nullptr);
     methodIdent->SetVariable(var);
     methodIdent->SetRange(field->Key()->Range());
@@ -216,7 +216,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
         ArenaVector<ir::AnnotationUsage *> functionAnnotations(Context()->Allocator()->Adapter());
         for (auto *annotationUsage : field->Annotations()) {
             auto annoClone = annotationUsage->Clone(Context()->Allocator(), method)->AsAnnotationUsage();
-            InitScopesPhaseETS::RunExternalNode(annoClone, varbinder);
+            ScopesInitPhase::RunExternalNode(annoClone, varbinder);
             functionAnnotations.emplace_back(annoClone);
         }
         method->Function()->SetAnnotations(std::move(functionAnnotations));
@@ -232,7 +232,7 @@ void InterfacePropertyDeclarationsPhase::CollectPropertiesAndSuperInterfaces(ir:
     GetPropCollector().SetInterfaceId(interfaceDecl->Id()->ToString());
     GetPropCollector().InitInterfacePropertyMap();
     for (const auto &superInterface : interfaceDecl->Extends()) {
-        std::string superId = superInterface->Expr()->AsETSTypeReference()->Part()->Name()->ToString();
+        std::string superId = superInterface->Expr()->AsTypeReference()->Part()->Name()->ToString();
         if (!GetPropCollector().IsParentExists(GetPropCollector().GetInterfaceId())) {
             GetPropCollector().InitInterfaceParentMap();
         }
@@ -300,7 +300,7 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
         auto name = getter->Key()->AsIdentifier()->Name();
 
         auto *decl = Context()->Allocator()->New<varbinder::FunctionDecl>(Context()->Allocator(), name, getter);
-        auto *variable = methodScope->AddDecl(Context()->Allocator(), decl, ScriptExtension::ETS);
+        auto *variable = methodScope->AddDecl(Context()->Allocator(), decl);
 
         if (variable == nullptr) {
             auto prevDecl = methodScope->FindDecl(name);
@@ -362,8 +362,8 @@ void InterfacePropertyDeclarationsPhase::UpdateClassProperties(ir::ClassDefiniti
     GetPropCollector().InitVisitedInterfaces();
     for (const auto &implement : klass->Implements()) {
         std::string interId = implement->Expr()->IsOpaqueTypeNode()
-                                  ? implement->Expr()->TsType()->AsETSObjectType()->Name().Mutf8()
-                                  : implement->Expr()->AsETSTypeReference()->Part()->Name()->ToString();
+                                  ? implement->Expr()->TsType()->AsObjectType()->Name().Mutf8()
+                                  : implement->Expr()->AsTypeReference()->Part()->Name()->ToString();
         CollectSuperInterfaceProperties(implInterfaceProperties, interId);
     }
 

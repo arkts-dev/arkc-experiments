@@ -38,10 +38,8 @@ check_option_help_otput(opt_level "--opt-level 7" "out of range parameter value 
 check_option_help_otput(version "--version" "Es2panda Version")
 check_option_help_otput(version_build "--version" "Build date:")
 check_option_help_otput(version_hash "--version" "Last commit hash")
-if(PANDA_WITH_ETS)
     check_option_help_otput(list_phases "--list-phases" "Available phases:")
     check_option_help_otput(warn_error_path "${CMAKE_CURRENT_SOURCE_DIR}/../ast/compiler/ets/ambient_function.ets --output a.abc --ets-warnings:base-path=${CMAKE_CURRENT_SOURCE_DIR}" "../ast/compiler/ets/ambient_function.ets")
-endif()
 
 # Exercise the retained language and both explicit/inferred retired-language inputs.
 add_custom_target(es2panda-language-profile-test

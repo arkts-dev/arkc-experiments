@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class GenericBridgesPhase : public PhaseForProgramsToBeEmitted {
+class GenericBridgesPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
@@ -30,21 +30,21 @@ public:
     bool PerformForProgram(parser::Program *program) override;
 
 private:
-    struct Substitutions {
+    struct Substitutions final {
         checker::Substitution derivedSubstitutions {};
         checker::Substitution baseConstraints {};
         checker::Substitution derivedConstraints {};
     };
 
     void ProcessClassWithGenericSupertype(const ir::ClassDefinition *classDefinition,
-                                          const checker::ETSObjectType *superType,
+                                          const checker::ObjectType *superType,
                                           const ArenaVector<checker::Type *> &typeParameters) const;
 
     ir::ClassDefinition *ProcessClassDefinition(ir::ClassDefinition *classDefinition) const;
 
     void ProcessInterfaces(ir::ClassDefinition *classDefinition) const;
 
-    Substitutions GetSubstitutions(checker::ETSObjectType const *const objectType,
+    Substitutions GetSubstitutions(checker::ObjectType const *const objectType,
                                    ArenaVector<checker::Type *> const &typeParameters) const;
 
     void CreateGenericBridges(ir::ClassDefinition const *classDefinition, Substitutions &substitutions,

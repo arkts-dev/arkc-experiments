@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class InsertOptionalParametersAnnotation : public PhaseForSourcePrograms {
+class InsertOptionalParametersAnnotation final : public PhaseForSourcePrograms {
 public:
     std::string_view Name() const override
     {

@@ -21,7 +21,7 @@
 namespace ark::es2panda::ir {
 class Expression;
 
-class ClassStaticBlock : public ClassElement {
+class ClassStaticBlock final : public ClassElement {
 public:
     explicit ClassStaticBlock(Expression *value, [[maybe_unused]] ArenaAllocator *allocator)
         : ClassElement(AstNodeType::CLASS_STATIC_BLOCK, nullptr, value, ModifierFlags::NONE, allocator, false)
@@ -42,8 +42,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

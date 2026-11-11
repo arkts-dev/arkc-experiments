@@ -222,7 +222,7 @@ void RegAllocator::AdjustInsRegWhenHasSpill()
 }
 
 // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-class DstRegSpillInfo {
+class DstRegSpillInfo final {
 public:
     VReg vd;
     VReg vs;

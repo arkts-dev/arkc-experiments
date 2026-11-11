@@ -18,7 +18,7 @@
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "overloadMappingLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
@@ -32,7 +32,7 @@ std::string_view OverloadMappingLowering::Name() const
 
 static ir::CallExpression *MethodMapping(public_lib::Context *ctx, ir::CallExpression *callExpression)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
 
     auto *signature = callExpression->Signature();
@@ -49,8 +49,7 @@ static ir::CallExpression *MethodMapping(public_lib::Context *ctx, ir::CallExpre
     varbinder::LocalVariable *syntheticVariable = allocator->New<varbinder::LocalVariable>(
         varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD);
     ident->SetVariable(syntheticVariable);
-    checker::ETSFunctionType *funcType =
-        checker->CreateETSMethodType(methodDef->Id()->Name(), {{}, allocator->Adapter()});
+    checker::FunctionType *funcType = checker->CreateMethodType(methodDef->Id()->Name(), {{}, allocator->Adapter()});
     funcType->AddCallSignature(signature);
     syntheticVariable->SetTsType(funcType);
 

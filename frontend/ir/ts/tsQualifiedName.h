@@ -20,8 +20,8 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::ir {
-class TSQualifiedName : public Expression {
-    struct Tag {};
+class TSQualifiedName final : public Expression {
+    struct Tag final {};
 
 public:
     TSQualifiedName() = delete;
@@ -64,8 +64,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     std::string ToString() const override
     {

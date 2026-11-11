@@ -77,7 +77,7 @@ public:
     void HandleNode(ir::AstNode * /*node*/) final {}
 };
 
-class AbortAstVisitor : public detail::DefaultBehaviourAstVisitor {
+class AbortAstVisitor final : public detail::DefaultBehaviourAstVisitor {
 public:
     AbortAstVisitor() = default;
 

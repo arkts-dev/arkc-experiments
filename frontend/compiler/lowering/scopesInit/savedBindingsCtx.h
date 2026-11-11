@@ -16,13 +16,13 @@
 #ifndef ES2PANDA_COMPILER_CORE_SAVED_BINDINGS_CTX_H
 #define ES2PANDA_COMPILER_CORE_SAVED_BINDINGS_CTX_H
 
-#include "varbinder/varbinder.h"
+#include "varbinder/binder.h"
 #include "ir/module/importDeclaration.h"
 
 namespace ark::es2panda::compiler {
 class SavedBindingsContext {
 public:
-    explicit SavedBindingsContext(varbinder::VarBinder *varbinder)
+    explicit SavedBindingsContext(varbinder::Binder *varbinder)
         : varbinder_(varbinder), savedBindings_(varbinder_->GetScope()->Bindings())
     {
     }
@@ -36,7 +36,7 @@ protected:
         return varbinder_->Allocator();
     }
 
-    varbinder::VarBinder *VarBinder() const
+    varbinder::Binder *Binder() const
     {
         return varbinder_;
     }
@@ -47,24 +47,23 @@ protected:
     }
 
 private:
-    varbinder::VarBinder *varbinder_;
+    varbinder::Binder *varbinder_;
     varbinder::Scope::VariableMap savedBindings_;
 };
 
-class ExportDeclarationContext : public SavedBindingsContext {
+class ExportDeclarationContext final : public SavedBindingsContext {
 public:
-    explicit ExportDeclarationContext(varbinder::VarBinder *varbinder) : SavedBindingsContext(varbinder) {}
+    explicit ExportDeclarationContext(varbinder::Binder *varbinder) : SavedBindingsContext(varbinder) {}
     NO_COPY_SEMANTIC(ExportDeclarationContext);
     NO_MOVE_SEMANTIC(ExportDeclarationContext);
     ~ExportDeclarationContext() = default;
 
     void BindExportDecl(ir::AstNode *exportDecl);
-
 };
 
-class ImportDeclarationContext : public SavedBindingsContext {
+class ImportDeclarationContext final : public SavedBindingsContext {
 public:
-    explicit ImportDeclarationContext(varbinder::VarBinder *varbinder) : SavedBindingsContext(varbinder) {}
+    explicit ImportDeclarationContext(varbinder::Binder *varbinder) : SavedBindingsContext(varbinder) {}
 
     NO_COPY_SEMANTIC(ImportDeclarationContext);
     NO_MOVE_SEMANTIC(ImportDeclarationContext);

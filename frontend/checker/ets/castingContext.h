@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_CASTING_CONTEXT_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_CASTING_CONTEXT_H
+#ifndef ES2PANDA_COMPILER_CHECKER_CASTING_CONTEXT_H
+#define ES2PANDA_COMPILER_CHECKER_CASTING_CONTEXT_H
 
 #include "checker/types/typeRelation.h"
 
 namespace ark::es2panda::checker {
-class CastingContext {
+class CastingContext final {
 public:
     // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
-    struct ConstructorData {
+    struct ConstructorData final {
         ir::Expression *node;
         checker::Type *source;
         checker::Type *target;

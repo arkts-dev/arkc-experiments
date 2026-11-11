@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "type.h"
 
 #include "varbinder/declaration.h"
@@ -99,8 +99,7 @@ enum class SignatureFlags : uint32_t {
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::SignatureFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::checker::SignatureFlags> final : std::true_type {};
 
 namespace ark::es2panda::checker {
 
@@ -171,7 +170,7 @@ public:
         returnType_ = type;
     }
 
-    void SetOwner(ETSObjectType *owner) noexcept
+    void SetOwner(ObjectType *owner) noexcept
     {
         ownerObj_ = owner;
     }
@@ -203,12 +202,12 @@ public:
         internalName_ = internalName;
     }
 
-    [[nodiscard]] ETSObjectType *Owner()
+    [[nodiscard]] ObjectType *Owner()
     {
         return ownerObj_;
     }
 
-    [[nodiscard]] const ETSObjectType *Owner() const noexcept
+    [[nodiscard]] const ObjectType *Owner() const noexcept
     {
         return ownerObj_;
     }
@@ -300,8 +299,8 @@ public:
     void IsSubtypeOf(TypeRelation *relation, Signature const *super) const;
     void IsCoveredBy(TypeRelation *relation, Signature *super);
     void AssignmentTarget(TypeRelation *relation, Signature *source);
-    [[nodiscard]] Signature *ToArrowSignature(ETSChecker *checker);
-    friend class ETSExtensionFuncHelperType;
+    [[nodiscard]] Signature *ToArrowSignature(Checker *checker);
+    friend class ExtensionFuncHelperType;
 
 private:
     Signature *CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType);
@@ -311,7 +310,7 @@ private:
     EPtr<ir::ScriptFunction> const func_ {};
     SignatureFlags flags_ {SignatureFlags::NO_OPTS};
     util::StringView internalName_ {};
-    EPtr<ETSObjectType> ownerObj_ {};
+    EPtr<ObjectType> ownerObj_ {};
     EPtr<varbinder::Variable> ownerVar_ {};
 };
 }  // namespace ark::es2panda::checker

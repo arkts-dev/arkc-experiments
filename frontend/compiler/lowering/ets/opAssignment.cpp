@@ -27,9 +27,9 @@
 #include "ir/expressions/updateExpression.h"
 #include "opAssignment.h"
 
-#include "parser/ETSparser.h"
-#include "varbinder/ETSBinder.h"
-#include "checker/ETSchecker.h"
+#include "parser/parser.h"
+#include "varbinder/binder.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/opaqueTypeNode.h"
@@ -45,7 +45,7 @@ namespace ark::es2panda::compiler {
 
 static constexpr size_t TEMP_VARIABLE_PAIR_INDEX_INCREMENT = 2;
 
-struct Conversion {
+struct Conversion final {
     lexer::TokenType from;
     lexer::TokenType to;
 };
@@ -81,10 +81,10 @@ static lexer::TokenType CombinedOpToOp(const lexer::TokenType combinedOp)
     ES2PANDA_UNREACHABLE();
 }
 
-static ir::OpaqueTypeNode *CreateProxyTypeNode(checker::ETSChecker *checker, ir::Expression *expr)
+static ir::OpaqueTypeNode *CreateProxyTypeNode(checker::Checker *checker, ir::Expression *expr)
 {
     auto *lcType = expr->TsType();
-    if (checker->IsExtensionETSFunctionType(lcType) && expr->IsMemberExpression() &&
+    if (checker->IsExtensionFunctionType(lcType) && expr->IsMemberExpression() &&
         expr->AsMemberExpression()->HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR)) {
         lcType = expr->AsMemberExpression()->ExtensionAccessorType();
     }
@@ -188,11 +188,11 @@ static std::tuple<std::string, std::vector<ir::Expression *>> GenerateStringForA
     return {retStr, retVec};
 }
 
-static std::string GetCastString(checker::ETSChecker *checker, ir::Expression *expr, std::vector<ir::Expression *> &vec,
+static std::string GetCastString(checker::Checker *checker, ir::Expression *expr, std::vector<ir::Expression *> &vec,
                                  size_t placeholderOffset = 0)
 {
     auto type = expr->TsType();
-    if (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive()) {
+    if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
         return ".to" + type->ToString() + "()";
     }
 
@@ -204,7 +204,7 @@ static std::string GetCastString(checker::ETSChecker *checker, ir::Expression *e
 static std::string GetCastString(ir::Expression *expr)
 {
     auto type = expr->TsType();
-    if (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive()) {
+    if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
         return ".to" + type->ToString() + "()";
     }
     return "";
@@ -259,7 +259,7 @@ static void ReplaceExpressionInMember(ir::MemberExpression *expr, ir::Expression
 }
 
 static ir::Expression *GenerateElementAccessLowering(const lexer::TokenType opEqual, ir::MemberExpression *expr,
-                                                     checker::ETSChecker *const checker, parser::ETSParser *parser,
+                                                     checker::Checker *const checker, parser::Parser *parser,
                                                      ir::Expression *additionalAssignmentExpression)
 {
     auto *allocator = checker->Allocator();
@@ -293,7 +293,7 @@ static ir::Expression *GenerateElementAccessLowering(const lexer::TokenType opEq
 }
 
 static ir::Expression *GeneratePropertyAccessLowering(const lexer::TokenType opEqual, ir::MemberExpression *expr,
-                                                      checker::ETSChecker *const checker, parser::ETSParser *parser,
+                                                      checker::Checker *const checker, parser::Parser *parser,
                                                       ir::Expression *additionalAssignmentExpression)
 {
     auto *allocator = checker->Allocator();
@@ -320,8 +320,8 @@ static ir::Expression *GeneratePropertyAccessLowering(const lexer::TokenType opE
 
 static ir::Expression *GenerateLoweredResultForLoweredAssignment(const lexer::TokenType opEqual,
                                                                  ir::MemberExpression *expr,
-                                                                 checker::ETSChecker *const checker,
-                                                                 parser::ETSParser *parser,
+                                                                 checker::Checker *const checker,
+                                                                 parser::Parser *parser,
                                                                  ir::Expression *additionalAssignmentExpression)
 {
     // Generated a formatString for the new lowered assignment expression
@@ -340,8 +340,8 @@ static ir::Expression *GenerateLoweredResultForLoweredAssignment(const lexer::To
 static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir::AssignmentExpression *assignment)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     const auto opEqual = assignment->OperatorType();
     ES2PANDA_ASSERT(opEqual != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
@@ -373,7 +373,7 @@ static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir:
 
 static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentExpression *assignment)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     auto *loweringResult = ConstructOpAssignmentResult(ctx, assignment);
 
@@ -390,9 +390,9 @@ static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentE
 
     auto *const scope = NearestScope(assignment);
 
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
-    InitScopesPhaseETS::RunExternalNode(loweringResult, ctx->parserProgram->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
+    ScopesInitPhase::RunExternalNode(loweringResult, ctx->parserProgram->Binder());
+    checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
 
     checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY,
                                       util::Helpers::GetContainingObjectType(assignment)};
@@ -402,7 +402,7 @@ static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentE
     return loweringResult;
 }
 
-struct ArgumentInfo {
+struct ArgumentInfo final {
     std::string newAssignmentStatements {};
     ir::Identifier *id1 = nullptr;
     ir::Expression *id2 = nullptr;
@@ -451,13 +451,13 @@ static void ParseArgument(public_lib::Context *ctx, ir::Expression *argument, Ar
 static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::UpdateExpression *upd)
 {
     auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser->AsETSParser();
+    auto *parser = ctx->parser;
     auto *argument = upd->Argument();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
     ArgumentInfo argInfo {};
-    argInfo.objType = checker->GlobalETSUndefinedType();
-    argInfo.propType = checker->GlobalETSUndefinedType();
+    argInfo.objType = checker->GlobalUndefinedType();
+    argInfo.propType = checker->GlobalUndefinedType();
     argInfo.id3 = Gensym(allocator);
 
     // Parse ArkTS code string and create the corresponding AST node(s)
@@ -466,7 +466,7 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
     ParseArgument(ctx, argument, argInfo);
     std::string opSign = lexer::TokenToString(CombinedOpToOp(upd->OperatorType()));
 
-    std::string suffix = argument->TsType()->IsETSBigIntType() ? "n" : "";
+    std::string suffix = argument->TsType()->IsBigIntType() ? "n" : "";
 
     // NOLINTBEGIN(readability-magic-numbers)
     if (upd->IsPrefix()) {
@@ -502,9 +502,9 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
 
     ir::Expression *loweringResult = ConstructUpdateResult(ctx, upd);
 
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
 
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
     checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY,
                                       util::Helpers::GetContainingObjectType(upd)};
     checker::ScopeContext sc {checker, scope};
@@ -520,10 +520,9 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
         },
         "");
 
-    InitScopesPhaseETS::RunExternalNode(loweringResult, checker->VarBinder());
+    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
 
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScopeWithContext(loweringResult,
-                                                                              NearestScope(loweringResult));
+    checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, NearestScope(loweringResult));
     loweringResult->Check(checker);
     return loweringResult;
 }

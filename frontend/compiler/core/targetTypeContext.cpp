@@ -15,10 +15,10 @@
 
 #include "targetTypeContext.h"
 
-#include "compiler/core/ETSGen.h"
+#include "compiler/core/codeGen.h"
 
 namespace ark::es2panda::compiler {
-TargetTypeContext::TargetTypeContext(ETSGen *etsg, const checker::Type *targetType)
+TargetTypeContext::TargetTypeContext(CodeGen *etsg, const checker::Type *targetType)
     : etsg_(etsg), prev_(etsg->targetType_)
 {
     etsg->targetType_ = targetType;

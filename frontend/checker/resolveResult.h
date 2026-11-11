@@ -24,7 +24,7 @@ enum class ResolvedKind {
     EXTENSION_ACCESSOR,
 };
 
-class ResolveResult {
+class ResolveResult final {
 public:
     explicit ResolveResult(varbinder::Variable *v, ResolvedKind kind) : variable_(v), kind_(kind) {}
 

@@ -18,7 +18,7 @@
 
 #include "libarkbase/macros.h"
 #include "parser/program/program.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "public/public.h"
 #include "phase_id.h"
 
@@ -105,7 +105,7 @@ class PhaseForSelectedPrograms : public Phase {
 };
 
 template <util::ModuleKind... PROGRAM_KINDS_TO_VISIT>
-struct ProgramsByKindSelector {
+struct ProgramsByKindSelector final {
     template <typename CB>
     static bool Apply(public_lib::Context *context, const CB &cb)
     {
@@ -134,7 +134,7 @@ struct ProgramsByKindSelector {
 };
 
 // A helper for phases relying on "stdlib" and "simultaneous" compilation modes
-struct ProgramsToBeEmittedSelector {
+struct ProgramsToBeEmittedSelector final {
     template <typename CB>
     static bool Apply(public_lib::Context *context, const CB &cb)
     {
@@ -164,7 +164,7 @@ struct ProgramsToBeEmittedSelector {
                 // NOTE(mshimenkov): Since some lowerings may create new class/interface decls and add them to the
                 // program, the right program and corresponding data structures should be set
                 auto *checker = context->GetChecker();
-                auto *binder = context->parserProgram->VarBinder()->AsETSBinder();
+                auto *binder = context->parserProgram->Binder();
                 varbinder::RecordTableContext recordTableCtx(binder, extProg);
                 if (binder->TopScope() == nullptr) {
                     // Phases before InitScopesPhase, there are no scopes yet
@@ -188,7 +188,7 @@ using PhaseForSourcePrograms = PhaseForSelectedPrograms<
     ProgramsByKindSelector<util::ModuleKind::PACKAGE, util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL>>;
 using PhaseForAllPrograms = PhaseForSelectedPrograms<
     ProgramsByKindSelector<util::ModuleKind::PACKAGE, util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL,
-                           util::ModuleKind::ETSCACHE_DECL, util::ModuleKind::METADATA_DECL>>;
+                           util::ModuleKind::CACHE_DECL, util::ModuleKind::METADATA_DECL>>;
 
 using PhaseForProgramsToBeEmitted = PhaseForSelectedPrograms<ProgramsToBeEmittedSelector>;
 
@@ -197,16 +197,15 @@ using PhaseForProgramsWithBodies =
 
 using PhaseForMetadataBasedPrograms = PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::METADATA_DECL>>;
 
-class PhaseManager {
+class PhaseManager final {
 public:
-    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}
+    explicit PhaseManager(ArenaAllocator *allocator) : allocator_ {allocator}
     {
         InitializePhases();
         Reset();
     }
 
-    PhaseManager(public_lib::Context *context, ScriptExtension ext, ArenaAllocator *allocator)
-        : PhaseManager(ext, allocator)
+    PhaseManager(public_lib::Context *context, ArenaAllocator *allocator) : PhaseManager(allocator)
     {
         context_ = context;
     }
@@ -261,7 +260,7 @@ public:
 
     bool IsInitialized() const
     {
-        return allocator_ != nullptr && ext_ != ScriptExtension::INVALID;
+        return allocator_ != nullptr;
     }
 
     void Reset();
@@ -323,7 +322,7 @@ private:
 
     ArenaAllocator *allocator_ {nullptr};
     public_lib::Context *context_ {nullptr};
-    ScriptExtension ext_ {ScriptExtension::INVALID};
+
     std::vector<Phase *> phases_;
 };
 

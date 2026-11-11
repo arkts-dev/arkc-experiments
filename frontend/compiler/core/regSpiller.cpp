@@ -61,13 +61,13 @@ std::uint32_t &RegSpiller::SpillIndex() noexcept
     return spillIndex_;
 }
 
-RegScope StaticRegSpiller::Start(CodeGen &cg)
+RegScope RegSpiller::Start(CodeGen &cg)
 {
     SetCodeGen(cg);
     return RegScope {&cg};
 }
 
-RegSpiller::SpillInfo StaticRegSpiller::Restore()
+RegSpiller::SpillInfo RegSpiller::Restore()
 {
     ES2PANDA_ASSERT(spills_.size() <= VReg::REG_START);
     ES2PANDA_ASSERT(!spills_.empty());
@@ -76,12 +76,12 @@ RegSpiller::SpillInfo StaticRegSpiller::Restore()
     return last;
 }
 
-bool StaticRegSpiller::Restored() const
+bool RegSpiller::Restored() const
 {
     return spills_.empty();
 }
 
-IRNode *StaticRegSpiller::MoveReg(const ir::AstNode *const node, const VReg vd, const VReg vs, const bool spillMov)
+IRNode *RegSpiller::MoveReg(const ir::AstNode *const node, const VReg vd, const VReg vs, const bool spillMov)
 {
     if (vd == vs) {
         return nullptr;
@@ -100,7 +100,7 @@ IRNode *StaticRegSpiller::MoveReg(const ir::AstNode *const node, const VReg vd, 
     return GetCodeGen()->AllocMov(node, vd, vs);
 }
 
-void StaticRegSpiller::Finalize() noexcept
+void RegSpiller::Finalize() noexcept
 {
     SpillIndex() = 0;
 }

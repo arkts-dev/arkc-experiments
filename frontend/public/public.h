@@ -22,9 +22,9 @@
 #include "assembler/assembly-program.h"
 #include "libarkbase/mem/arena_allocator.h"
 
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/compileQueue.h"
 
@@ -40,17 +40,17 @@ PhaseManager *GetPhaseManager();
 
 namespace ark::es2panda::public_lib {
 
-struct ConfigImpl {
+struct ConfigImpl final {
     const util::Options *options = nullptr;
     util::DiagnosticEngine *diagnosticEngine = nullptr;
     std::list<diagnostic::DiagnosticKind> diagnosticKindStorage;
 };
 
 using ComputedAbstracts =
-    ArenaUnorderedMap<checker::ETSObjectType *,
-                      std::pair<ArenaVector<checker::ETSFunctionType *>, ArenaUnorderedSet<checker::ETSObjectType *>>>;
+    ArenaUnorderedMap<checker::ObjectType *,
+                      std::pair<ArenaVector<checker::FunctionType *>, ArenaUnorderedSet<checker::ObjectType *>>>;
 
-struct Context {
+struct Context final {
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     using CodeGenCb =
         std::function<void(public_lib::Context *context, varbinder::FunctionScope *, compiler::ProgramElement *)>;
@@ -63,7 +63,6 @@ struct Context {
     template <typename T, typename... Args>
     T *AllocNode(Args &&...args)
     {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
@@ -111,10 +110,10 @@ struct Context {
     // Should be renamed or revised completely (taking into account "simultaneous" mode):
     ark::es2panda::parser::Program *parserProgram = nullptr;
 
-    parser::ParserImpl *parser = nullptr;
+    parser::Parser *parser = nullptr;
     compiler::Emitter *emitter = nullptr;
 
-    // NOTE(mshimenkov): In case of using ETSEmitter and building in simultaneous incremental mode
+    // NOTE(mshimenkov): In case of using Emitter and building in simultaneous incremental mode
     // This map will contain more than one entry
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> output = {};
 

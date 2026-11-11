@@ -15,14 +15,14 @@
 
 #include "lexer.h"
 
-#include "lexer/keywordsBase.h"
+#include "generated/keywords.h"
 
 namespace ark::es2panda::lexer {
 constexpr int32_t QUOTE_PAIR_MODULO = 2;
 LexerPosition::LexerPosition(const util::StringView &source) : iterator_(source) {}
 
 Lexer::Lexer(const parser::ParserContext *parserContext, std::string_view sourceCode,
-             util::DiagnosticEngine &diagnosticEngine, bool startLexer)
+             util::DiagnosticEngine &diagnosticEngine)
     : allocator_(parserContext->GetProgram()->Allocator()),
       parserContext_(parserContext),
       source_(sourceCode),
@@ -32,9 +32,7 @@ Lexer::Lexer(const parser::ParserContext *parserContext, std::string_view source
     // It is necessary to set the position of the first token manually, because by default it is filled with an empty
     // value
     pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, parserContext_->GetProgram()};
-    if (startLexer) {
-        SkipWhiteSpaces();
-    }
+    SkipWhiteSpaces();
 }
 
 char32_t Lexer::ScanUnicodeEscapeSequence()
@@ -235,7 +233,7 @@ void Lexer::LogError(const diagnostic::DiagnosticKind &diagnostic,
     LogError(diagnostic, diagnosticParams, GetToken().Start());
 }
 
-void Lexer::CheckNumberLiteralEnd()
+void Lexer::CheckNumberLiteralEndImpl()
 {
     if (Iterator().Peek() == LEX_CHAR_LOWERCASE_N) {
         GetToken().flags_ |= TokenFlags::NUMBER_BIGINT;
@@ -249,16 +247,6 @@ void Lexer::CheckNumberLiteralEnd()
     if (IsDecimalDigit(nextCp)) {
         LogError(diagnostic::INVALID_NUMERIC_LIT);
         return;
-    }
-    CheckNumberLiteralEndForIdentifier();
-}
-
-void Lexer::CheckNumberLiteralEndForIdentifier()
-{
-    // This check is needed only in Ecmascript
-    const auto nextCp = Iterator().PeekCp();
-    if (KeywordsUtil::IsIdentifierStart(nextCp)) {
-        LogError(diagnostic::INVALID_NUMERIC_LIT);
     }
 }
 
@@ -302,20 +290,6 @@ void Lexer::ScanDecimalNumbers()
                 return;
             }
         }
-    }
-}
-
-void Lexer::ConvertNumber([[maybe_unused]] NumberFlags flags)
-{
-    ConversionResult res;
-    const long double temp = StrToNumeric(&std::strtold, GetToken().src_.Utf8().data(), res);
-    if (res == ConversionResult::SUCCESS) {
-        GetToken().number_ = Number(GetToken().src_, static_cast<double>(temp));
-    } else if (res == ConversionResult::INVALID_ARGUMENT) {
-        LogError(diagnostic::INVALID_NUM);
-        GetToken().number_ = Number();
-    } else if (res == ConversionResult::OUT_OF_RANGE) {
-        GetToken().number_ = Number(GetToken().src_, std::numeric_limits<double>::infinity());
     }
 }
 
@@ -784,53 +758,6 @@ void Lexer::ScanGreaterThanPunctuator()
     }
 }
 
-void Lexer::ScanEqualsPunctuator()
-{
-    GetToken().type_ = TokenType::PUNCTUATOR_SUBSTITUTION;
-
-    switch (Iterator().Peek()) {
-        case LEX_CHAR_EQUALS: {
-            GetToken().type_ = TokenType::PUNCTUATOR_EQUAL;
-            Iterator().Forward(1);
-
-            if (Iterator().Peek() == LEX_CHAR_EQUALS) {
-                GetToken().type_ = TokenType::PUNCTUATOR_STRICT_EQUAL;
-                Iterator().Forward(1);
-            }
-            break;
-        }
-        case LEX_CHAR_GREATER_THAN: {
-            GetToken().type_ = TokenType::PUNCTUATOR_ARROW;
-            Iterator().Forward(1);
-            break;
-        }
-        default: {
-            break;
-        }
-    }
-}
-
-void Lexer::ScanExclamationPunctuator()
-{
-    GetToken().type_ = TokenType::PUNCTUATOR_EXCLAMATION_MARK;
-
-    switch (Iterator().Peek()) {
-        case LEX_CHAR_EQUALS: {
-            GetToken().type_ = TokenType::PUNCTUATOR_NOT_EQUAL;
-            Iterator().Forward(1);
-
-            if (Iterator().Peek() == LEX_CHAR_EQUALS) {
-                GetToken().type_ = TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-                Iterator().Forward(1);
-            }
-            break;
-        }
-        default: {
-            break;
-        }
-    }
-}
-
 void Lexer::ScanAmpersandPunctuator()
 {
     GetToken().type_ = TokenType::PUNCTUATOR_BITWISE_AND;
@@ -1213,11 +1140,6 @@ void Lexer::SkipWhiteSpaces()
     }
 }
 
-void Lexer::ScanHashMark()
-{
-    GetToken().type_ = TokenType::PUNCTUATOR_HASH_MARK;
-}
-
 void Lexer::ScanBackTick()
 {
     GetToken().type_ = TokenType::PUNCTUATOR_BACK_TICK;
@@ -1236,7 +1158,7 @@ bool Lexer::ScanDollarPunctuator()
 
 // CC-OFFNXT(huge_method,huge_cyclomatic_complexity,G.FUN.01-CPP) big switch-case, solid logic
 // NOLINTNEXTLINE(readability-function-size)
-void Lexer::NextToken(Keywords *kws)
+void Lexer::ScanToken(Keywords *kws)
 {
     KeywordsUtil &kwu = kws->Util();
 

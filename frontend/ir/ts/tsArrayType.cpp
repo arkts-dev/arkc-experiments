@@ -19,7 +19,7 @@
 #include "ir/typeNode.h"
 #include "tsArrayType.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::ir {
 void TSArrayType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -47,21 +47,21 @@ void TSArrayType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(elementType_);
-    if (elementType_->IsETSUnionType()) {
+    if (elementType_->IsUnionType()) {
         dumper->Add("(");
     }
 
     elementType_->Dump(dumper);
 
-    if (elementType_->IsETSUnionType()) {
+    if (elementType_->IsUnionType()) {
         dumper->Add(")");
     }
     dumper->Add("[]");
 }
 
-checker::Type *TSArrayType::GetType(checker::ETSChecker *checker)
+checker::Type *TSArrayType::GetType(checker::Checker *checker)
 {
-    checker::Type *type = checker->CreateETSArrayType(elementType_->GetType(checker), false);
+    checker::Type *type = checker->CreateArrayType(elementType_->GetType(checker), false);
     if (IsReadonlyType()) {
         type = checker->GetReadonlyType(type);
     }

@@ -36,13 +36,12 @@ enum class OverloadDeclFlags : std::uint8_t {
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::ir::OverloadDeclFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::ir::OverloadDeclFlags> final : std::true_type {};
 
 }  // namespace enumbitops
 
 namespace ark::es2panda::ir {
-class OverloadDeclaration : public ClassElement {
+class OverloadDeclaration final : public ClassElement {
 public:
     OverloadDeclaration() = delete;
     ~OverloadDeclaration() override = default;
@@ -129,13 +128,10 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
     void DumpModifier(ir::SrcDumper *dumper) const;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
-
-protected:
 
 private:
     ArenaVector<Expression *> overloadedList_;

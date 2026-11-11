@@ -22,18 +22,18 @@
 #include "ir/expressions/arrowFunctionExpression.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 class Signature;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSCompiler;
+class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
 class TSTypeParameterInstantiation;
 
-class CallExpression : public MaybeOptionalExpression {
+class CallExpression final : public MaybeOptionalExpression {
 public:
     CallExpression() = delete;
     ~CallExpression() override = default;
@@ -56,8 +56,8 @@ public:
     explicit CallExpression(CallExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
-    friend class compiler::ETSCompiler;
+    friend class checker::SemanticAnalyzer;
+    friend class compiler::AstCompiler;
 
     const Expression *Callee() const
     {
@@ -158,7 +158,7 @@ public:
         return trailingLambdaInfo_.isTrailingCall;
     }
 
-    bool IsETSConstructorCall() const noexcept
+    bool IsConstructorCall() const noexcept
     {
         return callee_->IsThisExpression() || callee_->IsSuperExpression();
     }
@@ -170,8 +170,6 @@ public:
 
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -186,7 +184,7 @@ public:
     }
 
 private:
-    struct TrailingLambdaInfo {
+    struct TrailingLambdaInfo final {
         EPtr<ir::BlockStatement> block {nullptr};
         bool isTrailingCall {false};
         bool isBlockInNewLine {false};

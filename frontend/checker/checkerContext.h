@@ -38,7 +38,7 @@ class Variable;
 
 namespace ark::es2panda::checker {
 
-class ETSObjectType;
+class ObjectType;
 class Signature;
 class Type;
 class Checker;
@@ -83,8 +83,7 @@ enum class CheckerStatus : uint32_t {
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::CheckerStatus> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::checker::CheckerStatus> final : std::true_type {};
 
 namespace ark::es2panda::checker {
 
@@ -122,12 +121,12 @@ class CheckerContext final {
 public:
     explicit CheckerContext(Checker *checker, CheckerStatus newStatus) : CheckerContext(checker, newStatus, nullptr) {}
 
-    explicit CheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass)
+    explicit CheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass)
         : CheckerContext(checker, newStatus, containingClass, nullptr)
     {
     }
 
-    explicit CheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass,
+    explicit CheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
                             Signature *containingSignature);
 
     CheckerContext() = delete;
@@ -151,9 +150,9 @@ public:
         return status_;
     }
 
-    [[nodiscard]] ETSObjectType *ContainingClass() const noexcept
+    [[nodiscard]] ObjectType *ContainingClass() const noexcept
     {
-        return const_cast<ETSObjectType *>(containingClass_);
+        return const_cast<ObjectType *>(containingClass_);
     }
 
     [[nodiscard]] Signature *ContainingSignature() const noexcept
@@ -176,7 +175,7 @@ public:
         containingSignature_ = containingSignature;
     }
 
-    void SetContainingClass(ETSObjectType *containingClass) noexcept
+    void SetContainingClass(ObjectType *containingClass) noexcept
     {
         containingClass_ = containingClass;
     }
@@ -285,7 +284,7 @@ private:
     CheckerStatus status_;
     CapturedVarsMap capturedVars_;
     SmartCastMap smartCasts_;
-    const ETSObjectType *containingClass_ {nullptr};
+    const ObjectType *containingClass_ {nullptr};
     ir::ArrowFunctionExpression *containingLambda_ {nullptr};
     Signature *containingSignature_ {nullptr};
     varbinder::Variable *containingOverloadDeclaration_ {nullptr};

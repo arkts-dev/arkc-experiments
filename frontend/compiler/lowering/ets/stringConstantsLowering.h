@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class StringConstantsLowering : public PhaseForSourcePrograms {
+class StringConstantsLowering final : public PhaseForSourcePrograms {
 public:
     std::string_view Name() const override
     {

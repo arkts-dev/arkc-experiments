@@ -109,11 +109,6 @@ const checker::Type *CodeGen::GetVRegType(const VReg vreg) const
     return it != typeMap_.end() ? it->second : nullptr;
 }
 
-checker::Type const *CodeGen::TypeForVar(varbinder::Variable const *var) const noexcept
-{
-    return var->TsType();
-}
-
 Label *CodeGen::AllocLabel()
 {
     std::string id = std::string {Label::PREFIX} + std::to_string(labelId_++);
@@ -162,21 +157,13 @@ const util::StringView &CodeGen::FunctionName() const noexcept
     return topScope_->Name();
 }
 
-varbinder::VarBinder *CodeGen::VarBinder() const noexcept
-{
-    return context_->parserProgram->VarBinder();
-}
-
 std::uint32_t CodeGen::AddLiteralBuffer(LiteralBuffer &&buf)
 {
     programElement_->BuffStorage().emplace_back(std::move(buf));
     return literalBufferIdx_++;
 }
 
-void CodeGen::LoadAccumulatorString(const ir::AstNode *node, const util::StringView &str)
-{
-    sa_.Emit<LdaStr>(node, str);
-}
+
 
 void CodeGen::SetLabel([[maybe_unused]] const ir::AstNode *node, Label *label)
 {

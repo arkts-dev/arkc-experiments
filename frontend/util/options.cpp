@@ -116,7 +116,6 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
 
 bool Options::ParseInputOutput()
 {
-
     if (compilationMode_ == CompilationMode::SINGLE_FILE || GetExtension() != ScriptExtension::ETS) {
         std::ifstream inputStream(SourceFileName());
         if (inputStream.fail()) {
@@ -179,7 +178,7 @@ bool Options::Parse(Span<const char *const> args)
     }
 
     if ((WasSetDumpEtsSrcBeforePhases() || WasSetDumpEtsSrcAfterPhases()) && extension_ != ScriptExtension::ETS) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::DUMP_ETS_INVALID_EXT, DiagnosticMessageParams {});
+        diagnosticEngine_.LogDiagnostic(diagnostic::DUMP_INVALID_EXT, DiagnosticMessageParams {});
         return false;
     }
 
@@ -244,15 +243,15 @@ void Options::InitializeWarnings()
     if (WasSetEtsWarningsDiagnosticFormat() && GetEtsWarningsDiagnosticFormat() == "build-system") {
         diagnosticEngine_.SetPrinter(std::make_unique<CustomDiagnosticPrinter>());
     }
-    std::array<bool, ETSWarnings::COUNT> warningSet {};
-    ES2PANDA_ASSERT(ETSWarnings::LAST < ETSWarnings::COUNT);
+    std::array<bool, Warnings::COUNT> warningSet {};
+    ES2PANDA_ASSERT(Warnings::LAST < Warnings::COUNT);
 
     const auto processWarningList = [&warningSet](const auto &list, bool v) {
         static const std::map<std::string_view, std::pair<size_t, size_t>> WARNING_GROUPS {
-            {"subset_aware", {ETSWarnings::SUBSET_AWARE_FIRST, ETSWarnings::SUBSET_AWARE_LAST}},
-            {"subset_unaware", {ETSWarnings::SUBSET_UNAWARE_FIRST, ETSWarnings::SUBSET_UNAWARE_LAST}}};
+            {"subset_aware", {Warnings::SUBSET_AWARE_FIRST, Warnings::SUBSET_AWARE_LAST}},
+            {"subset_unaware", {Warnings::SUBSET_UNAWARE_FIRST, Warnings::SUBSET_UNAWARE_LAST}}};
         const auto setWarningRange = [&warningSet, v](size_t first, size_t last) {
-            ES2PANDA_ASSERT(last < ETSWarnings::COUNT);
+            ES2PANDA_ASSERT(last < Warnings::COUNT);
             for (size_t i = first; i <= last; i++) {
                 warningSet[i] = v;
             }
@@ -263,15 +262,15 @@ void Options::InitializeWarnings()
                 setWarningRange(first, last);
                 continue;
             }
-            ES2PANDA_ASSERT(ets_warnings::FromString(warningOrGroup) != ETSWarnings::INVALID);
+            ES2PANDA_ASSERT(ets_warnings::FromString(warningOrGroup) != Warnings::INVALID);
             warningSet[ets_warnings::FromString(warningOrGroup)] = v;
         }
     };
     processWarningList(GetEtsWarningsEnable(), true);
     processWarningList(GetEtsWarningsDisable(), false);
-    for (size_t i = ETSWarnings::FIRST; i <= ETSWarnings::LAST; i++) {
+    for (size_t i = Warnings::FIRST; i <= Warnings::LAST; i++) {
         if (warningSet[i]) {
-            etsWarningCollection_.emplace_back(static_cast<ETSWarnings>(i));
+            etsWarningCollection_.emplace_back(static_cast<Warnings>(i));
         }
     }
 }
@@ -280,7 +279,7 @@ bool Options::DetermineExtension()
 {
     if (compilationMode_ == CompilationMode::PROJECT) {
         if (WasSetExtension() && gen::Options::GetExtension() != "ets") {
-            diagnosticEngine_.LogDiagnostic(diagnostic::PROJECT_EXT_NOT_ETS, DiagnosticMessageParams {});
+            diagnosticEngine_.LogDiagnostic(diagnostic::PROJECT_EXT_NOT, DiagnosticMessageParams {});
             return false;
         }
         extension_ = ScriptExtension::ETS;

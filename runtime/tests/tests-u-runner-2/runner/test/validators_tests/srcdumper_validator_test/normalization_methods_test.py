@@ -83,10 +83,10 @@ class TestNormalizationMethods(TestCase):
     # ------------------------------------------------------------------
 
     def test_replace_null_literals_etsnulltype(self) -> None:
-        """ETSNullType node is replaced with the unified sentinel value."""
-        ast: dict = {"type": "ETSNullType", "extra": "data"}
+        """NullType node is replaced with the unified sentinel value."""
+        ast: dict = {"type": "NullType", "extra": "data"}
         AstComparator.replace_null_literals(ast)
-        self.assertEqual(ast["type"], "ETSNullType or NullLiteral")
+        self.assertEqual(ast["type"], "NullType or NullLiteral")
         # extra keys should be gone (dict was cleared then re-set)
         self.assertNotIn("extra", ast)
 
@@ -94,7 +94,7 @@ class TestNormalizationMethods(TestCase):
         """NullLiteral node is replaced with the unified sentinel value."""
         ast: dict = {"type": "NullLiteral"}
         AstComparator.replace_null_literals(ast)
-        self.assertEqual(ast["type"], "ETSNullType or NullLiteral")
+        self.assertEqual(ast["type"], "NullType or NullLiteral")
 
     def test_replace_null_literals_nested(self) -> None:
         """replace_null_literals works recursively inside lists and dicts."""
@@ -103,7 +103,7 @@ class TestNormalizationMethods(TestCase):
             "statements": [{"type": "NullLiteral"}],
         }
         AstComparator.replace_null_literals(ast)
-        self.assertEqual(ast["statements"][0]["type"], "ETSNullType or NullLiteral")
+        self.assertEqual(ast["statements"][0]["type"], "NullType or NullLiteral")
 
     # ------------------------------------------------------------------
     # flatten_similar_nested_nodes
@@ -127,7 +127,7 @@ class TestNormalizationMethods(TestCase):
 
     def test_flatten_ets_union_type_nested(self) -> None:
         """Nested ETSUnionType inside ETSUnionType is flattened."""
-        type_a = {"type": "ETSStringType"}
+        type_a = {"type": "StringType"}
         type_b = {"type": "ETSIntType"}
         inner_union = {"type": "ETSUnionType", "types": [type_a]}
         outer_union = {"type": "ETSUnionType", "types": [inner_union, type_b]}
@@ -138,7 +138,7 @@ class TestNormalizationMethods(TestCase):
         union = ast["typeAnnotation"]
         child_types = [t["type"] for t in union["types"]]
         self.assertNotIn("ETSUnionType", child_types)
-        self.assertIn("ETSStringType", child_types)
+        self.assertIn("StringType", child_types)
         self.assertIn("ETSIntType", child_types)
 
     # ------------------------------------------------------------------
@@ -146,26 +146,26 @@ class TestNormalizationMethods(TestCase):
     # ------------------------------------------------------------------
 
     def test_remove_duplicate_undefined_types(self) -> None:
-        """Only one ETSUndefinedType is kept in a list; duplicates are removed."""
+        """Only one UndefinedType is kept in a list; duplicates are removed."""
         ast: dict = {
             "type": "ETSUnionType",
             "types": [
-                {"type": "ETSUndefinedType"},
-                {"type": "ETSStringType"},
-                {"type": "ETSUndefinedType"},
-                {"type": "ETSUndefinedType"},
+                {"type": "UndefinedType"},
+                {"type": "StringType"},
+                {"type": "UndefinedType"},
+                {"type": "UndefinedType"},
             ],
         }
         AstComparator.remove_duplicate_undefined_types(ast)
         undefined_count = sum(
-            1 for t in ast["types"] if t.get("type") == "ETSUndefinedType"
+            1 for t in ast["types"] if t.get("type") == "UndefinedType"
         )
         self.assertEqual(undefined_count, 1)
 
     def test_remove_duplicate_undefined_types_single_kept(self) -> None:
-        """A single ETSUndefinedType is not removed."""
+        """A single UndefinedType is not removed."""
         ast: dict = {
-            "types": [{"type": "ETSUndefinedType"}, {"type": "ETSStringType"}]
+            "types": [{"type": "UndefinedType"}, {"type": "StringType"}]
         }
         AstComparator.remove_duplicate_undefined_types(ast)
         self.assertEqual(len(ast["types"]), 2)

@@ -26,11 +26,11 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/loopStatement.h"
-#include "ETSchecker.h"
+#include "checker.h"
 
 namespace ark::es2panda::checker {
 
-CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ETSObjectType const *containingClass,
+CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ObjectType const *containingClass,
                                Signature *containingSignature)
     : parent_(checker),
       status_(newStatus),
@@ -123,18 +123,18 @@ void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noe
 checker::Type *CheckerContext::CombineTypes(checker::Type *const typeOne, checker::Type *const typeTwo) const noexcept
 {
     ES2PANDA_ASSERT(typeOne != nullptr && typeTwo != nullptr);
-    auto *const checker = parent_->AsETSChecker();
+    auto *const checker = parent_;
 
     if (checker->Relation()->IsIdenticalTo(typeOne, typeTwo)) {
         return nullptr;
     }
 
-    return checker->CreateETSUnionType({typeOne, typeTwo});
+    return checker->CreateUnionType({typeOne, typeTwo});
 }
 
 void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
 {
-    auto *const checker = parent_->AsETSChecker();
+    auto *const checker = parent_;
 
     for (auto [variable, type] : otherSmartCasts) {
         auto const it = smartCasts_.find(variable);
@@ -260,7 +260,7 @@ void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariabl
         auto const *variable = ident->Variable();
         if (variable == nullptr) {
             //  NOTE: we're interesting in the local variables ONLY!
-            variable = parent_->AsETSChecker()->FindVariableInFunctionScope(ident->Name());
+            variable = parent_->FindVariableInFunctionScope(ident->Name());
         }
 
         if (variable != nullptr) {
@@ -327,7 +327,7 @@ void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *con
     ES2PANDA_ASSERT(variable != nullptr);
 
     //  Smart cast for extended conditional check can be applied only to the variables of reference types.
-    if (auto const *const variableType = variable->TsType(); !variableType->IsETSReferenceType()) {
+    if (auto const *const variableType = variable->TsType(); !variableType->IsReferenceType()) {
         return;
     }
 
@@ -335,9 +335,9 @@ void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *con
         return;
     }
 
-    if (identifier->TsType()->PossiblyETSNullish()) {
+    if (identifier->TsType()->PossiblyNullish()) {
         ES2PANDA_ASSERT(testCondition_.variable == nullptr);
-        testCondition_ = {variable, parent_->AsETSChecker()->GlobalETSNullType(), true, false};
+        testCondition_ = {variable, parent_->GlobalNullType(), true, false};
     }
 }
 
@@ -363,7 +363,7 @@ void CheckerContext::CheckUnarySmartCastCondition(ir::UnaryExpression const *con
 
 Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
 {
-    auto const substituteWildcardType = [this](ETSObjectType *const objectType) {
+    auto const substituteWildcardType = [this](ObjectType *const objectType) {
         auto *substitutedType = objectType->GetOriginalBaseType();
 
         auto const &typeArguments = substitutedType->TypeArguments();
@@ -377,18 +377,18 @@ Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
 
         auto substitution = Substitution {};
         for (std::size_t idx = 0U; idx < typeArgumentsNumber; ++idx) {
-            auto *typeArgument = typeArguments[idx]->AsETSTypeParameter();
+            auto *typeArgument = typeArguments[idx]->AsTypeParameter();
             auto *typeParameter = typeParameters[idx];
 
             Type *type = nullptr;
             if (typeParameter->IsOut()) {
                 type = typeArgument->GetConstraintType();
             } else if (typeParameter->IsIn()) {
-                type = parent_->AsETSChecker()->GetGlobalTypesHolder()->GlobalETSNeverType();
+                type = parent_->GetGlobalTypesHolder()->GlobalNeverType();
             } else {
                 //  We cannot cache wildcard types and should always create the unique instance because of
                 //  address comparison ('type1 == type2') in 'Relation->IsIdenticalTo(type1, type2)' method.
-                type = parent_->Allocator()->New<ETSWildcardType>(typeArgument);
+                type = parent_->Allocator()->New<WildcardType>(typeArgument);
             }
 
             substitution.emplace(typeArgument, type);
@@ -397,13 +397,13 @@ Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
         return substitutedType->Substitute(parent_->Relation(), &substitution);
     };
 
-    auto const processUnionType = [substituteWildcardType, this](ETSUnionType *const unionType) {
+    auto const processUnionType = [substituteWildcardType, this](UnionType *const unionType) {
         bool wildcardSubstituted = false;
         std::vector<Type *> unionTypes {};
 
         for (auto *type : unionType->ConstituentTypes()) {
-            if (type->IsETSObjectType() && type->AsETSObjectType()->IsGeneric()) {
-                Type *newType = substituteWildcardType(type->AsETSObjectType());
+            if (type->IsObjectType() && type->AsObjectType()->IsGeneric()) {
+                Type *newType = substituteWildcardType(type->AsObjectType());
                 wildcardSubstituted |= newType != type;
                 unionTypes.emplace_back(newType);
             } else {
@@ -411,15 +411,15 @@ Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
             }
         }
 
-        return wildcardSubstituted ? parent_->AsETSChecker()->CreateETSUnionType(std::move(unionTypes)) : unionType;
+        return wildcardSubstituted ? parent_->CreateUnionType(std::move(unionTypes)) : unionType;
     };
 
-    if (testedType->IsETSObjectType() && testedType->AsETSObjectType()->IsGeneric()) {
-        testedType = substituteWildcardType(testedType->AsETSObjectType());
-    } else if (testedType->IsETSUnionType() && testedType->AsETSUnionType()->AnyOfConstituentTypes([](Type *type) {
-                   return type->IsETSObjectType() && type->AsETSObjectType()->IsGeneric();
+    if (testedType->IsObjectType() && testedType->AsObjectType()->IsGeneric()) {
+        testedType = substituteWildcardType(testedType->AsObjectType());
+    } else if (testedType->IsUnionType() && testedType->AsUnionType()->AnyOfConstituentTypes([](Type *type) {
+                   return type->IsObjectType() && type->AsObjectType()->IsGeneric();
                })) {
-        testedType = processUnionType(testedType->AsETSUnionType());
+        testedType = processUnionType(testedType->AsUnionType());
     }
 
     return testedType;
@@ -436,7 +436,7 @@ void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const b
             return;
         }
 
-        Type *testedType = binaryExpression->Right()->Check(parent_->AsETSChecker());
+        Type *testedType = binaryExpression->Right()->Check(parent_);
         ES2PANDA_ASSERT(testedType != nullptr);
         if (testedType->IsTypeError()) {
             return;
@@ -491,7 +491,7 @@ void CheckerContext::CheckSmartCastEqualityCondition(ir::BinaryExpression *const
         bool const negate = operatorType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
                             operatorType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
 
-        if (testedType->DefinitelyETSNullish()) {
+        if (testedType->DefinitelyNullish()) {
             ES2PANDA_ASSERT(testCondition_.variable == nullptr);
             testCondition_ = {variable, testedType, negate, strict};
         }

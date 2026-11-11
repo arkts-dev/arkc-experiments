@@ -33,7 +33,7 @@ struct Context;
 namespace ark::es2panda::compiler {
 class ProgramElement;
 
-class CompileJob {
+class CompileJob final {
 public:
     CompileJob() = default;
     NO_COPY_SEMANTIC(CompileJob);

@@ -44,7 +44,7 @@ SCOPE_TYPES(DECLARE_CLASSES)
 template <typename ScopeT,
           std::enable_if_t<std::is_pointer_v<ScopeT> && std::is_base_of_v<Scope, std::remove_pointer_t<ScopeT>>, bool> =
               true>
-class ScopeFindResultT {
+class ScopeFindResultT final {
 public:
     ScopeFindResultT() = default;
     ScopeFindResultT(util::StringView n, ScopeT s, uint32_t l, Variable *v) : ScopeFindResultT(n, s, l, l, v) {}
@@ -194,21 +194,20 @@ public:
         node_ = node;
     }
 
-    Variable *AddDecl(ArenaAllocator *allocator, Decl *decl, ScriptExtension extension)
+    Variable *AddDecl(ArenaAllocator *allocator, Decl *decl)
     {
         ES2PANDA_ASSERT(decl != nullptr);
-        auto *var =
-            AddBinding(allocator, FindLocal(decl->Name(), varbinder::ResolveBindingOptions::BINDINGS), decl, extension);
+        auto *var = AddBinding(allocator, FindLocal(decl->Name(), varbinder::ResolveBindingOptions::BINDINGS), decl);
         if (var != nullptr) {
             decls_.emplace_back(decl);
         }
         return var;
     }
 
-    Variable *AddTsDecl(ArenaAllocator *allocator, Decl *decl, ScriptExtension extension)
+    Variable *AddTsDecl(ArenaAllocator *allocator, Decl *decl)
     {
         decls_.emplace_back(decl);
-        return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::ALL), decl, extension);
+        return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::ALL), decl);
     }
 
     template <typename T, typename... Args>
@@ -244,8 +243,7 @@ public:
         return result;
     }
 
-    virtual Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                 [[maybe_unused]] ScriptExtension extension) = 0;
+    virtual Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) = 0;
 
     virtual Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const;
 
@@ -287,8 +285,7 @@ protected:
      */
     std::tuple<Scope *, bool> IterateShadowedVariables(const util::StringView &name, const VariableVisitor &visitor);
 
-    Variable *AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                       [[maybe_unused]] ScriptExtension extension);
+    Variable *AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
     Variable *AddLocalVar(ArenaAllocator *allocator, Decl *newDecl);
     Variable *AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl);
@@ -379,11 +376,10 @@ protected:
     explicit VariableScope(ArenaAllocator *allocator, Scope *parent) : Scope(allocator, parent) {}
 
     template <typename T>
-    Variable *AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, ScriptExtension extension);
+    Variable *AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
     template <typename T>
-    Variable *AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                          [[maybe_unused]] ScriptExtension extension);
+    Variable *AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
     template <typename T>
     Variable *AddTSBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags);
@@ -413,7 +409,7 @@ public:
         return params_;
     }
 
-    std::tuple<Variable *, ir::Expression *> AddParamDecl(ArenaAllocator *allocator, varbinder::VarBinder *vb,
+    std::tuple<Variable *, ir::Expression *> AddParamDecl(ArenaAllocator *allocator, varbinder::Binder *vb,
                                                           ir::Expression *parameter);
 
 protected:
@@ -430,7 +426,7 @@ protected:
 
 class FunctionScope;
 
-class FunctionParamScope : public ParamScope {
+class FunctionParamScope final : public ParamScope {
 public:
     explicit FunctionParamScope(ArenaAllocator *allocator, Scope *parent) : ParamScope(allocator, parent) {}
 
@@ -456,8 +452,7 @@ public:
         return ScopeType::FUNCTION_PARAM;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
     friend class FunctionScope;
     template <typename E, typename T>
@@ -512,8 +507,7 @@ public:
         return ScopeType::LOCAL;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 };
 
 class FunctionScope : public ScopeWithParamScope<VariableScope, FunctionParamScope> {
@@ -545,8 +539,7 @@ public:
         return internalName_;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
     Variable *InsertBindingIfAbsentInScope(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                                            VariableFlags flag);
 
@@ -651,10 +644,9 @@ public:
 
     Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
-    class BindingProps {
+    class BindingProps final {
     public:
         BindingProps() = default;
 
@@ -700,7 +692,7 @@ private:
     mutable uint32_t anonymousClassIdx_ {1};
 };
 
-class AnnotationScope : public ClassScope {
+class AnnotationScope final : public ClassScope {
 public:
     explicit AnnotationScope(ArenaAllocator *allocator, Scope *parent) : ClassScope(allocator, parent) {}
 
@@ -710,7 +702,7 @@ public:
     }
 };
 
-class AnnotationParamScope : public ParamScope {
+class AnnotationParamScope final : public ParamScope {
 public:
     explicit AnnotationParamScope(ArenaAllocator *allocator, Scope *parent) : ParamScope(allocator, parent) {}
 
@@ -719,11 +711,10 @@ public:
         return ScopeType::ANNOTATIONPARAMSCOPE;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 };
 
-class CatchParamScope : public ParamScope {
+class CatchParamScope final : public ParamScope {
 public:
     explicit CatchParamScope(ArenaAllocator *allocator, Scope *parent) : ParamScope(allocator, parent) {}
 
@@ -732,13 +723,12 @@ public:
         return ScopeType::CATCH_PARAM;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
     friend class CatchScope;
 };
 
-class CatchScope : public ScopeWithParamScope<LocalScope, CatchParamScope> {
+class CatchScope final : public ScopeWithParamScope<LocalScope, CatchParamScope> {
 public:
     explicit CatchScope(ArenaAllocator *allocator, Scope *parent) : ScopeWithParamScope(allocator, parent) {}
 
@@ -747,14 +737,13 @@ public:
         return ScopeType::CATCH;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
     Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
 };
 
 class LoopScope;
 
-class LoopDeclarationScope : public VariableScope {
+class LoopDeclarationScope final : public VariableScope {
 public:
     explicit LoopDeclarationScope(ArenaAllocator *allocator, Scope *parent) : VariableScope(allocator, parent) {}
 
@@ -763,10 +752,9 @@ public:
         return loopType_;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override
     {
-        return AddLocal(allocator, currentVariable, newDecl, extension);
+        return AddLocal(allocator, currentVariable, newDecl);
     }
 
     Scope *InitScope()
@@ -787,7 +775,7 @@ private:
     ScopeType loopType_ {ScopeType::LOCAL};
 };
 
-class LoopScope : public VariableScope {
+class LoopScope final : public VariableScope {
 public:
     explicit LoopScope(ArenaAllocator *allocator, Scope *parent) : VariableScope(allocator, parent)
     {
@@ -815,10 +803,9 @@ public:
 
     void ConvertToVariableScope(ArenaAllocator *allocator);
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override
     {
-        return AddLocal(allocator, currentVariable, newDecl, extension);
+        return AddLocal(allocator, currentVariable, newDecl);
     }
 
 protected:
@@ -844,8 +831,7 @@ public:
         return ScopeType::GLOBAL;
     }
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
     InsertResult InsertBinding(const util::StringView &name, Variable *var) override;
     InsertResult TryInsertBinding(const util::StringView &name, Variable *var) override;
@@ -865,7 +851,7 @@ private:
     ArenaUnorderedMap<util::StringView, bool> foreignBindings_;
 };
 
-class ModuleScope : public GlobalScope {
+class ModuleScope final : public GlobalScope {
 public:
     template <typename K, typename V>
     using ModuleEntry = ArenaVector<std::pair<K, V>>;
@@ -908,8 +894,7 @@ public:
 
     void AddExportDecl(ir::AstNode *exportDecl, ExportDeclList &&decls);
 
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                         [[maybe_unused]] ScriptExtension extension) override;
+    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
     bool ExportAnalysis();
 
@@ -964,7 +949,7 @@ VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name,
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::GlobalScope::InsertBindingFlags> : std::true_type {};
+struct IsAllowedType<ark::es2panda::varbinder::GlobalScope::InsertBindingFlags> final : std::true_type {};
 
 }  // namespace enumbitops
 

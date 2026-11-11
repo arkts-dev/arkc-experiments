@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class PrimitiveConversionPhase : public PhaseForProgramsToBeEmitted {
+class PrimitiveConversionPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

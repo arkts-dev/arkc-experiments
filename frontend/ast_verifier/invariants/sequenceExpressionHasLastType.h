@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class SequenceExpressionHasLastType : public InvariantBase<VerifierInvariants::SEQUENCE_EXPRESSION_HAS_LAST_TYPE> {
+class SequenceExpressionHasLastType final : public InvariantBase<VerifierInvariants::SEQUENCE_EXPRESSION_HAS_LAST_TYPE> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

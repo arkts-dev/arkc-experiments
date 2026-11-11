@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class CheckStructDeclaration : public InvariantBase<VerifierInvariants::CHECK_STRUCT_DECLARATION> {
+class CheckStructDeclaration final : public InvariantBase<VerifierInvariants::CHECK_STRUCT_DECLARATION> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

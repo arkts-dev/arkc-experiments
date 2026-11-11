@@ -17,7 +17,7 @@
 
 #include "public/public.h"
 #include "parser/program/program.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
@@ -93,7 +93,7 @@ static constexpr std::array<std::string_view, 1> SPECIAL_MODULE_NAMES = {
 
 static void GetFileName(util::UString &name, RecordTable *recordTable)
 {
-    auto const *const ctx = recordTable->Program()->VarBinder()->GetContext();
+    auto const *const ctx = recordTable->Program()->Binder()->GetContext();
     if (ctx->sourceFileNames.empty()) {
         return;
     }
@@ -145,7 +145,7 @@ util::StringView BoundContext::FormRecordName() const
         }
 
         recordName.Append(recordTable_->program_->ModulePrefix());
-        if (recordName.Empty() && recordTable_->program_->VarBinder()->Extension() == ScriptExtension::ETS) {
+        if (recordName.Empty()) {
             getFileName(recordName);
         }
 

@@ -26,9 +26,9 @@
 #include <utility>
 #include <vector>
 
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsFunctionType.h"
-#include "checker/types/ets/etsObjectType.h"
+#include "checker/checker.h"
+#include "checker/types/ets/functionType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
@@ -37,11 +37,11 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "libarkbase/utils/logger.h"
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 #include "util/eheap.h"
 #include "util/es2pandaMacros.h"
 #include "util/ustring.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
@@ -50,32 +50,32 @@ namespace {
 
 using namespace checker;
 
-class Locator {
+class Locator final {
 public:
     explicit Locator(public_lib::Context *ctx) : ctx_(ctx)
     {
         ES2PANDA_ASSERT(ctx != nullptr);
-        ES2PANDA_ASSERT(ctx_->parser->IsETSParser());
-        ES2PANDA_ASSERT(ctx_->GetChecker()->IsETSChecker());
-        ES2PANDA_ASSERT(ctx_->GetChecker()->VarBinder()->IsETSBinder());
+        ES2PANDA_ASSERT((ctx_->parser != nullptr));
+        ES2PANDA_ASSERT((ctx_->GetChecker() != nullptr));
+        ES2PANDA_ASSERT((ctx_->GetChecker()->Binder() != nullptr));
     }
 
     DEFAULT_COPY_SEMANTIC(Locator);
     DEFAULT_MOVE_SEMANTIC(Locator);
 
-    [[nodiscard]] parser::ETSParser *Parser() const
+    [[nodiscard]] parser::Parser *Parser() const
     {
-        return ctx_->parser->AsETSParser();
+        return ctx_->parser;
     }
 
-    [[nodiscard]] ETSChecker *Checker() const
+    [[nodiscard]] Checker *Checker() const
     {
-        return ctx_->GetChecker()->AsETSChecker();
+        return ctx_->GetChecker();
     }
 
-    [[nodiscard]] varbinder::ETSBinder *Binder() const
+    [[nodiscard]] varbinder::Binder *Binder() const
     {
-        return Checker()->VarBinder()->AsETSBinder();
+        return Checker()->Binder();
     }
 
     [[nodiscard]] ArenaAllocator *Allocator() const
@@ -99,7 +99,7 @@ public:
         return ctx_->AllocNode<ir::OpaqueTypeNode>(const_cast<checker::Type *>(type), Allocator());
     }
 
-    [[nodiscard]] auto SaveContextForOverrideRelation(ETSObjectType const *classType) const
+    [[nodiscard]] auto SaveContextForOverrideRelation(ObjectType const *classType) const
     {
         return std::make_pair(
             SavedCheckerContext(ctx_->GetChecker(), ctx_->GetChecker()->Context().Status(), classType),
@@ -120,7 +120,7 @@ bool IsBridgeCandidateType(Type const *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
 
-    return type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive();
+    return type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive();
 }
 
 bool RequiresBridgeConversion(Locator const &locator, Type const *sourceType, Type const *targetType)
@@ -165,7 +165,7 @@ bool IsNonIdenticalOverride(Locator const &locator, Signature const *super, Sign
 
     return locator.Relation()->SignatureIsSupertypeOf(super, sub);
 }
-class SignatureOverrideAnalyzer {
+class SignatureOverrideAnalyzer final {
 public:
     explicit SignatureOverrideAnalyzer(Locator const &locator, Signature const *signature)
         : locator_(locator), signature_(signature)
@@ -175,7 +175,7 @@ public:
     DEFAULT_COPY_SEMANTIC(SignatureOverrideAnalyzer);
     DEFAULT_MOVE_SEMANTIC(SignatureOverrideAnalyzer);
 
-    void Process(ETSFunctionType const *method)
+    void Process(FunctionType const *method)
     {
         std::vector<Signature const *> foundInClass;
         for (auto const *superSign : method->CallSignatures()) {
@@ -254,7 +254,7 @@ void ForEachByMethod(ir::ClassDefinition *classDefinition, ArenaAllocator *alloc
 }
 
 // Builder for generating bridge method signature and body
-class BridgeMethodBuilder {
+class BridgeMethodBuilder final {
 public:
     BridgeMethodBuilder(Locator const &locator, checker::Signature const *superSign, checker::Signature const *subSign,
                         ir::ClassDefinition *classDefinition)
@@ -376,7 +376,7 @@ private:
     {
         auto const *superParamType = superParam->TsType();
         if (RequiresBridgeConversion(locator_, superParamType, subParamType)) {
-            ES2PANDA_ASSERT(superParamType->IsETSObjectType() && superParamType->AsETSObjectType()->IsBoxedPrimitive());
+            ES2PANDA_ASSERT(superParamType->IsObjectType() && superParamType->AsObjectType()->IsBoxedPrimitive());
             typeNodes_.emplace_back(locator_.AllocOpaqueTypeNode(subParamType));
             out << superParam->Name().Utf8() << " as @@T" << typeNodes_.size();
         } else {
@@ -392,7 +392,7 @@ private:
         auto const *superReturn = superSign_->ReturnType();
         auto const *subReturn = subSign_->ReturnType();
         if (RequiresBridgeConversion(locator_, subReturn, superReturn)) {
-            ES2PANDA_ASSERT(subReturn->IsETSObjectType() && subReturn->AsETSObjectType()->IsBoxedPrimitive());
+            ES2PANDA_ASSERT(subReturn->IsObjectType() && subReturn->AsObjectType()->IsBoxedPrimitive());
             typeNodes_.emplace_back(locator_.AllocOpaqueTypeNode(superReturn));
             writeExpr(out);
             out << " as @@T" << typeNodes_.size();
@@ -464,21 +464,21 @@ bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator, ir::Class
             continue;
         }
         auto const *methodType = method->TsType();
-        if (methodType == nullptr || !methodType->IsETSFunctionType()) {
+        if (methodType == nullptr || !methodType->IsFunctionType()) {
             continue;
         }
-        auto const *funcType = methodType->AsETSFunctionType();
+        auto const *funcType = methodType->AsFunctionType();
         for (auto const *sign : funcType->CallSignatures()) {
-            if (ETSChecker::HasSameAssemblySignature(sign, superSign)) {
+            if (Checker::HasSameAssemblySignature(sign, superSign)) {
                 return true;
             }
         }
     }
 
     auto const *originalMethodType = originalMethod->TsType();
-    if (originalMethodType != nullptr && originalMethodType->IsETSFunctionType()) {
-        for (auto const *existing : originalMethodType->AsETSFunctionType()->CallSignatures()) {
-            if (ETSChecker::HasSameAssemblySignature(existing, superSign)) {
+    if (originalMethodType != nullptr && originalMethodType->IsFunctionType()) {
+        for (auto const *existing : originalMethodType->AsFunctionType()->CallSignatures()) {
+            if (Checker::HasSameAssemblySignature(existing, superSign)) {
                 return true;
             }
         }
@@ -520,10 +520,10 @@ void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassDefiniti
             continue;
         }
         auto const *methodType = method->TsType();
-        if (methodType == nullptr || !methodType->IsETSFunctionType()) {
+        if (methodType == nullptr || !methodType->IsFunctionType()) {
             continue;
         }
-        auto const *funcType = methodType->AsETSFunctionType();
+        auto const *funcType = methodType->AsFunctionType();
         for (auto *sign : funcType->CallSignatures()) {
             if (sign->HasSignatureFlag(checker::SignatureFlags::BRIDGE)) {
                 continue;
@@ -555,15 +555,15 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
 
     auto *const scope = classDefinition->Scope();
     auto scopeGuard = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    InitScopesPhaseETS::RunExternalNode(bridgeMethod, varBinder);
+    ScopesInitPhase::RunExternalNode(bridgeMethod, varBinder);
 
     varbinder::BoundContext boundCtx {varBinder->GetRecordTable(), classDefinition, true};
-    varBinder->AsETSBinder()->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
+    varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto const savedCtx = checker::SavedCheckerContext(checker,
                                                        checker->Context().Status() | checker::CheckerStatus::IN_CLASS |
                                                            checker::CheckerStatus::IN_BRIDGE_TEST,
-                                                       classDefinition->TsType()->AsETSObjectType());
+                                                       classDefinition->TsType()->AsObjectType());
     auto const scopeCtx = checker::ScopeContext(checker, scope);
 
     checker->BuildFunctionSignature(bridgeMethod->Function());
@@ -572,7 +572,7 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
     auto *const bridgeMethodType = checker->BuildMethodType(bridgeMethod->Function());
 
     // Get original method type
-    auto *originalMethodType = const_cast<checker::ETSFunctionType *>(originalMethod->TsType()->AsETSFunctionType());
+    auto *originalMethodType = const_cast<checker::FunctionType *>(originalMethod->TsType()->AsFunctionType());
 
     // Check for identical overloads as in genericBridgesLowering
     checker->CheckIdenticalOverloads(originalMethodType, bridgeMethodType, bridgeMethod, false,
@@ -604,7 +604,7 @@ void CreateBridge(Locator const &locator, ir::ClassDefinition *classDefinition, 
     InitializeBridgeMethod(locator, classDefinition, bridgeMethod, originalMethod);
 }
 
-void AllSignaturesNeedingBridge(Locator const &locator, ETSObjectType const *subType, Signature const *subSign,
+void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const *subType, Signature const *subSign,
                                 std::function<void(Signature const *)> func)
 {
     ES2PANDA_ASSERT(subSign->Function() != nullptr);
@@ -612,19 +612,19 @@ void AllSignaturesNeedingBridge(Locator const &locator, ETSObjectType const *sub
 
     // Helper lambda to extract and process method signatures from a type
     // Looks up the method by name and processes all its signatures through the analyzer
-    auto processMethodSignaturesFrom = [&analyzer, subSign](ETSObjectType const *type) noexcept -> void {
+    auto processMethodSignaturesFrom = [&analyzer, subSign](ObjectType const *type) noexcept -> void {
         auto const &it = type->InstanceMethods().find(subSign->Function()->Id()->Name());
         if (it == type->InstanceMethods().end()) {
             return;
         }
-        if (!it->second->TsType()->IsETSFunctionType()) {
+        if (!it->second->TsType()->IsFunctionType()) {
             return;
         }
-        analyzer.Process(it->second->TsType()->AsETSFunctionType());
+        analyzer.Process(it->second->TsType()->AsFunctionType());
     };
 
     // Helper lambda to process interface methods from a type's interfaces
-    auto processInterfaces = [&processMethodSignaturesFrom](ETSObjectType const *type) noexcept -> void {
+    auto processInterfaces = [&processMethodSignaturesFrom](ObjectType const *type) noexcept -> void {
         if (type->Interfaces().empty()) {
             return;  // Early exit if no interfaces
         }
@@ -652,8 +652,8 @@ void AllSignaturesNeedingBridge(Locator const &locator, ETSObjectType const *sub
 }
 
 // Process all signatures of a method and create bridges for overridden methods
-void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ETSObjectType *clsType,
-                     [[maybe_unused]] ir::MethodDefinition *methodDef, ETSFunctionType *method)
+void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ObjectType *clsType,
+                     [[maybe_unused]] ir::MethodDefinition *methodDef, FunctionType *method)
 {
     for (auto const *const subSign : method->CallSignatures()) {
         if (subSign->HasSignatureFlag(checker::SignatureFlags::BRIDGE)) {
@@ -672,14 +672,14 @@ void Process(Locator const &locator, ir::ClassDefinition *classDefinition, ir::M
 {
     ES2PANDA_ASSERT(classDefinition != nullptr);
     ES2PANDA_ASSERT(classDefinition->TsType() != nullptr);
-    ES2PANDA_ASSERT(classDefinition->TsType()->IsETSObjectType());
+    ES2PANDA_ASSERT(classDefinition->TsType()->IsObjectType());
 
     ES2PANDA_ASSERT(method != nullptr);
     ES2PANDA_ASSERT(method->TsType() != nullptr);
-    ES2PANDA_ASSERT(method->TsType()->IsETSFunctionType());
+    ES2PANDA_ASSERT(method->TsType()->IsFunctionType());
 
-    ProcessFunction(locator, classDefinition, classDefinition->TsType()->AsETSObjectType(), method,
-                    method->TsType()->AsETSFunctionType());
+    ProcessFunction(locator, classDefinition, classDefinition->TsType()->AsObjectType(), method,
+                    method->TsType()->AsFunctionType());
 }
 
 // Process all methods in a class definition for override bridge creation

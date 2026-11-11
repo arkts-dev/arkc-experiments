@@ -21,7 +21,7 @@
 
 namespace ark::es2panda::compiler {
 
-class InitModuleLowering : public PhaseForProgramsToBeEmitted {
+class InitModuleLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

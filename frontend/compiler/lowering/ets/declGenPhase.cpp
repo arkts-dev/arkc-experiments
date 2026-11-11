@@ -17,8 +17,8 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/srcDump.h"
@@ -27,9 +27,9 @@
 #include "declGenPhase.h"
 
 #include <fstream>
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
-#include "ir/ets/etsPackageDeclaration.h"
+#include "ir/ets/packageDeclaration.h"
 #include "util/helpers.h"
 #include "util/path.h"
 #include "util/importPathManager.h"
@@ -44,7 +44,7 @@ using UAlloc = util::NodeAllocator;
 
 static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *globalClass, const std::string &decls)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *phaseManager = ctx->phaseManager;
     auto *allocator = ctx->Allocator();
 
@@ -61,10 +61,10 @@ static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *gl
 
     auto defaultQualifiedAnnoName =
         UAlloc::ForceSetParent<ir::TSQualifiedName>(allocator, annoUsageIdent, annoName, allocator);
-    auto defaultRefPart = UAlloc::ForceSetParent<ir::ETSTypeReferencePart>(allocator, defaultQualifiedAnnoName, nullptr,
-                                                                           nullptr, allocator);
+    auto defaultRefPart =
+        UAlloc::ForceSetParent<ir::TypeReferencePart>(allocator, defaultQualifiedAnnoName, nullptr, nullptr, allocator);
 
-    auto defaultRef = UAlloc::ForceSetParent<ir::ETSTypeReference>(allocator, defaultRefPart, allocator);
+    auto defaultRef = UAlloc::ForceSetParent<ir::TypeReference>(allocator, defaultRefPart, allocator);
 
     auto flags = ir::ModifierFlags::ANNOTATION_USAGE;
     ArenaVector<ir::AstNode *> properties(checker->Allocator()->Adapter());
@@ -79,7 +79,7 @@ static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *gl
     annotationUsage->SetParent(globalClass);
 
     globalClass->EmplaceAnnotation(annotationUsage);
-    Recheck(phaseManager, checker->VarBinder()->AsETSBinder(), checker, annotationUsage);
+    Recheck(phaseManager, checker->Binder(), checker, annotationUsage);
 }
 
 static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)

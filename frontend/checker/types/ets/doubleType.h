@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_DOUBLE_TYPE_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_DOUBLE_TYPE_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_DOUBLE_TYPE_H
+#define ES2PANDA_COMPILER_CHECKER_TYPES_DOUBLE_TYPE_H
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
-class DoubleType : public Type {
+class DoubleType final : public Type {
 public:
     using UType = double;
 

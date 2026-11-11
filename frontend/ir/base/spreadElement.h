@@ -24,9 +24,9 @@ class Type;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
-class SpreadElement : public AnnotatedExpression {
+class SpreadElement final : public AnnotatedExpression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     enum class ResolvedSpreadKind { INVALID, INDEXABLE, TUPLE, ITERABLE };
@@ -96,8 +96,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     std::string ToString() const override;
 

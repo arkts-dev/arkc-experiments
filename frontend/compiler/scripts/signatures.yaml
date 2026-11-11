@@ -19,7 +19,7 @@ defines:
   - name: <cctor>
     ref: CCTOR
   - name: ETSGLOBAL
-    ref: ETS_GLOBAL
+    ref: GLOBAL_CLASS
   - name: "#simult"
     ref: SIMULT_MODULE_NAME
   - name: "#stdlib_imports"
@@ -49,7 +49,7 @@ defines:
   - name: 'ambient_indexer'
     ref: AMBIENT_INDEXER
   - name: 'ETSGLOBAL.main:'
-    ref: ETS_MAIN_WITH_MANGLE_BEGIN
+    ref: MAIN_WITH_MANGLE_BEGIN
   - name: 'main'
     ref: MAIN
   - name: ':'

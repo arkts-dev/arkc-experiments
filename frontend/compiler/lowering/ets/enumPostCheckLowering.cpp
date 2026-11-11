@@ -17,8 +17,8 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/astNodeFlags.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -30,19 +30,19 @@
 #include "enumPostCheckLowering.h"
 #include <cstddef>
 #include <string>
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/types/type.h"
-#include "checker/types/ets/etsEnumType.h"
+#include "checker/types/ets/enumType.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "libarkbase/macros.h"
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 #include "util.h"
 #include "util/ustring.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
@@ -64,7 +64,7 @@ static std::string TypeToString(checker::Type *type)
     return ss.str();
 }
 
-static util::StringView TypeAnnotationToString(ir::ETSTypeReference *typeAnnotation, public_lib::Context *ctx)
+static util::StringView TypeAnnotationToString(ir::TypeReference *typeAnnotation, public_lib::Context *ctx)
 {
     std::stringstream ss;
     std::function<void(ir::AstNode *)> typeAnnoToStringImpl = [&ss, &typeAnnoToStringImpl](ir::AstNode *node) -> void {
@@ -86,7 +86,7 @@ static bool IsValidEnumCasting(checker::Type *type, EnumCastType castType)
             return false;
         }
         case EnumCastType::CAST_TO_STRING: {
-            return type->IsETSStringEnumType();
+            return type->IsStringEnumType();
         }
         case EnumCastType::CAST_TO_INT:
         case EnumCastType::CAST_TO_LONG:
@@ -94,7 +94,7 @@ static bool IsValidEnumCasting(checker::Type *type, EnumCastType castType)
         case EnumCastType::CAST_TO_FLOAT:
         case EnumCastType::CAST_TO_BYTE:
         case EnumCastType::CAST_TO_SHORT: {
-            return type->IsETSNumericEnumType();
+            return type->IsNumericEnumType();
         }
         case EnumCastType::CAST_TO_NUMERIC_ENUM:
         case EnumCastType::CAST_TO_STRING_ENUM: {
@@ -113,20 +113,19 @@ static EnumCastType NeedHandleEnumCasting(ir::TSAsExpression *node)
     if (type == nullptr) {
         return castType;
     }
-    if (type->IsETSStringType()) {
+    if (type->IsStringType()) {
         castType = EnumCastType::CAST_TO_STRING;
-    } else if (type->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC) || type->IsBuiltinNumeric()) {
+    } else if (type->HasTypeFlag(checker::TypeFlag::NUMERIC) || type->IsBuiltinNumeric()) {
         castType = EnumCastType::CAST_TO_INT;
-    } else if (type->IsETSEnumType()) {
-        castType =
-            type->IsETSNumericEnumType() ? EnumCastType::CAST_TO_NUMERIC_ENUM : EnumCastType::CAST_TO_STRING_ENUM;
+    } else if (type->IsEnumType()) {
+        castType = type->IsNumericEnumType() ? EnumCastType::CAST_TO_NUMERIC_ENUM : EnumCastType::CAST_TO_STRING_ENUM;
     } else {
         return castType;
     }
     auto expr = node->Expr();
-    if (expr->TsType()->IsETSUnionType()) {
-        for (auto *ct : expr->TsType()->AsETSUnionType()->ConstituentTypes()) {
-            if (ct->IsETSEnumType() && IsValidEnumCasting(ct, castType)) {
+    if (expr->TsType()->IsUnionType()) {
+        for (auto *ct : expr->TsType()->AsUnionType()->ConstituentTypes()) {
+            if (ct->IsEnumType() && IsValidEnumCasting(ct, castType)) {
                 return castType;
             }
         }
@@ -134,7 +133,7 @@ static EnumCastType NeedHandleEnumCasting(ir::TSAsExpression *node)
     return IsValidEnumCasting(expr->TsType(), castType) ? castType : EnumCastType::NONE;
 }
 
-static ir::CallExpression *CallStaticEnumMethod(public_lib::Context *ctx, parser::ETSParser *parser,
+static ir::CallExpression *CallStaticEnumMethod(public_lib::Context *ctx, parser::Parser *parser,
                                                 std::string_view className, std::string_view methodName,
                                                 ir::Expression *argument)
 {
@@ -171,27 +170,27 @@ static ir::CallExpression *CreateCallInstanceEnumExpression(public_lib::Context 
 
     auto *calleeClass = FindEnclosingClass(expr);
 
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *varBinder = checker->VarBinder()->AsETSBinder();
+    auto *checker = ctx->GetChecker();
+    auto *varBinder = checker->Binder();
 
     auto *nearestScope = NearestScope(parent);
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
     varBinder->ResolveReferencesForScopeWithContext(callExpr, nearestScope);
 
     auto checkerCtx = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_CLASS,
-                                                   calleeClass->Definition()->TsType()->AsETSObjectType());
+                                                   calleeClass->Definition()->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, nearestScope);
 
     callExpr->Check(checker);
     return callExpr;
 }
 
-[[nodiscard]] static ir::ETSTypeReference *MakeTypeReference(public_lib::Context *ctx, const std::string &name)
+[[nodiscard]] static ir::TypeReference *MakeTypeReference(public_lib::Context *ctx, const std::string &name)
 {
     auto allocator = ctx->Allocator();
     auto *const ident = ctx->AllocNode<ir::Identifier>(util::UString(name, allocator).View(), allocator);
-    auto *const referencePart = ctx->AllocNode<ir::ETSTypeReferencePart>(ident, allocator);
-    return ctx->AllocNode<ir::ETSTypeReference>(referencePart, allocator);
+    auto *const referencePart = ctx->AllocNode<ir::TypeReferencePart>(ident, allocator);
+    return ctx->AllocNode<ir::TypeReference>(referencePart, allocator);
 }
 
 static ir::IfStatement *CreateEnumIfStatement(public_lib::Context *ctx, ir::Identifier *ident,
@@ -228,16 +227,16 @@ ir::Expression *EnumPostCheckLoweringPhase::HandleEnumTypeCasting(checker::Type 
 {
     ir::Expression *transformedExpr = nullptr;
     // Generate fromValue call;
-    if (type->IsETSEnumType()) {
+    if (type->IsEnumType()) {
         auto exprType = expr->TsType();
-        if (exprType->IsETSEnumType() || exprType->IsETSAnyType() ||
-            (exprType->IsETSObjectType() && exprType->AsETSObjectType()->IsGlobalETSObjectType())) {
+        if (exprType->IsEnumType() || exprType->IsAnyType() ||
+            (exprType->IsObjectType() && exprType->AsObjectType()->IsGlobalObjectType())) {
             return expr;
         }
-        auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsETSTypeReference(), Context());
+        auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsTypeReference(), Context());
         transformedExpr = GenerateFromValueCall(expr, name);
     } else {
-        transformedExpr = CallInstanceEnumMethod(Context(), checker::ETSEnumType::VALUE_OF_METHOD_NAME, expr);
+        transformedExpr = CallInstanceEnumMethod(Context(), checker::EnumType::VALUE_OF_METHOD_NAME, expr);
     }
     transformedExpr->SetRange(expr->Range());
     transformedExpr->SetParent(expr->Parent());
@@ -261,8 +260,8 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
     };
     switch (castType) {
         case EnumCastType::CAST_TO_STRING: {
-            if (type->IsETSStringEnumType()) {
-                auto callExpr = CallInstanceEnumMethod(Context(), checker::ETSEnumType::VALUE_OF_METHOD_NAME,
+            if (type->IsStringEnumType()) {
+                auto callExpr = CallInstanceEnumMethod(Context(), checker::EnumType::VALUE_OF_METHOD_NAME,
                                                        ident->Clone(Context()->Allocator(), nullptr)->AsExpression());
                 callExpr->SetRange(tsAsExpr->Expr()->Range());
                 createInstanceOfStatement(callExpr);
@@ -270,8 +269,8 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
             break;
         }
         case EnumCastType::CAST_TO_INT: {
-            if (type->IsETSNumericEnumType()) {
-                auto callExpr = CallInstanceEnumMethod(Context(), checker::ETSEnumType::VALUE_OF_METHOD_NAME,
+            if (type->IsNumericEnumType()) {
+                auto callExpr = CallInstanceEnumMethod(Context(), checker::EnumType::VALUE_OF_METHOD_NAME,
                                                        ident->Clone(Context()->Allocator(), nullptr)->AsExpression());
                 callExpr->SetRange(tsAsExpr->Expr()->Range());
                 createInstanceOfStatement(callExpr);
@@ -280,9 +279,9 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
         }
         case EnumCastType::CAST_TO_NUMERIC_ENUM: {
             // int and Boxed Int can be casted to int enum
-            if (type->IsIntType() || (type->IsETSObjectType() &&
-                                      type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_INT))) {
-                auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsETSTypeReference(), Context());
+            if (type->IsIntType() ||
+                (type->IsObjectType() && type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_INT))) {
+                auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsTypeReference(), Context());
                 auto callExpr =
                     GenerateFromValueCall(ident->Clone(Context()->Allocator(), nullptr)->AsExpression(), name);
                 callExpr->SetRange(tsAsExpr->Expr()->Range());
@@ -291,8 +290,8 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
             break;
         }
         case EnumCastType::CAST_TO_STRING_ENUM: {
-            if (type->IsETSStringType()) {
-                auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsETSTypeReference(), Context());
+            if (type->IsStringType()) {
+                auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsTypeReference(), Context());
                 auto callExpr =
                     GenerateFromValueCall(ident->Clone(Context()->Allocator(), nullptr)->AsExpression(), name);
                 callExpr->SetRange(tsAsExpr->Expr()->Range());
@@ -306,9 +305,8 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
     }
 }
 
-ir::Expression *EnumPostCheckLoweringPhase::HandleUnionTypeForCalls(checker::ETSUnionType *unionType,
-                                                                    ir::Expression *expr, ir::TSAsExpression *tsAsExpr,
-                                                                    EnumCastType castType)
+ir::Expression *EnumPostCheckLoweringPhase::HandleUnionTypeForCalls(checker::UnionType *unionType, ir::Expression *expr,
+                                                                    ir::TSAsExpression *tsAsExpr, EnumCastType castType)
 {
     /*
      * For given union type:  number | string | Enum | otherTypes, this method generate instanceof trees to ensuring
@@ -330,8 +328,8 @@ ir::Expression *EnumPostCheckLoweringPhase::HandleUnionTypeForCalls(checker::ETS
 ir::AstNode *EnumPostCheckLoweringPhase::GenerateEnumCasting(ir::TSAsExpression *node, EnumCastType castType)
 {
     auto expr = node->Expr();
-    if (expr->TsType()->IsETSUnionType()) {
-        auto newExpr = HandleUnionTypeForCalls(expr->TsType()->AsETSUnionType(), node->Expr(), node, castType);
+    if (expr->TsType()->IsUnionType()) {
+        auto newExpr = HandleUnionTypeForCalls(expr->TsType()->AsUnionType(), node->Expr(), node, castType);
         node->SetExpr(newExpr);
     } else {
         auto newExpr = HandleEnumTypeCasting(node->TsType(), node->Expr(), node);
@@ -347,7 +345,7 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateEnumCasting(ir::TSAsExpression 
 static auto *InlineValueOf(ir::MemberExpression *enumMemberRef, ArenaAllocator *allocator)
 {
     auto key = enumMemberRef->Property()->AsIdentifier()->Name().Utf8();
-    auto enumType = enumMemberRef->TsType()->AsETSEnumType();
+    auto enumType = enumMemberRef->TsType()->AsEnumType();
     auto ord = enumType->GetOrdinalFromMemberName(key);
     auto origLiteral = enumType->GetValueLiteralFromOrdinal(ord);
     auto literal = origLiteral->Clone(allocator, enumMemberRef->Parent())->AsExpression();
@@ -366,28 +364,28 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const 
         return node;
     }
     // NOTE: temporary workaround
-    // Need to find out why ETSParameterExpression has GENERATE_VALUE_OF flag
+    // Need to find out why ParameterExpression has GENERATE_VALUE_OF flag
     // Need to be refactored after complete rework on overload resolution
-    if (node->IsETSParameterExpression()) {
+    if (node->IsParameterExpression()) {
         return node;
     }
     node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
     if (node->AsExpression()->TsType()->IsTypeError()) {
         return node;
     }
-    auto *enumNode = node->AsExpression()->TsType()->AsETSEnumType();
+    auto *enumNode = node->AsExpression()->TsType()->AsEnumType();
 
     if (enumNode->NodeIsEnumLiteral(node->AsExpression()) && enumNode->EnumAnnotedType() == nullptr) {
         return InlineValueOf(node->AsMemberExpression(), Context()->Allocator());
     }
-    auto *callExpr = CreateCallInstanceEnumExpression(Context(), node, checker::ETSEnumType::VALUE_OF_METHOD_NAME);
+    auto *callExpr = CreateCallInstanceEnumExpression(Context(), node, checker::EnumType::VALUE_OF_METHOD_NAME);
     return callExpr;
 }
 
 ir::Expression *EnumPostCheckLoweringPhase::GenerateFromValueCall(ir::Expression *const node, util::StringView name)
 {
     auto *callExpr =
-        CallStaticEnumMethod(Context(), parser_, name.Utf8(), checker::ETSEnumType::FROM_VALUE_METHOD_NAME, node);
+        CallStaticEnumMethod(Context(), parser_, name.Utf8(), checker::EnumType::FROM_VALUE_METHOD_NAME, node);
     callExpr->SetRange(node->Range());
     return callExpr;
 }
@@ -395,8 +393,8 @@ ir::Expression *EnumPostCheckLoweringPhase::GenerateFromValueCall(ir::Expression
 ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch(ir::SwitchStatement *const node)
 {
     node->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
-    auto *discrminant = CreateCallInstanceEnumExpression(Context(), node->Discriminant(),
-                                                         checker::ETSEnumType::GET_ORDINAL_METHOD_NAME);
+    auto *discrminant =
+        CreateCallInstanceEnumExpression(Context(), node->Discriminant(), checker::EnumType::GET_ORDINAL_METHOD_NAME);
     node->SetDiscriminant(discrminant);
 
     for (auto *ele : node->Cases()) {
@@ -405,13 +403,13 @@ ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch
             continue;
         }
         auto *newTest =
-            CreateCallInstanceEnumExpression(Context(), ele->Test(), checker::ETSEnumType::GET_ORDINAL_METHOD_NAME);
+            CreateCallInstanceEnumExpression(Context(), ele->Test(), checker::EnumType::GET_ORDINAL_METHOD_NAME);
         ele->SetTest(newTest);
     }
     return node;
 }
 
-static void RecheckNode(ir::AstNode *node, checker::ETSChecker *checker)
+static void RecheckNode(ir::AstNode *node, checker::Checker *checker)
 {
     // No parent class means that this node is not in the inheritance of the class
     auto *parentClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
@@ -422,12 +420,12 @@ static void RecheckNode(ir::AstNode *node, checker::ETSChecker *checker)
         node->AsExpression()->SetTsType(nullptr);  // force recheck
     }
     checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
+                                              parentClass->AsClassDefinition()->TsType()->AsObjectType());
     node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
     node->Check(checker);
 
     if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
-        !node->AsExpression()->TsType()->IsETSNumericEnumType()) {
+        !node->AsExpression()->TsType()->IsNumericEnumType()) {
         node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
 }
@@ -443,10 +441,6 @@ ir::AstNode *EnumPostCheckLoweringPhase::BuildEnumCasting(ir::AstNode *const nod
 
 bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
 {
-    if (program->Extension() != ScriptExtension::ETS) {
-        return true;
-    }
-
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
         [this](ir::AstNode *const node) -> ir::AstNode* {
@@ -464,7 +458,7 @@ bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
                 return BuildEnumCasting(node);
             }
             if (node->IsSwitchStatement() && (node->AsSwitchStatement()->Discriminant()->TsType() != nullptr) &&
-                node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {
+                node->AsSwitchStatement()->Discriminant()->TsType()->IsEnumType()) {
                 return GenerateGetOrdinalCallForSwitch(node->AsSwitchStatement());
             }
             return node;

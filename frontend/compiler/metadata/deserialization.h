@@ -27,7 +27,7 @@ using FbMethodParams = std::pair<const flatbuffers::Vector<flatbuffers::Offset<M
                                  const flatbuffers::Vector<flatbuffers::Offset<Metadata::TypeParamDecl>> *>;
 using MethodOptions = std::pair<ir::ScriptFunctionFlags, ir::ModifierFlags>;
 
-class MetadataDeserializationPhase : public PhaseForMetadataBasedPrograms {
+class MetadataDeserializationPhase final : public PhaseForMetadataBasedPrograms {
 public:
     std::string_view Name() const override
     {
@@ -39,7 +39,7 @@ public:
 private:
     void SetupGlobalClassStaticBlock(ir::ClassStaticBlock *staticBlock) const;
     void SetupGlobalClass(parser::Program *program) const;
-    ir::ETSModule *CreateModule(parser::Program *program) const;
+    ir::Module *CreateModule(parser::Program *program) const;
     ValueParamsInfo CreateValueParams(
         const flatbuffers::Vector<flatbuffers::Offset<Metadata::ValueParamDecl>> *fbValueParams,
         varbinder::Scope *parentScope) const;
@@ -53,7 +53,7 @@ private:
     ir::TypeNode *CreateType(const void *type, Metadata::Type kind) const;
     ir::ClassProperty *CreateField(const ir::ClassDefinition *classDef, util::StringView fieldName,
                                    ir::TypeNode &returnType, ir::ModifierFlags modifiers) const;
-    static const std::map<Metadata::BuiltinTypeKind, ir::PrimitiveType> BUILTIN_PRIMITIVE_TYPES;
+    static const std::map<Metadata::BuiltinTypeKind, ir::PrimitiveKind> BUILTIN_PRIMITIVE_TYPES;
 };
 }  // namespace ark::es2panda::compiler
 

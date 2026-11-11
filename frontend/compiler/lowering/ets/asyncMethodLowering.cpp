@@ -18,14 +18,14 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/typeNode.h"
 #include "asyncMethodLowering.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
@@ -35,10 +35,10 @@ std::string_view AsyncMethodLowering::Name() const
     return "AsyncMethodLowering";
 }
 
-static void CreateFuncDecl(checker::ETSChecker *checker, ir::MethodDefinition *func, varbinder::LocalScope *scope)
+static void CreateFuncDecl(checker::Checker *checker, ir::MethodDefinition *func, varbinder::LocalScope *scope)
 {
     auto *allocator = checker->Allocator();
-    auto *varBinder = checker->VarBinder();
+    auto *varBinder = checker->Binder();
     // Add the function declarations to the lambda class scope
     auto ctx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(varBinder, scope);
     ES2PANDA_ASSERT(func->Id() != nullptr);
@@ -52,16 +52,16 @@ static void CreateFuncDecl(checker::ETSChecker *checker, ir::MethodDefinition *f
     func->Function()->Id()->SetVariable(var);
 }
 
-static ir::ETSTypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::ETSChecker *checker,
-                                                                       ir::ScriptFunction *asyncFunc)
+static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Checker *checker,
+                                                                    ir::ScriptFunction *asyncFunc)
 {
     // Set impl method return type "Object" because it may return Promise as well as Promise parameter's type
     auto *objectId =
         checker->AllocNode<ir::Identifier>(compiler::Signatures::BUILTIN_OBJECT_CLASS, checker->Allocator());
-    checker->VarBinder()->AsETSBinder()->LookupTypeReference(objectId);
+    checker->Binder()->LookupTypeReference(objectId);
 
-    auto *returnTypeAnn = checker->AllocNode<ir::ETSTypeReference>(
-        checker->AllocNode<ir::ETSTypeReferencePart>(objectId, nullptr, nullptr, checker->Allocator()),
+    auto *returnTypeAnn = checker->AllocNode<ir::TypeReference>(
+        checker->AllocNode<ir::TypeReferencePart>(objectId, nullptr, nullptr, checker->Allocator()),
         checker->Allocator());
     ES2PANDA_ASSERT(returnTypeAnn != nullptr);
     objectId->SetParent(returnTypeAnn->Part());
@@ -70,16 +70,16 @@ static ir::ETSTypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::
     auto *asyncFuncRetTypeAnn = asyncFunc->ReturnTypeAnnotation();
     auto *promiseType = [checker](ir::TypeNode *type) {
         if (type != nullptr) {
-            return type->GetType(checker)->AsETSObjectType();
+            return type->GetType(checker)->AsObjectType();
         }
-        return checker->GlobalBuiltinPromiseType()->AsETSObjectType();
+        return checker->GlobalBuiltinPromiseType()->AsObjectType();
     }(asyncFuncRetTypeAnn);
-    auto *retType = checker->CreateETSUnionType({promiseType, promiseType->AsETSObjectType()->TypeArguments()[0]});
+    auto *retType = checker->CreateUnionType({promiseType, promiseType->AsObjectType()->TypeArguments()[0]});
     returnTypeAnn->SetTsType(retType);
     return returnTypeAnn;
 }
 
-static ir::MethodDefinition *CreateAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefinition *asyncMethod,
+static ir::MethodDefinition *CreateAsyncImplMethod(checker::Checker *checker, ir::MethodDefinition *asyncMethod,
                                                    ir::ClassDefinition *classDef)
 {
     util::UString implName(checker->GetAsyncImplName(asyncMethod), checker->Allocator());
@@ -104,7 +104,7 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::ETSChecker *checker,
     asyncFunc->AddModifier(ir::ModifierFlags::NATIVE);
     // Create async_impl method copied from CreateInvokeFunction
     auto scopeCtx =
-        varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->VarBinder(), classDef->Scope()->AsClassScope());
+        varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->Binder(), classDef->Scope()->AsClassScope());
     auto *body = asyncFunc->Body();
     ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
     ArenaUnorderedMap<varbinder::Variable *, varbinder::Variable *> oldParam2NewParamMap(
@@ -116,7 +116,7 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::ETSChecker *checker,
         }
     });
 
-    ir::ETSTypeReference *returnTypeAnn = nullptr;
+    ir::TypeReference *returnTypeAnn = nullptr;
 
     if (!asyncFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::INFERRED_RETURN_TYPE)) {
         returnTypeAnn = CreateAsyncImplMethodReturnTypeAnnotation(checker, asyncFunc);
@@ -135,7 +135,7 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::ETSChecker *checker,
     return implMethod;
 }
 
-static void BuildProxyMethod(varbinder::ETSBinder *binder, const ir::ScriptFunction *func,
+static void BuildProxyMethod(varbinder::Binder *binder, const ir::ScriptFunction *func,
                              const util::StringView &containingClassName, bool isExternal)
 {
     ES2PANDA_ASSERT(!containingClassName.Empty() && func != nullptr);
@@ -146,7 +146,7 @@ static void BuildProxyMethod(varbinder::ETSBinder *binder, const ir::ScriptFunct
     }
 }
 
-static ir::MethodDefinition *CreateAsyncProxy(checker::ETSChecker *checker, ir::MethodDefinition *asyncMethod,
+static ir::MethodDefinition *CreateAsyncProxy(checker::Checker *checker, ir::MethodDefinition *asyncMethod,
                                               ir::ClassDefinition *classDef)
 {
     ir::ScriptFunction *asyncFunc = asyncMethod->Function();
@@ -174,14 +174,13 @@ static ir::MethodDefinition *CreateAsyncProxy(checker::ETSChecker *checker, ir::
     }
     implMethod->Id()->SetVariable(implMethod->Function()->Id()->Variable());
 
-    BuildProxyMethod(checker->VarBinder()->AsETSBinder(), implMethod->Function(), classDef->InternalName(),
-                     asyncFunc->IsExternal());
+    BuildProxyMethod(checker->Binder(), implMethod->Function(), classDef->InternalName(), asyncFunc->IsExternal());
     implMethod->SetParent(asyncMethod->Parent());
 
     return implMethod;
 }
 
-static void ComposeAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefinition *node)
+static void ComposeAsyncImplMethod(checker::Checker *checker, ir::MethodDefinition *node)
 {
     ES2PANDA_ASSERT(checker->FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION));
     auto *classDef = checker->FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION)->AsClassDefinition();
@@ -208,7 +207,7 @@ static void ComposeAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefin
     }
 }
 
-static void HandleMethod(checker::ETSChecker *checker, ir::MethodDefinition *node)
+static void HandleMethod(checker::Checker *checker, ir::MethodDefinition *node)
 {
     ES2PANDA_ASSERT(!node->TsType()->IsTypeError());
 
@@ -222,10 +221,9 @@ static void HandleMethod(checker::ETSChecker *checker, ir::MethodDefinition *nod
     }
 }
 
-static void UpdateClassDefintion(checker::ETSChecker *checker, ir::ClassDefinition *classDef)
+static void UpdateClassDefintion(checker::Checker *checker, ir::ClassDefinition *classDef)
 {
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              classDef->TsType()->AsETSObjectType());
+    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(), classDef->TsType()->AsObjectType());
     for (auto *it : classDef->Body()) {
         if (it->IsMethodDefinition()) {
             HandleMethod(checker, it->AsMethodDefinition());
@@ -239,7 +237,7 @@ bool AsyncMethodLowering::PerformForProgram(parser::Program *program)
         return true;
     }
 
-    checker::ETSChecker *const checker = Context()->GetChecker()->AsETSChecker();
+    checker::Checker *const checker = Context()->GetChecker();
 
     ir::NodeTransformer handleClassAsyncMethod = [checker](ir::AstNode *const ast) {
         if (ast->IsClassDefinition()) {

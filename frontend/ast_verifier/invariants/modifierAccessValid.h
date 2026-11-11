@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class ModifierAccessValid : public InvariantBase<VerifierInvariants::MODIFIER_ACCESS_VALID> {
+class ModifierAccessValid final : public InvariantBase<VerifierInvariants::MODIFIER_ACCESS_VALID> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

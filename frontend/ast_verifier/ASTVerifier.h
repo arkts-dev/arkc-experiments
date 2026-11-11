@@ -73,7 +73,7 @@ using InvariantsRegistry =
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).
  */
-class ASTVerifier : public InvariantsRegistry {
+class ASTVerifier final : public InvariantsRegistry {
 public:
     NO_COPY_SEMANTIC(ASTVerifier);
     NO_MOVE_SEMANTIC(ASTVerifier);

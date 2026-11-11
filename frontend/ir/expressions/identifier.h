@@ -45,14 +45,13 @@ enum class IdentifierFlags : uint32_t {
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::IdentifierFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::IdentifierFlags> final : std::true_type {};
 
 namespace ark::es2panda::ir {
 
-class Identifier : public AnnotatedExpression {
+class Identifier final : public AnnotatedExpression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     Identifier() = delete;
@@ -98,9 +97,9 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsReference(ScriptExtension ext) const noexcept
+    [[nodiscard]] bool IsReference() const noexcept
     {
-        return !IsDeclaration(ext);
+        return !IsDeclaration();
     }
 
     [[nodiscard]] bool IsTdz() const noexcept
@@ -186,8 +185,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     std::string ToString() const override;
 
@@ -216,11 +213,11 @@ private:
         }
     }
 
-    bool CheckDeclarationsPart2(const ir::AstNode *parent, ScriptExtension ext) const;
-    bool CheckDeclarationsPart1(const ir::AstNode *parent, ScriptExtension ext) const;
-    bool CheckNotDeclarations(const ir::AstNode *parent, ScriptExtension ext) const;
-    bool CheckDefinitions(const ir::AstNode *parent, ScriptExtension ext) const;
-    bool IsDeclaration(ScriptExtension ext) const;
+    bool CheckDeclarationsPart2(const ir::AstNode *parent) const;
+    bool CheckDeclarationsPart1(const ir::AstNode *parent) const;
+    bool CheckNotDeclarations(const ir::AstNode *parent) const;
+    bool CheckDefinitions(const ir::AstNode *parent) const;
+    bool IsDeclaration() const;
 
     util::StringView name_;
     IdentifierFlags flags_ {IdentifierFlags::NONE};

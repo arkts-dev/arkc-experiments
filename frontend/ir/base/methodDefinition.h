@@ -20,7 +20,7 @@
 #include "ir/base/classElement.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
@@ -39,7 +39,7 @@ enum class MethodDefinitionKind : uint8_t {
     EXTENSION_SET,
 };
 
-class MethodDefinition : public ClassElement {
+class MethodDefinition final : public ClassElement {
 public:
     MethodDefinition() = delete;
     ~MethodDefinition() override = default;
@@ -61,7 +61,7 @@ public:
     }
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     MethodDefinitionKind Kind() const
     {
@@ -171,8 +171,6 @@ public:
 
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -185,8 +183,6 @@ public:
     void ClearOverloads();
     void SetValueOverloads(MethodDefinition *overloads, size_t index);
     [[nodiscard]] ArenaVector<MethodDefinition *> &OverloadsForUpdate();
-
-protected:
 
 private:
     void ResetOverloads();

@@ -14,7 +14,7 @@
  */
 
 #include "util/helpers.h"
-#include "ir/ets/etsDestructuring.h"
+#include "ir/ets/destructuring.h"
 #include "ir/statements/tryStatement.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -118,7 +118,7 @@ void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *fu
 void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)
 {
     for (auto declarator : varDecl->Declarators()) {
-        if (declarator->Id()->IsETSDestructuring()) {
+        if (declarator->Id()->IsDestructuring()) {
             ProcessDestructuringDeclarator(declarator, varDecl);
             continue;
         }
@@ -247,7 +247,7 @@ ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassPr
 void GlobalDeclTransformer::ProcessDestructuringDeclarator(ir::VariableDeclarator *destructDecl,
                                                            ir::VariableDeclaration *varDecl)
 {
-    auto *destructuring = destructDecl->Id()->AsETSDestructuring();
+    auto *destructuring = destructDecl->Id()->AsDestructuring();
     auto *init = destructDecl->Init();
     uint32_t index = 0;
     for (auto *elem : destructuring->Elements()) {

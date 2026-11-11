@@ -203,13 +203,13 @@ enum class ScopeFlags : uint32_t {
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::ResolveBindingOptions> : std::true_type {};
+struct IsAllowedType<ark::es2panda::varbinder::ResolveBindingOptions> final : std::true_type {};
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::VariableFlags> : std::true_type {};
+struct IsAllowedType<ark::es2panda::varbinder::VariableFlags> final : std::true_type {};
 
 template <>
-struct IsAllowedType<ark::es2panda::varbinder::ScopeFlags> : std::true_type {};
+struct IsAllowedType<ark::es2panda::varbinder::ScopeFlags> final : std::true_type {};
 
 }  // namespace enumbitops
 

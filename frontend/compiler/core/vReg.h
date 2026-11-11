@@ -156,7 +156,7 @@ private:
 }  // namespace ark::es2panda::compiler
 
 template <>
-struct std::hash<ark::es2panda::compiler::VReg> {
+struct std::hash<ark::es2panda::compiler::VReg> final {
     std::size_t operator()(const ark::es2panda::compiler::VReg &vreg) const
     {
         return std::hash<ark::es2panda::compiler::VReg::Index> {}(vreg.GetIndex());

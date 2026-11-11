@@ -35,7 +35,7 @@
 namespace enumbitops {
 
 template <class T>
-struct IsAllowedType : std::false_type {
+struct IsAllowedType final : std::false_type {
 };
 
 template <class T, std::enable_if_t<IsAllowedType<T>::value, bool> = true>

@@ -25,9 +25,9 @@
 #include "arrayExpression.h"
 #include <cstddef>
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/tupleType.h"
 
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
@@ -166,34 +166,34 @@ void ArrayExpression::CleanCheckInformation()
     }
 }
 
-bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::ETSChecker *const checker,
+bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::Checker *const checker,
                                                             ArrayExpression *const nestedArrayExpr,
                                                             const std::size_t idx) const
 {
     auto doesArrayExprFitInTuple = [&checker, &nestedArrayExpr](const checker::Type *const possibleTupleType) {
-        return !possibleTupleType->IsETSTupleType() ||
-               checker->IsArrayExprSizeValidForTuple(nestedArrayExpr, possibleTupleType->AsETSTupleType());
+        return !possibleTupleType->IsTupleType() ||
+               checker->IsArrayExprSizeValidForTuple(nestedArrayExpr, possibleTupleType->AsTupleType());
     };
 
-    if (PreferredType()->IsETSTupleType()) {
-        if (idx >= PreferredType()->AsETSTupleType()->GetTupleSize()) {
+    if (PreferredType()->IsTupleType()) {
+        if (idx >= PreferredType()->AsTupleType()->GetTupleSize()) {
             return false;
         }
-        auto *const typeInTupleAtIdx = PreferredType()->AsETSTupleType()->GetTypeAtIndex(idx);
+        auto *const typeInTupleAtIdx = PreferredType()->AsTupleType()->GetTypeAtIndex(idx);
         nestedArrayExpr->SetPreferredType(typeInTupleAtIdx);
 
         return doesArrayExprFitInTuple(typeInTupleAtIdx);
     }
 
-    if (PreferredType()->IsETSArrayType()) {
-        auto *const arrayElementType = PreferredType()->AsETSArrayType()->ElementType();
+    if (PreferredType()->IsArrayType()) {
+        auto *const arrayElementType = PreferredType()->AsArrayType()->ElementType();
         nestedArrayExpr->SetPreferredType(arrayElementType);
 
         return doesArrayExprFitInTuple(arrayElementType);
     }
 
-    if (PreferredType()->IsETSResizableArrayType()) {
-        auto *const arrayElementType = PreferredType()->AsETSObjectType()->TypeArguments()[0];
+    if (PreferredType()->IsResizableArrayType()) {
+        auto *const arrayElementType = PreferredType()->AsObjectType()->TypeArguments()[0];
         if (!doesArrayExprFitInTuple(arrayElementType)) {
             return false;
         }
@@ -211,14 +211,14 @@ bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::ETSChecker 
 static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)
 {
     ES2PANDA_ASSERT(type);
-    if (type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType()) {
+    if (type->IsArrayType() || type->IsTupleType() || type->IsResizableArrayType()) {
         return std::make_optional(type);
     }
 
     return std::nullopt;
 }
 
-void ArrayExpression::SetPreferredTypeOnFuncParam(checker::ETSChecker *checker, checker::Type *param,
+void ArrayExpression::SetPreferredTypeOnFuncParam(checker::Checker *checker, checker::Type *param,
                                                   checker::TypeRelationFlag flags)
 {
     auto possiblePreferredType = ExtractPossiblePreferredType(param);
@@ -227,16 +227,16 @@ void ArrayExpression::SetPreferredTypeOnFuncParam(checker::ETSChecker *checker, 
     }
 
     param = possiblePreferredType.value();
-    if (param->IsETSTupleType()) {
+    if (param->IsTupleType()) {
         SetPreferredType(param);
         return;
     }
 
     checker::Type *targetType = nullptr;
-    if (param->IsETSArrayType()) {
-        targetType = param->AsETSArrayType()->ElementType();
+    if (param->IsArrayType()) {
+        targetType = param->AsArrayType()->ElementType();
     } else {
-        targetType = param->AsETSResizableArrayType()->ElementType();
+        targetType = param->AsResizableArrayType()->ElementType();
     }
 
     bool isAssignable = true;
@@ -263,7 +263,7 @@ void ArrayExpression::SetPreferredTypeOnFuncParam(checker::ETSChecker *checker, 
     }
 }
 
-void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *checker, checker::Type *param,
+void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::Checker *checker, checker::Type *param,
                                                        checker::TypeRelationFlag flags)
 {
     // NOTE (mmartin): This needs a complete solution
@@ -271,8 +271,8 @@ void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *chec
         return;
     }
 
-    if (param->IsETSUnionType()) {
-        for (checker::Type *typeOfUnion : param->AsETSUnionType()->ConstituentTypes()) {
+    if (param->IsUnionType()) {
+        for (checker::Type *typeOfUnion : param->AsUnionType()->ConstituentTypes()) {
             SetPreferredTypeOnFuncParam(checker, typeOfUnion, flags);
         }
     } else {

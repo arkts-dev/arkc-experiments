@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"

@@ -20,9 +20,9 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/overloadDeclaration.h"
-#include "ir/ets/etsDestructuring.h"
-#include "ir/ets/etsImportDeclaration.h"
-#include "ir/ets/etsModule.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/module.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/statement.h"
@@ -81,18 +81,18 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
         importStdlibFile += "import * from \"" + path + "\";";
     }
     auto stdlibImportProgram = parser_->IntroduceStdlibImportProgram(std::move(importStdlibFile));
-    ArenaVector<ir::ETSImportDeclaration *> imports(varbinder_->Allocator()->Adapter());
+    ArenaVector<ir::ResolvedImportDeclaration *> imports(varbinder_->Allocator()->Adapter());
     const auto *importManager = parser_->GetImportPathManager();
     for (auto *statement : stdlibImportProgram->Ast()->Statements()) {
-        if (statement->IsETSImportDeclaration()) {
-            imports.push_back(statement->AsETSImportDeclaration());
+        if (statement->IsResolvedImportDeclaration()) {
+            imports.push_back(statement->AsResolvedImportDeclaration());
         }
     }
 
     if (UNLIKELY(ctx_->config->options->IsGenStdlib())) {
         for (const auto *import : imports) {
             auto prog = importManager->SearchResolved(import->ImportInfo());
-            if (prog->GetModuleKind() == util::ModuleKind::ETSCACHE_DECL) {
+            if (prog->GetModuleKind() == util::ModuleKind::CACHE_DECL) {
                 auto resolved = import->ResolvedSource();
                 ctx_->diagnosticEngine->LogDiagnostic(diagnostic::GEN_STDLIB_DECLS,
                                                       util::DiagnosticMessageParams {resolved}, import->Start());
@@ -108,7 +108,7 @@ void ImportExportDecls::AddSelectiveExportAlias(parser::Program *program, const 
     if (spec->IsImportSpecifier() &&
         !varbinder_->AddSelectiveExportAlias(
             parser_, program->SourceFilePath(), spec->AsImportSpecifier()->Imported()->Name(),
-            spec->AsImportSpecifier()->Local(), stmt->AsETSReExportDeclaration()->GetETSImportDeclarations())) {
+            spec->AsImportSpecifier()->Local(), stmt->AsReExportDeclaration()->GetResolvedImportDeclarations())) {
         return;
     }
     if (spec->IsImportNamespaceSpecifier()) {
@@ -116,7 +116,7 @@ void ImportExportDecls::AddSelectiveExportAlias(parser::Program *program, const 
         if (!localName.Empty() &&
             !varbinder_->AddSelectiveExportAlias(parser_, program->SourceFilePath(), localName,
                                                  spec->AsImportNamespaceSpecifier()->Local(),
-                                                 stmt->AsETSReExportDeclaration()->GetETSImportDeclarations())) {
+                                                 stmt->AsReExportDeclaration()->GetResolvedImportDeclarations())) {
             return;
         }
     }
@@ -126,14 +126,14 @@ void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
                                                  const ArenaVector<ir::Statement *> &statements)
 {
     auto processReExportDefaultSpecifier = [this, program](const auto *stmt) -> void {
-        for (const auto *spec : stmt->AsETSReExportDeclaration()->GetETSImportDeclarations()->Specifiers()) {
+        for (const auto *spec : stmt->AsReExportDeclaration()->GetResolvedImportDeclarations()->Specifiers()) {
             AddSelectiveExportAlias(program, stmt, spec);
         }
     };
     for (auto stmt : statements) {
-        if (stmt->IsETSModule()) {
+        if (stmt->IsModule()) {
             SavedImportExportDeclsContext savedContext(this, program);
-            ProcessProgramStatements(program, stmt->AsETSModule()->Statements());
+            ProcessProgramStatements(program, stmt->AsModule()->Statements());
             VerifyCollectedExportName(program);
             std::move(savedContext).RecoverExportAliasMultimap();
         }
@@ -141,7 +141,7 @@ void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
         if (stmt->IsExportNamedDeclaration()) {
             PopulateAliasMap(stmt->AsExportNamedDeclaration(), program->SourceFilePath());
         }
-        if (stmt->IsETSReExportDeclaration()) {
+        if (stmt->IsReExportDeclaration()) {
             processReExportDefaultSpecifier(stmt);
         }
         if (stmt->IsTSTypeAliasDeclaration() && (stmt->IsExported() || stmt->IsDefaultExported())) {
@@ -253,8 +253,7 @@ void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDe
     fieldMap_.emplace(funcDecl->Function()->Id()->Name(), funcDecl->Function());
 }
 
-void ImportExportDecls::ProcessDestructuringElements(ir::ETSDestructuring *destructuring,
-                                                     ir::VariableDeclaration *varDecl)
+void ImportExportDecls::ProcessDestructuringElements(ir::Destructuring *destructuring, ir::VariableDeclaration *varDecl)
 {
     for (auto *elem : destructuring->Elements()) {
         if (elem->IsOmittedExpression()) {
@@ -276,8 +275,8 @@ void ImportExportDecls::VisitOverloadDeclaration(ir::OverloadDeclaration *overlo
 void ImportExportDecls::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)
 {
     for (const auto &decl : varDecl->Declarators()) {
-        if (decl->Id()->IsETSDestructuring()) {
-            ProcessDestructuringElements(decl->Id()->AsETSDestructuring(), varDecl);
+        if (decl->Id()->IsDestructuring()) {
+            ProcessDestructuringElements(decl->Id()->AsDestructuring(), varDecl);
             continue;
         }
 
@@ -310,9 +309,9 @@ void ImportExportDecls::VisitAnnotationDeclaration(ir::AnnotationDeclaration *an
     fieldMap_.emplace(annotationDecl->GetBaseName()->Name(), annotationDecl);
 }
 
-void ImportExportDecls::VisitETSModule(ir::ETSModule *etsModule)
+void ImportExportDecls::VisitModule(ir::Module *etsModule)
 {
-    if (etsModule->IsETSScript()) {
+    if (etsModule->IsScript()) {
         return;
     }
     fieldMap_.emplace(etsModule->Ident()->Name(), etsModule);
@@ -349,9 +348,9 @@ void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *
     }
 }
 
-void ImportExportDecls::VisitETSImportDeclaration(ir::ETSImportDeclaration *importDecl)
+void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl)
 {
-    for (ir::AstNode *spec : importDecl->AsETSImportDeclaration()->Specifiers()) {
+    for (ir::AstNode *spec : importDecl->AsResolvedImportDeclaration()->Specifiers()) {
         if (spec->IsImportSpecifier()) {
             importedSpecifiersForExportCheck_.emplace(spec->AsImportSpecifier()->Local()->Name(),
                                                       spec->AsImportSpecifier()->Imported()->Name());
@@ -460,12 +459,12 @@ void ImportExportDecls::PreMergeNamespaces(parser::Program *program)
             ast->Iterate(merge);
             return;
         }
-        if (!ast->IsETSModule()) {
+        if (!ast->IsModule()) {
             return;
         }
 
-        ArenaVector<ir::ETSModule *> namespaces(program->Allocator()->Adapter());
-        auto &body = ast->AsETSModule()->StatementsForUpdates();
+        ArenaVector<ir::Module *> namespaces(program->Allocator()->Adapter());
+        auto &body = ast->AsModule()->StatementsForUpdates();
         auto originalSize = body.size();
 
         EjectNamespacesFromStatementsVector(&body, &namespaces);

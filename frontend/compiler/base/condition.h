@@ -19,10 +19,10 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::compiler {
-class ETSGen;
+class CodeGen;
 class Label;
 
-class Condition {
+class Condition final {
 public:
     Condition() = delete;
 
@@ -32,13 +32,13 @@ public:
         UNKNOWN,
     };
 
-    static void Compile(ETSGen *etsg, const ir::Expression *expr, Label *falseLabel);
+    static void Compile(CodeGen *etsg, const ir::Expression *expr, Label *falseLabel);
 
 private:
-    static bool CompileBinaryExpr(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
-    static void CompileLogical(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
-    static bool CompileBinaryExprForBigInt(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
-    static void CompileInstanceofExpr(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
+    static bool CompileBinaryExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
+    static void CompileLogical(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
+    static bool CompileBinaryExprForBigInt(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
+    static void CompileInstanceofExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
 };
 }  // namespace ark::es2panda::compiler
 

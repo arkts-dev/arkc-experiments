@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsNewArrayInstanceExpression.h"
-#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/expressionStatement.h"
 #include "expandBrackets.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 
@@ -44,26 +44,26 @@ static constexpr char const CAST_OLD_DIMENSION_EXPRESSION[] = "(@@E1).toInt()";
 // NOLINTEND(modernize-avoid-c-arrays)
 
 ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
-    ir::ETSNewArrayInstanceExpression *newInstanceExpression) const
+    ir::NewArrayInstanceExpression *newInstanceExpression) const
 {
-    auto *const parser = Context()->parser->AsETSParser();
+    auto *const parser = Context()->parser;
     ES2PANDA_ASSERT(parser != nullptr);
-    auto *const checker = Context()->GetChecker()->AsETSChecker();
+    auto *const checker = Context()->GetChecker();
     ES2PANDA_ASSERT(checker != nullptr);
     auto *dimension = newInstanceExpression->Dimension();
     auto *dimType = dimension->TsType();
-    ES2PANDA_ASSERT(dimType->IsETSObjectType());
+    ES2PANDA_ASSERT(dimType->IsObjectType());
 
-    if (!dimType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_FLOATING_POINT)) {
+    if (!dimType->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_FLOATING_POINT)) {
         return newInstanceExpression;
     }
 
     auto *scope = NearestScope(newInstanceExpression);
     if (scope == nullptr) {
-        scope = checker->VarBinder()->VarScope() != nullptr ? checker->VarBinder()->VarScope()
-                                                            : checker->VarBinder()->TopScope();
+        scope =
+            checker->Binder()->VarScope() != nullptr ? checker->Binder()->VarScope() : checker->Binder()->TopScope();
     }
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
     auto const identName = GenName(Context()->Allocator());
     auto *exprType = Context()->AllocNode<ir::OpaqueTypeNode>(dimType, Context()->Allocator());
@@ -77,34 +77,34 @@ ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
     newInstanceExpression->SetDimension(castedDimension);
 
     newInstanceExpression->SetTsType(nullptr);
-    InitScopesPhaseETS::RunExternalNode(blockExpression, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
+    ScopesInitPhase::RunExternalNode(blockExpression, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
     blockExpression->Check(checker);
 
     return blockExpression;
 }
 
 ir::Expression *ExpandBracketsPhase::ProcessNewMultiDimArrayInstanceExpression(
-    ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression) const
+    ir::NewMultiDimArrayInstanceExpression *newInstanceExpression) const
 {
-    auto *const parser = Context()->parser->AsETSParser();
+    auto *const parser = Context()->parser;
     ES2PANDA_ASSERT(parser != nullptr);
-    auto *const checker = Context()->GetChecker()->AsETSChecker();
+    auto *const checker = Context()->GetChecker();
     ES2PANDA_ASSERT(checker != nullptr);
     ir::BlockExpression *returnExpression = nullptr;
 
     auto *scope = NearestScope(newInstanceExpression);
     if (scope == nullptr) {
-        scope = checker->VarBinder()->VarScope() != nullptr ? checker->VarBinder()->VarScope()
-                                                            : checker->VarBinder()->TopScope();
+        scope =
+            checker->Binder()->VarScope() != nullptr ? checker->Binder()->VarScope() : checker->Binder()->TopScope();
     }
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
     for (std::size_t i = 0U; i < newInstanceExpression->Dimensions().size(); ++i) {
         auto *dimension = newInstanceExpression->Dimensions()[i];
         auto *dimType = dimension->TsType();
-        ES2PANDA_ASSERT(dimType->IsETSObjectType());
-        if (!dimType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_FLOATING_POINT)) {
+        ES2PANDA_ASSERT(dimType->IsObjectType());
+        if (!dimType->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_FLOATING_POINT)) {
             continue;
         }
 
@@ -142,15 +142,15 @@ ir::Expression *ExpandBracketsPhase::ProcessNewMultiDimArrayInstanceExpression(
 
 //  NOTE: Just to reduce the size of 'ProcessNewMultiDimArrayInstanceExpression' method
 ir::Expression *ExpandBracketsPhase::CreateNewMultiDimArrayInstanceExpression(
-    ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression, ir::BlockExpression *blockExpression) const
+    ir::NewMultiDimArrayInstanceExpression *newInstanceExpression, ir::BlockExpression *blockExpression) const
 {
     blockExpression->SetParent(newInstanceExpression->Parent());
     newInstanceExpression->SetTsType(nullptr);
     blockExpression->AddStatement(Context()->AllocNode<ir::ExpressionStatement>(newInstanceExpression));
 
-    auto *checker = Context()->GetChecker()->AsETSChecker();
-    InitScopesPhaseETS::RunExternalNode(blockExpression, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
+    auto *checker = Context()->GetChecker();
+    ScopesInitPhase::RunExternalNode(blockExpression, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
     blockExpression->Check(checker);
 
     return blockExpression;
@@ -160,12 +160,12 @@ bool ExpandBracketsPhase::PerformForProgram(parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursively(
         [this](checker::AstNodePtr const ast) -> checker::AstNodePtr {
-            if (ast->IsETSNewArrayInstanceExpression()) {
-                return ProcessNewArrayInstanceExpression(ast->AsETSNewArrayInstanceExpression());
+            if (ast->IsNewArrayInstanceExpression()) {
+                return ProcessNewArrayInstanceExpression(ast->AsNewArrayInstanceExpression());
             }
 
-            if (ast->IsETSNewMultiDimArrayInstanceExpression()) {
-                return ProcessNewMultiDimArrayInstanceExpression(ast->AsETSNewMultiDimArrayInstanceExpression());
+            if (ast->IsNewMultiDimArrayInstanceExpression()) {
+                return ProcessNewMultiDimArrayInstanceExpression(ast->AsNewMultiDimArrayInstanceExpression());
             }
 
             return ast;

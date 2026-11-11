@@ -28,7 +28,7 @@ public:
     UnionNormalizationTest()
         : allocator_(EHeap::NewAllocator()),
           publicContext_ {std::make_unique<public_lib::Context>()},
-          phaseManager_ {ScriptExtension::ETS, Allocator()},
+          phaseManager_ {Allocator()},
           checker_ {Allocator(), diagnosticEngine_}
     {
     }
@@ -53,17 +53,17 @@ public:
         return publicContext_->parserProgram;
     }
 
-    checker::ETSChecker *Checker()
+    checker::Checker *Checker()
     {
         return &checker_;
     }
 
     void InitializeChecker(std::string_view fileName, std::string_view src)
     {
-        InitializeChecker<parser::ETSParser, varbinder::ETSBinder, checker::ETSChecker, checker::ETSAnalyzer,
-                          compiler::ETSCompiler, compiler::ETSGen, compiler::StaticRegSpiller,
-                          compiler::ETSFunctionEmitter, compiler::ETSEmitter>(
-            Span(test::utils::PandaExecutablePathGetter::Get()), fileName, src, &checker_);
+        InitializeChecker<parser::Parser, varbinder::Binder, checker::Checker, checker::SemanticAnalyzer,
+                          compiler::AstCompiler, compiler::CodeGen, compiler::RegSpiller, compiler::FunctionEmitter,
+                          compiler::Emitter>(Span(test::utils::PandaExecutablePathGetter::Get()), fileName, src,
+                                             &checker_);
     }
 
     template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
@@ -79,10 +79,10 @@ public:
         };
     }
 
-    template <typename Parser, typename VarBinder, typename Checker, typename Analyzer, typename AstCompiler,
+    template <typename Parser, typename Binder, typename Checker, typename Analyzer, typename AstCompiler,
               typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
     void InitializeChecker(Span<const char *const> args, std::string_view fileName, std::string_view src,
-                           checker::ETSChecker *checker)
+                           checker::Checker *checker)
     {
         auto options = std::make_unique<ark::es2panda::util::Options>(args[0], diagnosticEngine_);
         if (!options->Parse(args)) {
@@ -93,9 +93,9 @@ public:
         mask.set(ark::Logger::Component::ES2PANDA);
         ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
 
-        Compiler compiler(options->GetExtension(), options->GetThread());
+        Compiler compiler(options->GetThread());
         SourceFile input(fileName, src, options->IsModule());
-        compiler::CompilationUnit unit {input, *options, 0, options->GetExtension(), diagnosticEngine_};
+        compiler::CompilationUnit unit {input, *options, 0, diagnosticEngine_};
 
         auto config = public_lib::ConfigImpl {};
         publicContext_->config = &config;
@@ -117,7 +117,7 @@ public:
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
         parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
-        auto phaseManager = new compiler::PhaseManager(publicContext_.get(), unit.ext, allocator_.get());
+        auto phaseManager = new compiler::PhaseManager(publicContext_.get(), allocator_.get());
         publicContext_->phaseManager = phaseManager;
 
         parser.ParseGlobal();
@@ -128,9 +128,9 @@ public:
         }
     }
 
-    static checker::Type *FindClassType(varbinder::ETSBinder *varbinder, std::string_view className)
+    static checker::Type *FindClassType(varbinder::Binder *varbinder, std::string_view className)
     {
-        auto classDefs = varbinder->AsETSBinder()->GetRecordTable()->ClassDefinitions();
+        auto classDefs = varbinder->GetRecordTable()->ClassDefinitions();
         auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir::ClassDefinition *cdef) {
             return cdef->Ident()->Name().Is(className);
         });
@@ -140,7 +140,7 @@ public:
         return (*baseClass)->TsType();
     }
 
-    static checker::Type *FindTypeAlias(checker::ETSChecker *checker, std::string_view aliasName)
+    static checker::Type *FindTypeAlias(checker::Checker *checker, std::string_view aliasName)
     {
         auto *foundVar =
             checker->Scope()->FindLocal(aliasName, varbinder::ResolveBindingOptions::ALL)->AsLocalVariable();
@@ -166,7 +166,7 @@ private:
     std::unique_ptr<public_lib::Context> publicContext_;
     ark::es2panda::compiler::PhaseManager phaseManager_;
     util::DiagnosticEngine diagnosticEngine_;
-    checker::ETSChecker checker_;
+    checker::Checker checker_;
 };
 
 }  // namespace ark::es2panda::gtests

@@ -26,7 +26,7 @@ const char PATH_DELIMITER =
     '/';
 #endif
 
-class Path {
+class Path final {
 public:
     Path() = delete;
     ~Path() = default;

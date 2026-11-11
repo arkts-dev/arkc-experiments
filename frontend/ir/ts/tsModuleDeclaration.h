@@ -22,10 +22,10 @@
 namespace ark::es2panda::ir {
 class Expression;
 
-class TSModuleDeclaration : public Statement {
+class TSModuleDeclaration final : public Statement {
 public:
     // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
-    struct ConstructorFlags {
+    struct ConstructorFlags final {
         bool global;
         bool isExternalAmbient;
     };
@@ -86,8 +86,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

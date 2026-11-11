@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class CheckConstProperties : public InvariantBase<VerifierInvariants::CHECK_CONST_PROPERTIES> {
+class CheckConstProperties final : public InvariantBase<VerifierInvariants::CHECK_CONST_PROPERTIES> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

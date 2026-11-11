@@ -15,8 +15,8 @@
 
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/astNode.h"
-#include "ir/ets/etsNewArrayInstanceExpression.h"
-#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -26,7 +26,7 @@
 #include "ir/statement.h"
 #include "arrayLiteralLowering.h"
 
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
@@ -44,7 +44,7 @@ ArenaVector<ir::Statement *> ArrayLiteralLowering::GenerateDefaultCallToConstruc
 {
     std::stringstream ss;
     std::vector<ir::AstNode *> newStmts;
-    if (!eleType->IsETSUnionType() && !eleType->IsETSAnyType()) {
+    if (!eleType->IsUnionType() && !eleType->IsAnyType()) {
         auto *indexSymbol = Gensym(Allocator());
         auto *lengthSymbol = Gensym(Allocator());
         auto *typeNode = checker_->AllocNode<ir::OpaqueTypeNode>(eleType, Allocator());
@@ -91,7 +91,7 @@ static bool IsInAnnotationContext(ir::AstNode *node)
 }
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpression *literalArray,
-                                                                checker::ETSTupleType *tupleType)
+                                                                checker::TupleType *tupleType)
 {
     std::size_t maxTupleTypes = checker_->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
     if (tupleType->GetTupleSize() <= maxTupleTypes) {
@@ -119,7 +119,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpress
     nodes.emplace_back(extraParams);
     nodes.emplace_back(CreateUninitializedResizableArray(
         Context(), parser_->CreateFormattedExpression(std::to_string(extraParamsNumber)),
-        checker_->CreateETSResizableArrayType(checker_->GlobalETSAnyType())));
+        checker_->CreateResizableArrayType(checker_->GlobalAnyType())));
 
     code += "for (let i = 0; i < " + std::to_string(extraParamsNumber) + "; i = i + 1) { @@I5[i] = @@I6[i+" +
             std::to_string(maxTupleTypes) + "]} ";
@@ -161,15 +161,15 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     }
 
     auto literalArrayType = literalArray->TsType() != nullptr ? literalArray->TsType() : literalArray->PreferredType();
-    if (literalArrayType->IsETSTupleType()) {
-        return TryTransformTupleConstructor(literalArray, literalArrayType->AsETSTupleType());
+    if (literalArrayType->IsTupleType()) {
+        return TryTransformTupleConstructor(literalArray, literalArrayType->AsTupleType());
     }
 
-    if (!literalArrayType->IsETSResizableArrayType()) {
+    if (!literalArrayType->IsResizableArrayType()) {
         return literalArray;
     }
 
-    auto *arrayType = literalArrayType->AsETSResizableArrayType()->ElementType();
+    auto *arrayType = literalArrayType->AsResizableArrayType()->ElementType();
     std::vector<ir::AstNode *> newStmts;
     std::stringstream ss;
     ir::Identifier *genSymIdent = Gensym(Allocator());
@@ -183,7 +183,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
         newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
     } else {
         ir::Identifier *genSymIdent2 = Gensym(Allocator());
-        bool elementIsUnboxable = arrayType->IsETSObjectType() && arrayType->AsETSObjectType()->IsBoxedPrimitive();
+        bool elementIsUnboxable = arrayType->IsObjectType() && arrayType->AsObjectType()->IsBoxedPrimitive();
         ss << "let @@I1: " << (elementIsUnboxable ? "ValueArray" : "FixedArray") << "<@@T2> = @@E3;";
         ss << "let @@I4: Array<@@T5> = Array.create<@@T6>(@@I7.length, @@I8[0]);";
         ss << "for (let i = 1; i < @@I9.length; i = i + 1) { @@I10[i] = @@I11[i]} @@I12";
@@ -213,14 +213,14 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     return loweringResult;
 }
 
-ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNewArrayInstanceExpression *newExpr)
+ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::NewArrayInstanceExpression *newExpr)
 {
-    if (newExpr->TsType()->IsETSArrayType()) {
+    if (newExpr->TsType()->IsArrayType()) {
         return newExpr;
     }
-    ES2PANDA_ASSERT(newExpr->TsType()->IsETSResizableArrayType());
+    ES2PANDA_ASSERT(newExpr->TsType()->IsResizableArrayType());
 
-    auto *arrayType = newExpr->TsType()->AsETSResizableArrayType()->ElementType();
+    auto *arrayType = newExpr->TsType()->AsResizableArrayType()->ElementType();
     std::vector<ir::AstNode *> newStmts;
     auto *genSymIdent = Gensym(Allocator());
 
@@ -255,7 +255,7 @@ ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVec
     auto *arraySymbol = Gensym(Allocator());
     auto *lastDimIdent = identDims[currentDim - 1];
     auto *currentDimIdent = identDims[currentDim];
-    auto *arrayType = type->AsETSResizableArrayType()->ElementType();
+    auto *arrayType = type->AsResizableArrayType()->ElementType();
     auto arrayAccessExpr = checker_->AllocNode<ir::MemberExpression>(
         expr->Clone(Allocator(), nullptr)->AsExpression(), genSymIdent->Clone(Allocator(), nullptr),
         ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
@@ -303,15 +303,15 @@ ArenaVector<ir::Identifier *> ArrayLiteralLowering::TransformDimVectorToIdentVec
 }
 
 ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
-    ir::ETSNewMultiDimArrayInstanceExpression *newExpr)
+    ir::NewMultiDimArrayInstanceExpression *newExpr)
 {
-    if (newExpr->TsType()->IsETSArrayType()) {
+    if (newExpr->TsType()->IsArrayType()) {
         return newExpr;
     }
-    ES2PANDA_ASSERT(newExpr->TsType()->IsETSResizableArrayType());
+    ES2PANDA_ASSERT(newExpr->TsType()->IsResizableArrayType());
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
     // Create outer forloop
-    auto arrayType = newExpr->TsType()->AsETSResizableArrayType()->ElementType();
+    auto arrayType = newExpr->TsType()->AsResizableArrayType()->ElementType();
     auto *genSymIdent = Gensym(Allocator());
     std::string newArray = "let @@I1 : Array<@@T2> = @@E3;";
     auto idents = TransformDimVectorToIdentVector(newExpr->Dimensions(), statements);
@@ -335,9 +335,9 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
 
 void ArrayLiteralLowering::Setup()
 {
-    parser_ = Context()->parser->AsETSParser();
-    varbinder_ = Context()->parserProgram->VarBinder()->AsETSBinder();
-    checker_ = Context()->GetChecker()->AsETSChecker();
+    parser_ = Context()->parser;
+    varbinder_ = Context()->parserProgram->Binder();
+    checker_ = Context()->GetChecker();
 }
 
 bool ArrayLiteralLowering::PerformForProgram(parser::Program *program)
@@ -347,11 +347,11 @@ bool ArrayLiteralLowering::PerformForProgram(parser::Program *program)
             if (ast->IsArrayExpression()) {
                 return TryTransformLiteralArrayToRefArray(ast->AsArrayExpression());
             }
-            if (ast->IsETSNewArrayInstanceExpression()) {
-                return TryTransformNewArrayExprToRefArray(ast->AsETSNewArrayInstanceExpression());
+            if (ast->IsNewArrayInstanceExpression()) {
+                return TryTransformNewArrayExprToRefArray(ast->AsNewArrayInstanceExpression());
             }
-            if (ast->IsETSNewMultiDimArrayInstanceExpression()) {
-                return TryTransformNewMultiDimArrayToRefArray(ast->AsETSNewMultiDimArrayInstanceExpression());
+            if (ast->IsNewMultiDimArrayInstanceExpression()) {
+                return TryTransformNewMultiDimArrayToRefArray(ast->AsNewMultiDimArrayInstanceExpression());
             }
             return ast;
         },

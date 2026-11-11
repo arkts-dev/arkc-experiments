@@ -20,9 +20,9 @@
 
 namespace test::utils {
 
-checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::ETSBinder *varbinder, std::string_view className)
+checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::Binder *varbinder, std::string_view className)
 {
-    auto classDefs = varbinder->AsETSBinder()->GetRecordTable()->ClassDefinitions();
+    auto classDefs = varbinder->GetRecordTable()->ClassDefinitions();
     auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir_alias::ClassDefinition *cdef) {
         return cdef->Ident()->Name().Is(className);
     });
@@ -32,7 +32,7 @@ checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::ETSBinder *varb
     return (*baseClass)->TsType();
 }
 
-checker_alias::Type *CheckerTest::FindTypeAlias(checker_alias::ETSChecker *checker, std::string_view aliasName)
+checker_alias::Type *CheckerTest::FindTypeAlias(checker_alias::Checker *checker, std::string_view aliasName)
 {
     auto *foundVar =
         checker->Scope()->FindLocal(aliasName, varbinder_alias::ResolveBindingOptions::TYPE_ALIASES)->AsLocalVariable();

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ExpandBracketsPhase : public PhaseForProgramsToBeEmitted {
+class ExpandBracketsPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
@@ -30,13 +30,13 @@ public:
     bool PerformForProgram(parser::Program *program) override;
 
 private:
-    ir::Expression *ProcessNewArrayInstanceExpression(ir::ETSNewArrayInstanceExpression *newInstanceExpression) const;
+    ir::Expression *ProcessNewArrayInstanceExpression(ir::NewArrayInstanceExpression *newInstanceExpression) const;
 
     ir::Expression *ProcessNewMultiDimArrayInstanceExpression(
-        ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression) const;
+        ir::NewMultiDimArrayInstanceExpression *newInstanceExpression) const;
 
     ir::Expression *CreateNewMultiDimArrayInstanceExpression(
-        ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression, ir::BlockExpression *blockExpression) const;
+        ir::NewMultiDimArrayInstanceExpression *newInstanceExpression, ir::BlockExpression *blockExpression) const;
 };
 }  // namespace ark::es2panda::compiler
 

@@ -19,9 +19,9 @@
 #include <sstream>
 #include <vector>
 
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsObjectType.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -41,11 +41,11 @@ static ir::OpaqueTypeNode *CreateOpaqueTypeNode(public_lib::Context *ctx, checke
 ir::Identifier *CreateSpreadTempResizableArray(public_lib::Context *ctx, checker::Type *elementType,
                                                ArenaVector<ir::Statement *> &statements)
 {
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
+    auto *const checker = ctx->GetChecker();
     auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
     auto *const tempArrayIdent = Gensym(allocator);
-    auto *const tempArrayType = checker->CreateETSResizableArrayType(checker->GetNonConstantType(elementType));
+    auto *const tempArrayType = checker->CreateResizableArrayType(checker->GetNonConstantType(elementType));
     tempArrayIdent->SetTsType(tempArrayType);
     statements.emplace_back(parser->CreateFormattedStatement(
         "let @@I1: Array<@@T2> = @@E3;", tempArrayIdent, CreateOpaqueTypeNode(ctx, elementType),
@@ -58,7 +58,7 @@ static ir::Statement *CreateCopyResizableArrayToFixedArrayStatement(public_lib::
                                                                     ir::Identifier *targetIdent)
 {
     auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
     auto *const indexIdent = Gensym(allocator);
     return parser->CreateFormattedStatement(
         "for (let @@I1: int = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1) {"
@@ -73,13 +73,13 @@ static ir::Statement *CreateCopyResizableArrayToFixedArrayStatement(public_lib::
 ir::Identifier *FinalizeSpreadTempArray(public_lib::Context *ctx, checker::Type *arrayType,
                                         ir::Identifier *tempArrayIdent, ArenaVector<ir::Statement *> &statements)
 {
-    if (!arrayType->IsETSArrayType()) {
+    if (!arrayType->IsArrayType()) {
         return tempArrayIdent;
     }
 
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
+    auto *const checker = ctx->GetChecker();
     auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
 
     auto *const fixedArrayLengthIdent = Gensym(allocator);
     fixedArrayLengthIdent->SetTsType(checker->GlobalIntType());
@@ -133,9 +133,9 @@ class IterableSpreadAppendBuilder final {
 public:
     IterableSpreadAppendBuilder(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
                                 ir::Identifier *targetArrayIdent, checker::Type *targetElementType)
-        : checker_(ctx->GetChecker()->AsETSChecker()),
+        : checker_(ctx->GetChecker()),
           allocator_(ctx->allocator),
-          parser_(ctx->parser->AsETSParser()),
+          parser_(ctx->parser),
           spreadArgument_(spreadElement->Argument()),
           targetArrayIdent_(targetArrayIdent),
           spreadType_(GetSpreadType(spreadElement)),
@@ -156,7 +156,7 @@ public:
         spreadArgIdent_->SetTsType(spreadType_);
 
         AppendArgumentEvaluation();
-        if (normalizedSpreadType_->IsETSUnionType()) {
+        if (normalizedSpreadType_->IsUnionType()) {
             AppendUnionSpread();
         } else {
             AppendIteratorLoop();
@@ -287,11 +287,11 @@ private:
 
         checker::Type *elementType = elementTypes.front();
         if (elementTypes.size() > 1U) {
-            auto *const unionType = checker_->CreateETSUnionType(std::move(elementTypes));
-            elementType = unionType->IsETSUnionType() ? unionType->AsETSUnionType()->NormalizedType() : unionType;
+            auto *const unionType = checker_->CreateUnionType(std::move(elementTypes));
+            elementType = unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType;
         }
 
-        return checker_->CreateETSArrayType(checker_->GetNonConstantType(elementType), false);
+        return checker_->CreateArrayType(checker_->GetNonConstantType(elementType), false);
     }
 
     void AddUnionConstituentToBuckets(std::vector<checker::Type *> &fixedArrayTypes,
@@ -299,21 +299,21 @@ private:
                                       checker::Type *constituentType)
     {
         auto *const normalizedConstituent = checker_->NormalizeSpreadType(constituentType);
-        if (normalizedConstituent->IsETSArrayType()) {
-            if (normalizedConstituent->AsETSArrayType()->IsValueArray()) {
+        if (normalizedConstituent->IsArrayType()) {
+            if (normalizedConstituent->AsArrayType()->IsValueArray()) {
                 valueArrayTypes.emplace_back(normalizedConstituent);
             } else {
                 fixedArrayTypes.emplace_back(normalizedConstituent);
             }
             return;
         }
-        if (normalizedConstituent->IsETSStringType() || normalizedConstituent->IsETSResizableArrayType() ||
-            normalizedConstituent->IsETSReadonlyArrayType()) {
+        if (normalizedConstituent->IsStringType() || normalizedConstituent->IsResizableArrayType() ||
+            normalizedConstituent->IsReadonlyArrayType()) {
             needsIteratorFallback = true;
             return;
         }
-        if (normalizedConstituent->IsETSObjectType() && !normalizedConstituent->IsETSStringType()) {
-            ES2PANDA_ASSERT(checker_->HasStandardLibraryIterableInterface(normalizedConstituent->AsETSObjectType()));
+        if (normalizedConstituent->IsObjectType() && !normalizedConstituent->IsStringType()) {
+            ES2PANDA_ASSERT(checker_->HasStandardLibraryIterableInterface(normalizedConstituent->AsObjectType()));
             needsIteratorFallback = true;
             return;
         }
@@ -324,7 +324,7 @@ private:
     void CollectUnionSpreadBuckets(std::vector<checker::Type *> &fixedArrayTypes,
                                    std::vector<checker::Type *> &valueArrayTypes, bool &needsIteratorFallback)
     {
-        for (auto *const constituentType : normalizedSpreadType_->AsETSUnionType()->ConstituentTypes()) {
+        for (auto *const constituentType : normalizedSpreadType_->AsUnionType()->ConstituentTypes()) {
             AddUnionConstituentToBuckets(fixedArrayTypes, valueArrayTypes, needsIteratorFallback, constituentType);
         }
     }
@@ -375,9 +375,9 @@ private:
         }
     }
 
-    checker::ETSChecker *checker_;
+    checker::Checker *checker_;
     ArenaAllocator *allocator_;
-    parser::ETSParser *parser_;
+    parser::Parser *parser_;
     ir::Expression *spreadArgument_;
     ir::Identifier *targetArrayIdent_;
     checker::Type *spreadType_;
@@ -401,10 +401,9 @@ static void AppendTupleSpreadToArray(public_lib::Context *ctx, ir::SpreadElement
                                      ArenaVector<ir::Statement *> &statements)
 {
     auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
     auto *const tupleIdent = Gensym(allocator);
-    auto *const tupleType =
-        ctx->GetChecker()->AsETSChecker()->NormalizeSpreadType(GetSpreadType(spreadElement))->AsETSTupleType();
+    auto *const tupleType = ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement))->AsTupleType();
     tupleIdent->SetTsType(tupleType);
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", tupleIdent,
                                                              CloneSpreadArgumentWithSmartType(ctx, spreadElement)));
@@ -421,10 +420,10 @@ static void AppendIndexableSpreadToArray(public_lib::Context *ctx, ir::SpreadEle
                                          ArenaVector<ir::Statement *> &statements)
 {
     auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
     auto *const arrayIdent = Gensym(allocator);
     auto *const arrayIndexIdent = Gensym(allocator);
-    arrayIdent->SetTsType(ctx->GetChecker()->AsETSChecker()->NormalizeSpreadType(GetSpreadType(spreadElement)));
+    arrayIdent->SetTsType(ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement)));
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", arrayIdent,
                                                              CloneSpreadArgumentWithSmartType(ctx, spreadElement)));
     statements.emplace_back(parser->CreateFormattedStatement(

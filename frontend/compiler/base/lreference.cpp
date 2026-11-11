@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/astNode.h"
 #include "lreference.h"
 
 #include "varbinder/declaration.h"
 #include "varbinder/variableFlags.h"
-#include "compiler/core/ETSGen.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "compiler/core/codeGen.h"
+#include "checker/types/ets/tupleType.h"
 #include "ir/base/spreadElement.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classDefinition.h"
@@ -36,7 +36,7 @@ namespace ark::es2panda::compiler {
 LReference::LReferenceBase LReference::CreateBase(CodeGen *cg, const ir::AstNode *node, bool isDeclaration)
 {
     switch (node->Type()) {
-        // NOTE: This case is never reached in case of ETS
+        // NOTE: This case is never reached in case of
         case ir::AstNodeType::IDENTIFIER: {
             const util::StringView &name = node->AsIdentifier()->Name();
             auto res = cg->Scope()->Find(name, varbinder::ResolveBindingOptions::ALL);
@@ -69,9 +69,9 @@ LReference::LReferenceBase LReference::CreateBase(CodeGen *cg, const ir::AstNode
         case ir::AstNodeType::TS_NON_NULL_EXPRESSION: {
             return CreateBase(cg, node->AsTSNonNullExpression()->Expr(), isDeclaration);
         }
-        case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION: {
-            ES2PANDA_ASSERT(node->AsETSNewClassInstanceExpression()->GetArguments().size() == 1);
-            return CreateBase(cg, node->AsETSNewClassInstanceExpression()->GetArguments()[0], isDeclaration);
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
+            ES2PANDA_ASSERT(node->AsNewClassInstanceExpression()->GetArguments().size() == 1);
+            return CreateBase(cg, node->AsNewClassInstanceExpression()->GetArguments()[0], isDeclaration);
         }
         default: {
             ES2PANDA_UNREACHABLE();
@@ -79,9 +79,9 @@ LReference::LReferenceBase LReference::CreateBase(CodeGen *cg, const ir::AstNode
     }
 }
 
-ETSLReference::ETSLReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind,
-                             varbinder::ConstScopeFindResult res, bool isDeclaration)
-    : LReference(node, refKind, res, isDeclaration), etsg_(static_cast<ETSGen *>(cg))
+LReference::LReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind, varbinder::ConstScopeFindResult res,
+                       bool isDeclaration)
+    : node_(node), refKind_(refKind), res_(res), isDeclaration_(isDeclaration), etsg_(cg)
 {
     if (Kind() != ReferenceKind::MEMBER) {
         SetKind(ResolveReferenceKind(res.variable));
@@ -104,14 +104,14 @@ ETSLReference::ETSLReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind
         TargetTypeContext pttctx(etsg_, memberExpr->Property()->TsType());
         memberExpr->Property()->Compile(etsg_);
         etsg_->ApplyConversion(memberExpr->Property());
-        ES2PANDA_ASSERT(memberExpr->Object()->TsType()->IsETSAnyType() ||
-                        etsg_->GetAccumulatorType()->HasTypeFlag(checker::TypeFlag::ETS_INTEGRAL));
+        ES2PANDA_ASSERT(memberExpr->Object()->TsType()->IsAnyType() ||
+                        etsg_->GetAccumulatorType()->HasTypeFlag(checker::TypeFlag::INTEGRAL));
         propReg_ = etsg_->AllocReg();
         etsg_->StoreAccumulator(node, propReg_);
     }
 }
 
-ETSLReference ETSLReference::Create(CodeGen *const cg, const ir::AstNode *const node, const bool isDeclaration)
+LReference LReference::Create(CodeGen *const cg, const ir::AstNode *const node, const bool isDeclaration)
 {
     if (node->Type() == ir::AstNodeType::IDENTIFIER) {
         auto *var = node->Variable();
@@ -126,10 +126,10 @@ ETSLReference ETSLReference::Create(CodeGen *const cg, const ir::AstNode *const 
         }
         return {cg, node, refKind, res, isDeclaration};
     }
-    return std::make_from_tuple<ETSLReference>(CreateBase(cg, node, isDeclaration));
+    return std::make_from_tuple<LReference>(CreateBase(cg, node, isDeclaration));
 }
 
-ReferenceKind ETSLReference::ResolveReferenceKind(const varbinder::Variable *variable)
+ReferenceKind LReference::ResolveReferenceKind(const varbinder::Variable *variable)
 {
     if (variable->HasFlag(varbinder::VariableFlags::SYNTHETIC)) {
         return ReferenceKind::METHOD;
@@ -163,7 +163,7 @@ ReferenceKind ETSLReference::ResolveReferenceKind(const varbinder::Variable *var
     return ReferenceKind::LOCAL;
 }
 
-void ETSLReference::GetValue() const
+void LReference::GetValue() const
 {
     switch (Kind()) {
         case ReferenceKind::MEMBER: {
@@ -185,26 +185,26 @@ void ETSLReference::GetValue() const
     }
 }
 
-void ETSLReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
+void LReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
 {
     const auto *const objectType = etsg_->Checker()->GetApparentType(memberExpr->Object()->TsType());
 
-    if (objectType->IsETSArrayType() || objectType->IsETSResizableArrayType()) {
+    if (objectType->IsArrayType() || objectType->IsResizableArrayType()) {
         auto vRegtype = etsg_->GetVRegType(baseReg_);
         ES2PANDA_ASSERT(vRegtype != nullptr);
-        auto *elementType = vRegtype->IsETSArrayType() ? vRegtype->AsETSArrayType()->ElementType()
-                                                       : vRegtype->AsETSResizableArrayType()->ElementType();
+        auto *elementType = vRegtype->IsArrayType() ? vRegtype->AsArrayType()->ElementType()
+                                                    : vRegtype->AsResizableArrayType()->ElementType();
         etsg_->StoreArrayElement(Node(), baseReg_, propReg_, elementType);
         return;
     }
 
-    ES2PANDA_ASSERT(objectType->IsETSNeverType());  // nothing to do, we're in dead code anyway
+    ES2PANDA_ASSERT(objectType->IsNeverType());  // nothing to do, we're in dead code anyway
 }
 
-void ETSLReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) const
+void LReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) const
 {
     ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    const auto *sig = memberExpr->PropVar()->TsType()->AsETSFunctionType()->FindSetter();
+    const auto *sig = memberExpr->PropVar()->TsType()->AsFunctionType()->FindSetter();
     ES2PANDA_ASSERT(sig->Function() != nullptr);
 
     auto argReg = etsg_->AllocReg();
@@ -218,13 +218,13 @@ void ETSLReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr)
     }
 }
 
-void ETSLReference::SetValue() const
+void LReference::SetValue() const
 {
     if (Kind() != ReferenceKind::MEMBER) {
         auto ident = Node()->AsIdentifier();
         // Top-level accessor
         if (ident->Variable()->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            const auto *sig = ident->Variable()->TsType()->AsETSFunctionType()->FindSetter();
+            const auto *sig = ident->Variable()->TsType()->AsFunctionType()->FindSetter();
             ES2PANDA_ASSERT(sig->Function() != nullptr);
             auto argReg = etsg_->AllocReg();
             etsg_->StoreAccumulator(Node(), argReg);
@@ -261,9 +261,8 @@ void ETSLReference::SetValue() const
         return;
     }
 
-    if (objectType->IsETSUnionType()) {
-        etsg_->StorePropertyByName(Node(), baseReg_,
-                                   checker::ETSChecker::FormNamedAccessMetadata(memberExpr->PropVar()));
+    if (objectType->IsUnionType()) {
+        etsg_->StorePropertyByName(Node(), baseReg_, checker::Checker::FormNamedAccessMetadata(memberExpr->PropVar()));
         return;
     }
 

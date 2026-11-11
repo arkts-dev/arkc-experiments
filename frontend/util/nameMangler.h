@@ -23,7 +23,7 @@ namespace ark::es2panda::util {
 
 inline constexpr auto *LAMBDA_CLASS_PREFIX = "%%lambda-";
 
-class NameMangler {
+class NameMangler final {
 public:
     enum LangFeatureType {
         ASYNC,

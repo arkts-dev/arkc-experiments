@@ -26,9 +26,9 @@
 
 #include <sstream>
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
-#include "ir/ets/etsUnionType.h"
+#include "ir/ets/unionType.h"
 
 namespace ark::es2panda::compiler {
 
@@ -36,10 +36,10 @@ using AstNodePtr = ir::AstNode *;
 
 static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir::ClassProperty *property)
 {
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto checker = ctx->GetChecker();
     auto allocator = ctx->allocator;
 
-    auto annotationType = checker->CreateETSUnionType({property->TsType(), checker->GlobalETSUndefinedType()});
+    auto annotationType = checker->CreateUnionType({property->TsType(), checker->GlobalUndefinedType()});
     auto typeAnnotation = allocator->New<ir::OpaqueTypeNode>(annotationType, allocator);
     ES2PANDA_ASSERT(typeAnnotation);
     typeAnnotation->SetParent(property);
@@ -53,9 +53,9 @@ static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir:
 
 static ir::AstNode *TransformerMemberExpression(ir::MemberExpression *memberExpr, public_lib::Context *ctx)
 {
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto parser = ctx->parser->AsETSParser();
-    auto varbinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto checker = ctx->GetChecker();
+    auto parser = ctx->parser;
+    auto varbinder = ctx->GetChecker()->Binder();
     auto allocator = ctx->Allocator();
     auto originalType = memberExpr->TsType();
 

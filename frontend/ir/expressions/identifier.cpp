@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "varbinder/varbinder.h"
+#include "varbinder/binder.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
@@ -30,7 +30,7 @@ namespace ark::es2panda::ir {
 
 bool Identifier::IsReceiver() const noexcept
 {
-    return Name() == varbinder::VarBinder::MANDATORY_PARAM_THIS;
+    return Name() == varbinder::Binder::MANDATORY_PARAM_THIS;
 }
 
 Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
@@ -86,7 +86,7 @@ Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode 
 {
     auto *const clone = Clone(allocator, parent);
     ES2PANDA_ASSERT(clone != nullptr);
-    if (clone->IsReference(ScriptExtension::ETS)) {
+    if (clone->IsReference()) {
         clone->SetTsTypeAnnotation(nullptr);
     }
     return clone;
@@ -140,7 +140,7 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-bool Identifier::IsDeclaration(ScriptExtension ext) const
+bool Identifier::IsDeclaration() const
 {
     // We can determine reference status from parent node
     if (Parent() == nullptr) {
@@ -150,24 +150,22 @@ bool Identifier::IsDeclaration(ScriptExtension ext) const
     auto const *const parent = Parent();
 
     // We need two Parts because check is too long to fit in one function
-    if (CheckDeclarationsPart1(parent, ext) || CheckDeclarationsPart2(parent, ext)) {
+    if (CheckDeclarationsPart1(parent) || CheckDeclarationsPart2(parent)) {
         return true;
     }
 
     // This will check other cases that are not related to declarations
-    return CheckNotDeclarations(parent, ext);
+    return CheckNotDeclarations(parent);
 }
 
-bool Identifier::CheckNotDeclarations(const ir::AstNode *parent, [[maybe_unused]] ScriptExtension ext) const
+bool Identifier::CheckNotDeclarations(const ir::AstNode *parent) const
 {
-
     // Parameters in methods are not references
     // Example:
     // function foo(a: int)
-    if (parent->IsETSParameterExpression()) {
+    if (parent->IsParameterExpression()) {
         return true;
     }
-
 
     if (parent->IsClassProperty()) {
         // RHS is a reference
@@ -199,27 +197,6 @@ bool Identifier::CheckNotDeclarations(const ir::AstNode *parent, [[maybe_unused]
     //    constructor(... items :Object[]){}
     // }
     if (parent->IsRestElement()) {
-        if (ext == ScriptExtension::TS) {
-            // NOTE(kkonkuznetsov): fix in TS
-            // Example: var func8: { (...c): boolean, (...c: number[]): string };
-            // c is expected to be a reference
-            return false;
-        }
-
-        if (ext == ScriptExtension::JS) {
-            // NOTE(kkonkuznetsov): some JS tests have the following code:
-            //
-            // let x;
-            // async function* fn() {
-            //   for await ([...x] of [g()]) {
-            //   }
-            // }
-            // Here in `[...x]` x is parsed as Rest Element,
-            // however x is expected to be a reference.
-            // Otherwise the tests fail.
-            return !(parent->Parent() != nullptr && parent->Parent()->IsArrayPattern());
-        }
-
         return true;
     }
 
@@ -227,29 +204,14 @@ bool Identifier::CheckNotDeclarations(const ir::AstNode *parent, [[maybe_unused]
     // Example:
     // public static foo()
     if (parent->IsScriptFunction()) {
-        if (ext == ScriptExtension::TS) {
-            // NOTE(kkonkuznetsov): fix in TS
-            // Example: let c = (a?: number) => { }
-            return false;
-        }
-
-        if (ext == ScriptExtension::JS) {
-            // In some JS tests the following code:
-            //
-            // let_f_=_()_=>_o;
-            //
-            // creates AST that has Identifier as Body
-            return !(parent->AsScriptFunction()->Body() == this);
-        }
-
         return true;
     }
 
     // Helper function to reduce function size
-    return CheckDefinitions(parent, ext);
+    return CheckDefinitions(parent);
 }
 
-bool Identifier::CheckDefinitions(const ir::AstNode *parent, [[maybe_unused]] ScriptExtension ext) const
+bool Identifier::CheckDefinitions(const ir::AstNode *parent) const
 {
     // New methods are not references
     if (parent->IsMethodDefinition()) {
@@ -258,35 +220,16 @@ bool Identifier::CheckDefinitions(const ir::AstNode *parent, [[maybe_unused]] Sc
 
     // New classes are not references
     if (parent->IsClassDefinition()) {
-        if (ext == ScriptExtension::JS) {
-            // Example from JS tests:
-            // inner Outer is a reference
-            //
-            // class Outer {
-            //   innerclass() {
-            //     return class extends Outer {};
-            //   }
-            // }
-            auto *def = parent->AsClassDefinition();
-            return !(def->Super() == this);
-        }
-
         return true;
     }
 
     return false;
 }
 
-bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent, [[maybe_unused]] ScriptExtension ext) const
+bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent) const
 {
     // All declarations are not references
     if (parent->IsVariableDeclarator()) {
-        if (ext == ScriptExtension::TS) {
-            // NOTE(kkonkuznetsov): fix in TS
-            // All variable declarations in TS are expected to be references for some reason
-            return false;
-        }
-
         auto *decl = parent->AsVariableDeclarator();
 
         // Example: let goo = foo;
@@ -303,7 +246,7 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent, [[maybe_unuse
         return true;
     }
 
-    if (parent->IsETSPackageDeclaration()) {
+    if (parent->IsPackageDeclaration()) {
         return true;
     }
 
@@ -315,11 +258,11 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent, [[maybe_unuse
         return true;
     }
 
-    if (parent->IsETSImportDeclaration()) {
+    if (parent->IsResolvedImportDeclaration()) {
         return true;
     }
 
-    if (parent->IsETSStructDeclaration()) {
+    if (parent->IsStructDeclaration()) {
         return true;
     }
 
@@ -330,7 +273,7 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent, [[maybe_unuse
     return false;
 }
 
-bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent, ScriptExtension ext) const
+bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent) const
 {
     // All declarations are not references
     if (parent->IsExportNamedDeclaration()) {
@@ -341,7 +284,7 @@ bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent, ScriptExtensi
         // NOTE(kkonkuznetsov): fix in TS
         // Should not be a reference
         // However currently some TS tests depend on declaration ident being a reference
-        return !(ext == ScriptExtension::TS);
+        return !(false);
     }
 
     if (parent->IsTSInterfaceDeclaration()) {
@@ -353,14 +296,14 @@ bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent, ScriptExtensi
         // }
         //
         // However currently some TS tests depend on interface ident being a reference
-        return !(ext == ScriptExtension::TS);
+        return !(false);
     }
 
     if (parent->IsTSModuleDeclaration()) {
         return true;
     }
 
-    if (parent->IsETSReExportDeclaration()) {
+    if (parent->IsReExportDeclaration()) {
         return true;
     }
 

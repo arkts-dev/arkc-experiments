@@ -22,7 +22,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class IdentifierHasVariable::ExceptionsMatcher {
+class IdentifierHasVariable::ExceptionsMatcher final {
 public:
     ExceptionsMatcher(const IdentifierHasVariable *inv, const ir::Identifier *ast) : inv_(inv), ast_(ast) {}
     bool Match()
@@ -63,7 +63,7 @@ private:
         // NOTE(kkonkuznetsov): skip package declarations
         const auto *parent = ast_->Parent();
         while (parent != nullptr) {
-            if (parent->IsETSPackageDeclaration()) {
+            if (parent->IsPackageDeclaration()) {
                 return true;
             }
             parent = parent->Parent();
@@ -85,7 +85,7 @@ private:
     bool IsUnionMemberAccess()
     {
         return ast_->Parent() != nullptr && ast_->Parent()->IsMemberExpression() &&
-               ast_->Parent()->AsMemberExpression()->Object()->TsType()->IsETSUnionType() &&
+               ast_->Parent()->AsMemberExpression()->Object()->TsType()->IsUnionType() &&
                !inv_->UnionLoweringOccurred();
     }
 

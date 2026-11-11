@@ -151,7 +151,7 @@ SelectCacheDataType<TYPE> ImportCache<TYPE>::PromoteExistingEntryToLowdeclaratio
     if constexpr (TYPE == CacheType::SOURCES) {
         auto cache = ImportCache::Instance();
         ES2PANDA_ASSERT(cache != nullptr);
-        return cache->template Add<util::ModuleKind::ETSCACHE_DECL, true>(importInfo, "", std::move(data)).Data();
+        return cache->template Add<util::ModuleKind::CACHE_DECL, true>(importInfo, "", std::move(data)).Data();
     } else {
         return nullptr;
     }
@@ -177,7 +177,7 @@ void ImportCache<TYPE>::Get(CacheReference<> *importInfo) const noexcept
 template <typename D>
 bool CacheReference<D>::CanBePromoted() const
 {
-    return kind_ != util::ModuleKind::ETSCACHE_DECL;
+    return kind_ != util::ModuleKind::CACHE_DECL;
 }
 
 template <typename D>

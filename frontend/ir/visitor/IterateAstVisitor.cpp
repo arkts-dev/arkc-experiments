@@ -26,29 +26,29 @@
 #include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/brokenTypeNode.h"
-#include "ir/ets/etsClassLiteral.h"
-#include "ir/ets/etsDestructuring.h"
-#include "ir/ets/etsFunctionType.h"
-#include "ir/ets/etsGenericInstantiatedNode.h"
-#include "ir/ets/etsImportDeclaration.h"
-#include "ir/ets/etsIntrinsicNode.h"
-#include "ir/ets/etsKeyofType.h"
-#include "ir/ets/etsModule.h"
-#include "ir/ets/etsNewArrayInstanceExpression.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
-#include "ir/ets/etsNonNullishTypeNode.h"
-#include "ir/ets/etsNullishTypes.h"
-#include "ir/ets/etsPackageDeclaration.h"
-#include "ir/ets/etsParameterExpression.h"
-#include "ir/ets/etsPrimitiveType.h"
-#include "ir/ets/etsReExportDeclaration.h"
-#include "ir/ets/etsStringLiteralType.h"
-#include "ir/ets/etsStructDeclaration.h"
-#include "ir/ets/etsTuple.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
-#include "ir/ets/etsUnionType.h"
+#include "ir/ets/classLiteral.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/functionType.h"
+#include "ir/ets/genericInstantiatedNode.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/intrinsicNode.h"
+#include "ir/ets/keyofType.h"
+#include "ir/ets/module.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "ir/ets/nonNullishTypeNode.h"
+#include "ir/ets/nullishTypes.h"
+#include "ir/ets/packageDeclaration.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/primitiveType.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/stringLiteralType.h"
+#include "ir/ets/structDeclaration.h"
+#include "ir/ets/tuple.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/ets/unionType.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -131,10 +131,10 @@
 namespace ark::es2panda::ir::visitor::detail {
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DEFINE_DEFAULT_VISIT(nodeType, className)                       \
-    void DefaultBehaviourAstVisitor::Visit##className(className *node)  \
+#define DEFINE_DEFAULT_VISIT(nodeType, className)                      \
+    void DefaultBehaviourAstVisitor::Visit##className(className *node) \
     {                                                                  \
-        HandleNode(static_cast<ir::AstNode *>(node));                    \
+        HandleNode(static_cast<ir::AstNode *>(node));                  \
     }
 ACTIVE_AST_NODE_MAPPING(DEFINE_DEFAULT_VISIT)
 

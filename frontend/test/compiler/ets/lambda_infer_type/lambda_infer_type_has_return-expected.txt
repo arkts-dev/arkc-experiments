@@ -115,9 +115,9 @@
                                           "type": "Identifier",
                                           "name": "a",
                                           "typeAnnotation": {
-                                            "type": "ETSTypeReference",
+                                            "type": "TypeReference",
                                             "part": {
-                                              "type": "ETSTypeReferencePart",
+                                              "type": "TypeReferencePart",
                                               "name": {
                                                 "type": "Identifier",
                                                 "name": "A",
@@ -174,11 +174,11 @@
                                           }
                                         },
                                         "init": {
-                                          "type": "ETSNewClassInstanceExpression",
+                                          "type": "NewClassInstanceExpression",
                                           "typeReference": {
-                                            "type": "ETSTypeReference",
+                                            "type": "TypeReference",
                                             "part": {
-                                              "type": "ETSTypeReferencePart",
+                                              "type": "TypeReferencePart",
                                               "name": {
                                                 "type": "Identifier",
                                                 "name": "A",
@@ -371,12 +371,12 @@
                             "type": "Identifier",
                             "name": "expected",
                             "typeAnnotation": {
-                              "type": "ETSFunctionType",
+                              "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "ETSTypeReference",
+                                "type": "TypeReference",
                                 "part": {
-                                  "type": "ETSTypeReferencePart",
+                                  "type": "TypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
                                     "name": "A",

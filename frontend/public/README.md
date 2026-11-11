@@ -476,9 +476,9 @@ All the types/classes listed below are represented in the IDL without any change
     - Classes from macro`TYPE_MAPPING`
     - `Type`
 - ast_type_additional_children:
-    - `ETSStringType`
-    - `ETSEnumType`
-    - `ETSBigIntType`
+    - `StringType`
+    - `EnumType`
+    - `BigIntType`
 - ast_variables:
     - `Variable`
     - `LocalVariable`

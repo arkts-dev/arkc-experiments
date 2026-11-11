@@ -14,8 +14,8 @@
  */
 
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ets/etsTypeReferencePart.h"
-#include "ir/ets/etsTypeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/ets/typeReference.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/classStaticBlock.h"
@@ -23,13 +23,13 @@
 #include "helpers.h"
 #include <iomanip>
 
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/checker.h"
+#include "checker/types/ets/tupleType.h"
 
 #include "parser/program/program.h"
 #include "util/ustring.h"
 #include "varbinder/privateBinding.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "lexer/token/letters.h"
 
 #include "ir/base/classDefinition.h"
@@ -53,9 +53,9 @@
 #include "ir/module/importSpecifier.h"
 #include "ir/module/importDefaultSpecifier.h"
 
-#include "ir/ets/etsDestructuring.h"
-#include "ir/ets/etsImportDeclaration.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/parameterExpression.h"
 
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -101,10 +101,6 @@ util::StringView Helpers::LiteralToPropName(const ir::Expression *lit)
         }
     }
 }
-
-
-
-
 
 std::string Helpers::ToString(double number)
 {
@@ -204,24 +200,24 @@ const ir::TSEnumDeclaration *Helpers::GetContainingEnumDeclaration(const ir::Ast
     return nullptr;
 }
 
-const checker::ETSObjectType *Helpers::GetContainingObjectType(const ir::AstNode *node)
+const checker::ObjectType *Helpers::GetContainingObjectType(const ir::AstNode *node)
 {
     const auto *iter = node;
 
     while (iter != nullptr) {
         if (iter->IsClassDefinition()) {
             auto *ret = iter->AsClassDefinition()->TsType();
-            return ret != nullptr ? ret->AsETSObjectType() : nullptr;
+            return ret != nullptr ? ret->AsObjectType() : nullptr;
         }
 
         if (iter->IsTSInterfaceDeclaration()) {
             auto *ret = iter->AsTSInterfaceDeclaration()->TsType();
-            return ret != nullptr ? ret->AsETSObjectType() : nullptr;
+            return ret != nullptr ? ret->AsObjectType() : nullptr;
         }
 
         if (iter->IsTSEnumDeclaration()) {
             auto *ret = iter->AsTSEnumDeclaration()->TsType();
-            return ret != nullptr ? ret->AsETSObjectType() : nullptr;
+            return ret != nullptr ? ret->AsObjectType() : nullptr;
         }
 
         iter = iter->Parent();
@@ -350,7 +346,6 @@ const ir::ClassDefinition *Helpers::GetClassDefinition(const ir::ScriptFunction 
     return node->Parent()->Parent()->Parent()->AsClassDefinition();
 }
 
-
 bool Helpers::IsConstantPropertyKey(const ir::Expression *expr, bool isComputed)
 {
     switch (expr->Type()) {
@@ -370,7 +365,6 @@ bool Helpers::IsConstantPropertyKey(const ir::Expression *expr, bool isComputed)
     return false;
 }
 
-
 bool Helpers::IsErrorPlaceHolder(ir::Identifier const *ident, bool const isNull) noexcept
 {
     return !isNull ? ident != nullptr && ident->IsErrorPlaceHolder() : ident == nullptr || ident->IsErrorPlaceHolder();
@@ -381,9 +375,9 @@ bool Helpers::IsGlobalClass(ir::AstNode const *node) noexcept
     return node != nullptr && node->IsClassDefinition() && node->AsClassDefinition()->IsGlobal();
 }
 
-bool Helpers::IsETSMethodType(checker::Type const *type) noexcept
+bool Helpers::IsMethodType(checker::Type const *type) noexcept
 {
-    return type != nullptr && type->IsETSMethodType();
+    return type != nullptr && type->IsMethodType();
 }
 
 bool Helpers::IsBindingPattern(const ir::AstNode *node)
@@ -396,7 +390,7 @@ bool Helpers::IsPattern(const ir::AstNode *node)
     return node->IsArrayPattern() || node->IsObjectPattern() || node->IsAssignmentPattern();
 }
 
-static void CollectBindingName(varbinder::VarBinder *vb, ir::AstNode *node, std::vector<ir::Identifier *> *bindings)
+static void CollectBindingName(varbinder::Binder *vb, ir::AstNode *node, std::vector<ir::Identifier *> *bindings)
 {
     switch (node->Type()) {
         case ir::AstNodeType::IDENTIFIER: {
@@ -418,8 +412,8 @@ static void CollectBindingName(varbinder::VarBinder *vb, ir::AstNode *node, std:
             }
             break;
         }
-        case ir::AstNodeType::ETS_DESTRUCTURING: {
-            for (auto *element : node->AsETSDestructuring()->Elements()) {
+        case ir::AstNodeType::DESTRUCTURING: {
+            for (auto *element : node->AsDestructuring()->Elements()) {
                 CollectBindingName(vb, element, bindings);
             }
             break;
@@ -441,7 +435,7 @@ static void CollectBindingName(varbinder::VarBinder *vb, ir::AstNode *node, std:
     }
 }
 
-std::vector<ir::Identifier *> Helpers::CollectBindingNames(varbinder::VarBinder *vb, ir::Expression *node)
+std::vector<ir::Identifier *> Helpers::CollectBindingNames(varbinder::Binder *vb, ir::Expression *node)
 {
     std::vector<ir::Identifier *> bindings;
     CollectBindingName(vb, node, &bindings);
@@ -483,7 +477,7 @@ void Helpers::CheckDefaultImportedName(const ArenaVector<ir::ImportDefaultSpecif
     }
 }
 
-void Helpers::CheckDefaultImport(const ArenaVector<ir::ETSImportDeclaration *> &statements)
+void Helpers::CheckDefaultImport(const ArenaVector<ir::ResolvedImportDeclaration *> &statements)
 {
     for (auto statement : statements) {
         for (auto specifier : statement->Specifiers()) {
@@ -604,8 +598,8 @@ std::tuple<util::StringView, bool> Helpers::ParamName(ArenaAllocator *allocator,
             }
             break;
         }
-        case ir::AstNodeType::ETS_PARAMETER_EXPRESSION: {
-            return {param->AsETSParameterExpression()->Name(), false};
+        case ir::AstNodeType::PARAMETER_EXPRESSION: {
+            return {param->AsParameterExpression()->Name(), false};
         }
         default:
             break;
@@ -680,7 +674,6 @@ std::string Helpers::UTF16toUTF8(const char16_t c)
     return std::string(reinterpret_cast<const char *>(utf8Ch.ch.data()), utf8Ch.n);
 }
 
-
 std::vector<std::string> const &Helpers::StdLib()
 {
     static std::vector<std::string> stdlib {
@@ -700,21 +693,19 @@ varbinder::Scope *Helpers::NearestScope(const ir::AstNode *ast)
     return ast == nullptr ? nullptr : ast->Scope();
 }
 
-checker::ETSObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
+checker::ObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
 {
     while (ast != nullptr && !ast->IsClassDefinition()) {
         ast = ast->Parent();
     }
 
-    return ast == nullptr ? nullptr : ast->AsClassDefinition()->TsType()->AsETSObjectType();
+    return ast == nullptr ? nullptr : ast->AsClassDefinition()->TsType()->AsObjectType();
 }
 
-bool CheckTypeRelation(checker::ETSChecker *checker, checker::Type *super, checker::Type *sub)
+bool CheckTypeRelation(checker::Checker *checker, checker::Type *super, checker::Type *sub)
 {
     return checker->Relation()->IsSupertypeOf(super, sub);
 }
-
-
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
@@ -761,18 +752,17 @@ checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNod
 bool Helpers::TypeContainsParameterUnderInference(checker::Type const *type)
 {
     return type->TypeExpressionContains(
-        [](checker::Type const *tp) { return tp->IsETSTypeParameter() && tp->AsETSTypeParameter()->UnderInference(); });
+        [](checker::Type const *tp) { return tp->IsTypeParameter() && tp->AsTypeParameter()->UnderInference(); });
 }
 
-
-ir::AstNode *Helpers::DerefETSTypeReference(ir::AstNode *node)
+ir::AstNode *Helpers::DerefTypeReference(ir::AstNode *node)
 {
-    ES2PANDA_ASSERT(node->IsETSTypeReference());
+    ES2PANDA_ASSERT(node->IsTypeReference());
     do {
-        auto *name = node->AsETSTypeReference()->Part()->GetIdent();
+        auto *name = node->AsTypeReference()->Part()->GetIdent();
 
         ES2PANDA_ASSERT(name->IsIdentifier());
-        if (varbinder::ETSBinder::IsSpecialName(name->Name())) {
+        if (varbinder::Binder::IsSpecialName(name->Name())) {
             return node;
         }
         auto *var = name->AsIdentifier()->Variable();
@@ -784,7 +774,7 @@ ir::AstNode *Helpers::DerefETSTypeReference(ir::AstNode *node)
             return declNode;
         }
         node = declNode->AsTSTypeAliasDeclaration()->TypeAnnotation();
-    } while (node->IsETSTypeReference());
+    } while (node->IsTypeReference());
     return node;
 }
 
@@ -886,14 +876,13 @@ std::string Helpers::RelPathByStrippingPrefix(const std::string &absPath, const 
 
 bool Helpers::IsArrayType(checker::Type *type)
 {
-    return type->IsETSArrayType() || type->IsETSResizableArrayType() || type->IsETSReadonlyArrayType();
+    return type->IsArrayType() || type->IsResizableArrayType() || type->IsReadonlyArrayType();
 }
 
-checker::Type *Helpers::CreateUnionOfTupleConstituentTypes(checker::ETSChecker *checker,
-                                                           const checker::ETSTupleType *type)
+checker::Type *Helpers::CreateUnionOfTupleConstituentTypes(checker::Checker *checker, const checker::TupleType *type)
 {
     std::vector<checker::Type *> tupleTypes(type->GetTupleTypesList().begin(), type->GetTupleTypesList().end());
-    return checker->CreateETSUnionType(std::move(tupleTypes));
+    return checker->CreateUnionType(std::move(tupleTypes));
 }
 
 }  // namespace ark::es2panda::util

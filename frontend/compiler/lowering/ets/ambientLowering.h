@@ -18,7 +18,7 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
-class AmbientLowering : public PhaseForSourcePrograms {
+class AmbientLowering final : public PhaseForSourcePrograms {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;

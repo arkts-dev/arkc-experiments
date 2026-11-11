@@ -27,7 +27,7 @@
 #include <cmath>
 #include <limits>
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -113,7 +113,7 @@ static void AddKeyOrReportCollision(KeySetType &keySet, KeyType const &key, ir::
                                     public_lib::Context *ctx)
 {
     if (ContainsEquivalentKey(keySet, key)) {
-        ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::OBJ_LIT_PROP_NAME_COLLISION, {}, expr->Start());
+        ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_PROP_NAME_COLLISION, {}, expr->Start());
         return;
     }
 
@@ -140,8 +140,8 @@ static KeyType TypeToKey(checker::Type *type)
     if (type->IsDoubleType()) {
         return type->AsDoubleType()->GetValue();
     }
-    if (type->IsETSStringType()) {
-        return type->AsETSStringType()->GetValue();
+    if (type->IsStringType()) {
+        return type->AsStringType()->GetValue();
     }
     ES2PANDA_UNREACHABLE();
     return {};
@@ -150,7 +150,7 @@ static KeyType TypeToKey(checker::Type *type)
 static std::optional<util::StringView> ComputeMemberExpressionKey(ir::Expression *key, public_lib::Context *ctx)
 {
     auto *memberExpr = key->AsMemberExpression();
-    util::UString stableKey(key->TsType()->AsETSObjectType()->Name(), ctx->Allocator());
+    util::UString stableKey(key->TsType()->AsObjectType()->Name(), ctx->Allocator());
     stableKey.Append('.');
     stableKey.Append(memberExpr->Property()->AsIdentifier()->Name());
     return stableKey.View();
@@ -207,11 +207,11 @@ static void CheckDuplicateKey(KeySetType &keySet, ir::ObjectExpression *expr, pu
                 if (enumKey.has_value() && keySet.insert(enumKey.value()).second) {
                     continue;
                 }
-                ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
+                ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
                 break;
             }
             default: {
-                ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
+                ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
                 break;
             }
         }
@@ -220,29 +220,29 @@ static void CheckDuplicateKey(KeySetType &keySet, ir::ObjectExpression *expr, pu
 
 static void CheckLiteralsCompleteness(KeySetType &keySet, ir::ObjectExpression *expr, public_lib::Context *ctx)
 {
-    auto *keyType = expr->TsType()->AsETSObjectType()->TypeArguments().front();
-    if (!keyType->IsETSUnionType()) {
+    auto *keyType = expr->TsType()->AsObjectType()->TypeArguments().front();
+    if (!keyType->IsUnionType()) {
         return;
     }
-    for (auto &ct : keyType->AsETSUnionType()->ConstituentTypes()) {
+    for (auto &ct : keyType->AsUnionType()->ConstituentTypes()) {
         if (ct->IsConstantType() && !ContainsEquivalentKey(keySet, TypeToKey(ct))) {
-            ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::OBJ_LIT_NOT_COVERING_UNION, {}, expr->Start());
+            ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_NOT_COVERING_UNION, {}, expr->Start());
         }
     }
 }
 
-static void CheckKeyType(checker::ETSChecker *checker, checker::Type const *const keyType,
+static void CheckKeyType(checker::Checker *checker, checker::Type const *const keyType,
                          ir::ObjectExpression const *const expr, public_lib::Context *ctx)
 {
-    if (keyType->IsETSObjectType()) {
-        if (keyType->IsETSStringType() || keyType->IsBuiltinNumeric() ||
+    if (keyType->IsObjectType()) {
+        if (keyType->IsStringType() || keyType->IsBuiltinNumeric() ||
             checker->Relation()->IsIdenticalTo(keyType, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType()) ||
             checker->Relation()->IsIdenticalTo(keyType, checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType()) ||
-            keyType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::ENUM_OBJECT)) {
+            keyType->AsObjectType()->HasObjectFlag(checker::ObjectFlags::ENUM_OBJECT)) {
             return;
         }
     }
-    ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
+    ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
 }
 
 static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker::Type *keyType,
@@ -250,15 +250,15 @@ static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker
 
 static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public_lib::Context *ctx)
 {
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto checker = ctx->GetChecker();
 
-    if (!expr->TsType()->IsETSObjectType()) {
+    if (!expr->TsType()->IsObjectType()) {
         // Unexpected preferred type
         return expr;
     }
 
     // Check if this is actually a Record or Map type using proper type identity checking
-    auto *objType = expr->TsType()->AsETSObjectType();
+    auto *objType = expr->TsType()->AsObjectType();
     auto *originalBaseType = objType->GetOriginalBaseType();
     auto *globalTypes = checker->GetGlobalTypesHolder();
 
@@ -270,17 +270,17 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
 
     // Access type arguments
     [[maybe_unused]] size_t constexpr numArguments = 2;
-    auto const &typeArguments = expr->TsType()->AsETSObjectType()->TypeArguments();
+    auto const &typeArguments = expr->TsType()->AsObjectType()->TypeArguments();
     ES2PANDA_ASSERT(typeArguments.size() == numArguments);
 
     auto const *keyType = typeArguments[0];
-    if (keyType->IsETSTypeParameter()) {
-        keyType = keyType->AsETSTypeParameter()->GetConstraintType();
+    if (keyType->IsTypeParameter()) {
+        keyType = keyType->AsTypeParameter()->GetConstraintType();
     }
 
     // check keys correctness
-    if (keyType->IsETSUnionType()) {
-        for (auto const *const ct : keyType->AsETSUnionType()->ConstituentTypes()) {
+    if (keyType->IsUnionType()) {
+        for (auto const *const ct : keyType->AsUnionType()->ConstituentTypes()) {
             CheckKeyType(checker, ct, expr, ctx);
         }
     } else {
@@ -293,7 +293,7 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
 
     auto *const scope = NearestScope(expr);
     checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
     // Create Block Expression
     auto block = CreateBlockExpression(expr, typeArguments[0], typeArguments[1], ctx);
@@ -301,8 +301,8 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
     block->SetParent(expr->Parent());
 
     // Run checks
-    InitScopesPhaseETS::RunExternalNode(block, ctx->GetChecker()->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(block, NearestScope(block));
+    ScopesInitPhase::RunExternalNode(block, ctx->GetChecker()->Binder());
+    checker->Binder()->ResolveReferencesForScope(block, NearestScope(block));
     block->Check(checker);
 
     // Replace Object Expression with Block Expression
@@ -332,14 +332,14 @@ static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker
      */
 
     auto *allocator = ctx->Allocator();
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
 
     // Initialize map with provided type arguments
     auto *ident = Gensym(ctx->Allocator());
 
     // Determine container type using proper type checking
-    auto *objType = expr->TsType()->AsETSObjectType();
+    auto *objType = expr->TsType()->AsObjectType();
     auto *originalBaseType = objType->GetOriginalBaseType();
     auto *globalTypes = checker->GetGlobalTypesHolder();
 
@@ -355,7 +355,7 @@ static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker
 
     const std::string createSrc =
         "let @@I1 = new " + containerType + "<" + TypeToString(keyType) + "," + "@@T2" + ">()";
-    statements.push_back(ctx->parser->AsETSParser()->CreateFormattedStatements(createSrc, ident, valueType).front());
+    statements.push_back(ctx->parser->CreateFormattedStatements(createSrc, ident, valueType).front());
 
     // Build statements from properties
     for (const auto &property : properties) {

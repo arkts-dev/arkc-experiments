@@ -34,7 +34,7 @@ public:
         return true;
     }
 
-    virtual void SetReturnType([[maybe_unused]] checker::ETSChecker *checker, [[maybe_unused]] checker::Type *type) {}
+    virtual void SetReturnType([[maybe_unused]] checker::Checker *checker, [[maybe_unused]] checker::Type *type) {}
 
 protected:
     explicit Statement(AstNodeType type) : AstNode(type) {}

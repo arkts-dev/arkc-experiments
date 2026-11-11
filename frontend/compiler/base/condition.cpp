@@ -16,25 +16,25 @@
 #include "ir/expression.h"
 #include "condition.h"
 
-#include "checker/ETSAnalyzerHelpers.h"
-#include "compiler/core/ETSGen.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "compiler/core/codeGen.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/unaryExpression.h"
 
 namespace ark::es2panda::compiler {
-bool Condition::CompileBinaryExprForBigInt(ETSGen *etsg, const ir::BinaryExpression *expr, Label *falseLabel)
+bool Condition::CompileBinaryExprForBigInt(CodeGen *etsg, const ir::BinaryExpression *expr, Label *falseLabel)
 {
     if ((expr->Left()->TsType() == nullptr) || (expr->Right()->TsType() == nullptr)) {
         return false;
     }
 
-    if (!expr->Left()->TsType()->IsETSBigIntType()) {
+    if (!expr->Left()->TsType()->IsBigIntType()) {
         return false;
     }
 
-    if (!expr->Right()->TsType()->IsETSBigIntType()) {
+    if (!expr->Right()->TsType()->IsBigIntType()) {
         return false;
     }
 
@@ -72,14 +72,14 @@ bool Condition::CompileBinaryExprForBigInt(ETSGen *etsg, const ir::BinaryExpress
     return true;
 }
 
-void Condition::CompileInstanceofExpr(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
+void Condition::CompileInstanceofExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
 {
     ES2PANDA_ASSERT(binExpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF);
     binExpr->Compile(etsg);
     etsg->BranchIfFalse(binExpr, falseLabel);
 }
 
-void Condition::CompileLogical(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
+void Condition::CompileLogical(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
 {
     ES2PANDA_ASSERT(binExpr->IsLogicalExtended());
 
@@ -108,7 +108,7 @@ void Condition::CompileLogical(ETSGen *etsg, const ir::BinaryExpression *binExpr
     etsg->SetLabel(binExpr, endLabel);
 }
 
-bool Condition::CompileBinaryExpr(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
+bool Condition::CompileBinaryExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
 {
     if (CompileBinaryExprForBigInt(etsg, binExpr, falseLabel)) {
         return true;
@@ -146,7 +146,7 @@ bool Condition::CompileBinaryExpr(ETSGen *etsg, const ir::BinaryExpression *binE
     return false;
 }
 
-void Condition::Compile(ETSGen *etsg, const ir::Expression *expr, Label *falseLabel)
+void Condition::Compile(CodeGen *etsg, const ir::Expression *expr, Label *falseLabel)
 {
     if (expr->IsBinaryExpression()) {
         if (CompileBinaryExpr(etsg, expr->AsBinaryExpression(), falseLabel)) {
@@ -155,13 +155,13 @@ void Condition::Compile(ETSGen *etsg, const ir::Expression *expr, Label *falseLa
     } else if (expr->IsUnaryExpression() &&
                expr->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
         expr->AsUnaryExpression()->Argument()->Compile(etsg);
-        etsg->ApplyConversion(expr->AsUnaryExpression()->Argument(), etsg->Checker()->GlobalETSBooleanType());
+        etsg->ApplyConversion(expr->AsUnaryExpression()->Argument(), etsg->Checker()->GlobalBooleanType());
         etsg->ResolveConditionalResultIfTrue<false, false>(expr, falseLabel);
         etsg->BranchIfTrue(expr, falseLabel);
         return;
     }
     expr->Compile(etsg);
-    etsg->ApplyConversion(expr, etsg->Checker()->GlobalETSBooleanType());
+    etsg->ApplyConversion(expr, etsg->Checker()->GlobalBooleanType());
     etsg->ResolveConditionalResultIfFalse(expr, falseLabel);
     etsg->BranchIfFalse(expr, falseLabel);
 }

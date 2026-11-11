@@ -19,7 +19,7 @@
 #include "ir/typeNode.h"
 
 namespace ark::es2panda::ir {
-class TSThisType : public TypeNode {
+class TSThisType final : public TypeNode {
 public:
     explicit TSThisType(ArenaAllocator *const allocator) : TypeNode(AstNodeType::TS_THIS_TYPE, allocator) {}
 
@@ -27,9 +27,7 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
-    checker::Type *GetType([[maybe_unused]] checker::ETSChecker *checker) override;
+    checker::Type *GetType([[maybe_unused]] checker::Checker *checker) override;
     TSThisType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void Accept(ASTVisitorT *v) override

@@ -30,7 +30,7 @@ namespace ark::es2panda::compiler {
 static ir::AstNode *CreateAnonymousVariableDecl(public_lib::Context *ctx, ir::ExportNamedDeclaration *exportDecl)
 {
     [[maybe_unused]] const size_t exportDefaultMaxSize = 1;
-    auto *parser = ctx->parser->AsETSParser();
+    auto *parser = ctx->parser;
     auto *allocator = ctx->allocator;
 
     auto *anonymousIdentifier =
@@ -54,10 +54,10 @@ bool IsDefaultExport(ark::es2panda::ir::Statement *ast)
                            ast->AsExportNamedDeclaration()->Specifiers().end(),
                            [](auto *specific) { return specific->IsDefault() || specific->IsDefaultExported(); });
     }
-    if (ast->IsETSReExportDeclaration()) {
+    if (ast->IsReExportDeclaration()) {
         return std::any_of(
-            ast->AsETSReExportDeclaration()->GetETSImportDeclarations()->Specifiers().begin(),
-            ast->AsETSReExportDeclaration()->GetETSImportDeclarations()->Specifiers().end(), [](auto *specific) {
+            ast->AsReExportDeclaration()->GetResolvedImportDeclarations()->Specifiers().begin(),
+            ast->AsReExportDeclaration()->GetResolvedImportDeclarations()->Specifiers().end(), [](auto *specific) {
                 return specific->IsImportSpecifier() && specific->AsImportSpecifier()->Local()->Name() ==
                                                             compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
             });
@@ -91,7 +91,7 @@ static void HandleAnonymousConst(public_lib::Context *const ctx, parser::Program
                  IsDefaultExport);
     if (defaultExportStatements.size() > exportDefaultMaxSize) {
         lexer::SourcePosition multiplePos = defaultExportStatements.back()->AsStatement()->Start();
-        ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::MULTIPLE_DEFAULT_EXPORTS, multiplePos);
+        ctx->GetChecker()->LogError(diagnostic::MULTIPLE_DEFAULT_EXPORTS, multiplePos);
         return;
     }
     auto iteratorForFind =
@@ -103,8 +103,8 @@ static void HandleAnonymousConst(public_lib::Context *const ctx, parser::Program
     auto iterator = std::find_if(stmt.begin(), stmt.end(), isExportAnonymousConst);
 
     if ((*iterator)->AsExportNamedDeclaration()->Specifiers().size() != exportDefaultMaxSize) {
-        ctx->GetChecker()->AsETSChecker()->LogError(diagnostic::MULTIPLE_DEFAULT_EXPORTS,
-                                                    (*iterator)->AsExportNamedDeclaration()->Start());
+        ctx->GetChecker()->LogError(diagnostic::MULTIPLE_DEFAULT_EXPORTS,
+                                    (*iterator)->AsExportNamedDeclaration()->Start());
         return;
     }
 

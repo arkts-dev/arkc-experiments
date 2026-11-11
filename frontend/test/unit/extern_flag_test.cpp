@@ -156,7 +156,7 @@ private:
         mask.set(Logger::Component::ES2PANDA);
         Logger::InitializeStdLogging(options->LogLevel(), mask);
 
-        es2panda::Compiler compiler(options->GetExtension(), options->GetThread());
+        es2panda::Compiler compiler(options->GetThread());
         es2panda::SourceFile input(fileName, src, options->IsModule());
 
         return std::move(compiler.Compile(input, *options, de).begin()->second);

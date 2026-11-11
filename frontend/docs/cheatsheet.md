@@ -220,12 +220,12 @@ export function foo(): int {return 54}
 ```
 
 ```bash
-# compilation of separate module 
-./bin/es2panda --extension=ets --output=b.abc --opt-level=2  --ets-module y.ets 
-./bin/es2panda --extension=ets --output=a.abc --opt-level=2  x.ets 
+# compilation of separate module
+./bin/es2panda --extension=ets --output=b.abc --opt-level=2  --ets-module y.ets
+./bin/es2panda --extension=ets --output=a.abc --opt-level=2  x.ets
 # linkage of binary files
-./bin/ark_link --output out.abc -- a.abc b.abc       
+./bin/ark_link --output out.abc -- a.abc b.abc
 
-# execution command                                                
-./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets  out.abc ETSGLOBAL::main 
+# execution command
+./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets  out.abc ETSGLOBAL::main
 ```

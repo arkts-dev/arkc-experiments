@@ -21,7 +21,7 @@
 #include "util/ustring.h"
 
 namespace ark::es2panda::ir {
-class NumberLiteral : public Literal {
+class NumberLiteral final : public Literal {
 public:
     NumberLiteral() = delete;
     ~NumberLiteral() override = default;
@@ -62,8 +62,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
     std::string ToString() const override;
 
     void Accept(ASTVisitorT *v) override

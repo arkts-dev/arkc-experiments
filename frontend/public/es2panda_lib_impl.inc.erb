@@ -20,14 +20,14 @@
 % Enums::enums&.each do |name, enum|
 % if enum.flags&.length > 0
 extern "C" __attribute__((unused)) <%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
-end %>::<%= name %> E2pToIr<%= name %>(Es2panda<%= name %> e2pFlags)
+end %>::<%= name %> E2pToIr<%= name %>(Es2panda<%= SourceNames.public_name(name) %> e2pFlags)
 {
 % if enum.type == 'unsigned'
 % if enum.flags.length <= 32 || enum.type == "int"
     auto irFlags = (<%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>)0U;
 % enum.flags&.each do |flag|
-    irFlags |= (e2pFlags & Es2panda<%= name %>::<%= enum.name_to_upper_snake %>_<%= flag %>) != 0 ? <%= enum.namespace %><%=
+    irFlags |= (e2pFlags & Es2panda<%= SourceNames.public_name(name) %>::<%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %>) != 0 ? <%= enum.namespace %><%=
     if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>::<%= flag %> : (<%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>)0U;
@@ -48,7 +48,7 @@ end %>::<%= name %>)0U;
     switch(e2pFlags)
     {
 % enum.flags&.each do |flag|
-    case Es2panda<%= name %>::<%= enum.name_to_upper_snake %>_<%= flag %>:
+    case Es2panda<%= SourceNames.public_name(name) %>::<%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %>:
         return <%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>::<%= flag %>;
 % end
@@ -63,21 +63,21 @@ end %>::<%= name %>::<%= flag %>;
 
 % Enums::enums&.each do |name, enum|
 % if enum.flags&.length > 0
-extern "C" __attribute__((unused)) Es2panda<%= name %> IrToE2p<%= name %>(<%=
+extern "C" __attribute__((unused)) Es2panda<%= SourceNames.public_name(name) %> IrToE2p<%= name %>(<%=
 enum.namespace %><%= if enum.parent_class_name then
 "::" + enum.parent_class_name end %>::<%= name %> irFlags)
 {
 % if enum.type == 'unsigned'
-    Es2panda<%= name %> e2pFlags {(Es2panda<%= name %>)0U};
+    Es2panda<%= SourceNames.public_name(name) %> e2pFlags {(Es2panda<%= SourceNames.public_name(name) %>)0U};
 % if enum.flags.length <= 32 || enum.type == "int"
 % enum.flags&.each do |flag|
-    e2pFlags = static_cast<Es2panda<%= name %>>((irFlags & <%= enum.namespace %><%= if enum.parent_class_name then
+    e2pFlags = static_cast<Es2panda<%= SourceNames.public_name(name) %>>((irFlags & <%= enum.namespace %><%= if enum.parent_class_name then
     "::" + enum.parent_class_name end %>::<%= name %>::<%= flag
-    %>) != 0 ? e2pFlags | Es2panda<%= name %>::<%= enum.name_to_upper_snake %>_<%= flag %> : e2pFlags);
+    %>) != 0 ? e2pFlags | Es2panda<%= SourceNames.public_name(name) %>::<%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %> : e2pFlags);
 % end
 % else
 % enum.flags&.each_with_index do |flag, index|
-    e2pFlags = static_cast<Es2panda<%= name %>>((irFlags & <%= enum.namespace %><%= if enum.parent_class_name then
+    e2pFlags = static_cast<Es2panda<%= SourceNames.public_name(name) %>>((irFlags & <%= enum.namespace %><%= if enum.parent_class_name then
     "::" + enum.parent_class_name end %>::<%= name %>::<%= flag
     %>) != 0 ? e2pFlags | <%= if index > 0 then "(uint64_t)1U << " + (index - 1).to_s + "U"
     else "(uint64_t)0U" end %> : e2pFlags);
@@ -90,7 +90,7 @@ enum.namespace %><%= if enum.parent_class_name then
 % enum.flags&.each do |flag|
     case <%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>::<%= flag %>:
-        return Es2panda<%= name %>::<%= enum.name_to_upper_snake %>_<%= flag %>;
+        return Es2panda<%= SourceNames.public_name(name) %>::<%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %>;
 % end
     default:
         ES2PANDA_UNREACHABLE();
@@ -114,7 +114,7 @@ end %>::<%= name %>::<%= flag %>:
 % Es2pandaLibApi::ast_nodes&.each do |ast_node|
 % next unless Es2pandaLibApi.abi_enabled?("Is#{ast_node}")
 % if ast_node != "AstNode" && ast_node != "TypeNode"
-IS(<%= ast_node %>, <%= ast_node %>)
+IS(<%= SourceNames.public_name(ast_node) %>, <%= ast_node %>)
 % end
 % end
 
@@ -131,7 +131,7 @@ IS(<%= ast_node %>, <%= ast_node %>)
 % Es2pandaLibApi::scopes&.each do |scope|
 % next unless Es2pandaLibApi.abi_enabled?("ScopeIs#{scope}")
 % if scope != "Scope"
-IS(<%= scope %>, <%= scope %>)
+IS(<%= SourceNames.public_name(scope) %>, <%= scope %>)
 % end
 % end
 
@@ -148,7 +148,7 @@ IS(<%= scope %>, <%= scope %>)
 % Es2pandaLibApi::ast_types&.each do |type|
 % next unless Es2pandaLibApi.abi_enabled?("TypeIs#{type}")
 % if type != "Type"
-IS(<%= type %>, <%= type %>)
+IS(<%= SourceNames.public_name(type) %>, <%= type %>)
 % end
 % end
 
@@ -179,7 +179,7 @@ IS(<%= variable[1] %>, <%= variable[1] %>)
 % if Es2pandaLibApi.abi_enabled?("Create" + className + constructor["overload"])
 /* <%= constructor["raw_decl"] %> */
 extern "C" <%= classData.constructor_type().lib_type_to_str()
-%>Create<%= className + constructor["overload"]
+%><%= Es2pandaLibApi.abi_export_name("Create" + className + constructor["overload"])
 %>([[maybe_unused]] es2panda_Context *context
 <%= constructor["args"]&.map { |arg|  if arg.lib_args_to_str.strip() != "" then
 ", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %>)
@@ -209,7 +209,7 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 
 /* Updater */
 extern "C" <%= classData.constructor_type().lib_type_to_str()
-%>Update<%= className + constructor["overload"]
+%><%= Es2pandaLibApi.abi_export_name("Update" + className + constructor["overload"])
 %>([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *original
 <%= constructor["args"]&.map { |arg|  if arg.lib_args_to_str.strip() != "" then
 ", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %>)

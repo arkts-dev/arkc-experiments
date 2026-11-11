@@ -19,7 +19,7 @@
 #include "ir/expression.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "stringConstantsLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::compiler {
 

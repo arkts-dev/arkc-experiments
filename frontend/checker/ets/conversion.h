@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_CONVERSION_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_CONVERSION_H
+#ifndef ES2PANDA_COMPILER_CHECKER_CONVERSION_H
+#define ES2PANDA_COMPILER_CHECKER_CONVERSION_H
 
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
@@ -24,21 +24,21 @@ void Identity(TypeRelation *relation, Type *source, Type *target);
 
 void WideningPrimitive(TypeRelation *relation, Type *source, Type *target);
 
-void WideningReference(TypeRelation *relation, ETSObjectType *source, ETSObjectType *target);
-void WideningReference(TypeRelation *relation, ETSArrayType *source, ETSObjectType *target);
-void WideningReference(TypeRelation *relation, ETSArrayType *source, ETSArrayType *target);
+void WideningReference(TypeRelation *relation, ObjectType *source, ObjectType *target);
+void WideningReference(TypeRelation *relation, ArrayType *source, ObjectType *target);
+void WideningReference(TypeRelation *relation, ArrayType *source, ArrayType *target);
 
-void NarrowingReference(TypeRelation *relation, ETSObjectType *source, ETSObjectType *target);
-void NarrowingReference(TypeRelation *relation, ETSObjectType *source, ETSArrayType *target);
-void NarrowingReference(TypeRelation *relation, ETSArrayType *source, ETSArrayType *target);
-void NarrowingReference(TypeRelation *relation, ETSObjectType *source, ETSTupleType *target);
+void NarrowingReference(TypeRelation *relation, ObjectType *source, ObjectType *target);
+void NarrowingReference(TypeRelation *relation, ObjectType *source, ArrayType *target);
+void NarrowingReference(TypeRelation *relation, ArrayType *source, ArrayType *target);
+void NarrowingReference(TypeRelation *relation, ObjectType *source, TupleType *target);
 
-ETSObjectType *Boxing(TypeRelation *relation, Type *source);
-Type *Unboxing(TypeRelation *relation, ETSObjectType *source);
+ObjectType *Boxing(TypeRelation *relation, Type *source);
+Type *Unboxing(TypeRelation *relation, ObjectType *source);
 
-void UnboxingWideningPrimitive(TypeRelation *relation, ETSObjectType *source, Type *target);
-void NarrowingReferenceUnboxing(TypeRelation *relation, ETSObjectType *source, Type *target);
-void BoxingWideningReference(TypeRelation *relation, Type *source, ETSObjectType *target);
+void UnboxingWideningPrimitive(TypeRelation *relation, ObjectType *source, Type *target);
+void NarrowingReferenceUnboxing(TypeRelation *relation, ObjectType *source, Type *target);
+void BoxingWideningReference(TypeRelation *relation, Type *source, ObjectType *target);
 
 void String(TypeRelation *relation, Type *source);
 void Forbidden(TypeRelation *relation);

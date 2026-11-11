@@ -71,7 +71,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "PrimitiveType",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -386,10 +386,10 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSUnionType",
+                  "type": "UnionType",
                   "types": [
                     {
-                      "type": "ETSPrimitiveType",
+                      "type": "PrimitiveType",
                       "loc": {
                         "start": {
                           "line": 21,
@@ -404,7 +404,7 @@
                       }
                     },
                     {
-                      "type": "ETSNullType",
+                      "type": "NullType",
                       "loc": {
                         "start": {
                           "line": 21,

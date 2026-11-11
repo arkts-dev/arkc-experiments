@@ -22,7 +22,7 @@ namespace ark::es2panda::ir {
 class StringLiteral;
 class ExportSpecifier;
 
-class ExportNamedDeclaration : public Statement {
+class ExportNamedDeclaration final : public Statement {
 public:
     explicit ExportNamedDeclaration([[maybe_unused]] ArenaAllocator *allocator, StringLiteral *source,
                                     ArenaVector<ExportSpecifier *> &&specifiers)
@@ -70,8 +70,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

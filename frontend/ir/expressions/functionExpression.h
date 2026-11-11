@@ -21,7 +21,7 @@
 namespace ark::es2panda::ir {
 class ScriptFunction;
 
-class FunctionExpression : public Expression {
+class FunctionExpression final : public Expression {
 public:
     FunctionExpression() = delete;
     ~FunctionExpression() override = default;
@@ -63,15 +63,11 @@ public:
 
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
-
-protected:
 
 private:
     friend class SizeOfNodeTest;

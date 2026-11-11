@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/base/property.h"
 #include "ir/statements/expressionStatement.h"
@@ -28,7 +28,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "objectLiteralLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 
@@ -41,7 +41,7 @@ std::string_view ObjectLiteralLowering::Name() const
 
 static void MaybeAllowConstAssign(checker::Type *targetType, ArenaVector<ir::Statement *> &statements)
 {
-    if (!targetType->IsETSObjectType()) {
+    if (!targetType->IsObjectType()) {
         return;
     }
     for (auto *const stmt : statements) {
@@ -91,7 +91,7 @@ static void AllowRequiredTypeInstantiation(const ir::Expression *const loweringR
     const auto *const blockExpression = loweringResult->AsBlockExpression();
     const auto *const firstStatement = blockExpression->Statements().front();
     if (!firstStatement->IsVariableDeclaration() ||
-        !firstStatement->AsVariableDeclaration()->Declarators().front()->Init()->IsETSNewClassInstanceExpression()) {
+        !firstStatement->AsVariableDeclaration()->Declarators().front()->Init()->IsNewClassInstanceExpression()) {
         return;
     }
 
@@ -136,16 +136,16 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
         return;
     }
     auto *const allocator = ctx->Allocator();
-    auto *const classType = objExpr->TsType()->AsETSObjectType();
+    auto *const classType = objExpr->TsType()->AsObjectType();
 
     for (auto param : classType->ConstructSignatures().front()->Params()) {
         auto ctorArgument = ctorArgumentsMap[param->Declaration()->Name()];
-        if (ctorArgument == nullptr && objExpr->PreferredType()->IsETSObjectType() &&
-            objExpr->PreferredType()->AsETSObjectType()->IsPartial()) {
+        if (ctorArgument == nullptr && objExpr->PreferredType()->IsObjectType() &&
+            objExpr->PreferredType()->AsObjectType()->IsPartial()) {
             ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
             continue;
         }
-        if (ctorArgument == nullptr && param->TsType()->PossiblyETSUndefined()) {
+        if (ctorArgument == nullptr && param->TsType()->PossiblyUndefined()) {
             ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
             continue;
         }
@@ -167,18 +167,18 @@ static void SetInstanceArguments(ArenaVector<ir::Statement *> &statements, Arena
 
     auto declarator = firstStatement->AsVariableDeclaration()->Declarators().front();
     auto *initExpression = declarator->Init();
-    if (initExpression == nullptr || !initExpression->IsETSNewClassInstanceExpression()) {
+    if (initExpression == nullptr || !initExpression->IsNewClassInstanceExpression()) {
         return;
     }
 
-    auto *instance = initExpression->AsETSNewClassInstanceExpression();
+    auto *instance = initExpression->AsNewClassInstanceExpression();
     for (auto *arg : ctorArguments) {
         arg->SetParent(instance);
     }
     instance->SetArguments(std::move(ctorArguments));
 }
 
-static void GenerateArgsForAnonymousClassType(const checker::ETSObjectType *classType, const bool &isAnonymous,
+static void GenerateArgsForAnonymousClassType(const checker::ObjectType *classType, const bool &isAnonymous,
                                               std::map<util::StringView, ir::Expression *> &ctorArgumentsMap)
 {
     if (isAnonymous) {
@@ -197,7 +197,7 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
 {
     auto *const allocator = ctx->Allocator();
 
-    auto *const classType = objExpr->TsType()->AsETSObjectType();
+    auto *const classType = objExpr->TsType()->AsObjectType();
 
     auto addNode = [&newStmts](ir::AstNode *node) -> int {
         newStmts.emplace_back(node);
@@ -220,7 +220,7 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
     for (auto *propExpr : objExpr->Properties()) {
         //  Skip possibly invalid properties:
         if (!propExpr->IsProperty()) {
-            ES2PANDA_ASSERT(ctx->GetChecker()->AsETSChecker()->IsAnyError());
+            ES2PANDA_ASSERT(ctx->GetChecker()->IsAnyError());
             continue;
         }
 
@@ -276,9 +276,9 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
         return objExpr;
     }
 
-    auto *const checker = ctx->GetChecker()->AsETSChecker();
-    auto *const parser = ctx->parser->AsETSParser();
-    auto *const varbinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto *const checker = ctx->GetChecker();
+    auto *const parser = ctx->parser;
+    auto *const varbinder = ctx->GetChecker()->Binder();
 
     checker->CheckObjectLiteralKeys(objExpr->Properties());
 
@@ -299,7 +299,7 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
     MaybeAllowConstAssign(objExpr->TsType(), loweringResult->AsBlockExpression()->Statements());
 
     auto scopeCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(objExpr));
-    InitScopesPhaseETS::RunExternalNode(loweringResult, varbinder);
+    ScopesInitPhase::RunExternalNode(loweringResult, varbinder);
 
     // Restoring nested block expressions
     RestoreNestedBlockExpression(loweringResult->AsBlockExpression()->Statements(), nestedBlckExprs,
@@ -325,7 +325,7 @@ bool ObjectLiteralLowering::PerformForProgram(parser::Program *program)
                 if (exprType == nullptr) {
                     return ast;
                 }
-                if (exprType->IsETSObjectType()) {
+                if (exprType->IsObjectType()) {
                     return HandleObjectLiteralLowering(ctx, ast->AsObjectExpression());
                 }
             }
@@ -339,7 +339,7 @@ bool ObjectLiteralLowering::PerformForProgram(parser::Program *program)
 bool ObjectLiteralLowering::PostconditionForProgram(const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) -> bool {
-        return ast->IsObjectExpression() && ast->AsObjectExpression()->TsType()->IsETSObjectType();
+        return ast->IsObjectExpression() && ast->AsObjectExpression()->TsType()->IsObjectType();
     });
 }
 

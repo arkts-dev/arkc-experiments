@@ -45,14 +45,14 @@
 #include "ir/statements/tryStatement.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsStructDeclaration.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/structDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "checker/ETSAnalyzerHelpers.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/globalTypesHolder.h"
 #include "varbinder/variable.h"
 #include "varbinder/declaration.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "ir/base/catchClause.h"
 
 namespace ark::es2panda::checker {
@@ -74,7 +74,7 @@ void AliveAnalyzer::AnalyzeNode(const ir::AstNode *node)
             break;
         }
         case ir::AstNodeType::STRUCT_DECLARATION: {
-            AnalyzeStructDecl(node->AsETSStructDeclaration());
+            AnalyzeStructDecl(node->AsStructDeclaration());
             break;
         }
         case ir::AstNodeType::CLASS_DECLARATION: {
@@ -147,8 +147,8 @@ void AliveAnalyzer::AnalyzeNodeHelper1(const ir::AstNode *node)
             AnalyzeLabelled(node->AsLabelledStatement());
             break;
         }
-        case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION: {
-            AnalyzeNewClass(node->AsETSNewClassInstanceExpression());
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
+            AnalyzeNewClass(node->AsNewClassInstanceExpression());
             break;
         }
         case ir::AstNodeType::CALL_EXPRESSION: {
@@ -229,7 +229,7 @@ void AliveAnalyzer::AnalyzeStats(const ArenaVector<ir::Statement *> &stats)
     }
 }
 
-void AliveAnalyzer::AnalyzeStructDecl(const ir::ETSStructDeclaration *structDecl)
+void AliveAnalyzer::AnalyzeStructDecl(const ir::StructDeclaration *structDecl)
 {
     for (const auto *it : structDecl->Definition()->Body()) {
         AnalyzeNode(it);
@@ -270,14 +270,14 @@ void AliveAnalyzer::AnalyzeFuncDef(const ir::ScriptFunction *func, Type *returnT
     AnalyzeStat(func->Body());
 
     const auto isSupertypeOfUndefined =
-        checker_->Relation()->IsSupertypeOf(returnType, checker_->GlobalETSUndefinedType());
+        checker_->Relation()->IsSupertypeOf(returnType, checker_->GlobalUndefinedType());
 
     auto isSupertypeOfPromiseUndefined = false;
 
     if (checker_->IsPromiseType(returnType)) {
         auto unWrapReturnType = checker_->UnwrapPromiseType(returnType);
         isSupertypeOfPromiseUndefined =
-            checker_->Relation()->IsSupertypeOf(unWrapReturnType, checker_->GlobalETSUndefinedType());
+            checker_->Relation()->IsSupertypeOf(unWrapReturnType, checker_->GlobalUndefinedType());
     }
 
     bool checkReturn = !isSupertypeOfUndefined && !(func->IsAsyncFunc() && isSupertypeOfPromiseUndefined);
@@ -313,8 +313,8 @@ void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
         return;
     }
 
-    ES2PANDA_ASSERT(methodDef->TsType() && methodDef->TsType()->IsETSFunctionType());
-    auto *signature = methodDef->TsType()->AsETSFunctionType()->FindSignature(func);
+    ES2PANDA_ASSERT(methodDef->TsType() && methodDef->TsType()->IsFunctionType());
+    auto *signature = methodDef->TsType()->AsFunctionType()->FindSignature(func);
     ES2PANDA_ASSERT(signature != nullptr);
     auto *returnType = signature->ReturnType();
 
@@ -329,8 +329,8 @@ void AliveAnalyzer::AnalyzeArrFuncExp(const ir::ArrowFunctionExpression *arrFunc
         return;
     }
 
-    ES2PANDA_ASSERT(arrFuncExp->TsType()->IsETSFunctionType());
-    auto *returnType = arrFuncExp->TsType()->AsETSFunctionType()->ArrowSignature()->ReturnType();
+    ES2PANDA_ASSERT(arrFuncExp->TsType()->IsFunctionType());
+    auto *returnType = arrFuncExp->TsType()->AsFunctionType()->ArrowSignature()->ReturnType();
 
     AnalyzeFuncDef(func, returnType, arrFuncExp->Start(), true);
 }
@@ -451,7 +451,7 @@ void AliveAnalyzer::AnalyzeLabelled(const ir::LabelledStatement *labelledStmt)
     status_ = Or(status_, ResolveBreaks(labelledStmt));
 }
 
-void AliveAnalyzer::AnalyzeNewClass(const ir::ETSNewClassInstanceExpression *newClass)
+void AliveAnalyzer::AnalyzeNewClass(const ir::NewClassInstanceExpression *newClass)
 {
     for (const auto *it : newClass->GetArguments()) {
         AnalyzeNode(it);
@@ -465,7 +465,7 @@ void AliveAnalyzer::AnalyzeCall(const ir::CallExpression *callExpr)
         AnalyzeNode(it);
     }
     if (callExpr->Signature() != nullptr && callExpr->Signature()->ReturnType() != nullptr &&
-        callExpr->Signature()->ReturnType()->IsETSNeverType()) {
+        callExpr->Signature()->ReturnType()->IsNeverType()) {
         MarkDead();
     }
 }

@@ -32,7 +32,7 @@ namespace ark::es2panda::diagnostic {
 % MAX_SIZE = Diagnostic::diagnostics.map(&:hardlist).map(&:size).max
 % SOFT_LIST_MAX_SIZE = Diagnostic::diagnostics.map(&:softlist).map(&:size).max
 
-class DiagnosticKind {
+class DiagnosticKind final {
 public:
     constexpr DiagnosticKind(util::DiagnosticType type, uint32_t id, std::string_view message, bool strict,
     const std::array<std::string_view, <%= MAX_SIZE %>>& hardlist = {},

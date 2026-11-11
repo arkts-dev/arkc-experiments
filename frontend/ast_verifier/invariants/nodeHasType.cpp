@@ -16,7 +16,7 @@
 #include "ast_verifier/helpers.h"
 #include "nodeHasType.h"
 #include "ast_verifier/invariantBase.h"
-#include "checker/types/ets/etsObjectTypeConstants.h"
+#include "checker/types/ets/objectTypeConstants.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
@@ -24,7 +24,7 @@
 #include "ir/base/spreadElement.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -33,14 +33,14 @@
 namespace ark::es2panda::compiler::ast_verifier {
 
 // NOTE(dkofanov): These exceptions are inadequate and are not actual exceptions.
-class NodeHasType::ExceptionsMatcher {
+class NodeHasType::ExceptionsMatcher final {
 public:
     explicit ExceptionsMatcher(const ir::AstNode *ast) : nulltypeNode_(ast) {}
 
     auto ShouldSkipNode() const
     {
         return nulltypeNode_->IsIdentifier() || MatchFunctionExpression() || nulltypeNode_->IsTSClassImplements() ||
-               nulltypeNode_->IsSpreadElement() || nulltypeNode_->IsTSThisType() || nulltypeNode_->IsETSNullType() ||
+               nulltypeNode_->IsSpreadElement() || nulltypeNode_->IsTSThisType() || nulltypeNode_->IsNullType() ||
                nulltypeNode_->IsStringLiteral() || AnyChildStringLiteral() || nulltypeNode_->IsOverloadDeclaration() ||
                nulltypeNode_->IsProperty();
     }
@@ -49,8 +49,8 @@ public:
     {
         return nulltypeNode_->IsAnnotationUsage() || nulltypeNode_->IsVariableDeclarator() || MatchTypeParameter() ||
                nulltypeNode_->IsTSEnumDeclaration() || nulltypeNode_->IsTSInterfaceDeclaration() ||
-               nulltypeNode_->IsTSQualifiedName() || nulltypeNode_->IsETSParameterExpression() ||
-               nulltypeNode_->IsETSTypeReference() || MatchImportExport() || nulltypeNode_->IsTryStatement() ||
+               nulltypeNode_->IsTSQualifiedName() || nulltypeNode_->IsParameterExpression() ||
+               nulltypeNode_->IsTypeReference() || MatchImportExport() || nulltypeNode_->IsTryStatement() ||
                nulltypeNode_->IsAssignmentExpression();
     }
 
@@ -71,7 +71,7 @@ private:
 
     bool MatchImportExport() const
     {
-        return nulltypeNode_->IsETSReExportDeclaration() || nulltypeNode_->IsETSImportDeclaration();
+        return nulltypeNode_->IsReExportDeclaration() || nulltypeNode_->IsResolvedImportDeclaration();
     }
 
     bool AnyChildStringLiteral() const
@@ -107,11 +107,11 @@ CheckResult NodeHasType::operator()(const ir::AstNode *ast)
 CheckResult EnumHasCorrectType::operator()(const ir::AstNode *ast)
 {
     const auto *type = Get<NodeHasType>().type_;
-    if (type == nullptr || !type->IsETSEnumType()) {
+    if (type == nullptr || !type->IsEnumType()) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    auto enumObject = type->AsETSEnumType();
+    auto enumObject = type->AsEnumType();
 
     const checker::Type *enumType =
         (enumObject->EnumAnnotedType() != nullptr) ? enumObject->EnumAnnotedType() : enumObject->Underlying();
@@ -119,14 +119,14 @@ CheckResult EnumHasCorrectType::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    if (enumType->IsETSStringType()) {
+    if (enumType->IsStringType()) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    if (enumType->IsETSObjectType()) {
-        const auto &asObject = enumType->AsETSObjectType();
-        if (asObject->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_NUMERIC) ||
-            asObject->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_STRING)) {
+    if (enumType->IsObjectType()) {
+        const auto &asObject = enumType->AsObjectType();
+        if (asObject->HasObjectFlag(checker::ObjectFlags::BUILTIN_NUMERIC) ||
+            asObject->HasObjectFlag(checker::ObjectFlags::BUILTIN_STRING)) {
             return {CheckDecision::CORRECT, CheckAction::CONTINUE};
         }
     }

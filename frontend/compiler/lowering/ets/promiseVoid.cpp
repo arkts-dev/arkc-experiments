@@ -15,15 +15,15 @@
 
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/etsPrimitiveType.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
+#include "ir/ets/primitiveType.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "promiseVoid.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 
 namespace ark::es2panda::compiler {
@@ -64,15 +64,15 @@ ir::TypeNode *PromiseVoidInferencePhase::CreatePromiseVoidType(const lexer::Sour
 {
     auto *voidParam = [ctx = Context()]() {
         auto paramsVector = ArenaVector<ir::TypeNode *>(ctx->Allocator()->Adapter());
-        paramsVector.push_back(ctx->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::VOID, ctx->Allocator()));
+        paramsVector.push_back(ctx->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::VOID, ctx->Allocator()));
         auto *params = ctx->AllocNode<ir::TSTypeParameterInstantiation>(std::move(paramsVector));
         return params;
     }();
 
     auto *promiseVoidType = [ctx = Context(), voidParam]() {
         auto *promiseId = ctx->AllocNode<ir::Identifier>(compiler::Signatures::BUILTIN_PROMISE_CLASS, ctx->Allocator());
-        auto *part = ctx->AllocNode<ir::ETSTypeReferencePart>(promiseId, voidParam, nullptr, ctx->Allocator());
-        auto *type = ctx->AllocNode<ir::ETSTypeReference>(part, ctx->Allocator());
+        auto *part = ctx->AllocNode<ir::TypeReferencePart>(promiseId, voidParam, nullptr, ctx->Allocator());
+        auto *type = ctx->AllocNode<ir::TypeReference>(part, ctx->Allocator());
         return type;
     }();
 
@@ -83,11 +83,11 @@ ir::TypeNode *PromiseVoidInferencePhase::CreatePromiseVoidType(const lexer::Sour
 
 static bool CheckForPromiseVoid(const ir::TypeNode *type)
 {
-    if (type == nullptr || !type->IsETSTypeReference()) {
+    if (type == nullptr || !type->IsTypeReference()) {
         return false;
     }
 
-    auto *typeRef = type->AsETSTypeReference();
+    auto *typeRef = type->AsTypeReference();
     auto *typePart = typeRef->Part();
     if (typePart->Previous() != nullptr) {
         return false;
@@ -102,7 +102,7 @@ static bool CheckForPromiseVoid(const ir::TypeNode *type)
     }
 
     const auto &param = params.at(0);
-    if (!param->IsETSUndefinedType()) {
+    if (!param->IsUndefinedType()) {
         return false;
     }
 

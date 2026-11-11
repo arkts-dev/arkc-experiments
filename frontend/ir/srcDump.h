@@ -29,7 +29,7 @@ class TSEnumDeclaration;
 
 class SrcDumper;
 
-class Declgen {
+class Declgen final {
 public:
     using NodeVariant =
         std::variant<std::monostate, const ark::es2panda::ir::ClassDefinition *,
@@ -44,9 +44,9 @@ public:
 
     void CollectImport(const ir::ImportDeclaration *import);
 
-    class Lock {
+    class Lock final {
     private:
-        class Releaser {
+        class Releaser final {
         public:
             NO_COPY_SEMANTIC(Releaser);
             Releaser &operator=(Releaser &&other) = delete;
@@ -155,7 +155,7 @@ private:
     std::unordered_map<std::string, NodeVariant> unExportNode_ {};
 };
 
-class SrcDumper {
+class SrcDumper final {
 public:
     explicit SrcDumper(Declgen *dg = nullptr);
 
@@ -183,7 +183,6 @@ public:
     }
 
     void TryDeclareAmbientContext();
-
 
     void DumpExports();
 

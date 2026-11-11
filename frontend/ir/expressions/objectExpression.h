@@ -20,13 +20,13 @@
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
-class ObjectExpression : public AnnotatedExpression {
+class ObjectExpression final : public AnnotatedExpression {
 private:
-    struct Tag {};
+    struct Tag final {};
 
 public:
     ObjectExpression() = delete;
@@ -43,7 +43,7 @@ public:
     explicit ObjectExpression(Tag tag, ObjectExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     [[nodiscard]] const ArenaVector<Expression *> &Properties() const noexcept
     {
@@ -85,8 +85,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -102,7 +100,6 @@ public:
     void CleanCheckInformation() override;
 
 private:
-
     ArenaVector<Expression *> properties_;
     bool isDeclaration_ {};
     bool trailingComma_ {};

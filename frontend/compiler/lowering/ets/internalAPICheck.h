@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ETS_INTERNAL_API_CHECK_H
-#define ES2PANDA_COMPILER_LOWERING_ETS_INTERNAL_API_CHECK_H
+#ifndef ES2PANDA_COMPILER_LOWERING_INTERNAL_API_CHECK_H
+#define ES2PANDA_COMPILER_LOWERING_INTERNAL_API_CHECK_H
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-class InternalAPICheck : public PhaseForProgramsWithBodies {
+class InternalAPICheck final : public PhaseForProgramsWithBodies {
 public:
     std::string_view Name() const override
     {
@@ -33,4 +33,4 @@ private:
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_ETS_INTERNAL_API_CHECK_H
+#endif  // ES2PANDA_COMPILER_LOWERING_INTERNAL_API_CHECK_H

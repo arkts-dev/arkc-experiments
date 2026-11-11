@@ -22,19 +22,19 @@
 
 namespace ark::es2panda::compiler {
 
-class GlobalDeclTransformer : public ir::visitor::CustomAstVisitor {
+class GlobalDeclTransformer final : public ir::visitor::CustomAstVisitor {
     const std::unordered_set<ir::AstNodeType> typeDecl_ = {
         ir::AstNodeType::CLASS_DECLARATION,
         ir::AstNodeType::STRUCT_DECLARATION,
         ir::AstNodeType::TS_ENUM_DECLARATION,
         ir::AstNodeType::TS_INTERFACE_DECLARATION,
-        ir::AstNodeType::ETS_PACKAGE_DECLARATION,
-        ir::AstNodeType::ETS_IMPORT_DECLARATION,
+        ir::AstNodeType::PACKAGE_DECLARATION,
+        ir::AstNodeType::RESOLVED_IMPORT_DECLARATION,
         ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION,
         ir::AstNodeType::EXPORT_ALL_DECLARATION,
         ir::AstNodeType::EXPORT_NAMED_DECLARATION,
         ir::AstNodeType::REEXPORT_STATEMENT,
-        ir::AstNodeType::ETS_MODULE,
+        ir::AstNodeType::MODULE,
         ir::AstNodeType::ANNOTATION_DECLARATION,
     };
 
@@ -44,7 +44,7 @@ class GlobalDeclTransformer : public ir::visitor::CustomAstVisitor {
     };
 
 public:
-    struct ResultT {
+    struct ResultT final {
         explicit ResultT(ArenaAllocator *alloc)
             : classProperties(alloc->Adapter()), immediateInit(alloc->Adapter()), initializerBlocks(alloc->Adapter())
         {
@@ -59,7 +59,7 @@ public:
     };
 
     explicit GlobalDeclTransformer(ArenaAllocator *allocator, ir::Statement const *currentModule,
-                                   bool isPackageFraction, parser::ETSParser *const parser)
+                                   bool isPackageFraction, parser::Parser *const parser)
         : allocator_(allocator),
           result_(allocator),
           currentModule_(currentModule),
@@ -106,7 +106,7 @@ private:
     ResultT result_;
     ir::Statement const *currentModule_;
     bool isPackageFraction_;
-    parser::ETSParser *const parser_;
+    parser::Parser *const parser_;
     size_t initializerBlockCount_ = 0;
 };
 

@@ -20,7 +20,6 @@
 
 #include "util/enumbitops.h"
 
-
 namespace ark::es2panda::lexer {
 
 using ENUMBITOPS_OPERATORS;
@@ -38,7 +37,6 @@ enum class RegExpFlags : uint32_t {
 }  // namespace ark::es2panda::lexer
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::lexer::RegExpFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::lexer::RegExpFlags> final : std::true_type {};
 
 #endif

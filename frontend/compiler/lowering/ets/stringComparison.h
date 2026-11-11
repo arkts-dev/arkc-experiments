@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class StringComparisonLowering : public PhaseForProgramsToBeEmitted {
+class StringComparisonLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

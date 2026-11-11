@@ -24,10 +24,7 @@ std::set<std::string> &ProgramElement::Strings()
     return strings_;
 }
 
-std::vector<pandasm::Ins *> &ProgramElement::LiteralBufferIns()
-{
-    return literalBufferIns_;
-}
+
 
 std::vector<LiteralBuffer> &ProgramElement::BuffStorage()
 {

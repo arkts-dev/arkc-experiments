@@ -22,7 +22,7 @@
 namespace ark::es2panda::ir {
 class Expression;
 
-class SwitchCaseStatement : public Statement {
+class SwitchCaseStatement final : public Statement {
 public:
     SwitchCaseStatement() = delete;
     ~SwitchCaseStatement() override = default;
@@ -72,10 +72,8 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
-    void CheckAndTestCase(checker::ETSChecker *checker, checker::Type *comparedExprType, ir::Expression *node,
+    void CheckAndTestCase(checker::Checker *checker, checker::Type *comparedExprType, ir::Expression *node,
                           bool &isDefaultCase);
 
     void Accept(ASTVisitorT *v) override

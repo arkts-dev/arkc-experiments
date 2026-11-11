@@ -19,7 +19,7 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::ir {
-class SuperExpression : public Expression {
+class SuperExpression final : public Expression {
 public:
     ~SuperExpression() override = default;
 
@@ -34,8 +34,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_INT_TYPE_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_INT_TYPE_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_INT_TYPE_H
+#define ES2PANDA_COMPILER_CHECKER_TYPES_INT_TYPE_H
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
-class IntType : public Type {
+class IntType final : public Type {
 public:
     using UType = int32_t;
 

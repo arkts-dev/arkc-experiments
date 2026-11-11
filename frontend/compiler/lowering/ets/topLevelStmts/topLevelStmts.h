@@ -28,12 +28,12 @@ namespace ark::es2panda::compiler {
  * Purpose of this lowering to:
  * Create _$init$_ method
  * Add all top level statements to _$init$_
- * Add call of _$init$_ to ETSGLOBAL CCTOR
+ * Add call of _$init$_ to GLOBAL_CLASS_NAME CCTOR
  * Handle imports/exports (re_exports, add stdlib, check existance of named exports)
  *
  * Expected to be called before ScopesInitPhase
  */
-class TopLevelStatements : public Phase {
+class TopLevelStatements final : public Phase {
 public:
     std::string_view Name() const override
     {

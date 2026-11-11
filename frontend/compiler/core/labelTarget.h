@@ -35,7 +35,7 @@ enum class ControlFlowChange {
     BREAK,
 };
 
-class LabelTarget : public LabelPair {
+class LabelTarget final : public LabelPair {
 public:
     explicit LabelTarget(CodeGen *cg);
     explicit LabelTarget(const util::StringView &label) : LabelTarget(nullptr, label) {}

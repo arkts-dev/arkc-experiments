@@ -23,11 +23,11 @@ class Type;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-class ETSGen;
+class CodeGen;
 
-class TargetTypeContext {
+class TargetTypeContext final {
 public:
-    explicit TargetTypeContext(ETSGen *etsg, const checker::Type *targetType);
+    explicit TargetTypeContext(CodeGen *etsg, const checker::Type *targetType);
     NO_COPY_SEMANTIC(TargetTypeContext);
     NO_MOVE_SEMANTIC(TargetTypeContext);
 
@@ -37,7 +37,7 @@ public:
     void *operator new[](size_t) = delete;
 
 private:
-    ETSGen *etsg_;
+    CodeGen *etsg_;
     const checker::Type *prev_;
 };
 }  // namespace ark::es2panda::compiler

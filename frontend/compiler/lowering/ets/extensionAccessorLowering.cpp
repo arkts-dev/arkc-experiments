@@ -19,20 +19,20 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "extensionAccessorLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 
-static ir::AstNode *CheckAndReturnNode(checker::ETSChecker *checker, ir::AstNode *node);
+static ir::AstNode *CheckAndReturnNode(checker::Checker *checker, ir::AstNode *node);
 
 static bool ResolveAssignmentExpressionToExtensionAccessorCall(ir::AssignmentExpression *assignExpr,
                                                                ir::MemberExpression *expr)
 {
     auto *curParent = assignExpr->Parent()->AsExpressionStatement();
     ir::AstNode *callExpr = nullptr;
-    if (expr->Object()->IsETSNewClassInstanceExpression()) {
+    if (expr->Object()->IsNewClassInstanceExpression()) {
         callExpr = assignExpr->Left()->AsMemberExpression()->Property()->Parent();
     } else {
         callExpr = assignExpr->Left()->AsMemberExpression()->Parent();
@@ -64,7 +64,7 @@ static void SwitchType(ir::MemberExpression *expr)
     expr->SetTsType(expr->ExtensionAccessorType());
 }
 
-static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberExpression *expr)
+static void TryHandleExtensionAccessor(checker::Checker *checker, ir::MemberExpression *expr)
 {
     checker::SavedCheckerContextStatus ccStatusHelper(&checker->Context(),
                                                       checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
@@ -79,7 +79,7 @@ static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberE
         if (IsMemberExprExtensionAccessor(rightExpr)) {
             SwitchType(rightExpr->AsMemberExpression());
             checker::Type *tsType = rightExpr->AsMemberExpression()->TsType();
-            checker::ETSFunctionType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
+            checker::FunctionType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
             auto *copyedRight = rightExpr->Clone(checker->Allocator(), nullptr);
             copyedRight->AsMemberExpression()->SetTsType(tsType);
             copyedRight->AsMemberExpression()->SetExtensionAccessorType(eAccType);
@@ -93,17 +93,17 @@ static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberE
         if (!ResolveAssignmentExpressionToExtensionAccessorCall(assignExpr, expr)) {
             return;
         };
-        CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, callExpr);
+        CheckLoweredNode(checker->Binder(), checker, callExpr);
         return;
     }
 
     auto *callExpr = checker->CreateExtensionAccessorCall(
         checker, expr, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
     callExpr->SetParent(oldParent);
-    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, callExpr);
+    CheckLoweredNode(checker->Binder(), checker, callExpr);
 }
 
-static ir::AstNode *CheckAndReturnNode(checker::ETSChecker *checker, ir::AstNode *node)
+static ir::AstNode *CheckAndReturnNode(checker::Checker *checker, ir::AstNode *node)
 {
     if (!IsAssignExprExtensionSetter(node) && !IsMemberExprExtensionAccessor(node)) {
         return node;
@@ -111,7 +111,7 @@ static ir::AstNode *CheckAndReturnNode(checker::ETSChecker *checker, ir::AstNode
 
     if (IsAssignExprExtensionSetter(node)) {
         node->SetParent(nullptr);
-        if (node->AsAssignmentExpression()->Left()->AsMemberExpression()->Object()->IsETSNewClassInstanceExpression()) {
+        if (node->AsAssignmentExpression()->Left()->AsMemberExpression()->Object()->IsNewClassInstanceExpression()) {
             return node->AsAssignmentExpression()->Left()->AsMemberExpression()->Property()->Parent();
         }
         return node->AsAssignmentExpression()->Left()->Parent();
@@ -123,7 +123,7 @@ static ir::AstNode *CheckAndReturnNode(checker::ETSChecker *checker, ir::AstNode
         return node;
     }
 
-    if (node->AsMemberExpression()->Object()->IsETSNewClassInstanceExpression()) {
+    if (node->AsMemberExpression()->Object()->IsNewClassInstanceExpression()) {
         return node->AsMemberExpression()->Property()->Parent();
     }
     return node->Parent();
@@ -133,11 +133,7 @@ using AstNodePtr = ir::AstNode *;
 
 bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
 {
-    if (program->Extension() != ScriptExtension::ETS) {
-        return true;
-    }
-
-    checker::ETSChecker *const checker = Context()->GetChecker()->AsETSChecker();
+    checker::Checker *const checker = Context()->GetChecker();
     program->Ast()->TransformChildrenRecursively(
         [&checker](ir::AstNode *const node) -> AstNodePtr { return CheckAndReturnNode(checker, node); }, Name());
     return true;

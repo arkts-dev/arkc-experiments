@@ -65,7 +65,6 @@ public:
         ES2PANDA_UNREACHABLE();
     }
 
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
 protected:
     explicit LoopStatement(AstNodeType type) : Statement(type) {}

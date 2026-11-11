@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class InterfaceObjectLiteralLowering : public PhaseForProgramsToBeEmitted {
+class InterfaceObjectLiteralLowering final : public PhaseForProgramsToBeEmitted {
 public:
     explicit InterfaceObjectLiteralLowering(bool methodOnly = false) : methodOnly_(methodOnly) {}
     std::string_view Name() const override;

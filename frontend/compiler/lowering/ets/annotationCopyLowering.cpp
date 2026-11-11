@@ -48,12 +48,12 @@ void CopyAnnotationProperties(public_lib::Context *ctx, ir::AnnotationUsage *st)
         auto singleField = annoDecl->Properties().front()->AsClassProperty();
         // annotationDecl must have a name and type annotation; otherwise, it means it is a broken node.
         if (singleField->Key() == nullptr || singleField->TypeAnnotation() == nullptr) {
-            ES2PANDA_ASSERT(ctx->GetChecker()->AsETSChecker()->IsAnyError());
+            ES2PANDA_ASSERT(ctx->GetChecker()->IsAnyError());
             return;
         }
         if (singleField->Key()->IsBrokenExpression() ||
             (singleField->Value() != nullptr && singleField->Value()->IsBrokenExpression())) {
-            ES2PANDA_ASSERT(ctx->GetChecker()->AsETSChecker()->IsAnyError());
+            ES2PANDA_ASSERT(ctx->GetChecker()->IsAnyError());
             return;
         }
         auto clone = singleField->TypeAnnotation()->Clone(ctx->Allocator(), param);

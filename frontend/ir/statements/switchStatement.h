@@ -21,14 +21,14 @@
 #include "ir/statement.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
 class Expression;
 class SwitchCaseStatement;
 
-class SwitchStatement : public Statement {
+class SwitchStatement final : public Statement {
 public:
     SwitchStatement() = delete;
     ~SwitchStatement() override = default;
@@ -97,8 +97,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class ForLoopCorrectlyInitialized : public InvariantBase<VerifierInvariants::FOR_LOOP_CORRECTLY_INITIALIZED> {
+class ForLoopCorrectlyInitialized final : public InvariantBase<VerifierInvariants::FOR_LOOP_CORRECTLY_INITIALIZED> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

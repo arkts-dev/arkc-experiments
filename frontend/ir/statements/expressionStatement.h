@@ -22,7 +22,7 @@
 namespace ark::es2panda::ir {
 class Expression;
 
-class ExpressionStatement : public Statement {
+class ExpressionStatement final : public Statement {
 public:
     explicit ExpressionStatement(Expression *expr) : Statement(AstNodeType::EXPRESSION_STATEMENT), expression_(expr) {}
 
@@ -48,8 +48,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void CleanCheckInformation() override
     {

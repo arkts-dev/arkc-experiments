@@ -18,7 +18,7 @@
 
 #include "ast_verifier/invariantBase.h"
 #include "checker/types/type.h"
-#include "checker/types/ets/etsEnumType.h"
+#include "checker/types/ets/enumType.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
@@ -37,7 +37,7 @@ private:
     friend class EnumHasCorrectType;
 };
 
-class NoPrimitiveTypes : public InvariantBase<VerifierInvariants::NO_PRIMITIVE_TYPES, NodeHasType> {
+class NoPrimitiveTypes final : public InvariantBase<VerifierInvariants::NO_PRIMITIVE_TYPES, NodeHasType> {
 public:
     using Base::Base;
 
@@ -53,7 +53,7 @@ public:
             return {CheckDecision::CORRECT, CheckAction::CONTINUE};
         }
         // NOTE(dkofanov): Broken extension functions.
-        if (!numberLoweringOccurred_ && !type->IsETSExtensionFuncHelperType() && type->IsETSPrimitiveType()) {
+        if (!numberLoweringOccurred_ && !type->IsExtensionFuncHelperType() && type->IsPrimitiveType()) {
             AddCheckMessage("PRIMITIVE_BEFORE_LOWERING", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
@@ -64,7 +64,7 @@ private:
     bool numberLoweringOccurred_ {false};
 };
 
-class EnumHasCorrectType : public InvariantBase<VerifierInvariants::ENUM_HAS_CORRECT_TYPE, NodeHasType> {
+class EnumHasCorrectType final : public InvariantBase<VerifierInvariants::ENUM_HAS_CORRECT_TYPE, NodeHasType> {
 public:
     using Base::Base;
 

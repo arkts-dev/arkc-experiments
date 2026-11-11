@@ -36,7 +36,7 @@ static bool IsNumericType(public_lib::Context *ctx, checker::Type *type)
     if (type == nullptr) {
         return false;
     }
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto checker = ctx->GetChecker();
     return checker->CheckIfNumeric(type);
 }
 
@@ -47,7 +47,7 @@ static bool IsFloatingPoint(ir::Expression *expr, public_lib::Context *ctx)
         return number.IsFloat() || number.IsDouble();
     }
     if (expr->TsType() != nullptr) {
-        auto checker = ctx->GetChecker()->AsETSChecker();
+        auto checker = ctx->GetChecker();
         return checker->CheckIfFloatingPoint(expr->TsType());
     }
     return false;
@@ -55,8 +55,8 @@ static bool IsFloatingPoint(ir::Expression *expr, public_lib::Context *ctx)
 
 static ir::Expression *CreateBigInt(public_lib::Context *ctx, ir::BigIntLiteral *literal)
 {
-    auto parser = ctx->parser->AsETSParser();
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto parser = ctx->parser;
+    auto checker = ctx->GetChecker();
 
     // This will change the bigint literal node into the new class instance expression:
     // 123456n => new BigInt("123456")
@@ -67,39 +67,39 @@ static ir::Expression *CreateBigInt(public_lib::Context *ctx, ir::BigIntLiteral 
     src += "\")";
     auto loweringResult = parser->CreateExpression(src);
     loweringResult->SetParent(literal->Parent());
-    InitScopesPhaseETS::RunExternalNode(loweringResult, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
+    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
     loweringResult->Check(checker);
     return loweringResult;
 }
 
 static ir::Expression *CovertBigIntToNumber(public_lib::Context *ctx, ir::Expression *expr)
 {
-    ES2PANDA_ASSERT(expr->TsType()->IsETSBigIntType());
-    auto checker = ctx->GetChecker()->AsETSChecker();
-    auto parser = ctx->parser->AsETSParser();
+    ES2PANDA_ASSERT(expr->TsType()->IsBigIntType());
+    auto checker = ctx->GetChecker();
+    auto parser = ctx->parser;
     ir::Expression *loweringResult =
         parser->CreateFormattedExpression("@@E1.doubleValue()", expr->Clone(ctx->Allocator(), nullptr))->AsExpression();
     loweringResult->SetRange(expr->Range());
     loweringResult->SetParent(expr->Parent());
-    InitScopesPhaseETS::RunExternalNode(loweringResult, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
+    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
     loweringResult->Check(checker);
     return loweringResult;
 }
 
 static ir::Expression *CreateBigIntFromNumericExpression(public_lib::Context *ctx, ir::Expression *expr)
 {
-    auto parser = ctx->parser->AsETSParser();
-    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto parser = ctx->parser;
+    auto checker = ctx->GetChecker();
     // Clone the expression first to avoid circular references
     auto *argumentExpr = expr->Clone(ctx->allocator, nullptr)->AsExpression();
     ir::Expression *loweringResult = parser->CreateFormattedExpression("new BigInt(@@E1)", argumentExpr);
     // Copy source range information from the original expression
     loweringResult->SetRange(expr->Range());
     loweringResult->SetParent(expr->Parent());
-    InitScopesPhaseETS::RunExternalNode(loweringResult, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
+    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
     loweringResult->Check(checker);
     return loweringResult;
 }
@@ -133,8 +133,8 @@ static bool ConvertToSuitableCompareExpression(public_lib::Context *ctx, ir::Bin
 
     auto *left = expr->Left();
     auto *right = expr->Right();
-    bool leftIsBigInt = (left->TsType() != nullptr && left->TsType()->IsETSBigIntType()) || left->IsBigIntLiteral();
-    bool rightIsBigInt = (right->TsType() != nullptr && right->TsType()->IsETSBigIntType()) || right->IsBigIntLiteral();
+    bool leftIsBigInt = (left->TsType() != nullptr && left->TsType()->IsBigIntType()) || left->IsBigIntLiteral();
+    bool rightIsBigInt = (right->TsType() != nullptr && right->TsType()->IsBigIntType()) || right->IsBigIntLiteral();
     // Convert when one operand is BigInt and the other is numeric (including literals and expressions)
     if (leftIsBigInt && !rightIsBigInt && IsNumericType(ctx, right->TsType())) {
         // If the right operand is a floating point, convert the left operand to a floating point to avoid loss of
@@ -186,7 +186,7 @@ bool BigIntLowering::PerformForProgram(parser::Program *const program)
                 if (doCheck) {
                     // Clear the type to force recalculation of the correct result type
                     expr->SetTsType(nullptr);
-                    expr->Check(ctx->GetChecker()->AsETSChecker());
+                    expr->Check(ctx->GetChecker());
                 }
             }
 

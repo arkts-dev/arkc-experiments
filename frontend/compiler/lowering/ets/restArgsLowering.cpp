@@ -15,7 +15,7 @@
 
 #include "util/helpers.h"
 #include "ir/astNodeFlags.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -23,7 +23,7 @@
 #include "restArgsLowering.h"
 #include <algorithm>
 
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/ets/iterableSpreadLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -34,7 +34,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/typeNode.h"
-#include <checker/ETSchecker.h>
+#include <checker/checker.h>
 #include <cstddef>
 #include <iterator>
 #include <sstream>
@@ -48,7 +48,7 @@ constexpr size_t ARRAY_INDEX_FOR_ASSIGNMENT_OFFSET = 3;
 constexpr size_t ARRAY_INDEX_FOR_INCREMENT_OFFSET = 4;
 constexpr size_t TUPLE_SPREAD_ARG_COUNT = 5;
 
-struct RestArgsBlockExpressionData {
+struct RestArgsBlockExpressionData final {
     std::string spreadArgsArray;
     ir::Identifier *arrayLength;
     ir::Identifier *arraySymbol;
@@ -76,7 +76,7 @@ static ir::OpaqueTypeNode *CreateOpaqueTypeNode(public_lib::Context *context, ch
     return context->AllocNode<ir::OpaqueTypeNode>(type, context->allocator);
 }
 
-static checker::Type *CreateResultArrayType(checker::ETSChecker *checker, checker::Type *constraintType,
+static checker::Type *CreateResultArrayType(checker::Checker *checker, checker::Type *constraintType,
                                             checker::Type *arrayType, bool useConstraintType)
 {
     if (!useConstraintType) {
@@ -84,8 +84,8 @@ static checker::Type *CreateResultArrayType(checker::ETSChecker *checker, checke
     }
 
     ES2PANDA_ASSERT(constraintType != nullptr);
-    bool isValueArray = arrayType->IsETSArrayType() && arrayType->AsETSArrayType()->IsValueArray();
-    return checker->CreateETSArrayType(constraintType, isValueArray);
+    bool isValueArray = arrayType->IsArrayType() && arrayType->AsArrayType()->IsValueArray();
+    return checker->CreateArrayType(constraintType, isValueArray);
 }
 
 static ir::Statement *FillArrayWithSpreadElement(public_lib::Context *context, ir::Expression *argument,
@@ -94,15 +94,15 @@ static ir::Statement *FillArrayWithSpreadElement(public_lib::Context *context, i
                                                  const RestArgsBlockExpressionData &data)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
 
     std::vector<ir::AstNode *> args;
     std::stringstream ss;
     auto *spreadType = checker->NormalizeSpreadType(argument->AsSpreadElement()->Argument()->TsType());
-    if (spreadType->IsETSTupleType()) {
+    if (spreadType->IsTupleType()) {
         size_t index = 1;
-        for (size_t j = 0; j < spreadType->AsETSTupleType()->GetTupleSize(); j++) {
+        for (size_t j = 0; j < spreadType->AsTupleType()->GetTupleSize(); j++) {
             ss << "@@I" << index << "[@@I" << (index + ARRAY_INDEX_FOR_ACCESS_OFFSET) << "] = @@I"
                << (index + ARGUMENT_SYMBOL_OFFSET) << "[" << j << "];";
             args.emplace_back(arraySymbolWithoutTypeAnnotation->CloneReference(allocator, nullptr));
@@ -140,7 +140,7 @@ static ir::Identifier *FillArrayWithArguments(public_lib::Context *context,
                                               const RestArgsBlockExpressionData &data)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
+    auto *parser = context->parser;
 
     auto *arraySymbolWithoutTypeAnnotation = data.arraySymbol->CloneReference(allocator, nullptr);
 
@@ -150,8 +150,8 @@ static ir::Identifier *FillArrayWithArguments(public_lib::Context *context,
         const auto argumentSymbol = Gensym(allocator);
         ES2PANDA_ASSERT(argumentSymbol != nullptr);
         if (argument->IsSpreadElement()) {
-            auto *spreadType = context->GetChecker()->AsETSChecker()->NormalizeSpreadType(
-                argument->AsSpreadElement()->Argument()->TsType());
+            auto *spreadType =
+                context->GetChecker()->NormalizeSpreadType(argument->AsSpreadElement()->Argument()->TsType());
             blockStatements.push_back(parser->CreateFormattedStatement(
                 "let @@I1 = @@I2[" + std::to_string(spreadArgIndex) + "] as @@T3;", argumentSymbol,
                 data.spreadArgsArray, CreateOpaqueTypeNode(context, spreadType)));
@@ -192,8 +192,8 @@ static void AppendLegacySpreadLengthCalculation(public_lib::Context *context,
                                                 const RestArgsBlockExpressionData &data)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
     auto addStmt = [&parser, &blockStatements](std::string_view const fmt, auto... args) {
         blockStatements.push_back(parser->CreateFormattedStatement(fmt, args...));
     };
@@ -203,8 +203,8 @@ static void AppendLegacySpreadLengthCalculation(public_lib::Context *context,
         auto *argType = checker->NormalizeSpreadType(arg->TsType());
         addStmt("@@I1[" + std::to_string(i) + "] = @@E2 as @@T3;", data.spreadArgsArray, arg,
                 CreateOpaqueTypeNode(context, argType));
-        if (argType->IsETSTupleType() && argType->AsETSTupleType()->GetTupleSize() > 0) {
-            addStmt("@@I1 = @@I2 + " + std::to_string(argType->AsETSTupleType()->GetTupleSize()) + " ;",
+        if (argType->IsTupleType() && argType->AsTupleType()->GetTupleSize() > 0) {
+            addStmt("@@I1 = @@I2 + " + std::to_string(argType->AsTupleType()->GetTupleSize()) + " ;",
                     data.arrayLength->CloneReference(allocator, nullptr),
                     data.arrayLength->CloneReference(allocator, nullptr));
             continue;
@@ -222,12 +222,12 @@ static void AppendLegacyResultArrayDeclaration(public_lib::Context *context,
                                                checker::Type *arrayType)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
-    bool isValueArray = arrayType->IsETSArrayType() && arrayType->AsETSArrayType()->IsValueArray();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
+    bool isValueArray = arrayType->IsArrayType() && arrayType->AsArrayType()->IsValueArray();
     bool useConstraintType = constraintType != nullptr;
-    if (useConstraintType || arrayType->IsETSArrayType()) {
-        auto *resultType = useConstraintType ? checker->CreateETSArrayType(constraintType, isValueArray) : arrayType;
+    if (useConstraintType || arrayType->IsArrayType()) {
+        auto *resultType = useConstraintType ? checker->CreateArrayType(constraintType, isValueArray) : arrayType;
         blockStatements.push_back(parser->CreateFormattedStatement(
             "let @@I1 = @@E2;", data.arraySymbol,
             CreateUninitializedFixedArray(context, data.arrayLength->CloneReference(allocator, nullptr), resultType)));
@@ -238,7 +238,7 @@ static void AppendLegacyResultArrayDeclaration(public_lib::Context *context,
     blockStatements.push_back(parser->CreateFormattedStatement(
         "let @@I1: Array<@@T2> = @@E3;", data.arraySymbol, CreateOpaqueTypeNode(context, elementType),
         CreateUninitializedResizableArray(context, data.arrayLength->CloneReference(allocator, nullptr),
-                                          checker->CreateETSResizableArrayType(elementType))));
+                                          checker->CreateResizableArrayType(elementType))));
 }
 
 static ir::BlockExpression *CreateLegacyRestArgsBlockExpression(public_lib::Context *context,
@@ -247,8 +247,8 @@ static ir::BlockExpression *CreateLegacyRestArgsBlockExpression(public_lib::Cont
                                                                 bool useConstraintType)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
     auto data = CreateRestArgsBlockExpressionData(context);
     ArenaVector<ir::Expression *> spreadElements(allocator->Adapter());
@@ -257,7 +257,7 @@ static ir::BlockExpression *CreateLegacyRestArgsBlockExpression(public_lib::Cont
     blockStatements.push_back(parser->CreateFormattedStatement(
         "let @@I1 = @@E2;", data.spreadArgsArray,
         CreateUninitializedFixedArray(context, parser->CreateFormattedExpression(std::to_string(spreadElements.size())),
-                                      checker->CreateETSArrayType(checker->GlobalETSAnyType(), false))));
+                                      checker->CreateArrayType(checker->GlobalAnyType(), false))));
     blockStatements.push_back(
         parser->CreateFormattedStatement("let @@I1: int = 0;", data.arrayLength->CloneReference(allocator, nullptr)));
     AppendLegacySpreadLengthCalculation(context, blockStatements, spreadElements, data);
@@ -280,7 +280,7 @@ static void AppendArgumentPush(public_lib::Context *context, ArenaVector<ir::Sta
                                ir::Identifier *targetArrayIdent, ir::Expression *argument, checker::Type *elementType)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
+    auto *parser = context->parser;
     blockStatements.push_back(parser->CreateFormattedStatement(
         "@@I1.push(@@E2 as @@T3);", targetArrayIdent->CloneReference(allocator, nullptr),
         argument->Clone(allocator, nullptr), CreateOpaqueTypeNode(context, elementType)));
@@ -291,8 +291,8 @@ static ir::BlockExpression *CreateOrderedRestArgsBlockExpression(public_lib::Con
                                                                  checker::Type *arrayType)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
     auto *elementType = checker->GetElementTypeOfArray(arrayType);
     auto *tempArrayIdent = CreateSpreadTempResizableArray(context, elementType, blockStatements);
@@ -317,8 +317,7 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
                                                           checker::Type *constraintType, checker::Type *arrayType,
                                                           bool useConstraintType)
 {
-    auto *resultArrayType =
-        CreateResultArrayType(context->GetChecker()->AsETSChecker(), constraintType, arrayType, useConstraintType);
+    auto *resultArrayType = CreateResultArrayType(context->GetChecker(), constraintType, arrayType, useConstraintType);
     return CreateOrderedRestArgsBlockExpression(context, arguments, resultArrayType);
 }
 
@@ -369,11 +368,11 @@ bool ShouldSkipParamCheck(checker::Signature *signature, const ArenaVector<ir::E
         }
 
         auto *node = decl->Node();
-        if (node == nullptr || !node->IsETSParameterExpression()) {
+        if (node == nullptr || !node->IsParameterExpression()) {
             return false;
         }
 
-        auto *etsParam = node->AsETSParameterExpression();
+        auto *etsParam = node->AsParameterExpression();
         if (etsParam == nullptr) {
             return false;
         }
@@ -404,7 +403,7 @@ static bool ShouldProcessRestParameters(checker::Signature *signature, const Are
         return false;
     }
 
-    bool isRestVarTupleType = restVarType->IsETSTupleType();
+    bool isRestVarTupleType = restVarType->IsTupleType();
     if (isRestVarTupleType) {
         return false;
     }
@@ -423,8 +422,8 @@ static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *con
                                                         checker::Type *restParamType)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
     const lexer::SourceRange range = {copiedArguments.front()->Start(), copiedArguments.back()->End()};
     auto elemType = checker->GetElementTypeOfArray(restParamType);
     auto arrayTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(elemType, allocator);
@@ -436,7 +435,7 @@ static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *con
     ES2PANDA_ASSERT(genSymIdent != nullptr && genSymIdent2 != nullptr);
     ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
     ir::Expression *loweringResult = nullptr;
-    if (restParamType->IsETSArrayType()) {
+    if (restParamType->IsArrayType()) {
         ss << "@@I4";
         loweringResult = parser->CreateFormattedExpression(ss.str(), genSymIdent, arrayTypeNode, arrayExpr,
                                                            genSymIdent->CloneReference(allocator, nullptr));
@@ -450,7 +449,7 @@ static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *con
             CreateUninitializedResizableArray(
                 context,
                 parser->CreateFormattedExpression("@@I1.length", genSymIdent->CloneReference(allocator, nullptr)),
-                checker->CreateETSResizableArrayType(elemType)),
+                checker->CreateResizableArrayType(elemType)),
             genSymIdent->CloneReference(allocator, nullptr), genSymIdent2->CloneReference(allocator, nullptr),
             genSymIdent->CloneReference(allocator, nullptr), genSymIdent2->CloneReference(allocator, nullptr));
     }
@@ -459,7 +458,7 @@ static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *con
     return loweringResult;
 }
 
-static checker::Type *GetRestArgsConstraintType(checker::ETSChecker *checker, bool isArrowType,
+static checker::Type *GetRestArgsConstraintType(checker::Checker *checker, bool isArrowType,
                                                 checker::Type *restParamType)
 {
     if (isArrowType) {
@@ -478,7 +477,7 @@ static checker::Type *GetRestArgsConstraintType(checker::ETSChecker *checker, bo
 static bool CanSkipRestArgsLowering(checker::Type *restParamType, bool isArrowType, bool hasSpreadArg)
 {
     if (!hasSpreadArg) {
-        if (!isArrowType && (restParamType->IsETSResizableArrayType() || restParamType->IsETSReadonlyArrayType())) {
+        if (!isArrowType && (restParamType->IsResizableArrayType() || restParamType->IsReadonlyArrayType())) {
             return false;
         }
         return true;
@@ -491,7 +490,7 @@ static ir::BlockExpression *CreateSpreadRestArgsArray(public_lib::Context *conte
                                                       checker::Type *restParamType, bool isArrowType,
                                                       bool hasMaterializedSpread)
 {
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *checker = context->GetChecker();
     auto *constraintType = GetRestArgsConstraintType(checker, isArrowType, restParamType);
     bool needsConstraintType = constraintType != nullptr;
     auto *blockExpression = hasMaterializedSpread
@@ -517,18 +516,18 @@ static void PreserveRestArgSmartTypes(public_lib::Context *context, ArenaVector<
 static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Expression *expr, bool isArrowType = false)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
     const auto &arguments = expr->IsCallExpression() ? expr->AsCallExpression()->Arguments()
-                                                     : expr->AsETSNewClassInstanceExpression()->GetArguments();
+                                                     : expr->AsNewClassInstanceExpression()->GetArguments();
     const auto *signature = expr->IsCallExpression() ? expr->AsCallExpression()->Signature()
-                                                     : expr->AsETSNewClassInstanceExpression()->Signature();
+                                                     : expr->AsNewClassInstanceExpression()->Signature();
     checker::Type *restParamType = signature->RestVar()->TsType();
     auto arrayTypeNode =
         checker->AllocNode<ir::OpaqueTypeNode>(checker->GetElementTypeOfArray(restParamType), allocator);
     const size_t numRegularParams = signature->Params().size();
     const size_t numExtraArgs = arguments.size() > numRegularParams ? arguments.size() - numRegularParams : 0;
-    if (!restParamType->IsETSArrayType() && numExtraArgs == 0) {
+    if (!restParamType->IsArrayType() && numExtraArgs == 0) {
         return parser->CreateFormattedExpression("new Array<@@T1>()", arrayTypeNode);
     }
 
@@ -547,7 +546,7 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
         blockExpression->SetParent(arguments.back()->Parent());
         blockExpression->SetRange(range);
         if (hasMaterializedSpread) {
-            Recheck(context->phaseManager, checker->VarBinder()->AsETSBinder(), checker, blockExpression);
+            Recheck(context->phaseManager, checker->Binder(), checker, blockExpression);
         }
         return blockExpression;
     }
@@ -563,7 +562,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
 
 {
     auto *allocator = context->allocator;
-    auto *varbinder = context->GetChecker()->VarBinder()->AsETSBinder();
+    auto *varbinder = context->GetChecker()->Binder();
     ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
 
     if (!originalCall->Arguments().empty()) {
@@ -572,7 +571,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
         }
     }
     if (ShouldSkipParamCheck(signature, originalCall->Arguments())) {
-        auto *checker = context->GetChecker()->AsETSChecker();
+        auto *checker = context->GetChecker();
         auto *undefinedExpr = checker->AllocNode<ir::UndefinedLiteral>();
         size_t nMissing = signature->Params().size() - originalCall->Arguments().size();
         auto it = signature->Params().begin();
@@ -598,13 +597,14 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
 
     auto *scope = NearestScope(newCall->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
-    CheckLoweredNode(context->GetChecker()->VarBinder()->AsETSBinder(), context->GetChecker()->AsETSChecker(), newCall);
+    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), newCall);
     return newCall;
 }
 
-static ir::ETSNewClassInstanceExpression *RebuildNewClassInstanceExpression(
-    public_lib::Context *context, ir::ETSNewClassInstanceExpression *originalCall, checker::Signature *signature,
-    ir::Expression *restArgsArray)
+static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_lib::Context *context,
+                                                                         ir::NewClassInstanceExpression *originalCall,
+                                                                         checker::Signature *signature,
+                                                                         ir::Expression *restArgsArray)
 {
     auto *allocator = context->allocator;
     ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
@@ -615,7 +615,7 @@ static ir::ETSNewClassInstanceExpression *RebuildNewClassInstanceExpression(
 
     newArgs.push_back(restArgsArray);
 
-    auto *newCall = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+    auto *newCall = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, originalCall->GetTypeRef(), std::move(newArgs));
     restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::REST_ARGUMENT);
     restArgsArray->SetParent(newCall);
@@ -624,19 +624,18 @@ static ir::ETSNewClassInstanceExpression *RebuildNewClassInstanceExpression(
     SetSourceRangesRecursively(newCall, originalCall->Range());
 
     auto *scope = NearestScope(newCall->Parent());
-    auto bscope =
-        varbinder::LexicalScope<varbinder::Scope>::Enter(context->GetChecker()->VarBinder()->AsETSBinder(), scope);
-    CheckLoweredNode(context->GetChecker()->VarBinder()->AsETSBinder(), context->GetChecker()->AsETSChecker(), newCall);
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(context->GetChecker()->Binder(), scope);
+    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), newCall);
     return newCall;
 }
 
-static bool IsDelegatingConstructorCall(ir::ETSNewClassInstanceExpression *expr)
+static bool IsDelegatingConstructorCall(ir::NewClassInstanceExpression *expr)
 {
     return expr->GetTypeRef()->IsThisExpression() || expr->GetTypeRef()->IsSuperExpression();
 }
 
-static ir::ETSNewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::ETSNewClassInstanceExpression *expr,
-                                                                             public_lib::Context *context)
+static ir::NewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::NewClassInstanceExpression *expr,
+                                                                          public_lib::Context *context)
 {
     checker::Signature *signature = expr->Signature();
     if (!ShouldProcessRestParameters(signature, expr->GetArguments())) {
@@ -656,12 +655,12 @@ static ir::ETSNewClassInstanceExpression *TransformCallConstructWithRestArgs(ir:
 static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpression *callExpr,
                                                                public_lib::Context *context)
 {
-    checker::Type *calleeType = context->GetChecker()->AsETSChecker()->GetNormalizedType(callExpr->Callee()->TsType());
+    checker::Type *calleeType = context->GetChecker()->GetNormalizedType(callExpr->Callee()->TsType());
     if (calleeType == nullptr) {
         return callExpr;
     }
 
-    bool isArrowType = calleeType->IsETSArrowType();
+    bool isArrowType = calleeType->IsArrowType();
     checker::Signature *signature = callExpr->Signature();
     if (signature == nullptr) {
         return callExpr;
@@ -677,7 +676,7 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
-    auto *restArgsArray = CreateRestArgsArray(context, callExpr, calleeType->IsETSArrowType());
+    auto *restArgsArray = CreateRestArgsArray(context, callExpr, calleeType->IsArrowType());
     if (restArgsArray == nullptr) {
         return callExpr;
     }
@@ -707,7 +706,7 @@ static bool ShouldTransformCallWithSpreadTuple(ir::CallExpression *callExpr)
     }
 
     auto calleeType = callExpr->Callee()->TsType();
-    if (calleeType->IsETSArrowType()) {
+    if (calleeType->IsArrowType()) {
         return false;
     }
 
@@ -716,7 +715,7 @@ static bool ShouldTransformCallWithSpreadTuple(ir::CallExpression *callExpr)
     }
 
     auto *restVar = callExpr->Signature()->RestVar();
-    if (restVar == nullptr || !restVar->TsType()->IsETSTupleType()) {
+    if (restVar == nullptr || !restVar->TsType()->IsTupleType()) {
         return false;
     }
 
@@ -732,11 +731,11 @@ static ir::BlockExpression *CreateTupleRestArgsBlockExpression(public_lib::Conte
                                                                checker::Signature *signature)
 {
     auto *allocator = context->allocator;
-    auto *parser = context->parser->AsETSParser();
-    auto *checker = context->GetChecker()->AsETSChecker();
+    auto *parser = context->parser;
+    auto *checker = context->GetChecker();
 
     auto *restVar = signature->RestVar();
-    auto *tupleType = restVar->TsType()->AsETSTupleType();
+    auto *tupleType = restVar->TsType()->AsTupleType();
     auto *spreadArg = spreadElement->Argument();
 
     // Save original tuple to variable to avoid repeated evaluation
@@ -765,7 +764,7 @@ static ir::BlockExpression *CreateTupleRestArgsBlockExpression(public_lib::Conte
     return blockExpr;
 }
 
-static bool ShouldTransformNewClassWithSpreadTuple(ir::ETSNewClassInstanceExpression *expr)
+static bool ShouldTransformNewClassWithSpreadTuple(ir::NewClassInstanceExpression *expr)
 {
     if (IsDelegatingConstructorCall(expr)) {
         return false;
@@ -780,7 +779,7 @@ static bool ShouldTransformNewClassWithSpreadTuple(ir::ETSNewClassInstanceExpres
     }
 
     auto *restVar = expr->Signature()->RestVar();
-    if (restVar == nullptr || !restVar->TsType()->IsETSTupleType()) {
+    if (restVar == nullptr || !restVar->TsType()->IsTupleType()) {
         return false;
     }
 
@@ -791,8 +790,8 @@ static bool ShouldTransformNewClassWithSpreadTuple(ir::ETSNewClassInstanceExpres
     return args.size() == expr->Signature()->Params().size() + 1;
 }
 
-static ir::ETSNewClassInstanceExpression *TransformNewClassWithSpreadTuple(public_lib::Context *ctx,
-                                                                           ir::ETSNewClassInstanceExpression *expr)
+static ir::NewClassInstanceExpression *TransformNewClassWithSpreadTuple(public_lib::Context *ctx,
+                                                                        ir::NewClassInstanceExpression *expr)
 {
     auto *allocator = ctx->allocator;
     auto *signature = expr->Signature();
@@ -808,7 +807,7 @@ static ir::ETSNewClassInstanceExpression *TransformNewClassWithSpreadTuple(publi
 static ir::CallExpression *TransformCallWithSpreadTuple(public_lib::Context *ctx, ir::CallExpression *callExpr)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     auto *signature = callExpr->Signature();
     auto *spreadElement = callExpr->Arguments().back()->AsSpreadElement();
 
@@ -832,9 +831,8 @@ static ir::CallExpression *TransformCallWithSpreadTuple(public_lib::Context *ctx
     }
 
     auto *scope = NearestScope(newCall->Parent());
-    auto bscope =
-        varbinder::LexicalScope<varbinder::Scope>::Enter(ctx->GetChecker()->VarBinder()->AsETSBinder(), scope);
-    CheckLoweredNode(ctx->GetChecker()->VarBinder()->AsETSBinder(), checker, newCall);
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(ctx->GetChecker()->Binder(), scope);
+    CheckLoweredNode(ctx->GetChecker()->Binder(), checker, newCall);
 
     return newCall;
 }
@@ -850,8 +848,8 @@ bool RestArgsLowering::PerformForProgram(parser::Program *program)
                 }
                 return TransformCallExpressionWithRestArgs(callExpr, ctx);
             }
-            if (node->IsETSNewClassInstanceExpression()) {
-                auto *newClassExpr = node->AsETSNewClassInstanceExpression();
+            if (node->IsNewClassInstanceExpression()) {
+                auto *newClassExpr = node->AsNewClassInstanceExpression();
                 if (ShouldTransformNewClassWithSpreadTuple(newClassExpr)) {
                     return TransformNewClassWithSpreadTuple(ctx, newClassExpr);
                 }

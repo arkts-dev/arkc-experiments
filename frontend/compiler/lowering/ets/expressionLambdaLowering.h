@@ -21,7 +21,7 @@
 namespace ark::es2panda::compiler {
 
 /* This phase may influence global variable and class property types, so ForDeclarations */
-class ExpressionLambdaConstructionPhase : public PhaseForSourcePrograms {
+class ExpressionLambdaConstructionPhase final : public PhaseForSourcePrograms {
 public:
     std::string_view Name() const override
     {

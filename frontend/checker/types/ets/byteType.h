@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_BYTE_TYPE_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_BYTE_TYPE_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_BYTE_TYPE_H
+#define ES2PANDA_COMPILER_CHECKER_TYPES_BYTE_TYPE_H
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
-class ByteType : public Type {
+class ByteType final : public Type {
 public:
     using UType = int8_t;
 

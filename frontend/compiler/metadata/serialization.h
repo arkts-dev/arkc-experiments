@@ -24,7 +24,7 @@ namespace ark::es2panda::compiler {
 
 using flatbuffers::Offset, flatbuffers::Vector, flatbuffers::FlatBufferBuilder;
 
-class MetadataSerializationPhase : public PhaseForProgramsWithBodies {
+class MetadataSerializationPhase final : public PhaseForProgramsWithBodies {
 public:
     std::string_view Name() const override
     {
@@ -40,10 +40,10 @@ private:
     static Offset<Vector<Offset<Metadata::VarDecl>>> BuildClassProperties(FlatBufferBuilder &builder,
                                                                           const ir::ClassDefinition *astDecl);
     static Offset<Metadata::FunctionDecl> BuildFunctionDecl(FlatBufferBuilder &builder, const ir::ScriptFunction *func);
-    static Offset<> BuildTypeParameterType(FlatBufferBuilder &builder, const checker::ETSTypeParameter *type);
-    static Offset<> BuildRefType(FlatBufferBuilder &builder, const checker::ETSObjectType *type);
-    static Offset<> BuildUnionType(FlatBufferBuilder &builder, const checker::ETSUnionType *type);
-    static Offset<> BuildStringLiteralType(FlatBufferBuilder &builder, const checker::ETSStringType *type);
+    static Offset<> BuildTypeParameterType(FlatBufferBuilder &builder, const checker::TypeParameter *type);
+    static Offset<> BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type);
+    static Offset<> BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type);
+    static Offset<> BuildStringLiteralType(FlatBufferBuilder &builder, const checker::StringType *type);
     static std::pair<Metadata::Type, Offset<>> BuildType(FlatBufferBuilder &builder, const checker::Type *type);
     static Offset<Vector<Offset<Metadata::TypeParamDecl>>> BuildTypeParams(
         FlatBufferBuilder &builder, const ArenaVector<checker::Type *> &astTypeParams);
@@ -65,7 +65,7 @@ private:
                                  std::vector<Offset<Metadata::AnnotationDecl>> &annotations,
                                  std::vector<Offset<Metadata::EnumDecl>> &enums);
     // NOLINTNEXTLINE(fuchsia-statically-constructed-objects)
-    static const std::map<checker::ETSObjectFlags, Metadata::BuiltinTypeKind> BUILTIN_PRIMITIVE_TYPES;
+    static const std::map<checker::ObjectFlags, Metadata::BuiltinTypeKind> BUILTIN_PRIMITIVE_TYPES;
 };
 
 }  // namespace ark::es2panda::compiler

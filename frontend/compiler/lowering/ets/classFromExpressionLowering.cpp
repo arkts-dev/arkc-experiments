@@ -16,7 +16,7 @@
 #include "util/helpers.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/astNode.h"
-#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/opaqueTypeNode.h"
@@ -30,7 +30,7 @@ static constexpr std::string_view TYPE_REFERENCE_NAME = "typereference";
 static ir::AstNode *LowerToSyntheticFromNode(public_lib::Context *const ctx, ir::CallExpression *call)
 {
     auto *allocator = ctx->Allocator();
-    auto *varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
+    auto *varbinder = ctx->parserProgram->Binder();
 
     auto type = call->TypeParams()->Params()[0]->TsType();
 
@@ -38,14 +38,14 @@ static ir::AstNode *LowerToSyntheticFromNode(public_lib::Context *const ctx, ir:
     typeNode->SetRange(call->TypeParams()->Params()[0]->Range());
 
     ES2PANDA_ASSERT(call->TypeParams()->Params().size() == 1U);
-    auto intrinsicExpr = util::NodeAllocator::ForceSetParent<ir::ETSIntrinsicNode>(
+    auto intrinsicExpr = util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(
         allocator, TYPE_REFERENCE_NAME, ArenaVector<ir::Expression *>({typeNode}, ctx->Allocator()->Adapter()));
     intrinsicExpr->SetParent(call->Parent());
     intrinsicExpr->SetRange(call->Range());
 
     auto *scope = NearestScope(call);
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
-    CheckLoweredNode(varbinder, ctx->GetChecker()->AsETSChecker(), intrinsicExpr);
+    CheckLoweredNode(varbinder, ctx->GetChecker(), intrinsicExpr);
     return intrinsicExpr;
 }
 

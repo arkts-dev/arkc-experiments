@@ -50,12 +50,12 @@ enum class RecordTableFlags : uint32_t {
 }  // namespace ark::es2panda::varbinder
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::varbinder::RecordTableFlags> : std::true_type {
+struct enumbitops::IsAllowedType<ark::es2panda::varbinder::RecordTableFlags> final : std::true_type {
 };
 
 namespace ark::es2panda::varbinder {
 
-class RecordTable {
+class RecordTable final {
 public:
     explicit RecordTable(ArenaAllocator *allocator, parser::Program *program, RecordTableFlags flags)
         : classDefinitions_(allocator->Adapter()),
@@ -217,7 +217,7 @@ private:
     RecordTableFlags flags_ {};
 };
 
-class BoundContext {
+class BoundContext final {
 public:
     explicit BoundContext(RecordTable *recordTable, ir::ClassDefinition *classDef, bool force = false);
     explicit BoundContext(RecordTable *recordTable, ir::TSInterfaceDeclaration *interfaceDecl, bool force = false);

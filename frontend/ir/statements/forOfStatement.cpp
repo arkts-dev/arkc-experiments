@@ -15,37 +15,37 @@
 
 #include "ir/astDump.h"
 #include "ir/astNode.h"
-#include "ir/ets/etsUnionType.h"
+#include "ir/ets/unionType.h"
 #include "ir/srcDump.h"
 #include "forOfStatement.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
-#include "checker/types/ets/etsTupleType.h"
-#include "checker/types/ets/etsUnionType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/unionType.h"
 
 namespace ark::es2panda::ir {
 
-checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::ETSChecker *checker, checker::ETSUnionType *exprType)
+checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::Checker *checker, checker::UnionType *exprType)
 {
     std::vector<checker::Type *> types {};
 
     for (checker::Type *&it : const_cast<ArenaVector<checker::Type *> &>(exprType->ConstituentTypes())) {
-        if (it->IsETSStringType()) {
-            types.emplace_back(checker->GlobalBuiltinETSStringType());
-        } else if (it->IsETSObjectType()) {
-            types.emplace_back(this->CheckIteratorMethodForObject(checker, it->AsETSObjectType()));
-        } else if (it->IsETSArrayType()) {
-            types.emplace_back(it->AsETSArrayType()->ElementType()->Clone(checker));
+        if (it->IsStringType()) {
+            types.emplace_back(checker->GlobalBuiltinStringType());
+        } else if (it->IsObjectType()) {
+            types.emplace_back(this->CheckIteratorMethodForObject(checker, it->AsObjectType()));
+        } else if (it->IsArrayType()) {
+            types.emplace_back(it->AsArrayType()->ElementType()->Clone(checker));
             types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
-        } else if (it->IsETSTupleType()) {
-            types.emplace_back(checker->GlobalETSAnyType());
-            it = it->AsETSTupleType()->GetWrapperType();
+        } else if (it->IsTupleType()) {
+            types.emplace_back(checker->GlobalAnyType());
+            it = it->AsTupleType()->GetWrapperType();
         } else {
             return checker->GlobalTypeError();
         }
     }
 
-    return checker->CreateETSUnionType(std::move(types));
+    return checker->CreateUnionType(std::move(types));
 }
 
 void ForOfStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -129,21 +129,20 @@ ForOfStatement *ForOfStatement::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::ETSChecker *checker,
-                                                            checker::ETSObjectType *sourceType)
+checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::Checker *checker, checker::ObjectType *sourceType)
 {
     return checker->GetElementTypeOfIteratorMethod(sourceType, right_, true);
 }
 
-checker::Type *ForOfStatement::CheckIteratorMethod(checker::ETSChecker *const checker)
+checker::Type *ForOfStatement::CheckIteratorMethod(checker::Checker *const checker)
 {
     if (checker::Type *exprType = right_->Check(checker); exprType != nullptr) {
-        if (exprType->IsETSObjectType()) {
-            return CheckIteratorMethodForObject(checker, exprType->AsETSObjectType());
+        if (exprType->IsObjectType()) {
+            return CheckIteratorMethodForObject(checker, exprType->AsObjectType());
         }
 
-        if (exprType->IsETSUnionType()) {
-            return this->CreateUnionIteratorTypes(checker, exprType->AsETSUnionType());
+        if (exprType->IsUnionType()) {
+            return this->CreateUnionIteratorTypes(checker, exprType->AsUnionType());
         }
     }
 

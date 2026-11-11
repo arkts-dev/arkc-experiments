@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_BASE_ANALYZER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_BASE_ANALYZER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_BASE_ANALYZER_H
+#define ES2PANDA_COMPILER_CHECKER_BASE_ANALYZER_H
 
 #include "util/enumbitops.h"
 #include "util/eheap.h"
@@ -25,7 +25,7 @@ enum class AstNodeType : uint8_t;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
-class ETSChecker;
+class Checker;
 
 using ENUMBITOPS_OPERATORS;
 
@@ -104,7 +104,6 @@ private:
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::LivenessStatus> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::checker::LivenessStatus> final : std::true_type {};
 
 #endif

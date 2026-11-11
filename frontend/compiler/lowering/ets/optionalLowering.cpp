@@ -20,13 +20,13 @@
 #include "ir/expression.h"
 #include "ir/expressions/chainExpression.h"
 #include "optionalLowering.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/expressions/memberExpression.h"
-#include "parser/ETSparser.h"
-#include "varbinder/ETSBinder.h"
+#include "parser/parser.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -41,8 +41,8 @@ static ir::AstNode *LowerOptionalExpr(public_lib::Context *ctx, ir::Expression *
     ES2PANDA_ASSERT(expr->IsMemberExpression() || expr->IsCallExpression());
 
     auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
-    auto *const varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
+    auto *const parser = ctx->parser;
+    auto *const varbinder = ctx->parserProgram->Binder();
 
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(expr));
 
@@ -56,7 +56,7 @@ static ir::AstNode *LowerOptionalExpr(public_lib::Context *ctx, ir::Expression *
 
     sequenceExpr->SetParent(chain->Parent());
     SetSourceRangesRecursively(sequenceExpr, chain->Range());
-    InitScopesPhaseETS::RunExternalNode(sequenceExpr, varbinder);
+    ScopesInitPhase::RunExternalNode(sequenceExpr, varbinder);
 
     auto const &stmts = sequenceExpr->AsBlockExpression()->Statements();
     stmts[1]->AsExpressionStatement()->GetExpression()->AsConditionalExpression()->SetAlternate(chain->GetExpression());

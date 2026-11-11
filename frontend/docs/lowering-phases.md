@@ -14,7 +14,7 @@ function f(): int {
   return x
 }
 ```
-becomes 
+becomes
 ```
 class C {
   public constructor() {}
@@ -22,20 +22,20 @@ class C {
 
 abstract class ETSGLOBAL {
   public static main() {}
-  
+
   public static _$init$_() {
     x = 33;
   }
-  
+
   public static x = 33;
-  
+
   public static f(): int {
     return x;
   }
-  
-  
+
+
   public static _$trigger_cctor$_() {}
-  
+
 }
 ```
 
@@ -51,7 +51,7 @@ class C {
   public f() {
     this.f("oh");
   }
-  
+
   public f(x: string) {}
 }
 ```
@@ -141,27 +141,27 @@ enum E {
 
 class #E {
   protected ordinal: int;
-  
+
   public static <cctor>() {}
-  
+
   public constructor(ordinal: int) {
     this.ordinal = ordinal;
   }
-  
+
   protected static NamesArray: String[] = ["ONE", "TWO"];
-  
+
   protected static ValuesArray: int[] = [0, 1];
-  
+
   protected static StringValuesArray: String[] = ["0", "1"];
-  
+
   protected static ItemsArray: E[] = [E.ONE, E.TWO];
-  
+
   protected static BoxedItemsArray: #E[] = [new #E(E.ONE as int), new #E(E.TWO as int)];
-  
+
   public static getName(ordinal: E): String {
     return NamesArray[ordinal as int];
   }
-  
+
   public static getValueOf(name: String): E throws {
     for (let i = 0;(i < NamesArray.length);++i) {
       if ((name == NamesArray[i])) {
@@ -170,30 +170,30 @@ class #E {
     }
     throw new Exception(("No enum constant E." + name));
   }
-  
+
   public static valueOf(e: E): int {
     return ValuesArray[e as int];
   }
-  
+
   public static toString(ordinal: E): String {
     return StringValuesArray[ordinal as int];
   }
-  
+
   public static values(): E[] {
     return ItemsArray;
   }
-  
+
   public static fromInt(ordinal: int): E throws {
     if ((ordinal < ItemsArray.length)) {
       return ItemsArray[ordinal];
     }
     throw new Exception(("No enum constant in E with ordinal value " + ordinal));
   }
-  
+
   public unbox(): E {
     return ItemsArray[this.ordinal];
   }
-  
+
   public static boxedfromInt(ordinal: int): #E throws {
     if ((ordinal < BoxedItemsArray.length)) {
       return BoxedItemsArray[ordinal];
@@ -205,7 +205,7 @@ class #E {
 
 - `ResolveIdentifiers`: assign variables to all identifier usages.
 
-- `CheckerPhase`: assign types to all nodes that need to have a type. Subsequent phases are started under the assumption that all 
+- `CheckerPhase`: assign types to all nodes that need to have a type. Subsequent phases are started under the assumption that all
 nodes have appropriate type
 
 - `EnumPostCheckLoweringPhase`: support access to enums
@@ -242,7 +242,7 @@ becomes
     let a = [1, 2, 3];
     let b = ({let length: int = ((4 + a.length) + 0);
     type typeOfTempArray = double;
-    
+
     let tempArrayVar: typeOfTempArray[] = new typeOfTempArray[length];
     let newArrayIndex = 0;
     tempArrayVar[newArrayIndex] = -1
@@ -273,7 +273,7 @@ class C {
 
 let b = (new C().v === 987654321987654321n);
 ```
-is converted to 
+is converted to
 ```
 class C {
   public v = new BigInt("1234567890");
@@ -296,7 +296,7 @@ gets converted to
 ```
 
 - `ConstStringToCharLowering`: convert single-char string constants to char constants where appropriate
-``` 
+```
 public static f(c: char) {}
 f("c")
 ```
@@ -308,7 +308,7 @@ f(99)
 
 - `BoxingForLocals`: box local variables that are both
   + effectively non-constant (get modified somewhere)
-  + captured in a lambda or local class  
+  + captured in a lambda or local class
 ```
 function f() {
   let c = 33;
@@ -333,7 +333,7 @@ function f() {
 ```
 class C {
   private p = 1;
-  
+
   public f(): int {
     let ll = 2;
     let lam = () {
@@ -347,33 +347,33 @@ converts to
 ```
 class C {
   private p = 1;
-  
+
   public f(): int {
     let ll = 2;
     let lam = new %%lambda-lambda_invoke-0(this, ll);
     return lam.invoke0();
   }
-  
+
   public lambda_invoke-0(ll: int): int {
     return (this.p + ll);
   }
-  
+
 }
 
 final class %%lambda-lambda_invoke-0 implements Function0<Int> {
   public $this: C;
-  
+
   public ll: int;
-  
+
   public constructor($this: C, ll: int) {
     this.$this = $this;
     this.ll = ll;
   }
-  
+
   public invoke0(): Object|null|undefined {
     return this.$this.lambda_invoke-0(this.ll) as Object|null|undefined;
   }
-  
+
   public $_invoke(): int {
     return this.$this.lambda_invoke-0(this.ll);
   }
@@ -400,11 +400,11 @@ In
 ```
 class C {
   private x: int[] = [1, 3, 5];
-  
+
   public $_get(ind: int): int {
     return this.x[ind];
   }
-  
+
   public $_set(ind: int, val: int): void {
     this.x[ind] = val;
   }
@@ -466,8 +466,8 @@ the `for of` loop converts to
     }
 ```
 
-- `UnionLowering` does two things: 
-  1. processes field access to union 
+- `UnionLowering` does two things:
+  1. processes field access to union
   1. cast to primitive type
 
 If all union constituents has some common field then we need to generate special class for it for correct
@@ -495,7 +495,7 @@ like this:
 Runtime will look at `union_field` inside handle of `ets.ldobj.name` instruction and will get the value of this filed
 from it.
 
-Note: ets.ldobj.name instruction generation happens at `CodeGen` stage when `ETSUnionType` is set to
+Note: ets.ldobj.name instruction generation happens at `CodeGen` stage when `UnionType` is set to
 `ir::MemberExpression`.
 
 Union cast to primitive will be updated soon and will look like this:
@@ -537,7 +537,7 @@ changes to
         return v;
       }
     }
-    
+
     let c = new C();
   }
 
@@ -546,19 +546,19 @@ is converted to (roughly)
 ```
   function f() {
     let v = 4;
- 
+
     class C {
       m(): int {
         return this.field#0;
       }
-      
+
       constructor(v: int) {
         this.field#0 = v;
       }
-      
+
       field#0: int;
     }
-	
+
     let c = new C(v);
    }
 ```
@@ -576,14 +576,14 @@ where `I` by this stage (after InterfacePropwertyDeclarationPhase) looks like
 ```
 interface I {
   public abstract n(n: int)
-  
+
   public abstract n(): int
   public abstract n(n: int)
   public abstract s(s: string)
-  
+
   public abstract s(): string
   public abstract s(s: string)
-  
+
 }
 ```
 the initialization is converted to (approximately)
@@ -592,25 +592,25 @@ let o: I = {n: 33, s: "ouch"} as $anonymous_class$I
 
 class $anonymous_class$I implements I {
   private _n: int;
-  
+
   set n(n: int) {
     this._n = n;
   }
-  
+
   get n(): int {
     return this._n;
   }
-  
+
   private _s: String;
-  
+
   set s(s: String) {
     this._s = s;
   }
-  
+
   get s(): String {
     return this._s;
   }
-  
+
   constructor() {}
 }
 ```
@@ -624,7 +624,7 @@ class C {
 
 let o: C = {n: 33, s: "ouch"}
 ```
-initializer is converted to 
+initializer is converted to
 ```
 let o: C = ({let gensym$_2: C = new C();
   gensym$_2.n = 33

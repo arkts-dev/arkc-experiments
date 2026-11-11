@@ -26,7 +26,7 @@ class AstNode;
 class ScriptFunction;
 class TSInterfaceDeclaration;
 class ImportDeclaration;
-class ETSImportDeclaration;
+class ResolvedImportDeclaration;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
@@ -138,7 +138,7 @@ private:
     ArenaVector<T *> declarations_;
 };
 
-class EnumLiteralDecl : public Decl {
+class EnumLiteralDecl final : public Decl {
 public:
     explicit EnumLiteralDecl(util::StringView name, bool isConst) : Decl(name), isConst_(isConst) {}
     explicit EnumLiteralDecl(util::StringView name, ir::AstNode *declNode, bool isConst)
@@ -171,7 +171,7 @@ private:
     bool isConst_ {};
 };
 
-class InterfaceDecl : public MultiDecl<ir::TSInterfaceDeclaration> {
+class InterfaceDecl final : public MultiDecl<ir::TSInterfaceDeclaration> {
 public:
     explicit InterfaceDecl(ArenaAllocator *allocator, util::StringView name) : MultiDecl(allocator, name) {}
     explicit InterfaceDecl(ArenaAllocator *allocator, util::StringView name, ir::AstNode *declNode)
@@ -185,7 +185,7 @@ public:
     }
 };
 
-class ClassDecl : public Decl {
+class ClassDecl final : public Decl {
 public:
     explicit ClassDecl(util::StringView name) : Decl(name) {}
     explicit ClassDecl(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
@@ -196,7 +196,7 @@ public:
     }
 };
 
-class FunctionDecl : public MultiDecl<ir::ScriptFunction> {
+class FunctionDecl final : public MultiDecl<ir::ScriptFunction> {
 public:
     explicit FunctionDecl(ArenaAllocator *allocator, util::StringView name, ir::AstNode *node)
         : MultiDecl(allocator, name)
@@ -210,7 +210,7 @@ public:
     }
 };
 
-class TypeParameterDecl : public Decl {
+class TypeParameterDecl final : public Decl {
 public:
     explicit TypeParameterDecl(util::StringView name) : Decl(name) {}
 
@@ -220,7 +220,7 @@ public:
     }
 };
 
-class PropertyDecl : public Decl {
+class PropertyDecl final : public Decl {
 public:
     explicit PropertyDecl(util::StringView name) : Decl(name) {}
 
@@ -230,7 +230,7 @@ public:
     }
 };
 
-class MethodDecl : public Decl {
+class MethodDecl final : public Decl {
 public:
     explicit MethodDecl(util::StringView name) : Decl(name) {}
 
@@ -240,7 +240,7 @@ public:
     }
 };
 
-class EnumDecl : public Decl {
+class EnumDecl final : public Decl {
 public:
     explicit EnumDecl(util::StringView name) : Decl(name) {}
 
@@ -250,7 +250,7 @@ public:
     }
 };
 
-class TypeAliasDecl : public Decl {
+class TypeAliasDecl final : public Decl {
 public:
     explicit TypeAliasDecl(util::StringView name) : Decl(name) {}
     explicit TypeAliasDecl(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
@@ -261,7 +261,7 @@ public:
     }
 };
 
-class NameSpaceDecl : public Decl {
+class NameSpaceDecl final : public Decl {
 public:
     explicit NameSpaceDecl(util::StringView name) : Decl(name) {}
 
@@ -271,7 +271,7 @@ public:
     }
 };
 
-class VarDecl : public Decl {
+class VarDecl final : public Decl {
 public:
     explicit VarDecl(util::StringView name) : Decl(name) {}
 
@@ -281,7 +281,7 @@ public:
     }
 };
 
-class LetDecl : public Decl {
+class LetDecl final : public Decl {
 public:
     explicit LetDecl(util::StringView name) : Decl(name) {}
     explicit LetDecl(util::StringView name, ir::AstNode *declNode) : Decl(name, declNode) {}
@@ -292,7 +292,7 @@ public:
     }
 };
 
-class ConstDecl : public Decl {
+class ConstDecl final : public Decl {
 public:
     explicit ConstDecl(util::StringView name) : Decl(name) {}
     explicit ConstDecl(util::StringView name, ir::AstNode *declNode) : Decl(name, declNode) {}
@@ -303,7 +303,7 @@ public:
     }
 };
 
-class LabelDecl : public Decl {
+class LabelDecl final : public Decl {
 public:
     explicit LabelDecl(util::StringView name) : Decl(name) {}
     explicit LabelDecl(util::StringView name, ir::AstNode *declNode) : Decl(name, declNode) {}
@@ -314,7 +314,7 @@ public:
     }
 };
 
-class ReadonlyDecl : public Decl {
+class ReadonlyDecl final : public Decl {
 public:
     explicit ReadonlyDecl(util::StringView name) : Decl(name) {}
     explicit ReadonlyDecl(util::StringView name, ir::AstNode *declNode) : Decl(name, declNode) {}
@@ -325,7 +325,7 @@ public:
     }
 };
 
-class ParameterDecl : public Decl {
+class ParameterDecl final : public Decl {
 public:
     explicit ParameterDecl(util::StringView name) : Decl(name) {}
 
@@ -335,7 +335,7 @@ public:
     }
 };
 
-class AnnotationDecl : public Decl {
+class AnnotationDecl final : public Decl {
 public:
     explicit AnnotationDecl(util::StringView name) : Decl(name) {}
     explicit AnnotationDecl(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
@@ -346,7 +346,7 @@ public:
     }
 };
 
-class AnnotationUsage : public Decl {
+class AnnotationUsage final : public Decl {
 public:
     explicit AnnotationUsage(util::StringView name) : Decl(name) {}
     explicit AnnotationUsage(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
@@ -357,7 +357,7 @@ public:
     }
 };
 
-class ImportDecl : public Decl {
+class ImportDecl final : public Decl {
 public:
     explicit ImportDecl(util::StringView importName, util::StringView localName)
         : Decl(localName), importName_(importName)
@@ -389,7 +389,7 @@ private:
     util::StringView importName_;
 };
 
-class ExportDecl : public Decl {
+class ExportDecl final : public Decl {
 public:
     explicit ExportDecl(util::StringView exportName, util::StringView localName)
         : Decl(localName), exportName_(exportName)

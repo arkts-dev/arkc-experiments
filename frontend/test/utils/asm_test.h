@@ -108,7 +108,7 @@ public:
         mask.set(ark::Logger::Component::ES2PANDA);
         ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
 
-        ark::es2panda::Compiler compiler(options->GetExtension(), options->GetThread());
+        ark::es2panda::Compiler compiler(options->GetThread());
         ark::es2panda::SourceFile input(fileName, src, options->IsModule());
 
         return std::move(compiler.Compile(input, *options, de).begin()->second);

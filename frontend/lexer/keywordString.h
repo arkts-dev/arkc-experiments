@@ -21,7 +21,7 @@
 #include "generated/tokenType.h"
 
 namespace ark::es2panda::lexer {
-struct KeywordString {
+struct KeywordString final {
     constexpr KeywordString(std::string_view s, TokenType t) : KeywordString(s, t, t) {}
     constexpr KeywordString(std::string_view s, TokenType t, TokenType k) : str_(s), tokenType_(t), keywordType_(k) {}
 

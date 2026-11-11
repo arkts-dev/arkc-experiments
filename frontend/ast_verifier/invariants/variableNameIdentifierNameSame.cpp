@@ -17,7 +17,7 @@
 #include "variableNameIdentifierNameSame.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/ets/etsImportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

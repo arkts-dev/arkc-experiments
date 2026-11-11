@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ETS_PACKAGE_FILE_MERGE
-#define ES2PANDA_COMPILER_LOWERING_ETS_PACKAGE_FILE_MERGE
+#ifndef ES2PANDA_COMPILER_LOWERING_PACKAGE_FILE_MERGE
+#define ES2PANDA_COMPILER_LOWERING_PACKAGE_FILE_MERGE
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-class PackageImplicitImport : public Phase {
+class PackageImplicitImport final : public Phase {
 public:
     std::string_view Name() const override
     {
@@ -32,4 +32,4 @@ public:
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_ETS_PACKAGE_FILE_MERGE
+#endif  // ES2PANDA_COMPILER_LOWERING_PACKAGE_FILE_MERGE

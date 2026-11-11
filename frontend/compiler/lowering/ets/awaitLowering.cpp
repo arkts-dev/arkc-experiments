@@ -20,7 +20,7 @@
 
 #include "compiler/lowering/util.h"
 #include "ir/expressions/awaitExpression.h"
-#include "parser/ETSparser.h"
+#include "parser/parser.h"
 
 namespace ark::es2panda::compiler {
 
@@ -28,9 +28,9 @@ namespace ark::es2panda::compiler {
 static ir::Expression *TransformAwaitExpression(public_lib::Context *ctx, ir::AwaitExpression *awaitExpr)
 {
     auto *allocator = ctx->Allocator();
-    auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *varbinder = checker->VarBinder()->AsETSBinder();
+    auto *parser = ctx->parser;
+    auto *checker = ctx->GetChecker();
+    auto *varbinder = checker->Binder();
     auto *argument = awaitExpr->Argument();
 
     // Generate a unique temporary variable identifier
@@ -67,7 +67,7 @@ bool AwaitLoweringPhase::PerformForProgram(parser::Program *program)
                 auto *argType = awaitExpr->Argument()->TsType();
 
                 // Only transform if the type is not definitely a Promise
-                auto *checker = ctx->GetChecker()->AsETSChecker();
+                auto *checker = ctx->GetChecker();
                 if (!checker->IsPromiseType(argType)) {
                     return TransformAwaitExpression(ctx, awaitExpr);
                 }

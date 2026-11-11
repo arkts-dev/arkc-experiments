@@ -16,7 +16,6 @@
 #include "catchTable.h"
 #include "compiler/core/codeGen.h"
 
-
 namespace ark::es2panda::compiler {
 TryLabelSet::TryLabelSet(CodeGen *cg)
     : try_(cg->AllocLabel(), cg->AllocLabel()), catch_(cg->AllocLabel(), cg->AllocLabel())

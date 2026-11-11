@@ -24,7 +24,7 @@ namespace ark::es2panda::ir {
 class ScriptFunction;
 class AnnotationUsage;
 
-class FunctionDeclaration : public AnnotationAllowed<Statement> {
+class FunctionDeclaration final : public AnnotationAllowed<Statement> {
 public:
     explicit FunctionDeclaration([[maybe_unused]] ArenaAllocator *allocator, ScriptFunction *func,
                                  ArenaVector<AnnotationUsage *> &&annotations, bool isAnonymous = false)
@@ -69,8 +69,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

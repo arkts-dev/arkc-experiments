@@ -46,7 +46,7 @@ protected:
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
-class LocalRegScope : public RegScope {
+class LocalRegScope final : public RegScope {
 public:
     explicit LocalRegScope(CodeGen *cg, varbinder::Scope *scope);
     NO_COPY_SEMANTIC(LocalRegScope);
@@ -60,7 +60,7 @@ private:
     varbinder::Scope *prevScope_ {};
 };
 
-class FunctionRegScope : public RegScope {
+class FunctionRegScope final : public RegScope {
 public:
     explicit FunctionRegScope(CodeGen *cg);
     NO_COPY_SEMANTIC(FunctionRegScope);

@@ -19,11 +19,11 @@
 #include "ir/typeNode.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
-class TSArrayType : public TypeNode {
+class TSArrayType final : public TypeNode {
 public:
     explicit TSArrayType(TypeNode *elementType, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::TS_ARRAY_TYPE, allocator), elementType_(elementType)
@@ -36,15 +36,13 @@ public:
     }
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
-    checker::Type *GetType([[maybe_unused]] checker::ETSChecker *checker) override;
+    checker::Type *GetType([[maybe_unused]] checker::Checker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

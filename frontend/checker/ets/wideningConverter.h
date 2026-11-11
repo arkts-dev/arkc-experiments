@@ -13,17 +13,17 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_WIDENING_CONVERTER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_WIDENING_CONVERTER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_WIDENING_CONVERTER_H
+#define ES2PANDA_COMPILER_CHECKER_WIDENING_CONVERTER_H
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/ets/typeConverter.h"
 
 namespace ark::es2panda::checker {
 
-class WideningConverter : public TypeConverter {
+class WideningConverter final : public TypeConverter {
 public:
-    explicit WideningConverter(ETSChecker *checker, TypeRelation *relation, Type *target, Type *source)
+    explicit WideningConverter(Checker *checker, TypeRelation *relation, Type *target, Type *source)
         : TypeConverter(checker, relation, target, source)
     {
         ApplyGlobalWidening();
@@ -39,7 +39,7 @@ private:
 
     void ApplyGlobalWidening()
     {
-        switch (ETSChecker::ETSChecker::ETSType(Target())) {
+        switch (Checker::Checker::TypeKind(Target())) {
             case TypeFlag::SHORT: {
                 ApplyGlobalWidening(WIDENABLE_TO_SHORT);
                 break;

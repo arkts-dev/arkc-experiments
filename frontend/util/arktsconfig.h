@@ -54,7 +54,7 @@ class DiagnosticEngine;
 
 namespace ark::es2panda {
 
-struct CompareByLength {
+struct CompareByLength final {
     using is_transparent = void;  // NOLINT(readability-identifier-naming)
 
     template <typename T1, typename T2>
@@ -64,14 +64,14 @@ struct CompareByLength {
     }
 };
 
-class ArkTsConfig {
+class ArkTsConfig final {
     using PathsMap = std::map<std::string, std::vector<std::string>, CompareByLength>;
 
 public:
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
     // Pattern describes arktsconfig path pattern for 'include' or 'exclude' properties
     // e.g. src/**, src/**/*, src/util?.ts
-    class Pattern {
+    class Pattern final {
     public:
         Pattern() = default;
         Pattern(std::string value, std::string base);
@@ -91,7 +91,7 @@ public:
     };
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
 
-    class ExternalModuleData {
+    class ExternalModuleData final {
     public:
         explicit ExternalModuleData(std::string path, std::string sourceFilePath, std::string ohmUrl,
                                     std::string mainFile, std::vector<std::string> alias = {})

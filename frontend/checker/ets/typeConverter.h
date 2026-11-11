@@ -13,30 +13,27 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_TYPE_CONVERTER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_TYPE_CONVERTER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPE_CONVERTER_H
+#define ES2PANDA_COMPILER_CHECKER_TYPE_CONVERTER_H
 
 #include "checker/types/typeFlag.h"
 #include "checker/types/ets/types.h"
 
 namespace ark::es2panda::checker {
-class ETSChecker;
+class Checker;
 
 class TypeConverter {
 public:
-    TypeConverter(ETSChecker *checker, TypeRelation *relation, Type *target, Type *source);
+    TypeConverter(Checker *checker, TypeRelation *relation, Type *target, Type *source);
     Type *Result() const;
     void SetResult(Type *result);
     Type *Source() const;
     Type *Target() const;
     TypeRelation *Relation() const;
-    ETSChecker *Checker() const;
-
-
-
+    Checker *GetChecker() const;
 
 private:
-    ETSChecker *checker_;
+    Checker *checker_;
     TypeRelation *relation_;
     Type *target_;
     Type *source_;

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class RestTupleConstructionPhase : public PhaseForSourcePrograms {
+class RestTupleConstructionPhase final : public PhaseForSourcePrograms {
 public:
     std::string_view Name() const override
     {

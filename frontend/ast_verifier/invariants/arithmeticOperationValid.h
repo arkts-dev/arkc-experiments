@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class ArithmeticOperationValid : public InvariantBase<VerifierInvariants::ARITHMETIC_OPERATION_VALID> {
+class ArithmeticOperationValid final : public InvariantBase<VerifierInvariants::ARITHMETIC_OPERATION_VALID> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

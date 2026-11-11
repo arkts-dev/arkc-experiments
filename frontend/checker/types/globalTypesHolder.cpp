@@ -23,32 +23,32 @@
 #include "checker/types/ets/intType.h"
 #include "checker/types/ets/longType.h"
 #include "checker/types/ets/shortType.h"
-#include "checker/types/ets/etsBooleanType.h"
-#include "checker/types/ets/etsStringType.h"
-#include "checker/types/ets/etsBigIntType.h"
-#include "checker/types/ets/etsVoidType.h"
-#include "checker/types/ets/etsNullishTypes.h"
-#include "checker/types/ets/etsObjectType.h"
-#include "checker/types/ets/etsAnyType.h"
-#include "checker/types/ets/etsNeverType.h"
+#include "checker/types/ets/booleanType.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/bigIntType.h"
+#include "checker/types/ets/voidType.h"
+#include "checker/types/ets/nullishTypes.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/anyType.h"
+#include "checker/types/ets/neverType.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
 
-void GlobalTypesHolder::AddETSEscompatLayer()
+void GlobalTypesHolder::AddEscompatLayer()
 {
-    // ETS escompat layer
-    builtinNameMappings_.emplace("Array", GlobalTypeId::ETS_ARRAY_BUILTIN);
-    builtinNameMappings_.emplace("ReadonlyArray", GlobalTypeId::ETS_READONLY_ARRAY);
-    builtinNameMappings_.emplace("Date", GlobalTypeId::ETS_DATE_BUILTIN);
-    builtinNameMappings_.emplace("Error", GlobalTypeId::ETS_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("DivideByZeroError", GlobalTypeId::ETS_DIVIDE_BY_ZERO_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("NullPointerError", GlobalTypeId::ETS_NULL_POINTER_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("UncaughtExceptionError", GlobalTypeId::ETS_UNCAUGHT_EXCEPTION_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("Map", GlobalTypeId::ETS_MAP_BUILTIN);
-    builtinNameMappings_.emplace("Record", GlobalTypeId::ETS_RECORD_BUILTIN);
-    builtinNameMappings_.emplace("RegExp", GlobalTypeId::ETS_REGEXP_BUILTIN);
-    builtinNameMappings_.emplace("Set", GlobalTypeId::ETS_SET_BUILTIN);
+    //  escompat layer
+    builtinNameMappings_.emplace("Array", GlobalTypeId::ARRAY_BUILTIN);
+    builtinNameMappings_.emplace("ReadonlyArray", GlobalTypeId::READONLY_ARRAY);
+    builtinNameMappings_.emplace("Date", GlobalTypeId::DATE_BUILTIN);
+    builtinNameMappings_.emplace("Error", GlobalTypeId::ERROR_BUILTIN);
+    builtinNameMappings_.emplace("DivideByZeroError", GlobalTypeId::DIVIDE_BY_ZERO_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("NullPointerError", GlobalTypeId::NULL_POINTER_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("UncaughtExceptionError", GlobalTypeId::UNCAUGHT_EXCEPTION_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("Map", GlobalTypeId::MAP_BUILTIN);
+    builtinNameMappings_.emplace("Record", GlobalTypeId::RECORD_BUILTIN);
+    builtinNameMappings_.emplace("RegExp", GlobalTypeId::REGEXP_BUILTIN);
+    builtinNameMappings_.emplace("Set", GlobalTypeId::SET_BUILTIN);
 }
 
 void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
@@ -60,14 +60,14 @@ void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
         }
     };
 
-    addTypes("Function", GlobalTypeId::ETS_FUNCTION0_CLASS, GlobalTypeId::ETS_FUNCTION16_CLASS);
-    addTypes("Lambda", GlobalTypeId::ETS_LAMBDA0_CLASS, GlobalTypeId::ETS_LAMBDA16_CLASS);
+    addTypes("Function", GlobalTypeId::FUNCTION0_CLASS, GlobalTypeId::FUNCTION16_CLASS);
+    addTypes("Lambda", GlobalTypeId::LAMBDA0_CLASS, GlobalTypeId::LAMBDA16_CLASS);
 
-    addTypes("FunctionR", GlobalTypeId::ETS_FUNCTIONR0_CLASS, GlobalTypeId::ETS_FUNCTIONR16_CLASS);
-    addTypes("LambdaR", GlobalTypeId::ETS_LAMBDAR0_CLASS, GlobalTypeId::ETS_LAMBDAR16_CLASS);
+    addTypes("FunctionR", GlobalTypeId::FUNCTIONR0_CLASS, GlobalTypeId::FUNCTIONR16_CLASS);
+    addTypes("LambdaR", GlobalTypeId::LAMBDAR0_CLASS, GlobalTypeId::LAMBDAR16_CLASS);
 
-    builtinNameMappings_.emplace("FunctionN", GlobalTypeId::ETS_FUNCTIONN_CLASS);
-    builtinNameMappings_.emplace("LambdaN", GlobalTypeId::ETS_LAMBDAN_CLASS);
+    builtinNameMappings_.emplace("FunctionN", GlobalTypeId::FUNCTIONN_CLASS);
+    builtinNameMappings_.emplace("LambdaN", GlobalTypeId::LAMBDAN_CLASS);
 }
 
 void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
@@ -79,13 +79,13 @@ void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
         }
     };
 
-    addTypes("Tuple", GlobalTypeId::ETS_TUPLE0_CLASS, GlobalTypeId::ETS_TUPLE16_CLASS);
-    builtinNameMappings_.emplace("TupleN", GlobalTypeId::ETS_TUPLEN_CLASS);
+    addTypes("Tuple", GlobalTypeId::TUPLE0_CLASS, GlobalTypeId::TUPLE16_CLASS);
+    builtinNameMappings_.emplace("TupleN", GlobalTypeId::TUPLEN_CLASS);
 }
 
 void GlobalTypesHolder::AddEtsSpecificTypes(ArenaAllocator *allocator)
 {
-    // ETS specific types
+    //  specific types
     globalTypes_[static_cast<size_t>(GlobalTypeId::BYTE)] = allocator->New<ByteType>();
     globalTypes_[static_cast<size_t>(GlobalTypeId::SHORT)] = allocator->New<ShortType>();
     globalTypes_[static_cast<size_t>(GlobalTypeId::INT)] = allocator->New<IntType>();
@@ -93,61 +93,60 @@ void GlobalTypesHolder::AddEtsSpecificTypes(ArenaAllocator *allocator)
     globalTypes_[static_cast<size_t>(GlobalTypeId::FLOAT)] = allocator->New<FloatType>();
     globalTypes_[static_cast<size_t>(GlobalTypeId::DOUBLE)] = allocator->New<DoubleType>();
     globalTypes_[static_cast<size_t>(GlobalTypeId::CHAR)] = allocator->New<CharType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ETS_BOOLEAN)] = allocator->New<ETSBooleanType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ETS_VOID)] = allocator->New<ETSVoidType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ETS_NULL)] = allocator->New<ETSNullType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ETS_UNDEFINED)] = allocator->New<ETSUndefinedType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::BOOLEAN)] = allocator->New<BooleanType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::VOID)] = allocator->New<VoidType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::NULL_TYPE)] = allocator->New<NullType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::UNDEFINED)] = allocator->New<UndefinedType>();
     globalTypes_[static_cast<size_t>(GlobalTypeId::TYPE_ERROR)] = allocator->New<TypeError>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ETS_ANY)] = allocator->New<ETSAnyType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ETS_NEVER)] = allocator->New<ETSNeverType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::ANY)] = allocator->New<AnyType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::NEVER)] = allocator->New<NeverType>();
 }
 
 void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
 {
-    builtinNameMappings_.emplace("Any", GlobalTypeId::ETS_ANY);
-    builtinNameMappings_.emplace("Boolean", GlobalTypeId::ETS_BOOLEAN_BUILTIN);
-    builtinNameMappings_.emplace("Byte", GlobalTypeId::ETS_BYTE_BUILTIN);
-    builtinNameMappings_.emplace("Char", GlobalTypeId::ETS_CHAR_BUILTIN);
-    builtinNameMappings_.emplace("Class", GlobalTypeId::ETS_CLASS_BUILTIN);
-    builtinNameMappings_.emplace("Comparable", GlobalTypeId::ETS_COMPARABLE_BUILTIN);
-    builtinNameMappings_.emplace("Console", GlobalTypeId::ETS_CONSOLE_BUILTIN);
-    builtinNameMappings_.emplace("Double", GlobalTypeId::ETS_DOUBLE_BUILTIN);
-    builtinNameMappings_.emplace("Exception", GlobalTypeId::ETS_EXCEPTION_BUILTIN);
-    builtinNameMappings_.emplace("Float", GlobalTypeId::ETS_FLOAT_BUILTIN);
-    builtinNameMappings_.emplace("Floating", GlobalTypeId::ETS_FLOATING_BUILTIN);
-    builtinNameMappings_.emplace("Int", GlobalTypeId::ETS_INT_BUILTIN);
-    builtinNameMappings_.emplace("Integral", GlobalTypeId::ETS_INTEGRAL_BUILTIN);
-    builtinNameMappings_.emplace("Long", GlobalTypeId::ETS_LONG_BUILTIN);
-    builtinNameMappings_.emplace("Numeric", GlobalTypeId::ETS_NUMERIC_BUILTIN);
-    builtinNameMappings_.emplace("Object", GlobalTypeId::ETS_OBJECT_BUILTIN);
-    builtinNameMappings_.emplace("Runtime", GlobalTypeId::ETS_RUNTIME_BUILTIN);
-    builtinNameMappings_.emplace("RuntimeLinker", GlobalTypeId::ETS_RUNTIME_LINKER_BUILTIN);
-    builtinNameMappings_.emplace("Short", GlobalTypeId::ETS_SHORT_BUILTIN);
-    builtinNameMappings_.emplace("StackTraceElement", GlobalTypeId::ETS_STACK_TRACE_ELEMENT_BUILTIN);
-    builtinNameMappings_.emplace("StackTrace", GlobalTypeId::ETS_STACK_TRACE_BUILTIN);
-    builtinNameMappings_.emplace("ArrayIndexOutOfBoundsError",
-                                 GlobalTypeId::ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("ArithmeticError", GlobalTypeId::ETS_ARITHMETIC_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("ClassCastError", GlobalTypeId::ETS_CLASS_CAST_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("String", GlobalTypeId::ETS_STRING_BUILTIN);
-    builtinNameMappings_.emplace("BigInt", GlobalTypeId::ETS_BIG_INT_BUILTIN);
-    builtinNameMappings_.emplace("StringBuilder", GlobalTypeId::ETS_STRING_BUILDER_BUILTIN);
-    builtinNameMappings_.emplace("Type", GlobalTypeId::ETS_TYPE_BUILTIN);
-    builtinNameMappings_.emplace("Types", GlobalTypeId::ETS_TYPES_BUILTIN);
-    builtinNameMappings_.emplace("Promise", GlobalTypeId::ETS_PROMISE_BUILTIN);
-    builtinNameMappings_.emplace("Function", GlobalTypeId::ETS_FUNCTION_BUILTIN);
-    builtinNameMappings_.emplace("Iterable", GlobalTypeId::ETS_ITERABLE_BUILTIN);
-    builtinNameMappings_.emplace("Iterator", GlobalTypeId::ETS_ITERATOR_BUILTIN);
-    builtinNameMappings_.emplace("IteratorResult", GlobalTypeId::ETS_ITERATOR_RESULT_BUILTIN);
-    builtinNameMappings_.emplace("Box", GlobalTypeId::ETS_BOX_BUILTIN);
-    builtinNameMappings_.emplace("BooleanBox", GlobalTypeId::ETS_BOOLEAN_BOX_BUILTIN);
-    builtinNameMappings_.emplace("ByteBox", GlobalTypeId::ETS_BYTE_BOX_BUILTIN);
-    builtinNameMappings_.emplace("CharBox", GlobalTypeId::ETS_CHAR_BOX_BUILTIN);
-    builtinNameMappings_.emplace("ShortBox", GlobalTypeId::ETS_SHORT_BOX_BUILTIN);
-    builtinNameMappings_.emplace("IntBox", GlobalTypeId::ETS_INT_BOX_BUILTIN);
-    builtinNameMappings_.emplace("LongBox", GlobalTypeId::ETS_LONG_BOX_BUILTIN);
-    builtinNameMappings_.emplace("FloatBox", GlobalTypeId::ETS_FLOAT_BOX_BUILTIN);
-    builtinNameMappings_.emplace("DoubleBox", GlobalTypeId::ETS_DOUBLE_BOX_BUILTIN);
+    builtinNameMappings_.emplace("Any", GlobalTypeId::ANY);
+    builtinNameMappings_.emplace("Boolean", GlobalTypeId::BOOLEAN_BUILTIN);
+    builtinNameMappings_.emplace("Byte", GlobalTypeId::BYTE_BUILTIN);
+    builtinNameMappings_.emplace("Char", GlobalTypeId::CHAR_BUILTIN);
+    builtinNameMappings_.emplace("Class", GlobalTypeId::CLASS_BUILTIN);
+    builtinNameMappings_.emplace("Comparable", GlobalTypeId::COMPARABLE_BUILTIN);
+    builtinNameMappings_.emplace("Console", GlobalTypeId::CONSOLE_BUILTIN);
+    builtinNameMappings_.emplace("Double", GlobalTypeId::DOUBLE_BUILTIN);
+    builtinNameMappings_.emplace("Exception", GlobalTypeId::EXCEPTION_BUILTIN);
+    builtinNameMappings_.emplace("Float", GlobalTypeId::FLOAT_BUILTIN);
+    builtinNameMappings_.emplace("Floating", GlobalTypeId::FLOATING_BUILTIN);
+    builtinNameMappings_.emplace("Int", GlobalTypeId::INT_BUILTIN);
+    builtinNameMappings_.emplace("Integral", GlobalTypeId::INTEGRAL_BUILTIN);
+    builtinNameMappings_.emplace("Long", GlobalTypeId::LONG_BUILTIN);
+    builtinNameMappings_.emplace("Numeric", GlobalTypeId::NUMERIC_BUILTIN);
+    builtinNameMappings_.emplace("Object", GlobalTypeId::OBJECT_BUILTIN);
+    builtinNameMappings_.emplace("Runtime", GlobalTypeId::RUNTIME_BUILTIN);
+    builtinNameMappings_.emplace("RuntimeLinker", GlobalTypeId::RUNTIME_LINKER_BUILTIN);
+    builtinNameMappings_.emplace("Short", GlobalTypeId::SHORT_BUILTIN);
+    builtinNameMappings_.emplace("StackTraceElement", GlobalTypeId::STACK_TRACE_ELEMENT_BUILTIN);
+    builtinNameMappings_.emplace("StackTrace", GlobalTypeId::STACK_TRACE_BUILTIN);
+    builtinNameMappings_.emplace("ArrayIndexOutOfBoundsError", GlobalTypeId::ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("ArithmeticError", GlobalTypeId::ARITHMETIC_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("ClassCastError", GlobalTypeId::CLASS_CAST_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("String", GlobalTypeId::STRING_BUILTIN);
+    builtinNameMappings_.emplace("BigInt", GlobalTypeId::BIG_INT_BUILTIN);
+    builtinNameMappings_.emplace("StringBuilder", GlobalTypeId::STRING_BUILDER_BUILTIN);
+    builtinNameMappings_.emplace("Type", GlobalTypeId::TYPE_BUILTIN);
+    builtinNameMappings_.emplace("Types", GlobalTypeId::TYPES_BUILTIN);
+    builtinNameMappings_.emplace("Promise", GlobalTypeId::PROMISE_BUILTIN);
+    builtinNameMappings_.emplace("Function", GlobalTypeId::FUNCTION_BUILTIN);
+    builtinNameMappings_.emplace("Iterable", GlobalTypeId::ITERABLE_BUILTIN);
+    builtinNameMappings_.emplace("Iterator", GlobalTypeId::ITERATOR_BUILTIN);
+    builtinNameMappings_.emplace("IteratorResult", GlobalTypeId::ITERATOR_RESULT_BUILTIN);
+    builtinNameMappings_.emplace("Box", GlobalTypeId::BOX_BUILTIN);
+    builtinNameMappings_.emplace("BooleanBox", GlobalTypeId::BOOLEAN_BOX_BUILTIN);
+    builtinNameMappings_.emplace("ByteBox", GlobalTypeId::BYTE_BOX_BUILTIN);
+    builtinNameMappings_.emplace("CharBox", GlobalTypeId::CHAR_BOX_BUILTIN);
+    builtinNameMappings_.emplace("ShortBox", GlobalTypeId::SHORT_BOX_BUILTIN);
+    builtinNameMappings_.emplace("IntBox", GlobalTypeId::INT_BOX_BUILTIN);
+    builtinNameMappings_.emplace("LongBox", GlobalTypeId::LONG_BOX_BUILTIN);
+    builtinNameMappings_.emplace("FloatBox", GlobalTypeId::FLOAT_BOX_BUILTIN);
+    builtinNameMappings_.emplace("DoubleBox", GlobalTypeId::DOUBLE_BOX_BUILTIN);
 }
 
 GlobalTypesHolder::GlobalTypesHolder(ArenaAllocator *allocator)
@@ -156,13 +155,13 @@ GlobalTypesHolder::GlobalTypesHolder(ArenaAllocator *allocator)
       extensionGetterMaps_(allocator->Adapter()),
       extensionSetterMaps_(allocator->Adapter())
 {
-    // ETS specific types
+    //  specific types
     AddEtsSpecificTypes(allocator);
 
     AddEtsSpecificBuiltinTypes();
 
-    // ETS escompat layer
-    AddETSEscompatLayer();
+    //  escompat layer
+    AddEscompatLayer();
 
     builtinNameMappings_.emplace("TYPE ERROR", GlobalTypeId::TYPE_ERROR);
 
@@ -208,351 +207,349 @@ Type *GlobalTypesHolder::GlobalCharType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CHAR));
 }
 
-Type *GlobalTypesHolder::GlobalETSBooleanType()
+Type *GlobalTypesHolder::GlobalBooleanType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BOOLEAN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOOLEAN));
 }
 
-Type *GlobalTypesHolder::GlobalETSStringLiteralType()
+Type *GlobalTypesHolder::GlobalStringLiteralType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_STRING));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING));
 }
 
-Type *GlobalTypesHolder::GlobalETSVoidType()
+Type *GlobalTypesHolder::GlobalVoidType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_VOID));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::VOID));
 }
 
-Type *GlobalTypesHolder::GlobalETSObjectType()
+Type *GlobalTypesHolder::GlobalObjectType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_OBJECT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::OBJECT_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalETSNullType()
+Type *GlobalTypesHolder::GlobalNullType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_NULL));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NULL_TYPE));
 }
 
-Type *GlobalTypesHolder::GlobalETSUndefinedType()
+Type *GlobalTypesHolder::GlobalUndefinedType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_UNDEFINED));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNDEFINED));
 }
 
-Type *GlobalTypesHolder::GlobalETSAnyType()
+Type *GlobalTypesHolder::GlobalAnyType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ANY));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ANY));
 }
 
-Type *GlobalTypesHolder::GlobalETSNeverType()
+Type *GlobalTypesHolder::GlobalNeverType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_NEVER));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NEVER));
 }
 
-Type *GlobalTypesHolder::GlobalETSUnionUndefinedNullObject()
+Type *GlobalTypesHolder::GlobalUnionUndefinedNullObject()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_UNION_UNDEFINED_NULL_OBJECT));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNION_UNDEFINED_NULL_OBJECT));
 }
 
-Type *GlobalTypesHolder::GlobalETSUnionUndefinedNull()
+Type *GlobalTypesHolder::GlobalUnionUndefinedNull()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_UNION_UNDEFINED_NULL));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNION_UNDEFINED_NULL));
 }
 
-Type *GlobalTypesHolder::GlobalETSBooleanBuiltinType()
+Type *GlobalTypesHolder::GlobalBooleanBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BOOLEAN_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOOLEAN_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalByteBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BYTE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BYTE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalClassBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CLASS_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CLASS_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalCharBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CHAR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CHAR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalComparableBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_COMPARABLE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::COMPARABLE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalConsoleBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CONSOLE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CONSOLE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalDoubleBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_DOUBLE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::DOUBLE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalExceptionBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_EXCEPTION_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::EXCEPTION_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalFloatBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FLOAT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FLOAT_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalFloatingBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FLOATING_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FLOATING_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIntegerBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_INT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::INT_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIntegralBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_INTEGRAL_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::INTEGRAL_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalLongBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_LONG_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::LONG_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalNumericBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_NUMERIC_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NUMERIC_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalMapBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_MAP_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::MAP_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalRecordBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_RECORD_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::RECORD_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalRuntimeBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_RUNTIME_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::RUNTIME_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalSetBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_SET_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::SET_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalShortBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_SHORT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::SHORT_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalStackTraceElementBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_STACK_TRACE_ELEMENT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STACK_TRACE_ELEMENT_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalStackTraceBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_STACK_TRACE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STACK_TRACE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalArrayIndexOutOfBoundsErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalArithmeticErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ARITHMETIC_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARITHMETIC_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalClassCastErrorBuiltinType() const noexcept
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CLASS_CAST_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CLASS_CAST_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalAssertionErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ASSERTION_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ASSERTION_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalDivideByZeroErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_DIVIDE_BY_ZERO_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::DIVIDE_BY_ZERO_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalNullPointerErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_NULL_POINTER_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NULL_POINTER_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalUncaughtExceptionErrorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_UNCAUGHT_EXCEPTION_ERROR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNCAUGHT_EXCEPTION_ERROR_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalETSStringBuiltinType()
+Type *GlobalTypesHolder::GlobalStringBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_STRING_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalETSBigIntBuiltinType()
+Type *GlobalTypesHolder::GlobalBigIntBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BIG_INT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BIG_INT_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalETSBigIntLiteralType()
+Type *GlobalTypesHolder::GlobalBigIntLiteralType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BIG_INT));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BIG_INT));
 }
 
 Type *GlobalTypesHolder::GlobalStringBuilderBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_STRING_BUILDER_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING_BUILDER_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalTypeBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_TYPE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TYPE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalTypesBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_TYPES_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TYPES_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalPromiseBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_PROMISE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::PROMISE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalFunctionBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FUNCTION_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FUNCTION_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIterableBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ITERABLE_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ITERABLE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIteratorBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ITERATOR_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ITERATOR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIteratorResultBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ITERATOR_RESULT_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ITERATOR_RESULT_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalRegExpBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_REGEXP_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::REGEXP_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalArrayBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ARRAY_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARRAY_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalReadonlyArray()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_READONLY_ARRAY));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::READONLY_ARRAY));
 }
 
 Type *GlobalTypesHolder::GlobalBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalBooleanBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BOOLEAN_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOOLEAN_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalByteBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_BYTE_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BYTE_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalCharBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CHAR_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CHAR_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalShortBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_SHORT_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::SHORT_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIntBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_INT_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::INT_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalLongBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_LONG_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::LONG_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalFloatBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FLOAT_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FLOAT_BOX_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalDoubleBoxBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_DOUBLE_BOX_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::DOUBLE_BOX_BUILTIN));
 }
 
 size_t GlobalTypesHolder::VariadicFunctionTypeThreshold()
 {
-    return static_cast<size_t>(GlobalTypeId::ETS_FUNCTIONN_CLASS) -
-           static_cast<size_t>(GlobalTypeId::ETS_FUNCTION0_CLASS);
+    return static_cast<size_t>(GlobalTypeId::FUNCTIONN_CLASS) - static_cast<size_t>(GlobalTypeId::FUNCTION0_CLASS);
 }
 
 Type *GlobalTypesHolder::GlobalFunctionBuiltinType(size_t nargs, bool hasRest)
 {
     if (nargs < VariadicFunctionTypeThreshold()) {
-        auto base = hasRest ? GlobalTypeId::ETS_FUNCTIONR0_CLASS : GlobalTypeId::ETS_FUNCTION0_CLASS;
+        auto base = hasRest ? GlobalTypeId::FUNCTIONR0_CLASS : GlobalTypeId::FUNCTION0_CLASS;
         return globalTypes_.at(static_cast<size_t>(base) + nargs);
     }
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FUNCTIONN_CLASS));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FUNCTIONN_CLASS));
 }
 
 Type *GlobalTypesHolder::GlobalLambdaBuiltinType(size_t nargs, bool hasRest)
 {
     if (nargs < VariadicFunctionTypeThreshold()) {
-        auto base = hasRest ? GlobalTypeId::ETS_LAMBDAR0_CLASS : GlobalTypeId::ETS_LAMBDA0_CLASS;
+        auto base = hasRest ? GlobalTypeId::LAMBDAR0_CLASS : GlobalTypeId::LAMBDA0_CLASS;
         return globalTypes_.at(static_cast<size_t>(base) + nargs);
     }
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_LAMBDAN_CLASS));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::LAMBDAN_CLASS));
 }
 
 size_t GlobalTypesHolder::VariadicTupleTypeThreshold() const noexcept
 {
-    return static_cast<size_t>(GlobalTypeId::ETS_TUPLEN_CLASS) - static_cast<size_t>(GlobalTypeId::ETS_TUPLE0_CLASS) -
-           1U;
+    return static_cast<size_t>(GlobalTypeId::TUPLEN_CLASS) - static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) - 1U;
 }
 
 Type *GlobalTypesHolder::GlobalTupleBuiltinType(size_t const nargs) const noexcept
 {
     const auto tupleClassIdPos = nargs <= VariadicTupleTypeThreshold()
-                                     ? static_cast<size_t>(GlobalTypeId::ETS_TUPLE0_CLASS) + nargs
-                                     : static_cast<size_t>(GlobalTypeId::ETS_TUPLEN_CLASS);
+                                     ? static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) + nargs
+                                     : static_cast<size_t>(GlobalTypeId::TUPLEN_CLASS);
     return globalTypes_.at(tupleClassIdPos);
 }
 
@@ -571,7 +568,7 @@ void GlobalTypesHolder::InitializeBuiltin(const util::StringView name, Type *typ
     globalTypes_.at(static_cast<size_t>(typeId->second)) = type;
 }
 
-Signature *GlobalTypesHolder::FindExtensionAccessorInMap(util::StringView name, ETSObjectType *type,
+Signature *GlobalTypesHolder::FindExtensionAccessorInMap(util::StringView name, ObjectType *type,
                                                          ExtensionAccessorMap &maps) const
 {
     auto it = maps.find(name);
@@ -587,12 +584,12 @@ Signature *GlobalTypesHolder::FindExtensionAccessorInMap(util::StringView name, 
     return nullptr;
 }
 
-void GlobalTypesHolder::InsertExtensionAccessorToMap(util::StringView name, ETSObjectType *type, Signature *sig,
+void GlobalTypesHolder::InsertExtensionAccessorToMap(util::StringView name, ObjectType *type, Signature *sig,
                                                      ExtensionAccessorMap &maps)
 {
     auto it = maps.find(name);
     if (it == maps.end()) {
-        ArenaUnorderedMap<ETSObjectType *, Signature *> newSigMap(allocator_->Adapter());
+        ArenaUnorderedMap<ObjectType *, Signature *> newSigMap(allocator_->Adapter());
         newSigMap.emplace(type, sig);
         maps.emplace(name, newSigMap);
         return;

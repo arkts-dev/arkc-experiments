@@ -62,15 +62,13 @@ enum class AnnotationTargets : uint32_t {
 }  // namespace ark::es2panda::ir
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::RetentionPolicy> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::RetentionPolicy> final : std::true_type {};
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::AnnotationTargets> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::ir::AnnotationTargets> final : std::true_type {};
 
 namespace ark::es2panda::ir {
-class AnnotationDeclaration : public AnnotationAllowed<Statement> {
+class AnnotationDeclaration final : public AnnotationAllowed<Statement> {
 public:
     explicit AnnotationDeclaration(Expression *expr, ArenaAllocator *allocator)
         : AnnotationAllowed<Statement>(AstNodeType::ANNOTATION_DECLARATION, allocator),
@@ -168,8 +166,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

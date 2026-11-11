@@ -33,7 +33,7 @@
 
 namespace ark::es2panda::aot {
 
-class MemManager {
+class MemManager final {
 public:
     explicit MemManager()
     {
@@ -180,7 +180,7 @@ static int Run(Span<const char *const> args)
         return 1;
     }
 
-    es2panda::Compiler compiler(options->GetExtension(), options->GetThread(), std::move(pluginsOpt.value()));
+    es2panda::Compiler compiler(options->GetThread(), std::move(pluginsOpt.value()));
     if (options->IsListPhases()) {
         std::cerr << "Available phases:" << std::endl << compiler.GetPhasesList();
         diagnosticEngine.FlushDiagnostic();

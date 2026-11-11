@@ -36,10 +36,10 @@ class TypeNode;
 class AnnotationUsage;
 class FunctionSignature;
 
-class ScriptFunction : public AnnotationAllowed<AstNode> {
+class ScriptFunction final : public AnnotationAllowed<AstNode> {
 public:
     // Need to reduce the number of constructor parameters to pass OHOS CI code check
-    struct ScriptFunctionData {
+    struct ScriptFunctionData final {
         AstNode *body = nullptr;
         FunctionSignature &&signature;
         ir::ScriptFunctionFlags funcFlags = ir::ScriptFunctionFlags::NONE;
@@ -255,11 +255,11 @@ public:
         return Body() != nullptr;
     }
 
-    // Do not use anywhere except the ETSEmitter, should be removed
+    // Do not use anywhere except the Emitter, should be removed
     [[nodiscard]] bool HasRestParameter() const noexcept
     {
         auto const &params = GetHistoryNodeAs<ScriptFunction>()->irSignature_.Params();
-        return !params.empty() && params.back()->AsETSParameterExpression()->IsRestParameter();
+        return !params.empty() && params.back()->AsParameterExpression()->IsRestParameter();
     }
 
     [[nodiscard]] bool HasReturnStatement() const noexcept
@@ -374,8 +374,6 @@ public:
 
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -408,7 +406,6 @@ public:
     void SetValueParams(Expression *params, size_t index);
     ArenaVector<Expression *> &ParamsForUpdate();
 
-protected:
 private:
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;

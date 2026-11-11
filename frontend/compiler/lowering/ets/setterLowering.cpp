@@ -21,7 +21,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "setterLowering.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 namespace ark::es2panda::compiler {
@@ -48,7 +48,7 @@ static bool IsSetterCallOrSetExpression(const ir::Expression *const expr)
 
     auto *const variable = expr->IsMemberExpression() ? expr->AsMemberExpression()->Property()->Variable()
                                                       : expr->AsIdentifier()->Variable();
-    if (checker::ETSChecker::IsVariableGetterSetter(variable)) {
+    if (checker::Checker::IsVariableGetterSetter(variable)) {
         ES2PANDA_ASSERT(variable != nullptr && variable->TsType() != nullptr);
         return variable->TsType()->HasTypeFlag(checker::TypeFlag::SETTER);
     }
@@ -71,7 +71,7 @@ static ir::Expression *TransformSetterCall(public_lib::Context *ctx,
                                            ir::AssignmentExpression *const assignmentExpression)
 {
     auto *const allocator = ctx->Allocator();
-    auto *const parser = ctx->parser->AsETSParser();
+    auto *const parser = ctx->parser;
 
     ir::Identifier *gensymValue = Gensym(allocator);
     auto *gensymValueType = ctx->AllocNode<ir::OpaqueTypeNode>(assignmentExpression->Right()->TsType(), allocator);
@@ -100,7 +100,7 @@ bool SetterLowering::PerformForProgram(parser::Program *program)
             // NOTE (smartin): heuristics could be applied here, to only make the transformation when the result of the
             // call expression is reused. Now we'll transform every setter call, often BCO will take care of them.
 
-            auto *checker = ctx->GetChecker()->AsETSChecker();
+            auto *checker = ctx->GetChecker();
             auto *assignmentExpr = node->AsAssignmentExpression();
             ir::AstNode *loweringResult = TransformSetterCall(ctx, assignmentExpr);
             loweringResult->SetParent(assignmentExpr->Parent());
@@ -108,9 +108,9 @@ bool SetterLowering::PerformForProgram(parser::Program *program)
             RefineSourceRanges(loweringResult);
 
             auto *const scope = NearestScope(assignmentExpr);
-            auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
-            InitScopesPhaseETS::RunExternalNode(loweringResult, checker->VarBinder());
-            checker->VarBinder()->AsETSBinder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
+            auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
+            ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
+            checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
             checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
             loweringResult->Check(checker);
 

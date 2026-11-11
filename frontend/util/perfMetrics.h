@@ -51,7 +51,7 @@ void DumpPerfMetrics();
 class PerfMetricRecord;
 PerfMetricRecord *RegisterPerfMetricRecord(std::string_view name);
 
-class PerfMetricScope {
+class PerfMetricScope final {
 public:
     explicit PerfMetricScope(PerfMetricRecord *record);
     ~PerfMetricScope();

@@ -19,7 +19,7 @@
 
 namespace ark::es2panda::checker {
 
-bool InstantiationContext::ValidateTypeArguments(ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
+bool InstantiationContext::ValidateTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                                  const lexer::SourcePosition &pos)
 {
     if (checker_->HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT)) {
@@ -43,7 +43,7 @@ bool InstantiationContext::ValidateTypeArguments(ETSObjectType *type, ir::TSType
 }
 
 // CC-OFFNXT(huge_depth[C++]) solid logic
-void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs)
+void InstantiationContext::InstantiateType(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs)
 {
     ArenaVector<Type *> typeArgTypes(checker_->Allocator()->Adapter());
     typeArgTypes.reserve(type->TypeArguments().size());
@@ -56,15 +56,15 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
                 result_ = paramType;
                 return;
             }
-            ES2PANDA_ASSERT(!paramType->IsETSPrimitiveType());
+            ES2PANDA_ASSERT(!paramType->IsPrimitiveType());
             typeArgTypes.push_back(paramType);
         }
     }
 
     while (typeArgTypes.size() < type->TypeArguments().size()) {
         Type *defaultType = nullptr;
-        if (type->TypeArguments().at(typeArgTypes.size())->IsETSTypeParameter()) {
-            defaultType = type->TypeArguments().at(typeArgTypes.size())->AsETSTypeParameter()->GetDefaultType();
+        if (type->TypeArguments().at(typeArgTypes.size())->IsTypeParameter()) {
+            defaultType = type->TypeArguments().at(typeArgTypes.size())->AsTypeParameter()->GetDefaultType();
         } else {
             defaultType = type->TypeArguments().at(typeArgTypes.size());
         }
@@ -73,31 +73,31 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
             typeArgTypes.emplace_back(defaultType);
         } else {
             ES2PANDA_ASSERT(checker_->IsAnyError());
-            typeArgTypes.emplace_back(checker_->GlobalETSObjectType());
+            typeArgTypes.emplace_back(checker_->GlobalObjectType());
         }
     }
 
     auto pos = (typeArgs == nullptr) ? type->Variable()->Declaration()->Node()->Range().start : typeArgs->Range().start;
     InstantiateType(type, std::move(typeArgTypes), pos);
-    ES2PANDA_ASSERT(result_->IsETSObjectType());
-    result_->AsETSObjectType()->AddObjectFlag(ETSObjectFlags::NO_OPTS);
+    ES2PANDA_ASSERT(result_->IsObjectType());
+    result_->AsObjectType()->AddObjectFlag(ObjectFlags::NO_OPTS);
 }
 
-static void CheckInstantiationConstraints(ETSChecker *checker, ArenaVector<Type *> const &typeParams,
+static void CheckInstantiationConstraints(Checker *checker, ArenaVector<Type *> const &typeParams,
                                           const Substitution *substitution, lexer::SourcePosition pos)
 {
     auto relation = checker->Relation();
 
     for (auto const type : typeParams) {
-        if (!type->IsETSTypeParameter()) {
+        if (!type->IsTypeParameter()) {
             continue;
         }
-        auto typeParam = type->AsETSTypeParameter();
+        auto typeParam = type->AsTypeParameter();
         auto typeArg = typeParam->Substitute(relation, substitution);
         if (typeArg->IsTypeError()) {
             continue;
         }
-        ES2PANDA_ASSERT(typeArg->IsETSReferenceType());
+        ES2PANDA_ASSERT(typeArg->IsReferenceType());
         auto constraint = typeParam->GetConstraintType()->Substitute(relation, substitution);
         if (!relation->IsSupertypeOf(constraint, typeArg)) {
             checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {typeArg, constraint}, pos);
@@ -116,7 +116,7 @@ void ConstraintCheckScope::TryCheckConstraints()
     }
 }
 
-void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type *> &&typeArgTypes,
+void InstantiationContext::InstantiateType(ObjectType *type, ArenaVector<Type *> &&typeArgTypes,
                                            const lexer::SourcePosition &pos)
 {
     auto const &typeParams = type->TypeArguments();
@@ -130,14 +130,14 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
         if (!substitution.empty()) {
             typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker_->Relation(), &substitution);
         }
-        if (!typeParams[idx]->IsETSTypeParameter()) {
+        if (!typeParams[idx]->IsTypeParameter()) {
             continue;
         }
-        checker_->EmplaceSubstituted(&substitution, typeParams[idx]->AsETSTypeParameter(), typeArgTypes[idx]);
+        checker_->EmplaceSubstituted(&substitution, typeParams[idx]->AsTypeParameter(), typeArgTypes[idx]);
     }
 
     ConstraintCheckScope ctScope(checker_);
-    result_ = type->Substitute(checker_->Relation(), &substitution)->AsETSObjectType();
+    result_ = type->Substitute(checker_->Relation(), &substitution)->AsObjectType();
     checker_->PendingConstraintCheckRecords().emplace_back(&typeParams, std::move(substitution), pos);
 
     result_->AddTypeFlag(TypeFlag::GENERIC);

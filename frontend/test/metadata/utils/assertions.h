@@ -22,7 +22,7 @@ namespace ark::es2panda::compiler::test::metadata_test {
 
 using namespace Metadata;
 
-class MetadataAssertions {
+class MetadataAssertions final {
 public:
     static void AssertClassPresented(const parser::MetadataCacheType &metadata, const std::string &expectedClassName)
     {

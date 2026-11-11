@@ -14,18 +14,18 @@
  */
 
 #include "ir/base/methodDefinition.h"
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/etsIntrinsicNode.h"
-#include "ir/ets/etsNewArrayInstanceExpression.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
-#include "ir/ets/etsParameterExpression.h"
+#include "ir/ets/intrinsicNode.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -56,8 +56,8 @@
 #include "checker/types/type.h"
 #include "generated/tokenType.h"
 #include "ir/visitor/IterateAstVisitor.h"
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/checker.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/typeFlag.h"
 #include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/util.h"
@@ -75,29 +75,29 @@ bool AnyOfElementTypes(checker::Type *type, const std::function<bool(checker::Ty
         auto const pred = [&isFunc](checker::Type *t) { return AnyOfElementTypes(t, isFunc); };
         return std::any_of(list.begin(), list.end(), pred);
     };
-    return (type->IsETSTupleType() && anyOf(type->AsETSTupleType()->GetTupleTypesList())) ||
-           (type->IsETSArrayType() && isFunc(type->AsETSArrayType()->ElementType())) ||
-           (type->IsETSUnionType() && anyOf(type->AsETSUnionType()->ConstituentTypes())) ||
-           (type->IsETSObjectType() && anyOf(type->AsETSObjectType()->TypeArguments()));
+    return (type->IsTupleType() && anyOf(type->AsTupleType()->GetTupleTypesList())) ||
+           (type->IsArrayType() && isFunc(type->AsArrayType()->ElementType())) ||
+           (type->IsUnionType() && anyOf(type->AsUnionType()->ConstituentTypes())) ||
+           (type->IsObjectType() && anyOf(type->AsObjectType()->TypeArguments()));
 }
 
 bool IsRecursivelyUnboxed(checker::Type *t)
 {
-    return t->IsETSPrimitiveType() || AnyOfElementTypes(t, IsRecursivelyUnboxed);
+    return t->IsPrimitiveType() || AnyOfElementTypes(t, IsRecursivelyUnboxed);
 }
 
 bool TypeIsBoxedPrimitive(checker::Type *tp)
 {
-    return tp->IsETSObjectType() && tp->AsETSObjectType()->IsBoxedPrimitive();
+    return tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive();
 }
 
 bool IsIntrinsicConvertiblePrimitive(checker::Type *tp)
 {
     using checker::TypeFlag;
-    static constexpr TypeFlag ETS_CONVERTIBLE_PRIMITIVE =
-        TypeFlag::ETS_NUMERIC | TypeFlag::CHAR | TypeFlag::ETS_BOOLEAN | TypeFlag::ETS_VOID;
+    static constexpr TypeFlag CONVERTIBLE_PRIMITIVE =
+        TypeFlag::NUMERIC | TypeFlag::CHAR | TypeFlag::BOOLEAN | TypeFlag::VOID;
 
-    return tp->HasTypeFlag(ETS_CONVERTIBLE_PRIMITIVE);
+    return tp->HasTypeFlag(CONVERTIBLE_PRIMITIVE);
 }
 
 bool IsUnboxingApplicable(checker::Type *t)
@@ -141,7 +141,7 @@ static checker::Type *MaybeRecursivelyUnboxTypeParameter(UnboxContext *uctx, che
     }
     alreadySeen->push_back(t->Id());
 
-    auto typeParameter = t->AsETSTypeParameter();
+    auto typeParameter = t->AsTypeParameter();
     auto constraintType = typeParameter->GetConstraintType();
     typeParameter->SetConstraintType(MaybeRecursivelyUnboxReferenceType(uctx, constraintType, alreadySeen));
     return t;
@@ -150,7 +150,7 @@ static checker::Type *MaybeRecursivelyUnboxTypeParameter(UnboxContext *uctx, che
 static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
 {
     bool anyChange = false;
-    auto *srcTup = t->AsETSTupleType();
+    auto *srcTup = t->AsTupleType();
 
     std::vector<checker::Type *> newTps;
     for (auto *e : srcTup->GetTupleTypesList()) {
@@ -160,28 +160,28 @@ static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker
     }
 
     return anyChange
-               ? uctx->checker->CreateETSTupleType(std::move(newTps), srcTup->HasTypeFlag(checker::TypeFlag::READONLY))
+               ? uctx->checker->CreateTupleType(std::move(newTps), srcTup->HasTypeFlag(checker::TypeFlag::READONLY))
                : t;
 }
 
 static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
 {
     bool anyChange = false;
-    auto *srcUnion = t->AsETSUnionType();
+    auto *srcUnion = t->AsUnionType();
     std::vector<checker::Type *> newTps;
     for (auto *e : srcUnion->ConstituentTypes()) {
         auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e, alreadySeen);
         newTps.push_back(newE);
         anyChange |= (newE != e);
     }
-    return anyChange ? uctx->checker->CreateETSUnionType(std::move(newTps)) : t;
+    return anyChange ? uctx->checker->CreateUnionType(std::move(newTps)) : t;
 }
 
 static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
 {
     bool anyChange = false;
 
-    auto *objTp = t->AsETSObjectType();
+    auto *objTp = t->AsObjectType();
     ArenaVector<checker::Type *> newTps {uctx->allocator->Adapter()};
     for (auto *e : objTp->TypeArguments()) {
         auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e, alreadySeen);
@@ -198,39 +198,39 @@ static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, che
         return t;
     }
 
-    if (t->IsETSTypeParameter()) {
+    if (t->IsTypeParameter()) {
         return MaybeRecursivelyUnboxTypeParameter(uctx, t, alreadySeen);
     }
 
-    if (t->IsETSTupleType()) {
+    if (t->IsTupleType()) {
         return MaybeRecursivelyUnboxTupleType(uctx, t, alreadySeen);
     }
 
-    if (t->IsETSArrayType()) {
-        auto *srcArr = t->AsETSArrayType();
+    if (t->IsArrayType()) {
+        auto *srcArr = t->AsArrayType();
         checker::Type *newE = nullptr;
         if (srcArr->IsValueArray()) {
             newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType(), alreadySeen);
         } else {
             newE = MaybeRecursivelyUnboxReferenceType(uctx, srcArr->ElementType(), alreadySeen);
-            if (newE->IsETSPrimitiveType()) {
+            if (newE->IsPrimitiveType()) {
                 newE = uctx->checker->MaybeBoxType(newE);
             }
         }
-        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateETSArrayType(newE, srcArr->IsValueArray());
+        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateArrayType(newE, srcArr->IsValueArray());
     }
 
-    if (t->IsETSResizableArrayType()) {
-        auto *srcArr = t->AsETSResizableArrayType();
+    if (t->IsResizableArrayType()) {
+        auto *srcArr = t->AsResizableArrayType();
         auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, srcArr->ElementType(), alreadySeen);
-        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateETSResizableArrayType(newE);
+        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateResizableArrayType(newE);
     }
 
-    if (t->IsETSUnionType()) {
+    if (t->IsUnionType()) {
         return MaybeRecursivelyUnboxUnionType(uctx, t, alreadySeen);
     }
 
-    if (t->IsETSObjectType()) {
+    if (t->IsObjectType()) {
         return MaybeRecursivelyUnboxObjectType(uctx, t, alreadySeen);
     }
 
@@ -258,13 +258,13 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
         [uctx](ir::AstNode *child) -> ir::AstNode* {
             if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
                 // Avoid dealing with annotation usages.
-                // ETSTypeReferenceParts only appear within ETSTypeReference, the only way to get one is
+                // TypeReferenceParts only appear within TypeReference, the only way to get one is
                 // again through AnnotationUsage (since it wasn't replaced by OpaqueTypeNode).
-                if (child->Parent()->IsAnnotationUsage() || child->IsETSTypeReferencePart()) {
+                if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
                     return child;
                 }
                 auto typeNodeType = child->AsExpression()->AsTypeNode()->GetType(uctx->checker);
-                if (typeNodeType == nullptr || typeNodeType->IsETSAnyType()) {
+                if (typeNodeType == nullptr || typeNodeType->IsAnyType()) {
                     return child;
                 }
                 auto r = uctx->allocator->New<ir::OpaqueTypeNode>(NormalizeType(uctx, typeNodeType),
@@ -295,8 +295,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
     // Special case for primitive `valueOf` functions -- should still return boxed values (used in codegen)
     if (func->Parent()->Parent()->IsMethodDefinition() &&
         func->Parent()->Parent()->AsMethodDefinition()->Id()->Name() == "valueOf" &&
-        util::Helpers::GetContainingObjectType(func)->AsETSObjectType()->IsBoxedPrimitive() &&
-        sig->Params().size() == 1) {
+        util::Helpers::GetContainingObjectType(func)->AsObjectType()->IsBoxedPrimitive() && sig->Params().size() == 1) {
         auto *boxed = func->Parent()->Parent()->Parent()->AsTyped()->TsType();
         auto *unboxed = MaybeRecursivelyUnboxType(uctx, boxed);
 
@@ -309,7 +308,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
 
     for (size_t i = 0; i < func->Signature()->Params().size(); i++) {
         auto *sigParam = func->Signature()->Params()[i];
-        auto *funcParam = func->Params()[i]->AsETSParameterExpression();
+        auto *funcParam = func->Params()[i]->AsParameterExpression();
         if (IsUnboxingApplicable(sigParam->TsType())) {
             auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sigParam->TsType());
             sigParam->SetTsType(unboxedType);
@@ -319,7 +318,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
         }
     }
     if (sig->RestVar() != nullptr) {
-        auto *funcRestParam = func->Params()[func->Params().size() - 1]->AsETSParameterExpression();
+        auto *funcRestParam = func->Params()[func->Params().size() - 1]->AsParameterExpression();
         ES2PANDA_ASSERT(funcRestParam != nullptr && funcRestParam->IsRestParameter());
 
         auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sig->RestVar()->TsType());
@@ -327,7 +326,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
         funcRestParam->Ident()->SetTsType(unboxedType);
         funcRestParam->Ident()->Variable()->SetTsType(unboxedType);
     }
-    const bool hasUndefinedReturnType = sig->ReturnType() != nullptr && sig->ReturnType()->IsETSUndefinedType();
+    const bool hasUndefinedReturnType = sig->ReturnType() != nullptr && sig->ReturnType()->IsUndefinedType();
     if (hasUndefinedReturnType) {
         sig->SetReturnType(uctx->checker->GlobalVoidType());
     } else if (IsUnboxingApplicable(sig->ReturnType())) {
@@ -383,14 +382,14 @@ static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)  ///
 
 std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
 {
-    if (unboxedType->IsETSBooleanType()) {
+    if (unboxedType->IsBooleanType()) {
         return Signatures::BOOLEAN_CAST;
     }
     if (unboxedType->IsByteType()) {
         return Signatures::BYTE_CAST;
     }
     // NOTE(pronaip): #29054 Remove IsCharType once stdlib stops using legacy JS type
-    if (unboxedType->IsETSCharType() || unboxedType->IsCharType()) {
+    if (unboxedType->IsBoxedCharType() || unboxedType->IsCharType()) {
         return Signatures::CHAR_CAST;
     }
     if (unboxedType->IsDoubleType()) {
@@ -414,8 +413,8 @@ std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *boxedType = expr->TsType();
-    if (boxedType->IsETSTypeParameter()) {
-        boxedType = boxedType->AsETSTypeParameter()->GetConstraintType();
+    if (boxedType->IsTypeParameter()) {
+        boxedType = boxedType->AsTypeParameter()->GetConstraintType();
     }
     auto *unboxedType = MaybeRecursivelyUnboxType(uctx, boxedType);
     auto *parent = expr->Parent();
@@ -423,11 +422,10 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     auto *allocator = uctx->allocator;
 
     // Avoid unboxing application right on top of boxing.
-    if (expr->IsETSNewClassInstanceExpression() &&
-        expr->AsETSNewClassInstanceExpression()->GetArguments().size() == 1 &&
-        uctx->checker->Relation()->IsIdenticalTo(expr->AsETSNewClassInstanceExpression()->GetArguments()[0]->TsType(),
+    if (expr->IsNewClassInstanceExpression() && expr->AsNewClassInstanceExpression()->GetArguments().size() == 1 &&
+        uctx->checker->Relation()->IsIdenticalTo(expr->AsNewClassInstanceExpression()->GetArguments()[0]->TsType(),
                                                  unboxedType)) {
-        auto *ret = expr->AsETSNewClassInstanceExpression()->GetArguments()[0];
+        auto *ret = expr->AsNewClassInstanceExpression()->GetArguments()[0];
         ret->SetParent(parent);
         return ret;
     }
@@ -443,7 +441,7 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedType->AsETSObjectType()->InstanceMethods()[methodId->Name()];
+    auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods()[methodId->Name()];
     methodId->SetVariable(methodVar);
 
     /* Ensure that calleeMethod's signature is updated to return an unboxed value */
@@ -451,9 +449,9 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     HandleDeclarationNode(uctx, calleeMethod);
 
     mexpr->SetTsType(methodVar->TsType());
-    mexpr->SetObjectType(boxedType->AsETSObjectType());
+    mexpr->SetObjectType(boxedType->AsObjectType());
     call->SetTsType(unboxedType);
-    call->SetSignature(methodVar->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    call->SetSignature(methodVar->TsType()->AsFunctionType()->CallSignatures()[0]);
 
     return call;
 }
@@ -465,8 +463,8 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     ES2PANDA_ASSERT(IsIntrinsicConvertiblePrimitive(exprType));
 
     auto *parent = expr->Parent();
-    auto *boxedToType = uctx->checker->MaybeBoxType(toType)->AsETSObjectType();
-    auto *boxedExprType = uctx->checker->MaybeBoxType(exprType)->AsETSObjectType();
+    auto *boxedToType = uctx->checker->MaybeBoxType(toType)->AsObjectType();
+    auto *boxedExprType = uctx->checker->MaybeBoxType(exprType)->AsObjectType();
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
     auto name = util::UString("to" + boxedToType->ToStringAsSrc(), allocator).View();
 
@@ -491,7 +489,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     memberExpr->SetTsType(methodVar->TsType());
     memberExpr->SetObjectType(boxedExprType);
     call->SetTsType(toType);
-    call->SetSignature(methodVar->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    call->SetSignature(methodVar->TsType()->AsFunctionType()->CallSignatures()[0]);
     return call;
 }
 
@@ -538,11 +536,11 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
 
     args.push_back(expr);
-    auto *constrCall = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+    auto *constrCall = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(args));
     constrCall->SetParent(parent);
 
-    auto &constructSignatures = boxedType->AsETSObjectType()->ConstructSignatures();
+    auto &constructSignatures = boxedType->AsObjectType()->ConstructSignatures();
     checker::Signature *signature = nullptr;
     for (auto *sig : constructSignatures) {
         if (sig->Params().size() == 1 && sig->Params()[0]->TsType() == unboxedType) {
@@ -562,14 +560,14 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
     return constrCall;
 }
 
-static checker::Type *SelectTypeToConvert(
-    std::tuple<UnboxContext *, checker::TypeRelation *, checker::ETSChecker *> ctx, checker::Type *toConvert,
-    checker::Type *expectedType, checker::Type *actualType)
+static checker::Type *SelectTypeToConvert(std::tuple<UnboxContext *, checker::TypeRelation *, checker::Checker *> ctx,
+                                          checker::Type *toConvert, checker::Type *expectedType,
+                                          checker::Type *actualType)
 {
     auto [uctx, relation, checker] = ctx;
     if (toConvert == nullptr && actualType->IsCharType() &&
-        relation->IsSupertypeOf(expectedType, checker->GlobalBuiltinETSStringType())) {
-        return uctx->checker->GlobalBuiltinETSStringType();
+        relation->IsSupertypeOf(expectedType, checker->GlobalBuiltinStringType())) {
+        return uctx->checker->GlobalBuiltinStringType();
     }
     if (toConvert == nullptr && actualType->IsByteType() &&
         relation->IsSupertypeOf(expectedType, checker->GlobalCharBuiltinType())) {
@@ -603,7 +601,7 @@ static checker::Type *DetermineTypeToConvert(UnboxContext *uctx, checker::Type *
         }
     };
 
-    switch (checker->ETSType(MaybeRecursivelyUnboxType(uctx, actualType))) {
+    switch (checker->TypeKind(MaybeRecursivelyUnboxType(uctx, actualType))) {
         case checker::TypeFlag::BYTE:
             checkSubtyping(checker->GlobalByteBuiltinType());
             [[fallthrough]];
@@ -733,11 +731,11 @@ static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *u
 
     auto range = expr->Range();
 
-    if (expr->IsNumberLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
+    if (expr->IsNumberLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
         /* Some contexts (namely, annotations) expect literals, so provide them if possible */
         res = PerformLiteralConversion(uctx, expr->AsNumberLiteral()->Number(), expectedType);
         res->SetRange(range);
-    } else if (expr->IsCharLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
+    } else if (expr->IsCharLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
         res = PerformLiteralConversion(uctx, lexer::Number {static_cast<int32_t>(expr->AsCharLiteral()->Char())},
                                        expectedType);
         res->SetRange(range);
@@ -781,28 +779,27 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     expectedType = uctx->checker->GetApparentType(expectedType);
     checker::Type *actualType = expr->Check(uctx->checker);
 
-    if (actualType->IsETSVoidType()) {
+    if (actualType->IsVoidType()) {
         return expr;
     }
-    if (IsInAnnotationContext(expr) && actualType->IsETSPrimitiveType() && TypeIsBoxedPrimitive(expectedType)) {
+    if (IsInAnnotationContext(expr) && actualType->IsPrimitiveType() && TypeIsBoxedPrimitive(expectedType)) {
         checker::Type *primitiveType = uctx->checker->MaybeUnboxType(expectedType);
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, expr, primitiveType);
     }
-    if (actualType->IsETSPrimitiveType() && checker::ETSChecker::IsReferenceType(expectedType)) {
+    if (actualType->IsPrimitiveType() && checker::Checker::IsReferenceType(expectedType)) {
         expr = InsertPrimitiveConversionIfNeeded(uctx, expr, expectedType);
         return InsertReferenceCastIfNeeded(uctx, InsertBoxing(uctx, expr), expectedType);
     }
     if ((TypeIsBoxedPrimitive(actualType) ||
-         (actualType->IsETSTypeParameter() &&
-          TypeIsBoxedPrimitive(actualType->AsETSTypeParameter()->GetConstraintType()))) &&
-        expectedType->IsETSPrimitiveType()) {
+         (actualType->IsTypeParameter() && TypeIsBoxedPrimitive(actualType->AsTypeParameter()->GetConstraintType()))) &&
+        expectedType->IsPrimitiveType()) {
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
-    if (TypeIsBoxedPrimitive(actualType) && checker::ETSChecker::IsReferenceType(expectedType) &&
+    if (TypeIsBoxedPrimitive(actualType) && checker::Checker::IsReferenceType(expectedType) &&
         !uctx->checker->Relation()->IsSupertypeOf(expectedType, actualType)) {
         return AdjustType(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
-    if (actualType->IsETSPrimitiveType() && expectedType->IsETSPrimitiveType()) {
+    if (actualType->IsPrimitiveType() && expectedType->IsPrimitiveType()) {
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, expr, expectedType);
     }
     return expr;
@@ -824,7 +821,7 @@ static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func
             }
         } else {
             auto *origSigType = func->Signature()->Params()[i]->TsType();
-            if (origSigType->IsETSPrimitiveType()) {
+            if (origSigType->IsPrimitiveType()) {
                 callSig->Params()[i]->SetTsType(origSigType);
                 arguments[i] = AdjustType(uctx, arg, origSigType);
             } else {
@@ -836,7 +833,7 @@ static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func
 
 static void NormalizeCallSigReturn(UnboxContext *uctx, checker::Signature *callSig, ir::ScriptFunction *func)
 {
-    if (func->Signature()->ReturnType()->IsETSPrimitiveType()) {
+    if (func->Signature()->ReturnType()->IsPrimitiveType()) {
         callSig->SetReturnType(func->Signature()->ReturnType());
     } else {
         callSig->SetReturnType(NormalizeType(uctx, callSig->ReturnType()));
@@ -851,11 +848,9 @@ static void SetThisReturnCallType(UnboxContext *uctx, ir::CallExpression *call)
             return false;
         };
         auto *calleeObject = callee->AsMemberExpression()->Object();
-        return (calleeObject)
-                   ->TsType()
-                   ->IsETSFunctionType() ||  // NOTE(gogabr): How can this happen after lambdaLowering?
-               (calleeObject->TsType()->IsETSObjectType() &&
-                calleeObject->TsType()->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::FUNCTIONAL));
+        return (calleeObject)->TsType()->IsFunctionType() ||  // NOTE(gogabr): How can this happen after lambdaLowering?
+               (calleeObject->TsType()->IsObjectType() &&
+                calleeObject->TsType()->AsObjectType()->HasObjectFlag(checker::ObjectFlags::FUNCTIONAL));
     }();
     if (callee->IsMemberExpression() && !isFuncRefCall) {
         auto *obj = callee->AsMemberExpression()->Object();
@@ -881,7 +876,7 @@ static void HandleForOfStatement([[maybe_unused]] UnboxContext *uctx, [[maybe_un
 }
 
 // Borrowed from arithmetic.cpp, didn't want to make it public -- gogabr
-static checker::Type *EffectiveTypeOfNumericOrEqualsOp(checker::ETSChecker *checker, checker::Type *left,
+static checker::Type *EffectiveTypeOfNumericOrEqualsOp(checker::Checker *checker, checker::Type *left,
                                                        checker::Type *right)
 {
     if (left->IsDoubleType() || right->IsDoubleType()) {
@@ -896,8 +891,8 @@ static checker::Type *EffectiveTypeOfNumericOrEqualsOp(checker::ETSChecker *chec
     if (left->IsCharType() && right->IsCharType()) {
         return checker->GlobalCharType();
     }
-    if (left->IsETSBooleanType() && right->IsETSBooleanType()) {
-        return checker->GlobalETSBooleanType();
+    if (left->IsBooleanType() && right->IsBooleanType()) {
+        return checker->GlobalBooleanType();
     }
     return checker->GlobalIntType();
 }
@@ -918,7 +913,7 @@ static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
 }
 
 namespace {
-struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
+struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     explicit UnboxVisitor(UnboxContext *uctx) : uctx_(uctx) {}
 
     inline checker::Type *GetArrayElementType(checker::Type *arrType)
@@ -959,7 +954,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     void VisitSwitchStatement(ir::SwitchStatement *swtch) override
     {
         auto *discType = uctx_->checker->MaybeUnboxType(swtch->Discriminant()->TsType());
-        if (discType->IsETSStringType()) {
+        if (discType->IsStringType()) {
             return;
         }
         swtch->SetDiscriminant(AdjustType(uctx_, swtch->Discriminant(), discType));
@@ -985,12 +980,12 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
         if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
             SetThisReturnCallType(uctx_, call);
-        } else if (auto *returnType = call->Signature()->ReturnType(); returnType->IsETSPrimitiveType()) {
+        } else if (auto *returnType = call->Signature()->ReturnType(); returnType->IsPrimitiveType()) {
             call->SetTsType(returnType);
         }
     }
 
-    void VisitETSNewClassInstanceExpression(ir::ETSNewClassInstanceExpression *call) override
+    void VisitNewClassInstanceExpression(ir::NewClassInstanceExpression *call) override
     {
         auto *func = call->Signature()->Function();
         HandleDeclarationNode(uctx_, func);
@@ -999,14 +994,14 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         call->SetTsType(call->GetTypeRef()->TsType());
     }
 
-    void VisitETSIntrinsicNode(ir::ETSIntrinsicNode *intrin) override
+    void VisitIntrinsicNode(ir::IntrinsicNode *intrin) override
     {
         for (size_t i = 0; i < intrin->Arguments().size(); i++) {
             auto arg = intrin->Arguments()[i];
 
             auto expectedType = intrin->ExpectedTypeAt(uctx_->checker, i);
-            expectedType = expectedType == nullptr ? uctx_->checker->GlobalETSAnyType() : expectedType;
-            if (expectedType->IsETSPrimitiveType()) {
+            expectedType = expectedType == nullptr ? uctx_->checker->GlobalAnyType() : expectedType;
+            if (expectedType->IsPrimitiveType()) {
                 intrin->Arguments()[i] = AdjustType(uctx_, arg, expectedType);
             } else {
                 intrin->Arguments()[i] = AdjustType(uctx_, arg, expectedType);
@@ -1026,9 +1021,9 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
         for (size_t i = 0; i < aexpr->Elements().size(); i++) {
             checker::Type *expectedType;
-            if (aexpr->TsType()->IsETSTupleType()) {
-                expectedType = aexpr->TsType()->AsETSTupleType()->GetTypeAtIndex(i);
-            } else if (aexpr->TsType()->IsETSArrayType() || aexpr->TsType()->IsETSResizableArrayType()) {
+            if (aexpr->TsType()->IsTupleType()) {
+                expectedType = aexpr->TsType()->AsTupleType()->GetTypeAtIndex(i);
+            } else if (aexpr->TsType()->IsArrayType() || aexpr->TsType()->IsResizableArrayType()) {
                 expectedType = GetArrayElementType(aexpr->TsType());
             } else {
                 ES2PANDA_UNREACHABLE();
@@ -1055,8 +1050,8 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         auto *rightTp = bexpr->Right()->TsType();
 
         checker::Type *opType = nullptr;
-        if ((leftTp->IsETSPrimitiveType() || TypeIsBoxedPrimitive(leftTp)) &&
-            (rightTp->IsETSPrimitiveType() || TypeIsBoxedPrimitive(rightTp))) {
+        if ((leftTp->IsPrimitiveType() || TypeIsBoxedPrimitive(leftTp)) &&
+            (rightTp->IsPrimitiveType() || TypeIsBoxedPrimitive(rightTp))) {
             auto *newLeftTp = uctx_->checker->MaybeUnboxType(leftTp);
             auto *newRightTp = uctx_->checker->MaybeUnboxType(rightTp);
             bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), newLeftTp));
@@ -1072,7 +1067,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         }
 
         bexpr->SetOperationType(opType);
-        bexpr->SetTsType(uctx_->checker->GlobalETSBooleanType());
+        bexpr->SetTsType(uctx_->checker->GlobalBooleanType());
     }
 
     void HandleLogical(ir::BinaryExpression *bexpr)
@@ -1095,7 +1090,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
             } else if (oldLeft->IsNumberLiteral() && !oldRight->IsNumberLiteral() && rightBoxed->IsBuiltinNumeric()) {
                 resType = rightBoxed;
             } else {
-                resType = uctx_->checker->MaybeUnboxType(uctx_->checker->CreateETSUnionType({leftBoxed, rightBoxed}));
+                resType = uctx_->checker->MaybeUnboxType(uctx_->checker->CreateUnionType({leftBoxed, rightBoxed}));
             }
 
             bexpr->SetLeft(AdjustType(uctx_, oldLeft, resType));
@@ -1133,8 +1128,8 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             bexpr->SetLeft(
                 AdjustType(uctx_, bexpr->Left(),
-                           uctx_->checker->CreateETSUnionType({bexpr->TsType(), uctx_->checker->GlobalETSNullType(),
-                                                               uctx_->checker->GlobalETSUndefinedType()})));
+                           uctx_->checker->CreateUnionType({bexpr->TsType(), uctx_->checker->GlobalNullType(),
+                                                            uctx_->checker->GlobalUndefinedType()})));
             bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), bexpr->TsType()));
             return;
         }
@@ -1146,7 +1141,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
         if (bexpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) {
             bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), uctx_->checker->MaybeBoxType(bexpr->Left()->TsType())));
-            bexpr->SetTsType(uctx_->checker->GlobalETSBooleanType());
+            bexpr->SetTsType(uctx_->checker->GlobalBooleanType());
             return;
         }
     }
@@ -1197,17 +1192,17 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
     checker::Type *GetHandledGetterSetterType(ir::Expression *expr, checker::Type *propType)
     {
-        if (propType->IsETSMethodType()) {
+        if (propType->IsMethodType()) {
             bool needSetter =
                 expr->Parent()->IsAssignmentExpression() && expr == expr->Parent()->AsAssignmentExpression()->Left();
             if (!needSetter) {
-                if (auto *getterSig = propType->AsETSFunctionType()->FindGetter(); getterSig != nullptr) {
+                if (auto *getterSig = propType->AsFunctionType()->FindGetter(); getterSig != nullptr) {
                     HandleDeclarationNode(uctx_, getterSig->Function());
                     propType = getterSig->ReturnType();
                 }
                 return propType;
             }
-            checker::Signature *setterSig = propType->AsETSFunctionType()->FindSetter();
+            checker::Signature *setterSig = propType->AsFunctionType()->FindSetter();
             if (setterSig != nullptr) {
                 HandleDeclarationNode(uctx_, setterSig->Function());
                 propType = setterSig->Params()[0]->TsType();
@@ -1215,14 +1210,14 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
             }
 
             util::StringView methodName = propType->Variable()->Declaration()->Name();
-            auto *objType = expr->AsMemberExpression()->Object()->TsType()->AsETSObjectType();
+            auto *objType = expr->AsMemberExpression()->Object()->TsType()->AsObjectType();
             auto *var = objType->GetProperty(methodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                                              checker::PropertySearchFlags::SEARCH_IN_BASE |
                                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
             if (var == nullptr) {
                 return propType;
             }
-            setterSig = var->TsType()->AsETSFunctionType()->FindSetter();
+            setterSig = var->TsType()->AsFunctionType()->FindSetter();
             if (setterSig != nullptr) {
                 HandleDeclarationNode(uctx_, setterSig->Function());
                 propType = setterSig->Params()[0]->TsType();
@@ -1239,7 +1234,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     {
         if (var->Declaration() != nullptr && var->Declaration()->Node() != nullptr &&
             var->Declaration()->Node()->IsTyped() && mexpr->Object()->TsType() != nullptr &&
-            !mexpr->Object()->TsType()->IsETSAnyType()) {
+            !mexpr->Object()->TsType()->IsAnyType()) {
             HandleDeclarationNode(uctx_, var->Declaration()->Node());
             return true;
         }
@@ -1249,7 +1244,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     void SetUnboxedPropType(ir::MemberExpression *mexpr, checker::Type *propType)
     {
         /* Special handling for getters/setters. */
-        if (propType->IsETSMethodType()) {
+        if (propType->IsMethodType()) {
             propType = GetHandledGetterSetterType(mexpr, propType);
         } else if (mexpr->Property()->Variable() != nullptr) {
             /* Adjustment needed for Readonly<T> types and possibly some other cases */
@@ -1284,7 +1279,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         for (size_t i = 0; i < accessors.size(); ++i) {
             auto var = std::get<varbinder::LocalVariable *>(accessors[i].second);
             if (var == nullptr) {  /// array.length
-                ES2PANDA_ASSERT(accessors[i].first->IsETSArrayType());
+                ES2PANDA_ASSERT(accessors[i].first->IsArrayType());
                 continue;
             }
             HandleDeclarationIfNeeded(mexpr, var);
@@ -1321,16 +1316,16 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 }
                 ES2PANDA_ASSERT(propType != nullptr);
                 SetUnboxedPropType(mexpr, propType);
-            } else if (mexpr->Object()->TsType()->IsETSUnionType()) {
+            } else if (mexpr->Object()->TsType()->IsUnionType()) {
                 auto memberType = AdjustUnionMemberType(mexpr);
                 if (memberType != nullptr) {
                     SetUnboxedPropType(mexpr, memberType);
                 }
-            } else if (propVar == nullptr && mexpr->Object()->TsType()->IsETSArrayType() &&
+            } else if (propVar == nullptr && mexpr->Object()->TsType()->IsArrayType() &&
                        mexpr->Property()->AsIdentifier()->Name() == "length") {
                 mexpr->SetTsType(uctx_->checker->GlobalIntType());
             }
-            if (mexpr->Object()->TsType() != nullptr && mexpr->Object()->TsType()->IsETSPrimitiveType() &&
+            if (mexpr->Object()->TsType() != nullptr && mexpr->Object()->TsType()->IsPrimitiveType() &&
                 !IsStaticMemberExpression(mexpr)) {
                 // NOTE(gogabr): need to handle some elementary method calls as intrinsics
                 mexpr->SetObject(InsertBoxing(uctx_, mexpr->Object()));
@@ -1341,12 +1336,12 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 mexpr->SetProperty(InsertUnboxing(uctx_, mexpr->Property()));
             }
 
-            if (mexpr->Object()->TsType()->IsETSTupleType()) {
-                auto tupType = mexpr->Object()->TsType()->AsETSTupleType();
+            if (mexpr->Object()->TsType()->IsTupleType()) {
+                auto tupType = mexpr->Object()->TsType()->AsTupleType();
                 auto index = GetNumberLiteral(mexpr->Property());
                 ES2PANDA_ASSERT(index >= 0 && (size_t)index < tupType->GetTupleSize());
                 mexpr->SetTsType(tupType->GetTupleTypesList()[index]);
-            } else if (mexpr->Object()->TsType()->IsETSArrayType()) {
+            } else if (mexpr->Object()->TsType()->IsArrayType()) {
                 mexpr->SetTsType(GetArrayElementType(mexpr->Object()->TsType()));
             }
             /* mexpr->Object() may also have never type; nothing needs to be done in that case */
@@ -1359,14 +1354,14 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     {
         auto *exprType = asExpr->Expr()->TsType();
         auto *targetType = asExpr->TypeAnnotation()->TsType();
-        if (targetType->IsETSPrimitiveType() || TypeIsBoxedPrimitive(targetType)) {
-            if (exprType->IsETSPrimitiveType() || TypeIsBoxedPrimitive(exprType)) {
+        if (targetType->IsPrimitiveType() || TypeIsBoxedPrimitive(targetType)) {
+            if (exprType->IsPrimitiveType() || TypeIsBoxedPrimitive(exprType)) {
                 auto *primTargetType = MaybeRecursivelyUnboxType(uctx_, targetType);
                 auto *primExprType = MaybeRecursivelyUnboxType(uctx_, exprType);
-                const bool isBooleanPrimitiveCast =
-                    primTargetType->IsETSPrimitiveType() && primExprType->IsETSPrimitiveType() &&
-                    !primTargetType->IsETSVoidType() && !primExprType->IsETSVoidType() &&
-                    (primTargetType->IsETSBooleanType() != primExprType->IsETSBooleanType());
+                const bool isBooleanPrimitiveCast = primTargetType->IsPrimitiveType() &&
+                                                    primExprType->IsPrimitiveType() && !primTargetType->IsVoidType() &&
+                                                    !primExprType->IsVoidType() &&
+                                                    (primTargetType->IsBooleanType() != primExprType->IsBooleanType());
                 if (isBooleanPrimitiveCast) {
                     // Keep boolean/non-boolean primitive casts as reference casts so forbidden conversions
                     // such as byte as Boolean fail with ClassCastError instead of becoming primitive conversions.
@@ -1385,7 +1380,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 asExpr->TypeAnnotation()->SetTsType(boxedTargetType);
                 asExpr->SetTsType(boxedTargetType);
             }
-        } else if (exprType->IsETSPrimitiveType()) {
+        } else if (exprType->IsPrimitiveType()) {
             asExpr->SetExpr(AdjustType(uctx_, asExpr->Expr(), targetType));
         }
         asExpr->SetTsType(asExpr->TypeAnnotation()->TsType());
@@ -1398,7 +1393,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         }
 
         auto *tp = cexpr->TsType();
-        if (!tp->IsETSPrimitiveType() && !TypeIsBoxedPrimitive(tp)) {
+        if (!tp->IsPrimitiveType() && !TypeIsBoxedPrimitive(tp)) {
             // Box if needed
             cexpr->SetConsequent(AdjustType(uctx_, cexpr->Consequent(), tp));
             cexpr->SetAlternate(AdjustType(uctx_, cexpr->Alternate(), tp));
@@ -1411,7 +1406,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         }
     }
 
-    void VisitETSNewArrayInstanceExpression(ir::ETSNewArrayInstanceExpression *nexpr) override
+    void VisitNewArrayInstanceExpression(ir::NewArrayInstanceExpression *nexpr) override
     {
         auto unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
         nexpr->SetTsType(unboxedType);
@@ -1421,7 +1416,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
             AdjustType(uctx_, nexpr->Dimension(), uctx_->checker->MaybeUnboxType(nexpr->Dimension()->TsType())));
     }
 
-    void VisitETSNewMultiDimArrayInstanceExpression(ir::ETSNewMultiDimArrayInstanceExpression *nexpr) override
+    void VisitNewMultiDimArrayInstanceExpression(ir::NewMultiDimArrayInstanceExpression *nexpr) override
     {
         auto *unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
         nexpr->SetTsType(unboxedType);
@@ -1434,7 +1429,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
         nexpr->TypeReference()->SetTsType(toUnbox);
         nexpr->SetSignature(
-            uctx_->checker->CreateBuiltinArraySignature(unboxedType->AsETSArrayType(), nexpr->Dimensions().size()));
+            uctx_->checker->CreateBuiltinArraySignature(unboxedType->AsArrayType(), nexpr->Dimensions().size()));
     }
 
     void VisitBlockExpression(ir::BlockExpression *bexpr) override
@@ -1486,11 +1481,11 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         if (declNode->IsClassDeclaration() || declNode->IsTSEnumDeclaration() || declNode->IsTSInterfaceDeclaration()) {
             return;
         }
-        if (expr->Variable()->TsType()->IsETSPrimitiveType()) {
+        if (expr->Variable()->TsType()->IsPrimitiveType()) {
             expr->SetTsType(expr->Variable()->TsType());
-        } else if (expr->TsType()->IsETSPrimitiveType()) {
+        } else if (expr->TsType()->IsPrimitiveType()) {
             expr->SetTsType(uctx_->checker->MaybeBoxType(expr->TsType()));
-        } else if (expr->Variable()->TsType()->IsETSMethodType()) {
+        } else if (expr->Variable()->TsType()->IsMethodType()) {
             expr->SetTsType(GetHandledGetterSetterType(expr, expr->Variable()->TsType()));
         } else {
             expr->SetTsType(NormalizeType(uctx_, expr->TsType()));
@@ -1530,9 +1525,9 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         prop->SetValue(AdjustType(uctx_, prop->Value(), expectedType));
     }
 
-    void VisitETSParameterExpression(ir::ETSParameterExpression *pexpr) override
+    void VisitParameterExpression(ir::ParameterExpression *pexpr) override
     {
-        pexpr->AsETSParameterExpression()->SetInitializer(
+        pexpr->AsParameterExpression()->SetInitializer(
             AdjustType(uctx_, pexpr->Initializer(), pexpr->Ident()->TsType()));
     }
 
@@ -1545,10 +1540,10 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
     void VisitTSNonNullExpression(ir::TSNonNullExpression *nnexpr) override
     {
-        if (nnexpr->Expr()->TsType()->IsETSVoidType()) {
+        if (nnexpr->Expr()->TsType()->IsVoidType()) {
             return;
         }
-        if (nnexpr->Expr()->TsType()->IsETSPrimitiveType()) {
+        if (nnexpr->Expr()->TsType()->IsPrimitiveType()) {
             ReplaceInParent(nnexpr, nnexpr->Expr());
             return;
         }
@@ -1564,7 +1559,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 //  Extracted just to avoid large depth of method 'SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)'.
 static void HandleInstanceMethodsDeclaration(checker::Type *tp, UnboxContext *uctx)
 {
-    for (auto [_, var] : tp->AsETSObjectType()->InstanceMethods()) {
+    for (auto [_, var] : tp->AsObjectType()->InstanceMethods()) {
         auto *nd = var->Declaration()->Node();
         HandleDeclarationNode(uctx, nd);
         if (nd->IsMethodDefinition()) {
@@ -1578,7 +1573,7 @@ static void HandleInstanceMethodsDeclaration(checker::Type *tp, UnboxContext *uc
 //  Extracted just to avoid large depth of method 'SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)'.
 static void HandleStaticMethodDeclaration(checker::Type *tp, UnboxContext *uctx)
 {
-    for (auto [_, var] : tp->AsETSObjectType()->StaticMethods()) {
+    for (auto [_, var] : tp->AsObjectType()->StaticMethods()) {
         auto *nd = var->Declaration()->Node();
         HandleDeclarationNode(uctx, nd);
         if (nd->IsMethodDefinition()) {
@@ -1595,18 +1590,17 @@ static void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
 {
     auto *checker = uctx->checker;
     auto setUpType = [uctx](checker::Type *tp) {
-        if (tp == nullptr || !tp->IsETSObjectType()) {
+        if (tp == nullptr || !tp->IsObjectType()) {
             return;
         }
-        for (auto *sig : tp->AsETSObjectType()->ConstructSignatures()) {
+        for (auto *sig : tp->AsObjectType()->ConstructSignatures()) {
             HandleDeclarationNode(uctx, sig->Function());
         }
         HandleInstanceMethodsDeclaration(tp, uctx);
         HandleStaticMethodDeclaration(tp, uctx);
     };
 
-    for (auto tpix = (size_t)checker::GlobalTypeId::ETS_BOOLEAN; tpix < (size_t)checker::GlobalTypeId::ETS_BIG_INT;
-         tpix++) {
+    for (auto tpix = (size_t)checker::GlobalTypeId::BOOLEAN; tpix < (size_t)checker::GlobalTypeId::BIG_INT; tpix++) {
         setUpType(checker->GetGlobalTypesHolder()->GlobalTypes().at(tpix));
     }
 }

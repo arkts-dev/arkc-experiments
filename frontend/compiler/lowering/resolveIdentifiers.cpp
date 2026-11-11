@@ -15,24 +15,23 @@
 
 #include "resolveIdentifiers.h"
 
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
 
-static void InsertReExported(parser::Program *program, varbinder::ETSBinder *pVarBinder, parser::Program *extProgram)
+static void InsertReExported(parser::Program *program, varbinder::Binder *pVarBinder, parser::Program *extProgram)
 {
-    auto etsBinder = extProgram->VarBinder()->AsETSBinder();
+    auto binder = extProgram->Binder();
     auto &reExportedImports = pVarBinder->ReExportImports();
-    for (auto &[progWithReexports, reexports] : etsBinder->ReExportImports()) {
+    for (auto &[progWithReexports, reexports] : binder->ReExportImports()) {
         if (progWithReexports != program) {
             reExportedImports[progWithReexports] = reexports;
         }
     }
 
     auto &aliasMap = pVarBinder->GetSelectiveExportAliasMultimap();
-    aliasMap.insert(etsBinder->GetSelectiveExportAliasMultimap().begin(),
-                    etsBinder->GetSelectiveExportAliasMultimap().end());
+    aliasMap.insert(binder->GetSelectiveExportAliasMultimap().begin(), binder->GetSelectiveExportAliasMultimap().end());
 }
 
 void ResolveIdentifiers::Setup()
@@ -41,7 +40,7 @@ void ResolveIdentifiers::Setup()
     auto *program = Context()->parserProgram;
     program->GetExternalDecls()->Visit([program](auto *extProgram) {
         if (!extProgram->IsProgramModified()) {
-            InsertReExported(program, program->VarBinder()->AsETSBinder(), extProgram);
+            InsertReExported(program, program->Binder(), extProgram);
         }
     });
 }
@@ -64,7 +63,7 @@ static void DumpAstOutput(parser::Program *program, [[maybe_unused]] const std::
 bool ResolveIdentifiers::Perform()
 {
     ES2PANDA_ASSERT(Context()->parserProgram != nullptr);
-    auto *varbinder = Context()->parserProgram->VarBinder()->AsETSBinder();
+    auto *varbinder = Context()->parserProgram->Binder();
     varbinder->SetProgram(Context()->parserProgram);
 
     static bool firstDump = true;

@@ -77,7 +77,7 @@ private:
     ControlFlowContext *prev_ {};
 };
 
-class LabelContext : public ControlFlowContext {
+class LabelContext final : public ControlFlowContext {
 public:
     explicit LabelContext(CodeGen *cg, LabelTarget target) : ControlFlowContext(cg, target) {}
     explicit LabelContext(CodeGen *cg, const ir::LabelledStatement *labelledStmt);
@@ -90,13 +90,13 @@ private:
     const ir::LabelledStatement *labelledStmt_ {};
 };
 
-class ETSCatchContext : public ControlFlowContext {
+class CatchContext : public ControlFlowContext {
 public:
-    NO_COPY_SEMANTIC(ETSCatchContext);
-    NO_MOVE_SEMANTIC(ETSCatchContext);
-    ~ETSCatchContext() = default;
+    NO_COPY_SEMANTIC(CatchContext);
+    NO_MOVE_SEMANTIC(CatchContext);
+    ~CatchContext() = default;
 
-    SArenaVector<const CatchTable *> GetETSCatchTable() const
+    SArenaVector<const CatchTable *> GetCatchTable() const
     {
         return catchTables_;
     }
@@ -110,7 +110,7 @@ public:
     CatchTable *AddNewCathTable(util::StringView assemblerType, LabelPair tryLabelPair);
 
 protected:
-    explicit ETSCatchContext(CodeGen *cg, SArenaAllocator *allocator)
+    explicit CatchContext(CodeGen *cg, SArenaAllocator *allocator)
         : ControlFlowContext(cg, {}), catchTables_(allocator->Adapter())
     {
     }
@@ -119,24 +119,24 @@ private:
     SArenaVector<const CatchTable *> catchTables_;
 };
 
-class ETSTryContext : public ETSCatchContext {
+class TryContext final : public CatchContext {
 public:
-    explicit ETSTryContext(CodeGen *cg, SArenaAllocator *allocator, const ir::TryStatement *tryStmt,
-                           bool hasFinalizer = true)
-        : ETSCatchContext(cg, allocator), tryStmt_(tryStmt), hasFinalizer_(hasFinalizer)
+    explicit TryContext(CodeGen *cg, SArenaAllocator *allocator, const ir::TryStatement *tryStmt,
+                        bool hasFinalizer = true)
+        : CatchContext(cg, allocator), tryStmt_(tryStmt), hasFinalizer_(hasFinalizer)
 
     {
     }
 
-    explicit ETSTryContext(CodeGen *cg, SArenaAllocator *allocator) : ETSCatchContext(cg, allocator) {}
+    explicit TryContext(CodeGen *cg, SArenaAllocator *allocator) : CatchContext(cg, allocator) {}
 
-    NO_COPY_SEMANTIC(ETSTryContext);
-    NO_MOVE_SEMANTIC(ETSTryContext);
-    ~ETSTryContext() = default;
+    NO_COPY_SEMANTIC(TryContext);
+    NO_MOVE_SEMANTIC(TryContext);
+    ~TryContext() = default;
 
     void EmitFinalizer(LabelPair trycatchLabelPair,
                        const ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> &finalizerInsertions);
-    void EmitFinalizerInsertion(ETSGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement);
+    void EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement);
 
 private:
     const ir::TryStatement *tryStmt_ {};

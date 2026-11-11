@@ -24,7 +24,7 @@ namespace ark::es2panda::varbinder {
 // Note: if the bool operand is present, the expression cannot be evaluated during compilation
 using EnumMemberResult = std::variant<double, util::StringView, bool>;
 
-class TSBinding : public util::UString {
+class TSBinding final : public util::UString {
 public:
     explicit TSBinding(ArenaAllocator *allocator, util::StringView name)
         : util::UString(std::string {TS_PREFIX}, allocator)

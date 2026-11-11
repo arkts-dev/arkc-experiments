@@ -13,32 +13,32 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_TYPE_RELATION_CONTEXT_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_TYPE_RELATION_CONTEXT_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPE_RELATION_CONTEXT_H
+#define ES2PANDA_COMPILER_CHECKER_TYPE_RELATION_CONTEXT_H
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
-#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/tupleType.h"
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class ETSChecker;
+class Checker;
 
-class AssignmentContext {
+class AssignmentContext final {
 public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                       const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag = std::nullopt,
                       TypeRelationFlag flags = TypeRelationFlag::NONE)
     {
-        auto *const etsChecker = relation->GetChecker()->AsETSChecker();
+        auto *const checker = relation->GetChecker();
 
         ES2PANDA_ASSERT(target != nullptr);
         ES2PANDA_ASSERT(node != nullptr);
         ES2PANDA_ASSERT(source != nullptr);
         if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
-            assignable_ = etsChecker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
+            assignable_ = checker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
             relation->Result(assignable_);
             return;
         }
@@ -53,11 +53,11 @@ public:
             if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
                 relation->Result(true);
             }
-            if (!relation->IsTrue() && source->IsETSObjectType() && !target->IsETSObjectType()) {
-                etsChecker->CheckUnboxedTypesAssignable(relation, source, target);
+            if (!relation->IsTrue() && source->IsObjectType() && !target->IsObjectType()) {
+                checker->CheckUnboxedTypesAssignable(relation, source, target);
             }
-            if (target->IsETSObjectType() && !relation->IsTrue()) {
-                etsChecker->CheckBoxedSourceTypeAssignable(relation, source, target);
+            if (target->IsObjectType() && !relation->IsTrue()) {
+                checker->CheckBoxedSourceTypeAssignable(relation, source, target);
             }
         }
 
@@ -80,14 +80,14 @@ private:
     bool assignable_ {false};
 };
 
-class InvocationContext {
+class InvocationContext final {
 public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                       const lexer::SourcePosition &pos, const std::optional<util::DiagnosticWithParams> &diag,
                       TypeRelationFlag initialFlags = TypeRelationFlag::NONE)
     {
-        auto *const etsChecker = relation->GetChecker()->AsETSChecker();
+        auto *const checker = relation->GetChecker();
 
         relation->SetNode(node);
         relation->SetFlags(flags_ | initialFlags);
@@ -96,11 +96,11 @@ public:
             if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
                 relation->Result(true);
             }
-            if (!relation->IsTrue() && source->IsETSObjectType() && !target->IsETSObjectType()) {
-                etsChecker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
+            if (!relation->IsTrue() && source->IsObjectType() && !target->IsObjectType()) {
+                checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
             }
-            if (target->IsETSObjectType() && !relation->IsTrue()) {
-                etsChecker->CheckBoxedSourceTypeAssignable(relation, source, target);
+            if (target->IsObjectType() && !relation->IsTrue()) {
+                checker->CheckBoxedSourceTypeAssignable(relation, source, target);
             }
         }
 
@@ -135,9 +135,9 @@ private:
     bool hasError_ {false};
 };
 
-class ConstraintCheckScope {
+class ConstraintCheckScope final {
 public:
-    explicit ConstraintCheckScope(ETSChecker *checker) : checker_(checker), isheld_(true)
+    explicit ConstraintCheckScope(Checker *checker) : checker_(checker), isheld_(true)
     {
         size_t &counter = checker_->ConstraintCheckScopesCount();
         ES2PANDA_ASSERT(counter != 0 || checker_->PendingConstraintCheckRecords().empty());
@@ -164,13 +164,13 @@ private:
         return --checker_->ConstraintCheckScopesCount() == 0;
     }
 
-    ETSChecker *checker_;
+    Checker *checker_;
     bool isheld_ {};
 };
 
-class InstantiationContext {
+class InstantiationContext final {
 public:
-    InstantiationContext(ETSChecker *checker, ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
+    InstantiationContext(Checker *checker, ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                          const lexer::SourcePosition &pos)
         : checker_(checker)
     {
@@ -180,11 +180,11 @@ public:
         InstantiateType(type, typeArgs);
     }
 
-    InstantiationContext(ETSChecker *checker, ETSObjectType *type, ArenaVector<Type *> &&typeArgs,
+    InstantiationContext(Checker *checker, ObjectType *type, ArenaVector<Type *> &&typeArgs,
                          const lexer::SourcePosition &pos)
         : checker_(checker)
     {
-        if (type->HasObjectFlag(ETSObjectFlags::ENUM)) {
+        if (type->HasObjectFlag(ObjectFlags::ENUM)) {
             return;
         }
         InstantiateType(type, std::move(typeArgs), pos);
@@ -196,22 +196,22 @@ public:
     }
 
 private:
-    bool ValidateTypeArguments(ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
+    bool ValidateTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                const lexer::SourcePosition &pos);
 
-    void InstantiateType(ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs);
+    void InstantiateType(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs);
 
-    void InstantiateType(ETSObjectType *type, ArenaVector<Type *> &&typeArgTypes, const lexer::SourcePosition &pos);
+    void InstantiateType(ObjectType *type, ArenaVector<Type *> &&typeArgTypes, const lexer::SourcePosition &pos);
     util::StringView GetHashFromTypeArguments(ArenaVector<Type *> &typeArgTypes);
 
-    ETSChecker *checker_;
+    Checker *checker_;
     Type *result_ {};
 };
 
 // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-class TypeRelationContext {
+class TypeRelationContext final {
 public:
-    TypeRelationContext(ETSChecker *checker, ir::Expression *node, TypeRelationFlag flags) : checker_(checker)
+    TypeRelationContext(Checker *checker, ir::Expression *node, TypeRelationFlag flags) : checker_(checker)
     {
         checker_->Relation()->SetNode(node);
         checker_->Relation()->SetFlags(flags);
@@ -224,7 +224,7 @@ public:
     }
 
 private:
-    ETSChecker *checker_;
+    Checker *checker_;
 };
 
 }  // namespace ark::es2panda::checker

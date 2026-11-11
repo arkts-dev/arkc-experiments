@@ -14,8 +14,8 @@
  */
 
 #include "checker/types/type.h"
-#include "checker/types/ets/etsWildcardType.h"
-#include "checker/types/ets/etsTypeParameter.h"
+#include "checker/types/ets/wildcardType.h"
+#include "checker/types/ets/typeParameter.h"
 #include "ir/astNode.h"
 #include "ir/typeNode.h"
 #include "opaqueTypeNode.h"
@@ -28,7 +28,7 @@ OpaqueTypeNode::OpaqueTypeNode(checker::Type *const type, ArenaAllocator *const 
     : TypeNode(AstNodeType::OPAQUE_TYPE_NODE, allocator)
 {
     ES2PANDA_ASSERT(type != nullptr);
-    SetTsType(!type->IsETSWildcardType() ? type : type->AsETSWildcardType()->GetUnderlying()->GetConstraintType());
+    SetTsType(!type->IsWildcardType() ? type : type->AsWildcardType()->GetUnderlying()->GetConstraintType());
 }
 
 void OpaqueTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -53,7 +53,7 @@ void OpaqueTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(TsType()->ToString());
 }
 
-checker::Type *OpaqueTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)
+checker::Type *OpaqueTypeNode::GetType([[maybe_unused]] checker::Checker *checker)
 {
     return TsType();
 }

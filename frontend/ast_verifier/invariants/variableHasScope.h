@@ -18,11 +18,11 @@
 
 #include "ast_verifier/invariantBase.h"
 
-#include "varbinder/varbinder.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class VariableHasScope : public InvariantBase<VerifierInvariants::VARIABLE_HAS_SCOPE> {
+class VariableHasScope final : public InvariantBase<VerifierInvariants::VARIABLE_HAS_SCOPE> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

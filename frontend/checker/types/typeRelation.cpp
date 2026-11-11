@@ -17,14 +17,13 @@
 #include "typeRelation.h"
 
 #include "checker/checker.h"
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsEnumType.h"
+#include "checker/types/ets/enumType.h"
 #include "checker/types/signature.h"
 
 namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type)
 {
-    return type->IsETSTypeAliasType() && type->AsETSTypeAliasType()->IsUnresolvedRecursive();
+    return type->IsTypeAliasType() && type->AsTypeAliasType()->IsUnresolvedRecursive();
 }
 
 ArenaAllocator *TypeRelation::Allocator()
@@ -71,8 +70,8 @@ bool TypeRelation::CheckTypeParameterConstraints(ArenaVector<Type *> const &type
 
     if (paramNumber > 0U) {
         for (std::size_t i = 0U; i < paramNumber; ++i) {
-            auto const *const c1 = typeParameters1[i]->AsETSTypeParameter()->GetConstraintType();
-            auto const *const c2 = typeParameters2[i]->AsETSTypeParameter()->GetConstraintType();
+            auto const *const c1 = typeParameters1[i]->AsTypeParameter()->GetConstraintType();
+            auto const *const c2 = typeParameters2[i]->AsTypeParameter()->GetConstraintType();
             if (!IsSupertypeOf(c1, c2)) {  // contravariance check
                 return false;
             }
@@ -101,11 +100,9 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
     result_ = CacheLookup(source, target, checker_->IdenticalResults(), RelationType::IDENTICAL);
     if (result_ == RelationResult::CACHE_MISS) {
         identicalRelationStack_.push_back(key);
-        checker_->ResolveStructuredTypeMembers(source);
-        checker_->ResolveStructuredTypeMembers(target);
         result_ = RelationResult::FALSE;
         target->Identical(this, source);
-        if (!IsTrue() && source->IsETSTypeAliasType() && source->AsETSTypeAliasType()->IsRecursive()) {
+        if (!IsTrue() && source->IsTypeAliasType() && source->AsTypeAliasType()->IsRecursive()) {
             source->Identical(this, target);
         }
         if (IsTrue() || (!IsUnresolvedRecursiveAlias(source) && !IsUnresolvedRecursiveAlias(target))) {
@@ -164,7 +161,7 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
     ES2PANDA_ASSERT(target);
     result_ = CacheLookup(source, target, checker_->AssignableResults(), RelationType::ASSIGNABLE);
     // NOTE(gogabr): Enum types may lead to GENERATE_VALUE_OF flag marking, so need to disregard cache
-    if (result_ == RelationResult::CACHE_MISS || source->IsETSEnumType()) {
+    if (result_ == RelationResult::CACHE_MISS || source->IsEnumType()) {
         // NOTE: we support assigning T to Readonly<T>, but do not support assigning Readonly<T> to T
         // more details in spec
         ES2PANDA_ASSERT(source != nullptr);
@@ -244,7 +241,7 @@ bool TypeRelation::IsCastableTo(Type *const source, Type *const target)
     return result_ == RelationResult::TRUE;
 }
 
-static Type *GetNumericEnumBaseType(ETSChecker *checker, ETSEnumType *enumType)
+static Type *GetNumericEnumBaseType(Checker *checker, EnumType *enumType)
 {
     ES2PANDA_ASSERT(checker != nullptr);
     ES2PANDA_ASSERT(enumType != nullptr);
@@ -263,20 +260,20 @@ static Type *GetNumericEnumBaseType(ETSChecker *checker, ETSEnumType *enumType)
 
 bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
 {
-    ETSChecker *checker = this->GetChecker()->AsETSChecker();
+    Checker *checker = this->GetChecker();
 
     if (target == nullptr || source == nullptr) {
         return false;
     }
 
-    if (target->IsETSUnionType() && source->IsETSObjectType()) {
+    if (target->IsUnionType() && source->IsObjectType()) {
         Type *sourceUnboxedType = checker->MaybeUnboxType(source);
-        if (sourceUnboxedType == nullptr || !sourceUnboxedType->IsETSPrimitiveType()) {
+        if (sourceUnboxedType == nullptr || !sourceUnboxedType->IsPrimitiveType()) {
             return false;
         }
-        if (!target->AsETSUnionType()->AnyOfConstituentTypes([checker](Type *const constituent) {
+        if (!target->AsUnionType()->AnyOfConstituentTypes([checker](Type *const constituent) {
                 auto *targetUnboxedType = checker->MaybeUnboxType(constituent);
-                return targetUnboxedType != nullptr && targetUnboxedType->IsETSPrimitiveType();
+                return targetUnboxedType != nullptr && targetUnboxedType->IsPrimitiveType();
             })) {
             return false;
         }
@@ -284,19 +281,19 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
         return res;
     }
 
-    if (!target->IsETSObjectType() || !source->IsETSObjectType()) {
+    if (!target->IsObjectType() || !source->IsObjectType()) {
         return false;
     }
 
-    if (!target->AsETSObjectType()->IsBoxedPrimitive() && !source->AsETSObjectType()->IsBoxedPrimitive()) {
+    if (!target->AsObjectType()->IsBoxedPrimitive() && !source->AsObjectType()->IsBoxedPrimitive()) {
         return false;
     }
 
     Type *targetUnboxedType = checker->MaybeUnboxType(target);
     Type *sourceUnboxedType = checker->MaybeUnboxType(source);
 
-    if (source->IsETSNumericEnumType()) {
-        auto *enumBaseType = GetNumericEnumBaseType(checker, source->AsETSEnumType());
+    if (source->IsNumericEnumType()) {
+        auto *enumBaseType = GetNumericEnumBaseType(checker, source->AsEnumType());
         if (enumBaseType == nullptr) {
             return false;
         }
@@ -306,7 +303,7 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
     if (targetUnboxedType == nullptr || sourceUnboxedType == nullptr) {
         return false;
     }
-    if (!targetUnboxedType->IsETSPrimitiveType() || !sourceUnboxedType->IsETSPrimitiveType()) {
+    if (!targetUnboxedType->IsPrimitiveType() || !sourceUnboxedType->IsPrimitiveType()) {
         return false;
     }
 
@@ -316,14 +313,14 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
 
 static bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)
 {
-    if (super->IsETSPrimitiveType() == sub->IsETSPrimitiveType()) {
+    if (super->IsPrimitiveType() == sub->IsPrimitiveType()) {
         return true;
     }
 
-    auto *const primitive = super->IsETSPrimitiveType() ? super : sub;
-    auto *const reference = super->IsETSPrimitiveType() ? sub : super;
+    auto *const primitive = super->IsPrimitiveType() ? super : sub;
+    auto *const reference = super->IsPrimitiveType() ? sub : super;
 
-    return primitive->IsETSVoidType() && reference->PossiblyETSUndefined();
+    return primitive->IsVoidType() && reference->PossiblyUndefined();
 }
 
 bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)

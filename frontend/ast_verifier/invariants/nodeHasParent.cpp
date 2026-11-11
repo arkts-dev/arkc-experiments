@@ -22,9 +22,9 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 CheckResult NodeHasParent::operator()(const ir::AstNode *ast)
 {
-    const auto isETSModule = ast->IsETSModule() || (ast->IsBlockStatement() && ast->AsBlockStatement()->IsProgram());
+    const auto isModule = ast->IsModule() || (ast->IsBlockStatement() && ast->AsBlockStatement()->IsProgram());
     const auto hasParent = ast->Parent() != nullptr;
-    if (!isETSModule && !hasParent) {
+    if (!isModule && !hasParent) {
         AddCheckMessage("NULL_PARENT", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }

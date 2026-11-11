@@ -23,7 +23,7 @@
 
 namespace {
 
-class TestParams {
+class TestParams final {
 public:
     TestParams(std::string_view src, std::initializer_list<const char *> argsList) : src_ {src}
     {

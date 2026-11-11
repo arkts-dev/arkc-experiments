@@ -31,7 +31,7 @@
 namespace ark::es2panda::util {
 
 namespace extension = gen::extension;
-namespace ets_warnings = gen::ets_warnings;
+namespace ets_warnings = gen::warnings;
 
 template <class T>
 T BaseName(T const &path)
@@ -39,7 +39,7 @@ T BaseName(T const &path)
     return path.substr(path.find_last_of(ark::os::file::File::GetPathDelim()) + 1);
 }
 
-class Options : public gen::Options {
+class Options final : public gen::Options {
 public:
     explicit Options(std::string_view execPath, util::DiagnosticEngine &diagnosticEngine)
         : gen::Options(std::string(execPath)), diagnosticEngine_(diagnosticEngine)
@@ -121,7 +121,7 @@ public:
         return dumpEtsSrcAfterPhases_;
     }
 
-    const std::vector<ETSWarnings> &GetEtsWarningCollection() const
+    const std::vector<Warnings> &GetEtsWarningCollection() const
     {
         return etsWarningCollection_;
     }
@@ -175,7 +175,7 @@ private:
     std::set<std::string> dumpEtsSrcBeforePhases_ {};
     std::set<std::string> dumpAfterPhases_ {};
     std::set<std::string> dumpEtsSrcAfterPhases_ {};
-    std::vector<ETSWarnings> etsWarningCollection_ = {};
+    std::vector<Warnings> etsWarningCollection_ = {};
     std::string parserInputContents_;
     Logger::Level logLevel_ {Logger::Level::ERROR};
     util::DiagnosticEngine &diagnosticEngine_;

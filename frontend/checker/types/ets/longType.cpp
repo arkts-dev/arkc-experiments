@@ -28,20 +28,20 @@ void LongType::Identical(TypeRelation *relation, Type *other)
 
 void LongType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    WideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
+    WideningConverter(relation->GetChecker(), relation, this, source);
 }
 
 bool LongType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
 {
     if (relation->InAssignmentContext()) {
-        relation->GetChecker()->AsETSChecker()->CheckUnboxedTypeWidenable(relation, target, this);
+        relation->GetChecker()->CheckUnboxedTypeWidenable(relation, target, this);
         if (!relation->IsTrue()) {
             return false;
         }
     }
 
-    if (target->IsETSObjectType()) {
-        relation->GetChecker()->AsETSChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
+    if (target->IsObjectType()) {
+        relation->GetChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
     }
 
     return relation->IsTrue();
@@ -54,8 +54,7 @@ void LongType::Cast(TypeRelation *const relation, Type *const target)
         return;
     }
 
-    if (target->HasTypeFlag(TypeFlag::ETS_OBJECT) &&
-        target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_LONG)) {
+    if (target->HasTypeFlag(TypeFlag::OBJECT) && target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_LONG)) {
         conversion::Boxing(relation, this);
         return;
     }

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_ALIVE_ANALYZER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_ALIVE_ANALYZER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_ALIVE_ANALYZER_H
+#define ES2PANDA_COMPILER_CHECKER_ALIVE_ANALYZER_H
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/ets/baseAnalyzer.h"
 
 namespace ark::es2panda::ir {
@@ -31,10 +31,10 @@ class ScriptFunction;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
-class AliveAnalyzer : public BaseAnalyzer<PendingExit> {
+class AliveAnalyzer final : public BaseAnalyzer<PendingExit> {
 public:
     // NOLINTNEXTLINE(readability-redundant-member-init)
-    AliveAnalyzer(const ir::AstNode *node, ETSChecker *checker) : BaseAnalyzer<PendingExit>(), checker_(checker)
+    AliveAnalyzer(const ir::AstNode *node, Checker *checker) : BaseAnalyzer<PendingExit>(), checker_(checker)
     {
         AnalyzeNodes(node);
     }
@@ -62,7 +62,7 @@ private:
     void AnalyzeDef(const ir::AstNode *node);
     void AnalyzeStat(const ir::AstNode *node);
     void AnalyzeStats(const ArenaVector<ir::Statement *> &stats);
-    void AnalyzeStructDecl(const ir::ETSStructDeclaration *structDecl);
+    void AnalyzeStructDecl(const ir::StructDeclaration *structDecl);
     void AnalyzeClassDecl(const ir::ClassDeclaration *classDecl);
     void AnalyzeInterfaceDecl(const ir::TSInterfaceDeclaration *ifaceDecl);
     void AnalyzeMethodDef(const ir::MethodDefinition *methodDef);
@@ -78,7 +78,7 @@ private:
     void AnalyzeForOfLoop(const ir::ForOfStatement *forOfStmt);
     void AnalyzeIf(const ir::IfStatement *ifStmt);
     void AnalyzeLabelled(const ir::LabelledStatement *labelledStmt);
-    void AnalyzeNewClass(const ir::ETSNewClassInstanceExpression *newClass);
+    void AnalyzeNewClass(const ir::NewClassInstanceExpression *newClass);
     void AnalyzeCall(const ir::CallExpression *callExpr);
     void AnalyzeThrow(const ir::ThrowStatement *throwStmt);
     void AnalyzeSwitch(const ir::SwitchStatement *switchStmt);
@@ -87,7 +87,7 @@ private:
     void AnalyzeContinue(const ir::ContinueStatement *contStmt);
     void AnalyzeReturn(const ir::ReturnStatement *retStmt);
 
-    ETSChecker *checker_;
+    Checker *checker_;
     LivenessStatus status_ {LivenessStatus::ALIVE};
 };
 }  // namespace ark::es2panda::checker

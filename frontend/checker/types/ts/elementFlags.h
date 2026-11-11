@@ -39,7 +39,7 @@ enum class ElementFlags : uint32_t {
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::ElementFlags> : std::true_type {
+struct enumbitops::IsAllowedType<ark::es2panda::checker::ElementFlags> final : std::true_type {
 };
 
 #endif /* TYPESCRIPT_TYPES_ELEMENT_FLAGS_H */

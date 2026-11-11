@@ -16,8 +16,8 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/etsModule.h"
-#include "ir/ets/etsReExportDeclaration.h"
+#include "ir/ets/module.h"
+#include "ir/ets/reExportDeclaration.h"
 #include "ir/expression.h"
 #include "ir/statement.h"
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
@@ -29,8 +29,8 @@
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/ets/etsIntrinsicNode.h"
-#include "ir/ets/etsPrimitiveType.h"
+#include "ir/ets/intrinsicNode.h"
+#include "ir/ets/primitiveType.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/functionExpression.h"
@@ -57,7 +57,7 @@ void GlobalClassHandler::AddStaticBlockToClass(ir::ClassDefinition *classDef)
     }
 }
 
-void GlobalClassHandler::SetupClassStaticBlocksInModule(ir::ETSModule *module)
+void GlobalClassHandler::SetupClassStaticBlocksInModule(ir::Module *module)
 {
     for (auto *statement : module->StatementsForUpdates()) {
         if (statement->IsClassDeclaration()) {
@@ -66,17 +66,16 @@ void GlobalClassHandler::SetupClassStaticBlocksInModule(ir::ETSModule *module)
     }
 }
 
-
 void GlobalClassHandler::CollectNamespaceExportedClasses(parser::Program *program, ir::ClassDefinition *classDef)
 {
     CollectExportedClasses(program, classDef, classDef->Body());
 }
 
 void GlobalClassHandler::CollectReExportedClasses(parser::Program *program, ir::ClassDefinition *classDef,
-                                                  const ir::ETSReExportDeclaration *reExport)
+                                                  const ir::ReExportDeclaration *reExport)
 {
-    auto importDecl = reExport->GetETSImportDeclarations();
-    const auto importPath = reExport->GetETSImportDeclarations()->ImportInfo().ResolvedSource();
+    auto importDecl = reExport->GetResolvedImportDeclarations();
+    const auto importPath = reExport->GetResolvedImportDeclarations()->ImportInfo().ResolvedSource();
     parser::Program *extProg = nullptr;
     // Search Correct external program by comparing importPath and absolutePath
     // NOTE(dkofanov): This works "as intended" only for main-program.
@@ -91,7 +90,7 @@ void GlobalClassHandler::CollectReExportedClasses(parser::Program *program, ir::
     }
     auto &externalExportedClasses = extProg->GlobalClass()->ExportedClasses();
     const auto &specifiers = importDecl->Specifiers();
-    bool needAddETSGlobal = false;
+    bool needAddGlobal = false;
     for (const auto *specifier : specifiers) {
         if (specifier->IsImportNamespaceSpecifier()) {
             classDef->BatchAddToExportedClasses(externalExportedClasses);
@@ -106,7 +105,7 @@ void GlobalClassHandler::CollectReExportedClasses(parser::Program *program, ir::
                                       // CC-OFFNXT(G.FMT.02-CPP) solid logic
                                   });
         if (found == externalExportedClasses.end()) {
-            needAddETSGlobal = true;
+            needAddGlobal = true;
             continue;
         }
         classDef->AddToExportedClasses(*found);
@@ -117,11 +116,11 @@ void GlobalClassHandler::CollectReExportedClasses(parser::Program *program, ir::
      * export let ident = 10             export {ident, A, B} from './a'
      * export class A {}
      * export class B {}
-     *              Note: (`a.ets` exported classes: A, B and ETSGLOBAL)
+     *              Note: (`a.ets` exported classes: A, B and GLOBAL_CLASS_NAME)
      *
-     * In this re-export declaration, we need manually add ETSGLOBAL to exportedClasses.
+     * In this re-export declaration, we need manually add GLOBAL_CLASS_NAME to exportedClasses.
      */
-    if (needAddETSGlobal) {
+    if (needAddGlobal) {
         classDef->AddToExportedClasses(extProg->GlobalClass()->Parent()->AsClassDeclaration());
     }
 }
@@ -138,13 +137,13 @@ void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::Cl
             classDef->AddToExportedClasses(statement->AsClassDeclaration());
             continue;
         }
-        if (statement->IsETSReExportDeclaration()) {
-            CollectReExportedClasses(program, classDef, statement->AsETSReExportDeclaration());
+        if (statement->IsReExportDeclaration()) {
+            CollectReExportedClasses(program, classDef, statement->AsReExportDeclaration());
         }
     }
     auto globalClass = program->GlobalClass();
     bool foundExport = false;
-    // Add ETSGLOBAL to Module in case of export let a = 10
+    // Add GLOBAL_CLASS_NAME to Module in case of export let a = 10
     for (auto &p : globalClass->Body()) {
         if (p->IsExported()) {
             foundExport = true;
@@ -157,7 +156,7 @@ void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::Cl
     }
 }
 
-ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::ETSModule *ns)
+ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::Module *ns)
 {
     auto className = ns->Ident()->Name();
     auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, className, allocator_);
@@ -228,10 +227,10 @@ void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initS
     AddInitStatementsToStaticBlock(globalClass, std::move(initStatements));
 }
 
-void GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces, public_lib::Context *ctx)
+void GlobalClassHandler::MergeNamespace(ArenaVector<ir::Module *> &namespaces, public_lib::Context *ctx)
 {
-    auto *parser = ctx->parser->AsETSParser();
-    ArenaUnorderedMap<util::StringView, ir::ETSModule *> nsMap {ctx->allocator->Adapter()};
+    auto *parser = ctx->parser;
+    ArenaUnorderedMap<util::StringView, ir::Module *> nsMap {ctx->allocator->Adapter()};
     for (auto it = namespaces.begin(); it != namespaces.end();) {
         auto *ns = *it;
         auto res = nsMap.find(ns->Ident()->Name());
@@ -254,7 +253,7 @@ void GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces
     }
 }
 
-ArenaVector<ir::Statement *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces)
+ArenaVector<ir::Statement *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::Module *> &namespaces)
 {
     ArenaVector<ir::Statement *> classDecls {allocator_->Adapter()};
     MergeNamespace(namespaces, context_);
@@ -274,8 +273,8 @@ void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
         // clang-format off
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this](ir::AstNode *child) -> ir::AstNode* {
-            if (child->IsETSModule() && child->AsETSModule()->IsNamespace()) {
-                auto res = TransformNamespace(child->AsETSModule());
+            if (child->IsModule() && child->AsModule()->IsNamespace()) {
+                auto res = TransformNamespace(child->AsModule());
                 res->SetParent(child->Parent());
                 return res;
             }
@@ -285,7 +284,7 @@ void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
         "TransformBrokenNamespace");
 }
 
-ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns)
+ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
 {
     ir::ClassDeclaration *const globalDecl = CreateTransformedClass(ns);
     ES2PANDA_ASSERT(globalDecl != nullptr);
@@ -293,7 +292,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns)
 
     ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
-    ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
+    ArenaVector<ir::Module *> namespaces(allocator_->Adapter());
 
     SetupClassStaticBlocksInModule(ns);
 
@@ -327,7 +326,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns)
     return globalDecl;
 }
 
-void GlobalClassHandler::CollectProgramGlobalClasses(ArenaVector<ir::ETSModule *> &namespaces)
+void GlobalClassHandler::CollectProgramGlobalClasses(ArenaVector<ir::Module *> &namespaces)
 {
     auto classDecls = TransformNamespaces(namespaces);
     globalProgram_->Ast()->AddStatements(classDecls);
@@ -363,11 +362,11 @@ void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
 
     ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
-    ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
+    ArenaVector<ir::Module *> namespaces(allocator_->Adapter());
 
     program->MaybeIteratePackage([this, globalClass, &immediateInitializers, &initializerBlock,
                                   &namespaces](auto *prog, bool isPackageFraction) {
-        SetupClassStaticBlocksInModule(prog->Ast()->AsETSModule());
+        SetupClassStaticBlocksInModule(prog->Ast()->AsModule());
         auto &body = prog->Ast()->StatementsForUpdates();
         auto stmts = CollectProgramGlobalStatements(globalClass, prog->Ast(), isPackageFraction);
 
@@ -448,7 +447,7 @@ ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_v
 
     // Note(zihan): Only initializer block need type anno, because namespace can be exported.
     if (needTypeAnno) {
-        auto *voidAnno = NodeAllocator::Alloc<ir::ETSPrimitiveType>(allocator_, ir::PrimitiveType::VOID, allocator_);
+        auto *voidAnno = NodeAllocator::Alloc<ir::PrimitiveType>(allocator_, ir::PrimitiveKind::VOID, allocator_);
         func->SetReturnTypeAnnotation(voidAnno);
     }
 
@@ -614,7 +613,7 @@ GlobalDeclTransformer::ResultT GlobalClassHandler::CollectProgramGlobalStatement
     auto &stmts = stmt->StatementsForUpdates();
     auto globalDecl = GlobalDeclTransformer(allocator_, stmt, isPackageFraction, parser_);
     auto statements = globalDecl.TransformStatements(stmts);
-    if (globalDecl.IsMultiInitializer() && stmt->IsETSModule() && stmt->AsETSModule()->IsNamespace()) {
+    if (globalDecl.IsMultiInitializer() && stmt->IsModule() && stmt->AsModule()->IsNamespace()) {
         auto fristStaticBlock =
             std::find_if(stmts.cbegin(), stmts.cend(), [](auto *prop) { return prop->IsClassStaticBlock(); });
         ES2PANDA_ASSERT(fristStaticBlock != stmts.cend());
@@ -655,7 +654,7 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
 {
     const auto rangeToStartOfFile =
         lexer::SourceRange(lexer::SourcePosition(globalProgram_), lexer::SourcePosition(globalProgram_));
-    auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::ETS_GLOBAL, allocator_);
+    auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::GLOBAL_CLASS, allocator_);
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(rangeToStartOfFile);
     auto *classDef = NodeAllocator::Alloc<ir::ClassDefinition>(

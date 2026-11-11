@@ -67,16 +67,15 @@ enum class VarianceFlag { COVARIANT, CONTRAVARIANT, INVARIANT };
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::TypeRelationFlag> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::checker::TypeRelationFlag> final : std::true_type {};
 
 namespace ark::es2panda::checker {
 
-class RelationHolder {
+class RelationHolder final {
 public:
     using RelationKey = uint64_t;
 
-    class RelationEntry {
+    class RelationEntry final {
     public:
         RelationResult result;
         RelationType type;
@@ -113,7 +112,7 @@ private:
     ArenaUnorderedMap<RelationKey, RelationEntry> cached_;
 };
 
-class TypeRelation {
+class TypeRelation final {
 public:
     explicit TypeRelation(Checker *checker)
         : checker_(checker),
@@ -244,7 +243,7 @@ public:
     [[nodiscard]] bool CheckTypeParameterConstraints(ArenaVector<Type *> const &typeParameters1,
                                                      ArenaVector<Type *> const &typeParameters2);
 
-    //  NOTE: special overloading to be used mainly in ETSCompiler where types and nodes are 'const'.
+    //  NOTE: special overloading to be used mainly in AstCompiler where types and nodes are 'const'.
     //  Unfortunately now we cannot have only a single method with 'const Types *' because it affects
     //  a lot of non-const references... :(((
     bool IsIdenticalTo(Type const *source, Type const *target)
@@ -315,7 +314,7 @@ private:
     ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
     ArenaVector<RelationHolder::RelationKey> identicalRelationStack_;
 };
-class SavedTypeRelationFlagsContext {
+class SavedTypeRelationFlagsContext final {
 public:
     explicit SavedTypeRelationFlagsContext(TypeRelation *relation, TypeRelationFlag const newFlag)
         : relation_(relation), prev_(relation->flags_)

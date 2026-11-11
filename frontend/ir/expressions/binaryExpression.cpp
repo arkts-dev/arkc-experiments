@@ -18,7 +18,7 @@
 #include "ir/srcDump.h"
 #include "binaryExpression.h"
 
-#include "compiler/core/ETSGen.h"
+#include "compiler/core/codeGen.h"
 
 namespace ark::es2panda::ir {
 void BinaryExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -61,7 +61,7 @@ void BinaryExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("))");
 }
 
-void BinaryExpression::CompileOperands(compiler::ETSGen *etsg, compiler::VReg lhs) const
+void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg lhs) const
 {
     left_->Compile(etsg);
 

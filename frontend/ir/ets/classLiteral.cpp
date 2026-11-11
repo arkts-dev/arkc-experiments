@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/srcDump.h"
+#include "ir/typeNode.h"
+#include "classLiteral.h"
+
+namespace ark::es2panda::ir {
+void ClassLiteral::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+{
+    if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
+        expr_->SetTransformedNode(transformationName, transformedNode);
+        expr_ = static_cast<TypeNode *>(transformedNode);
+    }
+}
+
+void ClassLiteral::Iterate([[maybe_unused]] const NodeTraverser &cb) const
+{
+    cb(expr_);
+}
+
+void ClassLiteral::Dump(ir::AstDumper *dumper) const
+{
+    dumper->Add({{"type", "ClassLiteral"}});
+}
+
+void ClassLiteral::Dump(ir::SrcDumper *dumper) const
+{
+    dumper->Add("ClassLiteral");
+}
+
+ClassLiteral *ClassLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto *const expr = expr_ != nullptr ? expr_->Clone(allocator, nullptr) : nullptr;
+    auto *const clone = allocator->New<ClassLiteral>(expr);
+
+    if (expr != nullptr) {
+        expr->SetParent(clone);
+    }
+    if (parent != nullptr) {
+        ES2PANDA_ASSERT(clone);
+        clone->SetParent(parent);
+    }
+
+    return clone;
+}
+}  // namespace ark::es2panda::ir

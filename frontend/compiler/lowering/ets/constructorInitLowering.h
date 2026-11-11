@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ETS_CONSTRUCTOR_INIT_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_ETS_CONSTRUCTOR_INIT_LOWERING_H
+#ifndef ES2PANDA_COMPILER_LOWERING_CONSTRUCTOR_INIT_LOWERING_H
+#define ES2PANDA_COMPILER_LOWERING_CONSTRUCTOR_INIT_LOWERING_H
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-class ConstructorInitLowering : public PhaseForProgramsToBeEmitted {
+class ConstructorInitLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
@@ -32,4 +32,4 @@ public:
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_ETS_CONSTRUCTOR_INIT_LOWERING_H
+#endif  // ES2PANDA_COMPILER_LOWERING_CONSTRUCTOR_INIT_LOWERING_H

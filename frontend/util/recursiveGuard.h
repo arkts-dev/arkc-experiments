@@ -20,11 +20,11 @@ namespace ark::es2panda::parser {
 
 constexpr unsigned int MAX_RECURSION_DEPTH = 5120;
 
-struct RecursiveContext {
+struct RecursiveContext final {
     unsigned depth = 0;
 };
 
-class TrackRecursive {
+class TrackRecursive final {
 public:
     explicit TrackRecursive(RecursiveContext &recursivecontext) : recursivecontext_(recursivecontext)
     {
@@ -52,7 +52,7 @@ private:
     bool valid_ = true;
 };
 
-class WhileLoopGuard {
+class WhileLoopGuard final {
 public:
     explicit WhileLoopGuard(unsigned maxIterations = MAX_RECURSION_DEPTH) : maxIterations_(maxIterations) {}
 

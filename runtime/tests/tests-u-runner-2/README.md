@@ -784,9 +784,9 @@ Compares two es2panda JSON AST dump files for semantic equivalence.  Before comp
 |---|---|
 | `remove_loc_nodes` | Strips all `loc` keys (source-location info). |
 | `remove_empty_statements` | Removes `EmptyStatement` nodes. |
-| `replace_null_literals` | Unifies `NullLiteral` and `ETSNullType` into a single sentinel value. |
+| `replace_null_literals` | Unifies `NullLiteral` and `NullType` into a single sentinel value. |
 | `flatten_similar_nested_nodes` | Flattens nested `BlockStatement`/`ETSUnionType` nodes. |
-| `remove_duplicate_undefined_types` | Keeps only one `ETSUndefinedType` per list. |
+| `remove_duplicate_undefined_types` | Keeps only one `UndefinedType` per list. |
 
 `AstComparator` can also be invoked as a standalone CLI tool:
 

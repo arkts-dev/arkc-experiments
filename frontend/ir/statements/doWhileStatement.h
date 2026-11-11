@@ -25,7 +25,7 @@ class LoopScope;
 namespace ark::es2panda::ir {
 class Expression;
 
-class DoWhileStatement : public LoopStatement {
+class DoWhileStatement final : public LoopStatement {
 public:
     explicit DoWhileStatement(Statement *body, Expression *test)
         : LoopStatement(AstNodeType::DO_WHILE_STATEMENT), body_(body), test_(test)
@@ -75,8 +75,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

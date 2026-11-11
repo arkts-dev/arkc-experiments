@@ -1,4 +1,4 @@
-# VarBinder Directory
+# Binder Directory
 
 This directory’s component definition, responsibilities, and structure are described in **AGENTS.md** as the single source of truth.
 

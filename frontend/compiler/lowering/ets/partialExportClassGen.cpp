@@ -16,8 +16,8 @@
 #include "ir/astNode.h"
 #include "partialExportClassGen.h"
 
-#include "checker/ETSchecker.h"
-#include "varbinder/ETSBinder.h"
+#include "checker/checker.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -25,18 +25,18 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
 {
     // NOTE (mmartin): handle interfaces
     if (node->IsClassDeclaration() && !node->AsClassDeclaration()->Definition()->IsModule()) {
-        auto type = node->AsClassDeclaration()->Definition()->TsType()->AsETSObjectType();
+        auto type = node->AsClassDeclaration()->Definition()->TsType()->AsObjectType();
         if (type->IsPartial()) {
             return;
         }
-        ctx->GetChecker()->AsETSChecker()->CreatePartialType(type);
+        ctx->GetChecker()->CreatePartialType(type);
     }
     if (node->IsTSInterfaceDeclaration()) {
-        auto type = node->AsTSInterfaceDeclaration()->TsType()->AsETSObjectType();
+        auto type = node->AsTSInterfaceDeclaration()->TsType()->AsObjectType();
         if (type->IsPartial()) {
             return;
         }
-        ctx->GetChecker()->AsETSChecker()->CreatePartialType(type);
+        ctx->GetChecker()->CreatePartialType(type);
     }
 }
 
@@ -46,10 +46,10 @@ static void CreatePartialDecls(public_lib::Context *ctx, parser::Program *progra
         [ctx, program](ir::AstNode *const ast) {
             if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) &&
                 (ast->IsExported() || ast->IsDefaultExported())) {
-                auto *const savedProg = ctx->GetChecker()->VarBinder()->AsETSBinder()->Program();
-                ctx->GetChecker()->VarBinder()->AsETSBinder()->SetProgram(program);
+                auto *const savedProg = ctx->GetChecker()->Binder()->Program();
+                ctx->GetChecker()->Binder()->SetProgram(program);
                 GeneratePartialDeclForExported(ctx, ast);
-                ctx->GetChecker()->VarBinder()->AsETSBinder()->SetProgram(savedProg);
+                ctx->GetChecker()->Binder()->SetProgram(savedProg);
             }
 
             return ast;

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ir/ets/etsNewClassInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
@@ -21,7 +21,7 @@
 #include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 
 namespace ark::es2panda::compiler {
 
@@ -51,14 +51,14 @@ static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLik
     ES2PANDA_ASSERT((callLike->IsCallExpression() && callLike->AsCallExpression()->IsTrailingCall()) ||
                     arguments.size() >= signature->MinArgCount());
 
-    auto const checker = ctx->GetChecker()->AsETSChecker();
+    auto const checker = ctx->GetChecker();
     auto const allocator = ctx->allocator;
 
     size_t missing = signature->ArgCount() - arguments.size();
     for (size_t i = 0; i < missing; ++i) {
         auto undefArg = allocator->New<ir::UndefinedLiteral>();
         ES2PANDA_ASSERT(undefArg != nullptr);
-        undefArg->SetTsType(checker->GlobalETSUndefinedType());
+        undefArg->SetTsType(checker->GlobalUndefinedType());
         arguments.push_back(undefArg);
         undefArg->SetParent(callLike);
     }
@@ -79,8 +79,8 @@ bool OptionalArgumentsLowering::PerformForProgram(parser::Program *program)
                 callExpr->IsTrailingCall()
                     ? TransformArgumentsForTrailingLambda(ctx, callExpr->AsCallExpression(), callExpr->Signature())
                     : TransformArguments(ctx, callExpr, callExpr->Signature(), callExpr->Arguments());
-            } else if (node->IsETSNewClassInstanceExpression()) {
-                auto newExpr = node->AsETSNewClassInstanceExpression();
+            } else if (node->IsNewClassInstanceExpression()) {
+                auto newExpr = node->AsNewClassInstanceExpression();
                 if (newExpr->Signature() == nullptr) {
                     ctx->parser->LogError(diagnostic::NO_MATCHING_SIG_2, {"constructor"}, node->Start());
                     return node;
@@ -101,7 +101,7 @@ bool OptionalArgumentsLowering::PostconditionForProgram(parser::Program const *p
             return false;
         }
         for (auto p : node->AsScriptFunction()->Params()) {
-            if (p->AsETSParameterExpression()->Initializer() != nullptr) {
+            if (p->AsParameterExpression()->Initializer() != nullptr) {
                 return true;
             }
         }

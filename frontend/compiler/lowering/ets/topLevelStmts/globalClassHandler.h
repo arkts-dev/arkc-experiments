@@ -16,21 +16,21 @@
 #ifndef PANDA_GLOBALCLASSHANDLER_H
 #define PANDA_GLOBALCLASSHANDLER_H
 
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
-#include "ir/ets/etsReExportDeclaration.h"
+#include "ir/ets/reExportDeclaration.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "ir/astNode.h"
 
 namespace ark::es2panda::compiler {
 
-inline void EjectNamespacesFromStatementsVector(ArenaVector<ir::Statement *> *stmts, ArenaVector<ir::ETSModule *> *dst)
+inline void EjectNamespacesFromStatementsVector(ArenaVector<ir::Statement *> *stmts, ArenaVector<ir::Module *> *dst)
 {
     auto end = std::remove_if(stmts->begin(), stmts->end(), [dst](ir::AstNode *node) {
-        if (node->IsETSModule()) {
-            ES2PANDA_ASSERT(node->AsETSModule()->IsNamespace());
-            dst->emplace_back(node->AsETSModule());
+        if (node->IsModule()) {
+            ES2PANDA_ASSERT(node->AsModule()->IsNamespace());
+            dst->emplace_back(node->AsModule());
             return true;
         }
         return false;
@@ -38,19 +38,19 @@ inline void EjectNamespacesFromStatementsVector(ArenaVector<ir::Statement *> *st
     stmts->erase(end, stmts->end());
 }
 
-class GlobalClassHandler {
+class GlobalClassHandler final {
 public:
-    struct GlobalStmts {
+    struct GlobalStmts final {
         parser::Program *program;
         ArenaVector<ir::Statement *> statements;
     };
     explicit GlobalClassHandler(public_lib::Context *context)
         : context_(context),
-          parser_(context->parser->AsETSParser()),
+          parser_(context->parser),
           allocator_(context->Allocator()),
           packageInitializerBlockCount_(context->Allocator()->Adapter()) {};
 
-    static void MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces, public_lib::Context *ctx);
+    static void MergeNamespace(ArenaVector<ir::Module *> &namespaces, public_lib::Context *ctx);
 
     /**
      * Each "Module" has it's own global class, which contains all top level statements across "module"
@@ -75,15 +75,15 @@ private:
      */
     void SetupGlobalMethods(ArenaVector<ir::Statement *> &&statements);
     void AddStaticBlockToClass(ir::ClassDefinition *classDef);
-    void SetupClassStaticBlocksInModule(ir::ETSModule *module);
-    void CollectProgramGlobalClasses(ArenaVector<ir::ETSModule *> &namespaces);
-    ir::ClassDeclaration *TransformNamespace(ir::ETSModule *ns);
-    ir::ClassDeclaration *CreateTransformedClass(ir::ETSModule *ns);
+    void SetupClassStaticBlocksInModule(ir::Module *module);
+    void CollectProgramGlobalClasses(ArenaVector<ir::Module *> &namespaces);
+    ir::ClassDeclaration *TransformNamespace(ir::Module *ns);
+    ir::ClassDeclaration *CreateTransformedClass(ir::Module *ns);
     template <class Node>
     void CollectExportedClasses(parser::Program *program, ir::ClassDefinition *classDef,
                                 const ArenaVector<Node *> &statements);
     void CollectReExportedClasses(parser::Program *program, ir::ClassDefinition *classDef,
-                                  const ir::ETSReExportDeclaration *reExport);
+                                  const ir::ReExportDeclaration *reExport);
     void CollectNamespaceExportedClasses(parser::Program *program, ir::ClassDefinition *classDef);
     void SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements, ir::ClassDefinition *globalClass,
                             bool isDeclare);
@@ -91,7 +91,7 @@ private:
                                ir::ClassDefinition *globalClass);
     void MaybeAddMainFunction();
     void SetupInitializationMethodIfNeeded(ir::ClassDefinition *classDef);
-    ArenaVector<ir::Statement *> TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces);
+    ArenaVector<ir::Statement *> TransformNamespaces(ArenaVector<ir::Module *> &namespaces);
 
     ir::ClassDeclaration *CreateGlobalClass();
     ir::ClassStaticBlock *CreateStaticBlock(ir::ClassDefinition *classDef);
@@ -115,7 +115,7 @@ private:
     ir::Identifier *RefIdent(const util::StringView &name);
 
     public_lib::Context *context_;
-    parser::ETSParser *const parser_;
+    parser::Parser *const parser_;
     ArenaAllocator *const allocator_;
     parser::Program *globalProgram_ {nullptr};
     ArenaUnorderedSet<util::StringView> packageInitializerBlockCount_;

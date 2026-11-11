@@ -72,7 +72,7 @@ protected:
         EXPECT_EQ(options->Parse(Span(&(*args.cbegin()), args.size())), true)
             << "Compilation options are failed to parse";
 
-        Compiler compiler(options->GetExtension(), options->GetThread(), {});
+        Compiler compiler(options->GetThread(), {});
         auto programs = compiler.Compile(SourceFile(filename.c_str(), sourceCode), *options.get(), diagnosticEngine);
         auto report = [&diagnosticEngine](const diagnostic::DiagnosticKind &kind,
                                           const util::DiagnosticMessageParams &params) {

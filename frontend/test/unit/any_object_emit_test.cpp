@@ -74,7 +74,7 @@ TEST_F(AnyObjectAsmTest, AnyInstanceOfObject)
 
     // previous bytecode (param is "std.core.Object"!)
     // ---------------------------
-    // .function u1 test.ETSGLOBAL.f(std.core.Object a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
     //     movi v0, 0x0
     //	   movi v1, 0x1
     // 	   ets.movnullvalue v2
@@ -90,7 +90,7 @@ TEST_F(AnyObjectAsmTest, AnyInstanceOfObject)
     // ----------------------------
     // current bytecode (param is "Y"!)
     // ----------------------------
-    // .function u1 test.ETSGLOBAL.f(Y a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f(Y a0) {
     //     movi v0, 0x0
     //     movi v1, 0x1
     //     ets.movnullvalue v2
@@ -119,7 +119,7 @@ TEST_F(AnyObjectAsmTest, ObjectNullInstanceOfObject)
 
     // previous bytecode
     // ---------------------------
-    // .function u1 test.ETSGLOBAL.f({Ustd.core.Null,std.core.Object} a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f({Ustd.core.Null,std.core.Object} a0) {
     //     movi v0, 0x0
     //     movi v1, 0x1
     //     ets.movnullvalue v2
@@ -135,7 +135,7 @@ TEST_F(AnyObjectAsmTest, ObjectNullInstanceOfObject)
     // ----------------------------
     // current bytecode
     // ----------------------------
-    // .function u1 test.ETSGLOBAL.f({Ustd.core.Null,std.core.Object} a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f({Ustd.core.Null,std.core.Object} a0) {
     //     movi v0, 0x0
     //     movi v1, 0x1
     //     ets.movnullvalue v2
@@ -163,7 +163,7 @@ TEST_F(AnyObjectAsmTest, ObjectUndefinedInstanceOfObject)
 
     // previous bytecode
     // ---------------------------
-    // .function u1 test.ETSGLOBAL.f(std.core.Object a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
     //     movi v0, 0x0
     //     movi v1, 0x1
     //     ets.movnullvalue v2
@@ -179,7 +179,7 @@ TEST_F(AnyObjectAsmTest, ObjectUndefinedInstanceOfObject)
     // ----------------------------
     // current bytecode
     // ----------------------------
-    // .function u1 test.ETSGLOBAL.f(std.core.Object a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
     //    lda.obj a0
     //    isinstance std.core.Object
     //    return
@@ -199,7 +199,7 @@ TEST_F(AnyObjectAsmTest, AnyInstanceOfObjectUndefined)
 
     // previous bytecode (param is "std.core.Object"!)
     // ---------------------------
-    // .function u1 test.ETSGLOBAL.f(std.core.Object a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
     //     movi v0, 0x1
     //     movi v1, 0x0
     //     lda.obj a0
@@ -218,7 +218,7 @@ TEST_F(AnyObjectAsmTest, AnyInstanceOfObjectUndefined)
     // ----------------------------
     // current bytecode (param is "Y"!)
     // ----------------------------
-    // .function u1 test.ETSGLOBAL.f(Y a0) {
+    // .function u1 test.GLOBAL_CLASS_NAME.f(Y a0) {
     //     movi v0, 0x1
     //     movi v1, 0x0
     //     lda.obj a0

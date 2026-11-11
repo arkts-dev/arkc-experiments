@@ -20,7 +20,7 @@
 #include "ir/statement.h"
 
 namespace ark::es2panda::ir {
-class TSModuleBlock : public Statement {
+class TSModuleBlock final : public Statement {
 public:
     explicit TSModuleBlock(ArenaVector<Statement *> &&statements)
         : Statement(AstNodeType::TS_MODULE_BLOCK), statements_(std::move(statements))
@@ -57,8 +57,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

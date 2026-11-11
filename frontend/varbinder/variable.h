@@ -150,7 +150,7 @@ private:
     EPtr<Scope> scope_ {};
 };
 
-class LocalVariable : public Variable {
+class LocalVariable final : public Variable {
 public:
     explicit LocalVariable(Decl *decl, VariableFlags flags);
     explicit LocalVariable(const VariableFlags flags);
@@ -196,7 +196,7 @@ private:
     compiler::VReg vreg_ {};
 };
 
-class GlobalVariable : public Variable {
+class GlobalVariable final : public Variable {
 public:
     explicit GlobalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags) {}
 
@@ -208,7 +208,7 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
 };
 
-class ModuleVariable : public Variable {
+class ModuleVariable final : public Variable {
 public:
     explicit ModuleVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags) {}
 
@@ -244,7 +244,7 @@ private:
     util::StringView exoticName_ {};
 };
 
-class EnumVariable : public Variable {
+class EnumVariable final : public Variable {
 public:
     explicit EnumVariable(Decl *decl, bool backReference = false)
         : Variable(decl, VariableFlags::NONE), backReference_(backReference)

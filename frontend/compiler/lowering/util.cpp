@@ -15,13 +15,13 @@
 
 #include "util/helpers.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/ets/etsModule.h"
+#include "ir/ets/module.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/ets/etsIntrinsicNode.h"
+#include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/opaqueTypeNode.h"
@@ -32,10 +32,10 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/expressions/identifier.h"
 #include "checker/checker.h"
-#include "checker/ETSAnalyzer.h"
+#include "checker/SemanticAnalyzer.h"
 #include "parser/program/program.h"
 #include "util/ustring.h"
-#include "varbinder/varbinder.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -54,7 +54,7 @@ varbinder::Scope *NearestScope(const ir::AstNode *ast)
     return ast == nullptr ? nullptr : ast->Scope();
 }
 
-// Returns ArenaVector of ClassScopes from `findFrom` scope to common one with `base` scope, except ETSGLOBAL
+// Returns ArenaVector of ClassScopes from `findFrom` scope to common one with `base` scope, except GLOBAL_CLASS_NAME
 std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, varbinder::Scope *findFrom)
 {
     ES2PANDA_ASSERT(base != nullptr && findFrom != nullptr);
@@ -80,12 +80,12 @@ std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, var
     return result;
 }
 
-checker::ETSObjectType const *ContainingClass(const ir::AstNode *ast)
+checker::ObjectType const *ContainingClass(const ir::AstNode *ast)
 {
     ast = util::Helpers::FindAncestorGivenByType(ast, ir::AstNodeType::CLASS_DEFINITION);
     return ast == nullptr || ast->AsClassDefinition()->TsType() == nullptr
                ? nullptr
-               : ast->AsClassDefinition()->TsType()->AsETSObjectType();
+               : ast->AsClassDefinition()->TsType()->AsObjectType();
 }
 
 ir::Identifier *Gensym(ArenaAllocator *const allocator)
@@ -170,7 +170,7 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
         if (nn->IsIdentifier()) {
             nn->AsIdentifier()->SetVariable(nullptr);
         }
-        if (!nn->IsETSTypeReference() && !nn->IsLabelledStatement()) {
+        if (!nn->IsTypeReference() && !nn->IsLabelledStatement()) {
             nn->Iterate([&](ir::AstNode *child) { doNode(child); });
         }
     };
@@ -251,10 +251,10 @@ static void ClearHelper(parser::Program *prog)
 }
 
 // Rerun varbinder on the node. (First clear typesVariables and scopes)
-varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, ir::AstNode *node)
+varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinder, ir::AstNode *node)
 {
     if (node->IsProgram()) {
-        auto program = node->AsETSModule()->Program();
+        auto program = node->AsModule()->Program();
         ES2PANDA_ASSERT(program == phaseManager->Context()->parserProgram);
 
         if (program->Is<util::ModuleKind::PACKAGE>()) {
@@ -277,7 +277,7 @@ varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBi
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
 
     ClearTypesVariablesAndScopes(node);
-    InitScopesPhaseETS::RunExternalNode(node, varBinder);
+    ScopesInitPhase::RunExternalNode(node, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
     return scope;
@@ -310,9 +310,9 @@ static std::vector<parser::Program *> CollectDirectExtSources(public_lib::Contex
     return res;
 }
 
-class RecheckGraph {
+class RecheckGraph final {
 public:
-    class Node {
+    class Node final {
     public:
         explicit Node(parser::Program *prog) : prog_(prog) {}
 
@@ -463,7 +463,7 @@ static void IterateExternalProgramsForBinderAndCheckerPushing(parser::Program *p
     }
 }
 
-static void RestoreGlobalTypesHolder(checker::ETSChecker *newChecker, parser::Program *program)
+static void RestoreGlobalTypesHolder(checker::Checker *newChecker, parser::Program *program)
 {
     checker::GlobalTypesHolder *globalTypesHolder = nullptr;
     program->GetExternalDecls()->Visit([&globalTypesHolder](auto *extProg) {
@@ -476,12 +476,12 @@ static void RestoreGlobalTypesHolder(checker::ETSChecker *newChecker, parser::Pr
     }
 }
 
-using SavedVarbindersAndCheckers = std::map<parser::Program *, std::pair<varbinder::VarBinder *, checker::Checker *>>;
-static varbinder::ETSBinder *SetupNewVarBinderHierarchy(public_lib::Context *ctx, parser::Program *program,
-                                                        SavedVarbindersAndCheckers varbindersCheckers,
-                                                        varbinder::ETSBinder *varBinder)
+using SavedVarbindersAndCheckers = std::map<parser::Program *, std::pair<varbinder::Binder *, checker::Checker *>>;
+static varbinder::Binder *SetupNewVarBinderHierarchy(public_lib::Context *ctx, parser::Program *program,
+                                                     SavedVarbindersAndCheckers varbindersCheckers,
+                                                     varbinder::Binder *varBinder)
 {
-    auto newVarbinder = new varbinder::ETSBinder(ctx);
+    auto newVarbinder = new varbinder::Binder(ctx);
     newVarbinder->SetProgram(program);
     program->PushVarBinder(newVarbinder);
     varBinder->CopyTo(newVarbinder);
@@ -502,27 +502,27 @@ static varbinder::ETSBinder *SetupNewVarBinderHierarchy(public_lib::Context *ctx
     return newVarbinder;
 }
 
-static void RecheckProgram(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, parser::Program *program)
+static void RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBinder, parser::Program *program)
 {
     auto ctx = phaseManager->Context();
     if (!ExtendModifiedFlagOnDependentPrograms(ctx, program)) {
         return;
     }
 
-    auto newChecker = ctx->allocator->New<checker::ETSChecker>(ctx->allocator, *ctx->diagnosticEngine);
-    auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
+    auto newChecker = ctx->allocator->New<checker::Checker>(ctx->allocator, *ctx->diagnosticEngine);
+    auto analyzer = ctx->allocator->New<checker::SemanticAnalyzer>(newChecker);
 
     RestoreGlobalTypesHolder(newChecker, program);
 
-    std::set<varbinder::VarBinder *> savedVarBinders {};
+    std::set<varbinder::Binder *> savedVarBinders {};
     SavedVarbindersAndCheckers varbindersCheckers {};
     IterateExternalProgramsForBinderAndCheckerPushing(
         program, [&savedVarBinders, &varbindersCheckers](parser::Program *prog) {
             if (!prog->IsASTLowered() && prog->IsProgramModified()) {
                 return;
             }
-            savedVarBinders.insert(prog->VarBinder());
-            varbindersCheckers[prog].first = prog->VarBinder();
+            savedVarBinders.insert(prog->Binder());
+            varbindersCheckers[prog].first = prog->Binder();
             varbindersCheckers[prog].second = prog->Is<util::ModuleKind::PACKAGE>() ? nullptr : prog->Checker();
         });
 
@@ -559,12 +559,11 @@ static void RecheckProgram(PhaseManager *phaseManager, varbinder::ETSBinder *var
 }
 
 // Rerun varbinder and checker on the node.
-void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
-             ir::AstNode *node)
+void Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node)
 {
     RefineSourceRanges(node);
     if (node->IsProgram()) {
-        return RecheckProgram(phaseManager, varBinder, node->AsETSModule()->Program());
+        return RecheckProgram(phaseManager, varBinder, node->AsModule()->Program());
     }
 
     auto *scope = Rebind(phaseManager, varBinder, node);
@@ -634,19 +633,19 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
 }
 
 // Note: run varbinder on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
-void BindLoweredNode(varbinder::ETSBinder *varBinder, ir::AstNode *node)
+void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node)
 {
     RefineSourceRanges(node);
-    InitScopesPhaseETS::RunExternalNode(node, varBinder);
+    ScopesInitPhase::RunExternalNode(node, varBinder);
     auto *scope = NearestScope(node);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 }
 
 // Note: run varbinder and checker on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
-void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
+void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node)
 {
     RefineSourceRanges(node);
-    InitScopesPhaseETS::RunExternalNode(node, varBinder);
+    ScopesInitPhase::RunExternalNode(node, varBinder);
     auto *scope = NearestScope(node);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
@@ -665,10 +664,9 @@ void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *chec
         newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
     }
 
-    auto checkerCtx =
-        checker::SavedCheckerContext(checker, newStatus,
-                                     containingClass == nullptr ? checker->Context().ContainingClass()
-                                                                : containingClass->TsType()->AsETSObjectType());
+    auto checkerCtx = checker::SavedCheckerContext(
+        checker, newStatus,
+        containingClass == nullptr ? checker->Context().ContainingClass() : containingClass->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     node->Check(checker);
@@ -676,11 +674,11 @@ void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *chec
 
 bool IsAnonymousClassType(const checker::Type *type)
 {
-    if (type == nullptr || !type->IsETSObjectType()) {
+    if (type == nullptr || !type->IsObjectType()) {
         return false;
     }
 
-    auto declNode = type->AsETSObjectType()->GetDeclNode();
+    auto declNode = type->AsObjectType()->GetDeclNode();
     return declNode != nullptr && declNode->IsClassDefinition() && declNode->AsClassDefinition()->IsAnonymous();
 }
 
@@ -693,12 +691,12 @@ ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expr
                                               checker::Type *arrayType)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     ArenaVector<ir::Expression *> params(allocator->Adapter());
     params.emplace_back(arraySize);
     params.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(arrayType, allocator));
     auto resultExpr =
-        util::NodeAllocator::ForceSetParent<ir::ETSIntrinsicNode>(allocator, "createrawfixedarray", std::move(params));
+        util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(allocator, "createrawfixedarray", std::move(params));
     return resultExpr;
 }
 
@@ -706,13 +704,13 @@ ir::Expression *CreateUninitializedResizableArray(public_lib::Context *ctx, ir::
                                                   checker::Type *arrayType)
 {
     auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker()->AsETSChecker();
+    auto *checker = ctx->GetChecker();
     ArenaVector<ir::Expression *> params(allocator->Adapter());
     params.emplace_back(arraySize);
     params.emplace_back(allocator->New<ir::UndefinedLiteral>());
     params.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(arrayType, allocator));
-    auto resultExpr = util::NodeAllocator::ForceSetParent<ir::ETSIntrinsicNode>(allocator, "createrawresizablearray",
-                                                                                std::move(params));
+    auto resultExpr =
+        util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(allocator, "createrawresizablearray", std::move(params));
     return resultExpr;
 }
 }  // namespace ark::es2panda::compiler

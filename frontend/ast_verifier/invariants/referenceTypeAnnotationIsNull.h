@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class ReferenceTypeAnnotationIsNull : public InvariantBase<VerifierInvariants::REFERENCE_TYPE_ANNOTATION_IS_NULL> {
+class ReferenceTypeAnnotationIsNull final : public InvariantBase<VerifierInvariants::REFERENCE_TYPE_ANNOTATION_IS_NULL> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

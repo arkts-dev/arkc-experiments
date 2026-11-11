@@ -134,15 +134,15 @@ enum class MappedOption { NO_OPTS, PLUS, MINUS };
 namespace enumbitops {
 
 template <>
-struct IsAllowedType<ark::es2panda::ir::AstNodeFlags> : std::true_type {
+struct IsAllowedType<ark::es2panda::ir::AstNodeFlags> final : std::true_type {
 };
 
 template <>
-struct IsAllowedType<ark::es2panda::ir::ModifierFlags> : std::true_type {
+struct IsAllowedType<ark::es2panda::ir::ModifierFlags> final : std::true_type {
 };
 
 template <>
-struct IsAllowedType<ark::es2panda::ir::ScriptFunctionFlags> : std::true_type {
+struct IsAllowedType<ark::es2panda::ir::ScriptFunctionFlags> final : std::true_type {
 };
 
 }  // namespace enumbitops

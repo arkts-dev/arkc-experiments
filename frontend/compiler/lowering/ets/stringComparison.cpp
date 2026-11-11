@@ -20,10 +20,10 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "varbinder/ETSBinder.h"
+#include "varbinder/binder.h"
 #include "stringComparison.h"
-#include "checker/ETSchecker.h"
-#include "parser/parserImpl.h"
+#include "checker/checker.h"
+#include "parser/parser.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 
@@ -69,7 +69,7 @@ static bool IsStringComparison(ir::AstNode *node)
             return false;
         }
 
-        if (expr->Left()->TsType()->IsETSStringType() && expr->Right()->TsType()->IsETSStringType()) {
+        if (expr->Left()->TsType()->IsStringType() && expr->Right()->TsType()->IsStringType()) {
             return true;
         }
     }
@@ -79,20 +79,20 @@ static bool IsStringComparison(ir::AstNode *node)
 static void ProcessBinaryExpression(ir::BinaryExpression *expr, public_lib::Context *ctx)
 {
     ES2PANDA_ASSERT(expr->IsBinaryExpression());
-    ES2PANDA_ASSERT(expr->Left()->TsType()->IsETSStringType() && expr->Right()->TsType()->IsETSStringType());
+    ES2PANDA_ASSERT(expr->Left()->TsType()->IsStringType() && expr->Right()->TsType()->IsStringType());
 
     // reset types is any, will re-run checker to set them once again properly
     expr->SetTsType(nullptr);
 
-    checker::ETSChecker *checker = ctx->GetChecker()->AsETSChecker();
+    checker::Checker *checker = ctx->GetChecker();
     ArenaVector<ir::Expression *> callArgs(checker->Allocator()->Adapter());
     ir::Expression *accessor = nullptr;
     auto *zeroExpr = checker->AllocNode<ir::NumberLiteral>(lexer::Number(int32_t(0)));
     auto *const callee = checker->AllocNode<ir::Identifier>("compareTo", checker->Allocator());
     ES2PANDA_ASSERT(callee != nullptr);
-    ES2PANDA_ASSERT(checker->GlobalBuiltinETSStringType() != nullptr);
-    auto *var = checker->GlobalBuiltinETSStringType()->GetProperty(callee->AsIdentifier()->Name(),
-                                                                   checker::PropertySearchFlags::SEARCH_METHOD);
+    ES2PANDA_ASSERT(checker->GlobalBuiltinStringType() != nullptr);
+    auto *var = checker->GlobalBuiltinStringType()->GetProperty(callee->AsIdentifier()->Name(),
+                                                                checker::PropertySearchFlags::SEARCH_METHOD);
     callee->SetVariable(var);
     accessor = checker->AllocNode<ir::MemberExpression>(expr->Left(), callee, ir::MemberExpressionKind::PROPERTY_ACCESS,
                                                         false, false);
@@ -103,8 +103,8 @@ static void ProcessBinaryExpression(ir::BinaryExpression *expr, public_lib::Cont
     expr->SetRight(zeroExpr);
 
     auto *parent = expr->Parent();
-    InitScopesPhaseETS::RunExternalNode(expr, ctx->GetChecker()->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(parent, NearestScope(parent));
+    ScopesInitPhase::RunExternalNode(expr, ctx->GetChecker()->Binder());
+    checker->Binder()->ResolveReferencesForScope(parent, NearestScope(parent));
 
     if (parent->IsBinaryExpression() || parent->IsConditionalExpression()) {
         parent->AsExpression()->SetTsType(nullptr);

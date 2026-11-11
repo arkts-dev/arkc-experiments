@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class VariableNameIdentifierNameSame : public InvariantBase<VerifierInvariants::VARIABLE_NAME_IDENTIFIER_NAME_SAME> {
+class VariableNameIdentifierNameSame final : public InvariantBase<VerifierInvariants::VARIABLE_NAME_IDENTIFIER_NAME_SAME> {
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);

@@ -21,11 +21,11 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
-class BinaryExpression : public Expression {
+class BinaryExpression final : public Expression {
 public:
     BinaryExpression() = delete;
     ~BinaryExpression() override = default;
@@ -39,7 +39,7 @@ public:
     }
 
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     [[nodiscard]] const Expression *Left() const noexcept
     {
@@ -164,9 +164,7 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    void CompileOperands(compiler::ETSGen *etsg, compiler::VReg lhs) const;
-    checker::VerifiedType Check(checker::ETSChecker *checker) override;
+    void CompileOperands(compiler::CodeGen *etsg, compiler::VReg lhs) const;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -43,7 +43,7 @@ public:
     virtual void Print(const DiagnosticBase &diagnostic, std::ostream &out, const std::string &basePath) const = 0;
 };
 
-class CLIDiagnosticPrinter : public DiagnosticPrinter {
+class CLIDiagnosticPrinter final : public DiagnosticPrinter {
 public:
     CLIDiagnosticPrinter() = default;
     NO_COPY_SEMANTIC(CLIDiagnosticPrinter);
@@ -54,7 +54,7 @@ public:
     void Print(const DiagnosticBase &diagnostic, std::ostream &out, const std::string &basePath) const override;
 };
 
-class CustomDiagnosticPrinter : public DiagnosticPrinter {
+class CustomDiagnosticPrinter final : public DiagnosticPrinter {
 public:
     CustomDiagnosticPrinter() = default;
     NO_COPY_SEMANTIC(CustomDiagnosticPrinter);
@@ -68,7 +68,7 @@ private:
     mutable int counter_ {1};
 };
 
-class DiagnosticEngine {
+class DiagnosticEngine final {
 public:
     explicit DiagnosticEngine() : printer_(std::make_unique<CLIDiagnosticPrinter>())
     {
@@ -144,7 +144,7 @@ public:
         LogThrowableDiagnostic(DiagnosticType::FATAL, std::forward<T>(args)...);
     }
 
-    // NOTE(schernykh): should not be able from ETS
+    // NOTE(schernykh): should not be able from
     template <typename... T>
     [[noreturn]] void ThrowSyntaxError(T &&...args)
     {

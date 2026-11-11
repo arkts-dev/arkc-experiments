@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_H
+#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_H
+#define ES2PANDA_COMPILER_CHECKER_TYPES_H
 
 #include "byteType.h"
 #include "charType.h"
@@ -23,24 +23,24 @@
 #include "intType.h"
 #include "longType.h"
 #include "shortType.h"
-#include "etsBooleanType.h"
-#include "etsExtensionFuncHelperType.h"
-#include "etsFunctionType.h"
-#include "etsUnionType.h"
-#include "etsVoidType.h"
-#include "etsStringType.h"
-#include "etsBigIntType.h"
-#include "etsObjectType.h"
-#include "etsTypeAliasType.h"
-#include "etsArrayType.h"
-#include "etsWildcardType.h"
-#include "etsTypeParameter.h"
-#include "etsNonNullishType.h"
-#include "etsNullishTypes.h"
+#include "booleanType.h"
+#include "extensionFuncHelperType.h"
+#include "functionType.h"
+#include "unionType.h"
+#include "voidType.h"
+#include "stringType.h"
+#include "bigIntType.h"
+#include "objectType.h"
+#include "typeAliasType.h"
+#include "arrayType.h"
+#include "wildcardType.h"
+#include "typeParameter.h"
+#include "nonNullishType.h"
+#include "nullishTypes.h"
 #include "checker/types/signature.h"
-#include "etsReadonlyType.h"
-#include "etsAnyType.h"
-#include "etsNeverType.h"
-#include "etsEnumType.h"
+#include "readonlyType.h"
+#include "anyType.h"
+#include "neverType.h"
+#include "enumType.h"
 
 #endif /* TYPES_H */

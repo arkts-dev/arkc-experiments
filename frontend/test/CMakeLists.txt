@@ -110,13 +110,11 @@ function(ets2panda_add_gtest TARGET)
 endfunction(ets2panda_add_gtest)
 
 
-if(PANDA_WITH_ETS)
     if (NOT (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER) OR
         NOT "${CMAKE_BUILD_TYPE}" STREQUAL "Debug" OR
         PANDA_CI_TESTING_MODE STREQUAL "Nightly")
             set(PANDA_REGRESSION_TESTS 1)
     endif()
-endif()
 
 add_subdirectory(abi)
 add_subdirectory(tsconfig)

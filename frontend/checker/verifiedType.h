@@ -23,7 +23,7 @@ namespace ark::es2panda::checker {
 class Type;
 
 // VerifiedType is used to check return type from Expresssion not equal nullptr
-class VerifiedType {
+class VerifiedType final {
 public:
     VerifiedType() = delete;
     ~VerifiedType() = default;

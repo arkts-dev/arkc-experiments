@@ -19,7 +19,7 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSPrimitiveType",
+        "type": "PrimitiveType",
         "loc": {
           "start": {
             "line": 16,

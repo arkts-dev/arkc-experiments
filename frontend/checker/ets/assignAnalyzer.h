@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_ETS_ASSIGN_ANALYZER_H
-#define ES2PANDA_COMPILER_CHECKER_ETS_ASSIGN_ANALYZER_H
+#ifndef ES2PANDA_COMPILER_CHECKER_ASSIGN_ANALYZER_H
+#define ES2PANDA_COMPILER_CHECKER_ASSIGN_ANALYZER_H
 
-#include "checker/ETSchecker.h"
+#include "checker/checker.h"
 #include "checker/ets/baseAnalyzer.h"
 
 #include "libarkbase/utils/small_vector.h"
@@ -28,7 +28,7 @@ class AssignmentExpression;
 
 namespace ark::es2panda::checker {
 
-class SmallDynBitset {
+class SmallDynBitset final {
 public:
     explicit SmallDynBitset(size_t nbits = 0)
     {
@@ -291,7 +291,6 @@ private:
         return tail == 0 ? BS_WORD_ALL_SET : LowBitsMask(tail);
     }
 
-
     void Ensure(size_t needBits)
     {
         if (needBits <= nbits_) {
@@ -337,7 +336,7 @@ private:
 
 using Set = SmallDynBitset;
 
-class AssignPendingExit : public PendingExit {
+class AssignPendingExit final : public PendingExit {
 public:
     explicit AssignPendingExit(const ir::AstNode *node, Set &inits, Set &uninits, bool isInitialConstructor,
                                bool hasTryFinallyBlock)
@@ -366,9 +365,9 @@ public:
 using NodeId = int;
 using NodeIdMap = std::map<const ir::AstNode *, NodeId>;
 
-class AssignAnalyzer : public BaseAnalyzer<AssignPendingExit> {
+class AssignAnalyzer final : public BaseAnalyzer<AssignPendingExit> {
 public:
-    explicit AssignAnalyzer(ETSChecker *checker);
+    explicit AssignAnalyzer(Checker *checker);
     void Analyze(const ir::AstNode *node);
 
     void MarkDead() override;
@@ -384,7 +383,7 @@ private:
     void AnalyzeStat(const ir::AstNode *node, const ir::AstNode *currentTopLevelDecl = nullptr);
     void AnalyzeStats(const ArenaVector<ir::Statement *> &stats, const ir::AstNode *currentTopLevelDecl = nullptr);
     void AnalyzeBlock(const ir::BlockStatement *blockStmt, const ir::AstNode *currentTopLevelDecl = nullptr);
-    void AnalyzeStructDecl(const ir::ETSStructDeclaration *structDecl);
+    void AnalyzeStructDecl(const ir::StructDeclaration *structDecl);
     void AnalyzeClassDecl(const ir::ClassDeclaration *classDecl);
     void AnalyzeClassDef(const ir::ClassDefinition *classDef);
     void ProcessClassDefStaticFields(const ir::ClassDefinition *classDef);
@@ -415,7 +414,7 @@ private:
     void AnalyzeCondExpr(const ir::ConditionalExpression *condExpr, const ir::AstNode *currentTopLevelDecl = nullptr);
     void AnalyzeId(const ir::Identifier *id, const ir::AstNode *currentTopLevelDecl = nullptr);
     void AnalyzeMemberExpr(const ir::MemberExpression *membExpr, const ir::AstNode *currentTopLevelDecl = nullptr);
-    void AnalyzeNewClass(const ir::ETSNewClassInstanceExpression *newClass,
+    void AnalyzeNewClass(const ir::NewClassInstanceExpression *newClass,
                          const ir::AstNode *currentTopLevelDecl = nullptr);
     void AnalyzeUnaryExpr(const ir::UnaryExpression *unaryExpr, const ir::AstNode *currentTopLevelDecl = nullptr);
     void AnalyzeUpdateExpr(const ir::UpdateExpression *updateExpr, const ir::AstNode *currentTopLevelDecl = nullptr);
@@ -452,7 +451,7 @@ private:
     void CheckInheritedReadonlyAssignment(const ir::AstNode *node, const ir::AstNode *declNode);
     void ReportUseBeforeInit(const ir::AstNode *node, const ir::AstNode *declNode);
 
-    ETSChecker *checker_;
+    Checker *checker_;
     Set inits_ {};
     Set uninits_ {};
     Set uninitsTry_ {};

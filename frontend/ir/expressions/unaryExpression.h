@@ -20,16 +20,16 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::compiler {
-class ETSGen;
+class CodeGen;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::checker {
 class Type;
-class ETSAnalyzer;
+class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
-class UnaryExpression : public Expression {
+class UnaryExpression final : public Expression {
 public:
     UnaryExpression() = delete;
     ~UnaryExpression() override = default;
@@ -42,7 +42,7 @@ public:
     {
     }
     // NOTE (somasimon): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    friend class checker::SemanticAnalyzer;
 
     [[nodiscard]] lexer::TokenType OperatorType() const noexcept
     {
@@ -70,8 +70,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::ETSGen *etsg) const override;
-    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -37,7 +37,7 @@ namespace ark::es2panda {
 class EAllocator;
 using SArenaAllocator = ark::ArenaAllocator;
 
-class ScopedAllocatorsManager {
+class ScopedAllocatorsManager final {
 public:
     static void Initialize();
     static void Finalize();
@@ -61,7 +61,7 @@ public:
     ~ScopedAllocatorsManager() = delete;
 };
 
-class EHeap {
+class EHeap final {
     class EHeapSpace;
 
 public:
@@ -87,7 +87,7 @@ public:
     static size_t AllocatedSize();
     static size_t FreedSize();
 
-    class Scope {
+    class Scope final {
     public:
         Scope();
         ~Scope();
@@ -100,7 +100,7 @@ public:
 #if defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
     // NOLINTBEGIN
     template <typename T>
-    class EPtr {
+    class EPtr final {
     public:
         EPtr(T *ptr) : raw_(Compress(ptr))
         {
@@ -182,7 +182,7 @@ private:
     [[noreturn]] __attribute__((noinline)) static void OOMAction();
     [[noreturn]] __attribute__((noinline)) static void BrokenEHeapPointerAction(void const *ptr);
 
-    class EHeapSpace {
+    class EHeapSpace final {
     public:
         explicit EHeapSpace(size_t size);
         ~EHeapSpace();
@@ -250,7 +250,7 @@ using EPtr = EHeap::EPtr<T>;
 template <typename T>
 class EAllocatorAdapter;
 
-class EAllocator {
+class EAllocator final {
 public:
     EAllocator()
     {
@@ -324,7 +324,7 @@ public:
     using const_pointer = const void *;  // NOLINT(readability-identifier-naming)
 
     template <typename U>
-    struct Rebind {
+    struct Rebind final {
         // NOLINTNEXTLINE(readability-identifier-naming)
         using other = EAllocatorAdapter<U>;
     };
@@ -362,7 +362,7 @@ public:
     using difference_type = ptrdiff_t;  // NOLINT(readability-identifier-naming)
 
     template <typename U>
-    struct Rebind {
+    struct Rebind final {
         // NOLINTNEXTLINE(readability-identifier-naming)
         using other = EAllocatorAdapter<U>;
     };
@@ -513,7 +513,7 @@ using namespace ark::es2panda::eallocator_replacer;  // NOLINT
 namespace std {
 template <>
 // NOLINTNEXTLINE(altera-struct-pack-align)
-struct hash<ark::es2panda::eallocator_replacer::ArenaString> {
+struct hash<ark::es2panda::eallocator_replacer::ArenaString> final {
     std::size_t operator()(const ark::es2panda::eallocator_replacer::ArenaString &str) const
     {
         return std::hash<std::string_view> {}(str);

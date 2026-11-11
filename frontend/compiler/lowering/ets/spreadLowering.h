@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class SpreadConstructionPhase : public PhaseForProgramsToBeEmitted {
+class SpreadConstructionPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

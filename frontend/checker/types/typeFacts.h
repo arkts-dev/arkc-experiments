@@ -123,7 +123,7 @@ enum class TypeFacts : uint32_t {
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::TypeFacts> : std::true_type {
+struct enumbitops::IsAllowedType<ark::es2panda::checker::TypeFacts> final : std::true_type {
 };
 
 #endif /* TYPESCRIPT_TYPES_TYPE_FACTS_H */
