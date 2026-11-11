@@ -487,7 +487,7 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::Checker *checke
     bool const isSetter = Parent()->IsAssignmentExpression() && Parent()->AsAssignmentExpression()->Left() == this;
     std::string_view const methodName =
         isSetter ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
-    auto *const method = objType_->GetProperty(methodName, searchFlag);
+    auto *const method = objType_->GetProperty(checker, methodName, searchFlag);
     if (isSetter && objType_->IsReadonlyArrayType()) {
         checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {},
                           Parent()->AsAssignmentExpression()->Left()->Start());

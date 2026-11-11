@@ -95,7 +95,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpress
 {
     std::size_t maxTupleTypes = checker_->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
     if (tupleType->GetTupleSize() <= maxTupleTypes) {
-        tupleType->GetWrapperType()->ConstructSignatures();  // Required to instantiate properties of underlying type
+        tupleType->GetWrapperType()->ConstructSignatures(checker_);  // Required to instantiate properties of underlying type
         return literalArray;
     }
 

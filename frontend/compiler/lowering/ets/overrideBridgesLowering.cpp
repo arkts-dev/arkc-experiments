@@ -612,9 +612,9 @@ void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const *subTyp
 
     // Helper lambda to extract and process method signatures from a type
     // Looks up the method by name and processes all its signatures through the analyzer
-    auto processMethodSignaturesFrom = [&analyzer, subSign](ObjectType const *type) noexcept -> void {
-        auto const &it = type->InstanceMethods().find(subSign->Function()->Id()->Name());
-        if (it == type->InstanceMethods().end()) {
+    auto processMethodSignaturesFrom = [&analyzer, &locator, subSign](ObjectType const *type) noexcept -> void {
+        auto const &it = type->InstanceMethods(locator.Checker()).find(subSign->Function()->Id()->Name());
+        if (it == type->InstanceMethods(locator.Checker()).end()) {
             return;
         }
         if (!it->second->TsType()->IsFunctionType()) {

@@ -18,15 +18,19 @@
 
 #include "ast_verifier/invariantBase.h"
 
+namespace ark::es2panda::checker {
+class Checker;
+}
+
 namespace ark::es2panda::compiler::ast_verifier {
 
 class ModifierAccessValid final : public InvariantBase<VerifierInvariants::MODIFIER_ACCESS_VALID> {
 public:
     using Base::Base;
-    [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
+    [[nodiscard]] CheckResult operator()(checker::Checker *checker, const ir::AstNode *ast);
 
 private:
-    CheckResult HandleMethodExpression(const ir::AstNode *ast);
+    CheckResult HandleMethodExpression(checker::Checker *checker, const ir::AstNode *ast);
     CheckResult HandleCallExpression(const ir::AstNode *ast);
 };
 

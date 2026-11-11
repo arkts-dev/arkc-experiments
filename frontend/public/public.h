@@ -66,6 +66,7 @@ struct Context final {
 
     checker::GlobalTypeContext &CreateTypeContext();
     checker::Checker *CreateChecker();
+    checker::Checker *FindCheckerForTypes(checker::GlobalTypeContext *types) const;
     int32_t CurrentGeneration() const;
     checker::Checker *GetChecker() const;
 

@@ -1925,12 +1925,12 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     ES2PANDA_ASSERT(ifaceType != nullptr);
 
     /* Pull out substituted call signature */
-    checker::Signature *callSig = ifaceType->GetFunctionalInterfaceInvokeType()->CallSignatures()[0];
+    checker::Signature *callSig = ifaceType->GetFunctionalInterfaceInvokeType(checker)->CallSignatures()[0];
     ES2PANDA_ASSERT(callSig != nullptr);
     util::StringView invokeMethodName = callSig->Function()->Id()->Name();
 
     auto *prop =
-        ifaceType->GetProperty(invokeMethodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+        ifaceType->GetProperty(checker, invokeMethodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                                      checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION |
                                                      checker::PropertySearchFlags::SEARCH_IN_BASE |
                                                      checker::PropertySearchFlags::SEARCH_IN_INTERFACES);

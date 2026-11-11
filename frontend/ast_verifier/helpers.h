@@ -33,9 +33,9 @@ bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *own
                                   checker::Signature *signature);
 bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
                                         checker::Signature *signature);
-bool ValidatePropertyAccessForClass(const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
+bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
                                     const ir::AstNode *propVarDeclNodeParent, const varbinder::LocalVariable *propVar);
-bool ValidateVariableAccess(const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast);
+bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast);
 bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir::CallExpression *ast);
 
 inline const varbinder::LocalVariable *TryGetLocalScopeVariable(const ir::Identifier *id)

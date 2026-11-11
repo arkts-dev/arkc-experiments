@@ -213,7 +213,7 @@ public:
         size->Compile(etsg);
         initializer->Compile(etsg);
 
-        auto createVar = intrin->TsType()->AsObjectType()->StaticMethods()["create"];
+        auto createVar = intrin->TsType()->AsObjectType()->StaticMethods(etsg->Context()->GetChecker())["create"];
         ArenaVector<ir::Expression *> args(etsg->Context()->Allocator()->Adapter());
         args.emplace_back(size);
         args.emplace_back(initializer);

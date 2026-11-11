@@ -55,10 +55,10 @@ FunctionType::FunctionType(Checker *checker, Signature *signature)
 }
 
 // #22951: proper this type implementation
-static void HackThisParameterInExtensionFunctionInvoke(ObjectType *interface, std::string &invokeName)
+static void HackThisParameterInExtensionFunctionInvoke(checker::Checker *checker, ObjectType *interface, std::string &invokeName)
 {
     auto *property =
-        interface->AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(util::StringView(invokeName));
+        interface->AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(checker, util::StringView(invokeName));
     ES2PANDA_ASSERT(property != nullptr);
     auto *tsType = property->TsType();
     ES2PANDA_ASSERT(tsType != nullptr);
@@ -113,7 +113,7 @@ static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signa
 
     if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
         auto invokeName = checker->FunctionalInterfaceInvokeName(arity, false);
-        HackThisParameterInExtensionFunctionInvoke(result, invokeName);
+        HackThisParameterInExtensionFunctionInvoke(checker, result, invokeName);
     }
 
     result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
@@ -269,7 +269,7 @@ static FunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
     }
     if (type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
         auto checker = relation->GetChecker();
-        return type->AsObjectType()->GetFunctionalInterfaceInvokeType()->MethodToArrow(checker);
+        return type->AsObjectType()->GetFunctionalInterfaceInvokeType(checker)->MethodToArrow(checker);
     }
     return nullptr;
 }

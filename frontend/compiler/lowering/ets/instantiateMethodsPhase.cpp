@@ -25,7 +25,7 @@
 
 namespace ark::es2panda::compiler {
 
-static void InstantiateTypeHierarchyMembers(std::unordered_set<uint64_t> *alreadySeen, checker::ObjectType const *objTp)
+static void InstantiateTypeHierarchyMembers(checker::Checker *checker, std::unordered_set<uint64_t> *alreadySeen, checker::ObjectType const *objTp)
 {
     // Avoid cycles: if we've already normalized this type's hierarchy, skip it
     if (alreadySeen->find(objTp->Id()) != alreadySeen->end()) {
@@ -35,16 +35,16 @@ static void InstantiateTypeHierarchyMembers(std::unordered_set<uint64_t> *alread
 
     // First, recursively instantiate superclass members
     if (auto const *superType = objTp->SuperType(); superType != nullptr) {
-        InstantiateTypeHierarchyMembers(alreadySeen, superType);
+        InstantiateTypeHierarchyMembers(checker, alreadySeen, superType);
     }
 
     // Then instantiate interface members
     for (auto const *interface : objTp->Interfaces()) {
-        InstantiateTypeHierarchyMembers(alreadySeen, interface);
+        InstantiateTypeHierarchyMembers(checker, alreadySeen, interface);
     }
 
     // This ensures that CheckAndInstantiateProperties is called
-    (void)objTp->InstanceMethods();
+    (void)objTp->InstanceMethods(checker);
 }
 
 void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<uint64_t> *alreadySeen,
@@ -64,9 +64,9 @@ void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unor
             return;
         }
 
-        typeNodeType->IterateRecursively([alreadySeen](checker::Type const *tp) {
+        typeNodeType->IterateRecursively([checker, alreadySeen](checker::Type const *tp) {
             if (tp->IsObjectType()) {
-                InstantiateTypeHierarchyMembers(alreadySeen, tp->AsObjectType());
+                InstantiateTypeHierarchyMembers(checker, alreadySeen, tp->AsObjectType());
             }
         });
     } else if (child->IsTyped()) {
@@ -74,9 +74,9 @@ void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unor
         if (type == nullptr) {
             return;
         }
-        type->IterateRecursively([alreadySeen](checker::Type const *tp) {
+        type->IterateRecursively([checker, alreadySeen](checker::Type const *tp) {
             if (tp->IsObjectType()) {
-                InstantiateTypeHierarchyMembers(alreadySeen, tp->AsObjectType());
+                InstantiateTypeHierarchyMembers(checker, alreadySeen, tp->AsObjectType());
             }
         });
     }

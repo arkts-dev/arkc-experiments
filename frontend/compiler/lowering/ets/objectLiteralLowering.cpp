@@ -138,7 +138,7 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
     auto *const allocator = ctx->Allocator();
     auto *const classType = objExpr->TsType()->AsObjectType();
 
-    for (auto param : classType->ConstructSignatures().front()->Params()) {
+    for (auto param : classType->ConstructSignatures(ctx->GetChecker()).front()->Params()) {
         auto ctorArgument = ctorArgumentsMap[param->Declaration()->Name()];
         if (ctorArgument == nullptr && objExpr->PreferredType()->IsObjectType() &&
             objExpr->PreferredType()->AsObjectType()->IsPartial()) {
@@ -178,11 +178,11 @@ static void SetInstanceArguments(ArenaVector<ir::Statement *> &statements, Arena
     instance->SetArguments(std::move(ctorArguments));
 }
 
-static void GenerateArgsForAnonymousClassType(const checker::ObjectType *classType, const bool &isAnonymous,
+static void GenerateArgsForAnonymousClassType(checker::Checker *checker, const checker::ObjectType *classType, const bool &isAnonymous,
                                               std::map<util::StringView, ir::Expression *> &ctorArgumentsMap)
 {
     if (isAnonymous) {
-        checker::Signature *sig = classType->ConstructSignatures().front();
+        checker::Signature *sig = classType->ConstructSignatures(checker).front();
         for (auto param : sig->Params()) {
             ES2PANDA_ASSERT(param->Declaration() != nullptr);
             ctorArgumentsMap.emplace(param->Declaration()->Name(), nullptr);
@@ -215,7 +215,7 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
     bool isAnonymous = IsAnonymousClassType(classType);
 
     std::map<util::StringView, ir::Expression *> ctorArgumentsMap;
-    GenerateArgsForAnonymousClassType(classType, isAnonymous, ctorArgumentsMap);
+    GenerateArgsForAnonymousClassType(ctx->GetChecker(), classType, isAnonymous, ctorArgumentsMap);
 
     for (auto *propExpr : objExpr->Properties()) {
         //  Skip possibly invalid properties:

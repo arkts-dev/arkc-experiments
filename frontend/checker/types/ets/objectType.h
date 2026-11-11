@@ -27,6 +27,7 @@
 namespace ark::es2panda::checker {
 class Checker;
 class DeclarationTypeContext;
+class GlobalTypeContext;
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
 
 inline constexpr auto *PARTIAL_CLASS_PREFIX = "%%partial-";
@@ -82,55 +83,44 @@ public:
         enclosingType_ = enclosingType;
     }
 
-    void SetRelation(TypeRelation *relation)
+    PropertyMap &InstanceMethods(Checker *checker) const
     {
-        ES2PANDA_ASSERT(relation);
-        relation_ = relation;
-    }
-
-    TypeRelation *GetRelation() const
-    {
-        return relation_;
-    }
-
-    PropertyMap &InstanceMethods() const
-    {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(PropertyType::INSTANCE_METHOD);
         return *properties_[static_cast<size_t>(PropertyType::INSTANCE_METHOD)];
     }
 
-    PropertyMap &InstanceFields() const
+    PropertyMap &InstanceFields(Checker *checker) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(PropertyType::INSTANCE_FIELD);
         return *properties_[static_cast<size_t>(PropertyType::INSTANCE_FIELD)];
     }
 
-    PropertyMap &InstanceDecls() const
+    PropertyMap &InstanceDecls(Checker *checker) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(PropertyType::INSTANCE_DECL);
         return *properties_[static_cast<size_t>(PropertyType::INSTANCE_DECL)];
     }
 
-    PropertyMap &StaticMethods() const
+    PropertyMap &StaticMethods(Checker *checker) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(PropertyType::STATIC_METHOD);
         return *properties_[static_cast<size_t>(PropertyType::STATIC_METHOD)];
     }
 
-    PropertyMap &StaticFields() const
+    PropertyMap &StaticFields(Checker *checker) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(PropertyType::STATIC_FIELD);
         return *properties_[static_cast<size_t>(PropertyType::STATIC_FIELD)];
     }
 
-    PropertyMap &StaticDecls() const
+    PropertyMap &StaticDecls(Checker *checker) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(PropertyType::STATIC_DECL);
         return *properties_[static_cast<size_t>(PropertyType::STATIC_DECL)];
     }
@@ -140,15 +130,15 @@ public:
         return typeArguments_;
     }
 
-    const ArenaVector<Signature *> &ConstructSignatures() const
+    const ArenaVector<Signature *> &ConstructSignatures(Checker *checker) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         return constructSignatures_;
     }
 
-    ArenaVector<Signature *> &ConstructSignatures()
+    ArenaVector<Signature *> &ConstructSignatures(Checker *checker)
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         return constructSignatures_;
     }
 
@@ -238,9 +228,9 @@ public:
         return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE;
     }
 
-    bool IsPropertyInherited(const varbinder::Variable *var);
+    bool IsPropertyInherited(Checker *checker, const varbinder::Variable *var);
 
-    bool IsPropertyOfAscendant(const varbinder::Variable *var) const;
+    bool IsPropertyOfAscendant(Checker *checker, const varbinder::Variable *var) const;
 
     bool IsSignatureInherited(Signature *signature);
 
@@ -283,7 +273,7 @@ public:
         return superType_ != nullptr && superType_->IsObjectType() && superType_->HasObjectFlag(ObjectFlags::STRING);
     }
 
-    FunctionType *GetFunctionalInterfaceInvokeType() const;
+    FunctionType *GetFunctionalInterfaceInvokeType(Checker *checker) const;
 
     ObjectFlags BuiltInKind() const
     {
@@ -311,9 +301,9 @@ public:
     void InsertTypeInstantiation(Checker *checker, std::string &hash, ObjectType *value);
 
     template <PropertyType TYPE>
-    varbinder::LocalVariable *GetOwnProperty(const util::StringView name) const
+    varbinder::LocalVariable *GetOwnProperty(Checker *checker, const util::StringView name) const
     {
-        EnsurePropertiesInstantiated();
+        EnsurePropertiesInstantiated(checker);
         EnsurePropertyMapInitialized(TYPE);
         auto found = properties_[static_cast<size_t>(TYPE)]->find(name);
         if (found != properties_[static_cast<size_t>(TYPE)]->end()) {
@@ -361,35 +351,35 @@ public:
     {
         return name_.StartsWith(PARTIAL_CLASS_PREFIX);
     }
-    std::vector<const varbinder::LocalVariable *> ForeignProperties() const;
-    varbinder::LocalVariable *GetProperty(util::StringView name, PropertySearchFlags flags) const;
-    std::vector<varbinder::LocalVariable *> GetAllProperties() const;
-    void ForEachAllOwnProperties(const PropertyTraverser &cb) const;
-    void ForEachAllNonOwnProperties(const PropertyTraverser &cb) const;
+    std::vector<const varbinder::LocalVariable *> ForeignProperties(Checker *checker) const;
+    varbinder::LocalVariable *GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
+    std::vector<varbinder::LocalVariable *> GetAllProperties(Checker *checker) const;
+    void ForEachAllOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
+    void ForEachAllNonOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
     varbinder::LocalVariable *CopyProperty(varbinder::LocalVariable *prop, ArenaAllocator *allocator,
                                            TypeRelation *relation, GlobalTypesHolder *globalTypes);
-    std::vector<varbinder::LocalVariable *> Methods() const;
-    std::vector<varbinder::LocalVariable *> Fields() const;
-    std::vector<varbinder::LocalVariable *> Overloads() const;
-    varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(const util::StringView &name,
+    std::vector<varbinder::LocalVariable *> Methods(Checker *checker) const;
+    std::vector<varbinder::LocalVariable *> Fields(Checker *checker) const;
+    std::vector<varbinder::LocalVariable *> Overloads(Checker *checker) const;
+    varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
                                                                    PropertySearchFlags flags) const;
-    varbinder::LocalVariable *CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
+    varbinder::LocalVariable *CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature *> &signatures,
                                                                 const util::StringView &name,
                                                                 PropertySearchFlags flags) const;
     void AddSignatureFromFunction(std::vector<Signature *> &signatures, PropertySearchFlags flags, Checker *checker,
                                   varbinder::LocalVariable *found) const;
-    void AddSignatureFromOverload(std::vector<Signature *> &signatures, PropertySearchFlags flags,
+    void AddSignatureFromOverload(Checker *checker, std::vector<Signature *> &signatures, PropertySearchFlags flags,
                                   varbinder::LocalVariable *found) const;
-    void CollectSignaturesFromOverloadDeclaration(std::vector<Signature *> &signatures, PropertySearchFlags flags,
+    void CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature *> &signatures, PropertySearchFlags flags,
                                                   varbinder::LocalVariable *overloadVar, bool skipSameNameItem) const;
-    void CollectInheritedOverloadSignatures(std::vector<Signature *> &signatures, const util::StringView &name,
+    void CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature *> &signatures, const util::StringView &name,
                                             PropertySearchFlags flags,
                                             const std::vector<varbinder::LocalVariable *> &overloadVars) const;
     void AddSignatureFromConstructor(std::vector<Signature *> &signatures, varbinder::LocalVariable *found) const;
     bool ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
                                     TypeRelation *relation) const;
     bool CheckIdenticalFlags(ObjectType *other) const;
-    void IterateProperties(const PropertyTraverser &cb) const;
+    void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
@@ -441,7 +431,7 @@ public:
     }
 
 protected:
-    virtual FunctionType *CreateMethodTypeForProp(util::StringView name) const;
+    virtual FunctionType *CreateMethodTypeForProp(Checker *checker, util::StringView name) const;
 
 private:
     template <size_t... IS>
@@ -459,16 +449,20 @@ private:
           flags_(std::get<ObjectFlags>(info)),
           typeArguments_(allocator->Adapter()),
           transitiveSupertypes_(nullptr),
-          relation_(std::get<TypeRelation *>(info)),
+          types_(TypeContextForRelation(std::get<TypeRelation *>(info))),
           constructSignatures_(allocator->Adapter()),
           properties_ {}  // NOLINT(modernize-use-default-member-init)
     {
     }
 
     friend class DeclarationTypeContext;
+    static GlobalTypeContext *TypeContextForRelation(TypeRelation *relation);
+    Checker *DeclarationChecker(Checker *request) const;
+    void SetTypeContext(TypeRelation *relation);
+
 
     /* Properties and construct signatures are instantiated lazily. */
-    void EnsurePropertiesInstantiated() const;
+    void EnsurePropertiesInstantiated(Checker *checker) const;
     void EnsurePropertyMapInitialized(PropertyType type) const
     {
         auto index = static_cast<size_t>(type);
@@ -503,13 +497,13 @@ private:
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
     void IsGenericSupertypeOf(TypeRelation *relation, ObjectType *source);
 
-    varbinder::LocalVariable *SearchFieldsDecls(util::StringView name, PropertySearchFlags flags) const;
-    void CollectInheritedOverloadDecls(std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
+    varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
+    void CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
                                        PropertySearchFlags flags) const;
-    varbinder::LocalVariable *SearchInterfacesProperty(util::StringView name, PropertySearchFlags flags) const;
-    varbinder::LocalVariable *SearchMethods(util::StringView name, PropertySearchFlags flags) const;
-    varbinder::LocalVariable *SearchOwnMethod(util::StringView name, PropertySearchFlags flags) const;
-    void CollectPrecedingMethodsBeforeOverloadDecl(std::vector<Signature *> &signatures, util::StringView name,
+    varbinder::LocalVariable *SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
+    varbinder::LocalVariable *SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
+    varbinder::LocalVariable *SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
+    void CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature *> &signatures, util::StringView name,
                                                    PropertySearchFlags methodFlags,
                                                    PropertySearchFlags declFlags) const;
 
@@ -541,7 +535,7 @@ private:
     mutable EPtr<ArenaSet<ObjectType *>> transitiveSupertypes_;
 
     // for lazy properties instantiation
-    EPtr<TypeRelation> relation_ = nullptr;
+    GlobalTypeContext *types_ = nullptr;
     EPtr<const ArenaSubstitution> effectiveSubstitution_ = nullptr;
     mutable bool propertiesInstantiated_ = false;
     mutable ArenaVector<Signature *> constructSignatures_;

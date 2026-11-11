@@ -105,10 +105,10 @@ std::pair<varbinder::Variable *, const ObjectType *> Checker::FindVariableInClas
     const auto searchFlags = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
                              PropertySearchFlags::SEARCH_IN_INTERFACES |
                              PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *resolved = classType->GetProperty(name, searchFlags);
+    auto *resolved = classType->GetProperty(this, name, searchFlags);
     while (classType->EnclosingType() != nullptr && resolved == nullptr) {
         classType = classType->EnclosingType();
-        resolved = classType->GetProperty(name, searchFlags);
+        resolved = classType->GetProperty(this, name, searchFlags);
     }
 
     return {resolved, classType};
@@ -1020,7 +1020,7 @@ static checker::Type *ResolveGetter(checker::Checker *checker, ir::MemberExpress
                                 PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::IS_GETTER;
     auto objType = expr->ObjType();
     auto searchName = objType->GetReExportAliasValue(expr->Property()->AsIdentifier()->Name());
-    auto *prop = objType->GetProperty(searchName, flags);
+    auto *prop = objType->GetProperty(checker, searchName, flags);
     if (prop == nullptr || prop->TsType() == nullptr ||
         !prop->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
         return nullptr;
@@ -2106,7 +2106,7 @@ static Type *GetIteratorResultElementType(Checker *checker, Signature *signature
         return checker->GlobalTypeError();
     }
 
-    auto *const nextMethod = returnType->AsObjectType()->GetProperty(ir::ITERATOR_INTERFACE_METHOD, searchFlags);
+    auto *const nextMethod = returnType->AsObjectType()->GetProperty(checker, ir::ITERATOR_INTERFACE_METHOD, searchFlags);
     if (nextMethod == nullptr || !nextMethod->HasFlag(varbinder::VariableFlags::METHOD)) {
         if (reportDiagnostics) {
             checker->LogError(diagnostic::ITERATOR_MISSING_NEXT, {}, position);
@@ -2136,7 +2136,7 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
     auto const position = expr != nullptr ? expr->Start() : lexer::SourcePosition {};
     auto const searchFlags = BuildIteratorMethodSearchFlags(sourceType);
 
-    auto *const method = sourceType->GetProperty(compiler::Signatures::ITERATOR_METHOD, searchFlags);
+    auto *const method = sourceType->GetProperty(this, compiler::Signatures::ITERATOR_METHOD, searchFlags);
     if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
         if (reportDiagnostics) {
             LogError(diagnostic::MISSING_ITERATOR_METHOD, {}, position);
@@ -3227,11 +3227,11 @@ ir::MethodDefinition *Checker::GenerateDefaultGetterSetter(ir::ClassProperty *co
     return method;
 }
 
-ir::ClassProperty *GetSuperClassProp(ir::ClassProperty *interfaceProp, ObjectType *classType)
+ir::ClassProperty *GetSuperClassProp(checker::Checker *checker, ir::ClassProperty *interfaceProp, ObjectType *classType)
 {
     auto *const classProp =
         classType
-            ->GetProperty(interfaceProp->Key()->AsIdentifier()->Name(),
+            ->GetProperty(checker, interfaceProp->Key()->AsIdentifier()->Name(),
                           PropertySearchFlags::SEARCH_INSTANCE_FIELD | PropertySearchFlags::SEARCH_IN_BASE)
             ->Declaration()
             ->Node()
@@ -3283,7 +3283,7 @@ void Checker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalP
     originalProp->ClearModifier(ir::ModifierFlags::OVERRIDE);
     auto isSuperClassProp = (originalProp->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U;
 
-    auto *const classProp = isSuperClassProp ? GetSuperClassProp(originalProp, classType) : originalProp;
+    auto *const classProp = isSuperClassProp ? GetSuperClassProp(this, originalProp, classType) : originalProp;
     if (!isSuperClassProp) {
         classType->AddProperty<PropertyType::INSTANCE_FIELD>(classProp->Key()->Variable()->AsLocalVariable());
     }
@@ -3387,9 +3387,9 @@ bool Checker::TryTransformingToStaticInvoke(ir::Identifier *const ident, const T
     PropertySearchFlags searchFlag = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
                                      PropertySearchFlags::SEARCH_STATIC_METHOD;
     auto *instantiateMethod =
-        resolvedType->AsObjectType()->GetProperty(compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
+        resolvedType->AsObjectType()->GetProperty(this, compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
     auto *invokeMethod =
-        resolvedType->AsObjectType()->GetProperty(compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
+        resolvedType->AsObjectType()->GetProperty(this, compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
     if (instantiateMethod != nullptr) {
         propertyName = compiler::Signatures::STATIC_INSTANTIATE_METHOD;
     } else if (invokeMethod != nullptr) {

@@ -289,7 +289,7 @@ void AstCompiler::CompileTupleCreation(const ir::ArrayExpression *tupleInitializ
     CodeGen *etsg = GetCodeGen();
 
     auto const *tupleType = tupleInitializer->TsType()->AsTupleType()->GetWrapperType();
-    etsg->InitObject(tupleInitializer, tupleType->ConstructSignatures().front(), tupleInitializer->Elements());
+    etsg->InitObject(tupleInitializer, tupleType->ConstructSignatures(etsg->Context()->GetChecker()).front(), tupleInitializer->Elements());
     etsg->SetAccumulatorType(tupleType);
 }
 

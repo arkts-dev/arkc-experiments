@@ -228,7 +228,7 @@ checker::Type *TypeReferencePart::HandleInternalTypes(checker::Checker *const ch
         if (name->AsTSQualifiedName()->Left()->Variable() != nullptr &&
             name->AsTSQualifiedName()->Left()->Variable()->TsType() != nullptr &&
             name->AsTSQualifiedName()->Left()->Variable()->TsType()->IsObjectType()) {
-            variable = name->AsTSQualifiedName()->Left()->Variable()->TsType()->AsObjectType()->GetProperty(
+            variable = name->AsTSQualifiedName()->Left()->Variable()->TsType()->AsObjectType()->GetProperty(checker,
                 ident->Name(), checker::PropertySearchFlags::SEARCH_DECL);
         }
     }

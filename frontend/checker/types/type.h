@@ -208,7 +208,7 @@ public:
         return ss;
     }
 
-    bool IsLambdaObject() const;
+    bool IsLambdaObject(Checker *checker) const;
     virtual void ToString(std::stringstream &ss, bool precise) const = 0;
     void ToString(std::stringstream &ss) const;
     [[nodiscard]] std::string ToString() const;

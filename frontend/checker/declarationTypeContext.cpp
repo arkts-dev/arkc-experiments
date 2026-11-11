@@ -82,7 +82,7 @@ void DeclarationTypeContext::ResolveMembersImpl()
 template <typename MapFn>
 void DeclarationTypeContext::CopyPropertyGroup(PropertyType type, MapFn &&mapFn, const Substitution &subst)
 {
-    auto &srcMap = (object_->baseType_->*mapFn)();
+    auto &srcMap = (object_->baseType_->*mapFn)(checker_);
     for (auto const &[_, prop] : srcMap) {
         (void)_;
         auto *copied = CopyPropertyWithTypeArguments(prop, relation_, &subst);
@@ -108,7 +108,7 @@ void DeclarationTypeContext::InstantiateMembers()
                      ? Substitution {}
                      : Checker::ArenaSubstitutionToSubstitution(object_->effectiveSubstitution_);
 
-    for (auto *const it : object_->baseType_->ConstructSignatures()) {
+    for (auto *const it : object_->baseType_->ConstructSignatures(checker_)) {
         auto *newSig = it->Substitute(relation_, &subst);
         object_->constructSignatures_.push_back(newSig);
     }

@@ -1280,7 +1280,7 @@ Type *Checker::GetReadonlyType(Type *type)
     }
 
     if (type->IsObjectType()) {
-        type->AsObjectType()->InstanceFields();
+        type->AsObjectType()->InstanceFields(this);
         auto *clonedType = type->Clone(this)->AsObjectType();
         MakePropertiesReadonly(clonedType);
         return cacheType(clonedType);
@@ -1319,11 +1319,11 @@ void Checker::MakePropertiesReadonly(ObjectType *const classType)
 {
     classType->AddTypeFlag(TypeFlag::READONLY);
 
-    for (auto const &prop : classType->InstanceFields()) {
+    for (auto const &prop : classType->InstanceFields(this)) {
         MakePropertyReadonly<PropertyType::INSTANCE_FIELD>(classType, prop.second);
     }
 
-    for (auto const &prop : classType->StaticFields()) {
+    for (auto const &prop : classType->StaticFields(this)) {
         MakePropertyReadonly<PropertyType::STATIC_FIELD>(classType, prop.second);
     }
 
@@ -1379,7 +1379,7 @@ Type *Checker::HandleRequiredType(Type *typeToBeRequired)
     }
 
     if (typeToBeRequired->IsObjectType()) {
-        typeToBeRequired->AsObjectType()->InstanceFields();  // call to instantiate properties
+        typeToBeRequired->AsObjectType()->InstanceFields(this);  // call to instantiate properties
     }
 
     typeToBeRequired = typeToBeRequired->Clone(this);
@@ -1392,13 +1392,13 @@ Type *Checker::HandleRequiredType(Type *typeToBeRequired)
 void Checker::MakePropertiesNonNullish(ObjectType *const classType)
 {
     classType->AddObjectFlag(ObjectFlags::REQUIRED);
-    classType->InstanceFields();
+    classType->InstanceFields(this);
 
-    for (const auto &[_, propVar] : classType->InstanceFields()) {
+    for (const auto &[_, propVar] : classType->InstanceFields(this)) {
         MakePropertyNonNullish<PropertyType::INSTANCE_FIELD>(classType, propVar);
     }
 
-    for (const auto &[_, propVar] : classType->StaticFields()) {
+    for (const auto &[_, propVar] : classType->StaticFields(this)) {
         MakePropertyNonNullish<PropertyType::STATIC_FIELD>(classType, propVar);
     }
 
@@ -1469,7 +1469,7 @@ void Checker::ValidateObjectLiteralForRequiredType(const ObjectType *const requi
         return;
     }
 
-    for (const auto &[propName, _] : requiredType->InstanceFields()) {
+    for (const auto &[propName, _] : requiredType->InstanceFields(this)) {
         if (!initObjExprContainsField(propName)) {
             LogError(diagnostic::REQUIRED_PROP_MISSING_INIT, {propName, requiredType->Name()}, initObjExpr->Start());
         }

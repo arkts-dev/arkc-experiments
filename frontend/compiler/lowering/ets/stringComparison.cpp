@@ -91,7 +91,7 @@ static void ProcessBinaryExpression(ir::BinaryExpression *expr, public_lib::Cont
     auto *const callee = checker->AllocNode<ir::Identifier>("compareTo", checker->Allocator());
     ES2PANDA_ASSERT(callee != nullptr);
     ES2PANDA_ASSERT(checker->GlobalBuiltinStringType() != nullptr);
-    auto *var = checker->GlobalBuiltinStringType()->GetProperty(callee->AsIdentifier()->Name(),
+    auto *var = checker->GlobalBuiltinStringType()->GetProperty(checker, callee->AsIdentifier()->Name(),
                                                                 checker::PropertySearchFlags::SEARCH_METHOD);
     callee->SetVariable(var);
     accessor = checker->AllocNode<ir::MemberExpression>(expr->Left(), callee, ir::MemberExpressionKind::PROPERTY_ACCESS,

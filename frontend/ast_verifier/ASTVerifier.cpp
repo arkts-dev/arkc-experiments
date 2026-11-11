@@ -21,9 +21,15 @@ namespace ark::es2panda::compiler::ast_verifier {
 using AstToCheck = ArenaMap<ASTVerifier::SourcePath, const ir::AstNode *>;
 
 template <typename Inv>
-auto VerifyNode(Inv *inv, const ir::AstNode *node)
+auto VerifyNode(Inv *inv, const ir::AstNode *node, [[maybe_unused]] checker::Checker *checker)
 {
-    auto [res, action] = (*inv)(node);
+    auto [res, action] = [&]() {
+        if constexpr (Inv::ID == ModifierAccessValid::ID) {
+            return (*inv)(checker, node);
+        } else {
+            return (*inv)(node);
+        }
+    }();
     if (action == CheckAction::SKIP_SUBTREE) {
         LOG_ASTV(DEBUG, Inv::NAME << ": SKIP_SUBTREE");
     }
@@ -46,7 +52,7 @@ struct ASTVerifier::SinglePassVerifier final {
             InvArray<CheckDecision> decisions {};
             InvArray<CheckAction> actions {};
             ((std::tie(decisions[inv.ID], actions[inv.ID]) =
-                  verifier->NeedCheckInvariant(inv) ? VerifyNode(&inv, node)
+                  verifier->NeedCheckInvariant(inv) ? VerifyNode(&inv, node, verifier->context_.GetChecker())
                                                     : CheckResult {CheckDecision::CORRECT, CheckAction::SKIP_SUBTREE}),
              ...);
             // Temporaly disable invariant, the value should be restored after node and its childs are visited:

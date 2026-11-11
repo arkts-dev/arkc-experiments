@@ -30,9 +30,9 @@
 
 namespace ark::es2panda::compiler {
 
-static checker::Signature *ResolveImplicitSuperCtorSig(checker::ObjectType *superType)
+static checker::Signature *ResolveImplicitSuperCtorSig(checker::Checker *checker, checker::ObjectType *superType)
 {
-    const auto &superTypeCtorSigs = superType->ConstructSignatures();
+    const auto &superTypeCtorSigs = superType->ConstructSignatures(checker);
     auto anyZeroMinArg = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
                                       [](const checker::Signature *sig) { return sig->MinArgCount() == 0; });
     if (anyZeroMinArg == superTypeCtorSigs.end()) {
@@ -118,7 +118,7 @@ static void ProcessConstructor(public_lib::Context *ctx, ir::ScriptFunction *fun
         return;
     }
 
-    auto *superCtorSig = ResolveImplicitSuperCtorSig(superType);
+    auto *superCtorSig = ResolveImplicitSuperCtorSig(ctx->GetChecker(), superType);
     if (superCtorSig == nullptr) {
         return;
     }

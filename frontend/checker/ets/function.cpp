@@ -1409,13 +1409,13 @@ static void EnsureValidCurlyBrace(Checker *checker, ir::CallExpression *callExpr
 Signature *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
-    auto *var = type->GetProperty(compiler::Signatures::CONSTRUCTOR_NAME, PropertySearchFlags::SEARCH_STATIC_METHOD);
+    auto *var = type->GetProperty(this, compiler::Signatures::CONSTRUCTOR_NAME, PropertySearchFlags::SEARCH_STATIC_METHOD);
     Signature *sig = nullptr;
     if (var != nullptr && var->TsType()->IsFunctionType()) {
         sig = MatchOrderSignatures(var->TsType()->AsFunctionType()->CallSignatures(), arguments, expr,
                                    TypeRelationFlag::NONE, "construct");
     } else {
-        sig = MatchOrderSignatures(type->ConstructSignatures(), arguments, expr, TypeRelationFlag::NONE, "construct");
+        sig = MatchOrderSignatures(type->ConstructSignatures(this), arguments, expr, TypeRelationFlag::NONE, "construct");
     }
     return sig;
 }
@@ -1958,7 +1958,7 @@ static bool CheckOverride(Checker *checker, Signature *signature, ObjectType *si
 {
     PropertySearchFlags flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *target = site->GetProperty(signature->Function()->Id()->Name(), flags);
+    auto *target = site->GetProperty(checker, signature->Function()->Id()->Name(), flags);
     bool isOverridingAnySignature = false;
 
     if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
@@ -2021,7 +2021,7 @@ static bool HasMultipleOverridesOfSameSuperInterfaceMethod(Checker *const checke
 {
     PropertySearchFlags const flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *const target = interface->GetProperty(first->Function()->Id()->Name(), flags);
+    auto *const target = interface->GetProperty(checker, first->Function()->Id()->Name(), flags);
     if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
         for (auto *const superInterface : interface->Interfaces()) {
             if (HasMultipleOverridesOfSameSuperInterfaceMethod(checker, superInterface, first, second,
@@ -2104,7 +2104,7 @@ static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature *c
 
     PropertySearchFlags const flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *const target = owner->GetProperty(signature->Function()->Id()->Name(), flags);
+    auto *const target = owner->GetProperty(checker, signature->Function()->Id()->Name(), flags);
     if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
         return false;
     }

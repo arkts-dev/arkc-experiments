@@ -61,7 +61,7 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
         return call;
     }
 
-    auto *staticMethodVar = calleeObjType->AsObjectType()->GetProperty(
+    auto *staticMethodVar = calleeObjType->AsObjectType()->GetProperty(ctx->GetChecker(),
         calleePropId->Name(), checker::PropertySearchFlags::SEARCH_STATIC_METHOD);
     if (staticMethodVar == nullptr) {
         return call;

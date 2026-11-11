@@ -313,7 +313,7 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
         copyIfaceMethod->Function()->SetSignature(ifaceMethod->Function()->Signature());
 
         if (currentType != nullptr) {
-            auto prop = currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ifaceMethod->Id()->Name());
+            auto prop = currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ctx->GetChecker(), ifaceMethod->Id()->Name());
             auto funcType = (prop != nullptr) ? prop->TsType() : nullptr;
             if (funcType != nullptr) {
                 ES2PANDA_ASSERT(funcType->IsFunctionType() && (funcType->AsFunctionType()->FindGetter() != nullptr ||
@@ -765,12 +765,12 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
     return classType->IsObjectType() ? classType : checker->GlobalTypeError();
 }
 
-static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSignature(checker::ObjectType *targetType,
+static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSignature(checker::Checker *checker, checker::ObjectType *targetType,
                                                                                      util::StringView name)
 {
     if (targetType != nullptr) {
         varbinder::LocalVariable *lv =
-            targetType->GetProperty(name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
+            targetType->GetProperty(checker, name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
                                               checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                               checker::PropertySearchFlags::SEARCH_INSTANCE_DECL |
                                               checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
@@ -842,7 +842,7 @@ static void CheckInterface(checker::TypeRelation *relation, ir::TSInterfaceDecla
 
         auto *methodDef = node->AsMethodDefinition();
         auto *objType = objectExpr->TsType()->AsObjectType();
-        auto signatures = GetInterfaceGenericSignature(objType, methodDef->Key()->AsIdentifier()->Name());
+        auto signatures = GetInterfaceGenericSignature(relation->GetChecker(), objType, methodDef->Key()->AsIdentifier()->Name());
         for (auto *sig : signatures) {
             if (!methodDef->Function()->IsGetterOrSetter()) {
                 checkOverriding(methodDef, sig);
@@ -1004,9 +1004,9 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
     objExpr->SetTsType(resultType);
 }
 
-static bool CheckAbstractClassShouldGenerateAnonClass(ir::ClassDefinition *classDef)
+static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)
 {
-    auto constructorSigs = classDef->TsType()->AsObjectType()->ConstructSignatures();
+    auto constructorSigs = classDef->TsType()->AsObjectType()->ConstructSignatures(checker);
     if (auto res = std::find_if(constructorSigs.cbegin(), constructorSigs.cend(),
                                 [](checker::Signature *sig) -> bool { return sig->MinArgCount() == 0; });
         res == constructorSigs.cend()) {
@@ -1046,7 +1046,7 @@ static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
         } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
                    ast->AsClassDefinition()->IsAbstract() &&
                    isRequired(ast->AsClassDefinition()->TsType()->AsObjectType()) &&
-                   CheckAbstractClassShouldGenerateAnonClass(ast->AsClassDefinition())) {
+                   CheckAbstractClassShouldGenerateAnonClass(ctx->GetChecker(), ast->AsClassDefinition())) {
             GenerateAnonClassFromAbstractClass(ctx, ast->AsClassDefinition(), ast);
         }
     });

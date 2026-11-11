@@ -78,7 +78,7 @@ static const ArenaVector<ir::AnnotationUsage *> *GetAnnotations(ir::AstNode cons
     return nullptr;
 }
 
-static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(ir::AnnotationUsage const *anno)
+static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(checker::Checker *checker, ir::AnnotationUsage const *anno)
 {
     auto *baseName = anno->GetBaseName();
     if (baseName == nullptr) {
@@ -108,7 +108,7 @@ static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(ir::Annotat
         }
 
         baseVar =
-            leftVar->TsType()->AsObjectType()->GetProperty(baseName->Name(), checker::PropertySearchFlags::SEARCH_DECL);
+            leftVar->TsType()->AsObjectType()->GetProperty(checker, baseName->Name(), checker::PropertySearchFlags::SEARCH_DECL);
         if (baseVar == nullptr) {
             return nullptr;
         }
@@ -140,7 +140,7 @@ static void CollectModulesFromValue(ir::Expression const *value, std::vector<std
     }
 }
 
-static std::optional<RestrictionInfo> ParseRestrictionInfo(ir::AnnotationDeclaration const *declNode)
+static std::optional<RestrictionInfo> ParseRestrictionInfo(checker::Checker *checker, ir::AnnotationDeclaration const *declNode)
 {
     auto const *annotations = GetAnnotations(declNode);
     if (annotations == nullptr) {
@@ -148,7 +148,7 @@ static std::optional<RestrictionInfo> ParseRestrictionInfo(ir::AnnotationDeclara
     }
 
     for (auto *anno : *annotations) {
-        auto *restrictionDecl = ResolveAnnotationDeclaration(anno);
+        auto *restrictionDecl = ResolveAnnotationDeclaration(checker, anno);
         if (!IsAccessRestrictionAnnotation(restrictionDecl)) {
             continue;
         }
@@ -174,16 +174,16 @@ static std::optional<RestrictionInfo> ParseRestrictionInfo(ir::AnnotationDeclara
     return std::nullopt;
 }
 
-static RestrictionInfo const *GetRestrictionInfo(ir::AnnotationDeclaration const *annoDecl, RestrictionCache &cache)
+static RestrictionInfo const *GetRestrictionInfo(checker::Checker *checker, ir::AnnotationDeclaration const *annoDecl, RestrictionCache &cache)
 {
     auto const [it, inserted] = cache.emplace(annoDecl, std::nullopt);
     if (inserted) {
-        it->second = ParseRestrictionInfo(annoDecl);
+        it->second = ParseRestrictionInfo(checker, annoDecl);
     }
     return it->second.has_value() ? &it->second.value() : nullptr;
 }
 
-static RestrictionInfo const *GetRestrictionInfo(ir::AstNode const *declNode, RestrictionCache &cache)
+static RestrictionInfo const *GetRestrictionInfo(checker::Checker *checker, ir::AstNode const *declNode, RestrictionCache &cache)
 {
     auto const *annotations = GetAnnotations(declNode);
     if (annotations == nullptr) {
@@ -191,12 +191,12 @@ static RestrictionInfo const *GetRestrictionInfo(ir::AstNode const *declNode, Re
     }
 
     for (auto *anno : *annotations) {
-        auto *annoDecl = ResolveAnnotationDeclaration(anno);
+        auto *annoDecl = ResolveAnnotationDeclaration(checker, anno);
         if (annoDecl == nullptr) {
             continue;
         }
 
-        auto *info = GetRestrictionInfo(annoDecl, cache);
+        auto *info = GetRestrictionInfo(checker, annoDecl, cache);
         if (info != nullptr) {
             return info;
         }
@@ -211,10 +211,10 @@ static bool IsAccessibleFromModule(RestrictionInfo const &info, std::string_view
                        [moduleName](std::string const &prefix) { return NamespaceIsPrefixedWith(moduleName, prefix); });
 }
 
-static RestrictionInfo const *GetAppliedRestriction(ir::AstNode const *declNode, ir::AstNode const *useSite,
+static RestrictionInfo const *GetAppliedRestriction(checker::Checker *checker, ir::AstNode const *declNode, ir::AstNode const *useSite,
                                                     std::string_view moduleName, RestrictionCache &cache)
 {
-    auto *info = GetRestrictionInfo(declNode, cache);
+    auto *info = GetRestrictionInfo(checker, declNode, cache);
     if (info == nullptr) {
         return nullptr;
     }
@@ -328,8 +328,8 @@ static void CheckTypeReference(checker::Checker *checker, std::string_view modul
     }
 
     if (node->Parent()->IsAnnotationUsage()) {
-        auto *declNode = ResolveAnnotationDeclaration(node->Parent()->AsAnnotationUsage());
-        auto *info = declNode != nullptr ? GetAppliedRestriction(declNode, node, moduleName, cache) : nullptr;
+        auto *declNode = ResolveAnnotationDeclaration(checker, node->Parent()->AsAnnotationUsage());
+        auto *info = declNode != nullptr ? GetAppliedRestriction(checker, declNode, node, moduleName, cache) : nullptr;
         if (info != nullptr) {
             LogRestrictedUse(checker, node, declNode, *info);
         }
@@ -338,7 +338,7 @@ static void CheckTypeReference(checker::Checker *checker, std::string_view modul
 
     if (type->IsObjectType()) {
         auto *declNode = type->AsObjectType()->GetDeclNode();
-        auto *info = declNode != nullptr ? GetAppliedRestriction(declNode, node, moduleName, cache) : nullptr;
+        auto *info = declNode != nullptr ? GetAppliedRestriction(checker, declNode, node, moduleName, cache) : nullptr;
         if (info != nullptr) {
             LogRestrictedUse(checker, node, declNode, *info);
         }
@@ -361,7 +361,7 @@ static void CheckResolvedVariable(checker::Checker *checker, std::string_view mo
     }
 
     auto *declNode = var->Declaration()->Node();
-    auto *info = declNode != nullptr ? GetAppliedRestriction(declNode, useSite, moduleName, cache) : nullptr;
+    auto *info = declNode != nullptr ? GetAppliedRestriction(checker, declNode, useSite, moduleName, cache) : nullptr;
     if (info != nullptr) {
         LogRestrictedUse(checker, useSite, declNode, *info);
     }
@@ -375,7 +375,7 @@ static void CheckResolvedSignature(checker::Checker *checker, std::string_view m
     }
 
     auto *funcDecl = signature->Function();
-    auto *info = GetAppliedRestriction(funcDecl, useSite, moduleName, cache);
+    auto *info = GetAppliedRestriction(checker, funcDecl, useSite, moduleName, cache);
     if (info != nullptr) {
         LogRestrictedUse(checker, useSite, funcDecl, *info);
     }

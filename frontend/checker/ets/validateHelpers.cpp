@@ -51,7 +51,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
         if ((Relation()->IsIdenticalTo(Context().ContainingClass(), propDeclaringObjType) ||
              Relation()->IsIdenticalTo(Context().ContainingClass()->GetOriginalBaseType(),
                                        propDeclaringObjType->GetOriginalBaseType())) &&
-            (propDeclaringObjType->IsPropertyInherited(var) || obj->IsPropertyInherited(var))) {
+            (propDeclaringObjType->IsPropertyInherited(this, var) || obj->IsPropertyInherited(this, var))) {
             return;
         }
 
@@ -59,7 +59,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
                                                                checker::TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
         if (var->HasFlag(varbinder::VariableFlags::PROTECTED) &&
             Relation()->IsSupertypeOf(propDeclaringObjType, Context().ContainingClass()) &&
-            obj->IsPropertyInherited(var)) {
+            obj->IsPropertyInherited(this, var)) {
             return;
         }
 

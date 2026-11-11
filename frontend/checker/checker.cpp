@@ -141,6 +141,17 @@ varbinder::Binder *Checker::Binder() const
     return varbinder_;
 }
 
+Checker *Checker::ForTypeContext(GlobalTypeContext *types)
+{
+    if (&types_ == types) {
+        return this;
+    }
+    ES2PANDA_ASSERT(varbinder_ != nullptr && varbinder_->GetContext() != nullptr);
+    auto *origin = varbinder_->GetContext()->FindCheckerForTypes(types);
+    ES2PANDA_ASSERT(origin != nullptr);
+    return origin;
+}
+
 Checker *Checker::CurrentChecker()
 {
     auto *compilation = varbinder_ != nullptr ? varbinder_->GetContext() : nullptr;

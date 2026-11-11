@@ -245,9 +245,32 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
         query.ResolveMembers();
     }
     ASSERT_TRUE(representation.IsPropertiesInstantiated());
-    auto *field = representation.GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(util::StringView("value"));
+    auto *field = representation.GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(Checker(), util::StringView("value"));
     ASSERT_NE(field, nullptr);
     EXPECT_TRUE(field->TsType()->IsIntType());
+}
+
+TEST_F(GlobalObjectTypeTest, LazyObjectQueryOutlivesCreatingOperation)
+{
+    InitializeChecker("_.ets", "class A { value: int = 1; }\n");
+    auto *source = FindClassType(Checker()->Binder(), "A")->AsObjectType();
+    checker::GlobalTypeContext types(Allocator());
+    util::DiagnosticEngine diagnostics;
+    checker::ObjectType *representation = nullptr;
+    {
+        checker::Checker producer(types, diagnostics);
+        representation = Allocator()->New<checker::ObjectType>(
+            Allocator(), source->Name(), source->AssemblerName(),
+            std::make_tuple(source->GetDeclNode(), source->GetObjectFlags(), producer.Relation()));
+    }
+    checker::Checker consumer(types, diagnostics);
+    consumer.Initialize(Checker()->Binder());
+    ASSERT_FALSE(representation->IsPropertiesInstantiated());
+    auto *field = representation->GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(
+        &consumer, util::StringView("value"));
+    ASSERT_NE(field, nullptr);
+    EXPECT_TRUE(field->TsType()->IsIntType());
+    EXPECT_TRUE(representation->IsPropertiesInstantiated());
 }
 
 }  // namespace ark::es2panda

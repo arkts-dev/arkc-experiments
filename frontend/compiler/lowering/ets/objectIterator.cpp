@@ -111,9 +111,9 @@ checker::Type *FindInstantiatedTypeParamFromIterator(checker::ObjectType *itor)
     return nullptr;
 }
 
-static checker::ObjectType *GetIteratorMethodReturnType(const checker::ObjectType *type)
+static checker::ObjectType *GetIteratorMethodReturnType(checker::Checker *checker, const checker::ObjectType *type)
 {
-    auto *const itor = type->GetProperty(compiler::Signatures::ITERATOR_METHOD,
+    auto *const itor = type->GetProperty(checker, compiler::Signatures::ITERATOR_METHOD,
                                          checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES |
                                              checker::PropertySearchFlags::SEARCH_IN_BASE);
@@ -142,7 +142,7 @@ static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::Checker *
         }
 
         if (constituentType->IsObjectType()) {
-            auto *const methodReturnType = GetIteratorMethodReturnType(constituentType->AsObjectType());
+            auto *const methodReturnType = GetIteratorMethodReturnType(checker, constituentType->AsObjectType());
             auto *const iterValueType = FindInstantiatedTypeParamFromIterator(methodReturnType);
             iteratorTypes.emplace_back(iterValueType);
         }
@@ -156,7 +156,7 @@ static checker::Type *ResolveIteratorValueType(checker::Checker *checker, checke
         return nullptr;
     }
     if (exprType->IsObjectType()) {
-        auto *const methodReturnType = GetIteratorMethodReturnType(exprType->AsObjectType());
+        auto *const methodReturnType = GetIteratorMethodReturnType(checker, exprType->AsObjectType());
         return FindInstantiatedTypeParamFromIterator(methodReturnType);
     }
     if (exprType->IsUnionType()) {

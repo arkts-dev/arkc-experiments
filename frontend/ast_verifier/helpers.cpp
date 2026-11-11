@@ -188,7 +188,7 @@ bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNod
     return true;
 }
 
-bool ValidatePropertyAccessForClass(const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
+bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
                                     const ir::AstNode *propVarDeclNodeParent, const varbinder::LocalVariable *propVar)
 {
     // Check if the variable is used where it is declared
@@ -202,19 +202,19 @@ bool ValidatePropertyAccessForClass(const ir::AstNode *ast, const ir::AstNode *p
         auto *classDefinitionType = GetClassDefinitionType(ast);
         if (classDefinitionType != nullptr && classDefinitionType->IsObjectType()) {
             auto *classObjectType = classDefinitionType->AsObjectType();
-            return classObjectType->IsPropertyOfAscendant(propVar);
+            return classObjectType->IsPropertyOfAscendant(checker, propVar);
         }
         auto *interfaceDefType = GetTSInterfaceDeclarationType(ast);
         if (interfaceDefType != nullptr && interfaceDefType->IsObjectType()) {
             auto *interfaceObjectType = interfaceDefType->AsObjectType();
-            return interfaceObjectType->IsPropertyOfAscendant(propVar);
+            return interfaceObjectType->IsPropertyOfAscendant(checker, propVar);
         }
         return false;
     }
     return true;
 }
 
-bool ValidateVariableAccess(const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast)
+bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast)
 {
     const auto *propVarDecl = propVar->Declaration();
     if (propVarDecl == nullptr) {
@@ -258,7 +258,7 @@ bool ValidateVariableAccess(const varbinder::LocalVariable *propVar, const ir::M
     }
     if ((propVarDeclNodeParent->IsClassDefinition() && objTypeDeclNode->IsClassDefinition()) ||
         (propVarDeclNodeParent->IsTSInterfaceDeclaration() && objTypeDeclNode->IsTSInterfaceDeclaration())) {
-        return ValidatePropertyAccessForClass(ast, propVarDeclNode, propVarDeclNodeParent, propVar);
+        return ValidatePropertyAccessForClass(checker, ast, propVarDeclNode, propVarDeclNodeParent, propVar);
     }
     return false;
 }

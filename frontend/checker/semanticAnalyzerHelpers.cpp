@@ -119,7 +119,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
     const auto methodName = extensionFunc->Id()->Name();
 
     // check if there are class and interfaces' instance fields with the same name as extensions.
-    auto *const fieldVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(methodName);
+    auto *const fieldVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(checker, methodName);
     if (fieldVariable != nullptr) {
         checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_FIELD, {methodName, objType->Name()},
                           extensionFunc->Body()->Start());
@@ -127,7 +127,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
     }
 
     // check if there are class and interfaces' instance methods with the same name as extensions.
-    auto *const methodVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(methodName);
+    auto *const methodVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(checker, methodName);
     if (methodVariable == nullptr || methodVariable->TsType()->IsTypeError()) {
         return;
     }
@@ -416,7 +416,7 @@ checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, ch
     // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
     // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
     // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
-    auto &signatures = expr->IsConstructorCall() ? functionType->AsObjectType()->ConstructSignatures()
+    auto &signatures = expr->IsConstructorCall() ? functionType->AsObjectType()->ConstructSignatures(checker)
                                                  : functionType->AsFunctionType()->CallSignaturesOfMethodOrArrow();
     if (expr->Callee()->IsMemberExpression()) {
         // when handle extension function as MethodCall, we temporarily transfer the expr node from `a.foo(...)` to

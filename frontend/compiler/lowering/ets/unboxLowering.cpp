@@ -441,7 +441,7 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods()[methodId->Name()];
+    auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods(uctx->checker)[methodId->Name()];
     methodId->SetVariable(methodVar);
 
     /* Ensure that calleeMethod's signature is updated to return an unboxed value */
@@ -479,7 +479,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedExprType->StaticMethods()[name];
+    auto *methodVar = &*boxedExprType->StaticMethods(uctx->checker)[name];
     memberExpr->Property()->SetVariable(methodVar);
 
     /* Ensure that calleeMethod's signature is updated to accept an unboxed value */
@@ -540,7 +540,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(args));
     constrCall->SetParent(parent);
 
-    auto &constructSignatures = boxedType->AsObjectType()->ConstructSignatures();
+    auto &constructSignatures = boxedType->AsObjectType()->ConstructSignatures(uctx->checker);
     checker::Signature *signature = nullptr;
     for (auto *sig : constructSignatures) {
         if (sig->Params().size() == 1 && sig->Params()[0]->TsType() == unboxedType) {
@@ -1211,7 +1211,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
             util::StringView methodName = propType->Variable()->Declaration()->Name();
             auto *objType = expr->AsMemberExpression()->Object()->TsType()->AsObjectType();
-            auto *var = objType->GetProperty(methodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+            auto *var = objType->GetProperty(uctx_->checker, methodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                                              checker::PropertySearchFlags::SEARCH_IN_BASE |
                                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
             if (var == nullptr) {
@@ -1559,7 +1559,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 //  Extracted just to avoid large depth of method 'SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)'.
 static void HandleInstanceMethodsDeclaration(checker::Type *tp, UnboxContext *uctx)
 {
-    for (auto [_, var] : tp->AsObjectType()->InstanceMethods()) {
+    for (auto [_, var] : tp->AsObjectType()->InstanceMethods(uctx->checker)) {
         auto *nd = var->Declaration()->Node();
         HandleDeclarationNode(uctx, nd);
         if (nd->IsMethodDefinition()) {
@@ -1573,7 +1573,7 @@ static void HandleInstanceMethodsDeclaration(checker::Type *tp, UnboxContext *uc
 //  Extracted just to avoid large depth of method 'SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)'.
 static void HandleStaticMethodDeclaration(checker::Type *tp, UnboxContext *uctx)
 {
-    for (auto [_, var] : tp->AsObjectType()->StaticMethods()) {
+    for (auto [_, var] : tp->AsObjectType()->StaticMethods(uctx->checker)) {
         auto *nd = var->Declaration()->Node();
         HandleDeclarationNode(uctx, nd);
         if (nd->IsMethodDefinition()) {
@@ -1589,11 +1589,11 @@ static void HandleStaticMethodDeclaration(checker::Type *tp, UnboxContext *uctx)
 static void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
 {
     auto *checker = uctx->checker;
-    auto setUpType = [uctx](checker::Type *tp) {
+    auto setUpType = [uctx, checker](checker::Type *tp) {
         if (tp == nullptr || !tp->IsObjectType()) {
             return;
         }
-        for (auto *sig : tp->AsObjectType()->ConstructSignatures()) {
+        for (auto *sig : tp->AsObjectType()->ConstructSignatures(checker)) {
             HandleDeclarationNode(uctx, sig->Function());
         }
         HandleInstanceMethodsDeclaration(tp, uctx);

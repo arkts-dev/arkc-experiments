@@ -28,15 +28,11 @@ public:
     UnionNormalizationTest()
         : allocator_(EHeap::NewAllocator()),
           publicContext_ {std::make_unique<public_lib::Context>()},
-          phaseManager_ {Allocator()},
           checker_ {Allocator(), diagnosticEngine_}
     {
     }
 
-    ~UnionNormalizationTest() override
-    {
-        delete publicContext_->phaseManager;
-    }
+    ~UnionNormalizationTest() override = default;
 
     static void SetUpTestCase()
     {
@@ -108,6 +104,8 @@ public:
         auto parser = Parser(publicContext_.get(), static_cast<parser::ParserStatus>(unit.rawParserStatus));
         publicContext_->parser = &parser;
 
+        phaseManager_ = std::make_unique<compiler::PhaseManager>(publicContext_.get(), allocator_.get());
+        publicContext_->phaseManager = phaseManager_.get();
         publicContext_->PushChecker(checker);
         auto analyzer = Analyzer(checker);
         checker->SetAnalyzer(&analyzer);
@@ -117,8 +115,6 @@ public:
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
         parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
-        auto phaseManager = new compiler::PhaseManager(publicContext_.get(), allocator_.get());
-        publicContext_->phaseManager = phaseManager;
 
         parser.ParseGlobal();
         while (auto phase = publicContext_->phaseManager->NextPhase()) {
@@ -164,7 +160,7 @@ private:
     ark::es2panda::EHeap::Scope eheapScope_;
     std::unique_ptr<ArenaAllocator> allocator_;
     std::unique_ptr<public_lib::Context> publicContext_;
-    ark::es2panda::compiler::PhaseManager phaseManager_;
+    std::unique_ptr<compiler::PhaseManager> phaseManager_;
     util::DiagnosticEngine diagnosticEngine_;
     checker::Checker checker_;
 };

@@ -229,6 +229,8 @@ public:
     void SetAnalyzer(SemanticAnalyzer *analyzer);
     checker::SemanticAnalyzer *GetAnalyzer() const;
 
+    friend class ObjectType;
+    friend struct public_lib::Context;
     friend class ScopeContext;
     friend class TypeStackElement;
     friend class SavedCheckerContext;
@@ -267,6 +269,8 @@ private:
     }
 
 private:
+    Checker *ForTypeContext(GlobalTypeContext *types);
+
     QuerySystem &Queries() const noexcept
     {
         return types_.queries_;
@@ -633,7 +637,7 @@ public:
                                          bool returnTypeCheck = true) noexcept;
     static bool HasSameAssemblySignatures(FunctionType const *const func1, FunctionType const *const func2,
                                           bool returnTypeCheck) noexcept;
-    static bool HasParameterlessConstructor(checker::Type *type);
+    bool HasParameterlessConstructor(checker::Type *type);
     Signature *AdjustForTypeParameters(Signature *source, Signature *target);
     void CheckOverride(Signature *signature);
     [[nodiscard]] bool IsReturnTypeSubstitutable(Signature *s1, Signature *s2);

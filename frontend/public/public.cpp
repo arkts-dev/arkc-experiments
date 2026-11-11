@@ -31,6 +31,21 @@ checker::Checker *Context::CreateChecker()
     return ownedCheckers_.back().get();
 }
 
+checker::Checker *Context::FindCheckerForTypes(checker::GlobalTypeContext *types) const
+{
+    for (auto *checker : checkers_) {
+        if (&checker->types_ == types) {
+            return checker;
+        }
+    }
+    for (auto const &checker : ownedCheckers_) {
+        if (&checker->types_ == types) {
+            return checker.get();
+        }
+    }
+    return nullptr;
+}
+
 void Context::ClearCheckers()
 {
     checkers_.clear();

@@ -697,7 +697,7 @@ Type *Checker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExp
         if (!type->IsObjectType()) {
             return nullptr;
         }
-        auto *fieldVar = type->AsObjectType()->GetProperty(propertyName, searchFlags);
+        auto *fieldVar = type->AsObjectType()->GetProperty(this, propertyName, searchFlags);
         if (fieldVar == nullptr) {
             return nullptr;
         }
@@ -1858,12 +1858,12 @@ static bool ResolveFunctionOverloadIdentifier(Checker *checker, ir::OverloadDecl
     return CheckOverloadedName(checker, node, overloadedName);
 }
 
-static std::unordered_set<util::StringView> CollectInstanceOverloadDeclsTransitive(
+static std::unordered_set<util::StringView> CollectInstanceOverloadDeclsTransitive(checker::Checker *checker,
     ObjectType *classType, ir::OverloadDeclaration *currOverloadDecl)
 {
     std::unordered_set<util::StringView> transitivePropNames;
     for (auto const t : classType->TransitiveSupertypes()) {
-        for (auto const p : t->InstanceDecls()) {
+        for (auto const p : t->InstanceDecls(checker)) {
             auto *node = p.second->Declaration()->Node();
             if (!node->IsOverloadDeclaration()) {
                 continue;
@@ -1891,7 +1891,7 @@ void Checker::CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType 
 
     objectType->EnsureTransitiveSupertypesInitialized();
     for (auto *superType : objectType->TransitiveSupertypes()) {
-        for (auto const [propName, prop] : superType->InstanceDecls()) {
+        for (auto const [propName, prop] : superType->InstanceDecls(this)) {
             if (isOverloadDecl(prop)) {
                 inheritedOverloads[propName].push_back(superType);
             }
@@ -1899,7 +1899,7 @@ void Checker::CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType 
     }
 
     auto const loc = objectType->GetDeclNode() ? objectType->GetDeclNode()->Start() : lexer::SourcePosition {};
-    auto const &localDecls = objectType->InstanceDecls();
+    auto const &localDecls = objectType->InstanceDecls(this);
 
     for (auto const &entry : inheritedOverloads) {
         auto const &name = entry.first;
@@ -1935,7 +1935,7 @@ static void CheckOverloadDeclInheritance(Checker *checker, ir::OverloadDeclarati
     } else {
         ES2PANDA_UNREACHABLE();
     }
-    auto transitivePropNames = CollectInstanceOverloadDeclsTransitive(objType, currOverloadDecl);
+    auto transitivePropNames = CollectInstanceOverloadDeclsTransitive(checker, objType, currOverloadDecl);
     if (transitivePropNames.empty()) {
         return;
     }

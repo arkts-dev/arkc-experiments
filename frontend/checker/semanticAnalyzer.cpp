@@ -456,7 +456,7 @@ static void CheckOverridenField(ir::ClassProperty *st, Checker *checker, ir::Cla
     ES2PANDA_ASSERT(classDef->Super() != nullptr && superType != nullptr);
     varbinder::LocalVariable *propVar = nullptr;
     while (superType != nullptr) {
-        propVar = superType->GetProperty(st->Id()->Name(), PropertySearchFlags::SEARCH_INSTANCE_FIELD);
+        propVar = superType->GetProperty(checker, st->Id()->Name(), PropertySearchFlags::SEARCH_INSTANCE_FIELD);
         if (propVar != nullptr) {
             break;
         }
@@ -856,7 +856,7 @@ static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDecl
     if (!overloadDecl->IsStatic() && overloadDecl->IsClassMethodOverloadDeclaration()) {
         searchFlags |= PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE;
     }
-    auto *sameNameMethod = objectType->AsObjectType()->GetProperty(overloadDecl->Id()->Name(), searchFlags);
+    auto *sameNameMethod = objectType->AsObjectType()->GetProperty(checker, overloadDecl->Id()->Name(), searchFlags);
     if (sameNameMethod == nullptr) {
         return;
     }
@@ -1171,7 +1171,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
         if (!calleeObj->HasObjectFlag(flags)) {
             // A workaround check for new Interface[...] in test cases
             newArrayInstanceExpr->SetSignature(CollectParameterlessConstructor(
-                checker, calleeObj->ConstructSignatures(), newArrayInstanceExpr->Start()));
+                checker, calleeObj->ConstructSignatures(checker), newArrayInstanceExpr->Start()));
             checker->ValidateSignatureAccessibility(calleeObj, newArrayInstanceExpr->Signature(),
                                                     newArrayInstanceExpr->Start());
         } else {
@@ -2877,7 +2877,7 @@ static checker::Signature *ResolveSignature(Checker *checker, ir::CallExpression
         return signature;
     }
 
-    auto &signatures = expr->IsConstructorCall() ? calleeType->AsObjectType()->ConstructSignatures()
+    auto &signatures = expr->IsConstructorCall() ? calleeType->AsObjectType()->ConstructSignatures(checker)
                                                  : calleeType->AsFunctionType()->CallSignaturesOfMethodOrArrow();
 
     return checker->FirstMatchSignatures(signatures, expr);
@@ -3529,7 +3529,7 @@ std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *bas
             continue;
         }
 
-        if (item->GetProperty(name, PropertySearchFlags::SEARCH_ALL) != nullptr) {
+        if (item->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) != nullptr) {
             if (ret.first != nullptr) {
                 checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {aliasName}, expr->Start());
                 expr->SetTsType(checker->GlobalTypeError());
@@ -3612,7 +3612,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr) const
     }
 
     if (baseType->IsObjectType() && !baseType->AsObjectType()->ReExports().empty() &&
-        baseType->AsObjectType()->GetProperty(expr->Property()->AsIdentifier()->Name(),
+        baseType->AsObjectType()->GetProperty(checker, expr->Property()->AsIdentifier()->Name(),
                                               PropertySearchFlags::SEARCH_ALL) == nullptr) {
         if (auto reExportType =
                 SearchReExportsType(baseType->AsObjectType(), expr, expr->Property()->AsIdentifier()->Name(), checker);
@@ -3697,7 +3697,7 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
 static bool HasParameterlessConstructor(checker::ObjectType *objType, Checker *checker,
                                         const lexer::SourcePosition &pos)
 {
-    for (checker::Signature *sig : objType->ConstructSignatures()) {
+    for (checker::Signature *sig : objType->ConstructSignatures(checker)) {
         if (sig->MinArgCount() == 0) {
             checker->ValidateSignatureAccessibility(objType, sig, pos);
             return true;
@@ -3730,7 +3730,7 @@ static checker::PropertySearchFlags DetermineSearchFlagsForLiteral(checker::Obje
            checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD;
 }
 
-static bool CheckSinglePropertyCompatibility(ir::Expression *propExpr, checker::ObjectType *potentialObjType)
+static bool CheckSinglePropertyCompatibility(checker::Checker *checker, ir::Expression *propExpr, checker::ObjectType *potentialObjType)
 {
     if (!propExpr->IsProperty()) {
         return false;  // Not a key-value property
@@ -3744,13 +3744,13 @@ static bool CheckSinglePropertyCompatibility(ir::Expression *propExpr, checker::
     util::StringView pname = optPname.value();
 
     checker::PropertySearchFlags searchFlags = DetermineSearchFlagsForLiteral(potentialObjType);
-    return potentialObjType->GetProperty(pname, searchFlags) != nullptr;
+    return potentialObjType->GetProperty(checker, pname, searchFlags) != nullptr;
 }
 
-static bool CheckObjectLiteralCompatibility(ir::ObjectExpression *expr, checker::ObjectType *potentialObjType)
+static bool CheckObjectLiteralCompatibility(Checker *checker, ir::ObjectExpression *expr, checker::ObjectType *potentialObjType)
 {
     for (ir::Expression *propExpr : expr->Properties()) {
-        if (!CheckSinglePropertyCompatibility(propExpr, potentialObjType)) {
+        if (!CheckSinglePropertyCompatibility(checker, propExpr, potentialObjType)) {
             return false;
         }
     }
@@ -3845,7 +3845,7 @@ static bool IsInterfacePropertyCompatible(ir::Expression *propExpr, checker::Obj
 
     // Check if property exists in interface
     varbinder::LocalVariable *property =
-        interfaceType->GetProperty(pname, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
+        interfaceType->GetProperty(checker, pname, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
                                               checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                               checker::PropertySearchFlags::SEARCH_INSTANCE_DECL |
                                               checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
@@ -3869,7 +3869,7 @@ static bool AreAllRequiredInterfacePropertiesSatisfied(ir::ObjectExpression *exp
                                                        Checker *checker)
 {
     // Get all properties of the interface using GetAllProperties
-    auto allProperties = interfaceType->GetAllProperties();
+    auto allProperties = interfaceType->GetAllProperties(checker);
 
     // Create a set of property names provided in the object literal
     std::unordered_set<std::string_view> literalProperties;
@@ -3964,7 +3964,7 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
     }
 
     // Check that all properties in literal exist in class
-    return CheckObjectLiteralCompatibility(expr, potentialObjType);
+    return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
 }
 
 static checker::ObjectType *ResolveObjectTypeFromPreferredType(ir::ObjectExpression *expr)
@@ -4155,7 +4155,7 @@ static void CollectNonOptionalPropertyInterface(checker::Checker *checker, const
                                                 std::unordered_map<util::StringView, ObjectType *> &props)
 {
     // Note: all the properties of an interface will be lowered as accessor before checker.
-    auto const &methodMap = objType->InstanceMethods();
+    auto const &methodMap = objType->InstanceMethods(checker);
     for (const auto &[propName, var] : methodMap) {
         if (!checker->IsVariableGetterSetter(var)) {
             continue;
@@ -4175,10 +4175,10 @@ static void CollectNonOptionalPropertyInterface(checker::Checker *checker, const
     }
 }
 
-static void CollectLateInitPropertyClass(const ObjectType *objType,
+static void CollectLateInitPropertyClass(checker::Checker *checker, const ObjectType *objType,
                                          std::unordered_map<util::StringView, ObjectType *> &props)
 {
-    auto const &fields = objType->InstanceFields();
+    auto const &fields = objType->InstanceFields(checker);
     for (const auto &[propName, var] : fields) {
         if (!var->Declaration()->Node()->IsDefinite()) {
             continue;
@@ -4199,7 +4199,7 @@ void SemanticAnalyzer::CollectNonOptionalProperty(const ObjectType *objType,
     }
 
     if (objType->HasObjectFlag(ObjectFlags::CLASS)) {
-        CollectLateInitPropertyClass(objType, props);
+        CollectLateInitPropertyClass(checker, objType, props);
         if (objType->SuperType() != nullptr) {
             CollectNonOptionalProperty(objType->SuperType(), props);
         }
@@ -4387,7 +4387,7 @@ static void CheckObjectExprPropsHelper(Checker *const checker, const ir::ObjectE
             continue;
         }
 
-        varbinder::LocalVariable *lv = objType->GetProperty(*propertyName, searchFlags);
+        varbinder::LocalVariable *lv = objType->GetProperty(checker, *propertyName, searchFlags);
         if (lv == nullptr) {
             checker->LogError(diagnostic::UNDEFINED_PROPERTY, {objType->Name(), *propertyName}, propExpr->Start());
             propExpr->SetTsType(checker->GlobalTypeError());
@@ -6119,14 +6119,14 @@ checker::Type *SemanticAnalyzer::Check(ir::TSThisType *node) const
     return node->GetType(checker);
 }
 
-static varbinder::Variable *FindInReExports(ObjectType *baseType, util::StringView &searchName)
+static varbinder::Variable *FindInReExports(checker::Checker *checker, ObjectType *baseType, util::StringView &searchName)
 {
     for (auto *reExport : baseType->ReExports()) {
         PropertySearchFlags flags = PropertySearchFlags::SEARCH_STATIC_FIELD | PropertySearchFlags::SEARCH_STATIC_DECL;
-        if (auto *var = reExport->GetProperty(searchName, flags); var != nullptr) {
+        if (auto *var = reExport->GetProperty(checker, searchName, flags); var != nullptr) {
             return var;
         }
-        auto *result = FindInReExports(reExport, searchName);
+        auto *result = FindInReExports(checker, reExport, searchName);
         if (result != nullptr) {
             return result;
         }
@@ -6182,7 +6182,7 @@ static varbinder::Variable *FindNameForImportNamespace(Checker *checker, util::S
             return result->second;
         }
     }
-    return FindInReExports(baseType, searchName);
+    return FindInReExports(checker, baseType, searchName);
 }
 
 checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr) const
@@ -6199,7 +6199,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr) const
         if (searchName.Empty()) {
             searchName = expr->Right()->Name();
         }
-        varbinder::Variable *prop = baseType->AsObjectType()->GetProperty(searchName, PropertySearchFlags::SEARCH_DECL);
+        varbinder::Variable *prop = baseType->AsObjectType()->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL);
 
         if (prop == nullptr) {
             prop = FindNameForImportNamespace(GetChecker(), searchName, baseType->AsObjectType());

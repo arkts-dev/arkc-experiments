@@ -22,9 +22,9 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-[[nodiscard]] CheckResult ModifierAccessValid::operator()(const ir::AstNode *ast)
+[[nodiscard]] CheckResult ModifierAccessValid::operator()(checker::Checker *checker, const ir::AstNode *ast)
 {
-    if (auto [decision, action] = HandleMethodExpression(ast); decision == CheckDecision::INCORRECT) {
+    if (auto [decision, action] = HandleMethodExpression(checker, ast); decision == CheckDecision::INCORRECT) {
         return {decision, action};
     }
     if (auto [decision, action] = HandleCallExpression(ast); decision == CheckDecision::INCORRECT) {
@@ -33,14 +33,14 @@ namespace ark::es2panda::compiler::ast_verifier {
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};
 }
 
-CheckResult ModifierAccessValid::HandleMethodExpression(const ir::AstNode *ast)
+CheckResult ModifierAccessValid::HandleMethodExpression(checker::Checker *checker, const ir::AstNode *ast)
 {
     if (!ast->IsMemberExpression()) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
     const auto *propVar = ast->AsMemberExpression()->PropVar();
     if (propVar != nullptr && propVar->HasFlag(varbinder::VariableFlags::PROPERTY) &&
-        !ValidateVariableAccess(propVar, ast->AsMemberExpression())) {
+        !ValidateVariableAccess(checker, propVar, ast->AsMemberExpression())) {
         AddCheckMessage("PROPERTY_NOT_VISIBLE_HERE", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }

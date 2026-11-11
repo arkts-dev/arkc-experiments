@@ -1197,7 +1197,7 @@ void Checker::ResolveDeclaredMembersOfObject(const Type *type)
 std::vector<Signature *> Checker::CollectAbstractSignaturesFromObject(const ObjectType *objType)
 {
     std::vector<Signature *> abstracts;
-    for (const auto &prop : objType->Methods()) {
+    for (const auto &prop : objType->Methods(this)) {
         if (prop->Declaration()->Node()->IsOverloadDeclaration()) {
             continue;
         }
@@ -1443,7 +1443,7 @@ void Checker::CheckInterfaceFunctions(ObjectType *classType)
     GetInterfacesOfClass(classType, interfaces);
 
     for (auto *const &interface : interfaces) {
-        for (auto *const &prop : interface->Methods()) {
+        for (auto *const &prop : interface->Methods(this)) {
             if (prop->Declaration()->Node()->IsOverloadDeclaration()) {
                 continue;
             }
@@ -1477,7 +1477,7 @@ void Checker::CollectImplementedMethodsFromInterfaces(ObjectType *classType,
     size_t index = 0;
 
     while (index < collectedInterfaces.size()) {
-        for (const auto &prop : collectedInterfaces[index]->Methods()) {
+        for (const auto &prop : collectedInterfaces[index]->Methods(this)) {
             GetTypeOfVariable(prop);
             for (auto &it : abstractsToBeImplemented) {
                 AddImplementedSignature(implementedSignatures, prop, it);
@@ -1546,7 +1546,7 @@ void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<F
 {
     auto superClassType = classType->SuperType();
     while (!functionOverridden && superClassType != nullptr) {
-        for (auto *field : superClassType->Fields()) {
+        for (auto *field : superClassType->Fields(this)) {
             if (field->Declaration()->Node()->AsClassProperty()->IsStatic() || field->Name() != (*it)->Name() ||
                 field->HasFlag(varbinder::VariableFlags::PRIVATE)) {
                 continue;
@@ -1591,7 +1591,7 @@ void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionTy
                                                           ObjectType *classType, bool &functionOverridden,
                                                           const Accessor &isGetSetExternal)
 {
-    for (auto *field : classType->Fields()) {
+    for (auto *field : classType->Fields(this)) {
         if (field->Declaration()->Node()->AsClassProperty()->IsStatic()) {
             continue;
         }
@@ -1644,7 +1644,7 @@ void Checker::ValidateOptionalPropOverriding(const std::vector<FunctionType *> &
     }
 
     for (auto *prop : optionalProps) {
-        for (auto *field : classType->Fields()) {
+        for (auto *field : classType->Fields(this)) {
             auto classProp = field->Declaration()->Node()->AsClassProperty();
             if (classProp->IsStatic()) {
                 continue;
@@ -1733,7 +1733,7 @@ void Checker::AddAccessorFlagsForOptionalPropInterface(ObjectType *classType, Ob
         return;
     }
 
-    for (auto *field : classType->Fields()) {
+    for (auto *field : classType->Fields(this)) {
         if (field->Declaration()->Node()->AsClassProperty()->IsStatic()) {
             continue;
         }
@@ -1773,7 +1773,7 @@ void Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosit
     auto *superIter = classType;
     do {
         for (auto &it : abstractsToBeImplemented) {
-            for (const auto &prop : superIter->Methods()) {
+            for (const auto &prop : superIter->Methods(this)) {
                 GetTypeOfVariable(prop);
                 AddImplementedSignature(&implementedSignatures, prop, it);
             }
@@ -1960,7 +1960,7 @@ void Checker::CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDec
 void Checker::CheckConstructors(ir::ClassDefinition *classDef, ObjectType *classType)
 {
     if (!classDef->IsDeclare()) {
-        for (auto *it : classType->ConstructSignatures()) {
+        for (auto *it : classType->ConstructSignatures(this)) {
             if (it->Function()->Body() == nullptr) {
                 continue;
             }
@@ -2015,7 +2015,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature *ctorSig)
     }
 
     // There is no super expression
-    const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures();
+    const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures(this);
     const auto superTypeCtorSig = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
                                                [](const Signature *sig) { return sig->MinArgCount() == 0; });
     // Super type has no parameterless ctor
@@ -2133,7 +2133,7 @@ ArenaVector<const ir::Expression *> Checker::CheckMemberOrCallOrObjectExpression
 
 void Checker::CheckConstFields(const ObjectType *classType)
 {
-    for (const auto &prop : classType->Fields()) {
+    for (const auto &prop : classType->Fields(this)) {
         if (!(prop->Declaration()->IsConstDecl() || prop->Declaration()->IsReadonlyDecl()) ||
             !prop->HasFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED)) {
             continue;
@@ -2145,7 +2145,7 @@ void Checker::CheckConstFields(const ObjectType *classType)
 void Checker::CheckConstFieldInitialized(const ObjectType *classType, varbinder::LocalVariable *classVar)
 {
     const bool classVarStatic = classVar->Declaration()->Node()->AsClassProperty()->IsStatic();
-    for (const auto &prop : classType->Methods()) {
+    for (const auto &prop : classType->Methods(this)) {
         if (!prop->TsType()->IsFunctionType()) {
             continue;
         }
@@ -2204,12 +2204,12 @@ void Checker::CheckConstFieldInitialized(const Signature *signature, varbinder::
 
 void Checker::CheckInnerClassMembers(const ObjectType *classType)
 {
-    for (const auto &[_, it] : classType->StaticMethods()) {
+    for (const auto &[_, it] : classType->StaticMethods(this)) {
         (void)_;
         LogError(diagnostic::INNER_CLASS_WITH_STATIC_METH, {}, it->Declaration()->Node()->Start());
     }
 
-    for (const auto &[_, it] : classType->StaticFields()) {
+    for (const auto &[_, it] : classType->StaticFields(this)) {
         (void)_;
         if (!it->Declaration()->IsReadonlyDecl()) {
             LogError(diagnostic::INNER_CLASS_MUTABLE_STATIC_PROP, {}, it->Declaration()->Node()->Start());
@@ -2714,7 +2714,7 @@ void Checker::ValidateResolvedProperty(varbinder::LocalVariable **property, cons
     const Utype x = (flagsNum ^ (flagsNum >> 3U)) & 7U;
     const auto newFlags = PropertySearchFlags {flagsNum ^ (x | (x << 3U))};
 
-    auto *newProp = target->GetProperty(ident->Name(), newFlags);
+    auto *newProp = target->GetProperty(this, ident->Name(), newFlags);
     if (newProp == nullptr) {
         if (ident->Name() == SET_PROTOTYPE_OF) {
             LogError(diagnostic::ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE, {}, ident->Start());
@@ -3046,7 +3046,7 @@ static varbinder::LocalVariable *PreferPartialInheritedField(Checker *checker, O
                                                              util::StringView searchName,
                                                              PropertySearchFlags searchFlag)
 {
-    auto *prop = target->GetProperty(searchName, searchFlag);
+    auto *prop = target->GetProperty(checker, searchName, searchFlag);
     if (prop == nullptr || !target->IsPartial() || !target->GetDeclNode()->IsClassDefinition() ||
         !checker->IsVariableGetterSetter(prop) || (searchFlag & PropertySearchFlags::SEARCH_FIELD) == 0) {
         return prop;
@@ -3054,7 +3054,7 @@ static varbinder::LocalVariable *PreferPartialInheritedField(Checker *checker, O
 
     constexpr auto PARTIAL_FIELD_FLAGS =
         PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | PropertySearchFlags::SEARCH_IN_BASE;
-    auto *fieldProp = target->GetProperty(searchName, PARTIAL_FIELD_FLAGS);
+    auto *fieldProp = target->GetProperty(checker, searchName, PARTIAL_FIELD_FLAGS);
     if (fieldProp != nullptr && !checker->IsVariableGetterSetter(fieldProp)) {
         return fieldProp;
     }
@@ -3212,7 +3212,7 @@ std::vector<ResolveResult *> Checker::ResolveMemberReference(const ir::MemberExp
 varbinder::LocalVariable *Checker::ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
                                                             PropertySearchFlags searchFlags)
 {
-    auto *var = objType->GetProperty(ident->Name(), searchFlags);
+    auto *var = objType->GetProperty(this, ident->Name(), searchFlags);
     if (var == nullptr) {
         return nullptr;
     }
@@ -3241,7 +3241,7 @@ const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)
     return node;
 }
 
-varbinder::Variable *ResolveMemberAccessPropertyVariable(const ir::Identifier *ident, const ir::AstNode *accessorParent)
+varbinder::Variable *ResolveMemberAccessPropertyVariable(checker::Checker *checker, const ir::Identifier *ident, const ir::AstNode *accessorParent)
 {
     if (ident->Variable() != nullptr) {
         return ident->Variable();
@@ -3260,7 +3260,7 @@ varbinder::Variable *ResolveMemberAccessPropertyVariable(const ir::Identifier *i
     auto *classType = classDef->AsClassDefinition()->TsType()->AsObjectType();
     constexpr auto SEARCH_FLAGS = PropertySearchFlags::SEARCH_INSTANCE_FIELD | PropertySearchFlags::SEARCH_IN_BASE |
                                   PropertySearchFlags::SEARCH_IN_INTERFACES;
-    return static_cast<varbinder::Variable *>(classType->GetProperty(ident->Name(), SEARCH_FLAGS));
+    return static_cast<varbinder::Variable *>(classType->GetProperty(checker, ident->Name(), SEARCH_FLAGS));
 }
 
 }  // namespace
@@ -3273,7 +3273,7 @@ void Checker::WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const
     }
     auto *ident = memberExpr->Property()->AsIdentifier();
     auto *parent = FindEnclosingGetterOrSetterMethod(memberExpr->Parent());
-    auto *resolved = ResolveMemberAccessPropertyVariable(ident, parent);
+    auto *resolved = ResolveMemberAccessPropertyVariable(this, ident, parent);
     // Skip loop warning for synthetic getter/setter class-property accesses generated from interface properties.
     if (IsVariableGetterSetterClassProperty(resolved)) {
         return;
@@ -3288,14 +3288,14 @@ void Checker::WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const
     }
 }
 
-static std::unordered_set<util::StringView> CollectInstancePropsTransitive(ObjectType *classType)
+static std::unordered_set<util::StringView> CollectInstancePropsTransitive(checker::Checker *checker, ObjectType *classType)
 {
     std::unordered_set<util::StringView> transitivePropNames;
     for (auto const t : classType->TransitiveSupertypes()) {
-        for (auto const p : t->InstanceMethods()) {
+        for (auto const p : t->InstanceMethods(checker)) {
             transitivePropNames.insert(p.first);
         }
-        for (auto const p : t->InstanceFields()) {
+        for (auto const p : t->InstanceFields(checker)) {
             transitivePropNames.insert(p.first);
         }
     }
@@ -3308,17 +3308,17 @@ void Checker::CheckSuperclassAccessibleDefaultCtor(ObjectType *classType, Object
     // A compile-time error occurs if a class has a default constructor, but its superclass has no accessible
     // constructor without parameters (see Accessible).
     bool hasParamlessCtor =
-        std::any_of(classType->ConstructSignatures().begin(), classType->ConstructSignatures().end(),
+        std::any_of(classType->ConstructSignatures(this).begin(), classType->ConstructSignatures(this).end(),
                     [](Signature *sig) { return sig->MinArgCount() == 0; });
 
     bool superHasParamlessCtor =
-        std::any_of(superType->ConstructSignatures().begin(), superType->ConstructSignatures().end(),
+        std::any_of(superType->ConstructSignatures(this).begin(), superType->ConstructSignatures(this).end(),
                     [](Signature *sig) { return sig->MinArgCount() == 0; });
     if (!hasParamlessCtor || !superHasParamlessCtor) {
         return;
     }
     bool hasAccessibleParamlessCtor = std::any_of(
-        superType->ConstructSignatures().begin(), superType->ConstructSignatures().end(),
+        superType->ConstructSignatures(this).begin(), superType->ConstructSignatures(this).end(),
         [](Signature *sig) { return sig->MinArgCount() == 0 && !sig->HasSignatureFlag(SignatureFlags::PRIVATE); });
     if (!hasAccessibleParamlessCtor) {
         LogError(diagnostic::EXTENDING_CLASS_WITH_PRIVATE_CTOR, {superType->Name()}, classDef->Super()->Start());
@@ -3333,10 +3333,10 @@ void Checker::CheckValidInheritance(ObjectType *classType, ir::ClassDefinition *
     auto *superType = classType->SuperType();
     CheckSuperclassAccessibleDefaultCtor(classType, superType, classDef);
 
-    const auto &allProps = classType->GetAllProperties();
+    const auto &allProps = classType->GetAllProperties(this);
     auto const interfaceList = GetInterfaces(classType);
     CheckInheritedExplicitOverloadRedeclarationRequirement(classType);
-    auto const instancePropNamesTransitive = CollectInstancePropsTransitive(classType);
+    auto const instancePropNamesTransitive = CollectInstancePropsTransitive(this, classType);
 
     for (auto *it : allProps) {
         auto *node = it->Declaration()->Node();
@@ -3351,7 +3351,7 @@ void Checker::CheckValidInheritance(ObjectType *classType, ir::ClassDefinition *
         const auto searchFlagsSuper = PropertySearchFlags::SEARCH_INSTANCE | PropertySearchFlags::SEARCH_IN_BASE |
                                       PropertySearchFlags::SEARCH_IN_INTERFACES |
                                       PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-        auto *foundInSuper = classType->SuperType()->GetProperty(it->Name(), searchFlagsSuper);
+        auto *foundInSuper = classType->SuperType()->GetProperty(this, it->Name(), searchFlagsSuper);
 
         ObjectType *interfaceFound = nullptr;
         if (foundInSuper != nullptr) {
@@ -3363,7 +3363,7 @@ void Checker::CheckValidInheritance(ObjectType *classType, ir::ClassDefinition *
             const auto searchFlagsInterfaces = PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                                PropertySearchFlags::SEARCH_IN_INTERFACES |
                                                PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-            auto *propertyFound = interface->GetProperty(it->Name(), searchFlagsInterfaces);
+            auto *propertyFound = interface->GetProperty(this, it->Name(), searchFlagsInterfaces);
             if (propertyFound == nullptr) {
                 continue;
             }
@@ -3427,7 +3427,7 @@ void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *class
 
     for (auto *interface : interfaceList) {
         ES2PANDA_ASSERT(interface != nullptr);
-        auto *propertyFound = interface->GetProperty(field->Name(), searchFlag);
+        auto *propertyFound = interface->GetProperty(this, field->Name(), searchFlag);
         if (propertyFound == nullptr) {
             continue;
         }
@@ -3504,7 +3504,7 @@ static bool HasGeneratedInterfaceFieldAccessors(ir::ClassDefinition *classDef, i
 
 void Checker::TransformProperties(ObjectType *classType)
 {
-    auto propertyList = classType->Fields();
+    auto propertyList = classType->Fields(this);
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
 
     for (auto *const field : propertyList) {
@@ -3551,13 +3551,13 @@ void Checker::CheckGetterSetterProperties(ObjectType *classType)
         }
     };
 
-    for (const auto &[name, var] : classType->InstanceMethods()) {
+    for (const auto &[name, var] : classType->InstanceMethods(this)) {
         if (IsVariableGetterSetter(var)) {
             checkGetterSetter(var, name);
         }
     }
 
-    for (const auto &[name, var] : classType->StaticMethods()) {
+    for (const auto &[name, var] : classType->StaticMethods(this)) {
         if (IsVariableGetterSetter(var)) {
             checkGetterSetter(var, name);
         }
@@ -3702,13 +3702,13 @@ void Checker::CheckInvokeMethodsLegitimacy(ObjectType *const classType)
                       PropertySearchFlags::SEARCH_STATIC_METHOD |
                       PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
 
-    auto *const invokeMethod = classType->GetProperty(compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
+    auto *const invokeMethod = classType->GetProperty(this, compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
     if (invokeMethod == nullptr) {
         classType->AddObjectFlag(ObjectFlags::CHECKED_INVOKE_LEGITIMACY);
         return;
     }
 
-    auto *const instantiateMethod = classType->GetProperty(compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
+    auto *const instantiateMethod = classType->GetProperty(this, compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
     if (instantiateMethod != nullptr) {
         LogError(diagnostic::STATIC_METH_IN_CLASS_AND_INTERFACE,
                  {compiler::Signatures::STATIC_INVOKE_METHOD, compiler::Signatures::STATIC_INSTANTIATE_METHOD,

@@ -659,7 +659,7 @@ static void ProcessTypeMembers(Checker *checker, ObjectType *type, std::vector<T
         return;
     }
 
-    for (auto *method : type->Methods()) {
+    for (auto *method : type->Methods(checker)) {
         auto *methodDef = method->Declaration()->Node()->AsMethodDefinition();
         for (auto *overload : methodDef->Overloads()) {
             if (IsInValidKeyofTypeNode(overload)) {
@@ -672,7 +672,7 @@ static void ProcessTypeMembers(Checker *checker, ObjectType *type, std::vector<T
         }
     }
 
-    for (auto *field : type->Fields()) {
+    for (auto *field : type->Fields(checker)) {
         if (IsInValidKeyofTypeNode(field->Declaration()->Node())) {
             continue;
         }

@@ -25,12 +25,30 @@
 
 namespace ark::es2panda::checker {
 
+
+GlobalTypeContext *ObjectType::TypeContextForRelation(TypeRelation *relation)
+{
+    return relation == nullptr ? nullptr : &relation->GetChecker()->types_;
+}
+
+void ObjectType::SetTypeContext(TypeRelation *relation)
+{
+    ES2PANDA_ASSERT(relation != nullptr);
+    types_ = TypeContextForRelation(relation);
+}
+
+Checker *ObjectType::DeclarationChecker(Checker *request) const
+{
+    ES2PANDA_ASSERT(request != nullptr);
+    return types_ == nullptr ? request : request->ForTypeContext(types_);
+}
+
 static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &flags);
 
-void ObjectType::IterateProperties(const PropertyTraverser &cb) const
+void ObjectType::IterateProperties(Checker *checker, const PropertyTraverser &cb) const
 {
-    ForEachAllOwnProperties(cb);
-    ForEachAllNonOwnProperties(cb);
+    ForEachAllOwnProperties(checker, cb);
+    ForEachAllNonOwnProperties(checker, cb);
 }
 
 void ObjectType::AddInterface(ObjectType *interfaceType)
@@ -65,38 +83,38 @@ void ObjectType::CacheSupertypeTransitive(ObjectType *type)
     }
 }
 
-varbinder::LocalVariable *ObjectType::SearchFieldsDecls(util::StringView name, PropertySearchFlags flags) const
+varbinder::LocalVariable *ObjectType::SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const
 {
     varbinder::LocalVariable *res {};
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_FIELD) != 0) {
-        res = GetOwnProperty<PropertyType::INSTANCE_FIELD>(name);
+        res = GetOwnProperty<PropertyType::INSTANCE_FIELD>(checker, name);
     }
 
     if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_FIELD) != 0)) {
-        res = GetOwnProperty<PropertyType::STATIC_FIELD>(name);
+        res = GetOwnProperty<PropertyType::STATIC_FIELD>(checker, name);
     }
 
     if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) != 0)) {
-        res = GetOwnProperty<PropertyType::INSTANCE_DECL>(name);
+        res = GetOwnProperty<PropertyType::INSTANCE_DECL>(checker, name);
     }
 
     if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_DECL) != 0)) {
-        res = GetOwnProperty<PropertyType::STATIC_DECL>(name);
+        res = GetOwnProperty<PropertyType::STATIC_DECL>(checker, name);
     }
 
     return res;
 }
 
-varbinder::LocalVariable *ObjectType::SearchOwnMethod(util::StringView name, PropertySearchFlags flags) const
+varbinder::LocalVariable *ObjectType::SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const
 {
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        if (auto *res = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name); res != nullptr) {
+        if (auto *res = GetOwnProperty<PropertyType::INSTANCE_METHOD>(checker, name); res != nullptr) {
             return res;
         }
     }
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        if (auto *res = GetOwnProperty<PropertyType::STATIC_METHOD>(name); res != nullptr) {
+        if (auto *res = GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name); res != nullptr) {
             return res;
         }
     }
@@ -104,20 +122,20 @@ varbinder::LocalVariable *ObjectType::SearchOwnMethod(util::StringView name, Pro
     return nullptr;
 }
 
-varbinder::LocalVariable *ObjectType::SearchMethods(util::StringView name, PropertySearchFlags flags) const
+varbinder::LocalVariable *ObjectType::SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const
 {
     if ((flags & PropertySearchFlags::SEARCH_METHOD) == 0) {
         return nullptr;
     }
 
     if ((flags & PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION) != 0) {
-        return SearchOwnMethod(name, flags);
+        return SearchOwnMethod(checker, name, flags);
     }
 
-    return CreateSyntheticVarFromEverySignature(name, flags);
+    return CreateSyntheticVarFromEverySignature(checker, name, flags);
 }
 
-varbinder::LocalVariable *ObjectType::SearchInterfacesProperty(util::StringView name, PropertySearchFlags flags) const
+varbinder::LocalVariable *ObjectType::SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const
 {
     if (((flags & PropertySearchFlags::SEARCH_INSTANCE) == 0 && (flags & PropertySearchFlags::SEARCH_STATIC) != 0) ||
         (flags & PropertySearchFlags::SEARCH_IN_INTERFACES) == 0) {
@@ -126,7 +144,7 @@ varbinder::LocalVariable *ObjectType::SearchInterfacesProperty(util::StringView 
 
     EnsureInterfacesInitialized();
     for (auto *interface : *interfaces_) {
-        if (auto *res = interface->GetProperty(name, flags); res != nullptr) {
+        if (auto *res = interface->GetProperty(checker, name, flags); res != nullptr) {
             return res;
         }
     }
@@ -134,22 +152,22 @@ varbinder::LocalVariable *ObjectType::SearchInterfacesProperty(util::StringView 
     return nullptr;
 }
 
-varbinder::LocalVariable *ObjectType::GetProperty(util::StringView name, PropertySearchFlags flags) const
+varbinder::LocalVariable *ObjectType::GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const
 {
-    if (auto *res = SearchFieldsDecls(name, flags); res != nullptr) {
+    if (auto *res = SearchFieldsDecls(checker, name, flags); res != nullptr) {
         return res;
     }
 
-    if (auto *res = SearchMethods(name, flags); res != nullptr) {
+    if (auto *res = SearchMethods(checker, name, flags); res != nullptr) {
         return res;
     }
 
-    if (auto *res = SearchInterfacesProperty(name, flags); res != nullptr) {
+    if (auto *res = SearchInterfacesProperty(checker, name, flags); res != nullptr) {
         return res;
     }
 
     if ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0 && superType_ != nullptr) {
-        return superType_->GetProperty(name, flags);
+        return superType_->GetProperty(checker, name, flags);
     }
 
     return nullptr;
@@ -162,7 +180,7 @@ static PropertySearchFlags ExtractInheritedOverloadDeclSearchFlags(PropertySearc
                  PropertySearchFlags::SEARCH_INSTANCE_DECL | PropertySearchFlags::SEARCH_STATIC_DECL));
 }
 
-void ObjectType::CollectInheritedOverloadDecls(std::vector<varbinder::LocalVariable *> &overloadVars,
+void ObjectType::CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars,
                                                util::StringView name, PropertySearchFlags flags) const
 {
     auto declFlags = ExtractInheritedOverloadDeclSearchFlags(flags);
@@ -170,20 +188,20 @@ void ObjectType::CollectInheritedOverloadDecls(std::vector<varbinder::LocalVaria
         return;
     }
 
-    if (auto *res = SearchFieldsDecls(name, declFlags);
+    if (auto *res = SearchFieldsDecls(checker, name, declFlags);
         Checker::IsVariableOverloadDeclaration(res) &&
         std::find(overloadVars.begin(), overloadVars.end(), res) == overloadVars.end()) {
         overloadVars.emplace_back(res);
     }
 
     if ((declFlags & PropertySearchFlags::SEARCH_IN_BASE) != 0 && superType_ != nullptr) {
-        superType_->CollectInheritedOverloadDecls(overloadVars, name, declFlags);
+        superType_->CollectInheritedOverloadDecls(checker, overloadVars, name, declFlags);
     }
 
     if ((declFlags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         EnsureInterfacesInitialized();
         for (auto *iface : *interfaces_) {
-            iface->CollectInheritedOverloadDecls(overloadVars, name, declFlags);
+            iface->CollectInheritedOverloadDecls(checker, overloadVars, name, declFlags);
         }
     }
 }
@@ -196,60 +214,60 @@ static PropertySearchFlags ComputeOverloadMethodFlags(PropertySearchFlags flags)
          PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::IGNORE_ABSTRACT));
 }
 
-void ObjectType::CollectPrecedingMethodsBeforeOverloadDecl(std::vector<Signature *> &signatures, util::StringView name,
+void ObjectType::CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature *> &signatures, util::StringView name,
                                                            PropertySearchFlags methodFlags,
                                                            PropertySearchFlags declFlags) const
 {
-    if (Checker::IsVariableOverloadDeclaration(SearchFieldsDecls(name, declFlags))) {
+    if (Checker::IsVariableOverloadDeclaration(SearchFieldsDecls(checker, name, declFlags))) {
         return;
     }
 
-    auto *checker = GetRelation()->GetChecker();
+    checker = DeclarationChecker(checker);
     if ((methodFlags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        AddSignatureFromFunction(signatures, methodFlags, checker, GetOwnProperty<PropertyType::STATIC_METHOD>(name));
+        AddSignatureFromFunction(signatures, methodFlags, checker, GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name));
     }
     if ((methodFlags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        AddSignatureFromFunction(signatures, methodFlags, checker, GetOwnProperty<PropertyType::INSTANCE_METHOD>(name));
+        AddSignatureFromFunction(signatures, methodFlags, checker, GetOwnProperty<PropertyType::INSTANCE_METHOD>(checker, name));
     }
 
     if ((methodFlags & PropertySearchFlags::SEARCH_IN_BASE) != 0 && SuperType() != nullptr) {
-        SuperType()->CollectPrecedingMethodsBeforeOverloadDecl(signatures, name, methodFlags, declFlags);
+        SuperType()->CollectPrecedingMethodsBeforeOverloadDecl(checker, signatures, name, methodFlags, declFlags);
     }
     if ((methodFlags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         EnsureInterfacesInitialized();
         for (auto *iface : *interfaces_) {
-            iface->CollectPrecedingMethodsBeforeOverloadDecl(signatures, name, methodFlags, declFlags);
+            iface->CollectPrecedingMethodsBeforeOverloadDecl(checker, signatures, name, methodFlags, declFlags);
         }
     }
 }
 
-bool ObjectType::IsPropertyInherited(const varbinder::Variable *var)
+bool ObjectType::IsPropertyInherited(Checker *checker, const varbinder::Variable *var)
 {
     if (var->HasFlag(varbinder::VariableFlags::PRIVATE)) {
-        return GetProperty(var->Name(), PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL) == var;
+        return GetProperty(checker, var->Name(), PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL) == var;
     }
 
     if (var->HasFlag(varbinder::VariableFlags::PROTECTED)) {
-        return (GetProperty(var->Name(), PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL) ==
+        return (GetProperty(checker, var->Name(), PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL) ==
                 var) ||
-               this->IsPropertyOfAscendant(var);
+               this->IsPropertyOfAscendant(checker, var);
     }
 
     return true;
 }
 
-bool ObjectType::IsPropertyOfAscendant(const varbinder::Variable *var) const
+bool ObjectType::IsPropertyOfAscendant(Checker *checker, const varbinder::Variable *var) const
 {
     if (this->SuperType() == nullptr) {
         return false;
     }
 
-    if (this->SuperType()->GetProperty(var->Name(),
+    if (this->SuperType()->GetProperty(checker, var->Name(),
                                        PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL) == var) {
         return true;
     }
 
-    return this->SuperType()->IsPropertyOfAscendant(var);
+    return this->SuperType()->IsPropertyOfAscendant(checker, var);
 }
 
 bool ObjectType::IsSignatureInherited(Signature *signature)
@@ -338,7 +356,7 @@ static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &fl
     return syntheticFlags;
 }
 
-void ObjectType::CollectInheritedOverloadSignatures(std::vector<Signature *> &signatures, const util::StringView &name,
+void ObjectType::CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature *> &signatures, const util::StringView &name,
                                                     PropertySearchFlags flags,
                                                     const std::vector<varbinder::LocalVariable *> &overloadVars) const
 {
@@ -346,7 +364,7 @@ void ObjectType::CollectInheritedOverloadSignatures(std::vector<Signature *> &si
     auto declFlags = UpdateOverloadDeclarationSearchFlags(flags);
 
     std::vector<Signature *> sameNameSignatures;
-    CollectPrecedingMethodsBeforeOverloadDecl(sameNameSignatures, name, methodFlags, declFlags);
+    CollectPrecedingMethodsBeforeOverloadDecl(checker, sameNameSignatures, name, methodFlags, declFlags);
     bool skipSameNameItem = !sameNameSignatures.empty();
     for (auto *sig : sameNameSignatures) {
         if (std::find(signatures.begin(), signatures.end(), sig) == signatures.end()) {
@@ -354,30 +372,30 @@ void ObjectType::CollectInheritedOverloadSignatures(std::vector<Signature *> &si
         }
     }
     for (auto *overloadVar : overloadVars) {
-        CollectSignaturesFromOverloadDeclaration(signatures, flags, overloadVar, skipSameNameItem);
+        CollectSignaturesFromOverloadDeclaration(checker, signatures, flags, overloadVar, skipSameNameItem);
     }
 }
 
-varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(const util::StringView &name,
+varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
                                                                            PropertySearchFlags flags) const
 {
     std::vector<Signature *> signatures;
-    auto *overloadDeclaration = SearchFieldsDecls(name, UpdateOverloadDeclarationSearchFlags(flags));
+    auto *overloadDeclaration = SearchFieldsDecls(checker, name, UpdateOverloadDeclarationSearchFlags(flags));
     std::vector<varbinder::LocalVariable *> inheritedOverloadVars;
     if (overloadDeclaration == nullptr) {
-        CollectInheritedOverloadDecls(inheritedOverloadVars, name, UpdateOverloadDeclarationSearchFlags(flags));
+        CollectInheritedOverloadDecls(checker, inheritedOverloadVars, name, UpdateOverloadDeclarationSearchFlags(flags));
     }
     auto *inheritedDecl = inheritedOverloadVars.empty() ? nullptr : inheritedOverloadVars.front();
     auto *effectiveDecl = (overloadDeclaration != nullptr) ? overloadDeclaration : inheritedDecl;
-    SignatureCollectContext sigCtx {GetRelation()->GetChecker(), effectiveDecl, true};
+    SignatureCollectContext sigCtx {DeclarationChecker(checker), effectiveDecl, true};
 
     if (Checker::IsVariableOverloadDeclaration(overloadDeclaration)) {
-        CollectSignaturesFromOverloadDeclaration(signatures, flags, overloadDeclaration, false);
+        CollectSignaturesFromOverloadDeclaration(checker, signatures, flags, overloadDeclaration, false);
     } else if (inheritedDecl != nullptr) {
-        CollectInheritedOverloadSignatures(signatures, name, flags, inheritedOverloadVars);
+        CollectInheritedOverloadSignatures(checker, signatures, name, flags, inheritedOverloadVars);
     } else {
         auto syntheticFlags = sigCtx.IsOverloadDeclarationCall() ? UpdateOverloadDeclarationSearchFlags(flags) : flags;
-        CollectSignaturesForSyntheticType(signatures, name, syntheticFlags);
+        CollectSignaturesForSyntheticType(checker, signatures, name, syntheticFlags);
     }
 
     if (signatures.empty()) {
@@ -388,7 +406,7 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(const
     if (inheritedDecl != nullptr) {
         res->Reset(inheritedDecl->Declaration(), res->Flags());
     }
-    FunctionType *funcType = CreateMethodTypeForProp(name);
+    FunctionType *funcType = CreateMethodTypeForProp(checker, name);
     ES2PANDA_ASSERT(funcType != nullptr);
     for (auto &s : signatures) {
         funcType->AddCallSignature(s);
@@ -402,10 +420,10 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(const
     return res;
 }
 
-FunctionType *ObjectType::CreateMethodTypeForProp(util::StringView name) const
+FunctionType *ObjectType::CreateMethodTypeForProp(Checker *checker, util::StringView name) const
 {
-    ES2PANDA_ASSERT(GetRelation() != nullptr);
-    return GetRelation()->GetChecker()->CreateMethodType(name, {{}, Allocator()->Adapter()});
+    ES2PANDA_ASSERT(checker != nullptr);
+    return DeclarationChecker(checker)->CreateMethodType(name, {{}, Allocator()->Adapter()});
 }
 
 bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
@@ -451,17 +469,17 @@ void ObjectType::AddSignatureFromFunction(std::vector<Signature *> &signatures, 
     }
 }
 
-void ObjectType::AddSignatureFromOverload(std::vector<Signature *> &signatures, PropertySearchFlags flags,
+void ObjectType::AddSignatureFromOverload(Checker *checker, std::vector<Signature *> &signatures, PropertySearchFlags flags,
                                           varbinder::LocalVariable *found) const
 {
     if (found == nullptr || !found->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
         return;
     }
 
-    CollectSignaturesFromOverloadDeclaration(signatures, flags, found, false);
+    CollectSignaturesFromOverloadDeclaration(checker, signatures, flags, found, false);
 }
 
-void ObjectType::CollectSignaturesFromOverloadDeclaration(std::vector<Signature *> &signatures,
+void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature *> &signatures,
                                                           PropertySearchFlags flags,
                                                           varbinder::LocalVariable *overloadVar,
                                                           bool skipSameNameItem) const
@@ -492,7 +510,7 @@ void ObjectType::CollectSignaturesFromOverloadDeclaration(std::vector<Signature 
             continue;
         }
 
-        CollectSignaturesForSyntheticType(methodSignatures, methodName, methodFlags);
+        CollectSignaturesForSyntheticType(checker, methodSignatures, methodName, methodFlags);
         for (auto *sig : methodSignatures) {
             if (std::find(signatures.begin(), signatures.end(), sig) == signatures.end()) {
                 signatures.emplace_back(sig);
@@ -521,30 +539,30 @@ void ObjectType::AddSignatureFromConstructor(std::vector<Signature *> &signature
     }
 }
 
-varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
+varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature *> &signatures,
                                                                         const util::StringView &name,
                                                                         PropertySearchFlags flags) const
 {
-    auto *checker = GetRelation()->GetChecker();
+    checker = DeclarationChecker(checker);
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
+        auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name);
         AddSignatureFromFunction(signatures, flags, checker, found);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
+        auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(checker, name);
         AddSignatureFromFunction(signatures, flags, checker, found);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_DECL) != 0) {
-        auto *found = GetOwnProperty<PropertyType::STATIC_DECL>(name);
-        AddSignatureFromOverload(signatures, flags, found);
+        auto *found = GetOwnProperty<PropertyType::STATIC_DECL>(checker, name);
+        AddSignatureFromOverload(checker, signatures, flags, found);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) != 0) {
-        auto *found = GetOwnProperty<PropertyType::INSTANCE_DECL>(name);
-        AddSignatureFromOverload(signatures, flags, found);
+        auto *found = GetOwnProperty<PropertyType::INSTANCE_DECL>(checker, name);
+        AddSignatureFromOverload(checker, signatures, flags, found);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_METHOD) == 0 && (flags & PropertySearchFlags::SEARCH_DECL) == 0) {
@@ -552,21 +570,21 @@ varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(std::vec
     }
 
     if (superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        superType_->CollectSignaturesForSyntheticType(signatures, name, flags);
+        superType_->CollectSignaturesForSyntheticType(checker, signatures, name, flags);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         for (auto *interface : Interfaces()) {
-            interface->CollectSignaturesForSyntheticType(signatures, name, flags);
+            interface->CollectSignaturesForSyntheticType(checker, signatures, name, flags);
         }
     }
 
     return nullptr;
 }
 
-void ObjectType::ForEachAllOwnProperties(const PropertyTraverser &cb) const
+void ObjectType::ForEachAllOwnProperties(Checker *checker, const PropertyTraverser &cb) const
 {
-    EnsurePropertiesInstantiated();
+    EnsurePropertiesInstantiated(checker);
     for (size_t i = 0; i < static_cast<size_t>(PropertyType::COUNT); ++i) {
         if (properties_[i] != nullptr) {
             PropertyMap &map = *properties_[i];
@@ -578,47 +596,47 @@ void ObjectType::ForEachAllOwnProperties(const PropertyTraverser &cb) const
     }
 }
 
-void ObjectType::ForEachAllNonOwnProperties(const PropertyTraverser &cb) const
+void ObjectType::ForEachAllNonOwnProperties(Checker *checker, const PropertyTraverser &cb) const
 {
     if (superType_ != nullptr) {
-        superType_->IterateProperties(cb);
+        superType_->IterateProperties(checker, cb);
     }
 
     EnsureInterfacesInitialized();
     for (const auto *interface : *interfaces_) {
-        interface->IterateProperties(cb);
+        interface->IterateProperties(checker, cb);
     }
 }
 
-std::vector<varbinder::LocalVariable *> ObjectType::GetAllProperties() const
+std::vector<varbinder::LocalVariable *> ObjectType::GetAllProperties(Checker *checker) const
 {
     std::vector<varbinder::LocalVariable *> allProperties;
-    for (const auto &[_, prop] : InstanceFields()) {
+    for (const auto &[_, prop] : InstanceFields(checker)) {
         (void)_;
         allProperties.push_back(prop);
     }
 
-    for (const auto &[_, prop] : StaticFields()) {
+    for (const auto &[_, prop] : StaticFields(checker)) {
         (void)_;
         allProperties.push_back(prop);
     }
 
-    for (const auto &[_, prop] : InstanceMethods()) {
+    for (const auto &[_, prop] : InstanceMethods(checker)) {
         (void)_;
         allProperties.push_back(prop);
     }
 
-    for (const auto &[_, prop] : StaticMethods()) {
+    for (const auto &[_, prop] : StaticMethods(checker)) {
         (void)_;
         allProperties.push_back(prop);
     }
 
-    for (const auto &[_, prop] : InstanceDecls()) {
+    for (const auto &[_, prop] : InstanceDecls(checker)) {
         (void)_;
         allProperties.push_back(prop);
     }
 
-    for (const auto &[_, prop] : StaticDecls()) {
+    for (const auto &[_, prop] : StaticDecls(checker)) {
         (void)_;
         allProperties.push_back(prop);
     }
@@ -626,17 +644,17 @@ std::vector<varbinder::LocalVariable *> ObjectType::GetAllProperties() const
     return allProperties;
 }
 
-std::vector<varbinder::LocalVariable *> ObjectType::Overloads() const
+std::vector<varbinder::LocalVariable *> ObjectType::Overloads(Checker *checker) const
 {
     std::vector<varbinder::LocalVariable *> methods;
-    for (const auto &[_, prop] : InstanceMethods()) {
+    for (const auto &[_, prop] : InstanceMethods(checker)) {
         (void)_;
         if (prop->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
             methods.push_back(prop);
         }
     }
 
-    for (const auto &[_, prop] : StaticMethods()) {
+    for (const auto &[_, prop] : StaticMethods(checker)) {
         (void)_;
         if (prop->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
             methods.push_back(prop);
@@ -646,10 +664,10 @@ std::vector<varbinder::LocalVariable *> ObjectType::Overloads() const
     return methods;
 }
 
-std::vector<varbinder::LocalVariable *> ObjectType::Methods() const
+std::vector<varbinder::LocalVariable *> ObjectType::Methods(Checker *checker) const
 {
     std::vector<varbinder::LocalVariable *> methods;
-    for (const auto &[_, prop] : InstanceMethods()) {
+    for (const auto &[_, prop] : InstanceMethods(checker)) {
         (void)_;
         if (prop->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
             continue;
@@ -657,7 +675,7 @@ std::vector<varbinder::LocalVariable *> ObjectType::Methods() const
         methods.push_back(prop);
     }
 
-    for (const auto &[_, prop] : StaticMethods()) {
+    for (const auto &[_, prop] : StaticMethods(checker)) {
         (void)_;
         if (prop->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
             continue;
@@ -668,15 +686,15 @@ std::vector<varbinder::LocalVariable *> ObjectType::Methods() const
     return methods;
 }
 
-std::vector<varbinder::LocalVariable *> ObjectType::Fields() const
+std::vector<varbinder::LocalVariable *> ObjectType::Fields(Checker *checker) const
 {
     std::vector<varbinder::LocalVariable *> fields;
-    for (const auto &[_, prop] : InstanceFields()) {
+    for (const auto &[_, prop] : InstanceFields(checker)) {
         (void)_;
         fields.push_back(prop);
     }
 
-    for (const auto &[_, prop] : StaticFields()) {
+    for (const auto &[_, prop] : StaticFields(checker)) {
         (void)_;
         fields.push_back(prop);
     }
@@ -684,7 +702,7 @@ std::vector<varbinder::LocalVariable *> ObjectType::Fields() const
     return fields;
 }
 
-std::vector<const varbinder::LocalVariable *> ObjectType::ForeignProperties() const
+std::vector<const varbinder::LocalVariable *> ObjectType::ForeignProperties(Checker *checker) const
 {
     std::vector<const varbinder::LocalVariable *> foreignProps;
 
@@ -692,18 +710,18 @@ std::vector<const varbinder::LocalVariable *> ObjectType::ForeignProperties() co
     std::unordered_set<util::StringView> ownInstanceProps;
     std::unordered_set<util::StringView> ownStaticProps;
 
-    EnsurePropertiesInstantiated();
+    EnsurePropertiesInstantiated(checker);
     ownInstanceProps.reserve(static_cast<size_t>(PropertyType::COUNT));
     ownStaticProps.reserve(static_cast<size_t>(PropertyType::COUNT));
 
-    ForEachAllOwnProperties([&](const varbinder::LocalVariable *prop) {
+    ForEachAllOwnProperties(checker, [&](const varbinder::LocalVariable *prop) {
         if (prop->HasFlag(varbinder::VariableFlags::STATIC)) {
             ownStaticProps.insert(prop->Name());
         } else {
             ownInstanceProps.insert(prop->Name());
         }
     });
-    ForEachAllNonOwnProperties([&](const varbinder::LocalVariable *var) {
+    ForEachAllNonOwnProperties(checker, [&](const varbinder::LocalVariable *var) {
         if (var->HasFlag(varbinder::VariableFlags::STATIC)) {
             if (ownStaticProps.find(var->Name()) == ownStaticProps.end()) {
                 foreignProps.push_back(var);
@@ -893,10 +911,10 @@ void ObjectType::AssignmentTarget(TypeRelation *const relation, Type *source)
     relation->IsSupertypeOf(this, source);
 }
 
-FunctionType *ObjectType::GetFunctionalInterfaceInvokeType() const
+FunctionType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) const
 {
     ES2PANDA_ASSERT(HasObjectFlag(ObjectFlags::FUNCTIONAL));
-    auto checker = GetRelation()->GetChecker();
+    checker = DeclarationChecker(checker);
 
     // NOTE(vpukhov): this is still better than to retain any "functional" state in ObjectType
     auto [foundArity, hasRest] = [this, checker]() {
@@ -913,7 +931,7 @@ FunctionType *ObjectType::GetFunctionalInterfaceInvokeType() const
     }();
 
     std::string invokeName = checker->FunctionalInterfaceInvokeName(foundArity, hasRest);
-    auto *invoke = GetProperty(util::StringView(invokeName),
+    auto *invoke = GetProperty(checker, util::StringView(invokeName),
                                PropertySearchFlags::SEARCH_INSTANCE_METHOD | PropertySearchFlags::SEARCH_IN_INTERFACES |
                                    PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
     ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsFunctionType());
@@ -1266,9 +1284,8 @@ varbinder::LocalVariable *ObjectType::CopyProperty(varbinder::LocalVariable *pro
 Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *const relation,
                               GlobalTypesHolder *const globalTypes)
 {
-    EnsurePropertiesInstantiated();
-
     auto *const checker = relation->GetChecker();
+    EnsurePropertiesInstantiated(checker);
     std::lock_guard guard {*checker->Mutex()};
     auto *const base = GetOriginalBaseType();
 
@@ -1279,7 +1296,7 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
     relation->IncreaseTypeRecursionCount(base);
 
     auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
-    copiedType->SetRelation(relation);
+    copiedType->SetTypeContext(relation);
 
     ES2PANDA_ASSERT(copiedType->internalName_ == internalName_);
     ES2PANDA_ASSERT(copiedType->name_ == name_);
@@ -1391,7 +1408,7 @@ void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectTyp
 
     copiedType->SetTypeArguments(std::move(typeArgs));
     ES2PANDA_ASSERT(relation);
-    copiedType->relation_ = relation;
+    copiedType->SetTypeContext(relation);
 }
 
 static std::string GetHashFromTArgs(std::vector<Type *> &targs, const bool isReadonly, const bool extensionFuncFlag)
@@ -1413,7 +1430,7 @@ static std::string GetHashFromTArgs(std::vector<Type *> &targs, const bool isRea
 ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
                                    bool isExtensionFunctionType)
 {
-    relation = relation_;
+    relation = DeclarationChecker(relation->GetChecker())->Relation();
     if (substitution == nullptr || substitution->empty()) {
         return this;
     }
@@ -1444,14 +1461,14 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     }
     relation->IncreaseTypeRecursionCount(base);
 
-    auto const copiedType = checker->CreateObjectType(declNode_, flags_, {{Allocator(), GetRelation()}});
+    auto const copiedType = checker->CreateObjectType(declNode_, flags_, {{Allocator(), relation}});
     SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
     if (isExtensionFunctionType) {
         copiedType->AddObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);
     }
 
     if (cache) {
-        ES2PANDA_ASSERT(copiedType->GetRelation());
+        ES2PANDA_ASSERT(copiedType->types_ != nullptr);
         cacheSource->InsertTypeInstantiation(checker, hash, copiedType);
     }
 
@@ -1493,13 +1510,13 @@ ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<
     return Substitute(relation, &substitution);
 }
 
-void ObjectType::EnsurePropertiesInstantiated() const
+void ObjectType::EnsurePropertiesInstantiated(Checker *checker) const
 {
     if (propertiesInstantiated_) {
         return;
     }
-    ES2PANDA_ASSERT(relation_ != nullptr);
-    DeclarationTypeContext query(relation_, this);
+    ES2PANDA_ASSERT(checker != nullptr);
+    DeclarationTypeContext query(DeclarationChecker(checker)->Relation(), this);
     query.ResolveMembers();
 }
 
@@ -1632,8 +1649,9 @@ bool ObjectType::IsSameBasedGeneric(TypeRelation *relation, Type const *other) c
 
 void ObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
 {
+    auto *checker = relation->GetChecker();
     if (HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
-        relation->CheckVarianceRecursively(GetFunctionalInterfaceInvokeType(), varianceFlag);
+        relation->CheckVarianceRecursively(GetFunctionalInterfaceInvokeType(checker), varianceFlag);
         return;
     }
 

@@ -779,7 +779,7 @@ bool Checker::HasParameterlessConstructor(checker::Type *type)
     }
 
     auto *objType = type->AsObjectType();
-    for (auto *ctorSig : objType->ConstructSignatures()) {
+    for (auto *ctorSig : objType->ConstructSignatures(this)) {
         if (ctorSig != nullptr && ctorSig->Params().empty() && !ctorSig->HasRestParameter()) {
             return true;
         }
