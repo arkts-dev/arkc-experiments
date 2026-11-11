@@ -309,12 +309,12 @@ void Checker::CleanUp()
     types_.ClearArrayInterning();
     pendingConstraintCheckRecords_.clear();
     constraintCheckScopesCount_ = 0;
-    globalArraySignatures_.clear();
-    unionAssemblerTypes_.clear();
-    cachedComputedAbstracts_.clear();
-    functionalInterfaceCache_.clear();
-    constantBuiltinTypesCache_.clear();
-    apparentTypes_.clear();
+    Queries().globalArraySignatures_.clear();
+    Queries().unionAssemblerTypes_.clear();
+    Queries().cachedComputedAbstracts_.clear();
+    Queries().functionalInterfaceCache_.clear();
+    Queries().constantBuiltinTypesCache_.clear();
+    Queries().apparentTypes_.clear();
     elementStack_.clear();
 }
 }  // namespace ark::es2panda::checker

@@ -148,7 +148,7 @@ Type *Checker::CreateUnionType(Span<Type *const> constituentTypes, bool needSubt
     }
     auto hash = ss.str();
 
-    auto &cache = unionInstantiationCacheMap_;
+    auto &cache = Queries().unionInstantiationCacheMap_;
     if (auto it = cache.find(hash); it != cache.end()) {
         return it->second;
     }
@@ -187,7 +187,7 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
     }
     auto hash = ss.str();
 
-    auto &cache = tupleInstantiationCacheMap_;
+    auto &cache = Queries().tupleInstantiationCacheMap_;
     if (auto it = cache.find(hash); it != cache.end()) {
         return it->second->AsTupleType();
     }
@@ -260,7 +260,7 @@ FunctionType *Checker::CreateArrowType(Signature *signature)
     }
     auto hash = ss.str();
 
-    auto &cache = functionTypeInstantiationMap_;
+    auto &cache = Queries().functionTypeInstantiationMap_;
     if (auto it = cache.find(hash); !noCaching && it != cache.end()) {
         return it->second;
     }
@@ -616,7 +616,7 @@ Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, size
 {
     auto currentChecker =
         CurrentChecker();
-    auto &globalArraySignatures = currentChecker->globalArraySignatures_;
+    auto &globalArraySignatures = currentChecker->Queries().globalArraySignatures_;
     auto res = globalArraySignatures.find(arrayType);
     if (res != globalArraySignatures.end()) {
         return res->second;

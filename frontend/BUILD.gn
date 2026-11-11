@@ -565,6 +565,7 @@ HEADERS_TO_BE_PARSED = [
   "varbinder/binder.h",
   "varbinder/declaration.h",
   "varbinder/recordTable.h",
+  "checker/querySystem.h",
   "checker/typeContext.h",
   "checker/verifiedType.h",
   "checker/checker.h",

@@ -166,4 +166,23 @@ TEST_F(GlobalObjectTypeTest, TypeViewsKeepIndependentInterners)
     EXPECT_EQ(stillSecond, secondArray);
 }
 
+TEST_F(GlobalObjectTypeTest, QueryStorageBelongsToInputView)
+{
+    InitializeChecker("_.ets", "class A {}\n");
+    auto *object = Checker()->GlobalObjectType();
+    checker::GlobalTypeContext first(Allocator());
+    checker::GlobalTypeContext second(Allocator());
+    util::DiagnosticEngine diagnostics;
+    {
+        checker::Checker producer(first, diagnostics);
+        producer.GetObjectInstantiationMap()[object].emplace("retained", object);
+    }
+    checker::Checker consumer(first, diagnostics);
+    checker::Checker otherView(second, diagnostics);
+    auto &results = consumer.GetObjectInstantiationMap();
+    ASSERT_EQ(results.count(object), 1U);
+    EXPECT_EQ(results.at(object).at("retained"), object);
+    EXPECT_TRUE(otherView.GetObjectInstantiationMap().empty());
+}
+
 }  // namespace ark::es2panda

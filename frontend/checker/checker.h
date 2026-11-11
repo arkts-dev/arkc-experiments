@@ -102,16 +102,6 @@ ArenaVector<T> StdVectorToArenaVector(std::vector<T> const &av, ArenaAllocator *
     return res;
 }
 
-using ComputedAbstracts =
-    std::unordered_map<ObjectType *, std::pair<std::vector<FunctionType *>, std::unordered_set<ObjectType *>>>;
-using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
-template <typename T>
-using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
-using GlobalArraySignatureMap = std::unordered_map<const ArrayType *, Signature *>;
-using FunctionSignatureMap = std::unordered_map<FunctionType *, FunctionType *>;
-using FunctionInterfaceMap = std::unordered_map<FunctionType *, ObjectType *>;
-using FunctionalInterfaceMap = std::unordered_map<util::StringView, ObjectType *>;
-using TypeMapping = std::unordered_map<Type const *, Type *>;
 using ConstraintCheckRecord = std::tuple<const ArenaVector<Type *> *, const Substitution, lexer::SourcePosition>;
 // can't use util::DiagnosticWithParams because std::optional can't contain references
 using MaybeDiagnosticInfo =
@@ -278,6 +268,11 @@ private:
     }
 
 private:
+    QuerySystem &Queries() const noexcept
+    {
+        return types_.queries_;
+    }
+
     // Standalone consumers may own a view; the compiler driver supplies its own.
     std::unique_ptr<GlobalTypeContext> ownedTypes_;
     GlobalTypeContext &types_;
@@ -355,12 +350,12 @@ public:
 
     const auto &UnionAssemblerTypes() const
     {
-        return unionAssemblerTypes_;
+        return Queries().unionAssemblerTypes_;
     }
 
     auto &UnionAssemblerTypes()
     {
-        return unionAssemblerTypes_;
+        return Queries().unionAssemblerTypes_;
     }
 
     Type *GlobalTypeError() const;
@@ -991,22 +986,22 @@ public:
 
     ObjectInstantiationMap &GetObjectInstantiationMap()
     {
-        return objectInstantiationMap_;
+        return Queries().objectInstantiationMap_;
     }
 
     FunctionSignatureMap &GetInvokeToArrowSignatures()
     {
-        return invokeToArrowSignatures_;
+        return Queries().invokeToArrowSignatures_;
     }
 
     FunctionInterfaceMap &GetArrowToFuncInterfaces()
     {
-        return arrowToFuncInterfaces_;
+        return Queries().arrowToFuncInterfaces_;
     }
 
     void ClearApparentTypes() noexcept
     {
-        apparentTypes_.clear();
+        Queries().apparentTypes_.clear();
     }
     void CleanUp();
 
@@ -1018,7 +1013,7 @@ public:
 
     ComputedAbstracts &GetCachedComputedAbstracts()
     {
-        return cachedComputedAbstracts_;
+        return Queries().cachedComputedAbstracts_;
     }
 
 private:
@@ -1104,19 +1099,7 @@ private:
     bool IsExceptionOrErrorType(checker::Type *type);
 
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
-    ObjectInstantiationMap objectInstantiationMap_;
-    TypeInstantiationCacheMap<FunctionType> functionTypeInstantiationMap_;
-    TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;
-    TypeInstantiationCacheMap<Type> unionInstantiationCacheMap_;
-    FunctionSignatureMap invokeToArrowSignatures_;
-    FunctionInterfaceMap arrowToFuncInterfaces_;
     size_t constraintCheckScopesCount_ {0};
-    GlobalArraySignatureMap globalArraySignatures_;
-    std::unordered_set<util::StringView> unionAssemblerTypes_;
-    ComputedAbstracts cachedComputedAbstracts_;
-    std::unordered_map<Type *, Type *> constantBuiltinTypesCache_;
-    FunctionalInterfaceMap functionalInterfaceCache_;
-    TypeMapping apparentTypes_;
     std::recursive_mutex mtx_;
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     std::unordered_set<Checker *> readdedChecker_;

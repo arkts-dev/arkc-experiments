@@ -54,7 +54,7 @@ void Checker::ReputCheckerDataProgram(Checker *eChecker)
     readdedChecker_.insert(eChecker->readdedChecker_.begin(), eChecker->readdedChecker_.end());
     auto &computedAbstractMapToCopy = eChecker->GetCachedComputedAbstracts();
     for (auto &[key, value] : computedAbstractMapToCopy) {
-        if (cachedComputedAbstracts_.find(key) != cachedComputedAbstracts_.end()) {
+        if (Queries().cachedComputedAbstracts_.find(key) != Queries().cachedComputedAbstracts_.end()) {
             return;
         }
         auto &[v1, v2] = value;
@@ -62,28 +62,28 @@ void Checker::ReputCheckerDataProgram(Checker *eChecker)
         std::unordered_set<ObjectType *> newV2;
         newV1.assign(v1.cbegin(), v1.cend());
         newV2.insert(v2.cbegin(), v2.cend());
-        cachedComputedAbstracts_.try_emplace(key, newV1, newV2);
+        Queries().cachedComputedAbstracts_.try_emplace(key, newV1, newV2);
     }
 
-    auto &globalArraySigs = eChecker->globalArraySignatures_;
-    globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
+    auto &globalArraySigs = eChecker->Queries().globalArraySignatures_;
+    Queries().globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
 
-    auto &apparentTypes = eChecker->apparentTypes_;
-    apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
+    auto &apparentTypes = eChecker->Queries().apparentTypes_;
+    Queries().apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
 
-    auto &objectInstantiationMap = eChecker->objectInstantiationMap_;
+    auto &objectInstantiationMap = eChecker->Queries().objectInstantiationMap_;
     for (auto &[key, value] : objectInstantiationMap) {
-        if (objectInstantiationMap_.find(key) == objectInstantiationMap_.end()) {
-            objectInstantiationMap_.insert(objectInstantiationMap.cbegin(), objectInstantiationMap.cend());
+        if (Queries().objectInstantiationMap_.find(key) == Queries().objectInstantiationMap_.end()) {
+            Queries().objectInstantiationMap_.insert(objectInstantiationMap.cbegin(), objectInstantiationMap.cend());
         }
     }
 
-    auto &invokeToArrowSignatures = eChecker->invokeToArrowSignatures_;
-    invokeToArrowSignatures_.insert(invokeToArrowSignatures.cbegin(), invokeToArrowSignatures.cend());
-    auto &arrowToFuncInterfaces = eChecker->arrowToFuncInterfaces_;
-    arrowToFuncInterfaces_.insert(arrowToFuncInterfaces.cbegin(), arrowToFuncInterfaces.cend());
-    auto unionAssemblerTypes = eChecker->unionAssemblerTypes_;
-    unionAssemblerTypes_.insert(unionAssemblerTypes.cbegin(), unionAssemblerTypes.cend());
+    auto &invokeToArrowSignatures = eChecker->Queries().invokeToArrowSignatures_;
+    Queries().invokeToArrowSignatures_.insert(invokeToArrowSignatures.cbegin(), invokeToArrowSignatures.cend());
+    auto &arrowToFuncInterfaces = eChecker->Queries().arrowToFuncInterfaces_;
+    Queries().arrowToFuncInterfaces_.insert(arrowToFuncInterfaces.cbegin(), arrowToFuncInterfaces.cend());
+    auto unionAssemblerTypes = eChecker->Queries().unionAssemblerTypes_;
+    Queries().unionAssemblerTypes_.insert(unionAssemblerTypes.cbegin(), unionAssemblerTypes.cend());
 }
 
 void Checker::ReputCheckerData()
@@ -691,12 +691,12 @@ ObjectType *Checker::GlobalBuiltinBoxType(Type *contents)
 
 GlobalArraySignatureMap &Checker::GlobalArrayTypes()
 {
-    return globalArraySignatures_;
+    return Queries().globalArraySignatures_;
 }
 
 const GlobalArraySignatureMap &Checker::GlobalArrayTypes() const
 {
-    return globalArraySignatures_;
+    return Queries().globalArraySignatures_;
 }
 
 Type *Checker::GlobalTypeError() const

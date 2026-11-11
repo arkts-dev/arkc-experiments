@@ -3617,7 +3617,7 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
 Type *Checker::GetApparentType(Type *type)
 {
     auto currChecker = CurrentChecker();
-    auto &apparentTypes = currChecker->apparentTypes_;
+    auto &apparentTypes = currChecker->Queries().apparentTypes_;
 
     if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {
         return it->second;
@@ -3679,7 +3679,7 @@ Type *Checker::GetConstantBuiltinType(Type *type)
 {
     ES2PANDA_ASSERT(type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::UNBOXABLE_TYPE));
 
-    auto &cache = constantBuiltinTypesCache_;
+    auto &cache = Queries().constantBuiltinTypesCache_;
     if (auto it = cache.find(type); it != cache.end()) {
         auto res = it->second;
         ES2PANDA_ASSERT(res->IsConstantType());

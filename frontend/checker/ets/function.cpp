@@ -2541,8 +2541,8 @@ static void EnsureValidCurlyBrace(Checker *checker, ir::CallExpression *callExpr
 ObjectType *Checker::GetCachedFunctionalInterface(ir::FunctionType *type)
 {
     auto hash = GetHashFromFunctionType(type);
-    auto it = functionalInterfaceCache_.find(hash);
-    if (it == functionalInterfaceCache_.cend()) {
+    auto it = Queries().functionalInterfaceCache_.find(hash);
+    if (it == Queries().functionalInterfaceCache_.cend()) {
         return nullptr;
     }
     return it->second;
@@ -2551,8 +2551,8 @@ ObjectType *Checker::GetCachedFunctionalInterface(ir::FunctionType *type)
 void Checker::CacheFunctionalInterface(ir::FunctionType *type, ObjectType *ifaceType)
 {
     auto hash = GetHashFromFunctionType(type);
-    ES2PANDA_ASSERT(functionalInterfaceCache_.find(hash) == functionalInterfaceCache_.cend());
-    functionalInterfaceCache_.emplace(hash, ifaceType);
+    ES2PANDA_ASSERT(Queries().functionalInterfaceCache_.find(hash) == Queries().functionalInterfaceCache_.cend());
+    Queries().functionalInterfaceCache_.emplace(hash, ifaceType);
 }
 
 void Checker::CollectReturnStatements(ir::AstNode *parent)  // NOTE: remove with #28178

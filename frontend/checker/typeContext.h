@@ -19,6 +19,7 @@
 #include <memory>
 #include <utility>
 #include "util/eheap.h"
+#include "checker/querySystem.h"
 
 namespace ark::es2panda::checker {
 class Type;
@@ -55,10 +56,12 @@ public:
     void ClearArrayInterning();
 
 private:
+    friend class Checker;
     class TypeInterners;
     ArenaAllocator *const allocator_;
     GlobalTypesHolder *globalTypes_;
     std::unique_ptr<TypeInterners> interners_;
+    QuerySystem queries_;
 };
 }  // namespace ark::es2panda::checker
 
