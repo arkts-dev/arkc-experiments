@@ -16,7 +16,6 @@
 #include "bigIntLiteral.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -35,11 +34,6 @@ void BigIntLiteral::Dump(ir::AstDumper *dumper) const
 void BigIntLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(std::string(src_) + "n");
-}
-
-void BigIntLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void BigIntLiteral::Compile(compiler::ETSGen *etsg) const

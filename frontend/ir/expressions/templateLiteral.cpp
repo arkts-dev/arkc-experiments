@@ -15,7 +15,6 @@
 
 #include "templateLiteral.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -97,11 +96,6 @@ void TemplateLiteral::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("`");
-}
-
-void TemplateLiteral::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TemplateLiteral::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

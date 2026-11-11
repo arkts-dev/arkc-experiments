@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "libarkbase/mem/arena_allocator.h"
@@ -410,10 +409,6 @@ void ScriptFunction::DumpBody(ir::SrcDumper *dumper) const
     }
 }
 
-void ScriptFunction::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
 void ScriptFunction::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

@@ -18,7 +18,6 @@
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void TSMethodSignature::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -51,11 +50,6 @@ void TSMethodSignature::Dump(ir::AstDumper *dumper) const
 void TSMethodSignature::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TSMethodSignature");
-}
-
-void TSMethodSignature::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSMethodSignature::Compile(compiler::ETSGen *etsg) const

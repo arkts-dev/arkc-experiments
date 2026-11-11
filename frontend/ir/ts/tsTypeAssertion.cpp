@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
@@ -52,11 +51,6 @@ void TSTypeAssertion::Dump(ir::AstDumper *dumper) const
 void TSTypeAssertion::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TSTypeAssertion");
-}
-
-void TSTypeAssertion::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSTypeAssertion::Compile(compiler::ETSGen *etsg) const

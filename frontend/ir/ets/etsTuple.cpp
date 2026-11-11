@@ -61,7 +61,6 @@ void ETSTuple::Dump(ir::SrcDumper *const dumper) const
     dumper->Add("]");
 }
 
-void ETSTuple::Compile([[maybe_unused]] compiler::PandaGen *const pg) const {}
 void ETSTuple::Compile([[maybe_unused]] compiler::ETSGen *const etsg) const {}
 
 checker::VerifiedType ETSTuple::Check([[maybe_unused]] checker::ETSChecker *const checker)

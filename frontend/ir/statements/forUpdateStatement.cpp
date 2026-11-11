@@ -19,7 +19,6 @@
 #include "compiler/base/condition.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -103,11 +102,6 @@ void ForUpdateStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
     dumper->Add("}");
-}
-
-void ForUpdateStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ForUpdateStatement::Compile(compiler::ETSGen *etsg) const

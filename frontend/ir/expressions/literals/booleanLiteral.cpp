@@ -15,7 +15,6 @@
 
 #include "booleanLiteral.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -35,11 +34,6 @@ void BooleanLiteral::Dump(ir::AstDumper *dumper) const
 void BooleanLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(boolean_ ? "true" : "false");
-}
-
-void BooleanLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void BooleanLiteral::Compile(compiler::ETSGen *etsg) const

@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 
@@ -66,11 +65,6 @@ void FunctionExpression::Dump(ir::AstDumper *dumper) const
 void FunctionExpression::Dump(ir::SrcDumper *dumper) const
 {
     func_->Dump(dumper);
-}
-
-void FunctionExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void FunctionExpression::Compile(compiler::ETSGen *etsg) const

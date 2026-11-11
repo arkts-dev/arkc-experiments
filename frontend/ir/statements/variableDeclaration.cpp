@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 
@@ -192,11 +191,6 @@ VariableDeclaration *VariableDeclaration::Clone(ArenaAllocator *const allocator,
 
     clone->SetRange(Range());
     return clone;
-}
-
-void VariableDeclaration::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void VariableDeclaration::Compile(compiler::ETSGen *etsg) const

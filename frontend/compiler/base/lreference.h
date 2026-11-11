@@ -45,7 +45,6 @@ enum class ReferenceKind {
 
 class CodeGen;
 class ETSGen;
-class PandaGen;
 
 class LReference {
 public:
@@ -104,29 +103,6 @@ private:
     ReferenceKind refKind_;
     varbinder::ConstScopeFindResult res_;
     bool isDeclaration_;
-};
-
-class JSLReference : public LReference {
-public:
-    JSLReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind, varbinder::ConstScopeFindResult res,
-                 bool isDeclaration);
-    ~JSLReference() = default;
-    NO_COPY_SEMANTIC(JSLReference);
-    NO_MOVE_SEMANTIC(JSLReference);
-
-    void GetValue() const;
-    void SetValue() const;
-
-    static JSLReference Create(CodeGen *cg, const ir::AstNode *node, bool isDeclaration)
-    {
-        return std::make_from_tuple<JSLReference>(CreateBase(cg, node, isDeclaration));
-    }
-
-private:
-    PandaGen *pg_;
-    VReg obj_;
-    VReg privateCtor_ {};
-    Operand prop_;
 };
 
 class ETSLReference : public LReference {

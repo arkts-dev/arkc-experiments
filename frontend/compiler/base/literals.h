@@ -131,16 +131,9 @@ private:
     std::variant<std::string, double, uint32_t> value_ {static_cast<uint32_t>(0)};
 };
 
-class PandaGen;
 
 using LiteralBuffer = std::vector<Literal>;
 
-class Literals {
-public:
-    Literals() = delete;
-
-    static void GetTemplateObject(PandaGen *pg, const ir::TaggedTemplateExpression *lit);
-};
 }  // namespace ark::es2panda::compiler
 
 #endif

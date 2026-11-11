@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -69,11 +68,6 @@ void ClassDeclaration::Dump(ir::SrcDumper *dumper) const
     } else if (Definition() != nullptr) {
         Definition()->Dump(dumper);
     }
-}
-
-void ClassDeclaration::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ClassDeclaration::Compile(compiler::ETSGen *etsg) const

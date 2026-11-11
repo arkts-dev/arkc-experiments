@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void ETSClassLiteral::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -41,11 +40,6 @@ void ETSClassLiteral::Dump(ir::AstDumper *dumper) const
 void ETSClassLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("ETSClassLiteral");
-}
-
-void ETSClassLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ETSClassLiteral::Compile(compiler::ETSGen *etsg) const

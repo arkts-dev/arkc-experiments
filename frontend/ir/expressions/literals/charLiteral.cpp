@@ -15,7 +15,6 @@
 
 #include "charLiteral.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -35,11 +34,6 @@ void CharLiteral::Dump(ir::AstDumper *dumper) const
 void CharLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("c\'" + ToString() + "\'");
-}
-
-void CharLiteral::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void CharLiteral::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

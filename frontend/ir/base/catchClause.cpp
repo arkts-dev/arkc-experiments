@@ -16,7 +16,6 @@
 #include "catchClause.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -72,11 +71,6 @@ void CatchClause::Dump(ir::SrcDumper *dumper) const
 bool CatchClause::IsDefaultCatchClause() const
 {
     return param_ != nullptr && param_->AsIdentifier()->TypeAnnotation() == nullptr;
-}
-
-void CatchClause::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void CatchClause::Compile(compiler::ETSGen *etsg) const

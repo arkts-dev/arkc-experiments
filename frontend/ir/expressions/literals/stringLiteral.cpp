@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void StringLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -35,11 +34,6 @@ void StringLiteral::Dump(ir::AstDumper *dumper) const
 void StringLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("\"" + util::Helpers::CreateEscapedString(str_.Utf8()) + "\"");
-}
-
-void StringLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void StringLiteral::Compile(compiler::ETSGen *etsg) const

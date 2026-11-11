@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void ETSNewClassInstanceExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -71,11 +70,6 @@ void ETSNewClassInstanceExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add(")");
-}
-
-void ETSNewClassInstanceExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ETSNewClassInstanceExpression::Compile(compiler::ETSGen *etsg) const

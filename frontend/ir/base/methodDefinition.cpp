@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "classDefinition.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "compiler/lowering/util.h"
@@ -358,11 +357,6 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
     for (auto method : Overloads()) {
         method->Dump(dumper);
     }
-}
-
-void MethodDefinition::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void MethodDefinition::Compile(compiler::ETSGen *etsg) const

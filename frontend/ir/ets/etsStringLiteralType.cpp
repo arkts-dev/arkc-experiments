@@ -41,11 +41,6 @@ void ETSStringLiteralType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("\"" + value_.Mutf8() + "\"");
 }
 
-void ETSStringLiteralType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSStringLiteralType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

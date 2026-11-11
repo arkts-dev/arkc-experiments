@@ -17,8 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
-#include "compiler/function/generatorFunctionBuilder.h"
 
 namespace ark::es2panda::ir {
 void YieldExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -46,11 +44,6 @@ void YieldExpression::Dump(ir::AstDumper *dumper) const
 void YieldExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("YieldExpression");
-}
-
-void YieldExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void YieldExpression::Compile(compiler::ETSGen *etsg) const

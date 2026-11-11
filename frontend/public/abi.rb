@@ -81,17 +81,56 @@ module Es2pandaLibApi
     Digest::SHA256.hexdigest(declaration.gsub(%r{/\*.*?\*/}m, '').gsub(/\s+/, ''))
   end
 
+  def abi_registry
+    @abi_registry ||= JSON.parse(File.read(File.join(__dir__, 'abi_slots.json')))
+  end
+
+  def abi_export_aliases(baseline)
+    aliases = {}
+    baseline.each do |name, _, status, source|
+      next unless source
+
+      raise "Retired C API entry has an export alias: #{name}" if status == 'retired'
+      raise "Duplicate C API export alias source: #{source}" if aliases.key?(source)
+
+      aliases[source] = name
+    end
+    aliases
+  end
+
+  def abi_export_name(name, baseline = nil)
+    aliases = if baseline
+                abi_export_aliases(baseline)
+              else
+                @abi_export_aliases ||= abi_export_aliases(abi_registry)
+              end
+    aliases.fetch(name, name)
+  end
+
   def abi_slots(live = abi_live_declarations, baseline = nil)
-    baseline ||= JSON.parse(File.read(File.join(__dir__, 'abi_slots.json')))
-    unknown = live.keys - baseline.map(&:first)
+    baseline ||= abi_registry
+    aliases = abi_export_aliases(baseline)
+    missing = aliases.keys - live.keys
+    raise "C API export alias source disappeared: #{missing.join(', ')}" unless missing.empty?
+
+    # An explicitly renamed overload keeps both its original table field and C symbol.
+    # The C++ method name and argument types still come from the parsed headers.
+    renamed = {}
+    live.each do |name, declaration|
+      target = aliases.fetch(name, name)
+      raise "Duplicate C API slot after export alias: #{target}" if renamed.key?(target)
+
+      renamed[target] = declaration.sub("(*#{name})", "(*#{target})")
+    end
+    unknown = renamed.keys - baseline.map(&:first)
     raise "New C API entries require an explicit ABI registry update: #{unknown.join(', ')}" unless unknown.empty?
 
     baseline.each_with_index.map do |(name, signature, status), index|
-      if live.key?(name)
+      if renamed.key?(name)
         raise "Retired C API entry is still generated: #{name}" if status == 'retired'
-        raise "C API signature changed: #{name}" unless abi_signature(live[name]) == signature
+        raise "C API signature changed: #{name}" unless abi_signature(renamed[name]) == signature
 
-        { name: name, declaration: live[name], function: name }
+        { name: name, declaration: renamed[name], function: name }
       else
         raise "Active C API entry disappeared: #{name}" unless status == 'retired'
 
@@ -100,5 +139,6 @@ module Es2pandaLibApi
     end
   end
 
-  module_function :abi_arguments, :abi_live_declarations, :abi_signature, :abi_slots
+  module_function :abi_arguments, :abi_live_declarations, :abi_signature, :abi_registry,
+                  :abi_export_aliases, :abi_export_name, :abi_slots
 end

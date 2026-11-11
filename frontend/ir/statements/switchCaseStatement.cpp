@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "checker/ets/typeRelationContext.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -79,11 +78,6 @@ void SwitchCaseStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
         dumper->Add("}");
     }
-}
-
-void SwitchCaseStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void SwitchCaseStatement::Compile(compiler::ETSGen *etsg) const

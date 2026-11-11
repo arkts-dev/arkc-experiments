@@ -15,7 +15,6 @@
 
 #include "variableDeclarator.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -91,11 +90,6 @@ VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, A
 
     clone->SetRange(range_.GetRange());
     return clone;
-}
-
-void VariableDeclarator::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void VariableDeclarator::Compile(compiler::ETSGen *etsg) const

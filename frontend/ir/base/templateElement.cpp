@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void TemplateElement::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -38,11 +37,6 @@ void TemplateElement::Dump(ir::AstDumper *dumper) const
 void TemplateElement::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(std::string(raw_));
-}
-
-void TemplateElement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TemplateElement::Compile(compiler::ETSGen *etsg) const

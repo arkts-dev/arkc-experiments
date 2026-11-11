@@ -18,7 +18,6 @@
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 
@@ -112,10 +111,6 @@ void ETSTypeReferencePart::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void ETSTypeReferencePart::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
 void ETSTypeReferencePart::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

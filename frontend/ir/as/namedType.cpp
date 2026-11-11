@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/expressions/identifier.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/astDump.h"
@@ -77,11 +76,6 @@ void NamedType::Dump(SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("NamedType");
-}
-
-void NamedType::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void NamedType::Compile(compiler::ETSGen *etsg) const

@@ -34,7 +34,6 @@ struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::compiler {
-class PandaGen;
 class ETSGen;
 }  // namespace ark::es2panda::compiler
 
@@ -763,7 +762,6 @@ public:
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
-    virtual void Compile([[maybe_unused]] compiler::PandaGen *pg) const = 0;
     virtual void Compile([[maybe_unused]] compiler::ETSGen *etsg) const {};
     virtual checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) = 0;
 

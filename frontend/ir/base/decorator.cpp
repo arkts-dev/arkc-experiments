@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void Decorator::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -41,11 +40,6 @@ void Decorator::Dump(ir::AstDumper *dumper) const
 void Decorator::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("Decorator");
-}
-
-void Decorator::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void Decorator::Compile(compiler::ETSGen *etsg) const

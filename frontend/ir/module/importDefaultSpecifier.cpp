@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -43,11 +42,6 @@ void ImportDefaultSpecifier::Dump(ir::AstDumper *dumper) const
 void ImportDefaultSpecifier::Dump(ir::SrcDumper *dumper) const
 {
     local_->Dump(dumper);
-}
-
-void ImportDefaultSpecifier::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ImportDefaultSpecifier::Compile(compiler::ETSGen *etsg) const

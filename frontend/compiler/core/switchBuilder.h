@@ -28,7 +28,6 @@ class SwitchStatement;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::compiler {
-class PandaGen;
 class Label;
 
 template <typename CodeGen>
@@ -75,12 +74,8 @@ public:
         const auto *const caseTarget = stmt_->Cases()[index];
         caseTarget->Test()->Compile(cg_);
 
-        if constexpr (std::is_same_v<CodeGen, PandaGen>) {
-            cg_->Condition(caseTarget, lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL, tag, caseLabels_[index]);
-        } else {
-            const compiler::TargetTypeContext ttctx(cg_, cg_->GetVRegType(tag));
-            cg_->Condition(caseTarget, lexer::TokenType::PUNCTUATOR_NOT_EQUAL, tag, caseLabels_[index]);
-        }
+        const compiler::TargetTypeContext ttctx(cg_, cg_->GetVRegType(tag));
+        cg_->Condition(caseTarget, lexer::TokenType::PUNCTUATOR_NOT_EQUAL, tag, caseLabels_[index]);
     }
 
     void JumpToDefault(uint32_t defaultIndex)

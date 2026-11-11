@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "util/dtoa_helper.h"
 
 namespace ark::es2panda::ir {
@@ -82,11 +81,6 @@ void NumberLiteral::Dump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(number_.Str().Utf8());
-}
-
-void NumberLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void NumberLiteral::Compile(compiler::ETSGen *etsg) const

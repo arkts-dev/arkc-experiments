@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -42,11 +41,6 @@ void TSUndefinedKeyword::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("TSUndefinedKeyword");
-}
-
-void TSUndefinedKeyword::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSUndefinedKeyword::Compile(compiler::ETSGen *etsg) const

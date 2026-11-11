@@ -15,7 +15,6 @@
 
 #include "thisExpression.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -35,11 +34,6 @@ void ThisExpression::Dump(ir::AstDumper *dumper) const
 void ThisExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("this");
-}
-
-void ThisExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ThisExpression::Compile(compiler::ETSGen *etsg) const

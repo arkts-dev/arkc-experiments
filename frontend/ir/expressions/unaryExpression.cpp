@@ -15,7 +15,6 @@
 
 #include "unaryExpression.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -48,11 +47,6 @@ void UnaryExpression::Dump(ir::SrcDumper *dumper) const
     } else {
         argument_->Dump(dumper);
     }
-}
-
-void UnaryExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void UnaryExpression::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

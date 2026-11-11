@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -77,11 +76,6 @@ void TSImportType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("TSImportType");
-}
-
-void TSImportType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSImportType::Compile(compiler::ETSGen *etsg) const

@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -57,11 +56,6 @@ void TSNamedTupleMember::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("TSNamedTupleMember");
-}
-
-void TSNamedTupleMember::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSNamedTupleMember::Compile(compiler::ETSGen *etsg) const

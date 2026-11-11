@@ -43,8 +43,6 @@ void ETSKeyofType::Dump(ir::SrcDumper *dumper) const
     type_->Dump(dumper);
 }
 
-void ETSKeyofType::Compile([[maybe_unused]] compiler::PandaGen *pg) const {}
-
 checker::VerifiedType ETSKeyofType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

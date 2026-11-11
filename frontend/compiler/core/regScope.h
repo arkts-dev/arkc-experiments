@@ -24,8 +24,6 @@ class AstNode;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::compiler {
-class EnvScope;
-class PandaGen;
 class CodeGen;
 
 class RegScope {
@@ -50,9 +48,7 @@ protected:
 
 class LocalRegScope : public RegScope {
 public:
-    explicit LocalRegScope(PandaGen *pg, varbinder::Scope *scope);
     explicit LocalRegScope(CodeGen *cg, varbinder::Scope *scope);
-    explicit LocalRegScope(PandaGen *pg);
     NO_COPY_SEMANTIC(LocalRegScope);
     NO_MOVE_SEMANTIC(LocalRegScope);
     ~LocalRegScope();
@@ -64,24 +60,9 @@ private:
     varbinder::Scope *prevScope_ {};
 };
 
-class LoopRegScope : public RegScope {
-public:
-    explicit LoopRegScope(PandaGen *pg, varbinder::LoopScope *scope);
-    NO_COPY_SEMANTIC(LoopRegScope);
-    NO_MOVE_SEMANTIC(LoopRegScope);
-    ~LoopRegScope();
-
-    void *operator new(size_t) = delete;
-    void *operator new[](size_t) = delete;
-
-private:
-    varbinder::Scope *prevScope_ {};
-};
-
 class FunctionRegScope : public RegScope {
 public:
     explicit FunctionRegScope(CodeGen *cg);
-    explicit FunctionRegScope(PandaGen *pg);
     NO_COPY_SEMANTIC(FunctionRegScope);
     NO_MOVE_SEMANTIC(FunctionRegScope);
     ~FunctionRegScope();
@@ -92,7 +73,6 @@ public:
 private:
     using StoreParamCb = std::function<void(varbinder::LocalVariable *, VReg)>;
     void InitializeParams(const StoreParamCb &cb);
-    EnvScope *envScope_ {};
 };
 }  // namespace ark::es2panda::compiler
 

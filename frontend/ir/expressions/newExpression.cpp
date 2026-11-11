@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 NewExpression::NewExpression([[maybe_unused]] Tag const tag, NewExpression const &other,
@@ -76,11 +75,6 @@ void NewExpression::Dump(ir::AstDumper *dumper) const
 void NewExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("NewExpression");
-}
-
-void NewExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void NewExpression::Compile(compiler::ETSGen *etsg) const

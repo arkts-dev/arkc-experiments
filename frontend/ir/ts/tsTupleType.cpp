@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "checker/types/ts/indexInfo.h"
@@ -59,11 +58,6 @@ void TSTupleType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("TSTupleType");
-}
-
-void TSTupleType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSTupleType::Compile(compiler::ETSGen *etsg) const

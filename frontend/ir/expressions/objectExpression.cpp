@@ -16,7 +16,6 @@
 #include "objectExpression.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -168,11 +167,6 @@ void ObjectExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("}");
-}
-
-void ObjectExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ObjectExpression::Compile(compiler::ETSGen *etsg) const

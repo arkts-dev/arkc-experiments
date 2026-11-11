@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -43,11 +42,6 @@ void TSExternalModuleReference::Dump(ir::AstDumper *dumper) const
 void TSExternalModuleReference::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TSExternalModuleReference");
-}
-
-void TSExternalModuleReference::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSExternalModuleReference::Compile(compiler::ETSGen *etsg) const

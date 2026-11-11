@@ -20,7 +20,6 @@
 #include "compiler/core/switchBuilder.h"
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
-#include "compiler/function/functionBuilder.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/ets/etsUnionType.h"

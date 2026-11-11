@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
@@ -112,11 +111,6 @@ void CallExpression::Dump(ir::SrcDumper *dumper) const
         }
         trailingLambdaInfo_.block->Dump(dumper);
     }
-}
-
-void CallExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void CallExpression::Compile(compiler::ETSGen *etsg) const

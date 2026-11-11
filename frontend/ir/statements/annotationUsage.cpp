@@ -16,7 +16,6 @@
 #include "annotationUsage.h"
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void AnnotationUsage::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -93,11 +92,6 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetScope(propertiesScope_);
 
     return clone;
-}
-
-void AnnotationUsage::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void AnnotationUsage::Compile(compiler::ETSGen *etsg) const

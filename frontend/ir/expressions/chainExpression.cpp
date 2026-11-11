@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void ChainExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -43,24 +42,6 @@ void ChainExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("(");  // affects precedence
     expression_->Dump(dumper);
     dumper->Add(")");
-}
-
-void ChainExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
-
-void ChainExpression::CompileToReg(compiler::PandaGen *pg, compiler::VReg &objReg) const
-{
-    compiler::OptionalChain chain(pg, this);
-
-    if (expression_->IsMemberExpression()) {
-        objReg = pg->AllocReg();
-        expression_->AsMemberExpression()->CompileToReg(pg, objReg);
-    } else {
-        objReg = compiler::VReg::Invalid();
-        expression_->Compile(pg);
-    }
 }
 
 void ChainExpression::Compile(compiler::ETSGen *etsg) const

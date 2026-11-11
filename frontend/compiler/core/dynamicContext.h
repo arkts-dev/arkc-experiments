@@ -19,7 +19,7 @@
 #include "util/ustring.h"
 #include "ir/irnode.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/base/iterators.h"
+#include "compiler/core/labelPair.h"
 
 namespace ark::es2panda::ir {
 class TryStatement;
@@ -29,9 +29,7 @@ class LabelledStatement;
 
 namespace ark::es2panda::compiler {
 class CodeGen;
-class LoopEnvScope;
 class CatchTable;
-class TryLabelSet;
 
 enum class DynamicContextType { NONE, LABEL, LEX_ENV, ITERATOR, TRY, TRAP };
 
@@ -109,131 +107,6 @@ public:
 private:
     Label *label_ {};
     const ir::LabelledStatement *labelledStmt_ {};
-};
-
-class LexEnvContext : public DynamicContext {
-public:
-    explicit LexEnvContext(LoopEnvScope *envScope, PandaGen *pg, LabelTarget target);
-    NO_COPY_SEMANTIC(LexEnvContext);
-    NO_MOVE_SEMANTIC(LexEnvContext);
-    ~LexEnvContext();
-
-    DynamicContextType Type() const override
-    {
-        return DynamicContextType::LEX_ENV;
-    }
-
-    bool HasTryCatch() const override;
-    void AbortContext([[maybe_unused]] ControlFlowChange cfc,
-                      [[maybe_unused]] const util::StringView &targetLabel) override;
-
-protected:
-    PandaGen *AsPandaGen() const;
-
-private:
-    LoopEnvScope *envScope_;
-    CatchTable *catchTable_ {};
-};
-
-class IteratorContext : public DynamicContext {
-public:
-    explicit IteratorContext(PandaGen *pg, const Iterator &iterator, LabelTarget target);
-    NO_COPY_SEMANTIC(IteratorContext);
-    NO_MOVE_SEMANTIC(IteratorContext);
-    ~IteratorContext();
-
-    DynamicContextType Type() const override
-    {
-        return DynamicContextType::ITERATOR;
-    }
-
-    const Iterator &GetIterator() const
-    {
-        return iterator_;
-    }
-
-    bool HasTryCatch() const override
-    {
-        return true;
-    }
-
-    void AbortContext([[maybe_unused]] ControlFlowChange cfc,
-                      [[maybe_unused]] const util::StringView &targetLabel) override;
-
-private:
-    const Iterator &iterator_;
-    CatchTable *catchTable_;
-};
-
-class CatchContext : public DynamicContext {
-public:
-    NO_COPY_SEMANTIC(CatchContext);
-    NO_MOVE_SEMANTIC(CatchContext);
-    ~CatchContext() = default;
-
-    CatchTable *GetCatchTable() const
-    {
-        return catchTable_;
-    }
-
-    const TryLabelSet &LabelSet() const;
-
-    bool HasTryCatch() const override
-    {
-        return true;
-    }
-
-protected:
-    explicit CatchContext(CodeGen *cg) : DynamicContext(cg, {})
-    {
-        InitCatchTable();
-    }
-
-private:
-    void InitCatchTable();
-    CatchTable *catchTable_ {};
-};
-
-class TryContext : public CatchContext {
-public:
-    explicit TryContext(CodeGen *cg, const ir::TryStatement *tryStmt, bool hasFinalizer = true)
-        : CatchContext(cg), tryStmt_(tryStmt), hasFinalizer_(hasFinalizer)
-
-    {
-        InitFinalizer();
-    }
-
-    explicit TryContext(CodeGen *cg) : CatchContext(cg) {}
-
-    NO_COPY_SEMANTIC(TryContext);
-    NO_MOVE_SEMANTIC(TryContext);
-    ~TryContext() = default;
-
-    DynamicContextType Type() const override
-    {
-        return DynamicContextType::TRY;
-    }
-
-    VReg FinalizerRun() const
-    {
-        return finalizerRun_;
-    }
-
-    bool HasFinalizer() const override;
-    void InitFinalizer();
-    void EmitFinalizer();
-
-    void AbortContext([[maybe_unused]] ControlFlowChange cfc,
-                      [[maybe_unused]] const util::StringView &targetLabel) override
-    {
-        EmitFinalizer();
-    }
-
-private:
-    const ir::TryStatement *tryStmt_ {};
-    VReg finalizerRun_ {};
-    bool hasFinalizer_ {};
-    bool inFinalizer_ {};
 };
 
 class ETSCatchContext : public DynamicContext {

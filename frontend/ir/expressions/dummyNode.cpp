@@ -16,7 +16,6 @@
 #include "dummyNode.h"
 
 #include "checker/ETSchecker.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -40,11 +39,6 @@ void DummyNode::Dump(ir::AstDumper *dumper) const
 void DummyNode::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(std::string(name_));
-}
-
-void DummyNode::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void DummyNode::Compile(compiler::ETSGen *etsg) const

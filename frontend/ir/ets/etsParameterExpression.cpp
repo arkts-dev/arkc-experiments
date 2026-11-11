@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 
@@ -266,11 +265,6 @@ void ETSParameterExpression::Dump(ir::SrcDumper *const dumper) const
             initializer->Dump(dumper);
         }
     }
-}
-
-void ETSParameterExpression::Compile(compiler::PandaGen *const pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ETSParameterExpression::Compile(compiler::ETSGen *const etsg) const

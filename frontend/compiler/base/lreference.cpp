@@ -17,9 +17,6 @@
 
 #include "varbinder/declaration.h"
 #include "varbinder/variableFlags.h"
-#include "compiler/base/destructuring.h"
-#include "compiler/core/function.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "ir/base/spreadElement.h"
@@ -72,103 +69,6 @@ LReference::LReferenceBase LReference::CreateBase(CodeGen *cg, const ir::AstNode
         case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION: {
             ES2PANDA_ASSERT(node->AsETSNewClassInstanceExpression()->GetArguments().size() == 1);
             return CreateBase(cg, node->AsETSNewClassInstanceExpression()->GetArguments()[0], isDeclaration);
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
-JSLReference::JSLReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind,
-                           varbinder::ConstScopeFindResult res, bool isDeclaration)
-    : LReference(node, refKind, res, isDeclaration), pg_(static_cast<PandaGen *>(cg))
-{
-    if (Kind() != ReferenceKind::MEMBER) {
-        return;
-    }
-
-    const auto *memberExpr = Node()->AsMemberExpression();
-
-    if (memberExpr->Object()->IsSuperExpression()) {
-        SetKind(ReferenceKind::SUPER);
-    } else if (memberExpr->IsPrivateReference()) {
-        SetKind(ReferenceKind::PRIVATE);
-        privateCtor_ = pg_->AllocReg();
-        Function::LoadClassContexts(Node(), pg_, privateCtor_, memberExpr->Property()->AsIdentifier()->Name());
-    }
-
-    obj_ = pg_->AllocReg();
-    memberExpr->Object()->Compile(pg_);
-    pg_->StoreAccumulator(Node(), obj_);
-
-    prop_ = pg_->ToNamedPropertyKey(memberExpr->Property(), memberExpr->IsComputed());
-    if (std::holds_alternative<util::StringView>(prop_)) {
-        return;
-    }
-
-    if (std::holds_alternative<int64_t>(prop_) && Kind() != ReferenceKind::SUPER) {
-        return;
-    }
-
-    memberExpr->Property()->Compile(pg_);
-
-    VReg propReg = pg_->AllocReg();
-    pg_->StoreAccumulator(Node(), propReg);
-    prop_ = propReg;
-}
-
-void JSLReference::GetValue() const
-{
-    switch (Kind()) {
-        case ReferenceKind::VAR_OR_GLOBAL: {
-            pg_->LoadVar(Node()->AsIdentifier(), Result());
-            break;
-        }
-        case ReferenceKind::MEMBER: {
-            if (std::holds_alternative<VReg>(prop_)) {
-                pg_->LoadObjProperty(Node(), obj_);
-                break;
-            }
-            [[fallthrough]];
-        }
-        case ReferenceKind::SUPER: {
-            pg_->LoadObjProperty(Node(), prop_);
-            break;
-        }
-        case ReferenceKind::PRIVATE: {
-            pg_->ClassPrivateFieldGet(Node(), privateCtor_, obj_, std::get<util::StringView>(prop_));
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
-void JSLReference::SetValue() const
-{
-    switch (Kind()) {
-        case ReferenceKind::VAR_OR_GLOBAL: {
-            pg_->StoreVar(Node(), Result(), IsDeclaration());
-            break;
-        }
-        case ReferenceKind::SUPER: {
-            pg_->StoreSuperProperty(Node(), obj_, prop_);
-
-            break;
-        }
-        case ReferenceKind::MEMBER: {
-            pg_->StoreObjProperty(Node(), obj_, prop_);
-
-            break;
-        }
-        case ReferenceKind::PRIVATE: {
-            pg_->ClassPrivateFieldSet(Node(), privateCtor_, obj_, std::get<util::StringView>(prop_));
-            break;
-        }
-        case ReferenceKind::DESTRUCTURING: {
-            Destructuring::Compile(pg_, Node()->AsExpression());
-            break;
         }
         default: {
             ES2PANDA_UNREACHABLE();

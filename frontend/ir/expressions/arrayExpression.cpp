@@ -20,7 +20,6 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
@@ -145,11 +144,6 @@ void ArrayExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("]");
-}
-
-void ArrayExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ArrayExpression::Compile(compiler::ETSGen *const etsg) const

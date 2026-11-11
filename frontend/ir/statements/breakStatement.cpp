@@ -15,7 +15,6 @@
 
 #include "breakStatement.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -52,11 +51,6 @@ void BreakStatement::Dump(ir::SrcDumper *dumper) const
         ident_->Dump(dumper);
     }
     dumper->Add(";");
-}
-
-void BreakStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void BreakStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

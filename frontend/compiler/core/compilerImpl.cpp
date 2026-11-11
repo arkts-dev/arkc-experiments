@@ -245,34 +245,6 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
     return true;
 }
 
-static bool RunPhases(public_lib::Context *context)
-{
-    const auto &options = *context->config->options;
-
-    while (auto phase = context->phaseManager->NextPhase()) {
-        const auto name = std::string {phase->Name()};
-        if (options.GetSkipPhases().count(name) > 0) {
-            continue;
-        }
-
-        if (CheckOptionsBeforePhase(*context, name)) {
-            return false;
-        }
-
-        if (!phase->Apply(context)) {
-            return false;
-        }
-
-        if (CheckOptionsAfterPhase(*context, name)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-using EmitCb = std::function<pandasm::Program *(public_lib::Context *)>;
-using PhaseListGetter = std::function<std::vector<compiler::Phase *>(ScriptExtension)>;
 
 static void MarkAsLowered(public_lib::Context *ctx)
 {
@@ -328,18 +300,9 @@ static bool ParseAndRunPhases(public_lib::Context *context)
     }
     ES2PANDA_ASSERT(context->parserProgram != nullptr);
 
-    //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
-    //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
-    //  that were not reported to the log.
-    if (context->parserProgram->VarBinder()->Extension() == ScriptExtension::ETS) {
-        if (!RunVerifierAndPhases(context)) {
-            return false;
-        }
-    } else if (context->diagnosticEngine->IsAnyError()) {
-        if (context->config->options->IsDumpAst()) {
-            std::cout << context->parserProgram->Dump() << std::endl;
-        }
-    } else if (!RunPhases(context)) {
+    // Phase termination and internal errors can return false without emitting diagnostics.
+    ES2PANDA_ASSERT(context->parserProgram->VarBinder()->Extension() == ScriptExtension::ETS);
+    if (!RunVerifierAndPhases(context)) {
         return false;
     }
 

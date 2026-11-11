@@ -1355,7 +1355,6 @@ module Es2pandaLibApi
   def code_gen_children
     %w[
       CodeGen
-      PandaGen
       ETSGen
     ]
   end

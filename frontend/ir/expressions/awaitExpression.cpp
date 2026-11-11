@@ -16,7 +16,6 @@
 #include "awaitExpression.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -50,11 +49,6 @@ void AwaitExpression::Dump(ir::SrcDumper *dumper) const
         argument_->Dump(dumper);
         dumper->Add(")");
     }
-}
-
-void AwaitExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void AwaitExpression::Compile(compiler::ETSGen *etsg) const

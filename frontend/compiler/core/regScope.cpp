@@ -17,10 +17,7 @@
 
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
-#include "compiler/base/hoisting.h"
 #include "compiler/core/codeGen.h"
-#include "compiler/core/pandagen.h"
-#include "compiler/core/moduleContext.h"
 
 namespace ark::es2panda::compiler {
 // RegScope
@@ -55,8 +52,6 @@ void RegScope::DebuggerCloseScope()
 
 // LocalRegScope
 
-LocalRegScope::LocalRegScope(PandaGen *pg) : RegScope(pg) {}
-
 LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg)
 {
     prevScope_ = cg_->scope_;
@@ -79,11 +74,6 @@ LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg
         cg_->ScopeInsnRange(scope).first = nullptr;
         cg_->ScopeInsnRange(scope).second = nullptr;
     }
-}
-
-LocalRegScope::LocalRegScope(PandaGen *pg, varbinder::Scope *scope) : LocalRegScope(static_cast<CodeGen *>(pg), scope)
-{
-    Hoisting::Hoist(pg);
 }
 
 LocalRegScope::~LocalRegScope()
@@ -132,43 +122,6 @@ void FunctionRegScope::InitializeParams(const StoreParamCb &cb)
     }
 }
 
-FunctionRegScope::FunctionRegScope(PandaGen *pg) : RegScope(pg), envScope_(pg->Allocator()->New<EnvScope>())
-{
-    ES2PANDA_ASSERT(cg_->Scope()->IsFunctionVariableScope());
-    ES2PANDA_ASSERT(cg_->NextReg().GetIndex() == VReg::REG_START);
-
-    VReg lexEnv = pg->AllocReg();
-    envScope_->Initialize(pg, lexEnv);
-
-    const auto *funcScope = pg->Scope()->AsFunctionVariableScope();
-    const auto *node = pg->RootNode();
-
-    if (funcScope->NeedLexEnv()) {
-        pg->NewLexEnv(node, funcScope->LexicalSlots());
-    } else {
-        pg->LdLexEnv(node);
-    }
-
-    pg->StoreAccumulator(node, lexEnv);
-
-    InitializeParams([pg, node](varbinder::LocalVariable *const param, const VReg paramReg) {
-        if (param->LexicalBound()) {
-            pg->LoadAccumulator(node, paramReg);
-            pg->StoreLexicalVar(node, 0, param->LexIdx());
-        } else {
-            param->BindVReg(paramReg);
-        }
-    });
-
-    pg->LoadAccFromArgs(pg->rootNode_);
-
-    if (funcScope->IsModuleScope()) {
-        ModuleContext::Compile(pg, pg->scope_->AsModuleScope());
-    }
-
-    Hoisting::Hoist(pg);
-}
-
 FunctionRegScope::~FunctionRegScope()
 {
     if (cg_->IsDebug() && !cg_->insns_.empty()) {
@@ -176,8 +129,5 @@ FunctionRegScope::~FunctionRegScope()
         DebuggerCloseScope();
     }
 
-    if (envScope_ != nullptr) {
-        envScope_->~EnvScope();
-    }
 }
 }  // namespace ark::es2panda::compiler

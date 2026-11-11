@@ -286,7 +286,7 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 
 % classData.class_methods&.each_with_index do |method_info, index|
 /* <%= method_info["raw_decl"] %> */
-extern "C" <%= method_info["return_type"].lib_type_to_str %><%= className + method_info["overload_name"]
+extern "C" <%= method_info["return_type"].lib_type_to_str %><%= Es2pandaLibApi.abi_export_name(className + method_info["overload_name"])
 %>([[maybe_unused]] es2panda_Context *context<%= if classData.call_cast["call_var_str"]
 then ", " + classData.call_cast["call_var_str"] end %><%=
 method_info["args"]&.map { |arg| if arg.lib_args_to_str.strip() != "" then

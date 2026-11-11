@@ -16,7 +16,6 @@
 #include "identifier.h"
 
 #include "checker/ETSchecker.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -129,11 +128,6 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
         dumper->GetDeclgen()->PushTask(
             [dumper, name = std::string(name_)] { dumper->GetDeclgen()->DumpNode(dumper, name); });
     }
-}
-
-void Identifier::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void Identifier::Compile(compiler::ETSGen *etsg) const

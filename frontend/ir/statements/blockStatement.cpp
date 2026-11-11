@@ -15,7 +15,6 @@
 
 #include "blockStatement.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/regScope.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
@@ -107,11 +106,6 @@ void BlockStatement::Dump(ir::SrcDumper *dumper) const
         }
         dumper->Add("}");
     }
-}
-
-void BlockStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void BlockStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

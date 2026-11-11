@@ -20,7 +20,6 @@
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 
@@ -84,11 +83,6 @@ void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
 
     func->Id()->Dump(dumper);
     func->Dump(dumper);
-}
-
-void FunctionDeclaration::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void FunctionDeclaration::Compile(compiler::ETSGen *etsg) const

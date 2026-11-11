@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/lowering/util.h"
 #include "public/public.h"
 
@@ -266,11 +265,6 @@ void ClassProperty::ForceDump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(";");
-}
-
-void ClassProperty::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ClassProperty::Compile(compiler::ETSGen *etsg) const

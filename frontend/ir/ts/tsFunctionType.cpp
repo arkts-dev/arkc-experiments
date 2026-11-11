@@ -18,7 +18,6 @@
 #include "checker/ETSchecker.h"
 #include "checker/types/signature.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -50,10 +49,6 @@ void TSFunctionType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSFunctionType");
 }
 
-void TSFunctionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
 void TSFunctionType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

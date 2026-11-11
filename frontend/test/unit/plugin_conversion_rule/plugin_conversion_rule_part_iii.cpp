@@ -207,17 +207,17 @@ TEST_F(PluginConversionRuleUnitTest, SourcePositionInputParameter)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-// apiName: MemberExpressionCompileToRegConst
+// apiName: BinaryExpressionCompileOperandsConst
 TEST_F(PluginConversionRuleUnitTest, VRegInputParameter)
 {
     std::string targetCAPI {R"(
-    extern "C" void MemberExpressionCompileToRegConst([[maybe_unused]] es2panda_Context *context,
-    es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_CodeGen *pg,
-    [[maybe_unused]] es2panda_VReg *objReg/*return_args:*/)
+    extern "C" void BinaryExpressionCompileOperandsConst([[maybe_unused]] es2panda_Context *context,
+    es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_CodeGen *etsg,
+    [[maybe_unused]] es2panda_VReg *lhs/*return_args:*/)
     {
-        auto *pgE2p = reinterpret_cast<compiler::PandaGen *>(pg);
-        auto &objRegE2p = *reinterpret_cast<compiler::VReg *>(objReg);
-        ((reinterpret_cast<const ir::MemberExpression *>(classInstance))->CompileToReg(pgE2p, objRegE2p));
+        auto *etsgE2p = reinterpret_cast<compiler::ETSGen *>(etsg);
+        auto &lhsE2p = *reinterpret_cast<compiler::VReg *>(lhs);
+        ((reinterpret_cast<const ir::BinaryExpression *>(classInstance))->CompileOperands(etsgE2p, lhsE2p));
     })"};
 
     std::string targetAPIWithNoSpace = RemoveWhitespace(targetCAPI);

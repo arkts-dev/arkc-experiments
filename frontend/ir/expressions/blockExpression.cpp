@@ -82,11 +82,6 @@ void BlockExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("})");
 }
 
-void BlockExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 void BlockExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

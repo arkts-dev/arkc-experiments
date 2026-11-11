@@ -16,7 +16,6 @@
 #include "switchStatement.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -78,11 +77,6 @@ void SwitchStatement::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("}");
-}
-
-void SwitchStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void SwitchStatement::Compile(compiler::ETSGen *etsg) const

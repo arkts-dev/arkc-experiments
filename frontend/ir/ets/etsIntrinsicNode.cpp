@@ -127,8 +127,6 @@ private:
     static const InfosMap INFOS;
 };
 
-void ETSIntrinsicNode::Compile([[maybe_unused]] compiler::PandaGen *pg) const {}
-
 void ETSIntrinsicNode::Compile(compiler::ETSGen *etsg) const
 {
     if (auto info = GetIntrinsicInfoFor(this); LIKELY(info != nullptr)) {

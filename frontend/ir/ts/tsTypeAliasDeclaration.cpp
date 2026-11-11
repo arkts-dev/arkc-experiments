@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
@@ -144,11 +143,6 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add(";");
     dumper->Endl();
-}
-
-void TSTypeAliasDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSTypeAliasDeclaration::Compile(compiler::ETSGen *etsg) const

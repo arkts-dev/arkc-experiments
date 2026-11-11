@@ -18,7 +18,6 @@
 
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/ets/etsUnionType.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -97,11 +96,6 @@ void ForOfStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
     dumper->Add("}");
-}
-
-void ForOfStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ForOfStatement::Compile(compiler::ETSGen *etsg) const

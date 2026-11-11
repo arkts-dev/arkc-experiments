@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -50,11 +49,6 @@ void TSInterfaceBody::Dump(ir::SrcDumper *dumper) const
     for (auto b : body_) {
         b->Dump(dumper);
     }
-}
-
-void TSInterfaceBody::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSInterfaceBody::Compile(compiler::ETSGen *etsg) const

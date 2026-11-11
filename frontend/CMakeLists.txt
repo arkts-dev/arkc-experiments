@@ -276,13 +276,7 @@ set(ES2PANDA_LIB_SRC
   varbinder/variable.cpp
   compiler/base/catchTable.cpp
   compiler/base/condition.cpp
-  compiler/base/destructuring.cpp
-  compiler/base/hoisting.cpp
-  compiler/base/iterators.cpp
-  compiler/base/lexenv.cpp
-  compiler/base/literals.cpp
   compiler/base/lreference.cpp
-  compiler/base/optionalChain.cpp
   compiler/core/CFG.cpp
   compiler/core/codeGen.cpp
   compiler/core/compileJob.cpp
@@ -290,14 +284,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/compilerImpl.cpp
   compiler/core/dynamicContext.cpp
   compiler/core/emitter.cpp
-  compiler/core/JSCompiler.cpp
-  compiler/core/JSCompilerUnreachable.cpp
-  compiler/core/JSemitter.cpp
-  compiler/core/envScope.cpp
-  compiler/core/function.cpp
   compiler/core/labelTarget.cpp
-  compiler/core/moduleContext.cpp
-  compiler/core/pandagen.cpp
   compiler/core/programElement.cpp
   compiler/core/regAllocator.cpp
   compiler/core/regScope.cpp
@@ -311,10 +298,6 @@ set(ES2PANDA_LIB_SRC
   compiler/core/targetTypeContext.cpp
   compiler/core/vReg.cpp
   compiler/debugger/debuginfoDumper.cpp
-  compiler/function/asyncFunctionBuilder.cpp
-  compiler/function/asyncGeneratorFunctionBuilder.cpp
-  compiler/function/functionBuilder.cpp
-  compiler/function/generatorFunctionBuilder.cpp
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
   compiler/lowering/scopesInit/scopesInitPhase.cpp
@@ -764,7 +747,6 @@ if(ES2PANDA_ENABLE_PCH AND NOT PANDA_USE_PREBUILT_TARGETS)
       PRIVATE
           util/ustring.h
           ir/astNode.h
-          compiler/core/pandagen.h
           compiler/core/ETSGen.h
           public/public.h
   )

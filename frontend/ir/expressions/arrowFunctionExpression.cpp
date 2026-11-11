@@ -15,7 +15,6 @@
 
 #include "arrowFunctionExpression.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -62,11 +61,6 @@ void ArrowFunctionExpression::Dump(ir::SrcDumper *dumper) const
     }
     func_->Dump(dumper);
     dumper->Add(")");
-}
-
-void ArrowFunctionExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ArrowFunctionExpression::Compile(compiler::ETSGen *etsg) const

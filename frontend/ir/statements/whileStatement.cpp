@@ -18,7 +18,6 @@
 
 #include "compiler/base/condition.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/regScope.h"
 #include "ir/astDump.h"
@@ -65,11 +64,6 @@ void WhileStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
     dumper->Add("}");
-}
-
-void WhileStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void WhileStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

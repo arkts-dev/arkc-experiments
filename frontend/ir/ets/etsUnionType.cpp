@@ -58,8 +58,6 @@ void ETSUnionType::Dump(ir::SrcDumper *dumper) const
     dumper->Add(")");
 }
 
-void ETSUnionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const {}
-
 checker::VerifiedType ETSUnionType::Check(checker::ETSChecker *checker)
 {
     for (auto *it : Types()) {

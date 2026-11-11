@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void ETSPrimitiveType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -71,11 +70,6 @@ void ETSPrimitiveType::Dump(ir::SrcDumper *dumper) const
         default:
             ES2PANDA_UNREACHABLE();
     }
-}
-
-void ETSPrimitiveType::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ETSPrimitiveType::Compile(compiler::ETSGen *etsg) const

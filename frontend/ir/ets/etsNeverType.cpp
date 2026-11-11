@@ -40,11 +40,6 @@ void ETSNeverType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("never");
 }
 
-void ETSNeverType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSNeverType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

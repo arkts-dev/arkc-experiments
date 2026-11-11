@@ -16,7 +16,6 @@
 #include "spreadElement.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -116,10 +115,6 @@ void SpreadElement::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void SpreadElement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
 void SpreadElement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

@@ -51,7 +51,6 @@ public:
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
     [[nodiscard]] ETSGenericInstantiatedNode *Clone(ArenaAllocator *allocator, AstNode *parent) override;

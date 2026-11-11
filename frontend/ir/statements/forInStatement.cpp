@@ -19,7 +19,6 @@
 #include "varbinder/scope.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -58,11 +57,6 @@ void ForInStatement::Dump(ir::AstDumper *dumper) const
 void ForInStatement::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("ForInStatement");
-}
-
-void ForInStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ForInStatement::Compile(compiler::ETSGen *etsg) const

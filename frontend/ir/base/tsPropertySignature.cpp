@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void TSPropertySignature::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -57,11 +56,6 @@ void TSPropertySignature::Dump(ir::AstDumper *dumper) const
 void TSPropertySignature::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TSPropertySignature");
-}
-
-void TSPropertySignature::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSPropertySignature::Compile(compiler::ETSGen *etsg) const

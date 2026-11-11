@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void ExpressionStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -57,11 +56,6 @@ ExpressionStatement *ExpressionStatement::Clone(ArenaAllocator *const allocator,
     }
     clone->SetRange(range_.GetRange());
     return clone;
-}
-
-void ExpressionStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ExpressionStatement::Compile(compiler::ETSGen *etsg) const

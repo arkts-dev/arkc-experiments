@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 Property::Property([[maybe_unused]] Tag const tag, Property const &other, Expression *const key,
@@ -135,11 +134,6 @@ void Property::Dump(ir::AstDumper *dumper) const
                  {"key", key_},
                  {"value", value_},
                  {"kind", kind}});
-}
-
-void Property::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void Property::Compile(compiler::ETSGen *etsg) const

@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void MetaProperty::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -46,11 +45,6 @@ void MetaProperty::Dump(ir::AstDumper *dumper) const
     }
 
     dumper->Add({{"type", "MetaProperty"}, {"kind", kind}});
-}
-
-void MetaProperty::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void MetaProperty::Dump(ir::SrcDumper *dumper) const

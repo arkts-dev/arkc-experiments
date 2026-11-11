@@ -18,7 +18,6 @@
 #include <cstddef>
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "util/helpers.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -134,11 +133,6 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add("}");
     dumper->Endl();
-}
-
-void TSEnumDeclaration::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSEnumDeclaration::Compile(compiler::ETSGen *etsg) const

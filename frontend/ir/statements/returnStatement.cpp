@@ -16,7 +16,6 @@
 #include "returnStatement.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -52,11 +51,6 @@ void ReturnStatement::Dump(ir::SrcDumper *dumper) const
         argument_->Dump(dumper);
     }
     dumper->Add(";");
-}
-
-void ReturnStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ReturnStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

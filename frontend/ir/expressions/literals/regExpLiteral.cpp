@@ -16,7 +16,6 @@
 #include "regExpLiteral.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/regScope.h"
 #include "compiler/core/ETSGen.h"
 
@@ -36,11 +35,6 @@ void RegExpLiteral::Dump(ir::AstDumper *dumper) const
 void RegExpLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(std::string(pattern_));
-}
-
-void RegExpLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void RegExpLiteral::Compile(compiler::ETSGen *etsg) const

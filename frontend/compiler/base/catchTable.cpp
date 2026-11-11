@@ -14,8 +14,8 @@
  */
 
 #include "catchTable.h"
+#include "compiler/core/codeGen.h"
 
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::compiler {
 TryLabelSet::TryLabelSet(CodeGen *cg)

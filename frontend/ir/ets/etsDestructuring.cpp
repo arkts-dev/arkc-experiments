@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 
@@ -54,11 +53,6 @@ void ETSDestructuring::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("]");
-}
-
-void ETSDestructuring::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ETSDestructuring::Compile(compiler::ETSGen *etsg) const

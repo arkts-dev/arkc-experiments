@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 TSIndexSignature::TSIndexSignatureKind TSIndexSignature::Kind() const noexcept
@@ -56,11 +55,6 @@ void TSIndexSignature::Dump(ir::AstDumper *dumper) const
 void TSIndexSignature::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TSIndexSignature");
-}
-
-void TSIndexSignature::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSIndexSignature::Compile(compiler::ETSGen *etsg) const

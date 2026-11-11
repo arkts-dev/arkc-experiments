@@ -16,7 +16,6 @@
 #include "conditionalExpression.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -69,11 +68,6 @@ void ConditionalExpression::Dump(ir::SrcDumper *dumper) const
         dumper->Add(";");
         dumper->Endl();
     }
-}
-
-void ConditionalExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ConditionalExpression::Compile(compiler::ETSGen *etsg) const

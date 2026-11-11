@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 Expression *TSAsExpression::Expr() noexcept
@@ -67,11 +66,6 @@ void TSAsExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" as ");
     TypeAnnotation()->Dump(dumper);
     dumper->Add(")");
-}
-
-void TSAsExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSAsExpression::Compile(compiler::ETSGen *etsg) const

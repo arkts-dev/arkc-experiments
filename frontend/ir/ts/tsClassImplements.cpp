@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -52,11 +51,6 @@ void TSClassImplements::Dump(ir::SrcDumper *dumper) const
 {
     expression_->Dump(dumper);
     ES2PANDA_ASSERT(typeParameters_ == nullptr);
-}
-
-void TSClassImplements::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSClassImplements::Compile(compiler::ETSGen *etsg) const

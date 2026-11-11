@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -47,11 +46,6 @@ void ImportNamespaceSpecifier::Dump(ir::SrcDumper *dumper) const
         dumper->Add("as ");
     }
     local_->Dump(dumper);
-}
-
-void ImportNamespaceSpecifier::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ImportNamespaceSpecifier::Compile(compiler::ETSGen *etsg) const

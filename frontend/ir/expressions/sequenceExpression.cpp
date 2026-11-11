@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 SequenceExpression::SequenceExpression([[maybe_unused]] Tag const tag, SequenceExpression const &other,
@@ -70,11 +69,6 @@ void SequenceExpression::Dump(ir::SrcDumper *dumper) const
             dumper->Add(", ");
         }
     }
-}
-
-void SequenceExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void SequenceExpression::Compile(compiler::ETSGen *etsg) const

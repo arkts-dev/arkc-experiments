@@ -16,7 +16,6 @@
 #include "throwStatement.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -44,11 +43,6 @@ void ThrowStatement::Dump(ir::SrcDumper *dumper) const
     dumper->Add("throw ");
     Argument()->Dump(dumper);
     dumper->Add(";");
-}
-
-void ThrowStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ThrowStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

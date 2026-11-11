@@ -15,7 +15,6 @@
 
 #include "undefinedLiteral.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 #include "ir/astDump.h"
@@ -37,11 +36,6 @@ void UndefinedLiteral::Dump(ir::AstDumper *dumper) const
 void UndefinedLiteral::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("undefined");
-}
-
-void UndefinedLiteral::Compile(compiler::PandaGen *pg) const
-{
-    pg->LoadConst(this, compiler::Constant::JS_UNDEFINED);
 }
 
 void UndefinedLiteral::Compile(compiler::ETSGen *etsg) const

@@ -22,7 +22,6 @@
 #include "varbinder/variable.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/envScope.h"
 #include "ir/base/spreadElement.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/classDefinition.h"

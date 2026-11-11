@@ -19,8 +19,6 @@
 #include "varbinder/varbinder.h"
 #include "varbinder/scope.h"
 #include "compiler/core/emitter.h"
-#include "compiler/core/function.h"
-#include "compiler/core/pandagen.h"
 #include "public/public.h"
 
 namespace ark::es2panda::compiler {

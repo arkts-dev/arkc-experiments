@@ -19,7 +19,6 @@
 #include "checker/ets/castingContext.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "util/diagnostic.h"
 #include "util/es2pandaMacros.h"
 
@@ -89,55 +88,6 @@ void MemberExpression::Dump(ir::SrcDumper *dumper) const
         dumper->Add(";");
         dumper->Endl();
     }
-}
-
-void MemberExpression::LoadRhs(compiler::PandaGen *pg) const
-{
-    compiler::RegScope rs(pg);
-    bool isSuper = object_->IsSuperExpression();
-    compiler::Operand prop = pg->ToPropertyKey(property_, computed_, isSuper);
-
-    if (isSuper) {
-        pg->LoadSuperProperty(this, prop);
-    } else if (IsPrivateReference()) {
-        const auto &name = property_->AsIdentifier()->Name();
-        compiler::VReg objReg = pg->AllocReg();
-        pg->StoreAccumulator(this, objReg);
-        compiler::VReg ctor = pg->AllocReg();
-        compiler::Function::LoadClassContexts(this, pg, ctor, name);
-        pg->ClassPrivateFieldGet(this, ctor, objReg, name);
-    } else {
-        pg->LoadObjProperty(this, prop);
-    }
-}
-
-void MemberExpression::CompileToRegs(compiler::PandaGen *pg, compiler::VReg object, compiler::VReg property) const
-{
-    object_->Compile(pg);
-    pg->StoreAccumulator(this, object);
-
-    pg->OptionalChainCheck(IsOptional(), object);
-
-    if (!computed_) {
-        pg->LoadAccumulatorString(this, property_->AsIdentifier()->Name());
-    } else {
-        property_->Compile(pg);
-    }
-
-    pg->StoreAccumulator(this, property);
-}
-
-void MemberExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
-
-void MemberExpression::CompileToReg(compiler::PandaGen *pg, compiler::VReg objReg) const
-{
-    object_->Compile(pg);
-    pg->StoreAccumulator(this, objReg);
-    pg->OptionalChainCheck(IsOptional(), objReg);
-    LoadRhs(pg);
 }
 
 void MemberExpression::Compile(compiler::ETSGen *etsg) const

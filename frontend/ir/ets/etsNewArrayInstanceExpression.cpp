@@ -18,7 +18,6 @@
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void ETSNewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb,
@@ -69,10 +68,6 @@ void ETSNewArrayInstanceExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add(")");
 }
 
-void ETSNewArrayInstanceExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
 void ETSNewArrayInstanceExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

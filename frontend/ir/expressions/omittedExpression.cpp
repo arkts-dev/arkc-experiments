@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void OmittedExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -35,11 +34,6 @@ void OmittedExpression::Dump(ir::AstDumper *dumper) const
 void OmittedExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add(" ");
-}
-
-void OmittedExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void OmittedExpression::Compile(compiler::ETSGen *etsg) const

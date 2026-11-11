@@ -40,11 +40,6 @@ void ETSUndefinedType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("undefined");
 }
 
-void ETSUndefinedType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSUndefinedType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
@@ -92,11 +87,6 @@ void ETSNullType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("null");
-}
-
-void ETSNullType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
 }
 
 checker::VerifiedType ETSNullType::Check([[maybe_unused]] checker::ETSChecker *checker)

@@ -16,7 +16,6 @@
 #include "tryStatement.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/dynamicContext.h"
 #include "compiler/base/catchTable.h"
@@ -121,11 +120,6 @@ void TryStatement::Dump(ir::SrcDumper *dumper) const
 bool TryStatement::HasDefaultCatchClause() const
 {
     return (!catchClauses_.empty() && catchClauses_.back()->IsDefaultCatchClause());
-}
-
-void TryStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TryStatement::Compile(compiler::ETSGen *etsg) const

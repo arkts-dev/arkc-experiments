@@ -360,15 +360,15 @@ es2panda_AstNode *classInstance/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* virtual void Compile([[maybe_unused]] compiler::PandaGen *pg) const = 0 */
+/* virtual void Compile([[maybe_unused]] compiler::ETSGen *etsg) const */
 TEST_F(PluginConversionRuleUnitTest, CodeGenPtrInputParameter)
 {
     std::string targetCAPI {R"(
-    extern "C" void AstNodeCompileConst([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
-[[maybe_unused]] es2panda_CodeGen *pg/*return_args:*/)
+    extern "C" void AstNodeCompileConst1([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
+[[maybe_unused]] es2panda_CodeGen *etsg/*return_args:*/)
     {
-        auto *pgE2p = reinterpret_cast<compiler::PandaGen *>(pg);
-        ((reinterpret_cast<const ir::AstNode *>(classInstance))->Compile(pgE2p));
+        auto *etsgE2p = reinterpret_cast<compiler::ETSGen *>(etsg);
+        ((reinterpret_cast<const ir::AstNode *>(classInstance))->Compile(etsgE2p));
     }
     )"};
 

@@ -242,7 +242,6 @@ private:
     friend class ScopeContext;
     friend class RegScope;
     friend class LocalRegScope;
-    friend class LoopRegScope;
     friend class ParamRegScope;
     friend class FunctionRegScope;
     friend class DynamicContext;

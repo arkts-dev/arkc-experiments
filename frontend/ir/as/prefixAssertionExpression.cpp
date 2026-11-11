@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
@@ -50,11 +49,6 @@ void PrefixAssertionExpression::Dump(AstDumper *dumper) const
 void PrefixAssertionExpression::Dump(SrcDumper *dumper) const
 {
     dumper->Add("PrefixAssertionExpression");
-}
-
-void PrefixAssertionExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void PrefixAssertionExpression::Compile(compiler::ETSGen *etsg) const

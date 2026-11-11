@@ -16,7 +16,6 @@
 #include "tsIntersectionType.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "checker/ETSchecker.h"
@@ -55,10 +54,6 @@ void TSIntersectionType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSIntersectionType");
 }
 
-void TSIntersectionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
 void TSIntersectionType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);

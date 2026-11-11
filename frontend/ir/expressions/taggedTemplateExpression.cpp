@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void TaggedTemplateExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -61,11 +60,6 @@ void TaggedTemplateExpression::Dump(ir::AstDumper *dumper) const
 void TaggedTemplateExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TaggedTemplateExpression");
-}
-
-void TaggedTemplateExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TaggedTemplateExpression::Compile(compiler::ETSGen *etsg) const

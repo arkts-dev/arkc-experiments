@@ -20,7 +20,6 @@
 #include "varbinder/variable.h"
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -245,11 +244,6 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add('}');
     dumper->Endl();
-}
-
-void TSInterfaceDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSInterfaceDeclaration::Compile(compiler::ETSGen *etsg) const

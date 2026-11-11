@@ -110,8 +110,6 @@ void OverloadDeclaration::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" };\n");
 }
 
-void OverloadDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) const {}
-
 checker::VerifiedType OverloadDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

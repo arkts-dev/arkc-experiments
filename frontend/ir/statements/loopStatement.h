@@ -65,11 +65,6 @@ public:
         ES2PANDA_UNREACHABLE();
     }
 
-    void Compile([[maybe_unused]] compiler::PandaGen *pg) const override
-    {
-        ES2PANDA_UNREACHABLE();
-    }
-
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
 protected:

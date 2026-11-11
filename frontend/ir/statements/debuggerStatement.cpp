@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -37,11 +36,6 @@ void DebuggerStatement::Dump(ir::AstDumper *dumper) const
 void DebuggerStatement::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("DebuggerStatement");
-}
-
-void DebuggerStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void DebuggerStatement::Compile(compiler::ETSGen *etsg) const

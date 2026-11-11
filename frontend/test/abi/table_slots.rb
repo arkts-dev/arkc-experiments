@@ -47,3 +47,29 @@ expect_failure('New C API entries require an explicit ABI registry update') do
 end
 expect_failure('Retired C API entry is still generated') { Es2pandaLibApi.abi_slots(live, retired) }
 puts 'Generated API order, retirement, signature and presence guards passed.'
+
+# Removing the first C++ overload must not rename or move the retained overload's API.
+aliased = [retired[0], ['Second', signature.call(second), nil, 'First']]
+raw_second = second.sub('(*Second)', '(*First)')
+slots = Es2pandaLibApi.abi_slots({ 'First' => raw_second }, aliased)
+raise 'Retired overload still calls code' unless slots[0][:function] == 'nullptr'
+raise 'Retained overload export changed' unless slots[1][:function] == 'Second'
+raise 'Retained overload declaration changed' unless slots[1][:declaration] == second
+raise 'Retained C symbol changed' unless Es2pandaLibApi.abi_export_name('First', aliased) == 'Second'
+expect_failure('C API signature changed') do
+  Es2pandaLibApi.abi_slots({ 'First' => raw_second.sub('int value', 'float value') }, aliased)
+end
+expect_failure('C API export alias source disappeared') do
+  Es2pandaLibApi.abi_slots({ 'Second' => second }, aliased)
+end
+expect_failure('Duplicate C API slot after export alias') do
+  Es2pandaLibApi.abi_slots({ 'First' => raw_second, 'Second' => second }, aliased)
+end
+expect_failure('Retired C API entry has an export alias') do
+  Es2pandaLibApi.abi_slots({}, [['First', signature.call(first), 'retired', 'RawFirst']])
+end
+expect_failure('Duplicate C API export alias source') do
+  Es2pandaLibApi.abi_slots({}, [['First', signature.call(first), nil, 'Raw'],
+                             ['Second', signature.call(second), nil, 'Raw']])
+end
+puts 'Retained overload slot, export and signature guards passed.'

@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void IfStatement::SetTest(Expression *test)
@@ -86,11 +85,6 @@ void IfStatement::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
         dumper->Add("}");
     }
-}
-
-void IfStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void IfStatement::Compile(compiler::ETSGen *etsg) const

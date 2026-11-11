@@ -15,7 +15,6 @@
 
 #include "updateExpression.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -50,11 +49,6 @@ void UpdateExpression::Dump(ir::SrcDumper *dumper) const
         dumper->Add(TokenToString(operator_));
     }
     dumper->Add(")");
-}
-
-void UpdateExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void UpdateExpression::Compile(compiler::ETSGen *etsg) const

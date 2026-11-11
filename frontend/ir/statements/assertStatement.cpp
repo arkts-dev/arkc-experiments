@@ -17,7 +17,6 @@
 
 #include "varbinder/ETSBinder.h"
 #include "compiler/base/condition.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 #include "ir/astDump.h"
@@ -44,11 +43,6 @@ void AssertStatement::Dump([[maybe_unused]] ir::AstDumper *dumper) const
 void AssertStatement::Dump([[maybe_unused]] ir::SrcDumper *dumper) const
 {
     ES2PANDA_UNREACHABLE();
-}
-
-void AssertStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void AssertStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const

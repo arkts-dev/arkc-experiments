@@ -22,7 +22,6 @@
 #include "checker/resolveResult.h"
 
 namespace ark::es2panda::compiler {
-class JSCompiler;
 class ETSCompiler;
 }  // namespace ark::es2panda::compiler
 
@@ -85,7 +84,6 @@ public:
     explicit MemberExpression(Tag tag, MemberExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class compiler::JSCompiler;
     friend class compiler::ETSCompiler;
 
     [[nodiscard]] Expression *Object() noexcept
@@ -213,10 +211,7 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
-    void CompileToReg(compiler::PandaGen *pg, compiler::VReg objReg) const;
-    void CompileToRegs(compiler::PandaGen *pg, compiler::VReg object, compiler::VReg property) const;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void AddComponentTypeMemberAccessor(checker::Type *t, MemberAccessor m);
@@ -265,7 +260,6 @@ private:
                                                   ArenaVector<checker::Signature *> &signatures,
                                                   std::string_view const methodName);
 
-    void LoadRhs(compiler::PandaGen *pg) const;
     void CollectUnionSignatures(checker::ETSChecker *checker, checker::Type *memberType, checker::Type *const type,
                                 checker::Type **commonPropType, varbinder::LocalVariable *prop);
 

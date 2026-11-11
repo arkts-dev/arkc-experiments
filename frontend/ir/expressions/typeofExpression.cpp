@@ -15,7 +15,6 @@
 
 #include "typeofExpression.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
 
@@ -43,11 +42,6 @@ void TypeofExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("(typeof ");
     argument_->Dump(dumper);
     dumper->Add(")");
-}
-
-void TypeofExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TypeofExpression::Compile(compiler::ETSGen *etsg) const

@@ -16,26 +16,21 @@
 #ifndef ES2PANDA_IR_EXPRESSION_DIRECT_EVAL_H
 #define ES2PANDA_IR_EXPRESSION_DIRECT_EVAL_H
 
-namespace ark::es2panda::compiler {
-class JSCompiler;
-}  // namespace ark::es2panda::compiler
-
 #include "ir/expressions/callExpression.h"
 
 namespace ark::es2panda::ir {
 class DirectEvalExpression : public CallExpression {
 public:
     explicit DirectEvalExpression(Expression *callee, ArenaVector<Expression *> &&arguments,
-                                  TSTypeParameterInstantiation *typeParams, bool optional, uint32_t parserStatus)
-        : CallExpression(callee, std::move(arguments), typeParams, optional), parserStatus_(parserStatus)
+                                  TSTypeParameterInstantiation *typeParams, bool optional,
+                                  [[maybe_unused]] uint32_t parserStatus)
+        : CallExpression(callee, std::move(arguments), typeParams, optional)
     {
         SetType(AstNodeType::DIRECT_EVAL);
     }
 
-    // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
-    friend class compiler::JSCompiler;
+    // The parserStatus argument is reserved for the public constructor ABI; JS eval compilation is retired.
 
-    void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
@@ -44,8 +39,6 @@ public:
         v->Accept(this);
     }
 
-private:
-    uint32_t parserStatus_ {};
 };
 }  // namespace ark::es2panda::ir
 

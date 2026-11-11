@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/base/decorator.h"
@@ -65,11 +64,6 @@ void ClassStaticBlock::Dump(ir::SrcDumper *dumper) const
     dumper->DecrIndent();
     dumper->Endl();
     dumper->Add("}");
-}
-
-void ClassStaticBlock::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void ClassStaticBlock::Compile(compiler::ETSGen *etsg) const

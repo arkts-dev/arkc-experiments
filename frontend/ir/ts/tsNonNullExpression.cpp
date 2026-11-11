@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void TSNonNullExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -43,11 +42,6 @@ void TSNonNullExpression::Dump(ir::SrcDumper *dumper) const
     ES2PANDA_ASSERT(expr_ != nullptr);
     expr_->Dump(dumper);
     dumper->Add("!");
-}
-
-void TSNonNullExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSNonNullExpression::Compile(compiler::ETSGen *etsg) const

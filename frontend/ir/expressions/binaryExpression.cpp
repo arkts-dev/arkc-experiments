@@ -16,7 +16,6 @@
 #include "binaryExpression.h"
 #include "checker/ETSchecker.h"
 
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -58,11 +57,6 @@ void BinaryExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" (");
     right_->Dump(dumper);
     dumper->Add("))");
-}
-
-void BinaryExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void BinaryExpression::Compile(compiler::ETSGen *etsg) const

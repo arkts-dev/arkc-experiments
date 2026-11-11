@@ -16,7 +16,6 @@
 #include "tsArrayType.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -55,11 +54,6 @@ void TSArrayType::Dump(ir::SrcDumper *dumper) const
         dumper->Add(")");
     }
     dumper->Add("[]");
-}
-
-void TSArrayType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSArrayType::Compile(compiler::ETSGen *etsg) const

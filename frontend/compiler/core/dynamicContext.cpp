@@ -17,9 +17,7 @@
 
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/type.h"
-#include "compiler/core/envScope.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/base/catchTable.h"
 #include "ir/expressions/identifier.h"
 #include "ir/base/catchClause.h"
@@ -59,133 +57,6 @@ LabelContext::~LabelContext()
     }
 
     Cg()->SetLabel(labelledStmt_, label_);
-}
-
-LexEnvContext::LexEnvContext(LoopEnvScope *envScope, PandaGen *pg, LabelTarget target)
-    : DynamicContext(pg, target), envScope_(envScope)
-{
-    if (!envScope_->HasEnv()) {
-        return;
-    }
-
-    catchTable_ = Cg()->CreateCatchTable();
-    ES2PANDA_ASSERT(catchTable_ != nullptr);
-    const auto &labelSet = catchTable_->LabelSet();
-    const auto *node = envScope_->Scope()->Node();
-
-    Cg()->SetLabel(node, labelSet.TryBegin());
-}
-
-LexEnvContext::~LexEnvContext()
-{
-    if (!envScope_->HasEnv()) {
-        return;
-    }
-
-    const auto &labelSet = catchTable_->LabelSet();
-    const auto *node = envScope_->Scope()->Node();
-
-    Cg()->SetLabel(node, labelSet.TryEnd());
-    Cg()->Branch(node, labelSet.CatchEnd());
-
-    Cg()->SetLabel(node, labelSet.CatchBegin());
-    AsPandaGen()->PopLexEnv(node);
-    AsPandaGen()->EmitThrow(node);
-    Cg()->SetLabel(node, labelSet.CatchEnd());
-    AsPandaGen()->PopLexEnv(node);
-}
-
-PandaGen *LexEnvContext::AsPandaGen() const
-{
-    return static_cast<PandaGen *>(Cg());
-}
-
-bool LexEnvContext::HasTryCatch() const
-{
-    return envScope_->HasEnv();
-}
-
-void LexEnvContext::AbortContext([[maybe_unused]] ControlFlowChange cfc,
-                                 [[maybe_unused]] const util::StringView &targetLabel)
-{
-    if (cfc == ControlFlowChange::CONTINUE || !envScope_->HasEnv()) {
-        return;
-    }
-
-    const auto *node = envScope_->Scope()->Node();
-    AsPandaGen()->PopLexEnv(node);
-}
-
-IteratorContext::IteratorContext(PandaGen *pg, const Iterator &iterator, LabelTarget target)
-    : DynamicContext(pg, target), iterator_(iterator), catchTable_(pg->CreateCatchTable())
-{
-    const auto &labelSet = catchTable_->LabelSet();
-    pg->SetLabel(iterator_.Node(), labelSet.TryBegin());
-}
-
-IteratorContext::~IteratorContext()
-{
-    const auto &labelSet = catchTable_->LabelSet();
-    const auto *node = iterator_.Node();
-
-    Cg()->SetLabel(node, labelSet.TryEnd());
-    Cg()->Branch(node, labelSet.CatchEnd());
-
-    Cg()->SetLabel(node, labelSet.CatchBegin());
-    iterator_.Close(true);
-    Cg()->SetLabel(node, labelSet.CatchEnd());
-}
-
-void IteratorContext::AbortContext([[maybe_unused]] ControlFlowChange cfc,
-                                   [[maybe_unused]] const util::StringView &targetLabel)
-{
-    if (cfc == ControlFlowChange::CONTINUE && Target().ContinueLabel() == targetLabel) {
-        return;
-    }
-
-    iterator_.Close(false);
-}
-
-void TryContext::InitFinalizer()
-{
-    ES2PANDA_ASSERT(tryStmt_);
-
-    if (!hasFinalizer_ || (tryStmt_->FinallyBlock() == nullptr)) {
-        return;
-    }
-
-    auto *pg = static_cast<PandaGen *>(Cg());
-
-    finalizerRun_ = pg->AllocReg();
-    pg->StoreConst(tryStmt_, finalizerRun_, Constant::JS_UNDEFINED);
-}
-
-void CatchContext::InitCatchTable()
-{
-    auto *pg = static_cast<PandaGen *>(Cg());
-    catchTable_ = pg->CreateCatchTable();
-}
-
-const TryLabelSet &CatchContext::LabelSet() const
-{
-    return catchTable_->LabelSet();
-}
-
-bool TryContext::HasFinalizer() const
-{
-    return hasFinalizer_;
-}
-
-void TryContext::EmitFinalizer()
-{
-    if (!hasFinalizer_ || inFinalizer_ || (tryStmt_->FinallyBlock() == nullptr)) {
-        return;
-    }
-
-    auto *pg = static_cast<PandaGen *>(Cg());
-    inFinalizer_ = true;
-    tryStmt_->FinallyBlock()->Compile(pg);
-    inFinalizer_ = false;
 }
 
 CatchTable *ETSCatchContext::AddNewCathTable(const util::StringView assemblerType)

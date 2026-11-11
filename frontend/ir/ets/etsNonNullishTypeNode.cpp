@@ -44,11 +44,6 @@ void ETSNonNullishTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(">");
 }
 
-void ETSNonNullishTypeNode::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSNonNullishTypeNode::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

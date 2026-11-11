@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
 void SuperExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -35,11 +34,6 @@ void SuperExpression::Dump(ir::AstDumper *dumper) const
 void SuperExpression::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("super");
-}
-
-void SuperExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void SuperExpression::Compile(compiler::ETSGen *etsg) const

@@ -19,7 +19,6 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::compiler {
-class PandaGen;
 class ETSGen;
 class Label;
 
@@ -33,11 +32,9 @@ public:
         UNKNOWN,
     };
 
-    static void Compile(PandaGen *pg, const ir::Expression *expr, Label *falseLabel);
     static void Compile(ETSGen *etsg, const ir::Expression *expr, Label *falseLabel);
 
 private:
-    static bool CompileBinaryExpr(PandaGen *pg, const ir::BinaryExpression *binExpr, Label *falseLabel);
     static bool CompileBinaryExpr(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
     static void CompileLogical(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
     static bool CompileBinaryExprForBigInt(ETSGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);

@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -66,11 +65,6 @@ util::StringView TSEnumMember::Name() const
 {
     ES2PANDA_ASSERT(key_->IsIdentifier());
     return key_->AsIdentifier()->Name();
-}
-
-void TSEnumMember::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSEnumMember::Compile(compiler::ETSGen *etsg) const

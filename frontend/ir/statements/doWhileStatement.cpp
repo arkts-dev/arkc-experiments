@@ -20,7 +20,6 @@
 #include "varbinder/scope.h"
 #include "compiler/base/condition.h"
 #include "compiler/core/labelTarget.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -66,11 +65,6 @@ void DoWhileStatement::Dump(ir::SrcDumper *dumper) const
         test_->Dump(dumper);
     }
     dumper->Add(")");
-}
-
-void DoWhileStatement::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void DoWhileStatement::Compile(compiler::ETSGen *etsg) const

@@ -17,7 +17,6 @@
 #include "checker/ETSchecker.h"
 
 #include "compiler/base/lreference.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -121,22 +120,9 @@ void AssignmentExpression::Dump(ir::SrcDumper *dumper) const
     right_->Dump(dumper);
 }
 
-void AssignmentExpression::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
-}
-
 void AssignmentExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-void AssignmentExpression::CompilePattern(compiler::PandaGen *pg) const
-{
-    compiler::RegScope rs(pg);
-    auto lref = compiler::JSLReference::Create(pg, left_, false);
-    right_->Compile(pg);
-    lref.SetValue();
 }
 
 checker::VerifiedType AssignmentExpression::Check([[maybe_unused]] checker::ETSChecker *checker)

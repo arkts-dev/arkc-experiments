@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -45,11 +44,6 @@ void TSSignatureDeclaration::Dump(ir::AstDumper *dumper) const
 void TSSignatureDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("TSSignatureDeclaration");
-}
-
-void TSSignatureDeclaration::Compile(compiler::PandaGen *pg) const
-{
-    pg->GetAstCompiler()->Compile(this);
 }
 
 void TSSignatureDeclaration::Compile(compiler::ETSGen *etsg) const
