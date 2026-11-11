@@ -148,28 +148,11 @@ static ir::AstNode const *FindIfNeedThis(const ir::ArrowFunctionExpression *lamb
     });
 }
 
-static size_t g_calleeCount = 0;
-static std::mutex g_calleeCountMutex {};
-
-// Make calleeCount behaviour predictable
-static void ResetCalleeCount()
+static util::StringView CreateCalleeName(public_lib::Context *context)
 {
-    std::lock_guard lock(g_calleeCountMutex);
-    g_calleeCount = 0;
-}
-
-void ResetCalleeCountOutside()
-{
-    std::lock_guard lock(g_calleeCountMutex);
-    g_calleeCount = 0;
-}
-
-static util::StringView CreateCalleeName(ArenaAllocator *allocator)
-{
-    std::lock_guard lock(g_calleeCountMutex);
     auto name = util::UString(
-        util::StringView(util::NameMangler::CreateMangledNameForLambdaInvoke(g_calleeCount++)),
-        allocator);
+        util::StringView(util::NameMangler::CreateMangledNameForLambdaInvoke(context->Names().NextLambda())),
+        context->Allocator());
     return name.View();
 }
 
@@ -883,8 +866,8 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
 
     ir::Statement *args = nullptr;
     if (restParameterSubstituteType->IsArrayType()) {
-        auto restParameterLen = Gensym(allocator);
-        auto tmpArray = GenName(allocator).View();
+        auto restParameterLen = Gensym(ctx);
+        auto tmpArray = GenName(ctx).View();
         args = parser->CreateFormattedStatement(
             GetArrayReallocationStringFixedArray(startIdx), restParameterLen, lciInfo->restParameterIdentifier,
             lciInfo->restParameterIdentifier, tmpArray,
@@ -896,7 +879,7 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
         ES2PANDA_ASSERT(restParameterSubstituteType->IsResizableArrayType() ||
                         restParameterSubstituteType->IsReadonlyArrayType());
         auto *arrayelementType = checker->GetElementTypeOfArray(restParameterSubstituteType);
-        auto restParameterLen = Gensym(allocator);
+        auto restParameterLen = Gensym(ctx);
         args = parser->CreateFormattedStatement(
             GetArrayReallocationStringResizableArray(startIdx), restParameterLen, lciInfo->restParameterIdentifier,
             lciInfo->restParameterIdentifier, lciInfo->restArgumentIdentifier, arrayelementType,
@@ -915,7 +898,7 @@ static void CreateInvokeMethodRestParameter(public_lib::Context *ctx, LambdaClas
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
 
-    auto *restIdent = Gensym(allocator);
+    auto *restIdent = Gensym(ctx);
     ES2PANDA_ASSERT(restIdent != nullptr);
     lciInfo->restParameterIdentifier = restIdent->Name();
     auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, restIdent);
@@ -1188,7 +1171,7 @@ static void AddRestParameterDestructuringToInvokeBodyStatements(public_lib::Cont
         auto *type = lambdaParam->TsType()->Substitute(checker->Relation(), lciInfo->substitution);
         std::stringstream stream;
         stream << "let @@I1 = @@I2.length > " << idx << " ? @@I3[" << idx << "] as @@T4 : undefined;";
-        tempVarNames->push_back(GenName(allocator));
+        tempVarNames->push_back(GenName(ctx));
         auto *stmt = parser->CreateFormattedStatement(stream.str(), tempVarNames->back(), argName, argName, type);
         bodyStmts.push_back(stmt);
     }
@@ -1235,7 +1218,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
 
     if (lciInfo->lambdaSignature->HasRestParameter() || (lciInfo->invokeType == InvokeType::OPTIONAL_PARAM_NO_REST)) {
         CreateInvokeMethodRestParameter(ctx, lciInfo, &params);
-        lciInfo->restArgumentIdentifier = GenName(allocator).View();
+        lciInfo->restArgumentIdentifier = GenName(ctx).View();
     }
 
     auto *returnType2 = allocator->New<ir::OpaqueTypeNode>(anyType, allocator);
@@ -1280,7 +1263,7 @@ static ir::BlockStatement *CreateLambdaClassInvokeNBody(public_lib::Context *ctx
         auto *type = lambdaParam->TsType()->Substitute(checker->Relation(), lciInfo->substitution);
         std::stringstream stream;
         stream << "let @@I1 = @@I2.length > " << idx << " ? @@I3[" << idx << "] as @@T4 : undefined;";
-        tempVarNames->push_back(GenName(allocator));
+        tempVarNames->push_back(GenName(ctx));
         auto *stmt = parser->CreateFormattedStatement(stream.str(), tempVarNames->back(), argName, argName, type);
         bodyStmts.push_back(stmt);
     }
@@ -1302,7 +1285,7 @@ static void CreateLambdaClassInvokeN(public_lib::Context *ctx, LambdaInfo const 
     CreateInvokeMethodRestParameter(ctx, lciInfo, &params);
 
     if (lciInfo->lambdaSignature->HasRestParameter()) {
-        lciInfo->restArgumentIdentifier = GenName(allocator).View();
+        lciInfo->restArgumentIdentifier = GenName(ctx).View();
     }
 
     auto *returnType = allocator->New<ir::OpaqueTypeNode>(anyType, allocator);
@@ -1619,7 +1602,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     } else {
         info.calleeInterface = enclosingClass->AsTSInterfaceDeclaration();
     }
-    info.name = CreateCalleeName(allocator);
+    info.name = CreateCalleeName(ctx);
 
     if ((lambda->Parent() != nullptr) && lambda->Parent()->IsVariableDeclarator()) {
         info.originalFuncName = lambda->Parent()->AsVariableDeclarator()->Id()->AsIdentifier()->Name();
@@ -1741,7 +1724,7 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     }
 
     info.enclosingFunction = nullptr;
-    info.name = CreateCalleeName(allocator);
+    info.name = CreateCalleeName(ctx);
     info.originalFuncName = method->Id()->Name();
     info.isFunctionAsync = method->IsAsync();
     info.capturedVars = allocator->New<ArenaSet<varbinder::Variable *>>(allocator->Adapter());
@@ -1878,7 +1861,7 @@ static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpre
         modified = true;
 
         std::stringstream ss;
-        auto *genSymIdent = Gensym(allocator);
+        auto *genSymIdent = Gensym(ctx);
         ss << "let @@I1: @@T2 = @@E3;";
         ss << "@@E4 as FixedArray<Any>";
 
@@ -2128,7 +2111,7 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
     // the same process's lifetime.
     if (program == Context()->parserProgram &&
         (Context()->config->options->GetCompilationMode() < CompilationMode::SIMULTANEOUS)) {
-        ResetCalleeCount();
+        Context()->Names().ResetLambda();
     }
 
     program->Ast()->TransformChildrenRecursivelyPostorder(

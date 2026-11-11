@@ -20,7 +20,6 @@
 
 namespace ark::es2panda::compiler {
 
-void ResetCalleeCountOutside();
 
 class LambdaConversionPhase final : public PhaseForProgramsToBeEmitted {
 public:

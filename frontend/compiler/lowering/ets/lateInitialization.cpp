@@ -69,7 +69,7 @@ static ir::AstNode *TransformerMemberExpression(ir::MemberExpression *memberExpr
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
     std::stringstream ss;
-    auto name = GenName(allocator);
+    auto name = GenName(ctx);
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(originalType, allocator);
 
     blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = @@E2", name, memberExpr));

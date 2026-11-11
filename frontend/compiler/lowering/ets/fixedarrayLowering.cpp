@@ -51,10 +51,10 @@ ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstN
     auto *size = arrayInstance->GetArguments()[0];
     auto argSize = arrayInstance->GetArguments().size();
     ir::Expression *initializer = nullptr;
-    ir::Expression *convertedSize = Gensym(allocator);
+    ir::Expression *convertedSize = Gensym(ctx);
     auto nodeParent = node->Parent();
-    auto *genSymArray = Gensym(allocator);
-    ir::Expression *idx = Gensym(allocator);
+    auto *genSymArray = Gensym(ctx);
+    ir::Expression *idx = Gensym(ctx);
     bool isPrimitiveType = arrayInstance->TsType()->AsArrayType()->IsValueArray();
 
     std::vector<ir::AstNode *> newStmts;

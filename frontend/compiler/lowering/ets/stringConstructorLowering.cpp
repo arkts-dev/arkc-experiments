@@ -117,7 +117,7 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
     auto exprCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
     // Generate temporary variable
-    auto const tmpIdentName = GenName(ctx->Allocator());
+    auto const tmpIdentName = GenName(ctx);
 
     // Create BlockExpression
     ir::Expression *blockExpr = nullptr;

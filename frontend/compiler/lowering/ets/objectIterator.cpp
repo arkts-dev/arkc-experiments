@@ -167,15 +167,15 @@ static checker::Type *ResolveIteratorValueType(checker::Checker *checker, checke
     return nullptr;
 }
 
-static ir::Identifier *GetLoopVariable(ArenaAllocator *allocator, ir::ForOfStatement *forOfStatement)
+static ir::Identifier *GetLoopVariable(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
 {
     if (auto *const left = forOfStatement->Left(); left->IsVariableDeclaration()) {
         auto *const declaration = left->AsVariableDeclaration();
-        return declaration->Declarators().at(0U)->Id()->AsIdentifier()->Clone(allocator, nullptr);
+        return declaration->Declarators().at(0U)->Id()->AsIdentifier()->Clone(context->Allocator(), nullptr);
     }
 
     if (auto *const left = forOfStatement->Left(); left->IsIdentifier()) {
-        auto *loopVariableIdent = Gensym(allocator);
+        auto *loopVariableIdent = Gensym(context);
         ES2PANDA_ASSERT(loopVariableIdent != nullptr);
         loopVariableIdent->SetName(left->AsIdentifier()->Name());
         return loopVariableIdent;
@@ -199,9 +199,9 @@ ir::Statement *ObjectIteratorLowering::GenerateLoweredStatement(parser::Parser *
                                                                 ir::AstNode *typeNode) const
 {
     auto *const allocator = Context()->Allocator();
-    auto *iterIdent = Gensym(allocator);
-    auto *nextIdent = Gensym(allocator);
-    auto *loopVariableIdent = GetLoopVariable(allocator, forOfStatement);
+    auto *iterIdent = Gensym(Context());
+    auto *nextIdent = Gensym(Context());
+    auto *loopVariableIdent = GetLoopVariable(Context(), forOfStatement);
     auto exprType = forOfStatement->Right()->TsType();
     std::string declPrefix = GetDeclarationPrefix(forOfStatement);
 

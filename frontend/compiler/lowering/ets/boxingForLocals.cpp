@@ -164,7 +164,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(newInitArgs));
     newInit->SetRange(param->Range());
 
-    auto const newVarName = GenName(allocator);
+    auto const newVarName = GenName(ctx);
     auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
         allocator, ir::VariableDeclaratorFlag::CONST, allocator->New<ir::Identifier>(newVarName.View(), allocator),
         newInit);

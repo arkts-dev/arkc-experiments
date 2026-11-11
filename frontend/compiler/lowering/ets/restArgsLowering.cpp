@@ -58,15 +58,14 @@ struct RestArgsBlockExpressionData final {
 
 static RestArgsBlockExpressionData CreateRestArgsBlockExpressionData(public_lib::Context *context)
 {
-    auto *allocator = context->allocator;
 
-    const auto spreadArgsArray = GenName();
-    const auto arrayLength = Gensym(allocator);
-    const auto arraySymbol = Gensym(allocator);
+    const auto spreadArgsArray = GenNameString(context);
+    const auto arrayLength = Gensym(context);
+    const auto arraySymbol = Gensym(context);
     ES2PANDA_ASSERT(arraySymbol != nullptr);
-    const auto arrayIndex = Gensym(allocator);
+    const auto arrayIndex = Gensym(context);
     ES2PANDA_ASSERT(arrayIndex != nullptr);
-    const auto argumentIndex = Gensym(allocator);
+    const auto argumentIndex = Gensym(context);
     ES2PANDA_ASSERT(argumentIndex != nullptr);
     return {spreadArgsArray, arrayLength, arraySymbol, arrayIndex, argumentIndex};
 }
@@ -147,7 +146,7 @@ static ir::Identifier *FillArrayWithArguments(public_lib::Context *context,
     blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = 0;", data.arrayIndex));
     size_t spreadArgIndex = 0;
     for (auto argument : arguments) {
-        const auto argumentSymbol = Gensym(allocator);
+        const auto argumentSymbol = Gensym(context);
         ES2PANDA_ASSERT(argumentSymbol != nullptr);
         if (argument->IsSpreadElement()) {
             auto *spreadType =
@@ -429,8 +428,8 @@ static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *con
     auto arrayTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(elemType, allocator);
     auto *arrayExpr = checker->AllocNode<ir::ArrayExpression>(std::move(copiedArguments), allocator);
     std::stringstream ss;
-    auto *genSymIdent = Gensym(allocator);
-    auto *genSymIdent2 = Gensym(allocator);
+    auto *genSymIdent = Gensym(context);
+    auto *genSymIdent2 = Gensym(context);
     ES2PANDA_ASSERT(arrayTypeNode != nullptr);
     ES2PANDA_ASSERT(genSymIdent != nullptr && genSymIdent2 != nullptr);
     ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
@@ -739,7 +738,7 @@ static ir::BlockExpression *CreateTupleRestArgsBlockExpression(public_lib::Conte
     auto *spreadArg = spreadElement->Argument();
 
     // Save original tuple to variable to avoid repeated evaluation
-    auto *tupleVar = Gensym(allocator);
+    auto *tupleVar = Gensym(context);
     auto *tupleTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(tupleType, allocator);
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());

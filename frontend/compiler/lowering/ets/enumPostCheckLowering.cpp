@@ -313,7 +313,7 @@ ir::Expression *EnumPostCheckLoweringPhase::HandleUnionTypeForCalls(checker::Uni
      * all union constituent types are handled correctly with enum related casting.
      */
     auto *const allocator = Context()->Allocator();
-    auto *genSymIdent = Gensym(allocator);
+    auto *genSymIdent = Gensym(Context());
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     const std::string createSrc = "let @@I1 = @@E2";
     statements.push_back(CreateStatement(createSrc, genSymIdent, expr));

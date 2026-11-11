@@ -34,7 +34,7 @@ static ir::Expression *TransformAwaitExpression(public_lib::Context *ctx, ir::Aw
     auto *argument = awaitExpr->Argument();
 
     // Generate a unique temporary variable identifier
-    auto *tmpIdent = Gensym(allocator);
+    auto *tmpIdent = Gensym(ctx);
     ES2PANDA_ASSERT(tmpIdent != nullptr);
     auto *tmpIdentClone1 = tmpIdent->Clone(allocator, nullptr);
     auto *tmpIdentClone2 = tmpIdent->Clone(allocator, nullptr);

@@ -549,7 +549,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st) const
         // its tsType. see wrong_variable_binding.ets for more details.
         auto ident = st->Id();
         auto [decl, var] = checker->Binder()->NewVarDecl<varbinder::LetDecl>(
-            ident->Start(), compiler::GenName(checker->Allocator()).View());
+            ident->Start(), compiler::GenName(checker->Binder()->GetContext()).View());
         var->SetScope(checker->Binder()->GetScope());
         ident->SetVariable(var);
         decl->BindNode(ident);

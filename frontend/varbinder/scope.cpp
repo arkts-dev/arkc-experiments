@@ -412,7 +412,7 @@ std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator
 {
     auto [name, pattern] = util::Helpers::ParamName(allocator, parameter, params_.size());
     if (name.Is(ERROR_LITERAL)) {
-        name = compiler::GenName(allocator).View();
+        name = compiler::GenName(vb->GetContext()).View();
     }
 
     auto *variable = FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);

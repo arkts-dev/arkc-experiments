@@ -205,7 +205,7 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
     };
 
     // Generating: let <genSym>: <TsType> = new <TsType>();
-    auto *genSymIdent = Gensym(allocator);
+    auto *genSymIdent = Gensym(ctx);
     auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(classType, allocator);
     ES2PANDA_ASSERT(genSymIdent != nullptr && type != nullptr);
     ss << "let @@I" << addNode(genSymIdent) << ": @@T" << addNode(type) << " = new @@T"

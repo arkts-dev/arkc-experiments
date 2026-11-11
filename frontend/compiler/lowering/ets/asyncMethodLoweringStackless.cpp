@@ -120,7 +120,7 @@ static ir::Expression *CreateAsyncContextResolveValue(public_lib::Context *ctx, 
             alloc, ArenaVector<ir::Statement *>({argStmt, undefinedLitStmt}));
     }
 
-    const auto resolveValIdent = Gensym(alloc);
+    const auto resolveValIdent = Gensym(ctx);
     ES2PANDA_ASSERT(resolveValIdent);
     const auto resolveValDecl = parser->CreateFormattedStatement(
         "let @@I1 : @@T2 = @@E3", resolveValIdent->Clone(alloc, nullptr), argType, argClone);
@@ -223,7 +223,7 @@ static ArenaVector<ir::CatchClause *> CreateCatchClauses(public_lib::Context *ct
 
     const auto alloc = ctx->Allocator();
 
-    const auto errIdent = Gensym(alloc);
+    const auto errIdent = Gensym(ctx);
     ES2PANDA_ASSERT(errIdent);
     const auto promiseT = func->Signature()->ReturnType();
     ES2PANDA_ASSERT(promiseT);

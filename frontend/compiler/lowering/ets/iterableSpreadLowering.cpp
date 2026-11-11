@@ -42,9 +42,8 @@ ir::Identifier *CreateSpreadTempResizableArray(public_lib::Context *ctx, checker
                                                ArenaVector<ir::Statement *> &statements)
 {
     auto *const checker = ctx->GetChecker();
-    auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    auto *const tempArrayIdent = Gensym(allocator);
+    auto *const tempArrayIdent = Gensym(ctx);
     auto *const tempArrayType = checker->CreateResizableArrayType(checker->GetNonConstantType(elementType));
     tempArrayIdent->SetTsType(tempArrayType);
     statements.emplace_back(parser->CreateFormattedStatement(
@@ -59,7 +58,7 @@ static ir::Statement *CreateCopyResizableArrayToFixedArrayStatement(public_lib::
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    auto *const indexIdent = Gensym(allocator);
+    auto *const indexIdent = Gensym(ctx);
     return parser->CreateFormattedStatement(
         "for (let @@I1: int = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1) {"
         "@@I6[@@I7] = @@I8[@@I9];"
@@ -81,12 +80,12 @@ ir::Identifier *FinalizeSpreadTempArray(public_lib::Context *ctx, checker::Type 
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
 
-    auto *const fixedArrayLengthIdent = Gensym(allocator);
+    auto *const fixedArrayLengthIdent = Gensym(ctx);
     fixedArrayLengthIdent->SetTsType(checker->GlobalIntType());
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1: int = @@I2.length;", fixedArrayLengthIdent,
                                                              tempArrayIdent->CloneReference(allocator, nullptr)));
 
-    auto *const fixedArrayIdent = Gensym(allocator);
+    auto *const fixedArrayIdent = Gensym(ctx);
     fixedArrayIdent->SetTsType(arrayType);
     statements.emplace_back(parser->CreateFormattedStatement(
         "let @@I1 = @@E2;", fixedArrayIdent,
@@ -142,7 +141,7 @@ public:
           normalizedSpreadType_(checker_->NormalizeSpreadType(spreadType_)),
           spreadElementType_(spreadElement->GetResolvedSpreadElementType()),
           targetElementType_(targetElementType),
-          spreadArgIdent_(Gensym(allocator_))
+          spreadArgIdent_(Gensym(checker_->Binder()->GetContext()))
     {
     }
 
@@ -209,8 +208,8 @@ private:
 
     void AppendIteratorLoop(const std::string &iterableExpr)
     {
-        auto *const iteratorIdent = Gensym(allocator_);
-        auto *const iteratorResultIdent = Gensym(allocator_);
+        auto *const iteratorIdent = Gensym(checker_->Binder()->GetContext());
+        auto *const iteratorResultIdent = Gensym(checker_->Binder()->GetContext());
         ss_ << "let " << AddIdentDeclaration(iteratorIdent) << " = " << iterableExpr << "."
             << compiler::Signatures::ITERATOR_METHOD << "();";
         ss_ << "while (true) {";
@@ -238,8 +237,8 @@ private:
 
     void AppendArrayLoop(checker::Type *arrayType)
     {
-        auto *const sourceIdent = Gensym(allocator_);
-        auto *const indexIdent = Gensym(allocator_);
+        auto *const sourceIdent = Gensym(checker_->Binder()->GetContext());
+        auto *const indexIdent = Gensym(checker_->Binder()->GetContext());
         sourceIdent->SetTsType(arrayType);
         indexIdent->SetTsType(checker_->GlobalIntType());
 
@@ -402,7 +401,7 @@ static void AppendTupleSpreadToArray(public_lib::Context *ctx, ir::SpreadElement
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    auto *const tupleIdent = Gensym(allocator);
+    auto *const tupleIdent = Gensym(ctx);
     auto *const tupleType = ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement))->AsTupleType();
     tupleIdent->SetTsType(tupleType);
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", tupleIdent,
@@ -421,8 +420,8 @@ static void AppendIndexableSpreadToArray(public_lib::Context *ctx, ir::SpreadEle
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    auto *const arrayIdent = Gensym(allocator);
-    auto *const arrayIndexIdent = Gensym(allocator);
+    auto *const arrayIdent = Gensym(ctx);
+    auto *const arrayIndexIdent = Gensym(ctx);
     arrayIdent->SetTsType(ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement)));
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", arrayIdent,
                                                              CloneSpreadArgumentWithSmartType(ctx, spreadElement)));

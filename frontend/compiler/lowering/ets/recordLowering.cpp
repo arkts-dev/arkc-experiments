@@ -336,7 +336,7 @@ static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker
     auto *checker = ctx->GetChecker();
 
     // Initialize map with provided type arguments
-    auto *ident = Gensym(ctx->Allocator());
+    auto *ident = Gensym(ctx);
 
     // Determine container type using proper type checking
     auto *objType = expr->TsType()->AsObjectType();
@@ -361,7 +361,7 @@ static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker
     for (const auto &property : properties) {
         if (property->IsSpreadElement()) {
             auto *spreadArg = property->AsSpreadElement()->Argument();
-            const auto tempSource = Gensym(allocator);
+            const auto tempSource = Gensym(ctx);
 
             statements.push_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", tempSource, spreadArg));
 

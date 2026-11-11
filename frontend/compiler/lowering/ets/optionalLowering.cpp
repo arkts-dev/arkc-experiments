@@ -46,7 +46,7 @@ static ir::AstNode *LowerOptionalExpr(public_lib::Context *ctx, ir::Expression *
 
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(expr));
 
-    auto *ident = Gensym(allocator);
+    auto *ident = Gensym(ctx);
     ir::Expression *source =
         expr->IsMemberExpression() ? expr->AsMemberExpression()->Object() : expr->AsCallExpression()->Callee();
 

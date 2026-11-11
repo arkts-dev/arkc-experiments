@@ -23,6 +23,7 @@
 #include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/lowering/phase.h"
+#include "compiler/lowering/util.h"
 #include "es2panda.h"
 #include "util/eheap.h"
 #include "public/public.h"
@@ -271,6 +272,26 @@ TEST_F(GlobalObjectTypeTest, LazyObjectQueryOutlivesCreatingOperation)
     ASSERT_NE(field, nullptr);
     EXPECT_TRUE(field->TsType()->IsIntType());
     EXPECT_TRUE(representation->IsPropertiesInstantiated());
+}
+
+TEST_F(GlobalObjectTypeTest, CompilationNamesAreIsolated)
+{
+    static_assert(!std::is_move_constructible_v<public_lib::Context>);
+    static_assert(!std::is_copy_constructible_v<public_lib::Context>);
+    public_lib::Context first;
+    public_lib::Context second;
+    first.allocator = Allocator();
+    second.allocator = Allocator();
+    auto firstName = compiler::GenNameString(&first);
+    EXPECT_NE(compiler::GenNameString(&first), firstName);
+    EXPECT_EQ(compiler::GenNameString(&second), firstName);
+    EXPECT_EQ(first.Names().NextLambda(), second.Names().NextLambda());
+    first.Names().ResetLambda();
+    EXPECT_EQ(first.Names().NextLambda(), 0U);
+    EXPECT_EQ(second.Names().NextLambda(), 1U);
+    auto *firstIdent = compiler::Gensym(&first);
+    auto *secondIdent = compiler::Gensym(&second);
+    EXPECT_NE(firstIdent->Name(), secondIdent->Name());
 }
 
 }  // namespace ark::es2panda

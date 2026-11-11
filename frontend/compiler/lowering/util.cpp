@@ -88,34 +88,20 @@ checker::ObjectType const *ContainingClass(const ir::AstNode *ast)
                : ast->AsClassDefinition()->TsType()->AsObjectType();
 }
 
-ir::Identifier *Gensym(ArenaAllocator *const allocator)
+ir::Identifier *Gensym(public_lib::Context *context)
 {
-    util::UString const s = GenName(allocator);
-    return allocator->New<ir::Identifier>(s.View(), allocator);
+    util::UString const s = GenName(context);
+    return context->Allocator()->New<ir::Identifier>(s.View(), context->Allocator());
 }
 
-static std::size_t g_gensymCounter = 0U;
-static std::mutex g_gensymCounterMutex {};
-
-void ResetGenSymCounter()
+std::string GenNameString(public_lib::Context *context)
 {
-    std::lock_guard lock(g_gensymCounterMutex);
-    g_gensymCounter = 0U;
+    return std::string(GENSYM_CORE) + std::to_string(context->Names().NextTemporary());
 }
 
-std::string GenName()
+util::UString GenName(public_lib::Context *context)
 {
-    std::size_t individualGensym = 0;
-    {
-        std::lock_guard lock(g_gensymCounterMutex);
-        individualGensym = ++g_gensymCounter;
-    }
-    return std::string(GENSYM_CORE) + std::to_string(individualGensym);
-}
-
-util::UString GenName(ArenaAllocator *const allocator)
-{
-    return util::UString {GenName(), allocator};
+    return util::UString {GenNameString(context), context->Allocator()};
 }
 
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range)

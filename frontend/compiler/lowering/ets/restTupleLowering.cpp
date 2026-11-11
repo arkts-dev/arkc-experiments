@@ -186,7 +186,7 @@ static ArenaVector<ir::Expression *> CreateFunctionRestParams(public_lib::Contex
         if (param->AsParameterExpression()->IsRestParameter()) {
             for (auto tupleTypeAnno :
                  param->AsParameterExpression()->TypeAnnotation()->AsTuple()->GetTupleTypeAnnotationsList()) {
-                ir::Identifier *id = Gensym(allocator);
+                ir::Identifier *id = Gensym(ctx);
                 auto *newParam = ctx->AllocNode<ir::ParameterExpression>(id, false, allocator);
                 auto newAnnotation = tupleTypeAnno->Clone(allocator, id);
                 id->SetTsTypeAnnotation(newAnnotation);

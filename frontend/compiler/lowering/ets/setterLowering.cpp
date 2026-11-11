@@ -73,7 +73,7 @@ static ir::Expression *TransformSetterCall(public_lib::Context *ctx,
     auto *const allocator = ctx->Allocator();
     auto *const parser = ctx->parser;
 
-    ir::Identifier *gensymValue = Gensym(allocator);
+    ir::Identifier *gensymValue = Gensym(ctx);
     auto *gensymValueType = ctx->AllocNode<ir::OpaqueTypeNode>(assignmentExpression->Right()->TsType(), allocator);
 
     auto *setGensymAndEvalValue = parser->CreateFormattedExpression(

@@ -116,7 +116,7 @@ static void CreateDummyVariable(Binder *varBinder, ir::Identifier *ident)
 {
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, varBinder->VarScope());
     auto [decl, var] =
-        varBinder->NewVarDecl<varbinder::LetDecl>(ident->Start(), compiler::GenName(varBinder->Allocator()).View());
+        varBinder->NewVarDecl<varbinder::LetDecl>(ident->Start(), compiler::GenName(varBinder->GetContext()).View());
     var->SetScope(varBinder->GetScope());
     ident->SetVariable(var);
     ident->SetTsType(var->SetTsType(varBinder->GetContext()->GetChecker()->GlobalTypeError()));

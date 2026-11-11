@@ -24,9 +24,10 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::Statement *TransformInitializer(ArenaAllocator *allocator, parser::Parser *parser,
+static ir::Statement *TransformInitializer(public_lib::Context *ctx, parser::Parser *parser,
                                            ir::ParameterExpression *param)
 {
+    auto *allocator = ctx->Allocator();
     //  NOTE (DZ): temporary solution until node history starts working properly
     auto *oldParam = param->Clone(allocator, param);
     param->SetOriginalNode(oldParam);
@@ -35,7 +36,7 @@ static ir::Statement *TransformInitializer(ArenaAllocator *allocator, parser::Pa
     auto const init = param->Initializer();
     auto const typeAnnotation = param->TypeAnnotation();
 
-    param->SetIdent(Gensym(allocator));
+    param->SetIdent(Gensym(ctx));
 
     param->Ident()->SetTypeAnnotation(typeAnnotation);
 
@@ -66,7 +67,6 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
     }
 
     auto const body = function->Body()->AsBlockStatement();
-    auto const allocator = ctx->allocator;
     auto const parser = ctx->parser;
     auto &bodyStmt = body->StatementsForUpdates();
 
@@ -74,7 +74,7 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
 
     for (std::size_t dfltIdx = 0U; dfltIdx < params.size(); ++dfltIdx) {
         auto *const param = params[dfltIdx];
-        auto stmt = TransformInitializer(allocator, parser, param);
+        auto stmt = TransformInitializer(ctx, parser, param);
         stmt->SetAstNodeFlags(ir::AstNodeFlags::DEFAULT_PARAM);
         bodyStmt[dfltIdx] = stmt;
         // From a developer's perspective, this locational information is more intuitive.

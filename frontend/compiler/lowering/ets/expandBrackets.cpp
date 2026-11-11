@@ -65,7 +65,7 @@ ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
     }
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
-    auto const identName = GenName(Context()->Allocator());
+    auto const identName = GenName(Context());
     auto *exprType = Context()->AllocNode<ir::OpaqueTypeNode>(dimType, Context()->Allocator());
     auto *const newInstanceParent = newInstanceExpression->Parent();
 
@@ -113,7 +113,7 @@ ir::Expression *ExpandBracketsPhase::ProcessNewMultiDimArrayInstanceExpression(
             castedDimension->SetParent(newInstanceExpression);
             newInstanceExpression->Dimensions()[i] = castedDimension;
         } else {
-            auto const identName = GenName(Context()->Allocator());
+            auto const identName = GenName(Context());
             auto *exprType = Context()->AllocNode<ir::OpaqueTypeNode>(dimType, Context()->Allocator());
 
             auto *blockExpression = parser

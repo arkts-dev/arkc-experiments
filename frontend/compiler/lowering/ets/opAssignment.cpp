@@ -231,11 +231,12 @@ static bool IsSimpleIdentifierOrNamespaceAccess(ir::Expression *expr)
     return false;
 }
 
-static ir::Identifier *CreateTempVarIfNeeded(ir::Expression *expr, ArenaAllocator *allocator,
+static ir::Identifier *CreateTempVarIfNeeded(ir::Expression *expr, public_lib::Context *ctx,
                                              std::vector<ir::Expression *> &tempDeclExpressions,
                                              std::string &tempDeclStr, size_t &counter)
 {
-    auto *tempId = Gensym(allocator);
+    auto *allocator = ctx->Allocator();
+    auto *tempId = Gensym(ctx);
     tempDeclStr += "const @@I" + std::to_string(counter) + " = @@E" + std::to_string(counter + 1) + ";\n";
     tempDeclExpressions.emplace_back(tempId);
     auto *clonedExpr = expr->Clone(allocator, nullptr)->AsExpression();
@@ -272,13 +273,13 @@ static ir::Expression *GenerateElementAccessLowering(const lexer::TokenType opEq
 
     if (!IsSimpleIdentifierOrNamespaceAccess(objectExpr)) {
         ir::Identifier *objectId =
-            CreateTempVarIfNeeded(objectExpr, allocator, tempDeclExpressions, tempDeclStr, counter);
+            CreateTempVarIfNeeded(objectExpr, checker->Binder()->GetContext(), tempDeclExpressions, tempDeclStr, counter);
         ReplaceExpressionInMember(expr, objectExpr, objectId, false, allocator);
     }
 
     if (!propertyExpr->IsLiteral() && !IsSimpleIdentifierOrNamespaceAccess(propertyExpr)) {
         ir::Identifier *propertyId =
-            CreateTempVarIfNeeded(propertyExpr, allocator, tempDeclExpressions, tempDeclStr, counter);
+            CreateTempVarIfNeeded(propertyExpr, checker->Binder()->GetContext(), tempDeclExpressions, tempDeclStr, counter);
         ReplaceExpressionInMember(expr, propertyExpr, propertyId, true, allocator);
     }
 
@@ -304,7 +305,7 @@ static ir::Expression *GeneratePropertyAccessLowering(const lexer::TokenType opE
     ir::Expression *objectExpr = expr->Object();
     if (!IsSimpleIdentifierOrNamespaceAccess(objectExpr)) {
         ir::Identifier *objectId =
-            CreateTempVarIfNeeded(objectExpr, allocator, tempDeclExpressions, tempDeclStr, counter);
+            CreateTempVarIfNeeded(objectExpr, checker->Binder()->GetContext(), tempDeclExpressions, tempDeclStr, counter);
         ReplaceExpressionInMember(expr, objectExpr, objectId, false, allocator);
     }
 
@@ -429,7 +430,7 @@ static void ParseArgument(public_lib::Context *ctx, ir::Expression *argument, Ar
         if (info.object = memberExpression->Object(); info.object != nullptr && info.object->IsIdentifier()) {
             info.id1 = GetClone(allocator, info.object->AsIdentifier())->AsIdentifier();
         } else if (info.object != nullptr) {
-            info.id1 = Gensym(allocator);
+            info.id1 = Gensym(ctx);
             info.newAssignmentStatements = "const @@I1 = (@@E2) as @@T3; ";
             info.objType = info.object->TsType();
         }
@@ -440,7 +441,7 @@ static void ParseArgument(public_lib::Context *ctx, ir::Expression *argument, Ar
             // Be careful not to disturb tuple element access
             info.id2 = GetClone(allocator, info.property);
         } else if (info.property != nullptr) {
-            info.id2 = Gensym(allocator);
+            info.id2 = Gensym(ctx);
             info.newAssignmentStatements += "const @@I4 = (@@E5) as @@T6;";
             info.newAssignmentStatements += ";";
             info.propType = info.property->TsType();
@@ -458,7 +459,7 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
     ArgumentInfo argInfo {};
     argInfo.objType = checker->GlobalUndefinedType();
     argInfo.propType = checker->GlobalUndefinedType();
-    argInfo.id3 = Gensym(allocator);
+    argInfo.id3 = Gensym(ctx);
 
     // Parse ArkTS code string and create the corresponding AST node(s)
     // We have to use extra caution with types and `as` conversions because of smart types, which we cannot reproduce in

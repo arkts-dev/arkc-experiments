@@ -45,8 +45,8 @@ ArenaVector<ir::Statement *> ArrayLiteralLowering::GenerateDefaultCallToConstruc
     std::stringstream ss;
     std::vector<ir::AstNode *> newStmts;
     if (!eleType->IsUnionType() && !eleType->IsAnyType()) {
-        auto *indexSymbol = Gensym(Allocator());
-        auto *lengthSymbol = Gensym(Allocator());
+        auto *indexSymbol = Gensym(Context());
+        auto *lengthSymbol = Gensym(Context());
         auto *typeNode = checker_->AllocNode<ir::OpaqueTypeNode>(eleType, Allocator());
         ES2PANDA_ASSERT(typeNode != nullptr);
 
@@ -105,8 +105,8 @@ ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpress
     std::size_t extraParamsNumber = literalArray->Elements().size() - maxTupleTypes;
 
     std::vector<ir::AstNode *> nodes {};
-    auto *extraParams = Gensym(Allocator());
-    auto *helperArray = Gensym(Allocator());
+    auto *extraParams = Gensym(Context());
+    auto *helperArray = Gensym(Context());
     auto *parent = literalArray->Parent();
     auto const range = literalArray->Range();
 
@@ -172,7 +172,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     auto *arrayType = literalArrayType->AsResizableArrayType()->ElementType();
     std::vector<ir::AstNode *> newStmts;
     std::stringstream ss;
-    ir::Identifier *genSymIdent = Gensym(Allocator());
+    ir::Identifier *genSymIdent = Gensym(Context());
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     // NOTE(frontend):follow-up #30648
     if (literalArray->Elements().empty()) {
@@ -182,7 +182,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
         newStmts.emplace_back(type->Clone(Allocator(), nullptr));
         newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
     } else {
-        ir::Identifier *genSymIdent2 = Gensym(Allocator());
+        ir::Identifier *genSymIdent2 = Gensym(Context());
         bool elementIsUnboxable = arrayType->IsObjectType() && arrayType->AsObjectType()->IsBoxedPrimitive();
         ss << "let @@I1: " << (elementIsUnboxable ? "ValueArray" : "FixedArray") << "<@@T2> = @@E3;";
         ss << "let @@I4: Array<@@T5> = Array.create<@@T6>(@@I7.length, @@I8[0]);";
@@ -222,7 +222,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::NewArr
 
     auto *arrayType = newExpr->TsType()->AsResizableArrayType()->ElementType();
     std::vector<ir::AstNode *> newStmts;
-    auto *genSymIdent = Gensym(Allocator());
+    auto *genSymIdent = Gensym(Context());
 
     std::stringstream ss;
     ss << "let @@I1: Array<@@T2> = @@E3;";
@@ -251,8 +251,8 @@ ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVec
                                                                         size_t currentDim, checker::Type *type,
                                                                         ir::Expression *expr, checker::Signature *sig)
 {
-    auto *genSymIdent = Gensym(Allocator());
-    auto *arraySymbol = Gensym(Allocator());
+    auto *genSymIdent = Gensym(Context());
+    auto *arraySymbol = Gensym(Context());
     auto *lastDimIdent = identDims[currentDim - 1];
     auto *currentDimIdent = identDims[currentDim];
     auto *arrayType = type->AsResizableArrayType()->ElementType();
@@ -294,7 +294,7 @@ ArenaVector<ir::Identifier *> ArrayLiteralLowering::TransformDimVectorToIdentVec
 
     std::stringstream ss;
     for (size_t i = 0; i < dimVector.size(); ++i) {
-        idents.emplace_back(Gensym(Allocator()));
+        idents.emplace_back(Gensym(Context()));
         ss << "let @@I" << addNode(idents[i]) << " = @@E" << addNode(dimVector[i]->Clone(Allocator(), nullptr)) << ";";
     }
     auto parsedStatement = parser_->CreateFormattedStatements(ss.str(), statements);
@@ -312,7 +312,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
     // Create outer forloop
     auto arrayType = newExpr->TsType()->AsResizableArrayType()->ElementType();
-    auto *genSymIdent = Gensym(Allocator());
+    auto *genSymIdent = Gensym(Context());
     std::string newArray = "let @@I1 : Array<@@T2> = @@E3;";
     auto idents = TransformDimVectorToIdentVector(newExpr->Dimensions(), statements);
     auto newArraystatement = parser_->CreateFormattedStatements(

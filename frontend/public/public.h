@@ -17,6 +17,7 @@
 #define ES2PANDA_PUBLIC_PUBLIC_H
 
 #include <unordered_map>
+#include "util/generatedNames.h"
 #include "public/es2panda_lib.h"
 
 #include "assembler/assembly-program.h"
@@ -49,9 +50,18 @@ using ComputedAbstracts =
                       std::pair<ArenaVector<checker::FunctionType *>, ArenaUnorderedSet<checker::ObjectType *>>>;
 
 struct Context final {
+    Context() = default;
+    NO_COPY_SEMANTIC(Context);
+    NO_MOVE_SEMANTIC(Context);
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     using CodeGenCb =
         std::function<void(public_lib::Context *context, varbinder::FunctionScope *, compiler::ProgramElement *)>;
+
+    util::GeneratedNames &Names()
+    {
+        return names_;
+    }
 
     ArenaAllocator *Allocator() const
     {
@@ -129,6 +139,7 @@ struct Context final {
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
+    util::GeneratedNames names_;
     std::vector<std::unique_ptr<checker::GlobalTypeContext>> typeContexts_;
     // Destroy execution roots before the type views they borrow.
     std::vector<std::unique_ptr<checker::Checker>> ownedCheckers_;

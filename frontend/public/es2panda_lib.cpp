@@ -199,8 +199,8 @@ extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 
 extern "C" __attribute__((unused)) void ResetCounters()
 {
-    compiler::ResetCalleeCountOutside();
-    compiler::ResetGenSymCounter();
+    // ABI compatibility: generated names now belong to each compilation.
+    // A process-wide reset must not affect another live compilation.
 }
 
 extern "C" void DestroyConfigControl(es2panda_Config *config, bool logFlag)

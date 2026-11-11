@@ -341,13 +341,13 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
     }
 }
 
-static std::string GenerateAnonClassName(std::string_view const originalName, bool const addUniqueID = false)
+static std::string GenerateAnonClassName(public_lib::Context *ctx, std::string_view const originalName, bool const addUniqueID = false)
 {
     auto anonClassName = std::string {originalName};
     std::replace(anonClassName.begin(), anonClassName.end(), '.', '$');
     anonClassName.append(OBJECT_LITERAL_SUFFIX);
     if (addUniqueID) {
-        anonClassName.append(GenName());
+        anonClassName.append(GenNameString(ctx));
     }
     return anonClassName;
 }
@@ -436,7 +436,7 @@ static checker::Type *GenerateAnonClassFromInterface(public_lib::Context *ctx, i
         classBody.emplace_back(CreateAnonClassImplCtor(ctx, readonlyFields));
     };
 
-    auto anonClassName = util::UString(GenerateAnonClassName(ifaceNode->InternalName().Utf8()), ctx->Allocator());
+    auto anonClassName = util::UString(GenerateAnonClassName(ctx, ifaceNode->InternalName().Utf8()), ctx->Allocator());
     auto *classDecl =
         GenerateAnonClass(ctx, anonClassName.View(), ifaceNode, classBodyBuilder,
                           ifaceNode->AsTSInterfaceDeclaration()->TsType(), compiler::NearestScope(astNode));
@@ -465,7 +465,7 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
     };
 
     auto anonClassName =
-        util::UString(GenerateAnonClassName(abstractClassNode->InternalName().Utf8()), ctx->Allocator());
+        util::UString(GenerateAnonClassName(ctx, abstractClassNode->InternalName().Utf8()), ctx->Allocator());
     auto *classDecl =
         GenerateAnonClass(ctx, anonClassName.View(), abstractClassNode, classBodyBuilder,
                           abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(astNode));
@@ -628,7 +628,7 @@ static ir::AstNode *TransformIdentifier(public_lib::Context *ctx, ir::Identifier
         auto const it = std::find_if(capturedVariables.cbegin(), capturedVariables.cend(),
                                      [variable](auto const &item) { return std::get<0U>(item) == variable; });
         if (it == capturedVariables.cend()) {
-            newName = compiler::GenName(ctx->Allocator()).View();
+            newName = compiler::GenName(ctx).View();
             capturedVariables.emplace_back(variable, newName, ident);
         } else {
             newName = std::get<1U>(*it);
@@ -757,7 +757,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
     };
 
     auto anonClassName =
-        util::UString(GenerateAnonClassName(interfaceDecl->InternalName().Utf8(), true), ctx->Allocator());
+        util::UString(GenerateAnonClassName(ctx, interfaceDecl->InternalName().Utf8(), true), ctx->Allocator());
     auto *classDecl = GenerateAnonClass(ctx, anonClassName.View(), interfaceDecl, classBodyBuilder,
                                         objectExpr->AsObjectExpression()->TsType(), compiler::NearestScope(objectExpr));
 
@@ -931,7 +931,7 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
     };
 
     auto anonClassName =
-        util::UString(GenerateAnonClassName(abstractClassNode->InternalName().Utf8(), true), ctx->Allocator());
+        util::UString(GenerateAnonClassName(ctx, abstractClassNode->InternalName().Utf8(), true), ctx->Allocator());
     auto *classDecl =
         GenerateAnonClass(ctx, anonClassName.View(), abstractClassNode, classBodyBuilder,
                           abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(objectExpr));

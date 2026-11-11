@@ -75,15 +75,15 @@ static void RebindTransferredLoopVariableReferences(ir::Statement *const forBody
     });
 }
 
-static ir::Identifier *GetLoopVariable(ArenaAllocator *allocator, ir::ForOfStatement *forOfStatement)
+static ir::Identifier *GetLoopVariable(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
 {
     if (auto *const left = forOfStatement->Left(); left->IsVariableDeclaration()) {
         auto *const declaration = left->AsVariableDeclaration();
-        return declaration->Declarators().at(0U)->Id()->AsIdentifier()->Clone(allocator, nullptr);
+        return declaration->Declarators().at(0U)->Id()->AsIdentifier()->Clone(context->Allocator(), nullptr);
     }
 
     if (auto *const left = forOfStatement->Left(); left->IsIdentifier()) {
-        auto *loopVariableIdent = Gensym(allocator);
+        auto *loopVariableIdent = Gensym(context);
         ES2PANDA_ASSERT(loopVariableIdent != nullptr);
         loopVariableIdent->SetName(left->AsIdentifier()->Name());
         return loopVariableIdent;
@@ -211,10 +211,10 @@ static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir:
     auto *const parser = context->parser;
     ES2PANDA_ASSERT(parser != nullptr);
     auto *const allocator = context->Allocator();
-    auto *indexIdent = Gensym(allocator);
-    auto *iterableIdent = Gensym(allocator);
-    auto *lengthIdent = Gensym(allocator);
-    auto *loopVariableIdent = GetLoopVariable(allocator, forOfStatement)->Clone(allocator, nullptr)->AsIdentifier();
+    auto *indexIdent = Gensym(context);
+    auto *iterableIdent = Gensym(context);
+    auto *lengthIdent = Gensym(context);
+    auto *loopVariableIdent = GetLoopVariable(context, forOfStatement)->Clone(allocator, nullptr)->AsIdentifier();
     loopVariableIdent->SetVariable(nullptr);
     loopVariableIdent->SetTsType(nullptr);
     loopVariableIdent->SetTypeAnnotation(nullptr);

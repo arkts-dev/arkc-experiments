@@ -72,13 +72,12 @@ static void CreateSpreadArrayDeclareStatements(public_lib::Context *ctx, ir::Arr
                                                std::vector<ir::Identifier *> &spreadArrayIds,
                                                ArenaVector<ir::Statement *> &statements)
 {
-    auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
     for (auto *element : array->Elements()) {
         if (!element->IsSpreadElement()) {
             continue;
         }
-        ir::Identifier *const arrIdent = Gensym(allocator);
+        ir::Identifier *const arrIdent = Gensym(ctx);
         auto *const spreadElement = element->AsSpreadElement();
         auto *const initExpr = CloneSpreadArgumentWithSmartType(ctx, spreadElement);
         SetPossibleTupleType(ctx, arrIdent, spreadElement);
@@ -93,7 +92,7 @@ static ir::Identifier *CreateNewArrayLengthStatement(public_lib::Context *ctx, i
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    ir::Identifier *newArrayLengthId = Gensym(allocator);
+    ir::Identifier *newArrayLengthId = Gensym(ctx);
     ES2PANDA_ASSERT(newArrayLengthId != nullptr);
     std::vector<ir::AstNode *> nodesWaitingInsert {newArrayLengthId->CloneReference(allocator, nullptr)};
     size_t argumentCount = 1;
@@ -121,7 +120,7 @@ static ir::Identifier *CreatePreSizedNewArrayDeclareStatement(public_lib::Contex
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    ir::Identifier *newArrayId = Gensym(allocator);
+    ir::Identifier *newArrayId = Gensym(ctx);
     ES2PANDA_ASSERT(newArrayId != nullptr);
 
     std::stringstream newArrayDeclareStr;
@@ -149,7 +148,7 @@ static void AppendTupleResultElement(public_lib::Context *ctx, ir::Expression *e
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    auto *const elementIdent = Gensym(allocator);
+    auto *const elementIdent = Gensym(ctx);
     elementIdent->SetTsType(element->TsType());
     statements.emplace_back(
         parser->CreateFormattedStatement("let @@I1 = @@E2;", elementIdent, element->Clone(allocator, nullptr)));
@@ -164,7 +163,7 @@ static void AppendTupleResultSpread(public_lib::Context *ctx, ir::Expression *sp
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
     auto *const tupleType = ctx->GetChecker()->NormalizeSpreadType(spreadArgument->TsType())->AsTupleType();
-    auto *const tupleIdent = Gensym(allocator);
+    auto *const tupleIdent = Gensym(ctx);
     tupleIdent->SetTsType(tupleType);
     statements.emplace_back(
         parser->CreateFormattedStatement("let @@I1 = @@E2;", tupleIdent, spreadArgument->Clone(allocator, nullptr)));
@@ -208,7 +207,7 @@ static ir::Identifier *CreateNewTupleDeclareStatement(public_lib::Context *ctx, 
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
-    ir::Identifier *newTupleId = Gensym(allocator);
+    ir::Identifier *newTupleId = Gensym(ctx);
     ES2PANDA_ASSERT(newTupleId != nullptr);
     checker::TupleType *tupleType = array->TsType()->AsTupleType();
 
@@ -338,7 +337,7 @@ static void CreateIndexedNewArrayElementsAssignStatement(public_lib::Context *ct
                 statements.insert(statements.cend(), newTupleAssignmentStatements.cbegin(),
                                   newTupleAssignmentStatements.cend());
             } else {
-                ir::Identifier *spreadArrIterator = Gensym(allocator);
+                ir::Identifier *spreadArrIterator = Gensym(ctx);
                 statements.emplace_back(CreateElementsAssignStatementBySpreadArr(ctx, spArrIds[spArrIdx++],
                                                                                  newArrayAndIndex, spreadArrIterator));
             }
@@ -361,7 +360,7 @@ static ir::BlockExpression *CreateIndexedLoweredExpressionForArray(public_lib::C
     ir::Identifier *newArrayLengthId = CreateNewArrayLengthStatement(ctx, array, spreadArrayIds, statements);
     ir::Identifier *newArrayId = CreatePreSizedNewArrayDeclareStatement(ctx, array, statements, newArrayLengthId);
     ES2PANDA_ASSERT(newArrayId != nullptr);
-    ir::Identifier *newArrayIndexId = Gensym(allocator);
+    ir::Identifier *newArrayIndexId = Gensym(ctx);
     ES2PANDA_ASSERT(newArrayIndexId != nullptr);
     statements.emplace_back(
         parser->CreateFormattedStatement("let @@I1 = 0", newArrayIndexId->Clone(allocator, nullptr)));

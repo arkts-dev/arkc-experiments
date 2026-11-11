@@ -459,7 +459,7 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
     }
 
     if (name.Is(ERROR_LITERAL)) {
-        name = compiler::GenName(Allocator()).View();
+        name = compiler::GenName(Context()).View();
     } else {
         if (auto var = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES); var != nullptr) {
             ES2PANDA_ASSERT(DE()->IsAnyError());

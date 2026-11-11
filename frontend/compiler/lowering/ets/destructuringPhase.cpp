@@ -47,7 +47,7 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
     if (assignmentExpr->Right()->IsIdentifier()) {
         rhsArrayExp = assignmentExpr->Right();
     } else {
-        rhsArrayExp = Gensym(allocator);
+        rhsArrayExp = Gensym(ctx);
         auto rhsType = util::NodeAllocator::ForceSetParent<ir::OpaqueTypeNode>(
             allocator, assignmentExpr->Right()->TsType(), allocator);
         blockStmt.push_back(parser->CreateFormattedStatement(
@@ -88,7 +88,7 @@ static void ProcessVariableDeclarator(public_lib::Context *ctx, ir::VariableDecl
 
     auto checker = ctx->GetChecker();
 
-    auto *tmpVar = Gensym(allocator);
+    auto *tmpVar = Gensym(ctx);
     auto *tmpTypeAnnotation = ctx->AllocNode<ir::OpaqueTypeNode>(init->TsType(), allocator);
     tmpVar->SetTypeAnnotation(tmpTypeAnnotation);
     tmpTypeAnnotation->SetParent(tmpVar);
