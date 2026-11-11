@@ -15,7 +15,6 @@
 
 #include "charLiteral.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
@@ -46,11 +45,6 @@ void CharLiteral::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void CharLiteral::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *CharLiteral::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType CharLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)

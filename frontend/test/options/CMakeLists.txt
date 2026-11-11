@@ -42,3 +42,12 @@ if(PANDA_WITH_ETS)
     check_option_help_otput(list_phases "--list-phases" "Available phases:")
     check_option_help_otput(warn_error_path "${CMAKE_CURRENT_SOURCE_DIR}/../ast/compiler/ets/ambient_function.ets --output a.abc --ets-warnings:base-path=${CMAKE_CURRENT_SOURCE_DIR}" "../ast/compiler/ets/ambient_function.ets")
 endif()
+
+# Exercise the retained language and both explicit/inferred retired-language inputs.
+add_custom_target(es2panda-language-profile-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/language_profile.py
+            $<TARGET_FILE:es2panda> ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS es2panda etsstdlib
+    VERBATIM
+)
+add_dependencies(es2panda_tests_options es2panda-language-profile-test)

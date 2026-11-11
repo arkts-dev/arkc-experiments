@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -120,11 +119,6 @@ void ETSTypeReferencePart::Compile(compiler::PandaGen *pg) const
 void ETSTypeReferencePart::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSTypeReferencePart::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSTypeReferencePart::Check(checker::ETSChecker *checker)

@@ -14,8 +14,8 @@
  */
 
 #include "emptyStatement.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -52,11 +52,6 @@ void EmptyStatement::Compile(compiler::ETSGen *etsg) const
 bool EmptyStatement::IsBrokenStatement()
 {
     return isBrokenStatement_;
-}
-
-checker::Type *EmptyStatement::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType EmptyStatement::Check(checker::ETSChecker *checker)

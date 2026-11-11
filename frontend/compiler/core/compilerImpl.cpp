@@ -18,27 +18,17 @@
 #include "es2panda.h"
 #include "ast_verifier/ASTVerifier.h"
 #include "checker/ETSAnalyzer.h"
-#include "checker/TSAnalyzer.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
-#include "checker/ASchecker.h"
-#include "checker/JSchecker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
-#include "compiler/core/pandagen.h"
 #include "compiler/core/ETSCompiler.h"
 #include "compiler/core/ETSGen.h"
-#include "compiler/core/JSCompiler.h"
-#include "compiler/core/JSemitter.h"
 #include "compiler/core/ETSemitter.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "evaluate/scopedDebugInfoPlugin.h"
 #include "parser/program/ImportCache.h"
 #include "parser/parserImpl.h"
-#include "parser/JSparser.h"
-#include "parser/ASparser.h"
-#include "parser/TSparser.h"
 #include "parser/ETSparser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
@@ -439,25 +429,16 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> CompilerImpl:
                                                                                          public_lib::Context *context)
 {
     switch (unit.ext) {
-        case ScriptExtension::TS: {
-            return compiler::Compile<parser::TSParser, checker::TSChecker, checker::TSAnalyzer, compiler::JSCompiler,
-                                     compiler::PandaGen, compiler::DynamicRegSpiller, compiler::JSFunctionEmitter,
-                                     compiler::JSEmitter>(unit, this, context);
-        }
-        case ScriptExtension::AS: {
-            return compiler::Compile<parser::ASParser, checker::ASChecker, checker::TSAnalyzer, compiler::JSCompiler,
-                                     compiler::PandaGen, compiler::DynamicRegSpiller, compiler::JSFunctionEmitter,
-                                     compiler::JSEmitter>(unit, this, context);
-        }
         case ScriptExtension::ETS: {
             return compiler::Compile<parser::ETSParser, checker::ETSChecker, checker::ETSAnalyzer,
                                      compiler::ETSCompiler, compiler::ETSGen, compiler::StaticRegSpiller,
                                      compiler::ETSFunctionEmitter, compiler::ETSEmitter>(unit, this, context);
         }
-        case ScriptExtension::JS: {
-            return compiler::Compile<parser::JSParser, checker::JSChecker, checker::TSAnalyzer, compiler::JSCompiler,
-                                     compiler::PandaGen, compiler::DynamicRegSpiller, compiler::JSFunctionEmitter,
-                                     compiler::JSEmitter>(unit, this, context);
+        case ScriptExtension::JS:
+        case ScriptExtension::TS:
+        case ScriptExtension::AS: {
+            unit.diagnosticEngine.LogDiagnostic(diagnostic::UNKNOWN_EXT, util::DiagnosticMessageParams {});
+            return {};
         }
         default: {
             ES2PANDA_UNREACHABLE();

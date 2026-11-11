@@ -14,9 +14,9 @@
  */
 
 #include "etsNewMultiDimArrayInstanceExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "checker/ets/typeRelationContext.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -71,11 +71,6 @@ void ETSNewMultiDimArrayInstanceExpression::Compile(compiler::PandaGen *pg) cons
 void ETSNewMultiDimArrayInstanceExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSNewMultiDimArrayInstanceExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSNewMultiDimArrayInstanceExpression::Check(checker::ETSChecker *checker)

@@ -14,11 +14,11 @@
  */
 
 #include "tsTypeReference.h"
+#include "checker/ETSchecker.h"
 
 #include "varbinder/declaration.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -101,32 +101,6 @@ ir::Identifier *TSTypeReference::BaseName() const
         iter = iter->Property()->AsMemberExpression();
     }
     return iter->Property()->AsIdentifier();
-}
-
-checker::Type *TSTypeReference::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSTypeReference::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-
-    if (typeName_->IsTSQualifiedName()) {
-        return checker->GlobalAnyType();
-    }
-
-    ES2PANDA_ASSERT(typeName_->IsIdentifier());
-    varbinder::Variable *var = typeName_->AsIdentifier()->Variable();
-
-    if (var == nullptr) {
-        checker->ThrowTypeError({"Cannot find name ", typeName_->AsIdentifier()->Name()}, Start());
-    }
-
-    SetTsType(checker->GetTypeReferenceType(this, var));
-    return TsType();
 }
 
 checker::VerifiedType TSTypeReference::Check([[maybe_unused]] checker::ETSChecker *checker)

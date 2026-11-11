@@ -14,8 +14,8 @@
  */
 
 #include "catchClause.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
@@ -82,11 +82,6 @@ void CatchClause::Compile(compiler::PandaGen *pg) const
 void CatchClause::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *CatchClause::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType CatchClause::Check(checker::ETSChecker *checker)

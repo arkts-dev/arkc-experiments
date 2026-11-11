@@ -14,8 +14,8 @@
  */
 
 #include "tsUnionType.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -64,30 +64,9 @@ void TSUnionType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSUnionType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
 checker::VerifiedType TSUnionType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
-}
-
-checker::Type *TSUnionType::GetType(checker::TSChecker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-
-    ArenaVector<checker::Type *> types(checker->Allocator()->Adapter());
-
-    for (auto *it : types_) {
-        types.push_back(it->GetType(checker));
-    }
-
-    SetTsType(checker->CreateUnionType(std::move(types)));
-    return TsType();
 }
 
 TSUnionType *TSUnionType::Clone(ArenaAllocator *allocator, AstNode *parent)

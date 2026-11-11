@@ -15,21 +15,8 @@
 
 #include "tupleType.h"
 
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::checker {
-Type *TupleType::ConvertToArrayType(TSChecker *checker)
-{
-    ArenaVector<Type *> unionTypes(checker->Allocator()->Adapter());
-
-    for (const auto *it : desc_->properties) {
-        unionTypes.push_back(it->TsType());
-    }
-
-    Type *arrayType = checker->CreateUnionType(std::move(unionTypes));
-    return checker->Allocator()->New<ArrayType>(arrayType);
-}
-
 void TupleType::ToString(std::stringstream &ss, bool precise) const
 {
     if (readonly_) {

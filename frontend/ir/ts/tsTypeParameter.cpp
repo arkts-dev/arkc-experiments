@@ -14,8 +14,8 @@
  */
 
 #include "tsTypeParameter.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -156,11 +156,6 @@ void TSTypeParameter::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSTypeParameter::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSTypeParameter::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSTypeParameter::Check([[maybe_unused]] checker::ETSChecker *checker)

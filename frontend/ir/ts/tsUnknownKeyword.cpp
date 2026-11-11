@@ -14,8 +14,8 @@
  */
 
 #include "tsUnknownKeyword.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -52,16 +52,6 @@ void TSUnknownKeyword::Compile(compiler::PandaGen *pg) const
 void TSUnknownKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSUnknownKeyword::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSUnknownKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalUnknownType();
 }
 
 checker::VerifiedType TSUnknownKeyword::Check(checker::ETSChecker *checker)

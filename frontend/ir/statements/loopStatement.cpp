@@ -14,6 +14,7 @@
  */
 
 #include "loopStatement.h"
+#include "checker/ETSchecker.h"
 
 #include "varbinder/scope.h"
 #include "checker/checker.h"

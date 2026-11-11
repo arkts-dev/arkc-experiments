@@ -14,8 +14,8 @@
  */
 
 #include "tsObjectKeyword.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -52,16 +52,6 @@ void TSObjectKeyword::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSObjectKeyword::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSObjectKeyword::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSObjectKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalNonPrimitiveType();
 }
 
 checker::VerifiedType TSObjectKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)

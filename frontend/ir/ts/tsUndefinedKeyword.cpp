@@ -14,8 +14,8 @@
  */
 
 #include "tsUndefinedKeyword.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -52,16 +52,6 @@ void TSUndefinedKeyword::Compile(compiler::PandaGen *pg) const
 void TSUndefinedKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSUndefinedKeyword::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSUndefinedKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalUndefinedType();
 }
 
 checker::VerifiedType TSUndefinedKeyword::Check(checker::ETSChecker *checker)

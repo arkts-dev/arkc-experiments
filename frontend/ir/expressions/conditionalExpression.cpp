@@ -14,8 +14,8 @@
  */
 
 #include "conditionalExpression.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
@@ -79,11 +79,6 @@ void ConditionalExpression::Compile(compiler::PandaGen *pg) const
 void ConditionalExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ConditionalExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ConditionalExpression::Check(checker::ETSChecker *checker)

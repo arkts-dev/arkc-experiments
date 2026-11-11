@@ -17,7 +17,6 @@
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -54,11 +53,6 @@ void TypeofExpression::Compile(compiler::PandaGen *pg) const
 void TypeofExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TypeofExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TypeofExpression::Check(checker::ETSChecker *checker)

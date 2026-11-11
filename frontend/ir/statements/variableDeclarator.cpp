@@ -17,7 +17,6 @@
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -102,11 +101,6 @@ void VariableDeclarator::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void VariableDeclarator::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *VariableDeclarator::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType VariableDeclarator::Check(checker::ETSChecker *checker)

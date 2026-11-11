@@ -19,7 +19,6 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class TSAnalyzer;
 class ETSAnalyzer;
 }  // namespace ark::es2panda::checker
 
@@ -94,7 +93,6 @@ public:
     void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
 
-    checker::Type *Check(checker::TSChecker *checker) override;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override

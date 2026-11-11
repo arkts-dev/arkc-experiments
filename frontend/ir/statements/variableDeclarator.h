@@ -19,7 +19,6 @@
 #include "ir/expression.h"
 #include "ir/statement.h"
 namespace ark::es2panda::checker {
-class TSAnalyzer;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::ir {
 class Expression;
@@ -44,7 +43,6 @@ public:
     }
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::TSAnalyzer;
 
     Expression *Init()
     {
@@ -89,7 +87,6 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile([[maybe_unused]] compiler::PandaGen *pg) const override;
     void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override;
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override

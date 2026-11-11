@@ -16,7 +16,6 @@
 #include "tsNonNullExpression.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -54,11 +53,6 @@ void TSNonNullExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSNonNullExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSNonNullExpression::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSNonNullExpression::Check(checker::ETSChecker *checker)

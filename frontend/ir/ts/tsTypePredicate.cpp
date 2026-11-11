@@ -14,8 +14,8 @@
  */
 
 #include "tsTypePredicate.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -72,16 +72,6 @@ void TSTypePredicate::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSTypePredicate::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSTypePredicate::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSTypePredicate::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::VerifiedType TSTypePredicate::Check([[maybe_unused]] checker::ETSChecker *checker)

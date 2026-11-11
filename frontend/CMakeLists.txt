@@ -614,11 +614,6 @@ set(ES2PANDA_LIB_SRC
   checker/ETSAnalyzerHelpers.cpp
   checker/ETSAnalyzerUnreachable.cpp
   checker/ETSchecker.cpp
-  checker/TSchecker.cpp
-  checker/ASchecker.cpp
-  checker/TSAnalyzer.cpp
-  checker/TSAnalyzerUnreachable.cpp
-  checker/JSchecker.cpp
   checker/typeChecker/TypeChecker.cpp
   checker/ets/aliveAnalyzer.cpp
   checker/ets/etsWarningAnalyzer.cpp
@@ -639,14 +634,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/unboxingConverter.cpp
   checker/ets/utilityTypeHandlers.cpp
   checker/ets/wideningConverter.cpp
-  checker/ts/binaryLikeExpression.cpp
-  checker/ts/destructuringContext.cpp
-  checker/ts/function.cpp
-  checker/ts/helpers.cpp
-  checker/ts/object.cpp
-  checker/ts/typeCreation.cpp
-  checker/ts/typeElaborationContext.cpp
-  checker/ts/util.cpp
   checker/types/signature.cpp
   checker/types/type.cpp
   checker/types/typeRelation.cpp
@@ -790,7 +777,6 @@ if(ES2PANDA_ENABLE_PCH AND NOT PANDA_USE_PREBUILT_TARGETS)
           ir/astNode.h
           compiler/core/pandagen.h
           compiler/core/ETSGen.h
-          checker/TSchecker.h
           public/public.h
   )
 endif()

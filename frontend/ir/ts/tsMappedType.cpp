@@ -14,8 +14,8 @@
  */
 
 #include "tsMappedType.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -86,16 +86,6 @@ void TSMappedType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSMappedType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSMappedType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSMappedType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::VerifiedType TSMappedType::Check([[maybe_unused]] checker::ETSChecker *checker)

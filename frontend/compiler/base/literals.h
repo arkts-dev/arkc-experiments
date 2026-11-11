@@ -27,7 +27,6 @@ class TaggedTemplateExpression;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
-class TSChecker;
 class Type;
 }  // namespace ark::es2panda::checker
 

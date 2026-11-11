@@ -16,7 +16,6 @@
 #include "identifier.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
@@ -140,11 +139,6 @@ void Identifier::Compile(compiler::PandaGen *pg) const
 void Identifier::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *Identifier::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType Identifier::Check(checker::ETSChecker *checker)

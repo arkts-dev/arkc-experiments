@@ -14,8 +14,8 @@
  */
 
 #include "tsImportType.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -87,16 +87,6 @@ void TSImportType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSImportType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSImportType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSImportType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::VerifiedType TSImportType::Check([[maybe_unused]] checker::ETSChecker *checker)

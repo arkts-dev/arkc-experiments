@@ -14,8 +14,8 @@
  */
 
 #include "tsTypeParameterInstantiation.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -82,11 +82,6 @@ void TSTypeParameterInstantiation::Compile([[maybe_unused]] compiler::PandaGen *
 void TSTypeParameterInstantiation::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSTypeParameterInstantiation::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSTypeParameterInstantiation::Check([[maybe_unused]] checker::ETSChecker *checker)

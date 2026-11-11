@@ -14,8 +14,8 @@
  */
 
 #include "numberLiteral.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "util/dtoa_helper.h"
@@ -92,11 +92,6 @@ void NumberLiteral::Compile(compiler::PandaGen *pg) const
 void NumberLiteral::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *NumberLiteral::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType NumberLiteral::Check(checker::ETSChecker *checker)

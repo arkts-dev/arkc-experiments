@@ -17,7 +17,6 @@
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -48,11 +47,6 @@ void UndefinedLiteral::Compile(compiler::PandaGen *pg) const
 void UndefinedLiteral::Compile(compiler::ETSGen *etsg) const
 {
     etsg->LoadAccumulatorUndefined(this);
-}
-
-checker::Type *UndefinedLiteral::Check(checker::TSChecker *checker)
-{
-    return checker->GlobalUndefinedType();
 }
 
 checker::VerifiedType UndefinedLiteral::Check(checker::ETSChecker *checker)

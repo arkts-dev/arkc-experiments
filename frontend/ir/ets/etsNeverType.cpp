@@ -45,11 +45,6 @@ void ETSNeverType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSNeverType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSNeverType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

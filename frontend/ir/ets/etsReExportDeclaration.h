@@ -60,11 +60,6 @@ public:
 
     void Compile(compiler::ETSGen * /*gen*/) const override {}
 
-    checker::Type *Check(checker::TSChecker * /*checker*/) override
-    {
-        return nullptr;
-    }
-
     checker::VerifiedType Check(checker::ETSChecker * /*checker*/) override;
 
     void Accept(ASTVisitorT *v) override

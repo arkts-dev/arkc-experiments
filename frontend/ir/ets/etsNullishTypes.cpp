@@ -45,11 +45,6 @@ void ETSUndefinedType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSUndefinedType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSUndefinedType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
@@ -100,11 +95,6 @@ void ETSNullType::Dump(ir::SrcDumper *dumper) const
 }
 
 void ETSNullType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSNullType::Check([[maybe_unused]] checker::TSChecker *checker)
 {
     ES2PANDA_UNREACHABLE();
 }

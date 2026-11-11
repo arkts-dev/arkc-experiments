@@ -15,7 +15,6 @@
 
 #include "tsFunctionType.h"
 
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/signature.h"
 #include "compiler/core/ETSGen.h"
@@ -58,16 +57,6 @@ void TSFunctionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSFunctionType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSFunctionType::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSFunctionType::GetType(checker::TSChecker *checker)
-{
-    return checker->CheckTypeCached(this);
 }
 
 checker::VerifiedType TSFunctionType::Check([[maybe_unused]] checker::ETSChecker *checker)

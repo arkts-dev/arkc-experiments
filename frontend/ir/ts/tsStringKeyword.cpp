@@ -14,8 +14,8 @@
  */
 
 #include "tsStringKeyword.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -52,16 +52,6 @@ void TSStringKeyword::Compile(compiler::PandaGen *pg) const
 void TSStringKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSStringKeyword::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSStringKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalStringType();
 }
 
 checker::VerifiedType TSStringKeyword::Check(checker::ETSChecker *checker)

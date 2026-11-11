@@ -14,10 +14,10 @@
  */
 
 #include "regExpLiteral.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/regScope.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 
 namespace ark::es2panda::ir {
@@ -46,11 +46,6 @@ void RegExpLiteral::Compile(compiler::PandaGen *pg) const
 void RegExpLiteral::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *RegExpLiteral::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType RegExpLiteral::Check(checker::ETSChecker *checker)

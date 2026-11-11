@@ -112,7 +112,7 @@ fatal:
 - name: UNKNOWN_EXT
   id: 10
   message: "Unknown extension of sourcefile, set the '--extension' option or change the file extension (available options:
-    js, ts, as, ets)"
+    ets)"
 
 - name: UNRESOLVED_MODULE
   id: 14

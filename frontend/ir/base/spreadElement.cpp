@@ -14,8 +14,8 @@
  */
 
 #include "spreadElement.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
@@ -123,11 +123,6 @@ void SpreadElement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void SpreadElement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *SpreadElement::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType SpreadElement::Check([[maybe_unused]] checker::ETSChecker *checker)

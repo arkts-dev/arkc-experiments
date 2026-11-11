@@ -86,7 +86,6 @@ public:
         return res->second;
     }
 
-    Type *ConvertToArrayType(TSChecker *checker);
 
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;

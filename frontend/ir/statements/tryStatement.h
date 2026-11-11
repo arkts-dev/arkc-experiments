@@ -22,7 +22,6 @@
 #include <memory>
 
 namespace ark::es2panda::checker {
-class TSAnalyzer;
 class ETSAnalyzer;
 }  // namespace ark::es2panda::checker
 
@@ -69,7 +68,6 @@ public:
     }
 
     explicit TryStatement(TryStatement const &other, ArenaAllocator *allocator);
-    friend class checker::TSAnalyzer;
     friend class checker::ETSAnalyzer;
     friend class compiler::JSCompiler;
     friend class compiler::ETSCompiler;
@@ -126,7 +124,6 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile([[maybe_unused]] compiler::PandaGen *pg) const override;
     void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
-    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override;
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override

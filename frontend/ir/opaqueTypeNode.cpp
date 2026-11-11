@@ -14,7 +14,7 @@
  */
 
 #include "opaqueTypeNode.h"
-#include "checker/TSchecker.h"
+#include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -59,16 +59,6 @@ void OpaqueTypeNode::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void OpaqueTypeNode::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *OpaqueTypeNode::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *OpaqueTypeNode::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::Type *OpaqueTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)

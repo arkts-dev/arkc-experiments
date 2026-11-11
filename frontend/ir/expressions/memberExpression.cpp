@@ -14,8 +14,8 @@
  */
 
 #include "memberExpression.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "checker/ets/castingContext.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "compiler/core/ETSGen.h"
@@ -143,11 +143,6 @@ void MemberExpression::CompileToReg(compiler::PandaGen *pg, compiler::VReg objRe
 void MemberExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *MemberExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 bool MemberExpression::CheckRequiredCallError(checker::ETSChecker *checker,

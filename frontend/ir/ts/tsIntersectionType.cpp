@@ -15,7 +15,6 @@
 
 #include "tsIntersectionType.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -63,16 +62,6 @@ void TSIntersectionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSIntersectionType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSIntersectionType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSIntersectionType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::Type *TSIntersectionType::GetType([[maybe_unused]] checker::ETSChecker *checker)

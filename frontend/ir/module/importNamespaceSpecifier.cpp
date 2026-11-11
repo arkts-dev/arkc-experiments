@@ -14,8 +14,8 @@
  */
 
 #include "importNamespaceSpecifier.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -57,11 +57,6 @@ void ImportNamespaceSpecifier::Compile(compiler::PandaGen *pg) const
 void ImportNamespaceSpecifier::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ImportNamespaceSpecifier::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ImportNamespaceSpecifier::Check(checker::ETSChecker *checker)

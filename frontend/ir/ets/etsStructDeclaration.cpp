@@ -14,8 +14,8 @@
  */
 
 #include "etsStructDeclaration.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 
@@ -30,11 +30,6 @@ void ETSStructDeclaration::Dump(ir::SrcDumper *dumper) const
     if (Definition() != nullptr) {
         Definition()->Dump(dumper);
     }
-}
-
-checker::Type *ETSStructDeclaration::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    ES2PANDA_UNREACHABLE();
 }
 
 checker::VerifiedType ETSStructDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)

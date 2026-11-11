@@ -14,13 +14,13 @@
  */
 
 #include "whileStatement.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/base/condition.h"
 #include "compiler/core/labelTarget.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/regScope.h"
-#include "checker/TSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/expression.h"
@@ -75,11 +75,6 @@ void WhileStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void WhileStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *WhileStatement::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType WhileStatement::Check([[maybe_unused]] checker::ETSChecker *checker)

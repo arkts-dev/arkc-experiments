@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+# http://www.apache.org/licenses/LICENSE-2.0
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Check the retained static ArkTS CLI and reject retired language entry points."""
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+compiler = pathlib.Path(sys.argv[1]).resolve()
+work = pathlib.Path(sys.argv[2])
+work.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(prefix="language-profile-", dir=work) as directory:
+    directory = pathlib.Path(directory)
+    source = directory / "main.ets"
+    source.write_text("function main(): void {}\n", encoding="utf-8")
+    for explicit in [False, True]:
+        output = directory / ("explicit.abc" if explicit else "default.abc")
+        args = [str(compiler), str(source), "--output=" + str(output)]
+        if explicit:
+            args.append("--extension=ets")
+        result = subprocess.run(args, capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert output.stat().st_size > 0, "Retained ArkTS compilation produced no bytecode"
+
+    for extension in ["js", "ts", "as"]:
+        for explicit in [False, True]:
+            input_file = source if explicit else directory / ("main." + extension)
+            if not explicit:
+                input_file.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+            output = directory / (extension + ("-explicit" if explicit else "-inferred") + ".abc")
+            args = [str(compiler), str(input_file), "--output=" + str(output)]
+            if explicit:
+                args.append("--extension=" + extension)
+            result = subprocess.run(args, capture_output=True, text=True, timeout=60)
+            assert result.returncode > 0, "Retired language accepted or crashed: " + " ".join(args)
+            assert result.stdout or result.stderr, "Missing diagnostic for retired language"
+            assert not output.exists(), "Retired language produced bytecode"
+print("Default/explicit ETS compilation and six retired-language rejections passed.")

@@ -70,12 +70,6 @@ public:
         ES2PANDA_UNREACHABLE();
     }
 
-    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override
-    {
-        ES2PANDA_UNREACHABLE();
-        return nullptr;
-    }
-
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
 protected:

@@ -17,7 +17,6 @@
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -59,11 +58,6 @@ void UnaryExpression::Compile(compiler::PandaGen *pg) const
 void UnaryExpression::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *UnaryExpression::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType UnaryExpression::Check(checker::ETSChecker *checker)

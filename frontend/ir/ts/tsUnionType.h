@@ -37,9 +37,7 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile([[maybe_unused]] compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
-    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override;
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
-    checker::Type *GetType([[maybe_unused]] checker::TSChecker *checker) override;
 
     TSUnionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

@@ -14,8 +14,8 @@
  */
 
 #include "metaProperty.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -61,11 +61,6 @@ void MetaProperty::Dump(ir::SrcDumper *dumper) const
 void MetaProperty::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *MetaProperty::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType MetaProperty::Check(checker::ETSChecker *checker)

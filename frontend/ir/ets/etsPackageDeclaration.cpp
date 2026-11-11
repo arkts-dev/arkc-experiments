@@ -14,8 +14,8 @@
  */
 
 #include "etsPackageDeclaration.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -56,11 +56,6 @@ void ETSPackageDeclaration::Compile(compiler::PandaGen *pg) const
 void ETSPackageDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSPackageDeclaration::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSPackageDeclaration::Check(checker::ETSChecker *checker)

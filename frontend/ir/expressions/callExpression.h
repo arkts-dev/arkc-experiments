@@ -23,7 +23,6 @@
 
 namespace ark::es2panda::checker {
 class ETSAnalyzer;
-class TSAnalyzer;
 class Signature;
 }  // namespace ark::es2panda::checker
 
@@ -58,7 +57,6 @@ public:
     explicit CallExpression(CallExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::TSAnalyzer;
     friend class checker::ETSAnalyzer;
     friend class compiler::JSCompiler;
     friend class compiler::ETSCompiler;
@@ -176,7 +174,6 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
-    checker::Type *Check(checker::TSChecker *checker) override;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override

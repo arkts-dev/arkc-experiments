@@ -14,6 +14,7 @@
  */
 
 #include "etsTuple.h"
+#include "checker/ETSchecker.h"
 
 #include "checker/types/ets/etsTupleType.h"
 
@@ -62,11 +63,6 @@ void ETSTuple::Dump(ir::SrcDumper *const dumper) const
 
 void ETSTuple::Compile([[maybe_unused]] compiler::PandaGen *const pg) const {}
 void ETSTuple::Compile([[maybe_unused]] compiler::ETSGen *const etsg) const {}
-
-checker::Type *ETSTuple::Check([[maybe_unused]] checker::TSChecker *const checker)
-{
-    return nullptr;
-}
 
 checker::VerifiedType ETSTuple::Check([[maybe_unused]] checker::ETSChecker *const checker)
 {

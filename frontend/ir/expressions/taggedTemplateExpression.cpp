@@ -14,10 +14,10 @@
  */
 
 #include "taggedTemplateExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TaggedTemplateExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -71,11 +71,6 @@ void TaggedTemplateExpression::Compile(compiler::PandaGen *pg) const
 void TaggedTemplateExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TaggedTemplateExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TaggedTemplateExpression::Check([[maybe_unused]] checker::ETSChecker *checker)

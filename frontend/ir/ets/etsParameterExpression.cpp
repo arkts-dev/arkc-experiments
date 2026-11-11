@@ -16,7 +16,6 @@
 #include "etsParameterExpression.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -277,11 +276,6 @@ void ETSParameterExpression::Compile(compiler::PandaGen *const pg) const
 void ETSParameterExpression::Compile(compiler::ETSGen *const etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSParameterExpression::Check(checker::TSChecker *const checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSParameterExpression::Check(checker::ETSChecker *const checker)

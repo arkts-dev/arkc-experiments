@@ -15,7 +15,6 @@
 
 #include "tsAsExpression.h"
 
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -78,11 +77,6 @@ void TSAsExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSAsExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSAsExpression::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSAsExpression::Check(checker::ETSChecker *const checker)

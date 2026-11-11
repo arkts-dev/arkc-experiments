@@ -17,7 +17,6 @@
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
@@ -66,16 +65,6 @@ void TSArrayType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSArrayType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSArrayType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSArrayType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->Allocator()->New<checker::ArrayType>(elementType_->GetType(checker));
 }
 
 checker::VerifiedType TSArrayType::Check(checker::ETSChecker *checker)

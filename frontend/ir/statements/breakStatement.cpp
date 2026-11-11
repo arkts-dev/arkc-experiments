@@ -15,7 +15,6 @@
 
 #include "breakStatement.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
@@ -63,11 +62,6 @@ void BreakStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void BreakStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *BreakStatement::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType BreakStatement::Check(checker::ETSChecker *checker)

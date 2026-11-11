@@ -16,7 +16,6 @@
 #include "tsQualifiedName.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -73,11 +72,6 @@ void TSQualifiedName::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSQualifiedName::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSQualifiedName::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSQualifiedName::Check(checker::ETSChecker *checker)

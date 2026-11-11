@@ -14,8 +14,8 @@
  */
 
 #include "exportNamedDeclaration.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -113,11 +113,6 @@ void ExportNamedDeclaration::Compile(compiler::PandaGen *pg) const
 void ExportNamedDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ExportNamedDeclaration::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ExportNamedDeclaration::Check(checker::ETSChecker *checker)

@@ -14,8 +14,8 @@
  */
 
 #include "tsModuleBlock.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -56,11 +56,6 @@ void TSModuleBlock::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSModuleBlock::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSModuleBlock::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSModuleBlock::Check([[maybe_unused]] checker::ETSChecker *checker)

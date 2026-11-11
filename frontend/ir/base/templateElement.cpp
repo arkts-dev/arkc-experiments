@@ -14,8 +14,8 @@
  */
 
 #include "templateElement.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -48,11 +48,6 @@ void TemplateElement::Compile(compiler::PandaGen *pg) const
 void TemplateElement::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TemplateElement::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TemplateElement::Check(checker::ETSChecker *checker)

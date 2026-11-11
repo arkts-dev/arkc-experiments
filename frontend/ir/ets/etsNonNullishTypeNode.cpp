@@ -49,11 +49,6 @@ void ETSNonNullishTypeNode::Compile([[maybe_unused]] compiler::PandaGen *pg) con
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSNonNullishTypeNode::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSNonNullishTypeNode::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

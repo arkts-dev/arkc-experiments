@@ -14,8 +14,8 @@
  */
 
 #include "tsConstructorType.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "checker/types/signature.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -58,16 +58,6 @@ void TSConstructorType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSConstructorType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSConstructorType::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSConstructorType::GetType(checker::TSChecker *checker)
-{
-    return checker->CheckTypeCached(this);
 }
 
 checker::VerifiedType TSConstructorType::Check([[maybe_unused]] checker::ETSChecker *checker)

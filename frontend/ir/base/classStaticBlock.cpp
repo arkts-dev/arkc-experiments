@@ -16,7 +16,6 @@
 #include "classStaticBlock.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -76,11 +75,6 @@ void ClassStaticBlock::Compile(compiler::PandaGen *pg) const
 void ClassStaticBlock::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ClassStaticBlock::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ClassStaticBlock::Check(checker::ETSChecker *checker)

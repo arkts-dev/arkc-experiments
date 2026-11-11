@@ -14,8 +14,8 @@
  */
 
 #include "importSpecifier.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -66,11 +66,6 @@ void ImportSpecifier::Compile(compiler::PandaGen *pg) const
 void ImportSpecifier::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ImportSpecifier::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ImportSpecifier::Check(checker::ETSChecker *checker)

@@ -14,12 +14,12 @@
  */
 
 #include "tsNeverKeyword.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSNeverKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -52,16 +52,6 @@ void TSNeverKeyword::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSNeverKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSNeverKeyword::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSNeverKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalNeverType();
 }
 
 checker::VerifiedType TSNeverKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)

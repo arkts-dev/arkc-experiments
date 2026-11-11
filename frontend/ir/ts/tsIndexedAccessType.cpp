@@ -14,13 +14,13 @@
  */
 
 #include "tsIndexedAccessType.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSIndexedAccessType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -65,25 +65,6 @@ void TSIndexedAccessType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSIndexedAccessType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSIndexedAccessType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSIndexedAccessType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-
-    checker::Type *baseType = objectType_->GetType(checker);
-    checker::Type *indexType = indexType_->GetType(checker);
-    checker::Type *resolved = checker->GetPropertyTypeForIndexType(baseType, indexType);
-
-    SetTsType(resolved);
-    return TsType();
 }
 
 checker::VerifiedType TSIndexedAccessType::Check([[maybe_unused]] checker::ETSChecker *checker)

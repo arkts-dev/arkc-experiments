@@ -92,11 +92,6 @@ void BlockExpression::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *BlockExpression::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType BlockExpression::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

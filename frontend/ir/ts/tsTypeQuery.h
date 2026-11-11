@@ -18,7 +18,6 @@
 
 #include "ir/typeNode.h"
 namespace ark::es2panda::checker {
-class TSAnalyzer;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::ir {
 class TSTypeQuery : public TypeNode {
@@ -28,7 +27,6 @@ public:
     {
     }
 
-    friend class checker::TSAnalyzer;
 
     const Expression *ExprName() const
     {
@@ -41,8 +39,6 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile([[maybe_unused]] compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
-    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override;
-    checker::Type *GetType([[maybe_unused]] checker::TSChecker *checker) override;
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override

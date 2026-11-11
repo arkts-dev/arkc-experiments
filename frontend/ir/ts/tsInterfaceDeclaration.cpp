@@ -18,7 +18,6 @@
 #include "util/es2pandaMacros.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -256,11 +255,6 @@ void TSInterfaceDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) co
 void TSInterfaceDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSInterfaceDeclaration::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSInterfaceDeclaration::Check(checker::ETSChecker *checker)

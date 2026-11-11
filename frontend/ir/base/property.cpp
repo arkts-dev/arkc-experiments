@@ -14,8 +14,8 @@
  */
 
 #include "property.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -154,11 +154,6 @@ void Property::Dump(ir::SrcDumper *dumper) const
         dumper->Add(": ");
         value_->Dump(dumper);
     }
-}
-
-checker::Type *Property::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType Property::Check(checker::ETSChecker *checker)

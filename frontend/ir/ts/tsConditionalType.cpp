@@ -14,8 +14,8 @@
  */
 
 #include "tsConditionalType.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -79,16 +79,6 @@ void TSConditionalType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSConditionalType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSConditionalType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSConditionalType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::VerifiedType TSConditionalType::Check([[maybe_unused]] checker::ETSChecker *checker)

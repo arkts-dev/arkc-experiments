@@ -20,7 +20,6 @@
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSBigintKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -52,16 +51,6 @@ void TSBigintKeyword::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSBigintKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSBigintKeyword::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSBigintKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalBigintType();
 }
 
 checker::VerifiedType TSBigintKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)

@@ -356,7 +356,7 @@ bool Options::DetermineExtension()
     // Note: the file suffix `.ets` is a valid suffix for compiler, which is equivalent to `.ets`
     sourceFileExtension = sourceFileExtension == "ets" ? "ets" : sourceFileExtension;
     auto tempExtension = WasSetExtension() ? gen::Options::GetExtension() : sourceFileExtension;
-    if (gen::extension::FromString(tempExtension) == ScriptExtension::INVALID) {
+    if (gen::extension::FromString(tempExtension) != ScriptExtension::ETS) {
         diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_EXT, DiagnosticMessageParams {});
         return false;
     }

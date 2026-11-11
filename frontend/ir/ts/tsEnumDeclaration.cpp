@@ -14,9 +14,9 @@
  */
 
 #include "tsEnumDeclaration.h"
+#include "checker/ETSchecker.h"
 #include <cstddef>
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "util/helpers.h"
@@ -136,28 +136,6 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     dumper->Endl();
 }
 
-// NOTE (csabahurton): this method has not been moved to TSAnalyizer.cpp, because it is not used.
-varbinder::EnumMemberResult EvaluateMemberExpression(checker::TSChecker *checker,
-                                                     [[maybe_unused]] varbinder::EnumVariable *enumVar,
-                                                     ir::MemberExpression *expr)
-{
-    if (checker::TSChecker::IsConstantMemberAccess(expr->AsExpression())) {
-        if (expr->Check(checker)->TypeFlags() == checker::TypeFlag::ENUM) {
-            util::StringView name;
-            if (!expr->IsComputed()) {
-                name = expr->Property()->AsIdentifier()->Name();
-            } else {
-                ES2PANDA_ASSERT(checker::TSChecker::IsStringLike(expr->Property()));
-                name = reinterpret_cast<const ir::StringLiteral *>(expr->Property())->Str();
-            }
-
-            // NOTE: aszilagyi.
-        }
-    }
-
-    return false;
-}
-
 void TSEnumDeclaration::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
@@ -166,11 +144,6 @@ void TSEnumDeclaration::Compile(compiler::PandaGen *pg) const
 void TSEnumDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSEnumDeclaration::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSEnumDeclaration::Check(checker::ETSChecker *const checker)

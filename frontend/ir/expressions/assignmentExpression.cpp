@@ -14,11 +14,11 @@
  */
 
 #include "assignmentExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/base/lreference.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 
@@ -137,11 +137,6 @@ void AssignmentExpression::CompilePattern(compiler::PandaGen *pg) const
     auto lref = compiler::JSLReference::Create(pg, left_, false);
     right_->Compile(pg);
     lref.SetValue();
-}
-
-checker::Type *AssignmentExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType AssignmentExpression::Check([[maybe_unused]] checker::ETSChecker *checker)

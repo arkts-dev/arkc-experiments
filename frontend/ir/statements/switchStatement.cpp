@@ -14,10 +14,10 @@
  */
 
 #include "switchStatement.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -88,11 +88,6 @@ void SwitchStatement::Compile(compiler::PandaGen *pg) const
 void SwitchStatement::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *SwitchStatement::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType SwitchStatement::Check(checker::ETSChecker *const checker)

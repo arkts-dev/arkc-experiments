@@ -14,11 +14,11 @@
  */
 
 #include "yieldExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/function/generatorFunctionBuilder.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void YieldExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -56,11 +56,6 @@ void YieldExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void YieldExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *YieldExpression::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType YieldExpression::Check([[maybe_unused]] checker::ETSChecker *checker)

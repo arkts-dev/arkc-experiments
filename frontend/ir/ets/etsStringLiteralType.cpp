@@ -46,11 +46,6 @@ void ETSStringLiteralType::Compile([[maybe_unused]] compiler::PandaGen *pg) cons
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSStringLiteralType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::VerifiedType ETSStringLiteralType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};

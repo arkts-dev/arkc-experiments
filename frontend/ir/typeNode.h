@@ -20,7 +20,6 @@
 #include "ir/annotationAllowed.h"
 
 namespace ark::es2panda::checker {
-class TSChecker;
 class Type;
 }  // namespace ark::es2panda::checker
 
@@ -36,11 +35,6 @@ public:
     [[nodiscard]] bool IsTypeNode() const noexcept override
     {
         return true;
-    }
-
-    [[nodiscard]] virtual checker::Type *GetType([[maybe_unused]] checker::TSChecker *checker)
-    {
-        return nullptr;
     }
 
     [[nodiscard]] virtual checker::Type *GetType([[maybe_unused]] checker::ETSChecker *checker)

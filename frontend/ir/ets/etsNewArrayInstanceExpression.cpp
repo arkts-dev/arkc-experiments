@@ -17,7 +17,6 @@
 
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -77,11 +76,6 @@ void ETSNewArrayInstanceExpression::Compile(compiler::PandaGen *pg) const
 void ETSNewArrayInstanceExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSNewArrayInstanceExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSNewArrayInstanceExpression::Check(checker::ETSChecker *checker)

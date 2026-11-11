@@ -20,7 +20,6 @@
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSTypeQuery::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -59,16 +58,6 @@ void TSTypeQuery::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSTypeQuery::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSTypeQuery::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSTypeQuery::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSTypeQuery::Check([[maybe_unused]] checker::ETSChecker *checker)

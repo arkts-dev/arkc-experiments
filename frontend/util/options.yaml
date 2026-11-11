@@ -42,7 +42,8 @@ options:
   - ts
   - as
   - ets
-  possible_values: *ScriptExtension
+  # Keep the enum order for public ABI; only static ArkTS is accepted.
+  possible_values: [ets]
 
 - name: module
   type: bool

@@ -14,10 +14,10 @@
  */
 
 #include "binaryExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void BinaryExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -82,11 +82,6 @@ void BinaryExpression::CompileOperands(compiler::ETSGen *etsg, compiler::VReg lh
 
     right_->Compile(etsg);
     etsg->ApplyConversion(right_, operationType_);
-}
-
-checker::Type *BinaryExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType BinaryExpression::Check(checker::ETSChecker *checker)

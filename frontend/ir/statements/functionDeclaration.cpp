@@ -14,10 +14,10 @@
  */
 
 #include "functionDeclaration.h"
+#include "checker/ETSchecker.h"
 
 #include "varbinder/variable.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "compiler/core/pandagen.h"
@@ -94,11 +94,6 @@ void FunctionDeclaration::Compile(compiler::PandaGen *pg) const
 void FunctionDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *FunctionDeclaration::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType FunctionDeclaration::Check(checker::ETSChecker *checker)

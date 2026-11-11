@@ -16,7 +16,6 @@
 #include "tsThisType.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -49,16 +48,6 @@ void TSThisType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSThisType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSThisType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSThisType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::VerifiedType TSThisType::Check([[maybe_unused]] checker::ETSChecker *checker)

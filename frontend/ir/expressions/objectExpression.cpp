@@ -14,10 +14,10 @@
  */
 
 #include "objectExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/ts/destructuringContext.h"
 
 namespace ark::es2panda::ir {
 ObjectExpression::ObjectExpression([[maybe_unused]] Tag const tag, ObjectExpression const &other,
@@ -173,160 +173,6 @@ void ObjectExpression::Dump(ir::SrcDumper *dumper) const
 void ObjectExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
-}
-
-// CC-OFFNXT(G.FMT.10-CPP) project code style
-std::tuple<bool, varbinder::Variable *, checker::Type *, varbinder::LocalVariable *>
-ObjectExpression::CheckPatternIsShorthand(CheckPatternIsShorthandArgs *args)
-{
-    if (args->prop->IsShorthand()) {
-        switch (args->prop->Value()->Type()) {
-            case ir::AstNodeType::IDENTIFIER: {
-                const ir::Identifier *ident = args->prop->Value()->AsIdentifier();
-                ES2PANDA_ASSERT(ident->Variable());
-                args->bindingVar = ident->Variable();
-                break;
-            }
-            case ir::AstNodeType::ASSIGNMENT_PATTERN: {
-                auto *assignmentPattern = args->prop->Value()->AsAssignmentPattern();
-                args->patternParamType = assignmentPattern->Right()->Check(args->checker);
-                ES2PANDA_ASSERT(assignmentPattern->Left()->AsIdentifier()->Variable());
-                args->bindingVar = assignmentPattern->Left()->AsIdentifier()->Variable();
-                args->isOptional = true;
-                break;
-            }
-            default: {
-                ES2PANDA_UNREACHABLE();
-            }
-        }
-        return {args->isOptional, args->bindingVar, args->patternParamType, args->foundVar};
-    }
-
-    switch (args->prop->Value()->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            args->bindingVar = args->prop->Value()->AsIdentifier()->Variable();
-            break;
-        }
-        case ir::AstNodeType::ARRAY_PATTERN: {
-            args->patternParamType = args->prop->Value()->AsArrayPattern()->CheckPattern(args->checker);
-            break;
-        }
-        case ir::AstNodeType::OBJECT_PATTERN: {
-            args->patternParamType = args->prop->Value()->AsObjectPattern()->CheckPattern(args->checker);
-            break;
-        }
-        case ir::AstNodeType::ASSIGNMENT_PATTERN: {
-            args->isOptional = CheckAssignmentPattern(args->prop, args->bindingVar, args->patternParamType,
-                                                      args->checker, args->foundVar);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-    return {args->isOptional, args->bindingVar, args->patternParamType, args->foundVar};
-}
-
-checker::Type *ObjectExpression::CheckPattern(checker::TSChecker *checker)
-{
-    checker::ObjectDescriptor *desc = checker->Allocator()->New<checker::ObjectDescriptor>(checker->Allocator());
-
-    bool isOptional = false;
-
-    for (auto it = properties_.rbegin(); it != properties_.rend(); it++) {
-        if ((*it)->IsRestElement()) {
-            ES2PANDA_ASSERT((*it)->AsRestElement()->Argument()->IsIdentifier());
-            util::StringView indexInfoName("x");
-            auto *newIndexInfo =
-                checker->Allocator()->New<checker::IndexInfo>(checker->GlobalAnyType(), indexInfoName, false);
-            desc->stringIndexInfo = newIndexInfo;
-            continue;
-        }
-
-        ES2PANDA_ASSERT((*it)->IsProperty());
-        auto *prop = (*it)->AsProperty();
-
-        if (prop->IsComputed()) {
-            continue;
-        }
-
-        varbinder::LocalVariable *foundVar = desc->FindProperty(prop->Key()->AsIdentifier()->Name());
-        checker::Type *patternParamType = checker->GlobalAnyType();
-        varbinder::Variable *bindingVar = nullptr;
-        auto args = CheckPatternIsShorthandArgs {checker, patternParamType, bindingVar, prop, foundVar, isOptional};
-
-        std::tie(isOptional, bindingVar, patternParamType, foundVar) = CheckPatternIsShorthand(&args);
-
-        if (bindingVar != nullptr) {
-            bindingVar->SetTsType(patternParamType);
-        }
-
-        if (foundVar != nullptr) {
-            continue;
-        }
-
-        varbinder::LocalVariable *patternVar = varbinder::Scope::CreateVar(
-            checker->Allocator(), prop->Key()->AsIdentifier()->Name(), varbinder::VariableFlags::PROPERTY, *it);
-        ES2PANDA_ASSERT(patternVar != nullptr);
-        patternVar->SetTsType(patternParamType);
-
-        if (isOptional) {
-            patternVar->AddFlag(varbinder::VariableFlags::OPTIONAL);
-        }
-
-        desc->properties.insert(desc->properties.begin(), patternVar);
-    }
-
-    checker::Type *returnType = checker->Allocator()->New<checker::ObjectLiteralType>(desc);
-    returnType->AsObjectType()->AddObjectFlag(checker::ObjectFlags::RESOLVED_MEMBERS);
-    return returnType;
-}
-
-bool ObjectExpression::CheckAssignmentPattern(Property *prop, varbinder::Variable *&bindingVar,
-                                              checker::Type *&patternParamType, checker::TSChecker *checker,
-                                              varbinder::LocalVariable *foundVar)
-{
-    auto *assignmentPattern = prop->Value()->AsAssignmentPattern();
-
-    if (assignmentPattern->Left()->IsIdentifier()) {
-        bindingVar = assignmentPattern->Left()->AsIdentifier()->Variable();
-        patternParamType = checker->GetBaseTypeOfLiteralType(assignmentPattern->Right()->Check(checker));
-        return true;
-    }
-
-    if (assignmentPattern->Left()->IsArrayPattern()) {
-        auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::FORCE_TUPLE);
-        auto destructuringContext = checker::ArrayDestructuringContext(
-            {checker, assignmentPattern->Left()->AsArrayPattern(), false, true, nullptr, assignmentPattern->Right()});
-
-        if (foundVar != nullptr) {
-            destructuringContext.SetInferredType(
-                checker->CreateUnionType({foundVar->TsType(), destructuringContext.InferredType()}));
-        }
-
-        destructuringContext.Start();
-        patternParamType = destructuringContext.InferredType();
-        return true;
-    }
-
-    ES2PANDA_ASSERT(assignmentPattern->Left()->IsObjectPattern());
-    auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::FORCE_TUPLE);
-    auto destructuringContext = checker::ObjectDestructuringContext(
-        {checker, assignmentPattern->Left()->AsObjectPattern(), false, true, nullptr, assignmentPattern->Right()});
-
-    if (foundVar != nullptr) {
-        destructuringContext.SetInferredType(
-            checker->CreateUnionType({foundVar->TsType(), destructuringContext.InferredType()}));
-    }
-
-    destructuringContext.Start();
-    patternParamType = destructuringContext.InferredType();
-    return true;
-}
-
-checker::Type *ObjectExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 void ObjectExpression::Compile(compiler::ETSGen *etsg) const

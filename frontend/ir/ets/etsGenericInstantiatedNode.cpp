@@ -16,7 +16,6 @@
 #include "etsGenericInstantiatedNode.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -60,11 +59,6 @@ void ETSGenericInstantiatedNode::Compile(compiler::PandaGen *const pg) const
 void ETSGenericInstantiatedNode::Compile(compiler::ETSGen *const etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSGenericInstantiatedNode::Check(checker::TSChecker *const checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSGenericInstantiatedNode::Check(checker::ETSChecker *const checker)

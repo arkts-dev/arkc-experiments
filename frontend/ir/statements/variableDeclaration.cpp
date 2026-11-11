@@ -15,7 +15,6 @@
 
 #include "variableDeclaration.h"
 
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -203,11 +202,6 @@ void VariableDeclaration::Compile(compiler::PandaGen *pg) const
 void VariableDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *VariableDeclaration::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType VariableDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)

@@ -14,12 +14,12 @@
  */
 
 #include "forInStatement.h"
+#include "checker/ETSchecker.h"
 
 #include "varbinder/scope.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/labelTarget.h"
 #include "compiler/core/pandagen.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -68,11 +68,6 @@ void ForInStatement::Compile(compiler::PandaGen *pg) const
 void ForInStatement::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ForInStatement::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ForInStatement::Check(checker::ETSChecker *checker)

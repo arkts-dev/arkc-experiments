@@ -14,8 +14,8 @@
  */
 
 #include "methodDefinition.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "classDefinition.h"
@@ -368,11 +368,6 @@ void MethodDefinition::Compile(compiler::PandaGen *pg) const
 void MethodDefinition::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *MethodDefinition::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)

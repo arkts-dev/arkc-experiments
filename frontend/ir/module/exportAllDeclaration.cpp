@@ -14,8 +14,8 @@
  */
 
 #include "exportAllDeclaration.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -64,11 +64,6 @@ void ExportAllDeclaration::Compile(compiler::PandaGen *pg) const
 void ExportAllDeclaration::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ExportAllDeclaration::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ExportAllDeclaration::Check(checker::ETSChecker *checker)

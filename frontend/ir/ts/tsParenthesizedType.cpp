@@ -14,12 +14,12 @@
  */
 
 #include "tsParenthesizedType.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSParenthesizedType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -59,21 +59,6 @@ void TSParenthesizedType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSParenthesizedType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSParenthesizedType::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSParenthesizedType::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-
-    SetTsType(type_->GetType(checker));
-    return TsType();
 }
 
 checker::VerifiedType TSParenthesizedType::Check([[maybe_unused]] checker::ETSChecker *checker)

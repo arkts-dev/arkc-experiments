@@ -14,8 +14,8 @@
  */
 
 #include "functionExpression.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -76,11 +76,6 @@ void FunctionExpression::Compile(compiler::PandaGen *pg) const
 void FunctionExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *FunctionExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType FunctionExpression::Check([[maybe_unused]] checker::ETSChecker *checker)

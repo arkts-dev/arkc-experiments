@@ -14,8 +14,8 @@
  */
 
 #include "namedType.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/expressions/identifier.h"
@@ -87,11 +87,6 @@ void NamedType::Compile(compiler::PandaGen *pg) const
 void NamedType::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *NamedType::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType NamedType::Check(checker::ETSChecker *checker)

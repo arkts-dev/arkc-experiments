@@ -18,7 +18,6 @@
 #include "compiler/core/pandagen.h"
 #include "compiler/core/regScope.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -118,11 +117,6 @@ void BlockStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void BlockStatement::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *BlockStatement::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType BlockStatement::Check([[maybe_unused]] checker::ETSChecker *checker)

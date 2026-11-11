@@ -14,8 +14,8 @@
  */
 
 #include "tsVoidKeyword.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -52,16 +52,6 @@ void TSVoidKeyword::Compile(compiler::PandaGen *pg) const
 void TSVoidKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSVoidKeyword::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSVoidKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GlobalVoidType();
 }
 
 checker::VerifiedType TSVoidKeyword::Check(checker::ETSChecker *checker)

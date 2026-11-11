@@ -16,7 +16,6 @@
 #include "etsDestructuring.h"
 
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -65,11 +64,6 @@ void ETSDestructuring::Compile(compiler::PandaGen *pg) const
 void ETSDestructuring::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSDestructuring::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSDestructuring::Check(checker::ETSChecker *checker)

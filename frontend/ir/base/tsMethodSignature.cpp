@@ -14,9 +14,9 @@
  */
 
 #include "tsMethodSignature.h"
+#include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -61,11 +61,6 @@ void TSMethodSignature::Compile(compiler::PandaGen *pg) const
 void TSMethodSignature::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSMethodSignature::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TSMethodSignature::Check(checker::ETSChecker *checker)

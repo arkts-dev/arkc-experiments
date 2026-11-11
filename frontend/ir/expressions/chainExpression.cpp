@@ -14,8 +14,8 @@
  */
 
 #include "chainExpression.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -66,11 +66,6 @@ void ChainExpression::CompileToReg(compiler::PandaGen *pg, compiler::VReg &objRe
 void ChainExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ChainExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ChainExpression::Check(checker::ETSChecker *checker)

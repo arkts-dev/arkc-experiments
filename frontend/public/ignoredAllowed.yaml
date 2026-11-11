@@ -63,8 +63,6 @@ ignored_list:
       namespace: lexer
     - name: Property
       namespace: AstDumper
-    - name: TSChecker
-      namespace: checker
     - name: stringstream
     - name: Holder
     - name: tuple
@@ -126,9 +124,6 @@ ignored_list:
   - type:
       name: Property
       namespace: AstDumper
-  - type:
-      name: TSChecker
-      namespace: checker
   - type:
       name: ArenaVector
       template_args:

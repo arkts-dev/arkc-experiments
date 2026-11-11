@@ -175,11 +175,6 @@ checker::Type *ETSIntrinsicNode::ExpectedTypeAt(checker::ETSChecker *checker, si
     return nullptr;
 }
 
-checker::Type *ETSIntrinsicNode::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
-}
-
 checker::VerifiedType ETSIntrinsicNode::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     if (auto info = GetIntrinsicInfoFor(this); LIKELY(info != nullptr)) {

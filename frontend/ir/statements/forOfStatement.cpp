@@ -14,8 +14,8 @@
  */
 
 #include "forOfStatement.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/ets/etsUnionType.h"
 #include "compiler/core/pandagen.h"
@@ -107,11 +107,6 @@ void ForOfStatement::Compile(compiler::PandaGen *pg) const
 void ForOfStatement::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ForOfStatement::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ForOfStatement::Check(checker::ETSChecker *checker)

@@ -14,8 +14,8 @@
  */
 
 #include "tryStatement.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/dynamicContext.h"
@@ -131,11 +131,6 @@ void TryStatement::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TryStatement::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TryStatement::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType TryStatement::Check([[maybe_unused]] checker::ETSChecker *checker)

@@ -14,7 +14,7 @@
  */
 
 #include "brokenTypeNode.h"
-#include "checker/TSchecker.h"
+#include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -47,16 +47,6 @@ void BrokenTypeNode::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void BrokenTypeNode::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *BrokenTypeNode::Check([[maybe_unused]] checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *BrokenTypeNode::GetType([[maybe_unused]] checker::TSChecker *checker)
-{
-    return nullptr;
 }
 
 checker::Type *BrokenTypeNode::GetType([[maybe_unused]] checker::ETSChecker *checker)

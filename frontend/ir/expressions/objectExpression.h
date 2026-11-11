@@ -90,20 +90,7 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
-    checker::Type *Check(checker::TSChecker *checker) override;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
-    struct CheckPatternIsShorthandArgs {
-        checker::TSChecker *checker;
-        checker::Type *patternParamType;
-        varbinder::Variable *bindingVar;
-        ir::Property *prop;
-        varbinder::LocalVariable *foundVar;
-        bool isOptional;
-    };
-    checker::Type *CheckPattern(checker::TSChecker *checker);
-
-    bool CheckAssignmentPattern(Property *prop, varbinder::Variable *&bindingVar, checker::Type *&patternParamType,
-                                checker::TSChecker *checker, varbinder::LocalVariable *foundVar);
 
     void Accept(ASTVisitorT *v) override
     {
@@ -119,8 +106,6 @@ public:
     void CleanCheckInformation() override;
 
 private:
-    std::tuple<bool, varbinder::Variable *, checker::Type *, varbinder::LocalVariable *> CheckPatternIsShorthand(
-        CheckPatternIsShorthandArgs *args);
 
     ArenaVector<Expression *> properties_;
     bool isDeclaration_ {};

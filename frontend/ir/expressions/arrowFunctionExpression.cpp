@@ -18,7 +18,6 @@
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void ArrowFunctionExpression::SetFunction(ScriptFunction *func)
@@ -73,11 +72,6 @@ void ArrowFunctionExpression::Compile(compiler::PandaGen *pg) const
 void ArrowFunctionExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ArrowFunctionExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ArrowFunctionExpression::Check(checker::ETSChecker *checker)

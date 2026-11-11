@@ -14,6 +14,7 @@
  */
 
 #include "ir/ets/etsReExportDeclaration.h"
+#include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "checker/checker.h"
 

@@ -14,6 +14,7 @@
  */
 
 #include "tsTypeLiteral.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -22,7 +23,6 @@
 
 #include "varbinder/variable.h"
 #include "varbinder/declaration.h"
-#include "checker/TSchecker.h"
 #include "checker/types/signature.h"
 
 namespace ark::es2panda::ir {
@@ -67,26 +67,6 @@ void TSTypeLiteral::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 void TSTypeLiteral::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *TSTypeLiteral::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
-}
-
-checker::Type *TSTypeLiteral::GetType(checker::TSChecker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-
-    checker::ObjectDescriptor *desc = checker->Allocator()->New<checker::ObjectDescriptor>(checker->Allocator());
-    checker::Type *type = checker->Allocator()->New<checker::ObjectLiteralType>(desc);
-    ES2PANDA_ASSERT(type != nullptr);
-    type->SetVariable(Variable());
-
-    SetTsType(type);
-    return TsType();
 }
 
 checker::VerifiedType TSTypeLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)

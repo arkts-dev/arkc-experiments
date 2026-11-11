@@ -14,8 +14,8 @@
  */
 
 #include "etsClassLiteral.h"
+#include "checker/ETSchecker.h"
 
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -51,11 +51,6 @@ void ETSClassLiteral::Compile(compiler::PandaGen *pg) const
 void ETSClassLiteral::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSClassLiteral::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSClassLiteral::Check(checker::ETSChecker *checker)

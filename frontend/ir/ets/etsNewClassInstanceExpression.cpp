@@ -14,10 +14,10 @@
  */
 
 #include "etsNewClassInstanceExpression.h"
+#include "checker/ETSchecker.h"
 
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void ETSNewClassInstanceExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -81,11 +81,6 @@ void ETSNewClassInstanceExpression::Compile(compiler::PandaGen *pg) const
 void ETSNewClassInstanceExpression::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
-}
-
-checker::Type *ETSNewClassInstanceExpression::Check(checker::TSChecker *checker)
-{
-    return checker->GetAnalyzer()->Check(this);
 }
 
 checker::VerifiedType ETSNewClassInstanceExpression::Check(checker::ETSChecker *checker)
