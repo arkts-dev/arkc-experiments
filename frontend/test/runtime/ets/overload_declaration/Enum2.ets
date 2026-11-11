@@ -23,7 +23,7 @@ class ColorEnumDelegate {
 
     public static ordinal(x: Color): int { return x.valueOf(); }
 
-    public static toString(x: Color): String { return ColorEnumDelegate.names_[x as int]; }
+    public static toString(x: Color): String { return ColorEnumDelegate.names_[x.valueOf()]; }
 
     public static valueOf1(name: String): Color {
         for (let i = 0; i < ColorEnumDelegate.values_.length; i++) {

@@ -18,17 +18,17 @@
         },
         "dependencies": {
             "dynamic_import_tests/a": {
-                "language": "js",
+                "language": "ets",
                 "path": "./test_path/aaa/a.d.ets",
                 "ohmUrl": "./test_path/aaa/a.d.ets"
             },
             "HarC/bar": {
-                "language": "js",
+                "language": "ets",
                 "path": "./test_path/ccc/src/bar.d.ets",
                 "ohmUrl": "./test_path/ccc/src/bar.d.ets"
             },
             "dynamic_import_tests/xxx": {
-                "language": "js",
+                "language": "ets",
                 "path": "./test_path/aaa/foo.d.ets",
                 "ohmUrl": "./test_path/aaa/foo.d.ets"
             }
