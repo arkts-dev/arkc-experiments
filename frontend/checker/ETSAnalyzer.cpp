@@ -5166,7 +5166,8 @@ checker::Type *ETSAnalyzer::Check(ir::DoWhileStatement *st) const
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
-    auto [smartCasts, clearFlag] = checker->Context().EnterLoop(*st, std::nullopt);
+    SmartCastArray smartCasts;
+    const bool clearFlag = checker->Context().EnterLoop(*st, std::nullopt, &smartCasts);
 
     checker->CheckTruthinessOfType(st->Test());
     st->Body()->Check(checker);
@@ -5256,7 +5257,8 @@ checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
-    auto [smartCasts, clearFlag] = checker->Context().EnterLoop(*st, std::nullopt);
+    SmartCastArray smartCasts;
+    const bool clearFlag = checker->Context().EnterLoop(*st, std::nullopt, &smartCasts);
 
     checker::Type *const exprType = st->Right()->Check(checker);
     if (IsUnsupportedMixedIterableUnion(exprType)) {
@@ -5313,7 +5315,8 @@ checker::Type *ETSAnalyzer::Check(ir::ForUpdateStatement *st) const
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
-    auto [smartCasts, clearFlag] = checker->Context().EnterLoop(*st, std::nullopt);
+    SmartCastArray smartCasts;
+    const bool clearFlag = checker->Context().EnterLoop(*st, std::nullopt, &smartCasts);
 
     if (st->Init() != nullptr) {
         st->Init()->Check(checker);
@@ -5872,7 +5875,7 @@ checker::Type *ETSAnalyzer::Check(ir::WhileStatement *st) const
     SmartCastTypes testedTypes = checker->Context().ExitTestExpression();
     ApplyTestedSmartCasts(checker, testedTypes, true);
 
-    auto [smartCasts, clearFlag] = checker->Context().EnterLoop(*st, testedTypes);
+    const bool clearFlag = checker->Context().EnterLoop(*st, testedTypes);
     st->Body()->Check(checker);
     checker->Context().ExitLoop(savedSmartCasts, clearFlag, st);
     return ReturnTypeForStatement(st);

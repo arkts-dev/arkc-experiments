@@ -178,19 +178,21 @@ void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
     RemoveSmartCasts(otherSmartCasts);
 }
 
-// Second return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
-std::pair<SmartCastArray, bool> CheckerContext::EnterLoop(const ir::LoopStatement &loop,
-                                                          const SmartCastTypes &loopConditionSmartCasts) noexcept
+// The return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
+bool CheckerContext::EnterLoop(const ir::LoopStatement &loop, const SmartCastTypes &loopConditionSmartCasts,
+                               SmartCastArray *prevSmartCasts) noexcept
 {
     bool const clearFlag = !IsInLoop();
     if (clearFlag) {
         status_ |= CheckerStatus::IN_LOOP;
     }
 
-    auto smartCasts = CloneSmartCasts();
+    if (prevSmartCasts != nullptr) {
+        *prevSmartCasts = CloneSmartCasts();
+    }
     InvalidateSmartCastsForLoopHeader(loop, loopConditionSmartCasts);
 
-    return {std::move(smartCasts), clearFlag};
+    return clearFlag;
 }
 
 void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop,
