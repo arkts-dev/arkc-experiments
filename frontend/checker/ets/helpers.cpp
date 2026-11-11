@@ -1204,10 +1204,7 @@ Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const e
     ES2PANDA_ASSERT(expr->ObjType() != nullptr);
     ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
     ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
-    if (auto sig = FindExtensionGetterInMap(funcType->Name(), expr->ObjType()); sig != nullptr) {
-        return sig;
-    }
-
+    // Resolve against the current accessor signatures; a name and receiver do not identify their candidate set.
     ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
     auto accessorSigs = funcType->CollectExtensionAccessorSigs(Allocator());
@@ -1220,7 +1217,6 @@ Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const e
         return nullptr;
     }
 
-    InsertExtensionGetterToMap(funcType->Name(), expr->ObjType(), signature);
     return signature;
 }
 
@@ -1230,10 +1226,7 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
     ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
     ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
     ES2PANDA_ASSERT(expr->Parent()->IsAssignmentExpression() || expr->Parent()->IsUpdateExpression());
-    if (auto const sig = FindExtensionSetterInMap(funcType->Name(), expr->ObjType()); sig != nullptr) {
-        return sig;
-    }
-
+    // Setter selection also depends on the right-hand expression or getter result.
     Signature *signature = nullptr;
     ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
@@ -1261,7 +1254,6 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
         return nullptr;
     }
 
-    InsertExtensionSetterToMap(funcType->Name(), expr->ObjType(), signature);
     return signature;
 }
 

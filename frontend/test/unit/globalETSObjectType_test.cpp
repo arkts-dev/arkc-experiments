@@ -99,4 +99,32 @@ TEST_F(GlobalETSObjectTypeTest, ETSArrayContainGlobalETSObject)
     auto *globalETSObjectType = checker->GlobalETSObjectType();
     [[maybe_unused]] auto arrayType = checker->CreateETSArrayType(globalETSObjectType, false);
 }
+TEST_F(GlobalETSObjectTypeTest, ExtensionAccessorMapKeepsSecondReceiver)
+{
+    InitializeChecker("_.ets", "");
+    auto *checker = Checker();
+    ASSERT_NE(checker, nullptr);
+    auto *holder = checker->GetGlobalTypesHolder();
+    auto *firstReceiver = checker->GlobalETSObjectType();
+    auto *secondReceiver = checker->GlobalBuiltinETSStringType();
+    ASSERT_NE(firstReceiver, secondReceiver);
+
+    auto *allocator = checker->ProgramAllocator();
+    auto *firstInfo = allocator->New<checker::SignatureInfo>(allocator);
+    auto *secondInfo = allocator->New<checker::SignatureInfo>(allocator);
+    auto *firstSignature = allocator->New<checker::Signature>(firstInfo, firstReceiver);
+    auto *secondSignature = allocator->New<checker::Signature>(secondInfo, secondReceiver);
+    const util::StringView name {"extensionCacheProbe"};
+    holder->InsertExtensionSetterToMap(name, firstReceiver, firstSignature);
+    holder->InsertExtensionSetterToMap(name, secondReceiver, secondSignature);
+    EXPECT_EQ(holder->FindExtensionSetterInMap(name, firstReceiver), firstSignature);
+    EXPECT_EQ(holder->FindExtensionSetterInMap(name, secondReceiver), secondSignature);
+    EXPECT_EQ(holder->FindExtensionGetterInMap(name, secondReceiver), nullptr);
+
+    const util::StringView otherName {"otherExtensionCacheProbe"};
+    holder->InsertExtensionGetterToMap(otherName, secondReceiver, secondSignature);
+    EXPECT_EQ(holder->FindExtensionGetterInMap(otherName, secondReceiver), secondSignature);
+    EXPECT_EQ(holder->FindExtensionGetterInMap(name, secondReceiver), nullptr);
+}
+
 }  // namespace ark::es2panda
