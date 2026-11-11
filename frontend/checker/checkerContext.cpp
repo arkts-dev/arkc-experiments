@@ -292,8 +292,13 @@ void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariabl
         }
     }
 
-    assignment->Right()->Iterate(
-        [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+    auto const *right = assignment->Right();
+    if (right->IsAssignmentExpression()) {
+        CheckAssignments(right, changedVariables);
+    } else {
+        right->Iterate(
+            [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+    }
 }
 
 SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept
