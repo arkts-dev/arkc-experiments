@@ -633,6 +633,9 @@ static bool EnhanceSubstitutionForFunction(ETSChecker *checker, const ArenaVecto
 
     auto *paramSig = paramType->ArrowSignature();
     auto *argSig = argumentType->AsETSFunctionType()->ArrowSignature();
+    auto *const argFunction = argSig->HasFunction() && argSig->Function()->Signature() == argSig
+                                  ? argSig->Function()
+                                  : nullptr;
 
     if (paramSig->MinArgCount() < argSig->MinArgCount()) {
         return false;
@@ -652,6 +655,12 @@ static bool EnhanceSubstitutionForFunction(ETSChecker *checker, const ArenaVecto
     }
 
     ResetInferredNode(checker, inferredVarSet);
+    if (argFunction != nullptr) {
+        argSig = argFunction->Signature();
+        if (argSig == nullptr) {
+            return false;
+        }
+    }
 
     if (argSig->HasRestParameter() && paramSig->HasRestParameter()) {
         res &= enhance(paramSig->RestVar()->TsType(), argSig->RestVar()->TsType());
