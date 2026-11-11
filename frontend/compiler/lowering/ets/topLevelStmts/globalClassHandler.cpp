@@ -26,7 +26,6 @@
 #include "ir/ets/etsPrimitiveType.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/classExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/statements/blockStatement.h"

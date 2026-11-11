@@ -91,7 +91,7 @@ module Enums
     decl_type_enum_flags = ['NONE']
     data.macros&.each do |macros|
       case macros.name
-      when 'AST_NODE_MAPPING'
+      when 'AST_NODE_MAPPING_IMPL'
         node_type_enum_flags.concat(macros.values.map { |x| x[0] })
       when 'AST_NODE_REINTERPRET_MAPPING'
         node_type_enum_flags.concat(macros.values.flat_map { |x| x[0..1] })

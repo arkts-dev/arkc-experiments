@@ -1414,7 +1414,6 @@ module Es2pandaLibApi
       es2panda_Scope
       es2panda_Declaration
       es2panda_RecordTable
-      es2panda_AstVisitor
       es2panda_CodeGen
       es2panda_VReg
       NodeTraverser
@@ -1510,7 +1509,7 @@ module Es2pandaLibApi
 
     data.macros&.each do |macros|
       case macros.name
-      when 'AST_NODE_MAPPING'
+      when 'AST_NODE_MAPPING_IMPL'
         @ast_nodes.merge(Set.new(macros.values.map { |x| x[1] }))
         @ast_node_mapping.concat(macros.values)
       when 'AST_NODE_REINTERPRET_MAPPING'

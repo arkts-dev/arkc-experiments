@@ -40,7 +40,6 @@
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/statements/continueStatement.h"
-#include "ir/statements/debuggerStatement.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"

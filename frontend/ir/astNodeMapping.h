@@ -18,11 +18,16 @@
 
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
-#define AST_NODE_MAPPING(_)                                                               \
+// All published tags remain in ordinal order, including retired node classes.
+#define AST_NODE_MAPPING(_) AST_NODE_MAPPING_IMPL(_, _)
+#define IGNORE_RETIRED_AST_NODE(nodeType, className)
+#define ACTIVE_AST_NODE_MAPPING(_) AST_NODE_MAPPING_IMPL(_, IGNORE_RETIRED_AST_NODE)
+
+#define AST_NODE_MAPPING_IMPL(_, RETIRED)                                                 \
     _(ARROW_FUNCTION_EXPRESSION, ArrowFunctionExpression)                                 \
     _(ANNOTATION_DECLARATION, AnnotationDeclaration)                                      \
     _(ANNOTATION_USAGE, AnnotationUsage)                                                  \
-    _(ASSERT_STATEMENT, AssertStatement)                                                  \
+    RETIRED(ASSERT_STATEMENT, AssertStatement)                                            \
     _(AWAIT_EXPRESSION, AwaitExpression)                                                  \
     _(BIGINT_LITERAL, BigIntLiteral)                                                      \
     _(BINARY_EXPRESSION, BinaryExpression)                                                \
@@ -35,12 +40,12 @@
     _(CHAR_LITERAL, CharLiteral)                                                          \
     _(CLASS_DEFINITION, ClassDefinition)                                                  \
     _(CLASS_DECLARATION, ClassDeclaration)                                                \
-    _(CLASS_EXPRESSION, ClassExpression)                                                  \
+    RETIRED(CLASS_EXPRESSION, ClassExpression)                                            \
     _(CLASS_PROPERTY, ClassProperty)                                                      \
     _(CLASS_STATIC_BLOCK, ClassStaticBlock)                                               \
     _(CONDITIONAL_EXPRESSION, ConditionalExpression)                                      \
     _(CONTINUE_STATEMENT, ContinueStatement)                                              \
-    _(DEBUGGER_STATEMENT, DebuggerStatement)                                              \
+    RETIRED(DEBUGGER_STATEMENT, DebuggerStatement)                                        \
     _(DECORATOR, Decorator)                                                               \
     _(DIRECT_EVAL, DirectEvalExpression)                                                  \
     _(DO_WHILE_STATEMENT, DoWhileStatement)                                               \
@@ -59,24 +64,24 @@
     _(DUMMYNODE, DummyNode)                                                               \
     _(IF_STATEMENT, IfStatement)                                                          \
     _(IMPORT_DECLARATION, ImportDeclaration)                                              \
-    _(IMPORT_EXPRESSION, ImportExpression)                                                \
+    RETIRED(IMPORT_EXPRESSION, ImportExpression)                                          \
     _(IMPORT_DEFAULT_SPECIFIER, ImportDefaultSpecifier)                                   \
     _(IMPORT_NAMESPACE_SPECIFIER, ImportNamespaceSpecifier)                               \
     _(IMPORT_SPECIFIER, ImportSpecifier)                                                  \
     _(LABELLED_STATEMENT, LabelledStatement)                                              \
     _(MEMBER_EXPRESSION, MemberExpression)                                                \
-    _(META_PROPERTY_EXPRESSION, MetaProperty)                                             \
+    RETIRED(META_PROPERTY_EXPRESSION, MetaProperty)                                       \
     _(METHOD_DEFINITION, MethodDefinition)                                                \
-    _(NAMED_TYPE, NamedType)                                                              \
-    _(NEW_EXPRESSION, NewExpression)                                                      \
+    RETIRED(NAMED_TYPE, NamedType)                                                        \
+    RETIRED(NEW_EXPRESSION, NewExpression)                                                \
     _(NULL_LITERAL, NullLiteral)                                                          \
     _(UNDEFINED_LITERAL, UndefinedLiteral)                                                \
     _(NUMBER_LITERAL, NumberLiteral)                                                      \
     _(OMITTED_EXPRESSION, OmittedExpression)                                              \
     _(OVERLOAD_DECLARATION, OverloadDeclaration)                                          \
-    _(PREFIX_ASSERTION_EXPRESSION, PrefixAssertionExpression)                             \
+    RETIRED(PREFIX_ASSERTION_EXPRESSION, PrefixAssertionExpression)                       \
     _(PROPERTY, Property)                                                                 \
-    _(REGEXP_LITERAL, RegExpLiteral)                                                      \
+    RETIRED(REGEXP_LITERAL, RegExpLiteral)                                                \
     _(REEXPORT_STATEMENT, ETSReExportDeclaration)                                         \
     _(RETURN_STATEMENT, ReturnStatement)                                                  \
     _(SCRIPT_FUNCTION, ScriptFunction)                                                    \
@@ -111,59 +116,59 @@
     _(SWITCH_STATEMENT, SwitchStatement)                                                  \
     _(TS_ENUM_DECLARATION, TSEnumDeclaration)                                             \
     _(TS_ENUM_MEMBER, TSEnumMember)                                                       \
-    _(TS_EXTERNAL_MODULE_REFERENCE, TSExternalModuleReference)                            \
-    _(TS_NUMBER_KEYWORD, TSNumberKeyword)                                                 \
-    _(TS_ANY_KEYWORD, TSAnyKeyword)                                                       \
-    _(TS_STRING_KEYWORD, TSStringKeyword)                                                 \
-    _(TS_BOOLEAN_KEYWORD, TSBooleanKeyword)                                               \
-    _(TS_VOID_KEYWORD, TSVoidKeyword)                                                     \
-    _(TS_UNDEFINED_KEYWORD, TSUndefinedKeyword)                                           \
-    _(TS_UNKNOWN_KEYWORD, TSUnknownKeyword)                                               \
-    _(TS_OBJECT_KEYWORD, TSObjectKeyword)                                                 \
-    _(TS_BIGINT_KEYWORD, TSBigintKeyword)                                                 \
-    _(TS_NEVER_KEYWORD, TSNeverKeyword)                                                   \
+    RETIRED(TS_EXTERNAL_MODULE_REFERENCE, TSExternalModuleReference)                      \
+    RETIRED(TS_NUMBER_KEYWORD, TSNumberKeyword)                                           \
+    RETIRED(TS_ANY_KEYWORD, TSAnyKeyword)                                                 \
+    RETIRED(TS_STRING_KEYWORD, TSStringKeyword)                                           \
+    RETIRED(TS_BOOLEAN_KEYWORD, TSBooleanKeyword)                                         \
+    RETIRED(TS_VOID_KEYWORD, TSVoidKeyword)                                               \
+    RETIRED(TS_UNDEFINED_KEYWORD, TSUndefinedKeyword)                                     \
+    RETIRED(TS_UNKNOWN_KEYWORD, TSUnknownKeyword)                                         \
+    RETIRED(TS_OBJECT_KEYWORD, TSObjectKeyword)                                           \
+    RETIRED(TS_BIGINT_KEYWORD, TSBigintKeyword)                                           \
+    RETIRED(TS_NEVER_KEYWORD, TSNeverKeyword)                                             \
     _(TS_NON_NULL_EXPRESSION, TSNonNullExpression)                                        \
-    _(TS_NULL_KEYWORD, TSNullKeyword)                                                     \
+    RETIRED(TS_NULL_KEYWORD, TSNullKeyword)                                               \
     _(TS_ARRAY_TYPE, TSArrayType)                                                         \
-    _(TS_UNION_TYPE, TSUnionType)                                                         \
-    _(TS_TYPE_LITERAL, TSTypeLiteral)                                                     \
+    RETIRED(TS_UNION_TYPE, TSUnionType)                                                   \
+    RETIRED(TS_TYPE_LITERAL, TSTypeLiteral)                                               \
     _(TS_PROPERTY_SIGNATURE, TSPropertySignature)                                         \
     _(TS_METHOD_SIGNATURE, TSMethodSignature)                                             \
     _(TS_SIGNATURE_DECLARATION, TSSignatureDeclaration)                                   \
-    _(TS_PARENT_TYPE, TSParenthesizedType)                                                \
-    _(TS_LITERAL_TYPE, TSLiteralType)                                                     \
-    _(TS_INFER_TYPE, TSInferType)                                                         \
-    _(TS_CONDITIONAL_TYPE, TSConditionalType)                                             \
-    _(TS_IMPORT_TYPE, TSImportType)                                                       \
-    _(TS_INTERSECTION_TYPE, TSIntersectionType)                                           \
-    _(TS_MAPPED_TYPE, TSMappedType)                                                       \
+    RETIRED(TS_PARENT_TYPE, TSParenthesizedType)                                          \
+    RETIRED(TS_LITERAL_TYPE, TSLiteralType)                                               \
+    RETIRED(TS_INFER_TYPE, TSInferType)                                                   \
+    RETIRED(TS_CONDITIONAL_TYPE, TSConditionalType)                                       \
+    RETIRED(TS_IMPORT_TYPE, TSImportType)                                                 \
+    RETIRED(TS_INTERSECTION_TYPE, TSIntersectionType)                                     \
+    RETIRED(TS_MAPPED_TYPE, TSMappedType)                                                 \
     _(TS_MODULE_BLOCK, TSModuleBlock)                                                     \
     _(TS_THIS_TYPE, TSThisType)                                                           \
-    _(TS_TYPE_OPERATOR, TSTypeOperator)                                                   \
+    RETIRED(TS_TYPE_OPERATOR, TSTypeOperator)                                             \
     _(TS_TYPE_PARAMETER, TSTypeParameter)                                                 \
     _(TS_TYPE_PARAMETER_DECLARATION, TSTypeParameterDeclaration)                          \
     _(TS_TYPE_PARAMETER_INSTANTIATION, TSTypeParameterInstantiation)                      \
-    _(TS_TYPE_PREDICATE, TSTypePredicate)                                                 \
+    RETIRED(TS_TYPE_PREDICATE, TSTypePredicate)                                           \
     _(TS_PARAMETER_PROPERTY, TSParameterProperty)                                         \
     _(TS_MODULE_DECLARATION, TSModuleDeclaration)                                         \
     _(TS_IMPORT_EQUALS_DECLARATION, TSImportEqualsDeclaration)                            \
     _(TS_FUNCTION_TYPE, TSFunctionType)                                                   \
     _(TS_CONSTRUCTOR_TYPE, TSConstructorType)                                             \
     _(TS_TYPE_ALIAS_DECLARATION, TSTypeAliasDeclaration)                                  \
-    _(TS_TYPE_REFERENCE, TSTypeReference)                                                 \
+    RETIRED(TS_TYPE_REFERENCE, TSTypeReference)                                           \
     _(TS_QUALIFIED_NAME, TSQualifiedName)                                                 \
-    _(TS_INDEXED_ACCESS_TYPE, TSIndexedAccessType)                                        \
+    RETIRED(TS_INDEXED_ACCESS_TYPE, TSIndexedAccessType)                                  \
     _(TS_INTERFACE_DECLARATION, TSInterfaceDeclaration)                                   \
     _(TS_INTERFACE_BODY, TSInterfaceBody)                                                 \
     _(TS_INTERFACE_HERITAGE, TSInterfaceHeritage)                                         \
-    _(TS_TUPLE_TYPE, TSTupleType)                                                         \
-    _(TS_NAMED_TUPLE_MEMBER, TSNamedTupleMember)                                          \
-    _(TS_INDEX_SIGNATURE, TSIndexSignature)                                               \
-    _(TS_TYPE_QUERY, TSTypeQuery)                                                         \
+    RETIRED(TS_TUPLE_TYPE, TSTupleType)                                                   \
+    RETIRED(TS_NAMED_TUPLE_MEMBER, TSNamedTupleMember)                                    \
+    RETIRED(TS_INDEX_SIGNATURE, TSIndexSignature)                                         \
+    RETIRED(TS_TYPE_QUERY, TSTypeQuery)                                                   \
     _(TS_AS_EXPRESSION, TSAsExpression)                                                   \
     _(TS_CLASS_IMPLEMENTS, TSClassImplements)                                             \
     _(TS_TYPE_ASSERTION, TSTypeAssertion)                                                 \
-    _(TAGGED_TEMPLATE_EXPRESSION, TaggedTemplateExpression)                               \
+    RETIRED(TAGGED_TEMPLATE_EXPRESSION, TaggedTemplateExpression)                         \
     _(TEMPLATE_ELEMENT, TemplateElement)                                                  \
     _(TEMPLATE_LITERAL, TemplateLiteral)                                                  \
     _(THIS_EXPRESSION, ThisExpression)                                                    \

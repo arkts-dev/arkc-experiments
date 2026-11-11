@@ -41,7 +41,7 @@ def parse_define_macros(data: str, start: int = 0) -> Tuple[int, Dict]:
         return end_of_line, res
 
     it = LineIterator(data, end_of_line + 1)
-    need_to_parse = it.current_line.strip(" ").startswith("_(")
+    need_to_parse = it.current_line.strip(" ").startswith(("_(", "RETIRED("))
 
     if need_to_parse:
         res["values"] = []
@@ -59,6 +59,8 @@ def parse_define_macros(data: str, start: int = 0) -> Tuple[int, Dict]:
 
 
 def parse_mapping_value(data: str) -> list:
+    if data.lstrip(" ").startswith("RETIRED("):
+        data = "_" + data.lstrip(" ")[len("RETIRED"):]
     data = data.strip(" _()\\")
     return smart_split_by(data)
 

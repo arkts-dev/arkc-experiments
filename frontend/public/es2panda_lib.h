@@ -89,7 +89,6 @@ typedef struct es2panda_BindingProps es2panda_BindingProps;
 typedef struct es2panda_Declaration es2panda_Declaration;
 typedef struct es2panda_RecordTable es2panda_RecordTable;
 typedef struct es2panda_BoundContext es2panda_BoundContext;
-typedef struct es2panda_AstVisitor es2panda_AstVisitor;
 typedef struct es2panda_AstVerifier es2panda_AstVerifier;
 typedef struct es2panda_VerifierMessage es2panda_VerifierMessage;
 typedef struct es2panda_CodeGen es2panda_CodeGen;

@@ -48,7 +48,7 @@ public:
         Visit##className(node);                         \
     }
 
-    AST_NODE_MAPPING(DECLARE_CLASSES)
+    ACTIVE_AST_NODE_MAPPING(DECLARE_CLASSES)
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_AST_NODE_CHECK_METHOD(nodeType1, nodeType2, baseClass, reinterpretClass) \

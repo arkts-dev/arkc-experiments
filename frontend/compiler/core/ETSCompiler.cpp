@@ -332,11 +332,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::AwaitExpression *expr) cons
     etsg->SetAccumulatorType(expr->TsType());
 }
 
-void ETSCompiler::Compile([[maybe_unused]] const ir::ImportExpression *expr) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 static void CompileNullishCoalescing(compiler::ETSGen *etsg, ir::BinaryExpression const *const node)
 {
     auto const compileOperand = [etsg, optype = node->OperationType()](ir::Expression const *expr) {
@@ -1044,11 +1039,6 @@ void ETSCompiler::Compile(const ir::StringLiteral *expr) const
     ETSGen *etsg = GetETSGen();
     etsg->LoadAccumulatorString(expr, expr->Str());
     etsg->SetAccumulatorType(expr->TsType());
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::AssertStatement *st) const
-{
-    ES2PANDA_UNREACHABLE();
 }
 
 void ETSCompiler::Compile(const ir::BlockStatement *st) const

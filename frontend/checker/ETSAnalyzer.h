@@ -27,7 +27,7 @@ public:
 // CC-OFFNXT(G.PRE.02,G.PRE.09) name part
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_ETSANALYZER_CHECK_METHOD(_, nodeType) checker::Type *Check(ir::nodeType *node) const override;
-    AST_NODE_MAPPING(DECLARE_ETSANALYZER_CHECK_METHOD)
+    ACTIVE_AST_NODE_MAPPING(DECLARE_ETSANALYZER_CHECK_METHOD)
 #undef DECLARE_ETSANALYZER_CHECK_METHOD
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)

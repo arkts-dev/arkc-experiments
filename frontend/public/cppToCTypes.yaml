@@ -2771,39 +2771,6 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: 'ASTAbstractVisitor'
-        namespace: 'visitor'
-      min_ptr_depth: 1
-    new_args:
-    - type:
-        name: "es2panda_AstVisitor"
-        ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
-      name: '|arg_name|'
-      namespace: 'ir::visitor::'
-    cast:
-        expression: >-
-          auto |es2panda_arg.type.ptr_depth||arg_name|E2p =
-          reinterpret_cast<ir::visitor::ASTAbstractVisitor |es2panda_arg.type.ptr_depth|>(|arg_name|);
-        reverse_cast:
-          start : >-
-            reinterpret_cast<?const? es2panda_AstVisitor |es2panda_arg.type.ptr_depth|>
-        call_cast:
-          call_var:
-            name: classInstance
-            type:
-              name: es2panda_AstVisitor
-              ptr_depth: 1
-          start: >-
-            (reinterpret_cast<?const? ir::visitor::ASTAbstractVisitor *>(classInstance))->
-        constructor_cast:
-          start: >-
-            ctxAllocator->New<ir::visitor::ASTAbstractVisitor>(
-          end: )
-        var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
         name: 'Signature'
         namespace: 'ir'
       min_ptr_depth: 1

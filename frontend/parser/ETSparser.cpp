@@ -60,7 +60,6 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsImportEqualsDeclaration.h"
 #include "ir/ts/tsArrayType.h"
-#include "ir/ts/tsTypeReference.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsFunctionType.h"

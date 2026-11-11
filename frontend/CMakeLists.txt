@@ -388,7 +388,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/classProperty.cpp
   ir/base/classStaticBlock.cpp
   ir/base/decorator.cpp
-  ir/base/metaProperty.cpp
   ir/base/methodDefinition.cpp
   ir/base/overloadDeclaration.cpp
   ir/base/property.cpp
@@ -396,7 +395,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/scriptFunctionSignature.cpp
   ir/base/spreadElement.cpp
   ir/base/templateElement.cpp
-  ir/base/tsIndexSignature.cpp
   ir/base/tsMethodSignature.cpp
   ir/base/tsPropertySignature.cpp
   ir/base/tsSignatureDeclaration.cpp
@@ -409,29 +407,24 @@ set(ES2PANDA_LIB_SRC
   ir/expressions/blockExpression.cpp
   ir/expressions/callExpression.cpp
   ir/expressions/chainExpression.cpp
-  ir/expressions/classExpression.cpp
   ir/expressions/conditionalExpression.cpp
   ir/expressions/directEvalExpression.cpp
   ir/expressions/functionExpression.cpp
   ir/expressions/identifier.cpp
   ir/expressions/dummyNode.cpp
-  ir/expressions/importExpression.cpp
   ir/expressions/literal.cpp
   ir/expressions/literals/bigIntLiteral.cpp
   ir/expressions/literals/booleanLiteral.cpp
   ir/expressions/literals/charLiteral.cpp
   ir/expressions/literals/nullLiteral.cpp
   ir/expressions/literals/numberLiteral.cpp
-  ir/expressions/literals/regExpLiteral.cpp
   ir/expressions/literals/stringLiteral.cpp
   ir/expressions/literals/undefinedLiteral.cpp
   ir/expressions/memberExpression.cpp
-  ir/expressions/newExpression.cpp
   ir/expressions/objectExpression.cpp
   ir/expressions/omittedExpression.cpp
   ir/expressions/sequenceExpression.cpp
   ir/expressions/superExpression.cpp
-  ir/expressions/taggedTemplateExpression.cpp
   ir/expressions/templateLiteral.cpp
   ir/expressions/thisExpression.cpp
   ir/expressions/typeofExpression.cpp
@@ -449,14 +442,12 @@ set(ES2PANDA_LIB_SRC
   ir/statement.cpp
   ir/statements/annotationDeclaration.cpp
   ir/statements/annotationUsage.cpp
-  ir/statements/assertStatement.cpp
   ir/statements/blockStatement.cpp
   ir/statements/breakStatement.cpp
   ir/statements/classDeclaration.cpp
   ir/ets/etsStructDeclaration.cpp
   ir/ets/etsReExportDeclaration.cpp
   ir/statements/continueStatement.cpp
-  ir/statements/debuggerStatement.cpp
   ir/statements/doWhileStatement.cpp
   ir/statements/emptyStatement.cpp
   ir/statements/expressionStatement.cpp
@@ -475,8 +466,6 @@ set(ES2PANDA_LIB_SRC
   ir/statements/variableDeclaration.cpp
   ir/statements/variableDeclarator.cpp
   ir/statements/whileStatement.cpp
-  ir/as/namedType.cpp
-  ir/as/prefixAssertionExpression.cpp
   ir/ets/etsClassLiteral.cpp
   ir/ets/etsDestructuring.cpp
   ir/ets/etsIntrinsicNode.cpp
@@ -499,56 +488,28 @@ set(ES2PANDA_LIB_SRC
   ir/ets/etsTypeReference.cpp
   ir/ets/etsTypeReferencePart.cpp
   ir/ets/etsUnionType.cpp
-  ir/ts/tsAnyKeyword.cpp
   ir/ts/tsArrayType.cpp
   ir/ts/tsAsExpression.cpp
-  ir/ts/tsBigintKeyword.cpp
-  ir/ts/tsBooleanKeyword.cpp
   ir/ts/tsClassImplements.cpp
-  ir/ts/tsConditionalType.cpp
   ir/ts/tsConstructorType.cpp
   ir/ts/tsEnumDeclaration.cpp
   ir/ts/tsEnumMember.cpp
-  ir/ts/tsExternalModuleReference.cpp
   ir/ts/tsFunctionType.cpp
   ir/ts/tsImportEqualsDeclaration.cpp
-  ir/ts/tsImportType.cpp
-  ir/ts/tsIndexedAccessType.cpp
-  ir/ts/tsInferType.cpp
   ir/ts/tsInterfaceBody.cpp
   ir/ts/tsInterfaceDeclaration.cpp
   ir/ts/tsInterfaceHeritage.cpp
-  ir/ts/tsIntersectionType.cpp
-  ir/ts/tsLiteralType.cpp
-  ir/ts/tsMappedType.cpp
   ir/ts/tsModuleBlock.cpp
   ir/ts/tsModuleDeclaration.cpp
-  ir/ts/tsNamedTupleMember.cpp
-  ir/ts/tsNeverKeyword.cpp
   ir/ts/tsNonNullExpression.cpp
-  ir/ts/tsNullKeyword.cpp
-  ir/ts/tsNumberKeyword.cpp
-  ir/ts/tsObjectKeyword.cpp
   ir/ts/tsParameterProperty.cpp
-  ir/ts/tsParenthesizedType.cpp
   ir/ts/tsQualifiedName.cpp
-  ir/ts/tsStringKeyword.cpp
   ir/ts/tsThisType.cpp
-  ir/ts/tsTupleType.cpp
   ir/ts/tsTypeAliasDeclaration.cpp
   ir/ts/tsTypeAssertion.cpp
-  ir/ts/tsTypeLiteral.cpp
-  ir/ts/tsTypeOperator.cpp
   ir/ts/tsTypeParameter.cpp
   ir/ts/tsTypeParameterDeclaration.cpp
   ir/ts/tsTypeParameterInstantiation.cpp
-  ir/ts/tsTypePredicate.cpp
-  ir/ts/tsTypeQuery.cpp
-  ir/ts/tsTypeReference.cpp
-  ir/ts/tsUndefinedKeyword.cpp
-  ir/ts/tsUnionType.cpp
-  ir/ts/tsUnknownKeyword.cpp
-  ir/ts/tsVoidKeyword.cpp
   lexer/keywords.cpp
   lexer/keywordsUtil.cpp
   lexer/lexer.cpp
