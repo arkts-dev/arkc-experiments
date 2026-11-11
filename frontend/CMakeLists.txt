@@ -267,11 +267,8 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/invariants/variableHasScope.cpp
   ast_verifier/invariants/variableNameIdentifierNameSame.cpp
   es2panda.cpp
-  varbinder/ASBinder.cpp
-  varbinder/TSBinder.cpp
   varbinder/TypedBinder.cpp
   varbinder/ETSBinder.cpp
-  varbinder/JSBinder.cpp
   varbinder/varbinder.cpp
   varbinder/declaration.cpp
   varbinder/recordTable.cpp
@@ -571,12 +568,10 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsUnionType.cpp
   ir/ts/tsUnknownKeyword.cpp
   ir/ts/tsVoidKeyword.cpp
-  lexer/ASLexer.cpp
   lexer/keywords.cpp
   lexer/keywordsUtil.cpp
   lexer/lexer.cpp
   lexer/ETSLexer.cpp
-  lexer/TSLexer.cpp
   lexer/regexp/regexp.cpp
   lexer/token/number.cpp
   lexer/token/sourceLocation.cpp
@@ -584,9 +579,6 @@ set(ES2PANDA_LIB_SRC
   parser/context/classPrivateContext.cpp
   parser/context/parserContext.cpp
   parser/expressionParser.cpp
-  parser/expressionTSParser.cpp
-  parser/ASparser.cpp
-  parser/JSparser.cpp
   parser/JsdocHelper.cpp
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp
@@ -599,14 +591,11 @@ set(ES2PANDA_LIB_SRC
   parser/ETSparserStatements.cpp
   parser/ETSparserTypes.cpp
   parser/ETSNolintParser.cpp
-  parser/TSparser.cpp
-  parser/ThrowingTypedParser.cpp
   parser/TypedParser.cpp
   parser/program/entityNameVisitor.cpp
   parser/program/ImportCache.cpp
   parser/program/program.cpp
   parser/statementParser.cpp
-  parser/statementTSParser.cpp
   public/public.cpp
   checker/checker.cpp
   checker/checkerContext.cpp

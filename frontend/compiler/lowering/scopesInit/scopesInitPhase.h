@@ -238,36 +238,6 @@ public:
     void VisitClassDefinition(ir::ClassDefinition *classDef) override;
 };
 
-class InitScopesPhaseJs : public ScopesInitPhase {
-public:
-    InitScopesPhaseJs() = default;
-    NO_COPY_SEMANTIC(InitScopesPhaseJs);
-    NO_MOVE_SEMANTIC(InitScopesPhaseJs);
-
-    ~InitScopesPhaseJs() override = default;
-};
-
-class InitScopesPhaseTs : public ScopeInitTyped {
-protected:
-    bool AllowInterfaceRedeclaration() override
-    {
-        return true;
-    }
-
-    void VisitTSMappedType([[maybe_unused]] ir::TSMappedType *mapped) override {}
-    void VisitTSInferType([[maybe_unused]] ir::TSInferType *infer) override {}
-    void VisitExportDefaultDeclaration(ir::ExportDefaultDeclaration *exportDecl) override;
-    void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
-    void VisitImportDeclaration(ir::ImportDeclaration *importDeclaration) override;
-    void VisitTSFunctionType(ir::TSFunctionType *constrType) override;
-    void VisitTSConstructorType(ir::TSConstructorType *constrT) override;
-    void VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowFExpr) override;
-    void VisitTSSignatureDeclaration(ir::TSSignatureDeclaration *signDecl) override;
-    void VisitTSMethodSignature(ir::TSMethodSignature *methodSign) override;
-
-    void CreateFuncDecl(ir::ScriptFunction *func) override;
-};
-
 class InitScopesPhaseETS : public ScopeInitTyped {
 public:
     InitScopesPhaseETS() = default;
@@ -390,17 +360,6 @@ private:
     void FilterOverloads(ArenaVector<ir::AstNode *> &props);
 };
 
-class InitScopesPhaseAS : public ScopesInitPhase {
-public:
-    NO_COPY_SEMANTIC(InitScopesPhaseAS);
-    NO_MOVE_SEMANTIC(InitScopesPhaseAS);
-    InitScopesPhaseAS() = default;
-    ~InitScopesPhaseAS() override = default;
-
-private:
-    void VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr) override;
-    void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
-};
 }  // namespace ark::es2panda::compiler
 
 #endif

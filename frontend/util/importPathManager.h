@@ -341,7 +341,6 @@ public:
     }
 
 private:
-    template <typename VarBinderT, Language::Id LANG_ID>
     void SetupGlobalProgram(public_lib::Context *ctx);
 
     struct ResolvedPathRes {

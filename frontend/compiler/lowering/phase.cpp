@@ -94,12 +94,6 @@
 
 namespace ark::es2panda::compiler {
 
-// NOLINTBEGIN(fuchsia-statically-constructed-objects)
-static CheckerPhase g_checkerPhase;
-static InitScopesPhaseAS g_initScopesPhaseAs;
-static InitScopesPhaseTs g_initScopesPhaseTs;
-static InitScopesPhaseJs g_initScopesPhaseJs;
-// NOLINTEND(fuchsia-statically-constructed-objects)
 const static inline char *g_pluginsAfterParse = "plugins-after-parse";
 const static inline char *g_pluginsAfterBind = "plugins-after-bind";
 const static inline char *g_pluginsAfterCheck = "plugins-after-check";
@@ -204,30 +198,6 @@ void DestoryETSPhaseList(std::vector<Phase *> &list)
     }
 }
 
-std::vector<Phase *> GetASPhaseList()
-{
-    return {
-        &g_initScopesPhaseAs,
-        &g_checkerPhase,
-    };
-}
-
-std::vector<Phase *> GetTSPhaseList()
-{
-    return {
-        &g_initScopesPhaseTs,
-        &g_checkerPhase,
-    };
-}
-
-std::vector<Phase *> GetJSPhaseList()
-{
-    return {
-        &g_initScopesPhaseJs,
-        &g_checkerPhase,
-    };
-}
-
 thread_local PhaseManager *g_phaseManager {nullptr};
 
 PhaseManager *GetPhaseManager()
@@ -293,13 +263,9 @@ void PhaseManager::InitializePhases()
             phases_ = GetETSPhaseList();
             break;
         case ScriptExtension::AS:
-            phases_ = GetASPhaseList();
-            break;
         case ScriptExtension::TS:
-            phases_ = GetTSPhaseList();
-            break;
         case ScriptExtension::JS:
-            phases_ = GetJSPhaseList();
+            // Retired language profiles have no phases.
             break;
         default:
             ES2PANDA_UNREACHABLE();

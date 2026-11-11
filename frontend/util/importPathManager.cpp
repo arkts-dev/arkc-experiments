@@ -34,9 +34,6 @@
 #include "util/es2pandaMacros.h"
 #include "util/path.h"
 #include "varbinder/ETSBinder.h"
-#include "varbinder/TSBinder.h"
-#include "varbinder/ASBinder.h"
-#include "varbinder/JSBinder.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -300,7 +297,6 @@ std::string GetRealPath(const std::string &path)
     return ark::os::GetAbsolutePath(path);
 }
 
-template <typename VarBinderT, Language::Id LANG_ID>
 void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
 {
     ES2PANDA_ASSERT(Context()->config->options->GetCompilationMode() != CompilationMode::GEN_STD_LIB);
@@ -312,18 +308,11 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
         normalizedPathForGlobalProg = ark::os::NormalizePath(std::string(ctx->sourceFile->filePath));
     }
 
-    if constexpr (LANG_ID == Language::Id::ETS) {
-        util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
-        importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
-        ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE, VarBinderT>(importInfo);
-        AddOutputMatching(normalizedPathForGlobalProg, FormAbcFilePath(ctx->parserProgram->GetImportInfo()));
-    } else {
-        util::ImportInfo importInfo {};
-        importInfo.moduleName_ = normalizedPathForGlobalProg;
-        importInfo.lang_ = LANG_ID;
-        importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
-        ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE, VarBinderT>(importInfo);
-    }
+    util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
+    importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
+    ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE, varbinder::ETSBinder>(importInfo);
+    AddOutputMatching(normalizedPathForGlobalProg, FormAbcFilePath(ctx->parserProgram->GetImportInfo()));
+
     // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
     if (Context()->config->options->IsEtsUnnamed()) {
         ctx->parserProgram->SetPackageInfo("", util::ModuleKind::MODULE);
@@ -344,14 +333,8 @@ void ImportPathManager::SetupGlobalProgram()
         return;
     }
     switch (Context()->config->options->GetExtension()) {
-        case ScriptExtension::TS:
-            return SetupGlobalProgram<varbinder::TSBinder, Language::Id::TS>(Context());
-        case ScriptExtension::AS:
-            return SetupGlobalProgram<varbinder::ASBinder, Language::Id::AS>(Context());
         case ScriptExtension::ETS:
-            return SetupGlobalProgram<varbinder::ETSBinder, Language::Id::ETS>(Context());
-        case ScriptExtension::JS:
-            return SetupGlobalProgram<varbinder::JSBinder, Language::Id::JS>(Context());
+            return SetupGlobalProgram(Context());
         default:
             ES2PANDA_UNREACHABLE();
     }

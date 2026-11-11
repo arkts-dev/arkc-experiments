@@ -750,95 +750,6 @@ void ScopeInitTyped::VisitClassDefinition(ir::ClassDefinition *classDef)
     IterateNoTParams(classDef);
 }
 
-void InitScopesPhaseTs::VisitExportDefaultDeclaration(ir::ExportDefaultDeclaration *exportDecl)
-{
-    ExportDeclarationContext exportDeclCtx(VarBinder());
-    Iterate(exportDecl);
-}
-
-void InitScopesPhaseTs::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
-{
-    ExportDeclarationContext exportDeclCtx(VarBinder());
-    Iterate(exportDecl);
-}
-
-void InitScopesPhaseTs::VisitImportDeclaration(ir::ImportDeclaration *importDeclaration)
-{
-    ImportDeclarationContext importCtx(VarBinder());
-    Iterate(importDeclaration);
-}
-
-void InitScopesPhaseTs::VisitTSFunctionType(ir::TSFunctionType *constrType)
-{
-    auto lexicalScope =
-        (constrType->Scope() == nullptr)
-            ? HandleFunctionSig(constrType->TypeParams(), constrType->Params(), constrType->ReturnType())
-            : constrType->Scope();
-    BindScopeNode(lexicalScope, constrType);
-}
-
-void InitScopesPhaseTs::CreateFuncDecl(ir::ScriptFunction *func)
-{
-    const auto identNode = func->Id();
-    const auto startLoc = identNode->Start();
-    const auto &bindings = VarBinder()->GetScope()->Bindings();
-    auto res = bindings.find(identNode->Name());
-    varbinder::FunctionDecl *decl {};
-
-    if (res == bindings.end()) {
-        decl = VarBinder()->AddDecl<varbinder::FunctionDecl>(startLoc, Allocator(), identNode->Name(), func);
-    } else {
-        varbinder::Decl *currentDecl = res->second->Declaration();
-
-        auto &existing = currentDecl->AsFunctionDecl()->Decls();
-        if (std::find(existing.begin(), existing.end(), func) != existing.end()) {
-            return;
-        }
-
-        if (!currentDecl->IsFunctionDecl() ||
-            !currentDecl->AsFunctionDecl()->Node()->AsScriptFunction()->IsOverload()) {
-            VarBinder()->ThrowRedeclaration(startLoc, currentDecl->Name(), currentDecl->Type());
-            return;
-        }
-        decl = currentDecl->AsFunctionDecl();
-    }
-
-    ES2PANDA_ASSERT(decl != nullptr);
-    decl->Add(func);
-}
-
-void InitScopesPhaseTs::VisitTSConstructorType(ir::TSConstructorType *constrT)
-{
-    auto funcParamScope = (constrT->Scope() == nullptr)
-                              ? HandleFunctionSig(constrT->TypeParams(), constrT->Params(), constrT->ReturnType())
-                              : constrT->Scope();
-    BindScopeNode(funcParamScope, constrT);
-}
-
-void InitScopesPhaseTs::VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowFExpr)
-{
-    auto typeParamsCtx =
-        LexicalScopeCreateOrEnter<varbinder::LocalScope>(VarBinder(), arrowFExpr->Function()->TypeParams());
-    Iterate(arrowFExpr);
-}
-
-void InitScopesPhaseTs::VisitTSSignatureDeclaration(ir::TSSignatureDeclaration *signDecl)
-{
-    auto funcParamScope = (signDecl->Scope() == nullptr) ? HandleFunctionSig(signDecl->TypeParams(), signDecl->Params(),
-                                                                             signDecl->ReturnTypeAnnotation())
-                                                         : signDecl->Scope();
-    BindScopeNode(funcParamScope, signDecl);
-}
-
-void InitScopesPhaseTs::VisitTSMethodSignature(ir::TSMethodSignature *methodSign)
-{
-    auto funcParamScope =
-        (methodSign->Scope() == nullptr)
-            ? HandleFunctionSig(methodSign->TypeParams(), methodSign->Params(), methodSign->ReturnTypeAnnotation())
-            : methodSign->Scope();
-    BindScopeNode(funcParamScope, methodSign);
-}
-
 static auto *DeduceContainingProgramForRunExternalNode(ir::AstNode *node, varbinder::VarBinder *varbinder)
 {
     const auto *program = varbinder->Program();
@@ -1574,17 +1485,6 @@ void InitScopesPhaseETS::AddGlobalDeclaration(ir::AstNode *node)
             ident->Variable()->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
         }
     }
-}
-
-void InitScopesPhaseAS::VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr)
-{
-    Iterate(arrowExpr);
-}
-
-void InitScopesPhaseAS::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
-{
-    ExportDeclarationContext exportDeclCtx(VarBinder());
-    Iterate(exportDecl);
 }
 
 }  // namespace ark::es2panda::compiler
