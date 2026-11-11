@@ -2094,7 +2094,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::ETSChecker *checker, 
     }
 }
 
-static void TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Type *preferredType, ETSChecker *checker)
+static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Type *preferredType, ETSChecker *checker)
 {
     ES2PANDA_ASSERT(preferredType->IsETSUnionType() || preferredType->IsETSArrowType());
 
@@ -2104,8 +2104,9 @@ static void TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
             checker->TryInferTypeForLambdaTypeAlias(expr, preferredType->AsETSFunctionType());
             checker->BuildFunctionSignature(expr->Function(), false);
             CheckArrowFunctionAfterSignatureBuild(checker, expr);
+            return true;
         }
-        return;
+        return false;
     }
 
     ES2PANDA_ASSERT(preferredType->IsETSUnionType());
@@ -2118,13 +2119,14 @@ static void TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         checker->BuildFunctionSignature(expr->Function(), false);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         if (specificTypeMatchCtx.ValidMatchStatus()) {
-            return;
+            return true;
         }
         expr->CleanCheckInformation();
     }
 
     // Note: no matching preferred type, but the signature still need to be created.
     checker->BuildFunctionSignature(expr->Function(), false);
+    return false;
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
@@ -2166,9 +2168,10 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
     checker->AddStatus(checker::CheckerStatus::IN_LAMBDA);
     checker->Context().SetContainingLambda(expr);
 
+    bool bodyChecked = false;
     if (expr->PreferredType() != nullptr &&
         (expr->PreferredType()->IsETSArrowType() || expr->PreferredType()->IsETSUnionType())) {
-        TryInferPreferredType(expr, expr->PreferredType(), checker);
+        bodyChecked = TryInferPreferredType(expr, expr->PreferredType(), checker);
     } else {
         checker->BuildFunctionSignature(expr->Function(), false);
     }
@@ -2177,7 +2180,9 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
         return checker->InvalidateType(expr);
     }
 
-    CheckArrowFunctionAfterSignatureBuild(checker, expr);
+    if (!bodyChecked) {
+        CheckArrowFunctionAfterSignatureBuild(checker, expr);
+    }
     CheckAsyncFunctionReturnType(checker, expr->Function());
     auto *funcType = checker->CreateETSArrowType(expr->Function()->Signature());
     checker->Context().SetContainingSignature(nullptr);
