@@ -127,4 +127,43 @@ TEST_F(GlobalObjectTypeTest, ArrayAssemblyWithoutActivePhase)
     EXPECT_EQ(assembly.str(), "i32[]");
 }
 
+TEST_F(GlobalObjectTypeTest, TypeStorageOutlivesCheckingOperation)
+{
+    checker::GlobalTypeContext types(Allocator());
+    checker::ArrayType *array = nullptr;
+    {
+        util::DiagnosticEngine diagnostics;
+        checker::Checker operation(types, diagnostics);
+        auto *element = operation.GlobalIntType();
+        auto [created, inserted] = types.InternArray(element, true, element);
+        ASSERT_TRUE(inserted);
+        array = created;
+    }
+    auto *element = types.GlobalTypes()->GlobalIntType();
+    auto [reused, inserted] = types.InternArray(element, true, element);
+    EXPECT_FALSE(inserted);
+    EXPECT_EQ(reused, array);
+    std::stringstream assembly;
+    array->ToAssemblerTypeWithRank(assembly);
+    EXPECT_EQ(assembly.str(), "i32[]");
+}
+
+TEST_F(GlobalObjectTypeTest, TypeViewsKeepIndependentInterners)
+{
+    public_lib::Context compilation;
+    compilation.allocator = Allocator();
+    auto &first = compilation.CreateTypeContext();
+    auto &second = compilation.CreateTypeContext();
+    auto *element = first.GlobalTypes()->GlobalIntType();
+    auto [firstArray, firstInserted] = first.InternArray(element, true, element);
+    auto [secondArray, secondInserted] = second.InternArray(element, true, element);
+    EXPECT_TRUE(firstInserted);
+    EXPECT_TRUE(secondInserted);
+    EXPECT_NE(firstArray, secondArray);
+    first.ClearArrayInterning();
+    auto [stillSecond, inserted] = second.InternArray(element, true, element);
+    EXPECT_FALSE(inserted);
+    EXPECT_EQ(stillSecond, secondArray);
+}
+
 }  // namespace ark::es2panda

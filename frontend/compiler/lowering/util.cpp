@@ -509,7 +509,7 @@ static void RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
         return;
     }
 
-    auto newChecker = ctx->allocator->New<checker::Checker>(ctx->allocator, *ctx->diagnosticEngine);
+    auto newChecker = ctx->allocator->New<checker::Checker>(ctx->CreateTypeContext(), *ctx->diagnosticEngine);
     auto analyzer = ctx->allocator->New<checker::SemanticAnalyzer>(newChecker);
 
     RestoreGlobalTypesHolder(newChecker, program);

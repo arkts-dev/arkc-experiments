@@ -18,6 +18,7 @@
 
 #include "checker/verifiedType.h"
 #include "checker/checkerContext.h"
+#include "checker/typeContext.h"
 
 #include "checker/types/globalTypesHolder.h"
 #include "util/diagnosticEngine.h"
@@ -85,15 +86,6 @@ struct Accessor final {
     bool isExternal {false};
 };
 
-struct PairHash final {
-    size_t operator()(const std::pair<Type *, bool> &p) const
-    {
-        size_t hash1 = std::hash<Type *> {}(p.first);
-        size_t hash2 = std::hash<bool> {}(p.second);
-        return hash1 ^ (hash2 << 1ULL);
-    }
-};
-
 template <typename T>
 std::vector<T> ArenaVectorToStdVector(ArenaVector<T> const &av)
 {
@@ -112,7 +104,6 @@ ArenaVector<T> StdVectorToArenaVector(std::vector<T> const &av, ArenaAllocator *
 
 using ComputedAbstracts =
     std::unordered_map<ObjectType *, std::pair<std::vector<FunctionType *>, std::unordered_set<ObjectType *>>>;
-using ArrayMap = std::unordered_map<std::pair<Type *, bool>, ArrayType *, PairHash>;
 using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
 template <typename T>
 using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
@@ -133,6 +124,7 @@ bool IsSignatureAccessible(Signature *sig, ObjectType *containingClass, TypeRela
 class Checker final {
 public:
     explicit Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine);
+    Checker(GlobalTypeContext &types, util::DiagnosticEngine &diagnosticEngine);
     ~Checker() = default;
 
     NO_COPY_SEMANTIC(Checker);
@@ -175,17 +167,17 @@ public:
 
     void InitGlobalTypes()
     {
-        globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
+        types_.ResetGlobalTypes();
     }
 
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
     {
-        return globalTypes_;
+        return types_.GlobalTypes();
     }
 
     void SetGlobalTypesHolder(GlobalTypesHolder *globalTypes)
     {
-        globalTypes_ = globalTypes;
+        types_.AdoptGlobalTypes(globalTypes);
     }
 
     [[nodiscard]] RelationHolder &IdenticalResults() noexcept
@@ -286,9 +278,11 @@ private:
     }
 
 private:
+    // Standalone consumers may own a view; the compiler driver supplies its own.
+    std::unique_ptr<GlobalTypeContext> ownedTypes_;
+    GlobalTypeContext &types_;
     ArenaAllocator *allocator_;
     CheckerContext context_;
-    GlobalTypesHolder *globalTypes_ {nullptr};
     TypeRelation *relation_;
     SemanticAnalyzer *analyzer_ {};
     varbinder::Binder *varbinder_ {};
@@ -1109,7 +1103,6 @@ private:
 
     bool IsExceptionOrErrorType(checker::Type *type);
 
-    ArrayMap arrayTypes_;
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     ObjectInstantiationMap objectInstantiationMap_;
     TypeInstantiationCacheMap<FunctionType> functionTypeInstantiationMap_;

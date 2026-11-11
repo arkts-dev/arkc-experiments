@@ -64,6 +64,7 @@ struct Context final {
         return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
+    checker::GlobalTypeContext &CreateTypeContext();
     int32_t CurrentGeneration() const;
     checker::Checker *GetChecker() const;
 
@@ -128,6 +129,7 @@ struct Context final {
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
+    std::vector<std::unique_ptr<checker::GlobalTypeContext>> typeContexts_;
     std::vector<checker::Checker *> checkers_;
     std::vector<checker::SemanticAnalyzer *> analyzers_;
 };

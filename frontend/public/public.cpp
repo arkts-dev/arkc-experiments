@@ -18,6 +18,12 @@
 
 namespace ark::es2panda::public_lib {
 
+checker::GlobalTypeContext &Context::CreateTypeContext()
+{
+    typeContexts_.push_back(std::make_unique<checker::GlobalTypeContext>(allocator));
+    return *typeContexts_.back();
+}
+
 int32_t Context::CurrentGeneration() const
 {
     ES2PANDA_ASSERT(phaseManager != nullptr && phaseManager->IsInitialized());

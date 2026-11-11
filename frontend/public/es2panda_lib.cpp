@@ -258,7 +258,7 @@ static void InitializeContext(Context *res)
 
     res->parser = new parser::Parser(res, parser::ParserStatus::NO_OPTS);
 
-    res->PushChecker(res->allocator->New<checker::Checker>(res->allocator, *res->diagnosticEngine));
+    res->PushChecker(res->allocator->New<checker::Checker>(res->CreateTypeContext(), *res->diagnosticEngine));
     res->PushAnalyzer(res->allocator->New<checker::SemanticAnalyzer>(res->GetChecker()));
     res->GetChecker()->SetAnalyzer(res->GetAnalyzer());
 

@@ -24,10 +24,17 @@
 
 namespace ark::es2panda::checker {
 Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine)
-    : allocator_(allocator), context_(this, CheckerStatus::NO_OPTS), diagnosticEngine_(diagnosticEngine)
+    : ownedTypes_(std::make_unique<GlobalTypeContext>(allocator)), types_(*ownedTypes_),
+      allocator_(allocator), context_(this, CheckerStatus::NO_OPTS), diagnosticEngine_(diagnosticEngine)
 {
     relation_ = Allocator()->New<TypeRelation>(this);
-    globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
+}
+
+Checker::Checker(GlobalTypeContext &types, util::DiagnosticEngine &diagnosticEngine)
+    : types_(types), allocator_(types.Allocator()), context_(this, CheckerStatus::NO_OPTS),
+      diagnosticEngine_(diagnosticEngine)
+{
+    relation_ = Allocator()->New<TypeRelation>(this);
 }
 
 void Checker::Initialize(varbinder::Binder *varbinder)
@@ -286,7 +293,7 @@ namespace ark::es2panda::checker {
 void Checker::CleanUp()
 {
     if (!program_->IsASTLowered()) {
-        globalTypes_ = allocator_->New<GlobalTypesHolder>(allocator_);
+        types_.ResetGlobalTypes();
     }
     context_ = CheckerContext(this, CheckerStatus::NO_OPTS);
     relation_ = allocator_->New<TypeRelation>(this);
@@ -299,7 +306,7 @@ void Checker::CleanUp()
     for (auto &typeCache : cachedUtilityTypes_) {
         typeCache.clear();
     }
-    arrayTypes_.clear();
+    types_.ClearArrayInterning();
     pendingConstraintCheckRecords_.clear();
     constraintCheckScopesCount_ = 0;
     globalArraySignatures_.clear();

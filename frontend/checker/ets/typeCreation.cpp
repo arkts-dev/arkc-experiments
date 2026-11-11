@@ -126,18 +126,9 @@ ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 
 ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray)
 {
-    auto res = arrayTypes_.find({elementType, isValueArray});
-    if (res != arrayTypes_.end()) {
-        return res->second;
-    }
-
-    auto *arrayType = Allocator()->New<ArrayType>(elementType, isValueArray,
-                                                  isValueArray ? MaybeUnboxType(elementType) : elementType);
-
-    ES2PANDA_ASSERT(arrayType != nullptr);
-
-    auto it = arrayTypes_.insert({{elementType, isValueArray}, arrayType});
-    if (it.second) {
+    auto [arrayType, inserted] = types_.InternArray(
+        elementType, isValueArray, isValueArray ? MaybeUnboxType(elementType) : elementType);
+    if (inserted) {
         CreateBuiltinArraySignature(arrayType, arrayType->Rank());
     }
 
