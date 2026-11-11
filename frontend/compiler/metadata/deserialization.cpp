@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// This phase reconstructs declarations imported from binary module metadata.
+
 #include "deserialization.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"

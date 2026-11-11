@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// Invalid-node handlers complete the compiler interface for nodes rejected before emission.
+
 #include "ETSCompiler.h"
 
 namespace ark::es2panda::compiler {

@@ -15,6 +15,7 @@ if (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER)
     return()
 endif()
 
+# Some fixtures use deprecated package syntax or omit exported return types.
 add_custom_target(declgen-ets-test)
 
 set(ETS_TESTS
