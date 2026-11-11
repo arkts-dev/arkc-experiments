@@ -4442,7 +4442,6 @@ checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
         elemType = st->CheckIteratorMethod(checker);
     } else if (exprType->IsETSTupleType()) {
         elemType = checker->GlobalETSAnyType();
-        st->Right()->SetTsType(exprType->AsETSTupleType()->GetWrapperType());
     }
 
     if (elemType == checker->GlobalTypeError()) {

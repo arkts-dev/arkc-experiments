@@ -122,7 +122,7 @@ ETSResizableArrayType *ETSChecker::CreateETSResizableArrayType(Type *element)
     auto substitution = Substitution {};
     ES2PANDA_ASSERT(!element->IsETSPrimitiveType());
     EmplaceSubstituted(&substitution, arrayType->TypeArguments()[0]->AsETSTypeParameter()->GetOriginal(), element);
-    return arrayType->Substitute(Relation(), &substitution);
+    return arrayType->Substitute(Relation(), &substitution)->AsETSResizableArrayType();
 }
 
 ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isValueArray)

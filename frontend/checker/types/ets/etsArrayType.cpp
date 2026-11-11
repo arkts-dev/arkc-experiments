@@ -78,8 +78,10 @@ uint32_t ETSArrayType::Rank() const
 
 void ETSArrayType::Identical(TypeRelation *relation, Type *other)
 {
+    relation->Result(false);
     if (other->IsETSArrayType()) {
-        if (IsValueArray() != other->AsETSArrayType()->IsValueArray()) {
+        if (IsValueArray() != other->AsETSArrayType()->IsValueArray() ||
+            HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
             relation->Result(false);
             return;
         }
@@ -89,22 +91,7 @@ void ETSArrayType::Identical(TypeRelation *relation, Type *other)
 
 void ETSArrayType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    if (source->HasTypeFlag(TypeFlag::READONLY)) {
-        relation->Result(false);
-        return;
-    }
-    if (source->IsETSArrayType()) {
-        auto *sourceArray = source->AsETSArrayType();
-        if (IsValueArray() != sourceArray->IsValueArray()) {
-            relation->Result(false);
-            return;
-        }
-        if (IsValueArray()) {
-            relation->IsIdenticalTo(element_, sourceArray->ElementType());
-        } else {
-            relation->IsSupertypeOf(element_, sourceArray->ElementType());
-        }
-    }
+    IsSupertypeOf(relation, source);
 }
 
 void ETSArrayType::Cast(TypeRelation *const relation, Type *const target)
@@ -134,6 +121,10 @@ void ETSArrayType::Cast(TypeRelation *const relation, Type *const target)
 
 void ETSArrayType::IsSupertypeOf(TypeRelation *const relation, Type *source)
 {
+    relation->Result(false);
+    if (source->HasTypeFlag(TypeFlag::READONLY) && !HasTypeFlag(TypeFlag::READONLY)) {
+        return;
+    }
     if (source->IsETSArrayType()) {
         auto *sourceArray = source->AsETSArrayType();
         if (IsValueArray() != sourceArray->IsValueArray()) {
@@ -150,19 +141,32 @@ void ETSArrayType::IsSupertypeOf(TypeRelation *const relation, Type *source)
 
 void ETSArrayType::IsSubtypeOf(TypeRelation *const relation, Type *target)
 {
+    relation->Result(false);
     if (target->IsETSObjectType() && target->AsETSObjectType()->IsGlobalETSObjectType()) {
         relation->Result(true);
         return;
     }
 }
 
+static ETSArrayType *RebindArrayElement(ETSArrayType *source, Type *element, TypeRelation *relation)
+{
+    auto *checker = relation->GetChecker()->AsETSChecker();
+    auto *canonical = checker->CreateETSArrayType(element, source->IsValueArray());
+    if (canonical->TypeFlags() == source->TypeFlags()) {
+        return canonical;
+    }
+
+    // The factory interns by element and representation. Qualifying a copy must not mutate that entry.
+    auto *copy = checker->ProgramAllocator()->New<ETSArrayType>(element, source->IsValueArray());
+    copy->AddTypeFlag(source->TypeFlags());
+    return copy;
+}
+
 Type *ETSArrayType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     auto *elementType = element_->Instantiate(allocator, relation, globalTypes);
 
-    ETSArrayType *arrayType = relation->GetChecker()->AsETSChecker()->CreateETSArrayType(elementType, IsValueArray());
-    arrayType->typeFlags_ = typeFlags_;
-    return arrayType;
+    return RebindArrayElement(this, elementType, relation);
 }
 
 Type *ETSArrayType::Substitute(TypeRelation *relation, const Substitution *substitution)
@@ -178,9 +182,7 @@ Type *ETSArrayType::Substitute(TypeRelation *relation, const Substitution *subst
     }
 
     // NOTE(vpukhov): ValueArrays should not be generic
-    ETSArrayType *result = relation->GetChecker()->AsETSChecker()->CreateETSArrayType(resultElt, IsValueArray());
-    result->typeFlags_ = typeFlags_;
-    return result;
+    return RebindArrayElement(this, resultElt, relation);
 }
 
 void ETSArrayType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)

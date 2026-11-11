@@ -46,6 +46,7 @@
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "checker/ETSchecker.h"
+#include "checker/types/ets/etsTupleType.h"
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
@@ -111,6 +112,12 @@ checker::Type *FindInstantiatedTypeParamFromIterator(checker::ETSObjectType *ito
     return nullptr;
 }
 
+// Tuples keep their semantic type through checking. Only iterator lowering needs the wrapper view.
+static checker::Type const *IteratorObjectView(checker::Type const *type)
+{
+    return type != nullptr && type->IsETSTupleType() ? type->AsETSTupleType()->GetWrapperType() : type;
+}
+
 static checker::ETSObjectType *GetIteratorMethodReturnType(const checker::ETSObjectType *type)
 {
     auto *const itor = type->GetProperty(compiler::Signatures::ITERATOR_METHOD,
@@ -141,8 +148,8 @@ static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::ETSChecke
             continue;
         }
 
-        if (constituentType->IsETSObjectType()) {
-            auto *const methodReturnType = GetIteratorMethodReturnType(constituentType->AsETSObjectType());
+        if (auto *objectType = IteratorObjectView(constituentType); objectType->IsETSObjectType()) {
+            auto *const methodReturnType = GetIteratorMethodReturnType(objectType->AsETSObjectType());
             auto *const iterValueType = FindInstantiatedTypeParamFromIterator(methodReturnType);
             iteratorTypes.emplace_back(iterValueType);
         }
@@ -150,8 +157,9 @@ static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::ETSChecke
     return iteratorTypes;
 }
 
-static checker::Type *ResolveIteratorValueType(checker::ETSChecker *checker, checker::Type const *const exprType)
+static checker::Type *ResolveIteratorValueType(checker::ETSChecker *checker, checker::Type const *exprType)
 {
+    exprType = IteratorObjectView(exprType);
     if (exprType == nullptr) {
         return nullptr;
     }
@@ -276,7 +284,8 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
 
 bool ObjectIteratorLowering::PerformForProgram(parser::Program *program)
 {
-    auto hasIterator = [](checker::Type const *const exprType) -> bool {
+    auto hasIterator = [](checker::Type const *exprType) -> bool {
+        exprType = IteratorObjectView(exprType);
         return exprType != nullptr && (exprType->IsETSObjectType() || exprType->IsETSTypeParameter());
     };
 

@@ -16,6 +16,7 @@
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include <gtest/gtest.h>
 #include <algorithm>
+#include <array>
 
 #include "checker/ETSAnalyzer.h"
 #include "checker/ETSchecker.h"
@@ -33,6 +34,9 @@
 #include "varbinder/ETSBinder.h"
 #include "test/utils/panda_executable_path_getter.h"
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/ets/etsArrayType.h"
+#include "checker/types/ets/etsResizableArrayType.h"
+#include "checker/types/ets/etsTypeParameter.h"
 #include "test/unit/union_normalisation_test.h"
 
 using ark::es2panda::gtests::UnionNormalizationTest;
@@ -337,6 +341,115 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNever)
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsETSObjectType());
     ASSERT_EQ(normalizedType, checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+}
+
+TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
+{
+    InitializeChecker("array_element_truth.ets", "function main() {}");
+    auto *checker = Checker();
+    auto *array = Allocator()->New<checker::ETSResizableArrayType>(
+        Allocator(), "", std::make_tuple(nullptr, checker::ETSObjectFlags::CLASS | checker::ETSObjectFlags::BUILTIN_ARRAY,
+                                        checker->Relation()));
+    auto *firstElement = checker->GlobalIntBuiltinType();
+    auto *secondElement = checker->GlobalDoubleBuiltinType();
+    array->SetTypeArguments(ArenaVector<checker::Type *>({firstElement}, Allocator()->Adapter()));
+    auto const *constArray = array;
+    EXPECT_EQ(array->ElementType(), firstElement);
+    EXPECT_EQ(constArray->ElementType(), firstElement);
+
+    array->SetTypeArguments(ArenaVector<checker::Type *>({secondElement}, Allocator()->Adapter()));
+    EXPECT_EQ(array->ElementType(), secondElement);
+    EXPECT_EQ(constArray->ElementType(), secondElement);
+    checker::Type const *visited = nullptr;
+    array->Iterate([&visited](checker::Type const *type) { visited = type; });
+    EXPECT_EQ(visited, secondElement);
+
+    auto *generic = checker->GlobalBuiltinETSResizableArrayType()->AsETSResizableArrayType();
+    auto *parameter = generic->ElementType();
+    auto *ints = checker->CreateETSResizableArrayType(firstElement);
+    auto *doubles = checker->CreateETSResizableArrayType(secondElement);
+    EXPECT_EQ(generic->ElementType(), parameter);
+    EXPECT_EQ(ints->ElementType(), firstElement);
+    EXPECT_EQ(doubles->ElementType(), secondElement);
+    EXPECT_EQ(static_cast<checker::ETSResizableArrayType const *>(ints)->ElementType(), firstElement);
+}
+
+TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
+{
+    InitializeChecker("array_qualifier_laws.ets", "class Base {} class Middle extends Base {} class Leaf extends Middle {}");
+    auto *relation = Checker()->Relation();
+    auto *binder = Program()->VarBinder()->AsETSBinder();
+    std::array<checker::Type *, 3> elements {FindClassType(binder, "Leaf"), FindClassType(binder, "Middle"),
+                                           FindClassType(binder, "Base")};
+    for (auto *element : elements) {
+        ASSERT_NE(element, nullptr);
+    }
+
+    auto checkPair = [relation](checker::ETSArrayType *source, checker::ETSArrayType *target, bool expected) {
+        EXPECT_EQ(relation->IsSupertypeOf(target, source), expected);
+        EXPECT_EQ(relation->IsAssignableTo(source, target), expected);
+        relation->Result(false);
+        target->IsSupertypeOf(relation, source);
+        EXPECT_EQ(relation->IsTrue(), expected);
+        relation->Result(false);
+        target->AssignmentTarget(relation, source);
+        EXPECT_EQ(relation->IsTrue(), expected);
+    };
+
+    std::array<checker::ETSArrayType *, 6> fixed {};
+    std::array<checker::ETSArrayType *, 6> value {};
+    for (std::size_t i = 0; i < fixed.size(); ++i) {
+        fixed[i] = Allocator()->New<checker::ETSArrayType>(elements[i / 2U]);
+        value[i] = Allocator()->New<checker::ETSArrayType>(elements[i / 2U], true);
+        if (i % 2U != 0U) {
+            fixed[i]->AddTypeFlag(checker::TypeFlag::READONLY);
+            value[i]->AddTypeFlag(checker::TypeFlag::READONLY);
+        }
+    }
+    for (std::size_t source = 0; source < fixed.size(); ++source) {
+        for (std::size_t target = 0; target < fixed.size(); ++target) {
+            bool const qualifierAllows = source % 2U == 0U || target % 2U != 0U;
+            checkPair(fixed[source], fixed[target], source / 2U <= target / 2U && qualifierAllows);
+            checkPair(value[source], value[target], source / 2U == target / 2U && qualifierAllows);
+            checkPair(fixed[source], value[target], false);
+            checkPair(value[source], fixed[target], false);
+            EXPECT_EQ(relation->IsIdenticalTo(fixed[source], fixed[target]), source == target);
+            EXPECT_EQ(relation->IsIdenticalTo(value[source], value[target]), source == target);
+        }
+    }
+    // A mutable leaf array flows through readonly middle to readonly base without losing transitivity.
+    EXPECT_TRUE(relation->IsSupertypeOf(fixed[3], fixed[0]));
+    EXPECT_TRUE(relation->IsSupertypeOf(fixed[5], fixed[3]));
+    EXPECT_TRUE(relation->IsSupertypeOf(fixed[5], fixed[0]));
+    auto *sameLeaf = Allocator()->New<checker::ETSArrayType>(elements[0]);
+    EXPECT_TRUE(relation->IsIdenticalTo(fixed[0], sameLeaf));
+    checkPair(sameLeaf, fixed[0], true);
+}
+
+TEST_F(UnionNormalizationTest, ArrayCopiesDoNotQualifyInternedTypes)
+{
+    InitializeChecker("array_copy_qualifiers.ets", "function main() {}");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *parameter = checker->GlobalBuiltinETSResizableArrayType()->TypeArguments().front()->AsETSTypeParameter();
+    auto *element = checker->GlobalIntBuiltinType();
+    checker::Substitution substitution {{parameter->GetOriginal(), element}};
+    for (bool value : {false, true}) {
+        auto *canonical = checker->CreateETSArrayType(element, value);
+        auto *generic = Allocator()->New<checker::ETSArrayType>(parameter, value);
+        generic->AddTypeFlag(checker::TypeFlag::READONLY);
+        auto *substituted = generic->Substitute(relation, &substitution)->AsETSArrayType();
+        EXPECT_EQ(substituted->ElementType(), element);
+        EXPECT_TRUE(substituted->HasTypeFlag(checker::TypeFlag::READONLY));
+        EXPECT_FALSE(canonical->HasTypeFlag(checker::TypeFlag::READONLY));
+        EXPECT_NE(substituted, canonical);
+
+        auto *copy = substituted->Instantiate(Allocator(), relation, checker->GetGlobalTypesHolder())->AsETSArrayType();
+        EXPECT_TRUE(copy->HasTypeFlag(checker::TypeFlag::READONLY));
+        auto *canonicalCopy = checker->CreateETSArrayType(copy->ElementType(), value);
+        EXPECT_FALSE(canonicalCopy->HasTypeFlag(checker::TypeFlag::READONLY));
+        EXPECT_NE(copy, canonicalCopy);
+    }
 }
 
 }  // namespace ark::es2panda
