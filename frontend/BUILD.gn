@@ -71,6 +71,7 @@ libes2panda_sources = [
   "ast_verifier/invariants/variableHasScope.cpp",
   "ast_verifier/invariants/variableNameIdentifierNameSame.cpp",
   "checker/ETSAnalyzer.cpp",
+  "checker/ETSAnalyzerObjectExpression.cpp",
   "checker/ETSAnalyzerHelpers.cpp",
   "checker/ETSAnalyzerUnreachable.cpp",
   "checker/ETSchecker.cpp",

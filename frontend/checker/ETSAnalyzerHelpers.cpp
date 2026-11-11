@@ -37,10 +37,37 @@
 #include <algorithm>
 
 #include "ETSAnalyzerHelpers.h"
+#include "ir/statement.h"
 #include "checker/types/typeError.h"
 #include "util/diagnostic.h"
 
 namespace ark::es2panda::checker {
+
+// In assignment expression or object literal, we need the type of the setter instead of the type of the getter
+checker::Type *GetSetterType(varbinder::Variable *const var, ETSChecker *checker)
+{
+    if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
+        return nullptr;
+    }
+
+    if (var->TsType()->IsETSFunctionType()) {
+        auto *funcType = var->TsType()->AsETSFunctionType();
+        if (funcType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+            auto *setter = funcType->FindSetter();
+            ES2PANDA_ASSERT(setter != nullptr && setter->Params().size() == 1);
+            return setter->Params()[0]->TsType();
+        }
+    }
+
+    return nullptr;
+}
+
+checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st)
+{
+    ES2PANDA_ASSERT(st->IsStatement());
+    return nullptr;
+}
+
 
 static bool IsInterfaceObjLiteralAnnotation(ir::AnnotationUsage *annotation)
 {

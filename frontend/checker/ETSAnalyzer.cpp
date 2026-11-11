@@ -106,6 +106,7 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 #include "ETSAnalyzer.h"
+#include "ETSAnalyzerHelpers.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsObjectTypeConstants.h"
 #include "checker/types/ets/etsTupleType.h"
@@ -707,6 +708,8 @@ static Type *CheckUnreachableSignatureInFunctionType(
     return type;
 }
 
+static void CheckMethodModifiers(ETSChecker *checker, ir::MethodDefinition *node);
+
 checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -756,7 +759,7 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return node->TsType();
     }
 
-    this->CheckMethodModifiers(node);
+    CheckMethodModifiers(checker, node);
     CheckAsyncFunctionReturnType(checker, scriptFunc);
     DoBodyTypeChecking(checker, node, scriptFunc);
     CheckPredefinedMethodReturnType(checker, scriptFunc);
@@ -768,9 +771,8 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
     return CheckUnreachableSignatureInFunctionType(checker, type);
 }
 
-void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
+static void CheckMethodModifiers(ETSChecker *checker, ir::MethodDefinition *node)
 {
-    ETSChecker *checker = GetETSChecker();
     auto const notValidInAbstract = ir::ModifierFlags::NATIVE | ir::ModifierFlags::PRIVATE |
                                     ir::ModifierFlags::OVERRIDE | ir::ModifierFlags::FINAL | ir::ModifierFlags::STATIC;
 
@@ -2232,15 +2234,14 @@ static checker::Type *GetSmartType(ETSChecker *checker, ir::Identifier *ident, v
     return smartType;
 }
 
-checker::Type *ETSAnalyzer::GetSmartTypeForAssignment(ir::AssignmentExpression *const expr,
+static checker::Type *GetSmartTypeForAssignment(ETSChecker *checker, ir::AssignmentExpression *const expr,
                                                       checker::Type *const leftType, checker::Type *const rightType,
-                                                      ir::Expression *const relationNode) const
+                                                      ir::Expression *const relationNode)
 {
     if (leftType->IsTypeError()) {
         return rightType;
     }
 
-    ETSChecker *checker = GetETSChecker();
     if (const auto ctx =
             checker::AssignmentContext(checker->Relation(), relationNode, rightType, leftType, expr->Right()->Start(),
                                        {{diagnostic::INVALID_ASSIGNMNENT, {rightType, leftType}}});
@@ -2389,40 +2390,21 @@ static bool FitsNumericType(Type *ctype, const lexer::Number &number)
     return false;
 }
 
-// In assignment expression or object literal, we need the type of the setter instead of the type of the getter
-static checker::Type *GetSetterType(varbinder::Variable *const var, ETSChecker *checker)
-{
-    if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
-        return nullptr;
-    }
-
-    if (var->TsType()->IsETSFunctionType()) {
-        auto *funcType = var->TsType()->AsETSFunctionType();
-        if (funcType->HasTypeFlag(checker::TypeFlag::SETTER)) {
-            auto *setter = funcType->FindSetter();
-            ES2PANDA_ASSERT(setter != nullptr && setter->Params().size() == 1);
-            return setter->Params()[0]->TsType();
-        }
-    }
-
-    return nullptr;
-}
-
-// Helper to set the target of assignment expression
-bool ETSAnalyzer::SetAssignmentExpressionTarget(ir::AssignmentExpression *const expr, ETSChecker *checker) const
+// Resolve the target without giving a helper access to AssignmentExpression's private metadata.
+static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir::AssignmentExpression *const expr,
+                                                                            ETSChecker *checker)
 {
     if (expr->Left()->IsIdentifier()) {
-        expr->target_ = expr->Left()->AsIdentifier()->Variable();
-    } else if (expr->Left()->IsMemberExpression()) {
+        return std::make_optional(expr->Left()->AsIdentifier()->Variable());
+    }
+    if (expr->Left()->IsMemberExpression()) {
         if (!expr->IsIgnoreConstAssign() &&
             expr->Left()->AsMemberExpression()->Object()->TsType()->HasTypeFlag(TypeFlag::READONLY)) {
             checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, expr->Left()->Start());
         }
-        expr->target_ = expr->Left()->AsMemberExpression()->PropVar();
-    } else {
-        return false;
+        return std::make_optional(expr->Left()->AsMemberExpression()->PropVar());
     }
-    return true;
+    return std::nullopt;
 }
 
 static void IsAmbiguousUnionInit(checker::ETSUnionType *unionType, ir::Expression *initExpr, ETSChecker *checker)
@@ -2581,6 +2563,16 @@ checker::Type *CheckDestructuringExpression(ETSChecker *checker, ir::ETSDestruct
     return CheckETSArrayOrTupleTypeInDestructuring(checker, dstrNode, initializer);
 }
 
+struct AssignmentOperatorResult {
+    Type *sourceType;
+    ir::Expression *relationNode;
+    // Engaged for compound assignments, even when error recovery returns a null operation type.
+    std::optional<Type *> operationType;
+};
+
+static AssignmentOperatorResult CheckAssignmentExprOperatorType(ETSChecker *checker, ir::AssignmentExpression *expr,
+                                                                 Type *leftType);
+
 checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -2605,11 +2597,13 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         return expr->TsType();
     }
 
-    if (!SetAssignmentExpressionTarget(expr, checker)) {
+    auto const target = ResolveAssignmentExpressionTarget(expr, checker);
+    if (!target.has_value()) {
         checker->LogError(diagnostic::ASSIGNMENT_INVALID_LHS, {}, expr->Left()->Start());
         expr->SetTsType(checker->GlobalTypeError());
         return expr->TsType();
     }
+    expr->target_ = *target;
 
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
         checker->ValidateUnaryOperatorOperand(expr->target_, expr);
@@ -2622,7 +2616,10 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         expr->Left()->SetTsType(leftType);
     }
 
-    auto [rightType, relationNode] = CheckAssignmentExprOperatorType(expr, leftType);
+    auto [rightType, relationNode, operationType] = CheckAssignmentExprOperatorType(checker, expr, leftType);
+    if (operationType.has_value()) {
+        expr->operationType_ = *operationType;
+    }
     if (rightType->IsTypeError()) {
         return expr->SetTsType(leftType);
     }
@@ -2631,7 +2628,7 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         IsAmbiguousUnionInit(leftType->AsETSUnionType(), expr->Right(), checker);
     }
 
-    return expr->SetTsType(GetSmartTypeForAssignment(expr, leftType, rightType, relationNode));
+    return expr->SetTsType(GetSmartTypeForAssignment(checker, expr, leftType, rightType, relationNode));
 }
 
 static bool IsLoweredGlobalImmediateInitAssignment(ir::AssignmentExpression const *expr)
@@ -2727,12 +2724,10 @@ static checker::Type *HandleSubstitution(ETSChecker *checker, ir::AssignmentExpr
     return expr->Right()->Check(checker);
 }
 
-std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorType(ir::AssignmentExpression *expr,
-                                                                                  Type *const leftType) const
+static AssignmentOperatorResult CheckAssignmentExprOperatorType(ETSChecker *checker, ir::AssignmentExpression *expr,
+                                                                 Type *leftType)
 {
-    ETSChecker *checker = GetETSChecker();
-    checker::Type *sourceType {};
-    ir::Expression *relationNode = expr->Right();
+    auto *const relationNode = expr->Right();
     switch (expr->OperatorType()) {
         case lexer::TokenType::PUNCTUATOR_MULTIPLY_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
@@ -2746,23 +2741,18 @@ std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorTyp
         case lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
-            std::tie(std::ignore, expr->operationType_) = checker->CheckBinaryOperator(
-                expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start(), true);
-            sourceType = leftType;
-            relationNode = expr;
-            break;
+            auto *operationType = std::get<1>(checker->CheckBinaryOperator(
+                expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start(), true));
+            return {leftType, expr, operationType};
         }
         case lexer::TokenType::PUNCTUATOR_SUBSTITUTION: {
-            sourceType = HandleSubstitution(checker, expr, leftType);
-            break;
+            return {HandleSubstitution(checker, expr, leftType), relationNode, std::nullopt};
         }
         default: {
             ES2PANDA_UNREACHABLE();
-            break;
         }
     }
-
-    return {sourceType, relationNode};
+    return {nullptr, relationNode, std::nullopt};
 }
 
 checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
@@ -3558,47 +3548,6 @@ static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type
                                      {expr->Property()->AsIdentifier()->Name(), baseType}, expr->Object()->Start());
 }
 
-checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checker, checker::Type *baseType,
-                                                              ir::MemberExpression *expr) const
-{
-    if (baseType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
-
-    if (baseType->IsETSArrayType()) {
-        if (expr->Property()->AsIdentifier()->Name().Is("length")) {
-            return expr->AdjustType(checker, checker->GlobalIntBuiltinType());
-        }
-
-        return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
-    }
-
-    if (baseType->IsETSTupleType()) {
-        return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
-    }
-
-    if (baseType->IsETSFunctionType()) {
-        return expr->SetAndAdjustType(checker, checker->GlobalBuiltinFunctionType());
-    }
-
-    if (baseType->IsETSObjectType()) {
-        checker->ETSObjectTypeDeclNode(checker, baseType->AsETSObjectType());
-        auto *memberType = expr->SetAndAdjustType(checker, baseType->AsETSObjectType());
-        if (!checker->CheckSuperMemberBeforeCtorCall(expr)) {
-            return checker->InvalidateType(expr);
-        }
-
-        return expr->SetTsType(TransformTypeForMethodReference(checker, expr, memberType));
-    }
-
-    if (baseType->IsETSUnionType()) {
-        return expr->AdjustType(checker, expr->CheckUnionMember(checker, baseType));
-    }
-
-    TypeErrorOnMissingProperty(expr, baseType, checker);
-    return expr->TsType();
-}
-
 checker::Type *ETSAnalyzer::Check(ir::MemberExpression *expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -3649,807 +3598,42 @@ checker::Type *ETSAnalyzer::Check(ir::MemberExpression *expr) const
         checker->LogDiagnostic(diagnostic::AWAIT_ASYNC_USAGE, {}, expr->Start());
     }
 
-    return ResolveMemberExpressionByBaseType(checker, baseType, expr);
-}
-
-static bool ValidatePreferredType(ETSChecker *checker, ir::ObjectExpression *expr)
-{
-    auto preferredType = expr->PreferredType();
-    if (preferredType == nullptr) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_UNKNOWN_TYPE, {}, expr->Start());
-        return false;
+    if (baseType->IsTypeError()) {
+        return checker->InvalidateType(expr);
     }
 
-    if (preferredType->IsTypeError()) {
-        //  Don't need to duplicate error message for a single error.
-        return false;
-    }
-
-    if (!preferredType->IsETSObjectType()) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {preferredType}, expr->Start());
-        return false;
-    }
-
-    return true;
-}
-
-static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker::ETSObjectType *objType,
-                                       ETSChecker *checker)
-{
-    const auto &recordProperties = expr->Properties();
-    auto typeArguments = objType->TypeArguments();
-    auto *const valueType = typeArguments[1];  //  Record<K, V>  type arguments
-
-    for (auto *const recordProperty : recordProperties) {
-        ir::Expression *recordPropertyExpr = nullptr;
-        if (recordProperty->IsProperty()) {
-            recordProperty->AsProperty()->Key()->SetPreferredType(typeArguments[0]);
-            recordProperty->AsProperty()->Key()->Check(checker);
-            recordPropertyExpr = recordProperty->AsProperty()->Value();
-        } else if (recordProperty->IsSpreadElement()) {
-            recordPropertyExpr = recordProperty->AsSpreadElement()->Argument();
-        } else if (recordProperty->IsIdentifier() && recordProperty->AsIdentifier()->IsErrorPlaceHolder()) {
-            ES2PANDA_ASSERT(checker->IsAnyError());
-            continue;
-        } else {
-            ES2PANDA_UNREACHABLE();
+    if (baseType->IsETSArrayType()) {
+        if (expr->Property()->AsIdentifier()->Name().Is("length")) {
+            return expr->AdjustType(checker, checker->GlobalIntBuiltinType());
         }
 
-        recordPropertyExpr->SetPreferredType(valueType);
-        recordPropertyExpr->Check(checker);
-    }
-}
-
-// Helper to check for parameterless constructor
-static bool HasParameterlessConstructor(checker::ETSObjectType *objType, ETSChecker *checker,
-                                        const lexer::SourcePosition &pos)
-{
-    for (checker::Signature *sig : objType->ConstructSignatures()) {
-        if (sig->MinArgCount() == 0) {
-            checker->ValidateSignatureAccessibility(objType, sig, pos);
-            return true;
-        }
-    }
-    return false;
-}
-
-// Helper to resolve property name from key expression
-static std::optional<util::StringView> GetPropertyNameFromKey(ir::Expression *key)
-{
-    if (key->IsStringLiteral()) {
-        return key->AsStringLiteral()->Str();
-    }
-    if (key->IsIdentifier()) {
-        return key->AsIdentifier()->Name();
-    }
-    return std::nullopt;  // Indicates invalid key type
-}
-
-// Helper to determine property search flags based on object type
-static checker::PropertySearchFlags DetermineSearchFlagsForLiteral(checker::ETSObjectType *potentialObjType)
-{
-    if (potentialObjType->HasObjectFlag(checker::ETSObjectFlags::INTERFACE)) {
-        return checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-               checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-               checker::PropertySearchFlags::SEARCH_INSTANCE_DECL | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
-    }
-    return checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD | checker::PropertySearchFlags::SEARCH_IN_BASE |
-           checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD;
-}
-
-static bool CheckSinglePropertyCompatibility(ir::Expression *propExpr, checker::ETSObjectType *potentialObjType)
-{
-    if (!propExpr->IsProperty()) {
-        return false;  // Not a key-value property
-    }
-    ir::Expression *key = propExpr->AsProperty()->Key();
-
-    std::optional<util::StringView> optPname = GetPropertyNameFromKey(key);
-    if (!optPname.has_value()) {
-        return false;  // Invalid key type in literal
-    }
-    util::StringView pname = optPname.value();
-
-    checker::PropertySearchFlags searchFlags = DetermineSearchFlagsForLiteral(potentialObjType);
-    return potentialObjType->GetProperty(pname, searchFlags) != nullptr;
-}
-
-static bool CheckObjectLiteralCompatibility(ir::ObjectExpression *expr, checker::ETSObjectType *potentialObjType)
-{
-    for (ir::Expression *propExpr : expr->Properties()) {
-        if (!CheckSinglePropertyCompatibility(propExpr, potentialObjType)) {
-            return false;
-        }
-    }
-    return true;  // All properties found
-}
-
-// Helper to check if a property type indicates optionality (union with undefined)
-static bool IsPropertyTypeOptional(checker::Type *propertyType)
-{
-    if (!propertyType->IsETSUnionType()) {
-        return false;
+        return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
     }
 
-    auto *unionType = propertyType->AsETSUnionType();
-    for (auto *constituentType : unionType->ConstituentTypes()) {
-        if (constituentType->IsETSUndefinedType()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Helper to check if a property has a default value in its declaration
-static bool HasPropertyDefaultValue(varbinder::LocalVariable *property)
-{
-    auto *decl = property->Declaration();
-    if (decl == nullptr || decl->Node() == nullptr || !decl->Node()->IsClassProperty()) {
-        return false;
+    if (baseType->IsETSTupleType()) {
+        return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
     }
 
-    auto *classProp = decl->Node()->AsClassProperty();
-    return classProp->Value() != nullptr;
-}
-
-// Helper to check if a property is optional (flag or declaration)
-static bool IsPropertyOptional(varbinder::LocalVariable *property, checker::Type *propertyType)
-{
-    // Check if property is marked as optional
-    if (property->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
-        return true;
+    if (baseType->IsETSFunctionType()) {
+        return expr->SetAndAdjustType(checker, checker->GlobalBuiltinFunctionType());
     }
 
-    // Check if property type includes undefined (indicating optional)
-    if (IsPropertyTypeOptional(propertyType)) {
-        return true;
-    }
-
-    // Check if declaration has optional modifier
-    auto *decl = property->Declaration();
-    if (decl != nullptr && decl->Node() != nullptr && decl->Node()->IsClassProperty()) {
-        auto *classProp = decl->Node()->AsClassProperty();
-        if (classProp->IsOptionalDeclaration()) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-// Helper to check if a method property is only getters/setters
-static bool IsMethodOnlyAccessors(checker::Type *propertyType)
-{
-    if (!propertyType->IsETSMethodType()) {
-        return false;
-    }
-
-    auto methodType = propertyType->AsETSFunctionType();
-    for (auto *sig : methodType->CallSignatures()) {
-        if (!sig->HasSignatureFlag(checker::SignatureFlags::GETTER) &&
-            !sig->HasSignatureFlag(checker::SignatureFlags::SETTER)) {
-            // Regular method found
-            return false;
-        }
-    }
-    return true;
-}
-
-// Helper to check if an interface property is compatible with object literal property
-static bool IsInterfacePropertyCompatible(ir::Expression *propExpr, checker::ETSObjectType *interfaceType,
-                                          ETSChecker *checker)
-{
-    if (!propExpr->IsProperty()) {
-        return false;
-    }
-
-    ir::Expression *key = propExpr->AsProperty()->Key();
-    std::optional<util::StringView> optPname = GetPropertyNameFromKey(key);
-    if (!optPname.has_value()) {
-        return false;
-    }
-    util::StringView pname = optPname.value();
-
-    // Check if property exists in interface
-    varbinder::LocalVariable *property =
-        interfaceType->GetProperty(pname, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                                              checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                              checker::PropertySearchFlags::SEARCH_INSTANCE_DECL |
-                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-
-    if (property == nullptr) {
-        return false;
-    }
-
-    auto *propertyType = checker->GetTypeOfVariable(property);
-
-    // If it's a method type, it should only be getter/setter, not regular methods
-    if (propertyType->IsETSMethodType()) {
-        return IsMethodOnlyAccessors(propertyType);
-    }
-
-    return true;
-}
-
-// Helper to check if all required interface properties are satisfied
-static bool AreAllRequiredInterfacePropertiesSatisfied(ir::ObjectExpression *expr,
-                                                       checker::ETSObjectType *interfaceType, ETSChecker *checker)
-{
-    // Get all properties of the interface using GetAllProperties
-    auto allProperties = interfaceType->GetAllProperties();
-
-    // Create a set of property names provided in the object literal
-    std::unordered_set<std::string_view> literalProperties;
-    for (ir::Expression *propExpr : expr->Properties()) {
-        if (propExpr->IsProperty()) {
-            ir::Expression *key = propExpr->AsProperty()->Key();
-            if (auto optPname = GetPropertyNameFromKey(key); optPname.has_value()) {
-                literalProperties.insert(optPname.value().Utf8());
-            }
-        }
-    }
-
-    // Check if all literal properties exist in this interface
-    for (const auto &litPropName : literalProperties) {
-        bool found = false;
-        for (auto *property : allProperties) {
-            if (property->Name().Utf8() == litPropName) {
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            return false;
-        }
-    }
-
-    // Check that all required interface properties are satisfied
-    for (auto *property : allProperties) {
-        auto *propertyType = checker->GetTypeOfVariable(property);
-
-        // Skip method types that aren't getters/setters (they make interface incompatible anyway)
-        if (propertyType->IsETSMethodType()) {
-            if (!IsMethodOnlyAccessors(propertyType)) {
-                // Regular methods not allowed
-                return false;
-            }
-        }
-        // Check if this property is provided in the literal
-        bool isInLiteral = literalProperties.find(property->Name().Utf8()) != literalProperties.end();
-        if (!isInLiteral) {
-            // Property not in literal - check if it's optional or has default value
-            bool isOptional = IsPropertyOptional(property, propertyType);
-            bool hasDefaultValue = HasPropertyDefaultValue(property);
-            if (!isOptional && !hasDefaultValue) {
-                return false;
-            }
-        }
-    }
-
-    return true;  // All required properties are satisfied
-}
-
-static bool IsObjectTypeCompatibleWithLiteral(ETSChecker *checker, ir::ObjectExpression *expr,
-                                              checker::ETSObjectType *potentialObjType)
-{
-    // Split record/map types, class types and interfaces as requested by reviewer
-
-    checker::ETSObjectType *originalBaseType = potentialObjType->GetOriginalBaseType();
-    checker::GlobalTypesHolder *globalTypes = checker->GetGlobalTypesHolder();
-
-    // Handle Record/Map types
-    if (checker->IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalMapBuiltinType()) ||
-        checker->IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalRecordBuiltinType())) {
-        // Maps and Records are always compatible with object literals
-        return true;
-    }
-
-    // Handle interface types
-    if (potentialObjType->HasObjectFlag(checker::ETSObjectFlags::INTERFACE)) {
-        // For interface types, check that all literal properties exist in the interface
-        // and that interface has no regular methods (only getters/setters allowed)
-
-        // For non-empty literals, check that all literal properties exist in interface
-        // and all required interface properties are satisfied
-        for (ir::Expression *propExpr : expr->Properties()) {
-            if (!IsInterfacePropertyCompatible(propExpr, potentialObjType, checker)) {
-                return false;
-            }
+    if (baseType->IsETSObjectType()) {
+        checker->ETSObjectTypeDeclNode(checker, baseType->AsETSObjectType());
+        auto *memberType = expr->SetAndAdjustType(checker, baseType->AsETSObjectType());
+        if (!checker->CheckSuperMemberBeforeCtorCall(expr)) {
+            return checker->InvalidateType(expr);
         }
 
-        // Check all required interface properties are satisfied
-        return AreAllRequiredInterfacePropertiesSatisfied(expr, potentialObjType, checker);
+        return expr->SetTsType(TransformTypeForMethodReference(checker, expr, memberType));
     }
 
-    // Handle class types
-    // For class types, you need to check:
-    // - that there is a parameterless constructor, and
-    // - that all fields/properties set in the object literal are present in the class
-
-    if (!HasParameterlessConstructor(potentialObjType, checker, expr->Start())) {
-        return false;
+    if (baseType->IsETSUnionType()) {
+        return expr->AdjustType(checker, expr->CheckUnionMember(checker, baseType));
     }
 
-    // Check that all properties in literal exist in class
-    return CheckObjectLiteralCompatibility(expr, potentialObjType);
-}
-
-static checker::ETSObjectType *ResolveObjectTypeFromPreferredType(ir::ObjectExpression *expr)
-{
-    // Assume not null, checked by caller in Check()
-    checker::Type *preferredType = expr->PreferredType();
-
-    if (preferredType->IsETSObjectType()) {
-        return preferredType->AsETSObjectType();
-    }
-
-    return nullptr;
-}
-
-// Helper to handle interface type objects
-static checker::Type *HandleInterfaceType(ETSChecker *checker, ir::ObjectExpression *expr,
-                                          checker::ETSObjectType *objType)
-{
-    auto *analyzer = static_cast<checker::ETSAnalyzer *>(checker->GetAnalyzer());
-    analyzer->CheckObjectExprProps(
-        expr, objType,
-        checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD | checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-            checker::PropertySearchFlags::SEARCH_INSTANCE_DECL | checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-    expr->SetTsType(objType);
-    return objType;
-}
-
-// Helper to handle Record/Map types
-static checker::Type *HandleRecordOrMapType(ETSChecker *checker, ir::ObjectExpression *expr,
-                                            checker::ETSObjectType *objType)
-{
-    expr->SetTsType(objType);
-    SetTypeforRecordProperties(expr, objType, checker);
-    return objType;
-}
-
-static bool IsMapOrRecordBuiltinType(checker::ETSChecker *checker, checker::ETSObjectType *objType)
-{
-    checker::ETSObjectType *originalBaseObjType = objType->GetOriginalBaseType();
-    checker::GlobalTypesHolder *globalTypes = checker->GetGlobalTypesHolder();
-    return checker->IsTypeIdenticalTo(originalBaseObjType, globalTypes->GlobalMapBuiltinType()) ||
-           checker->IsTypeIdenticalTo(originalBaseObjType, globalTypes->GlobalRecordBuiltinType());
-}
-
-checker::Type *ETSAnalyzer::CheckObjectExprBaseOnObjectType(ir::ObjectExpression *expr,
-                                                            checker::ETSObjectType *objType) const
-{
-    ETSChecker *checker = GetETSChecker();
-    if (objType == nullptr) {
-        if (!expr->PreferredType()->IsETSUnionType()) {
-            checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expr->PreferredType()}, expr->Start());
-        }
-        return checker->GlobalTypeError();
-    }
-
-    if (objType->HasObjectFlag(checker::ETSObjectFlags::INTERFACE)) {
-        return HandleInterfaceType(checker, expr, objType);
-    }
-
-    if (IsMapOrRecordBuiltinType(checker, objType)) {
-        return HandleRecordOrMapType(checker, expr, objType);
-    }
-
-    // If we reach here, objType is a class. It must have a parameterless constructor
-    if (!HasParameterlessConstructor(objType, checker, expr->Start())) {
-        expr->SetTsType(checker->TypeError(expr, diagnostic::NO_PARAMLESS_CTOR, {objType->Name()}, expr->Start()));
-        return expr->TsType();
-    }
-
-    CheckObjectExprProps(expr, objType,
-                         checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                             checker::PropertySearchFlags::SEARCH_IN_BASE |
-                             checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD);
-    return objType;
-}
-
-static checker::Type *TryFindPublicBaseType(checker::ETSChecker *checker,
-                                            const std::vector<checker::ETSObjectType *> &matchingObjectTypes)
-{
-    // Note: after we remove the type normalization between Base type and Derived type at the Union creating side, we
-    // need to do some modification at type using side. if we got `Father | ... | Son_x` from the context, then just
-    // return the base type as the specific type.
-    ES2PANDA_ASSERT(matchingObjectTypes.size() > 1);
-    Type *candidateBaseType = matchingObjectTypes.front();
-    for (auto *tp : matchingObjectTypes) {
-        if (checker->Relation()->IsSupertypeOf(tp, candidateBaseType)) {
-            candidateBaseType = tp;
-        }
-    }
-
-    for (auto *tp : matchingObjectTypes) {
-        if (!checker->Relation()->IsSupertypeOf(candidateBaseType, tp)) {
-            return nullptr;
-        }
-    }
-
-    return candidateBaseType;
-}
-
-checker::Type *ETSAnalyzer::CheckObjectExprBaseOnUnionType(ir::ObjectExpression *expr,
-                                                           checker::ETSUnionType *preferredType) const
-{
-    ETSChecker *checker = GetETSChecker();
-    std::vector<checker::ETSObjectType *> candidateObjectTypes;
-    // Phase 1: Gather all ETSObjectTypes from the union
-    for (auto *constituentType : preferredType->ConstituentTypes()) {
-        if (constituentType->IsETSObjectType()) {
-            candidateObjectTypes.push_back(constituentType->AsETSObjectType());
-        }
-    }
-
-    std::vector<checker::ETSObjectType *> matchingObjectTypes;
-    // Phase 2: Filter candidates using the helper function
-    for (auto *potentialObjType : candidateObjectTypes) {
-        if (!IsObjectTypeCompatibleWithLiteral(checker, expr, potentialObjType)) {
-            continue;
-        }
-
-        expr->SetPreferredType(potentialObjType);
-        InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
-        CheckObjectExprBaseOnObjectType(expr, potentialObjType);
-        if (IsMapOrRecordBuiltinType(checker, potentialObjType)) {
-            checker->CheckRecordType(expr, potentialObjType);
-        }
-
-        if (specificTypeMatchCtx.ValidMatchStatus()) {
-            matchingObjectTypes.emplace_back(potentialObjType);
-        }
-        expr->CleanCheckInformation();
-        expr->SetPreferredType(preferredType);
-    }
-
-    // Phase 3: Decide based on number of matches
-    if (matchingObjectTypes.empty()) {
-        // No candidate ETSObjectType from the union matched all properties
-        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expr->PreferredType()}, expr->Start());
-        return checker->GlobalTypeError();
-    }
-
-    if (matchingObjectTypes.size() > 1) {
-        if (auto *specificType = TryFindPublicBaseType(checker, matchingObjectTypes); specificType != nullptr) {
-            expr->SetPreferredType(specificType);
-            CheckObjectExprBaseOnObjectType(expr, specificType->AsETSObjectType());
-            return specificType;
-        }
-        // Ambiguous
-        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {expr->PreferredType()->ToString()}, expr->Start());
-        return checker->GlobalTypeError();
-    }
-    expr->SetPreferredType(matchingObjectTypes.front());
-    CheckObjectExprBaseOnObjectType(expr, matchingObjectTypes.front()->AsETSObjectType());
-    return matchingObjectTypes.front();
-}
-
-checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
-{
-    ETSChecker *checker = GetETSChecker();
-    if (expr->TsType() != nullptr) {
-        return expr->TsType();
-    }
-
-    if (expr->PreferredType() == nullptr) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_UNKNOWN_TYPE, {}, expr->Start());
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
-    }
-    auto actualPreferredType = expr->PreferredType();
-    if (actualPreferredType->IsETSTypeAliasType()) {
-        actualPreferredType = actualPreferredType->AsETSTypeAliasType()->GetTargetType();
-        expr->SetPreferredType(actualPreferredType);
-    }
-
-    if (!expr->PreferredType()->IsETSUnionType() && !ValidatePreferredType(checker, expr)) {
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
-    }
-
-    checker::Type *tsType = nullptr;
-    if (actualPreferredType->IsETSUnionType()) {
-        tsType = CheckObjectExprBaseOnUnionType(expr, actualPreferredType->AsETSUnionType());
-    } else {
-        tsType = CheckObjectExprBaseOnObjectType(expr, ResolveObjectTypeFromPreferredType(expr));
-    }
-
-    expr->SetTsType(tsType);
-    return tsType;
-}
-
-static void CollectNonOptionalPropertyInterface(checker::ETSChecker *checker, const ETSObjectType *objType,
-                                                std::unordered_map<util::StringView, ETSObjectType *> &props)
-{
-    // Note: all the properties of an interface will be lowered as accessor before checker.
-    auto const &methodMap = objType->InstanceMethods();
-    for (const auto &[propName, var] : methodMap) {
-        if (!checker->IsVariableGetterSetter(var)) {
-            continue;
-        }
-
-        auto propertyType = checker->GetTypeOfVariable(var);
-        if (propertyType->IsTypeError()) {
-            // Note: error handle later.
-            continue;
-        }
-
-        if (var->Declaration()->Node()->IsOptionalDeclaration()) {
-            // optional properties
-            continue;
-        }
-        props.insert({propName, const_cast<ETSObjectType *>(objType)});
-    }
-}
-
-static void CollectLateInitPropertyClass(const ETSObjectType *objType,
-                                         std::unordered_map<util::StringView, ETSObjectType *> &props)
-{
-    auto const &fields = objType->InstanceFields();
-    for (const auto &[propName, var] : fields) {
-        if (!var->Declaration()->Node()->IsDefinite()) {
-            continue;
-        }
-        props.insert({propName, const_cast<ETSObjectType *>(objType)});
-    }
-}
-
-void ETSAnalyzer::CollectNonOptionalProperty(const ETSObjectType *objType,
-                                             std::unordered_map<util::StringView, ETSObjectType *> &props) const
-{
-    ETSChecker *checker = GetETSChecker();
-    if (objType->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
-        CollectNonOptionalPropertyInterface(checker, objType, props);
-        for (auto const *superInterface : objType->Interfaces()) {
-            CollectNonOptionalProperty(superInterface, props);
-        }
-    }
-
-    if (objType->HasObjectFlag(ETSObjectFlags::CLASS)) {
-        CollectLateInitPropertyClass(objType, props);
-        if (objType->SuperType() != nullptr) {
-            CollectNonOptionalProperty(objType->SuperType(), props);
-        }
-    }
-}
-
-static std::optional<util::StringView> GetNameForProperty(ETSChecker *checker, ir::Expression *const propExpr) noexcept
-{
-    ir::Expression const *const key = propExpr->AsProperty()->Key();
-    if (key->IsStringLiteral()) {
-        checker->LogDiagnostic(diagnostic::CLASS_COMPOSITE_KEY_USE_STRING, {}, propExpr->Start());
-        return std::make_optional(key->AsStringLiteral()->Str());
-    }
-
-    if (key->IsIdentifier()) {
-        return std::make_optional(key->AsIdentifier()->Name());
-    }
-
-    checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, propExpr->Start());
-    propExpr->SetTsType(checker->GlobalTypeError());
-
-    return std::nullopt;
-}
-
-//  Helper function extracted from 'ETSAnalyzer::IsPropertyAssignable(...)' to reduce its size
-static bool IsMethodPropertyAssignable(ETSChecker *const checker, std::string_view const propertyName,
-                                       Type const *const propertyType, ir::Expression *const value)
-{
-    ES2PANDA_ASSERT(propertyType->IsETSMethodType() && !propertyType->AsETSFunctionType()->CallSignatures().empty());
-
-    Type *const valueType = value->TsType();
-    if (!valueType->IsETSArrowType()) {
-        checker->LogError(diagnostic::PROP_INCOMPAT, {valueType, propertyType, propertyName}, value->Start());
-        return false;
-    }
-
-    auto *const relation = checker->Relation();
-    auto *const sourceSignature = valueType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow()[0U];
-    std::string methodType {};
-
-    for (auto *const targetSignature : propertyType->AsETSFunctionType()->CallSignatures()) {
-        if (propertyName != targetSignature->Function()->Id()->Name().Utf8()) {
-            continue;
-        }
-
-        if (relation->CheckTypeParameterConstraints(sourceSignature->TypeParams(), targetSignature->TypeParams())) {
-            auto *const substSignature = checker->AdjustForTypeParameters(sourceSignature, targetSignature);
-
-            SavedTypeRelationFlagsContext savedFlagsCtx(relation, TypeRelationFlag::OVERRIDING_CONTEXT);
-            if (relation->SignatureIsSupertypeOf(substSignature, sourceSignature)) {
-                return true;
-            }
-        }
-        methodType += targetSignature->ToString() + " | ";
-    }
-
-    methodType.resize(methodType.size() - 3U);
-    checker->LogError(diagnostic::PROP_INCOMPAT, {sourceSignature->ToString(), methodType, propertyName},
-                      value->Start());
-
-    return false;
-}
-
-static bool ReportInterfaceAccessorMismatchIfNeeded(ETSChecker *const checker, ir::Expression *const propExpr,
-                                                    varbinder::LocalVariable *const lv,
-                                                    const util::StringView &propertyName,
-                                                    ETSObjectType const *const objectType)
-{
-    if (!objectType->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
-        return false;
-    }
-
-    if (lv->TsType() == nullptr) {
-        checker->GetTypeOfVariable(lv);
-    }
-
-    auto *const lvType = lv->TsType();
-    if (lvType != nullptr && lvType->IsETSFunctionType() &&
-        checker->ReportInterfaceAccessorTypeMismatchIfNeeded(lvType->AsETSFunctionType(), propertyName,
-                                                             propExpr->Start())) {
-        propExpr->SetTsType(checker->GlobalTypeError());
-        return true;
-    }
-
-    return false;
-}
-
-static bool ReportReadonlyClassPropertyAssignmentIfNeeded(ETSChecker *const checker, ir::Expression *const propExpr,
-                                                          varbinder::LocalVariable *const lv,
-                                                          ETSObjectType const *const objectType)
-{
-    if (objectType->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
-        return false;
-    }
-
-    auto *const decl = lv->Declaration();
-    if (decl == nullptr || decl->Node() == nullptr || !decl->Node()->IsClassProperty()) {
-        return false;
-    }
-
-    auto *const classProp = decl->Node()->AsClassProperty();
-    if (!classProp->IsReadonly()) {
-        return false;
-    }
-
-    checker->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {lv->Name()}, propExpr->Start());
-    propExpr->SetTsType(checker->GlobalTypeError());
-    return true;
-}
-
-static bool ReportObjectLiteralMethodRedefinitionIfNeeded(ETSChecker *const checker, ir::Expression *const propExpr,
-                                                          Type *const propType, ETSObjectType const *const objectType)
-{
-    if (!propType->IsETSMethodType() ||
-        objectType->HasObjectFlag(ETSObjectFlags::INTERFACE | ETSObjectFlags::ABSTRACT)) {
-        return false;
-    }
-
-    checker->LogError(diagnostic::OBJECT_LITERAL_METHOD_KEY, {}, propExpr->Start());
-    propExpr->SetTsType(checker->GlobalTypeError());
-    return true;
-}
-
-static bool IsPropertyAssignable(ETSChecker *const checker, ir::Expression *const propExpr,
-                                 varbinder::LocalVariable *const lv, const util::StringView &pname,
-                                 ETSObjectType const *const objectType)
-{
-    if (ReportInterfaceAccessorMismatchIfNeeded(checker, propExpr, lv, pname, objectType)) {
-        return false;
-    }
-
-    if (ReportReadonlyClassPropertyAssignmentIfNeeded(checker, propExpr, lv, objectType)) {
-        return false;
-    }
-
-    auto *propType = checker->GetTypeOfVariable(lv);
-
-    if (auto *setterType = GetSetterType(lv, checker); setterType != nullptr) {
-        propType = setterType;
-    }
-
-    propExpr->SetTsType(propType);
-
-    ir::Expression *key = propExpr->AsProperty()->Key();
-    key->SetTsType(propType);
-
-    ir::Expression *value = propExpr->AsProperty()->Value();
-    value->SetPreferredType(propType);
-
-    if (ReportObjectLiteralMethodRedefinitionIfNeeded(checker, propExpr, propType, objectType)) {
-        return false;
-    }
-
-    Type *const valueType = value->Check(checker);
-    bool assignable;
-    if (!propType->IsETSMethodType()) {
-        assignable = checker::AssignmentContext(checker->Relation(), value, valueType, propType, value->Start(),
-                                                {{diagnostic::PROP_INCOMPAT, {valueType, propType, pname}}})
-                         // CC-OFFNXT(G.FMT.06-CPP) project code style
-                         .IsAssignable();
-    } else {
-        assignable = IsMethodPropertyAssignable(checker, pname.Utf8(), propType, value);
-    }
-
-    if (!assignable) {
-        propExpr->SetTsType(checker->GlobalTypeError());
-        return false;
-    }
-
-    return true;
-}
-
-static void CheckObjectExprPropsHelper(ETSChecker *const checker, const ir::ObjectExpression *expr,
-                                       checker::ETSObjectType *objType, checker::PropertySearchFlags const searchFlags,
-                                       std::unordered_map<util::StringView, ETSObjectType *> &properties)
-{
-    for (ir::Expression *propExpr : expr->Properties()) {
-        if (!propExpr->IsProperty()) {
-            checker->LogError(diagnostic::OBJECT_LITERAL_NOT_KV, {}, expr->Start());
-            propExpr->SetTsType(checker->GlobalTypeError());
-            continue;
-        }
-
-        std::optional<util::StringView> propertyName = GetNameForProperty(checker, propExpr);
-        if (!propertyName.has_value()) {
-            continue;
-        }
-
-        varbinder::LocalVariable *lv = objType->GetProperty(*propertyName, searchFlags);
-        if (lv == nullptr) {
-            checker->LogError(diagnostic::UNDEFINED_PROPERTY, {objType->Name(), *propertyName}, propExpr->Start());
-            propExpr->SetTsType(checker->GlobalTypeError());
-            continue;
-        }
-        // The property is present in the literal, so it must not be reported as "missing required" later.
-        properties.erase(*propertyName);
-
-        if (ir::Expression *key = propExpr->AsProperty()->Key(); key->IsIdentifier()) {
-            key->AsIdentifier()->SetVariable(lv);
-        }
-
-        checker->ValidatePropertyAccess(lv, objType, propExpr);
-        if (IsTypeError(lv->TsType())) {
-            propExpr->SetTsType(checker->GlobalTypeError());
-            continue;
-        }
-
-        if (!IsPropertyAssignable(checker, propExpr, lv, *propertyName, objType)) {
-            continue;
-        }
-    }
-}
-
-void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
-                                       checker::ETSObjectType *objectTypeForProperties,
-                                       checker::PropertySearchFlags searchFlags) const
-{
-    ETSChecker *checker = GetETSChecker();
-    checker::ETSObjectType *objType = objectTypeForProperties;
-    if (objType->IsGlobalETSObjectType() && !expr->Properties().empty()) {
-        checker->LogError(diagnostic::ERROR_ARKTS_NO_UNTYPED_OBJ_LITERALS, expr->Start());
-    }
-
-    std::unordered_map<util::StringView, ETSObjectType *> propertyWithNonOptionalType;
-
-    CollectNonOptionalProperty(objType, propertyWithNonOptionalType);
-
-    CheckObjectExprPropsHelper(checker, expr, objType, searchFlags, propertyWithNonOptionalType);
-
-    for (const auto &[propName, ownerType] : propertyWithNonOptionalType) {
-        if (objType == ownerType) {
-            checker->LogError(diagnostic::OBJECT_LITERAL_NON_OPTIONAL_PROP_LOST, {propName, objType}, expr->Start());
-        } else {
-            checker->LogError(diagnostic::OBJECT_LITERAL_NON_OPTIONAL_PROP_OF_SUPER_LOST,
-                              {propName, ownerType, objType}, expr->Start());
-        }
-    }
-
-    if (objType->HasObjectFlag(ETSObjectFlags::REQUIRED)) {
-        checker->ValidateObjectLiteralForRequiredType(objType, expr);
-    }
+    TypeErrorOnMissingProperty(expr, baseType, checker);
+    return expr->TsType();
 }
 
 checker::Type *ETSAnalyzer::Check(ir::OpaqueTypeNode *expr) const
@@ -4653,7 +3837,7 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
         return expr->TsType();
     }
 
-    auto argType = expr->argument_->Check(checker);
+    checker::Type *argType = expr->argument_->Check(checker);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
     checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(expr->argument_, argType, isCondExpr);
     if (argType != nullptr && argType->IsETSBigIntType()) {
@@ -5438,9 +4622,12 @@ static bool CheckIsValidReturnTypeAnnotation(ir::ReturnStatement *st, ir::Script
     return true;
 }
 
-bool ETSAnalyzer::CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
-                                                  checker::Type *&funcReturnType, ir::TypeNode *returnTypeAnnotation,
-                                                  ETSChecker *checker) const
+static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
+                                             checker::Type *funcReturnType, ETSChecker *checker);
+
+static bool CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
+                                             checker::Type *&funcReturnType, ir::TypeNode *returnTypeAnnotation,
+                                             ETSChecker *checker)
 {
     if (!CheckIsValidReturnTypeAnnotation(st, containingFunc, returnTypeAnnotation, checker)) {
         return false;
@@ -5483,8 +4670,8 @@ bool ETSAnalyzer::CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::S
     return true;
 }
 
-bool ETSAnalyzer::CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
-                                                   checker::Type *funcReturnType, ETSChecker *checker) const
+static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
+                                             checker::Type *funcReturnType, ETSChecker *checker)
 {
     CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);
 
@@ -5543,13 +4730,13 @@ bool ETSAnalyzer::CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::
     return CheckReturnType(checker, funcReturnType, argumentType, st->Argument(), containingFunc);
 }
 
-checker::Type *ETSAnalyzer::GetFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc) const
+static checker::Type *GetFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
+                                            ETSChecker *checker)
 {
     ES2PANDA_ASSERT(containingFunc->ReturnTypeAnnotation() != nullptr ||
                     containingFunc->Signature()->ReturnType() != nullptr ||
                     containingFunc->GetPreferredReturnType() != nullptr);
 
-    ETSChecker *checker = GetETSChecker();
     checker::Type *funcReturnType = nullptr;
 
     if (auto *const returnTypeAnnotation = containingFunc->ReturnTypeAnnotation();
@@ -5608,7 +4795,7 @@ checker::Type *ETSAnalyzer::Check(ir::ReturnStatement *st) const
         return ReturnTypeForStatement(st);
     }
 
-    const auto functionRetType = GetFunctionReturnType(st, containingFunc);
+    const auto functionRetType = GetFunctionReturnType(st, containingFunc, checker);
     if (!st->ReturnType() || !checker->Relation()->IsSupertypeOf(functionRetType, st->ReturnType())) {
         st->SetReturnType(checker, functionRetType);
     }
@@ -6316,10 +5503,6 @@ checker::Type *ETSAnalyzer::Check(ir::ETSGenericInstantiatedNode *expr) const
     return expr->SetTsType(substitutedType);
 }
 
-checker::Type *ETSAnalyzer::ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st) const
-{
-    ES2PANDA_ASSERT(st->IsStatement());
-    return nullptr;
-}
+
 
 }  // namespace ark::es2panda::checker

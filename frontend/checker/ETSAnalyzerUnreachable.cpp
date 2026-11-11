@@ -16,6 +16,8 @@
 #include "ir/statement.h"
 #include "ir/statements/forInStatement.h"
 #include "ETSAnalyzer.h"
+#include "ETSAnalyzerHelpers.h"
+#include "ETSchecker.h"
 
 namespace ark::es2panda::checker {
 

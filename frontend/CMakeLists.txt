@@ -522,6 +522,7 @@ set(ES2PANDA_LIB_SRC
   checker/checker.cpp
   checker/checkerContext.cpp
   checker/ETSAnalyzer.cpp
+  checker/ETSAnalyzerObjectExpression.cpp
   checker/ETSAnalyzerHelpers.cpp
   checker/ETSAnalyzerUnreachable.cpp
   checker/ETSchecker.cpp
