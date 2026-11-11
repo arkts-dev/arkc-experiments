@@ -382,9 +382,9 @@ public:
 
     explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass,
                                  Signature *containingSignature)
-        : checker_(checker), prev_(checker->context_)
+        : checker_(checker), prev_(std::move(checker->context_))
     {
-        const bool inExternal = checker->HasStatus(CheckerStatus::IN_EXTERNAL);
+        const bool inExternal = (prev_.Status() & CheckerStatus::IN_EXTERNAL) != 0;
         checker_->context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
         if (inExternal) {
             // handled here instead of at call sites to make things more foolproof
@@ -413,7 +413,7 @@ public:
     ~SavedCheckerContext()
     {
         if (checker_ != nullptr) {
-            checker_->context_ = prev_;
+            checker_->context_ = std::move(prev_);
         }
     }
 
