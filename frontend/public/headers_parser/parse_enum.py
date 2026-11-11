@@ -15,6 +15,7 @@
 # limitations under the License.
 
 
+import re
 from typing import Tuple, Dict, Any
 from log_tools import debug_log
 from text_tools import (
@@ -98,6 +99,27 @@ def parse_enum_class_body(data: str) -> dict:
     return res
 
 
+def parse_integer_enum_values(data: str) -> dict:
+    """Keep explicit integer gaps in simple enums exported through the public API."""
+    values = {}
+    next_value = 0
+    explicit = False
+    for item in data.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        match = re.fullmatch(r"([A-Za-z_]\w*)(?:\s*=\s*([+-]?(?:0[xX][0-9a-fA-F]+|[0-9]+))[uUlL]*)?", item)
+        if match is None:
+            return {}
+        name, literal = match.groups()
+        if literal is not None:
+            explicit = True
+            next_value = int(literal, 16 if "x" in literal.lower() else 10)
+        values[name] = next_value
+        next_value += 1
+    return values if explicit else {}
+
+
 def parse_enum_class(data: str, start: int = 0) -> Tuple[int, Dict]:
     res = {}
 
@@ -126,6 +148,11 @@ def parse_enum_class(data: str, start: int = 0) -> Tuple[int, Dict]:
         res["kind"] = "flags"
     else:
         res["kind"] = "simple"
+
+    if res["kind"] == "simple":
+        values = parse_integer_enum_values(data[start_of_body + 1 : end_of_body])
+        if values:
+            res["values"] = values
 
     parsed_flags = parse_enum_class_body(data[start_of_body + 1 : end_of_body])
 

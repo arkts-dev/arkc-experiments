@@ -1312,7 +1312,7 @@ static bool ResolveLambdaArgumentType(ETSChecker *checker, Signature *signature,
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!AssignmentContext(
                  // CC-OFFNXT(G.FMT.06-CPP) project code style
-                 checker->Relation(), checker->ProgramAllocNode<ir::Identifier>(checker->ProgramAllocator()),
+                 checker->Relation(), checker->ProgramAllocNode<ir::Identifier>(checker->Allocator()),
                  checker->GlobalETSUndefinedType(), lambda->Signature()->ReturnType(), lambda->Start(), std::nullopt,
                  checker::TypeRelationFlag::DIRECT_RETURN)
                  .IsAssignable()) {  // CC-OFF(G.FMT.02-CPP) project code style
@@ -1819,8 +1819,7 @@ checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
     ES2PANDA_ASSERT(!func->IsArrow());
     ES2PANDA_ASSERT(func != nullptr);
     auto *ident = func->Id();
-    ETSFunctionType *funcType =
-        CreateETSMethodType(ident->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()});
+    ETSFunctionType *funcType = CreateETSMethodType(ident->Name(), {{func->Signature()}, Allocator()->Adapter()});
     funcType->SetVariable(ident->Variable());
     return funcType;
 }
@@ -2321,13 +2320,13 @@ ir::MethodDefinition *ETSChecker::CreateMethod(const util::StringView &name, ir:
                                                ir::AstNode *body)
 {
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *nameId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
+    auto *nameId = ProgramAllocNode<ir::Identifier>(name, Allocator());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *scope = ProgramAllocator()->New<varbinder::FunctionScope>(ProgramAllocator(), paramScope);
+    auto *scope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
     // clang-format off
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const func = ProgramAllocNode<ir::ScriptFunction>(
-        ProgramAllocator(), ir::ScriptFunction::ScriptFunctionData {
+        Allocator(), ir::ScriptFunction::ScriptFunctionData {
             // CC-OFFNXT(G.FMT.05-CPP) project codestyle clang format off
             body, ir::FunctionSignature(nullptr, std::move(params), returnType), flags, modifiers});
     // clang-format on
@@ -2352,11 +2351,10 @@ ir::MethodDefinition *ETSChecker::CreateMethod(const util::StringView &name, ir:
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *nameClone = nameId->Clone(ProgramAllocator(), nullptr);
+    auto *nameClone = nameId->Clone(Allocator(), nullptr);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
-        ProgramAllocator(), ir::MethodDefinitionKind::METHOD, nameClone, funcExpr, modifiers, ProgramAllocator(),
-        false);
+        Allocator(), ir::MethodDefinitionKind::METHOD, nameClone, funcExpr, modifiers, Allocator(), false);
 
     return method;
 }
@@ -2370,7 +2368,7 @@ varbinder::FunctionParamScope *ETSChecker::CopyParams(
     for (auto *const it : params) {
         auto *const paramOld = it->AsETSParameterExpression();
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        auto *typeOld = paramOld->Clone(ProgramAllocator(), paramOld->Parent());
+        auto *typeOld = paramOld->Clone(Allocator(), paramOld->Parent());
         ES2PANDA_ASSERT(typeOld != nullptr);
         auto *const paramNew = typeOld->AsETSParameterExpression();
 
@@ -2457,7 +2455,7 @@ static ir::ScriptFunction *CreateLambdaFunction(ETSChecker *checker, ir::BlockSt
         }
     }
 
-    ArenaVector<ir::Expression *> params(checker->ProgramAllocator()->Adapter());
+    ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
     ir::ScriptFunctionFlags flags = ir::ScriptFunctionFlags::ARROW;
     bool trailingLambdaHasReceiver = false;
     if (IsLastParameterLambdaWithReceiver(sig)) {
@@ -2465,10 +2463,10 @@ static ir::ScriptFunction *CreateLambdaFunction(ETSChecker *checker, ir::BlockSt
             sig->Function()->Params().back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType();
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *receiverOfTrailingBlock =
-            actualLambdaType->Params()[0]->Clone(checker->ProgramAllocator(), nullptr)->AsExpression();
+            actualLambdaType->Params()[0]->Clone(checker->Allocator(), nullptr)->AsExpression();
         auto *receiverVar = receiverOfTrailingBlock->AsETSParameterExpression()->Ident()->Variable();
-        auto *receiverVarClone = checker->ProgramAllocator()->New<varbinder::LocalVariable>(receiverVar->Declaration(),
-                                                                                            receiverVar->Flags());
+        auto *receiverVarClone =
+            checker->Allocator()->New<varbinder::LocalVariable>(receiverVar->Declaration(), receiverVar->Flags());
         receiverVarClone->SetTsType(receiverVar->TsType());
         receiverVarClone->SetScope(funcParamScope);
         funcScope->InsertBinding(receiverVarClone->Name(), receiverVarClone);
@@ -2478,7 +2476,7 @@ static ir::ScriptFunction *CreateLambdaFunction(ETSChecker *checker, ir::BlockSt
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcNode = checker->ProgramAllocNode<ir::ScriptFunction>(
-        checker->ProgramAllocator(),
+        checker->Allocator(),
         ir::ScriptFunction::ScriptFunctionData {
             trailingBlock, ir::FunctionSignature(nullptr, std::move(params), nullptr, trailingLambdaHasReceiver),
             flags});
@@ -2503,13 +2501,13 @@ static void TransformTraillingLambda(ETSChecker *checker, ir::CallExpression *ca
     callExpr->SetTrailingBlock(nullptr);
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *arrowFuncNode = checker->ProgramAllocNode<ir::ArrowFunctionExpression>(funcNode, checker->ProgramAllocator());
+    auto *arrowFuncNode = checker->ProgramAllocNode<ir::ArrowFunctionExpression>(funcNode, checker->Allocator());
     arrowFuncNode->SetRange(trailingBlock->Range());
     arrowFuncNode->SetParent(callExpr);
     // Add the undefined parameter before the trailinglambda parameter if need.
     auto missingArgs = sig->Params().size() - callExpr->Arguments().size();
     for (size_t i = 0; i < missingArgs - 1; ++i) {
-        auto undefArg = checker->ProgramAllocator()->New<ir::UndefinedLiteral>();
+        auto undefArg = checker->Allocator()->New<ir::UndefinedLiteral>();
         ES2PANDA_ASSERT(undefArg != nullptr);
         undefArg->SetTsType(checker->GlobalETSUndefinedType());
         callExpr->Arguments().push_back(undefArg);
@@ -2522,23 +2520,23 @@ static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(ETSChecker *ch
 {
     auto funcCtx = varbinder::LexicalScope<varbinder::FunctionScope>(checker->VarBinder());
     auto *funcScope = funcCtx.GetScope();
-    ArenaVector<ir::Expression *> params(checker->ProgramAllocator()->Adapter());
+    ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
 
-    ArenaVector<ir::Statement *> statements(checker->ProgramAllocator()->Adapter());
-    auto *body = checker->ProgramAllocNode<ir::BlockStatement>(checker->ProgramAllocator(), std::move(statements));
+    ArenaVector<ir::Statement *> statements(checker->Allocator()->Adapter());
+    auto *body = checker->ProgramAllocNode<ir::BlockStatement>(checker->Allocator(), std::move(statements));
     ES2PANDA_ASSERT(body != nullptr);
     body->SetScope(funcScope);
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcNode = checker->ProgramAllocNode<ir::ScriptFunction>(
-        checker->ProgramAllocator(),
+        checker->Allocator(),
         ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
                                                 ir::ScriptFunctionFlags::ARROW});
     ES2PANDA_ASSERT(funcNode != nullptr);
     funcNode->SetScope(funcScope);
     funcScope->BindNode(funcNode);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *arrowFuncNode = checker->ProgramAllocNode<ir::ArrowFunctionExpression>(funcNode, checker->ProgramAllocator());
+    auto *arrowFuncNode = checker->ProgramAllocNode<ir::ArrowFunctionExpression>(funcNode, checker->Allocator());
     ES2PANDA_ASSERT(arrowFuncNode != nullptr);
     arrowFuncNode->SetParent(callExpr);
 
@@ -2977,8 +2975,8 @@ static Signature *ResolvePotentialTrailingLambda(ETSChecker *checker, ir::CallEx
                                                  ArenaVector<ir::Expression *> &arguments)
 {
     auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
-    ArenaVector<Signature *> normalSig(checker->ProgramAllocator()->Adapter());
-    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(checker->ProgramAllocator()->Adapter());
+    ArenaVector<Signature *> normalSig(checker->Allocator()->Adapter());
+    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(checker->Allocator()->Adapter());
     for (auto sig : signatures) {
         if (!sig->HasFunction()) {
             continue;

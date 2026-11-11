@@ -86,7 +86,7 @@ void ETSUnionType::InitAssemblerTypeCache(ETSChecker *checker)
         }
         ss << "}";
     }
-    assemblerTypeCache_ = util::UString(ss.str(), checker->ProgramAllocator()).View();
+    assemblerTypeCache_ = util::UString(ss.str(), checker->Allocator()).View();
 }
 
 void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
@@ -141,7 +141,7 @@ void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
 ETSUnionType::ETSUnionType(ETSChecker *checker, ArenaVector<Type *> &&constituentTypes, Type *normalizedType)
     : Type(TypeFlag::ETS_UNION),
       constituentTypes_(std::move(constituentTypes)),
-      assemblerConstituentTypes_(checker->ProgramAllocator()->Adapter()),
+      assemblerConstituentTypes_(checker->Allocator()->Adapter()),
       normalizedType_(normalizedType == nullptr ? this : normalizedType)
 {
     // Issue #1 all fields in ETSUnionType should be const.
@@ -158,7 +158,7 @@ void ETSUnionType::InitCanonicalAsmTypeCache(ETSChecker *checker)
     }
 
     if (!normalizedType_->IsETSUnionType()) {
-        assemblerTypeCache_ = util::UString(normalizedType_->ToAssemblerType(), checker->ProgramAllocator()).View();
+        assemblerTypeCache_ = util::UString(normalizedType_->ToAssemblerType(), checker->Allocator()).View();
         return;
     }
 
@@ -295,11 +295,11 @@ static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, 
         return std::nullopt;
     }
 
-    if (t1->HasTypeFlag(TypeFlag::STRING_LITERAL) && t2->HasTypeFlag(TypeFlag::STRING_LITERAL)) {
+    if (t1->IsConstantType() && t2->IsConstantType()) {
         // type identical situation had been excluded before.
         return std::nullopt;
     }
-    return t1->HasTypeFlag(TypeFlag::STRING_LITERAL) ? t2 : t1;
+    return t1->IsConstantType() ? t2 : t1;
 }
 
 static std::optional<Type *> MergeSubTypes(TypeRelation *relation, Type *const t1, Type *const t2)
@@ -347,8 +347,6 @@ void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVecto
         if (ct->IsETSUnionType()) {
             auto const &otherTypes = ct->AsETSUnionType()->ConstituentTypes();
             types.insert(types.end(), otherTypes.begin(), otherTypes.end());
-            types[i] = nullptr;
-        } else if (ct->IsNeverType()) {
             types[i] = nullptr;
         }
     }

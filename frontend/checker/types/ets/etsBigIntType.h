@@ -39,7 +39,6 @@ public:
     {
         SetSuperType(super);
         AddTypeFlag(TypeFlag::CONSTANT);
-        AddTypeFlag(TypeFlag::BIGINT_LITERAL);
         variable_ = super->Variable();
     }
 

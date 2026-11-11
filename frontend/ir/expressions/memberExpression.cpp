@@ -505,7 +505,7 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
         CheckArrayIndexValue(checker);
     }
 
-    ArenaVector<Expression *> arguments {checker->ProgramAllocator()->Adapter()};
+    ArenaVector<Expression *> arguments {checker->Allocator()->Adapter()};
     arguments.emplace_back(property_);
     if (isSetter) {
         //  Temporary change the parent of right assignment node to check if correct "$_set" function presents.

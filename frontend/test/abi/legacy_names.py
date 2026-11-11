@@ -26,6 +26,9 @@ NON_CODE = re.compile(
     r'R"(?P<delimiter>[^ ()\\\t\r\n]{0,16})\([\s\S]*?\)(?P=delimiter)"'
     r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
 )
+RETIRED_TYPES = {'ArrayType', 'StringLiteralType', 'EnumType', 'ObjectType', 'VoidType', 'BigintType', 'BooleanLiteralType', 'TypeReference', 'NonPrimitiveType', 'BigintLiteralType', 'UndefinedType', 'TypeParameter', 'NullType', 'UnknownType', 'AnyType', 'EnumLiteralType', 'NumberLiteralType', 'NeverType', 'StringType', 'UnionType', 'NumberType', 'BooleanType'}
+RETIRED_TYPE_FLAGS = {'TYPE_PARAMETER', 'UNION', 'NUMBER', 'UNKNOWN', 'NUMBER_LIKE', 'ENUM_LITERAL', 'ANY_OR_UNKNOWN', 'LITERAL', 'VALID_ARITHMETIC_TYPE', 'TYPE_REFERENCE', 'PRIMITIVE_OR_ANY', 'STRING', 'BOOLEAN_LIKE', 'BIGINT', 'INTERSECTION', 'ARRAY', 'ANY_OR_VOID', 'NULL_TYPE', 'BOOLEAN', 'POSSIBLY_FALSY', 'OBJECT', 'STRING_LIKE', 'UNIT', 'INDEX', 'BIGINT_LIKE', 'ENUM', 'BOOLEAN_LITERAL', 'NUMBER_LITERAL', 'UNION_OR_INTERSECTION', 'SYMBOL', 'UNDEFINED', 'DEFINITELY_FALSY', 'VOID_LIKE', 'NEVER', 'BIGINT_LITERAL', 'STRING_LITERAL', 'INDEX_ACCESS', 'VOID', 'NON_PRIMITIVE', 'PRIMITIVE', 'ANY'}
+RETIRED_PREDICATES = {"TypeIs" + name for name in RETIRED_TYPES}
 IDENTIFIER = re.compile(r"\b(?:AS|JS)[A-Za-z_0-9]+\b")
 REMNANT = re.compile(r"\b[A-Za-z_0-9]*(?:dynamic|gradual|gradula|JSValue|JSCall|JSNew|BUILTIN_JS)[A-Za-z_0-9]*\b", re.I)
 
@@ -49,7 +52,18 @@ def main():
         for match in PROTOCOL.finditer(text):
             line = text.count("\n", 0, match.start()) + 1
             failures.append(f"{path}:{line}: retired interop protocol: {match.group()}")
-        source = NON_CODE.sub(lambda match: "\n" * match.group().count("\n"), path.read_text())
+        source = NON_CODE.sub(lambda match: "\n" * match.group().count("\n"), text)
+        for match in re.finditer(r"\b[A-Za-z_]\w*\b", source):
+            name = match.group()
+            if ((name in RETIRED_TYPES and path.name == "typeMapping.h")
+                    or name in RETIRED_PREDICATES
+                    or name in {"ProgramAllocator", "PhaseForProgramsWithBodies_LEGACY"}):
+                line = source.count("\n", 0, match.start()) + 1
+                failures.append(f"{path}:{line}: retired type or API: {name}")
+        for match in re.finditer(r"\bTypeFlag::(\w+)", source):
+            if match.group(1) in RETIRED_TYPE_FLAGS:
+                line = source.count("\n", 0, match.start()) + 1
+                failures.append(f"{path}:{line}: retired type flag: {match.group(1)}")
         for match in re.finditer(r"\b(?:Language|Es2pandaLanguage|ToLanguage)\b", source):
             line = source.count("\n", 0, match.start()) + 1
             failures.append(f"{path}:{line}: retired language state: {match.group()}")

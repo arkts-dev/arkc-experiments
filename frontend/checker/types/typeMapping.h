@@ -21,27 +21,6 @@
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define TYPE_MAPPING(_)                                                \
-    _(TypeFlag::ARRAY, ArrayType)                                      \
-    _(TypeFlag::ANY, AnyType)                                          \
-    _(TypeFlag::BIGINT_LITERAL, BigintLiteralType)                     \
-    _(TypeFlag::NUMBER, NumberType)                                    \
-    _(TypeFlag::STRING, StringType)                                    \
-    _(TypeFlag::BOOLEAN, BooleanType)                                  \
-    _(TypeFlag::VOID, VoidType)                                        \
-    _(TypeFlag::NULL_TYPE, NullType)                                   \
-    _(TypeFlag::UNDEFINED, UndefinedType)                              \
-    _(TypeFlag::UNKNOWN, UnknownType)                                  \
-    _(TypeFlag::NEVER, NeverType)                                      \
-    _(TypeFlag::UNION, UnionType)                                      \
-    _(TypeFlag::OBJECT, ObjectType)                                    \
-    _(TypeFlag::BIGINT, BigintType)                                    \
-    _(TypeFlag::BOOLEAN_LITERAL, BooleanLiteralType)                   \
-    _(TypeFlag::NUMBER_LITERAL, NumberLiteralType)                     \
-    _(TypeFlag::STRING_LITERAL, StringLiteralType)                     \
-    _(TypeFlag::ENUM, EnumType)                                        \
-    _(TypeFlag::ENUM_LITERAL, EnumLiteralType)                         \
-    _(TypeFlag::TYPE_PARAMETER, TypeParameter)                         \
-    _(TypeFlag::TYPE_REFERENCE, TypeReference)                         \
     _(TypeFlag::BYTE, ByteType)                                        \
     _(TypeFlag::SHORT, ShortType)                                      \
     _(TypeFlag::INT, IntType)                                          \
@@ -59,7 +38,6 @@
     _(TypeFlag::ETS_OBJECT, ETSObjectType)                             \
     _(TypeFlag::ETS_ARRAY, ETSArrayType)                               \
     _(TypeFlag::ETS_UNION, ETSUnionType)                               \
-    _(TypeFlag::NON_PRIMITIVE, NonPrimitiveType)                       \
     _(TypeFlag::ETS_WILDCARD, ETSWildcardType)                         \
     _(TypeFlag::ETS_TYPE_PARAMETER, ETSTypeParameter)                  \
     _(TypeFlag::ETS_NONNULLISH, ETSNonNullishType)                     \
@@ -75,11 +53,6 @@
     _(TypeFlag::TYPE_ERROR, TypeError)                                 \
     _(TypeFlag::ETS_TYPE_ALIAS, ETSTypeAliasType)
 
-#define OBJECT_TYPE_MAPPING(_)                                \
-    _(ObjectType::ObjectTypeKind::FUNCTION, FunctionType)     \
-    _(ObjectType::ObjectTypeKind::TUPLE, TupleType)           \
-    _(ObjectType::ObjectTypeKind::LITERAL, ObjectLiteralType) \
-    _(ObjectType::ObjectTypeKind::INTERFACE, InterfaceType)
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
 #endif /* TYPE_MAPPING_H */

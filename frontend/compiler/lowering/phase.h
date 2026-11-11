@@ -192,13 +192,6 @@ using PhaseForAllPrograms = PhaseForSelectedPrograms<
 
 using PhaseForProgramsToBeEmitted = PhaseForSelectedPrograms<ProgramsToBeEmittedSelector>;
 
-// NOTE(dkofanov): #32419.
-// 'PhaseForProgramsWithBodies' is a replacement for 'PhaseForBodies'.
-// It fact, 'PhaseForBodies' used to apply only to programs to be emitted, not to all the programs-with-bodies.
-// While this behavior is incorrect and unexpected, 'PhaseForProgramsWithBodies_LEGACY' is introduced conservatively,
-// which should be repalced with 'PhaseForProgramsWithBodies' or 'PhaseForProgramsToBeEmitted'.
-// CC-OFFNXT(G.NAM.03-CPP) project codestyle
-using PhaseForProgramsWithBodies_LEGACY = PhaseForProgramsToBeEmitted;  // NOLINT(readability-identifier-naming)
 using PhaseForProgramsWithBodies =
     PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::PACKAGE, util::ModuleKind::MODULE>>;
 

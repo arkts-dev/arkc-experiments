@@ -24,7 +24,7 @@
 
 namespace ark::es2panda::compiler {
 
-class FixedArrayLowering : public PhaseForProgramsWithBodies_LEGACY {  // #22952: could be a PhaseForDeclarations
+class FixedArrayLowering : public PhaseForProgramsToBeEmitted {  // #22952: could be a PhaseForDeclarations
 public:
     std::string_view Name() const override
     {

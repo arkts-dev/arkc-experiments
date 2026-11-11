@@ -22,7 +22,7 @@
 
 namespace ark::es2panda::compiler {
 
-class OverrideBridgesPhase : public PhaseForProgramsWithBodies_LEGACY {
+class OverrideBridgesPhase : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

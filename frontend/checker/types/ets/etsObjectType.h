@@ -234,7 +234,6 @@ public:
 
     bool IsNotBaseObject() const noexcept
     {
-        // The SDK still uses this legacy metadata identity when classifying base objects.
         auto asmType = AssemblerName();
         return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE;
     }

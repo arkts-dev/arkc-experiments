@@ -45,7 +45,7 @@ ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::Str
 
 ETSFunctionType::ETSFunctionType(ETSChecker *checker, Signature *signature)
     : Type(TypeFlag::FUNCTION),
-      callSignatures_({{signature->ToArrowSignature(checker)}, checker->ProgramAllocator()->Adapter()}),
+      callSignatures_({{signature->ToArrowSignature(checker)}, checker->Allocator()->Adapter()}),
       nameOrAsmName_(checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter()) !=
                              nullptr
                          ? checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter())
@@ -334,7 +334,7 @@ ETSFunctionType *ETSFunctionType::Substitute(TypeRelation *relation, const Subst
 {
     if (substitution != nullptr && !substitution->empty()) {
         auto *const checker = relation->GetChecker()->AsETSChecker();
-        auto *const allocator = checker->ProgramAllocator();
+        auto *const allocator = checker->Allocator();
 
         auto signatures = std::vector<Signature *> {};
         bool anyChange = false;

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class GenericBridgesPhase : public PhaseForProgramsWithBodies_LEGACY {
+class GenericBridgesPhase : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

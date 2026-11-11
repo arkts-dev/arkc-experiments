@@ -21,7 +21,7 @@
 namespace ark::es2panda::compiler {
 
 // NOTE(dkofanov): #32419. Probably should be PhaseForAllPrograms.
-class AnnotationCopyPostLowering : public PhaseForProgramsWithBodies_LEGACY {
+class AnnotationCopyPostLowering : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;

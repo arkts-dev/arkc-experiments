@@ -20,30 +20,8 @@
 
 namespace ark::es2panda::checker {
 enum class GlobalTypeId : std::size_t {
-    NUMBER,
-    ANY,
-    STRING,
-    BOOLEAN,
-    VOID,
-    NULL_ID,
-    UNDEFINED,
-    UNKNOWN,
-    NEVER,
-    NON_PRIMITIVE,
-    BIGINT,
-    FALSE_ID,
-    TRUE_ID,
-    NUMBER_OR_BIGINT,
-    STRING_OR_NUMBER,
-    ZERO,
-    EMPTY_STRING,
-    ZERO_BIGINT,
-    PRIMITIVE,
-    EMPTY_TUPLE,
-    EMPTY_OBJECT,
-    RESOLVING_RETURN_TYPE,
-    ERROR_TYPE,
-    BYTE,
+    // IDs 0 through 22 are retired.
+    BYTE = 23,
     SHORT,
     INT,
     LONG,
@@ -58,8 +36,8 @@ enum class GlobalTypeId : std::size_t {
     ETS_UNDEFINED,
     ETS_UNION_UNDEFINED_NULL,
     ETS_ANY,
-    RESERVED_ETS_TYPE_1,  // Retired type ID; keep subsequent public enum values stable.
-    ETS_NEVER,
+    // ID 38 is retired.
+    ETS_NEVER = 39,
     ETS_UNION_UNDEFINED_NULL_OBJECT,
     ETS_BOOLEAN_BUILTIN,
     ETS_BYTE_BUILTIN,
@@ -230,8 +208,6 @@ public:
     void AddEtsSpecificBuiltinTypes();
     void AddFunctionTypes(ArenaAllocator *allocator);
     void AddTupleTypes(ArenaAllocator *allocator);
-
-    // TS specific types
 
     // ETS specific types
     Type *GlobalByteType();

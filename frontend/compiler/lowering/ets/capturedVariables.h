@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class CapturedVariables : public PhaseForProgramsWithBodies_LEGACY {
+class CapturedVariables : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

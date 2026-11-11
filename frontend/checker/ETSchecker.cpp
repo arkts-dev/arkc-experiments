@@ -421,8 +421,8 @@ bool ETSChecker::IsClassStaticMethod(checker::ETSObjectType *objType, checker::S
 {
     // These types were not present in the ETS_TYPE list. Some of them are omitted intentionally, other are just bugs
     static constexpr auto TO_CLEAR = TypeFlag::CONSTANT | TypeFlag::GENERIC | TypeFlag::ETS_NUMERIC_ENUM |
-                                     TypeFlag::ETS_STRING_ENUM | TypeFlag::READONLY | TypeFlag::BIGINT_LITERAL |
-                                     TypeFlag::ETS_TYPE_ALIAS | TypeFlag::TYPE_ERROR | TypeFlag::STRING_LITERAL;
+                                     TypeFlag::ETS_STRING_ENUM | TypeFlag::READONLY | TypeFlag::ETS_TYPE_ALIAS |
+                                     TypeFlag::TYPE_ERROR;
 
     CHECK_NOT_NULL(type);
     auto res = static_cast<checker::TypeFlag>(type->TypeFlags() & ~(TO_CLEAR));

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class CFGBuilderPhase : public PhaseForProgramsWithBodies_LEGACY {
+class CFGBuilderPhase : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

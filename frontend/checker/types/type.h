@@ -26,7 +26,6 @@ class Variable;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::checker {
-class ObjectDescriptor;
 class GlobalTypesHolder;
 class ETSChecker;
 class ETSTypeParameter;

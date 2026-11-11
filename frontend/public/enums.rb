@@ -28,9 +28,10 @@ module Enums
 
     def all_flags_with_value
       res = {}
+      explicit_values = dig(:values)&.to_h&.transform_keys(&:to_s) || {}
       dig(:flags)&.each_with_index do |flag, index|
         if type == 'int'
-          res[flag] = index
+          res[flag] = explicit_values.fetch(flag, index)
         else
           res[flag] = 1 << (index - 1)
         end

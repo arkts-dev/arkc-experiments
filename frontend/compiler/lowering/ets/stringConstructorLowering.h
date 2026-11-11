@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class StringConstructorLowering : public PhaseForProgramsWithBodies_LEGACY {
+class StringConstructorLowering : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

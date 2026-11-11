@@ -73,20 +73,20 @@ static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberE
     if (IsAssignExprExtensionSetter(oldParent) && expr == oldParent->AsAssignmentExpression()->Left()) {
         auto *assignExpr = oldParent->AsAssignmentExpression();
         auto *callExpr = checker->CreateExtensionAccessorCall(
-            checker, expr, ArenaVector<ir::Expression *>(checker->ProgramAllocator()->Adapter()));
+            checker, expr, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
 
         auto *rightExpr = assignExpr->AsAssignmentExpression()->Right();
         if (IsMemberExprExtensionAccessor(rightExpr)) {
             SwitchType(rightExpr->AsMemberExpression());
             checker::Type *tsType = rightExpr->AsMemberExpression()->TsType();
             checker::ETSFunctionType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
-            auto *copyedRight = rightExpr->Clone(checker->ProgramAllocator(), nullptr);
+            auto *copyedRight = rightExpr->Clone(checker->Allocator(), nullptr);
             copyedRight->AsMemberExpression()->SetTsType(tsType);
             copyedRight->AsMemberExpression()->SetExtensionAccessorType(eAccType);
             copyedRight->AsMemberExpression()->Object()->SetTsType(rightExpr->AsMemberExpression()->Object()->TsType());
-            rightExpr = checker->CreateExtensionAccessorCall(
-                checker, copyedRight->AsMemberExpression(),
-                ArenaVector<ir::Expression *>(checker->ProgramAllocator()->Adapter()));
+            rightExpr =
+                checker->CreateExtensionAccessorCall(checker, copyedRight->AsMemberExpression(),
+                                                     ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
         }
         rightExpr->SetParent(callExpr);
         callExpr->AsCallExpression()->Arguments().emplace_back(rightExpr);
@@ -98,7 +98,7 @@ static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberE
     }
 
     auto *callExpr = checker->CreateExtensionAccessorCall(
-        checker, expr, ArenaVector<ir::Expression *>(checker->ProgramAllocator()->Adapter()));
+        checker, expr, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
     callExpr->SetParent(oldParent);
     CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, callExpr);
 }

@@ -18,8 +18,14 @@ add_custom_target(es2panda-api-abi-test
         --generated-enums ${GENERATED_DIR}/es2panda_lib/es2panda_lib_enums.inc
         --compiler ${CMAKE_CXX_COMPILER}
         --work ${CMAKE_CURRENT_BINARY_DIR}
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/type_tags.py
+        --source ${ES2PANDA_ROOT}
+        --generated-enums ${GENERATED_DIR}/es2panda_lib/es2panda_lib_enums.inc
+        --compiler ${CMAKE_CXX_COMPILER}
+        --work ${CMAKE_CURRENT_BINARY_DIR}
     DEPENDS ${ES2PANDA_ROOT}/public/abi.rb ${ES2PANDA_ROOT}/public/abi_slots.json
         gen_api ${CMAKE_CURRENT_SOURCE_DIR}/ast_tags.py ${CMAKE_CURRENT_SOURCE_DIR}/ast_node_tags.json
+        ${CMAKE_CURRENT_SOURCE_DIR}/type_tags.py ${CMAKE_CURRENT_SOURCE_DIR}/type_tags.json
     VERBATIM
 )
 add_dependencies(es2panda_tests es2panda-api-abi-test)

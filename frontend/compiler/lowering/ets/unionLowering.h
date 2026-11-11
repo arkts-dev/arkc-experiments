@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class UnionLowering : public PhaseForProgramsWithBodies_LEGACY {
+class UnionLowering : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

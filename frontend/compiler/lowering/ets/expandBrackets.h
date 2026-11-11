@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ExpandBracketsPhase : public PhaseForProgramsWithBodies_LEGACY {
+class ExpandBracketsPhase : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

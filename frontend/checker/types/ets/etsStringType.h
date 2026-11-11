@@ -26,7 +26,6 @@ public:
                         ETSObjectFlags::CLASS | ETSObjectFlags::STRING | ETSObjectFlags::RESOLVED_SUPER)
     {
         SetSuperType(super);
-        AddTypeFlag(TypeFlag::STRING_LITERAL);
     }
 
     explicit ETSStringType(ArenaAllocator *allocator, ETSObjectType *super, TypeRelation *relation)
@@ -35,7 +34,6 @@ public:
                                         ETSObjectFlags::CLASS | ETSObjectFlags::STRING | ETSObjectFlags::RESOLVED_SUPER,
                                         relation))
     {
-        AddTypeFlag(TypeFlag::STRING_LITERAL);
         SetSuperType(super);
     }
 
@@ -49,7 +47,6 @@ public:
     {
         SetSuperType(super);
         AddTypeFlag(TypeFlag::CONSTANT);
-        AddTypeFlag(TypeFlag::STRING_LITERAL);
         variable_ = super->Variable();
     }
 

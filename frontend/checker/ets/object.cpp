@@ -716,7 +716,7 @@ std::pair<ArenaVector<Type *>, bool> ETSChecker::CreateUnconstrainedTypeParamete
     ir::TSTypeParameterDeclaration const *typeParams)
 {
     bool isValid = true;
-    ArenaVector<Type *> result {ProgramAllocator()->Adapter()};
+    ArenaVector<Type *> result {Allocator()->Adapter()};
     checker::ScopeContext scopeCtx(this, typeParams->Scope());
 
     TypeSet typeParameterDecls {};
@@ -1229,7 +1229,7 @@ void ETSChecker::CreateFunctionTypesFromAbstracts(const std::vector<Signature *>
         if (found != nullptr) {
             found->AddCallSignature(it);
         } else {
-            target->push_back(CreateETSMethodType(name, {{it}, ProgramAllocator()->Adapter()}));
+            target->push_back(CreateETSMethodType(name, {{it}, Allocator()->Adapter()}));
         }
     }
 }
@@ -1439,8 +1439,8 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
 
 void ETSChecker::CheckInterfaceFunctions(ETSObjectType *classType)
 {
-    ArenaVector<ETSObjectType *> interfaces(ProgramAllocator()->Adapter());
-    ArenaVector<Signature *> similarSignatures(ProgramAllocator()->Adapter());
+    ArenaVector<ETSObjectType *> interfaces(Allocator()->Adapter());
+    ArenaVector<Signature *> similarSignatures(Allocator()->Adapter());
     interfaces.emplace_back(classType);
     GetInterfacesOfClass(classType, interfaces);
 
@@ -1562,19 +1562,19 @@ void ETSChecker::ValidateNonOverriddenFunction(ETSObjectType *classType, std::ve
             }
 
             auto *newProp =
-                field->Declaration()->Node()->Clone(ProgramAllocator(), classType->GetDeclNode())->AsClassProperty();
+                field->Declaration()->Node()->Clone(Allocator(), classType->GetDeclNode())->AsClassProperty();
             newProp->AddModifier(ir::ModifierFlags::SUPER_OWNER);
             newProp->AddModifier(isGetSet.isGetter && isGetSet.isSetter ? ir::ModifierFlags::GETTER_SETTER
                                  : isGetSet.isGetter                    ? ir::ModifierFlags::GETTER
                                                                         : ir::ModifierFlags::SETTER);
-            auto *newFieldDecl = ProgramAllocator()->New<varbinder::LetDecl>(newProp->Key()->AsIdentifier()->Name());
+            auto *newFieldDecl = Allocator()->New<varbinder::LetDecl>(newProp->Key()->AsIdentifier()->Name());
             newFieldDecl->BindNode(newProp);
 
             auto newFieldVar = classType->GetDeclNode()
                                    ->Scope()
                                    ->AsClassScope()
                                    ->InstanceFieldScope()
-                                   ->AddDecl(ProgramAllocator(), newFieldDecl, ScriptExtension::ETS)
+                                   ->AddDecl(Allocator(), newFieldDecl, ScriptExtension::ETS)
                                    ->AsLocalVariable();
             newFieldVar->AddFlag(varbinder::VariableFlags::PROPERTY);
             newFieldVar->AddFlag(varbinder::VariableFlags::PUBLIC);
@@ -2044,7 +2044,7 @@ void ETSChecker::CheckThisOrSuperCallInConstructor(ETSObjectType *classType, Sig
             (it->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsThisExpression() ||
              it->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression())) {
             ArenaVector<const ir::Expression *> expressions =
-                ArenaVector<const ir::Expression *>(ProgramAllocator()->Adapter());
+                ArenaVector<const ir::Expression *>(Allocator()->Adapter());
             expressions.insert(expressions.end(),
                                it->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments().begin(),
                                it->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments().end());
@@ -2095,8 +2095,7 @@ void ETSChecker::CheckExpressionsInConstructor(const ArenaVector<const ir::Expre
 ArenaVector<const ir::Expression *> ETSChecker::CheckMemberOrCallOrObjectExpressionInConstructor(
     const ir::Expression *arg)
 {
-    ArenaVector<const ir::Expression *> expressions =
-        ArenaVector<const ir::Expression *>(ProgramAllocator()->Adapter());
+    ArenaVector<const ir::Expression *> expressions = ArenaVector<const ir::Expression *>(Allocator()->Adapter());
 
     if (arg->IsThisExpression() || arg->IsSuperExpression()) {
         const auto what = (arg->IsSuperExpression() ? "super" : "this");
@@ -2982,10 +2981,10 @@ std::vector<ResolveResult *> ETSChecker::ValidateAccessor(ir::MemberExpression *
     }
 
     if (finalRes == propType) {
-        resolveRes.emplace_back(ProgramAllocator()->New<ResolveResult>(oAcc, ResolvedKind::PROPERTY));
+        resolveRes.emplace_back(Allocator()->New<ResolveResult>(oAcc, ResolvedKind::PROPERTY));
         return resolveRes;
     }
-    resolveRes.emplace_back(ProgramAllocator()->New<ResolveResult>(eAcc, ResolvedKind::EXTENSION_ACCESSOR));
+    resolveRes.emplace_back(Allocator()->New<ResolveResult>(eAcc, ResolvedKind::EXTENSION_ACCESSOR));
     return resolveRes;
 }
 
@@ -3093,7 +3092,7 @@ std::vector<ResolveResult *> ETSChecker::HandlePropertyResolution(varbinder::Loc
         return ValidateAccessor(memberExpr, prop, globalFunctionVar, searchFlag);
     }
     if (prop != nullptr) {
-        resolveRes.emplace_back(ProgramAllocator()->New<ResolveResult>(prop, ResolvedKind::PROPERTY));
+        resolveRes.emplace_back(Allocator()->New<ResolveResult>(prop, ResolvedKind::PROPERTY));
     }
     return resolveRes;
 }
@@ -3210,13 +3209,13 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
                      memberExpr->Property()->Start());
             return resolveRes;
         }
-        resolveRes.emplace_back(ProgramAllocator()->New<ResolveResult>(globalFunctionVar, resolvedKind));
+        resolveRes.emplace_back(Allocator()->New<ResolveResult>(globalFunctionVar, resolvedKind));
     } else {
         ValidateResolvedProperty(&prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
     }
 
     if (prop != nullptr) {
-        resolveRes.emplace_back(ProgramAllocator()->New<ResolveResult>(prop, ResolvedKind::PROPERTY));
+        resolveRes.emplace_back(Allocator()->New<ResolveResult>(prop, ResolvedKind::PROPERTY));
     }
     return resolveRes;
 }

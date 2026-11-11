@@ -24,8 +24,8 @@ namespace ark::es2panda::checker {
 Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine)
     : allocator_(allocator), context_(this, CheckerStatus::NO_OPTS), diagnosticEngine_(diagnosticEngine)
 {
-    relation_ = ProgramAllocator()->New<TypeRelation>(this);
-    globalTypes_ = ProgramAllocator()->New<GlobalTypesHolder>(ProgramAllocator());
+    relation_ = Allocator()->New<TypeRelation>(this);
+    globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
 }
 
 void Checker::Initialize(varbinder::VarBinder *varbinder)

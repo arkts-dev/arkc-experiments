@@ -106,10 +106,10 @@ Type *ETSChecker::GetNonNullishType(Type *type)
         return type;
     }
     if (type->IsETSAnyType()) {
-        return ProgramAllocator()->New<ETSNonNullishType>(type);
+        return Allocator()->New<ETSNonNullishType>(type);
     }
     if (type->IsETSTypeParameter()) {
-        return ProgramAllocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
+        return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
     }
     if (type->IsETSPartialTypeParameter()) {
         return type->AsETSPartialTypeParameter()->GetUnderlying();
@@ -204,12 +204,12 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
 
     if (type->IsETSPartialTypeParameter()) {
         return {GetGlobalTypesHolder()->GlobalETSNeverType(),
-                ProgramAllocator()->New<ETSNonNullishType>(type->AsETSPartialTypeParameter()->GetUnderlying())};
+                Allocator()->New<ETSNonNullishType>(type->AsETSPartialTypeParameter()->GetUnderlying())};
     }
 
     if (type->IsETSTypeParameter()) {
         return {GetGlobalTypesHolder()->GlobalETSUnionUndefinedNull(),
-                ProgramAllocator()->New<ETSNonNullishType>(type->AsETSTypeParameter())};
+                Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter())};
     }
 
     if (type->IsETSUndefinedType() || type->IsETSNullType()) {
@@ -224,10 +224,9 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
         if (constituentType->IsETSUndefinedType() || constituentType->IsETSNullType()) {
             nullishTypes.push_back(constituentType);
         } else {
-            notNullishTypes.push_back(
-                !constituentType->IsETSTypeParameter()
-                    ? constituentType
-                    : ProgramAllocator()->New<ETSNonNullishType>(constituentType->AsETSTypeParameter()));
+            notNullishTypes.push_back(!constituentType->IsETSTypeParameter()
+                                          ? constituentType
+                                          : Allocator()->New<ETSNonNullishType>(constituentType->AsETSTypeParameter()));
         }
     }
 
@@ -302,10 +301,7 @@ bool Type::PossiblyETSNullish() const
 bool Type::DefinitelyETSNullish() const
 {
     return !MatchConstituentOrConstraint(
-        this,
-        [](const Type *t) {
-            return !(t->IsTypeParameter() || t->IsETSUnionType() || t->IsETSNullType() || t->IsETSUndefinedType());
-        },
+        this, [](const Type *t) { return !(t->IsETSUnionType() || t->IsETSNullType() || t->IsETSUndefinedType()); },
         [](const Type *t) { return !t->IsETSNonNullishType(); });
 }
 

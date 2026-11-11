@@ -29,7 +29,7 @@ static bool IsUnresolvedRecursiveAlias(Type const *type)
 
 ArenaAllocator *TypeRelation::Allocator()
 {
-    return checker_->ProgramAllocator();
+    return checker_->Allocator();
 }
 
 bool TypeRelation::IsIdenticalRelationInProgress(RelationHolder::RelationKey key) const

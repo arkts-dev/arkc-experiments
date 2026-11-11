@@ -431,7 +431,7 @@ public:
 
     ArenaSubstitution *NewArenaSubstitution()
     {
-        return ProgramAllocator()->New<ArenaSubstitution>(ProgramAllocator()->Adapter());
+        return Allocator()->New<ArenaSubstitution>(Allocator()->Adapter());
     }
 
     static Substitution ArenaSubstitutionToSubstitution(const ArenaSubstitution *orig);
@@ -800,7 +800,7 @@ public:
     T *ProgramAllocNode(Args &&...args)
     {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        return util::NodeAllocator::ForceSetParent<T>(ProgramAllocator(), std::forward<Args>(args)...);
+        return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
     std::vector<ConstraintCheckRecord> &PendingConstraintCheckRecords();

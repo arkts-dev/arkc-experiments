@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class DestructuringPhase : public PhaseForProgramsWithBodies_LEGACY {
+class DestructuringPhase : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

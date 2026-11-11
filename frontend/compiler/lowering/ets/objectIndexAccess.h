@@ -24,7 +24,7 @@ class ETSParser;
 
 namespace ark::es2panda::compiler {
 
-class ObjectIndexLowering : public PhaseForProgramsWithBodies_LEGACY {
+class ObjectIndexLowering : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

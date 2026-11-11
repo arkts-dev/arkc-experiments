@@ -31,14 +31,13 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 bool IsImportLike(const ir::AstNode *ast)
 {
-    return (ast->IsETSImportDeclaration() || ast->IsETSReExportDeclaration() ||
-            ast->IsImportSpecifier() || ast->IsImportDefaultSpecifier() || ast->IsImportNamespaceSpecifier());
+    return (ast->IsETSImportDeclaration() || ast->IsETSReExportDeclaration() || ast->IsImportSpecifier() ||
+            ast->IsImportDefaultSpecifier() || ast->IsImportNamespaceSpecifier());
 }
 
 bool IsExportLike(const ir::AstNode *ast)
 {
-    return (ast->IsExportSpecifier() ||
-            ast->IsExportNamedDeclaration() || ast->IsETSReExportDeclaration());
+    return (ast->IsExportSpecifier() || ast->IsExportNamedDeclaration() || ast->IsETSReExportDeclaration());
 }
 
 bool IsBooleanType(const ir::AstNode *ast)
@@ -61,7 +60,7 @@ bool IsBooleanType(const ir::AstNode *ast)
         return type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BOOLEAN);
     }
 
-    return type->HasTypeFlag(checker::TypeFlag::ETS_BOOLEAN) || type->HasTypeFlag(checker::TypeFlag::BOOLEAN_LIKE);
+    return type->IsETSBooleanType();
 }
 
 bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise)
@@ -94,9 +93,7 @@ bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise)
                !type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BOOLEAN);
     }
 
-    return type->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
-           type->HasTypeFlag(checker::TypeFlag::NUMBER_LITERAL) || type->HasTypeFlag(checker::TypeFlag::BIGINT) ||
-           type->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL);
+    return type->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
 }
 
 bool IsStringType(const ir::AstNode *ast)
@@ -120,7 +117,7 @@ bool IsStringType(const ir::AstNode *ast)
                type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_STRING);
     }
 
-    return type->HasTypeFlag(checker::TypeFlag::STRING_LIKE);
+    return false;
 }
 
 const checker::Type *GetClassDefinitionType(const ir::AstNode *ast)

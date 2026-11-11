@@ -101,7 +101,7 @@ static ir::MethodDefinition *CreateClassInstanceInitializer(public_lib::Context 
 static ir::ClassDeclaration *BuildClass(checker::ETSChecker *checker, util::StringView name,
                                         const ClassBuilder &builder)
 {
-    auto *allocator = checker->ProgramAllocator();
+    auto *allocator = checker->Allocator();
     auto *classId = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
 
     auto *classDef = checker->ProgramAllocNode<ir::ClassDefinition>(
@@ -358,10 +358,9 @@ static std::string GenerateAnonClassName(std::string_view const originalName, bo
 // Now implemented for the anon class generated from an interface only
 static void AnnotateGeneratedAnonClass(checker::ETSChecker *checker, ir::ClassDefinition *classDef)
 {
-    auto *annoId =
-        checker->ProgramAllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, checker->ProgramAllocator());
+    auto *annoId = checker->ProgramAllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, checker->Allocator());
     annoId->SetAnnotationUsage();
-    auto *annoUsage = checker->ProgramAllocNode<ir::AnnotationUsage>(annoId, checker->ProgramAllocator());
+    auto *annoUsage = checker->ProgramAllocNode<ir::AnnotationUsage>(annoId, checker->Allocator());
     ES2PANDA_ASSERT(annoUsage);
     annoUsage->AddModifier(ir::ModifierFlags::ANNOTATION_USAGE);
     annoUsage->SetParent(classDef);

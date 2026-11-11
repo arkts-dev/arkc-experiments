@@ -546,7 +546,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
         // its tsType. see wrong_variable_binding.ets for more details.
         auto ident = st->Id();
         auto [decl, var] = checker->VarBinder()->NewVarDecl<varbinder::LetDecl>(
-            ident->Start(), compiler::GenName(checker->ProgramAllocator()).View());
+            ident->Start(), compiler::GenName(checker->Allocator()).View());
         var->SetScope(checker->VarBinder()->GetScope());
         ident->SetVariable(var);
         decl->BindNode(ident);
@@ -804,7 +804,7 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
 
 static void CheckDuplicationInOverloadDeclaration(ETSChecker *const checker, ir::OverloadDeclaration *const node)
 {
-    auto overloadedNameSet = ArenaSet<std::string>(checker->ProgramAllocator()->Adapter());
+    auto overloadedNameSet = ArenaSet<std::string>(checker->Allocator()->Adapter());
     for (ir::Expression *const overloadedName : node->OverloadedList()) {
         bool isQualifiedName = true;
         std::function<std::string(ir::Expression *const)> getFullOverloadedName =
@@ -993,7 +993,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSClassLiteral *expr) const
 
     auto exprType = literal->Check(checker);
 
-    ArenaVector<checker::Type *> typeArgTypes(checker->ProgramAllocator()->Adapter());
+    ArenaVector<checker::Type *> typeArgTypes(checker->Allocator()->Adapter());
     typeArgTypes.push_back(exprType);  // NOTE: Box it if it's a primitive type
 
     checker::InstantiationContext ctx(checker, checker->GlobalBuiltinTypeType(), std::move(typeArgTypes),
@@ -3314,8 +3314,6 @@ checker::Type *ETSAnalyzer::Check(ir::ConditionalExpression *expr) const
 
     if (consequentType->IsETSNeverType()) {
         expr->SetTsType(alternateType);
-    } else if (alternateType->IsNeverType()) {
-        expr->SetTsType(consequentType);
     } else if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
         expr->SetTsType(consequentType);
     } else {
@@ -4656,7 +4654,7 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
     auto argType = expr->argument_->Check(checker);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
     checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(expr->argument_, argType, isCondExpr);
-    if (argType != nullptr && argType->IsETSBigIntType() && argType->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
+    if (argType != nullptr && argType->IsETSBigIntType() && argType->IsConstantType()) {
         switch (expr->OperatorType()) {
             case lexer::TokenType::PUNCTUATOR_MINUS: {
                 auto *type = checker->GlobalETSBigIntType();
@@ -5117,7 +5115,7 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
         }
     }
 
-    ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->ProgramAllocator()->Adapter()};
+    ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->Allocator()->Adapter()};
     for (auto *it : annoDecl->Properties()) {
         auto *field = it->AsClassProperty();
         ES2PANDA_ASSERT(field->Id() != nullptr);
@@ -5576,11 +5574,6 @@ checker::Type *ETSAnalyzer::GetFunctionReturnType(ir::ReturnStatement *st, ir::S
             //  All subsequent return statements:
             funcReturnType = ProcessReturnStatements(checker, containingFunc, st, st->Argument());
         }
-    }
-
-    if ((st->Argument() != nullptr) && st->Argument()->IsArrayExpression() && funcReturnType->IsArrayType()) {
-        checker->ModifyPreferredType(st->Argument()->AsArrayExpression(), funcReturnType);
-        st->Argument()->Check(checker);
     }
 
     return funcReturnType;

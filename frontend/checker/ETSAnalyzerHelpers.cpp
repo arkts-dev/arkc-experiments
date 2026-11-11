@@ -199,8 +199,8 @@ static void ReplaceThisInExtensionMethod(checker::ETSChecker *checker, ir::Scrip
                 if (IsThisAssignmentTarget(ast->AsThisExpression())) {
                     checker->LogError(diagnostic::ASSIGNMENT_INVALID_LHS, {}, ast->Start());
                 }
-                auto *thisParam = checker->ProgramAllocator()->New<ir::Identifier>(
-                    varbinder::TypedBinder::MANDATORY_PARAM_THIS, checker->ProgramAllocator());
+                auto *thisParam = checker->Allocator()->New<ir::Identifier>(
+                    varbinder::TypedBinder::MANDATORY_PARAM_THIS, checker->Allocator());
                 thisParam->SetRange(ast->Range());
                 thisParam->SetParent(ast->Parent());
                 thisParam->SetVariable(thisVariable);
@@ -230,8 +230,8 @@ void CheckExtensionMethod(checker::ETSChecker *checker, ir::ScriptFunction *exte
             return;
         }
 
-        checker::SignatureInfo *originalExtensionSigInfo = checker->ProgramAllocator()->New<checker::SignatureInfo>(
-            extensionFunc->Signature()->GetSignatureInfo(), checker->ProgramAllocator());
+        checker::SignatureInfo *originalExtensionSigInfo = checker->Allocator()->New<checker::SignatureInfo>(
+            extensionFunc->Signature()->GetSignatureInfo(), checker->Allocator());
         ES2PANDA_ASSERT(originalExtensionSigInfo != nullptr);
         originalExtensionSigInfo->minArgCount -= 1U;
         originalExtensionSigInfo->params.erase(originalExtensionSigInfo->params.begin());
@@ -426,7 +426,7 @@ checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, ch
         // function call.
         auto *memberExpr = expr->Callee()->AsMemberExpression();
         expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
-        ArenaVector<Signature *> extSignatures(checker->ProgramAllocator()->Adapter());
+        ArenaVector<Signature *> extSignatures(checker->Allocator()->Adapter());
         for (auto *sig : signatures) {
             if (sig->HasSignatureFlag(checker::SignatureFlags::EXTENSION_FUNCTION)) {
                 extSignatures.push_back(sig);
@@ -466,7 +466,7 @@ checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::E
     // So we temporarily transfer expr node from `a.foo(...)` to `a.foo(a, ...)`.
     // For allCallSignatures in ClassMethodType, temporarily insert the dummyReceiver into their signatureInfo,
     // otherwise we can't get the most suitable classMethod signature if all the extensionFunction signature mismatched.
-    ArenaVector<Signature *> signatures(checker->ProgramAllocator()->Adapter());
+    ArenaVector<Signature *> signatures(checker->Allocator()->Adapter());
     auto const &classMethodSignatures = type->ClassMethodType()->CallSignatures();
     auto const &extensionMethodSignatures = type->ExtensionMethodType()->CallSignaturesOfMethodOrArrow();
 
@@ -554,16 +554,16 @@ checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensi
 
 ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, checker::ETSUnionType *etsUnionType)
 {
-    ArenaVector<checker::Signature *> callSignatures(checker->ProgramAllocator()->Adapter());
+    ArenaVector<checker::Signature *> callSignatures(checker->Allocator()->Adapter());
 
     for (auto *constituentType : etsUnionType->ConstituentTypes()) {
         if (constituentType->IsETSFunctionType()) {
-            ArenaVector<checker::Signature *> tmpCallSignatures(checker->ProgramAllocator()->Adapter());
+            ArenaVector<checker::Signature *> tmpCallSignatures(checker->Allocator()->Adapter());
             tmpCallSignatures = constituentType->AsETSFunctionType()->CallSignatures();
             callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
         }
         if (constituentType->IsETSUnionType()) {
-            ArenaVector<checker::Signature *> tmpCallSignatures(checker->ProgramAllocator()->Adapter());
+            ArenaVector<checker::Signature *> tmpCallSignatures(checker->Allocator()->Adapter());
             tmpCallSignatures = GetUnionTypeSignatures(checker, constituentType->AsETSUnionType());
             callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
         }
@@ -1155,7 +1155,7 @@ void UpdateDeclarationFromSignature(ETSChecker *checker, ir::CallExpression *exp
     while (!declNode->IsMethodDefinition()) {
         declNode = declNode->Parent();
     }
-    auto allocator = checker->ProgramAllocator();
+    auto allocator = checker->Allocator();
     auto newDecl = allocator->New<varbinder::FunctionDecl>(allocator, sigName, declNode);
     auto newVar = allocator->New<varbinder::LocalVariable>(newDecl, varbinder::VariableFlags::METHOD |
                                                                         varbinder::VariableFlags::SYNTHETIC);

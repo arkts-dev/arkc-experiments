@@ -34,7 +34,7 @@ enum class EnumCastType {
     CAST_TO_STRING_ENUM,
 };
 
-class EnumPostCheckLoweringPhase : public PhaseForProgramsWithBodies_LEGACY {
+class EnumPostCheckLoweringPhase : public PhaseForProgramsToBeEmitted {
 public:
     EnumPostCheckLoweringPhase() noexcept = default;
     std::string_view Name() const override

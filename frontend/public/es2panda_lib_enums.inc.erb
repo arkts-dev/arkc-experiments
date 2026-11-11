@@ -29,7 +29,7 @@ enum Es2panda<%= name %> {
     <%= enum.name_to_upper_snake %>_<%= flag %> = 1U << <%= index - 1%>U,
 %       end
 %   else
-    <%= enum.name_to_upper_snake %>_<%= flag %>,
+    <%= enum.name_to_upper_snake %>_<%= flag %> = <%= enum.all_flags_with_value[flag] %>,
 %   end
 % end
 % enum.flag_unions&.each do |union_name, flags|

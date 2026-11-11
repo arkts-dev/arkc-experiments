@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class AsyncMethodLowering : public PhaseForProgramsWithBodies_LEGACY {
+class AsyncMethodLowering : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
     bool PerformForProgram(parser::Program *program) override;
