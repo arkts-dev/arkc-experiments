@@ -184,7 +184,7 @@ enum class ScopeFlags : uint32_t {
     USE_ARGS = 1U << 2U,
     USE_SUPER = 1U << 3U,
     INNER_ARROW = 1U << 4U,
-    NO_REG_STORE = 1U << 5U,
+    NO_REG_STORE = 1U << 5U,  // Reserved: retired direct-eval storage.
     DECL_SCOPE = 1U << 6U,
     FIELD_SCOPE = 1U << 7U,
     METHOD_SCOPE = 1U << 8U,

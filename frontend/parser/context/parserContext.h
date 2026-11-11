@@ -27,7 +27,7 @@ using ENUMBITOPS_OPERATORS;
 
 enum class ParserStatus : uint64_t {
     NO_OPTS = 0U,
-    DIRECT_EVAL = 1U << 0U,
+    DIRECT_EVAL = 1U << 0U,  // Reserved: retired direct-eval parsing.
 
     FUNCTION = 1U << 1U,
     ARROW_FUNCTION = 1U << 2U,

@@ -255,7 +255,6 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/invariants/everyChildInParentRange.cpp
   ast_verifier/invariants/getterSetterValidation.cpp
   ast_verifier/invariants/identifierHasVariable.cpp
-  ast_verifier/invariants/importExportAccessValid.cpp
   ast_verifier/invariants/nodeHasParent.cpp
   ast_verifier/invariants/nodeHasSourceRange.cpp
   ast_verifier/invariants/nodeHasType.cpp
@@ -394,9 +393,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/scriptFunctionSignature.cpp
   ir/base/spreadElement.cpp
   ir/base/templateElement.cpp
-  ir/base/tsMethodSignature.cpp
-  ir/base/tsPropertySignature.cpp
-  ir/base/tsSignatureDeclaration.cpp
   ir/expression.cpp
   ir/expressions/arrayExpression.cpp
   ir/expressions/arrowFunctionExpression.cpp
@@ -407,7 +403,6 @@ set(ES2PANDA_LIB_SRC
   ir/expressions/callExpression.cpp
   ir/expressions/chainExpression.cpp
   ir/expressions/conditionalExpression.cpp
-  ir/expressions/directEvalExpression.cpp
   ir/expressions/functionExpression.cpp
   ir/expressions/identifier.cpp
   ir/expressions/dummyNode.cpp
@@ -430,8 +425,6 @@ set(ES2PANDA_LIB_SRC
   ir/expressions/unaryExpression.cpp
   ir/expressions/updateExpression.cpp
   ir/expressions/yieldExpression.cpp
-  ir/module/exportAllDeclaration.cpp
-  ir/module/exportDefaultDeclaration.cpp
   ir/module/exportNamedDeclaration.cpp
   ir/module/exportSpecifier.cpp
   ir/module/importDeclaration.cpp
@@ -480,7 +473,6 @@ set(ES2PANDA_LIB_SRC
   ir/ets/etsPrimitiveType.cpp
   ir/ets/etsNonNullishTypeNode.cpp
   ir/ets/etsNullishTypes.cpp
-  ir/ets/etsNeverType.cpp
   ir/ets/etsModule.cpp
   ir/ets/etsStringLiteralType.cpp
   ir/ets/etsTuple.cpp
@@ -490,11 +482,8 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsArrayType.cpp
   ir/ts/tsAsExpression.cpp
   ir/ts/tsClassImplements.cpp
-  ir/ts/tsConstructorType.cpp
   ir/ts/tsEnumDeclaration.cpp
   ir/ts/tsEnumMember.cpp
-  ir/ts/tsFunctionType.cpp
-  ir/ts/tsImportEqualsDeclaration.cpp
   ir/ts/tsInterfaceBody.cpp
   ir/ts/tsInterfaceDeclaration.cpp
   ir/ts/tsInterfaceHeritage.cpp

@@ -1323,12 +1323,6 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSUndefinedType *node) c
     return node->SetTsType(checker->GlobalETSUndefinedType());
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSNeverType *node) const
-{
-    ETSChecker *checker = GetETSChecker();
-    return checker->GlobalETSNeverType();
-}
-
 checker::Type *ETSAnalyzer::Check(ir::ETSStringLiteralType *node) const
 {
     ETSChecker *checker = GetETSChecker();

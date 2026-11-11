@@ -37,7 +37,6 @@ protected:
     ir::TSModuleDeclaration *ParseModuleOrNamespaceDeclaration(const lexer::SourcePosition &startLoc);
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterface();
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterfaceBody();
-    void CheckObjectTypeForDuplicatedProperties(ir::Expression *key, ArenaVector<ir::AstNode *> &members);
 
     ir::ArrowFunctionExpression *ParseGenericArrowFunction();
     ir::TSTypeAssertion *ParseTypeAssertion();

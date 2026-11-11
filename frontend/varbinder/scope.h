@@ -375,12 +375,6 @@ public:
         return slotIndex_ != 0;
     }
 
-    uint32_t EvalBindings() const
-    {
-        return evalBindings_;
-    }
-
-    void CheckDirectEval(public_lib::Context *context);
 
 protected:
     explicit VariableScope(ArenaAllocator *allocator, Scope *parent) : Scope(allocator, parent) {}
@@ -399,7 +393,6 @@ protected:
     Variable *AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    uint32_t evalBindings_ {};
     uint32_t slotIndex_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };

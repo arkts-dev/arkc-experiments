@@ -56,6 +56,32 @@ The full CTS profile runs about 31,673 cases in each of three configurations. Us
 
 Logs and command exit codes are under `build/cov/test-logs/`; runner reports are under `build/cov/urunner-work/<suite>/report/`. Modes run sequentially because generation/report directories are shared by suite. Archive reports before another mode when preserving per-test details. Excluded cases are not run; known-failure cases are run but do not count as new failures. Inspect those counts even when the runner exits zero.
 
+## Frontend cleanup batches
+
+Group related removals with their parser/binder consumers, API retirements, build wiring, and includes. Finish that dependency cleanup before regenerating or rebuilding. Remove deleted-header references immediately and periodically sweep touched files with compiler-backed unused-include diagnostics using `build/cov/compile_commands.json`. Keep necessary direct includes explicit.
+
+After the initial configured build, use this incremental check sequence once per batch:
+
+```bash
+export PATH="$PWD/.venv/bin:$PATH"
+export LLVM_PROFILE_FILE=/dev/null ARKC_COLLECT_PROFILES=0
+cmake --build build/cov --parallel "${ARKC_JOBS:-24}" -- -k0
+./test.sh brief
+ninja -C build/cov -j"${ARKC_JOBS:-24}" es2panda-api-abi-test \
+  ets_test_suite_coroutines_launch_yield_stackful_default_workers_one-ets-int \
+  ets_test_suite_coroutines_launch_yield_stackless_default_workers_auto-ets-int \
+  ets_tests_any_never
+```
+
+For SDK/API changes, add a focused clean ArkUI3 integration check:
+
+```bash
+./apps.sh --clean --tests --run-tests --native \
+  --package arktsx.a2ui.billboard --output "$PWD/build/cleanup-apps"
+```
+
+JIT/AOT suites, full CTS, all native tests, and the complete ArkUI3 workload run as broader validation with `./ci.sh`; they are not per-commit gates. Expand intermediate testing only for an affected feature or a failure. Both coroutine modes and their supporting code remain required regardless of coverage. An execution solely from a unit test does not establish production use.
+
 ## ArkUI3 integration
 
 ```bash

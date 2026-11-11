@@ -54,21 +54,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::SpreadElement *expr) const
     ES2PANDA_UNREACHABLE();
 }
 
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSMethodSignature *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSPropertySignature *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSSignatureDeclaration *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSModule *node) const
 {
     ES2PANDA_UNREACHABLE();
@@ -119,11 +104,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::ETSUndefinedType *node) con
     ES2PANDA_UNREACHABLE();
 }
 
-void ETSCompiler::Compile([[maybe_unused]] const ir::ETSNeverType *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSStringLiteralType *node) const
 {
     ES2PANDA_UNREACHABLE();
@@ -151,11 +131,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::ChainExpression *expr) cons
 }
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSReExportDeclaration *stmt) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::DirectEvalExpression *expr) const
 {
     ES2PANDA_UNREACHABLE();
 }
@@ -192,16 +167,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::YieldExpression *expr) cons
 }
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::UndefinedLiteral *expr) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::ExportAllDeclaration *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::ExportDefaultDeclaration *st) const
 {
     ES2PANDA_UNREACHABLE();
 }
@@ -256,22 +221,7 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::TSClassImplements *expr) co
     ES2PANDA_UNREACHABLE();
 }
 
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSConstructorType *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 void ETSCompiler::Compile([[maybe_unused]] const ir::TSEnumMember *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSFunctionType *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSImportEqualsDeclaration *st) const
 {
     ES2PANDA_UNREACHABLE();
 }

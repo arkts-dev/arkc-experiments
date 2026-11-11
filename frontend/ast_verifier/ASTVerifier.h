@@ -37,7 +37,6 @@
 #include "ast_verifier/invariants/variableHasEnclosingScope.h"
 #include "ast_verifier/invariants/forLoopCorrectlyInitialized.h"
 #include "ast_verifier/invariants/modifierAccessValid.h"
-#include "ast_verifier/invariants/importExportAccessValid.h"
 #include "ast_verifier/invariants/arithmeticOperationValid.h"
 #include "ast_verifier/invariants/variableNameIdentifierNameSame.h"
 #include "ast_verifier/invariants/checkScopeDeclaration.h"
@@ -63,7 +62,6 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-// NOTE(dkofanov): Fix and enable ImportExportAccessValid:
 using InvariantsRegistry =
     InvariantsRegistryImpl<NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange,
                            CheckStructDeclaration, VariableHasScope, NodeHasType, NoPrimitiveTypes, EnumHasCorrectType,

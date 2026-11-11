@@ -57,11 +57,9 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/ts/tsInterfaceBody.h"
-#include "ir/ts/tsImportEqualsDeclaration.h"
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsFunctionType.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "generated/signatures.h"
@@ -1478,11 +1476,11 @@ void ETSParser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, 
     Lexer()->NextToken();  // eat local name
 }
 
-ir::AstNode *ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers)
+void ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers)
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
         LogError(diagnostic::ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT);
-        return nullptr;
+        return;
     }
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
         LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
@@ -1511,7 +1509,7 @@ ir::AstNode *ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
         LogError(diagnostic::ERROR_ARKTS_NO_REQUIRE);
-        return nullptr;
+        return;
     }
     if (Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_FROM) {
         LogExpectedToken(lexer::TokenType::KEYW_FROM);
@@ -1523,7 +1521,7 @@ ir::AstNode *ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *
     specifier->SetRange({imported->Start(), imported->End()});
     specifiers->push_back(specifier);
 
-    return nullptr;
+    return;
 }
 
 void ETSParser::CheckModuleAsModifier()
@@ -1875,13 +1873,7 @@ ir::Statement *ETSParser::ParseImportDeclaration([[maybe_unused]] StatementParsi
 
     ir::ETSImportDeclaration *importDeclaration {};
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
-        ir::AstNode *astNode = ParseImportSpecifiers(&specifiers);
-        if (astNode != nullptr) {
-            ES2PANDA_ASSERT(astNode->IsTSImportEqualsDeclaration());
-            astNode->SetRange({startLoc, Lexer()->GetToken().End()});
-            ConsumeSemicolon(astNode->AsTSImportEqualsDeclaration());
-            return astNode->AsTSImportEqualsDeclaration();
-        }
+        ParseImportSpecifiers(&specifiers);
         importDeclaration = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
     } else {
         importDeclaration = ParseImportPathBuildImport(std::move(specifiers), false, startLoc, ir::ImportKinds::ALL);
@@ -1957,7 +1949,7 @@ bool ETSParser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, i
     }
 
     if (!ignoreCallExpression) {
-        *returnExpression = ParseCallExpression(*returnExpression, false, false);
+        *returnExpression = ParseCallExpression(*returnExpression, false);
         (*returnExpression)->AsCallExpression()->SetTypeParams(typeParams);
         return false;
     }

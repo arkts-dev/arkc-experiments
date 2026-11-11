@@ -93,12 +93,10 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/ts/tsInterfaceBody.h"
-#include "ir/ts/tsImportEqualsDeclaration.h"
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsFunctionType.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -255,7 +253,7 @@ ir::Statement *ETSParser::ParseInitModuleStatement()
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
         return AllocBrokenStatement(startLoc);
     }
-    ir::CallExpression *expr = ParseCallExpression(callee, false, false);
+    ir::CallExpression *expr = ParseCallExpression(callee, false);
     expr->SetRange({startLoc, Lexer()->GetToken().End()});
     if (expr->Arguments().size() != 1 || !expr->Arguments().front()->IsStringLiteral()) {
         LogError(diagnostic::ONLY_STRING_LITERAL_IN_INIT_MODULE, {}, expr->Start());

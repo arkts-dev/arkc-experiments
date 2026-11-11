@@ -32,7 +32,6 @@
 #include "util/ast-builders/classDeclarationBuilder.h"
 #include "util/ast-builders/etsTypeReferenceBuilder.h"
 #include "util/ast-builders/etsTypeReferencePartBuilder.h"
-#include "util/ast-builders/exportDefaultDeclarationBuilder.h"
 #include "util/ast-builders/expressionStatementBuilder.h"
 #include "util/ast-builders/ifStatementBuilder.h"
 #include "util/ast-builders/importDeclarationBuilder.h"
@@ -72,7 +71,6 @@ using ark::es2panda::ir::ClassDefinitionBuilder;
 using ark::es2panda::ir::ClassPropertyBuilder;
 using ark::es2panda::ir::ETSTypeReferenceBuilder;
 using ark::es2panda::ir::ETSTypeReferencePartBuilder;
-using ark::es2panda::ir::ExportDefaultDeclarationBuilder;
 using ark::es2panda::ir::ExpressionStatementBuilder;
 using ark::es2panda::ir::FunctionExpressionBuilder;
 using ark::es2panda::ir::IdentifierBuilder;
@@ -222,25 +220,6 @@ TEST_F(ASTVerifierTest, etsTypeReferenceBuild)
         ETSTypeReferencePartBuilder(Allocator()).SetName(id).SetTypeParams(nullptr).SetPrev(nullptr).Build();
     auto etsTypeReference = ETSTypeReferenceBuilder(Allocator()).SetETSTypeReferencePart(etsTypeReferencePart).Build();
     ASSERT_TRUE(etsTypeReference->IsETSTypeReference());
-}
-
-TEST_F(ASTVerifierTest, exportDefaultDeclarationBuild)
-{
-    auto idParent = IdentifierBuilder(Allocator()).SetName("parent").Build();
-    auto id = IdentifierBuilder(Allocator()).SetName("a").SetParent<IdentifierBuilder>(idParent).Build();
-    auto number = NumberLiteralBuilder(Allocator()).SetValue(ark::es2panda::lexer::Number(10)).Build();
-    auto classProperty = ClassPropertyBuilder(Allocator())
-                             .SetKey(id)
-                             .SetValue(number)
-                             .AddModifier(ark::es2panda::ir::ModifierFlags::PRIVATE)
-                             .Build();
-
-    auto classId = IdentifierBuilder(Allocator()).SetName("A").Build();
-    auto classDef = ClassDefinitionBuilder(Allocator()).SetIdentifier(classId).AddProperty(classProperty).Build();
-    auto classDecl = ClassDeclarationBuilder(Allocator()).SetDefinition(classDef).Build();
-    auto exportDefaultDecl =
-        ExportDefaultDeclarationBuilder(Allocator()).SetDeclaration(classDecl).SetExportEquals(true).Build();
-    ASSERT_TRUE(exportDefaultDecl->IsExportDefaultDeclaration());
 }
 
 TEST_F(ASTVerifierTest, expressionStatementBuild)

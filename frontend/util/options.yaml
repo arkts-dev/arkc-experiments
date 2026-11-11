@@ -241,7 +241,6 @@ options:
     - GetterSetterValidation
     - CheckScopeDeclaration
     - CheckConstProperties
-    # - ImportExportAccessValid
   sub_options:
   - name: warnings
     type: arg_list_t

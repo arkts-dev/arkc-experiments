@@ -289,8 +289,7 @@ protected:
     ir::ArrowFunctionExpression *ParseArrowFunctionExpression(ir::Expression *expr,
                                                               ir::TSTypeParameterDeclaration *typeParamDecl,
                                                               ir::TypeNode *returnTypeAnnotation, bool isAsync);
-    ir::CallExpression *ParseCallExpression(ir::Expression *callee, bool isOptionalChain = false,
-                                            bool handleEval = true);
+    ir::CallExpression *ParseCallExpression(ir::Expression *callee, bool isOptionalChain = false);
     ArenaVector<ir::Expression *> ParseCallExpressionArguments(bool &trailingComma, lexer::SourcePosition &endLoc);
 
     ir::TemplateLiteral *ParseTemplateLiteral();
@@ -386,7 +385,7 @@ protected:
                                                 bool allowDefault = true);
     void ParsePatternElementErrorCheck(ExpressionParseFlags flags, bool allowDefault);
     virtual bool ParsePotentialNonNullExpression(ir::Expression **returnExpression, lexer::SourcePosition startLoc) = 0;
-    virtual ir::AstNode *ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers);
+    virtual void ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers);
     virtual ir::Statement *ParseImportDeclaration(StatementParsingFlags flags) = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParsePropertyDefinition(
@@ -488,7 +487,7 @@ protected:
 
     virtual std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> ParseFunctionBody(
         const ArenaVector<ir::Expression *> &params, ParserStatus newStatus, ParserStatus contextStatus) = 0;
-    virtual ir::AstNode *ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers) = 0;
+    virtual void ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers) = 0;
     virtual ir::Statement *ParseExportDeclaration(StatementParsingFlags flags) = 0;
 
     // NOLINTNEXTLINE(google-default-arguments)

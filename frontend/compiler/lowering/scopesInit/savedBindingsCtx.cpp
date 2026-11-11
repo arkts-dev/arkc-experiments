@@ -15,10 +15,6 @@
 
 #include "savedBindingsCtx.h"
 
-#include <ir/module/exportDefaultDeclaration.h>
-#include <ir/module/exportAllDeclaration.h>
-#include <ir/statements/functionDeclaration.h>
-#include <ir/base/scriptFunction.h>
 
 namespace ark::es2panda::compiler {
 
@@ -45,27 +41,13 @@ void ExportDeclarationContext::BindExportDecl(ir::AstNode *exportDecl)
 
     varbinder::ModuleScope::ExportDeclList declList(Allocator()->Adapter());
 
-    if (exportDecl->IsExportDefaultDeclaration()) {
-        auto *decl = exportDecl->AsExportDefaultDeclaration();
-        auto *rhs = decl->Decl();
-
-        if (VarBinder()->GetScope()->Bindings().size() == SavedBindings().size()) {
-            if (rhs->IsFunctionDeclaration()) {
-                VarBinder()->AddDecl<varbinder::FunctionDecl>(rhs->Start(), VarBinder()->Allocator(),
-                                                              util::StringView(DEFAULT_EXPORT),
-                                                              rhs->AsFunctionDeclaration()->Function());
-            } else {
-                VarBinder()->AddDecl<varbinder::ConstDecl>(rhs->Start(), util::StringView(DEFAULT_EXPORT), rhs);
-            }
-        }
-    }
 
     for (const auto &[name, variable] : VarBinder()->GetScope()->Bindings()) {
         if (SavedBindings().find(name) != SavedBindings().end()) {
             continue;
         }
 
-        util::StringView exportName(exportDecl->IsExportDefaultDeclaration() ? "default" : name);
+        util::StringView exportName(name);
 
         variable->AddFlag(varbinder::VariableFlags::LOCAL_EXPORT);
         auto *decl =

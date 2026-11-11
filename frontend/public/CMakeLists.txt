@@ -47,7 +47,6 @@ set (HEADERS_TO_BE_PARSED
     ${GENERATED_DIR}/tokenType.h
     ${ES2PANDA_ROOT}/ir/astNodeFlags.h
     ${ES2PANDA_ROOT}/ir/astNodeMapping.h
-    ${ES2PANDA_ROOT}/ir/module/exportDefaultDeclaration.h
     ${ES2PANDA_ROOT}/ir/statements/forInStatement.h
     ${ES2PANDA_ROOT}/ir/expressions/templateLiteral.h
     ${ES2PANDA_ROOT}/ir/statements/breakStatement.h
@@ -62,7 +61,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/checker/types/typeRelation.h
     ${ES2PANDA_ROOT}/ir/visitor/AstVisitor.h
     ${ES2PANDA_ROOT}/ir/statements/classDeclaration.h
-    ${ES2PANDA_ROOT}/ir/base/tsMethodSignature.h
     ${ES2PANDA_ROOT}/ir/ts/tsInterfaceBody.h
     ${ES2PANDA_ROOT}/ir/ts/tsTypeParameterInstantiation.h
     ${ES2PANDA_ROOT}/ir/module/importDeclaration.h
@@ -75,13 +73,10 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/expressions/literals/nullLiteral.h
     ${ES2PANDA_ROOT}/ir/ts/tsClassImplements.h
     ${ES2PANDA_ROOT}/checker/types/typeFlag.h
-    ${ES2PANDA_ROOT}/ir/base/tsPropertySignature.h
     ${ES2PANDA_ROOT}/ir/expressions/conditionalExpression.h
-    ${ES2PANDA_ROOT}/ir/ts/tsFunctionType.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsStringType.h
     ${ES2PANDA_ROOT}/ir/base/property.h
     ${ES2PANDA_ROOT}/ir/astDump.h
-    ${ES2PANDA_ROOT}/ir/base/tsSignatureDeclaration.h
     ${ES2PANDA_ROOT}/ir/ets/etsReExportDeclaration.h
     ${ES2PANDA_ROOT}/ir/expressions/arrowFunctionExpression.h
     ${ES2PANDA_ROOT}/ir/expressions/callExpression.h
@@ -109,7 +104,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ets/etsUnionType.h
     ${ES2PANDA_ROOT}/ir/ets/etsKeyofType.h
     ${ES2PANDA_ROOT}/ir/ts/tsTypeParameter.h
-    ${ES2PANDA_ROOT}/ir/ts/tsConstructorType.h
     ${ES2PANDA_ROOT}/ir/ts/tsTypeParameterDeclaration.h
     ${ES2PANDA_ROOT}/ir/expressions/literals/charLiteral.h
     ${ES2PANDA_ROOT}/ir/base/classElement.h
@@ -128,7 +122,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/checker/types/ets/etsNullishTypes.h
     ${ES2PANDA_ROOT}/ir/expressions/literals/stringLiteral.h
     ${ES2PANDA_ROOT}/checker/types/ets/longType.h
-    ${ES2PANDA_ROOT}/ir/module/exportAllDeclaration.h
     ${ES2PANDA_ROOT}/ir/ts/tsModuleDeclaration.h
     ${ES2PANDA_ROOT}/ir/ets/etsPackageDeclaration.h
     ${ES2PANDA_ROOT}/ir/ets/etsNewArrayInstanceExpression.h
@@ -189,7 +182,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/base/scriptFunction.h
     ${ES2PANDA_ROOT}/ir/expressions/literal.h
     ${ES2PANDA_ROOT}/ir/ts/tsInterfaceDeclaration.h
-    ${ES2PANDA_ROOT}/ir/ts/tsImportEqualsDeclaration.h
     ${ES2PANDA_ROOT}/ir/validationInfo.h
     ${ES2PANDA_ROOT}/ir/base/methodDefinition.h
     ${ES2PANDA_ROOT}/ir/base/overloadDeclaration.h
@@ -203,7 +195,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/opcodeMap.h
     ${ES2PANDA_ROOT}/checker/types/ets/doubleType.h
     ${ES2PANDA_ROOT}/ir/visitor/IterateAstVisitor.h
-    ${ES2PANDA_ROOT}/ir/expressions/directEvalExpression.h
     ${ES2PANDA_ROOT}/ir/statements/continueStatement.h
     ${ES2PANDA_ROOT}/ir/expressions/literals/undefinedLiteral.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsWildcardType.h
@@ -251,7 +242,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/base/classProperty.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsFunctionType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/ifStatement.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/ts/tsConstructorType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsEnumDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/module/importDefaultSpecifier.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/objectExpression.yaml
@@ -265,7 +255,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/statements/functionDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsTypeReference.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literals/numberLiteral.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/ts/tsFunctionType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/base/templateElement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsInterfaceDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/variableDeclaration.yaml
@@ -276,11 +265,9 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsClassImplements.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsUnionType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsKeyofType.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/base/tsPropertySignature.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsTypeAliasDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ts/elementFlags.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/returnStatement.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/module/exportDefaultDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/base/scriptFunction.yaml
     ${LIBGEN_DIR}/gen/headers/ir/base/classDefinition.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsArrayType.yaml
@@ -302,7 +289,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/expressions/unaryExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/forInStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/thisExpression.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/base/tsMethodSignature.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/binaryExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/superExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/assignmentExpression.yaml
@@ -310,8 +296,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/statements/expressionStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsModule.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsArrayType.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/base/tsSignatureDeclaration.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/module/exportAllDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/module/exportSpecifier.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/functionExpression.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsExtensionFuncHelperType.yaml
@@ -352,7 +336,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literals/nullLiteral.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/switchCaseStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/yieldExpression.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/ts/tsImportEqualsDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literals/booleanLiteral.yaml
     ${LIBGEN_DIR}/gen/headers/ir/base/classStaticBlock.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsNullishTypes.yaml
@@ -368,7 +351,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/opaqueTypeNode.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/blockStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statement.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/expressions/directEvalExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsTypeParameterDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/base/methodDefinition.yaml
     ${LIBGEN_DIR}/gen/headers/ir/base/overloadDeclaration.yaml

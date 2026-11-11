@@ -14,8 +14,14 @@
  */
 
 #include "scope.h"
+#include "generated/signatures.h"
+#include "ir/base/classElement.h"
+#include "ir/base/classProperty.h"
+#include "ir/module/exportNamedDeclaration.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
 
-#include "public/public.h"
 #include "varbinder/tsBinding.h"
 #include "compiler/lowering/util.h"
 
@@ -328,65 +334,6 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
             return bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, flags)}).first->second;
         }
     }
-}
-
-void VariableScope::CheckDirectEval(public_lib::Context *context)
-{
-    ES2PANDA_ASSERT(context);
-    const auto &varMap = Bindings();
-
-    if (!HasFlag(ScopeFlags::NO_REG_STORE) || varMap.empty()) {
-        evalBindings_ = compiler::INVALID_LITERAL_BUFFER_ID;
-        return;
-    }
-
-    size_t constBindings = 0;
-    for (const auto &[name, var] : varMap) {
-        (void)name;
-        var->SetLexical(this);
-
-        if (var->LexicalBound() && var->Declaration()->IsConstDecl()) {
-            constBindings++;
-        }
-    }
-
-    std::vector<compiler::Literal> literals(LexicalSlots() + constBindings, compiler::Literal(util::StringView()));
-
-    if (constBindings == 0U) {
-        for (const auto &[name, variable] : varMap) {
-            if (!variable->LexicalBound()) {
-                continue;
-            }
-
-            literals[variable->AsLocalVariable()->LexIdx()] = compiler::Literal(name);
-        }
-    } else {
-        std::vector<varbinder::Variable *> bindings(LexicalSlots());
-
-        for (const auto &[name, variable] : varMap) {
-            (void)name;
-            if (!variable->LexicalBound()) {
-                continue;
-            }
-
-            bindings[variable->AsLocalVariable()->LexIdx()] = variable;
-        }
-
-        uint32_t buffIndex = 0;
-        for (const auto *variable : bindings) {
-            if (variable == nullptr) {
-                ES2PANDA_ASSERT(literals[buffIndex].GetString().empty());
-                buffIndex++;
-                continue;
-            }
-            if (variable->Declaration()->IsConstDecl()) {
-                literals[buffIndex++] = compiler::Literal(true);
-            }
-            literals[buffIndex++] = compiler::Literal(variable->Name());
-        }
-    }
-    context->contextLiterals.emplace_back(literals);
-    evalBindings_ = context->contextLiterals.size() - 1;
 }
 
 template <typename T>
@@ -802,20 +749,6 @@ bool ModuleScope::ExportAnalysis()
     std::set<util::StringView> exportedNames;
 
     for (const auto &[exportDecl, decls] : exports_) {
-        if (exportDecl->IsExportAllDeclaration()) {
-            const auto *exportAllDecl = exportDecl->AsExportAllDeclaration();
-
-            if (exportAllDecl->Exported() == nullptr) {
-                continue;
-            }
-
-            auto result = exportedNames.insert(exportAllDecl->Exported()->Name());
-            if (!result.second) {
-                return false;
-            }
-
-            continue;
-        }
 
         if (exportDecl->IsExportNamedDeclaration()) {
             const auto *exportNamedDecl = exportDecl->AsExportNamedDeclaration();
@@ -1055,7 +988,6 @@ void LoopDeclarationScope::ConvertToVariableScope(ArenaAllocator *allocator)
         auto *parentVarScope = Parent()->EnclosingVariableScope();
         ES2PANDA_ASSERT(parentVarScope != nullptr);
         slotIndex_ = std::max(slotIndex_, parentVarScope->LexicalSlots());
-        evalBindings_ = parentVarScope->EvalBindings();
         initScope_ = allocator->New<LocalScope>(allocator, Parent());
         ES2PANDA_ASSERT(initScope_ != nullptr);
         initScope_->BindNode(Node());
@@ -1082,7 +1014,6 @@ void LoopScope::ConvertToVariableScope(ArenaAllocator *allocator)
 
     if (loopType_ == ScopeType::LOOP) {
         slotIndex_ = std::max(slotIndex_, declScope_->LexicalSlots());
-        evalBindings_ = declScope_->EvalBindings();
     }
 }
 

@@ -14,10 +14,6 @@
  */
 
 #include "TypedBinder.h"
-#include "ir/base/tsSignatureDeclaration.h"
-#include "ir/base/tsMethodSignature.h"
-#include "ir/ts/tsFunctionType.h"
-#include "ir/ts/tsConstructorType.h"
 #include "ir/ets/etsFunctionType.h"
 
 namespace ark::es2panda::varbinder {
@@ -35,22 +31,6 @@ void TypedBinder::BuildSignatureDeclarationBaseParams(ir::AstNode *typeNode)
             scope = typeNode->AsETSFunctionType()->Scope();
             break;
         }
-        case ir::AstNodeType::TS_FUNCTION_TYPE: {
-            scope = typeNode->AsTSFunctionType()->Scope();
-            break;
-        }
-        case ir::AstNodeType::TS_CONSTRUCTOR_TYPE: {
-            scope = typeNode->AsTSConstructorType()->Scope();
-            break;
-        }
-        case ir::AstNodeType::TS_SIGNATURE_DECLARATION: {
-            scope = typeNode->AsTSSignatureDeclaration()->Scope();
-            break;
-        }
-        case ir::AstNodeType::TS_METHOD_SIGNATURE: {
-            scope = typeNode->AsTSMethodSignature()->Scope();
-            break;
-        }
         default: {
             ResolveReference(typeNode);
             return;
@@ -63,20 +43,4 @@ void TypedBinder::BuildSignatureDeclarationBaseParams(ir::AstNode *typeNode)
     ResolveReferences(typeNode);
 }
 
-void TypedBinder::HandleCustomNodes(ir::AstNode *childNode)
-{
-    switch (childNode->Type()) {
-        case ir::AstNodeType::TS_FUNCTION_TYPE:
-        case ir::AstNodeType::TS_CONSTRUCTOR_TYPE:
-        case ir::AstNodeType::TS_METHOD_SIGNATURE:
-        case ir::AstNodeType::TS_SIGNATURE_DECLARATION: {
-            BuildSignatureDeclarationBaseParams(childNode);
-            break;
-        }
-        default: {
-            ResolveReferences(childNode);
-            break;
-        }
-    }
-}
 }  // namespace ark::es2panda::varbinder

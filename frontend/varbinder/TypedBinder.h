@@ -29,7 +29,6 @@ public:
     ~TypedBinder() override = default;
 
 protected:
-    void HandleCustomNodes(ir::AstNode *childNode) override;
     void BuildSignatureDeclarationBaseParams(ir::AstNode *typeNode) override;
 };
 }  // namespace ark::es2panda::varbinder

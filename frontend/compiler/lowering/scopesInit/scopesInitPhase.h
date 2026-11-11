@@ -120,15 +120,11 @@ protected:
     void VisitClassDeclaration(ir::ClassDeclaration *classDecl) override;
     void VisitDoWhileStatement(ir::DoWhileStatement *doWhileStmt) override;
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
-    void VisitExportAllDeclaration(ir::ExportAllDeclaration *exportAllDecl) override;
     void VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *importSpec) override;
     void VisitImportSpecifier(ir::ImportSpecifier *importSpec) override;
     void VisitImportDefaultSpecifier(ir::ImportDefaultSpecifier *importSpec) override;
-    void VisitExportDefaultDeclaration(ir::ExportDefaultDeclaration *exportDecl) override;
     void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
     void VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr) override;
-    void VisitDirectEvalExpression(ir::DirectEvalExpression *directCallExpr) override;
-    void VisitTSFunctionType(ir::TSFunctionType *funcType) override;
     void VisitAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl) override;
     void VisitAnnotationUsage(ir::AnnotationUsage *annoUsage) override;
 

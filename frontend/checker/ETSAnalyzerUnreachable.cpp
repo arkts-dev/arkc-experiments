@@ -23,20 +23,6 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ScriptFunction *node) con
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSMethodSignature *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSPropertySignature *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSSignatureDeclaration *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
 // from ets folder
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSModule *node) const
 {
@@ -68,11 +54,6 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSReExportDeclaration *e
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::DirectEvalExpression *expr) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::FunctionExpression *expr) const
 {
     ES2PANDA_UNREACHABLE();
@@ -94,16 +75,6 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::UndefinedLiteral *expr) c
 }
 
 // compile methods for MODULE-related nodes in alphabetical order
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ExportAllDeclaration *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ExportDefaultDeclaration *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ExportNamedDeclaration *st) const
 {
     ES2PANDA_UNREACHABLE();
@@ -146,22 +117,7 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSClassImplements *expr) 
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSConstructorType *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSEnumMember *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSFunctionType *node) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSImportEqualsDeclaration *st) const
 {
     ES2PANDA_UNREACHABLE();
 }

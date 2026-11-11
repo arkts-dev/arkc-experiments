@@ -337,15 +337,6 @@ void ScopesInitPhase::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl
     Iterate(funcDecl);
 }
 
-void ScopesInitPhase::VisitExportAllDeclaration(ir::ExportAllDeclaration *exportAllDecl)
-{
-    Iterate(exportAllDecl);
-    const auto name = exportAllDecl->Exported() != nullptr ? exportAllDecl->Exported()->Name() : "*";
-    auto *decl =
-        AddOrGetDecl<varbinder::ExportDecl>(VarBinder(), name, exportAllDecl, exportAllDecl->Start(), name, "*");
-    VarBinder()->GetScope()->AsModuleScope()->AddExportDecl(exportAllDecl, decl);
-}
-
 void ScopesInitPhase::VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *importSpec)
 {
     Iterate(importSpec);
@@ -369,22 +360,9 @@ void ScopesInitPhase::VisitImportDefaultSpecifier(ir::ImportDefaultSpecifier *im
                                         local->Name(), importSpec);
 }
 
-void ScopesInitPhase::VisitExportDefaultDeclaration(ir::ExportDefaultDeclaration *exportDecl)
-{
-    ExportDeclarationContext exportDeclCtx(VarBinder());
-    Iterate(exportDecl);
-    exportDeclCtx.BindExportDecl(exportDecl);
-}
-
 void ScopesInitPhase::VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr)
 {
     Iterate(arrowExpr);
-}
-
-void ScopesInitPhase::VisitDirectEvalExpression(ir::DirectEvalExpression *directCallExpr)
-{
-    VarBinder()->PropagateDirectEval();
-    Iterate(directCallExpr);
 }
 
 void ScopesInitPhase::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
@@ -404,14 +382,6 @@ void ScopesInitPhase::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *ex
         }
         VarBinder()->GetScope()->AsModuleScope()->AddExportDecl(exportDecl, std::move(exportDecls));
     }
-}
-
-void ScopesInitPhase::VisitTSFunctionType(ir::TSFunctionType *funcType)
-{
-    auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::FunctionParamScope>(VarBinder(), funcType);
-    auto *funcParamScope = lexicalScope.GetScope();
-    BindScopeNode(funcParamScope, funcType);
-    Iterate(funcType);
 }
 
 void ScopesInitPhase::CallFuncParams(const ArenaVector<ir::Expression *> &params)

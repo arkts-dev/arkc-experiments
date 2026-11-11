@@ -28,8 +28,6 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
-#include "ir/module/exportAllDeclaration.h"
-#include "ir/module/exportDefaultDeclaration.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
@@ -1619,16 +1617,12 @@ ir::StringLiteral *ParserImpl::ParseFromClause(bool requireFrom)
     return source;
 }
 
-ir::AstNode *ParserImpl::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers)
+void ParserImpl::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers)
 {
     ES2PANDA_ASSERT(specifiers->empty());
 
     if (lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        ir::AstNode *astNode = ParseImportDefaultSpecifier(specifiers);
-
-        if (astNode != nullptr) {
-            return astNode;
-        }
+        ParseImportDefaultSpecifier(specifiers);
     }
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
@@ -1636,7 +1630,6 @@ ir::AstNode *ParserImpl::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *speci
     } else if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         ParseNamedImportSpecifiers(specifiers);
     }
-    return nullptr;
 }
 
 ir::Statement *ParserImpl::AllocBrokenStatement(const lexer::SourcePosition &pos)

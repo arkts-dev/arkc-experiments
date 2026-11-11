@@ -29,13 +29,13 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 bool IsImportLike(const ir::AstNode *ast)
 {
-    return (ast->IsETSImportDeclaration() || ast->IsETSReExportDeclaration() || ast->IsImportExpression() ||
+    return (ast->IsETSImportDeclaration() || ast->IsETSReExportDeclaration() ||
             ast->IsImportSpecifier() || ast->IsImportDefaultSpecifier() || ast->IsImportNamespaceSpecifier());
 }
 
 bool IsExportLike(const ir::AstNode *ast)
 {
-    return (ast->IsExportDefaultDeclaration() || ast->IsExportSpecifier() || ast->IsExportAllDeclaration() ||
+    return (ast->IsExportSpecifier() ||
             ast->IsExportNamedDeclaration() || ast->IsETSReExportDeclaration());
 }
 

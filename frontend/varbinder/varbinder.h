@@ -180,7 +180,6 @@ public:
                             const util::DiagnosticMessageParams &params) const;
     virtual bool IsGlobalIdentifier(const util::StringView &str) const;
 
-    void PropagateDirectEval() const;
 
     template <typename T>
     friend class LexicalScope;
@@ -331,32 +330,28 @@ public:
         varbinder_->varScope_ = prevVarScope_;
     }
 
-    [[nodiscard]] static LexicalScope<T> Enter(VarBinder *varbinder, T *scope, bool checkEval = true)
+    [[nodiscard]] static LexicalScope<T> Enter(VarBinder *varbinder, T *scope, bool updateVarScope = true)
     {
         LexicalScope<T> lexScope(scope, varbinder);
-        if (!checkEval || varbinder->Extension() == ScriptExtension::TS) {
+        if (!updateVarScope || varbinder->Extension() == ScriptExtension::TS) {
             return lexScope;
         }
 
         // NOLINTNEXTLINE(readability-braces-around-statements)
         if constexpr (std::is_same_v<T, FunctionParamScope>) {
             varbinder->varScope_ = scope->GetFunctionScope();
-            varbinder->varScope_->CheckDirectEval(varbinder->context_);
             // NOLINTNEXTLINE(readability-braces-around-statements,readability-misleading-indentation)
         } else if constexpr (std::is_same_v<T, FunctionScope>) {
             varbinder->varScope_ = scope;
-            varbinder->varScope_->CheckDirectEval(varbinder->context_);
             // NOLINTNEXTLINE(readability-braces-around-statements,readability-misleading-indentation)
         } else if constexpr (std::is_same_v<T, LoopScope>) {
             if (scope->IsLoopScope()) {
                 varbinder->varScope_ = scope;
-                varbinder->varScope_->CheckDirectEval(varbinder->context_);
             }
             // NOLINTNEXTLINE(readability-braces-around-statements,readability-misleading-indentation)
         } else if constexpr (std::is_same_v<T, LoopDeclarationScope>) {
             if (scope->IsLoopDeclarationScope()) {
                 varbinder->varScope_ = scope;
-                varbinder->varScope_->CheckDirectEval(varbinder->context_);
             }
         }
 

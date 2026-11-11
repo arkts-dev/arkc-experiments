@@ -156,12 +156,6 @@ bool Identifier::IsDeclaration(ScriptExtension ext) const
 
 bool Identifier::CheckNotDeclarations(const ir::AstNode *parent, [[maybe_unused]] ScriptExtension ext) const
 {
-    if (parent->IsTSMethodSignature() && ext == ScriptExtension::TS) {
-        // NOTE(kkonkuznetsov): fix in TS
-        // Example: c(a: (a: number, b: void) => string, b?: number[]): undefined;
-        // a, b should not be references
-        return false;
-    }
 
     // Parameters in methods are not references
     // Example:
@@ -170,17 +164,6 @@ bool Identifier::CheckNotDeclarations(const ir::AstNode *parent, [[maybe_unused]
         return true;
     }
 
-    if (parent->IsTSPropertySignature() && ext == ScriptExtension::TS) {
-        // Example:
-        //
-        // interface foo {
-        //     a: number,
-        // }
-        auto *prop = parent->AsTSPropertySignature();
-        if (prop->Key() == this) {
-            return true;
-        }
-    }
 
     if (parent->IsClassProperty()) {
         // RHS is a reference
@@ -336,14 +319,6 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent, [[maybe_unuse
         return true;
     }
 
-    if (parent->IsExportAllDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsExportDefaultDeclaration()) {
-        return true;
-    }
-
     if (Parent()->IsClassDefinition()) {
         return Parent()->AsClassDefinition()->IsGlobal();
     }
@@ -381,18 +356,7 @@ bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent, ScriptExtensi
         return true;
     }
 
-    if (parent->IsTSSignatureDeclaration()) {
-        // NOTE(kkonkuznetsov): fix in TS
-        // Example: new(a: null, b?: string): { a: number, b: string, c?([a, b]): string }
-        // a, b should not be references
-        return !(ext == ScriptExtension::TS);
-    }
-
     if (parent->IsETSReExportDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsTSImportEqualsDeclaration()) {
         return true;
     }
 

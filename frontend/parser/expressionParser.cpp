@@ -30,7 +30,6 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/directEvalExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
@@ -46,28 +45,23 @@
 #include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/superExpression.h"
 #include "ir/expressions/templateLiteral.h"
-#include "ir/expressions/thisExpression.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/expressions/yieldExpression.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/validationInfo.h"
 #include "lexer/lexer.h"
-#include "lexer/regexp/regexp.h"
 #include "lexer/token/letters.h"
 #include "lexer/token/sourceLocation.h"
 #include "lexer/token/token.h"
 #include "util/es2pandaMacros.h"
 #include "util/errorRecovery.h"
-#include "util/options.h"
 #include "generated/diagnostic.h"
 #include "generated/tokenType.h"
 
-#include <memory>
 
 #include "parser/parserStatusContext.h"
 #include "parserImpl.h"
@@ -1283,7 +1277,7 @@ ArenaVector<ir::Expression *> ParserImpl::ParseCallExpressionArguments(bool &tra
     return arguments;
 }
 
-ir::CallExpression *ParserImpl::ParseCallExpression(ir::Expression *callee, bool isOptionalChain, bool handleEval)
+ir::CallExpression *ParserImpl::ParseCallExpression(ir::Expression *callee, bool isOptionalChain)
 {
     ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     bool trailingComma {};
@@ -1292,16 +1286,8 @@ ir::CallExpression *ParserImpl::ParseCallExpression(ir::Expression *callee, bool
         lexer_->NextToken();
         lexer::SourcePosition endLoc;
         ArenaVector<ir::Expression *> arguments = ParseCallExpressionArguments(trailingComma, endLoc);
-        ir::CallExpression *callExpr {};
-
-        if (!isOptionalChain && handleEval && callee->IsIdentifier() && callee->AsIdentifier()->Name().Is("eval")) {
-            auto parserStatus = static_cast<uint32_t>(context_.Status() | ParserStatus::DIRECT_EVAL);
-            callExpr = AllocNode<ir::DirectEvalExpression>(callee, std::move(arguments), nullptr, isOptionalChain,
-                                                           parserStatus);
-        } else {
-            callExpr =
-                AllocNode<ir::CallExpression>(callee, std::move(arguments), nullptr, isOptionalChain, trailingComma);
-        }
+        auto *callExpr =
+            AllocNode<ir::CallExpression>(callee, std::move(arguments), nullptr, isOptionalChain, trailingComma);
         ES2PANDA_ASSERT(callExpr != nullptr);
 
         callExpr->SetEnd(endLoc);

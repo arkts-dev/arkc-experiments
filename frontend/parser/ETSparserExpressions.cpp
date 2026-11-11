@@ -722,7 +722,7 @@ std::optional<ir::Expression *> ETSParser::GetPostPrimaryExpression(ir::Expressi
             }
 
             if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-                return ParseCallExpression(returnExpression, true, false);
+                return ParseCallExpression(returnExpression, true);
             }
 
             return ParsePropertyAccess(returnExpression, periodPos, true);
@@ -741,7 +741,7 @@ std::optional<ir::Expression *> ETSParser::GetPostPrimaryExpression(ir::Expressi
             if (ignoreCallExpression) {
                 return std::nullopt;
             }
-            return ParseCallExpression(returnExpression, false, false);
+            return ParseCallExpression(returnExpression, false);
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK: {
             const bool shouldBreak = ParsePotentialNonNullExpression(&returnExpression, startLoc);
             if (shouldBreak) {

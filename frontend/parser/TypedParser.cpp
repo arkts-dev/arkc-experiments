@@ -14,6 +14,7 @@
  */
 
 #include "TypedParser.h"
+#include "ir/expressions/sequenceExpression.h"
 
 #include "parser/parserImpl.h"
 #include "parser/parserStatusContext.h"
@@ -21,8 +22,6 @@
 #include "lexer/lexer.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/spreadElement.h"
-#include "ir/base/tsPropertySignature.h"
-#include "ir/base/tsMethodSignature.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
@@ -31,13 +30,10 @@
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/stringLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/statement.h"
-#include "ir/statements/classDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsModuleDeclaration.h"
 #include "ir/ts/tsModuleBlock.h"
@@ -420,57 +416,6 @@ ir::TSTypeParameterDeclaration *TypedParser::ParseFunctionTypeParameters()
     return nullptr;
 }
 
-static util::StringView GetTSPropertyName(ir::Expression *key)
-{
-    switch (key->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            return key->AsIdentifier()->Name();
-        }
-        case ir::AstNodeType::NUMBER_LITERAL: {
-            return key->AsNumberLiteral()->Str();
-        }
-        case ir::AstNodeType::STRING_LITERAL: {
-            return key->AsStringLiteral()->Str();
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
-void TypedParser::CheckObjectTypeForDuplicatedProperties(ir::Expression *key, ArenaVector<ir::AstNode *> &members)
-{
-    if (!key->IsIdentifier() && !key->IsNumberLiteral() && !key->IsStringLiteral()) {
-        return;
-    }
-
-    for (auto *it : members) {
-        ir::Expression *compare = nullptr;
-
-        switch (it->Type()) {
-            case ir::AstNodeType::TS_PROPERTY_SIGNATURE: {
-                compare = it->AsTSPropertySignature()->Key();
-                break;
-            }
-            case ir::AstNodeType::TS_METHOD_SIGNATURE: {
-                compare = it->AsTSMethodSignature()->Key();
-                break;
-            }
-            default: {
-                continue;
-            }
-        }
-
-        if (!compare->IsIdentifier() && !compare->IsNumberLiteral() && !compare->IsStringLiteral()) {
-            continue;
-        }
-
-        if (GetTSPropertyName(key) == GetTSPropertyName(compare)) {
-            LogError(diagnostic::DUPLICATED_IDENTIFIER, {}, key->Start());
-        }
-    }
-}
-
 ArenaVector<ir::AstNode *> TypedParser::ParseTypeLiteralOrInterfaceBody()
 {
     ArenaVector<ir::AstNode *> members(Allocator()->Adapter());
@@ -484,12 +429,6 @@ ArenaVector<ir::AstNode *> TypedParser::ParseTypeLiteralOrInterfaceBody()
             member->AsMethodDefinition()->Function()->IsOverload() &&
             member->AsMethodDefinition()->Function()->Body() != nullptr) {
             continue;
-        }
-
-        if (member->IsTSPropertySignature()) {
-            CheckObjectTypeForDuplicatedProperties(member->AsTSPropertySignature()->Key(), members);
-        } else if (member->IsTSMethodSignature()) {
-            CheckObjectTypeForDuplicatedProperties(member->AsTSMethodSignature()->Key(), members);
         }
 
         members.push_back(member);

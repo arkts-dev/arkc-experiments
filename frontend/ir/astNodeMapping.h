@@ -47,11 +47,11 @@
     _(CONTINUE_STATEMENT, ContinueStatement)                                              \
     RETIRED(DEBUGGER_STATEMENT, DebuggerStatement)                                        \
     RETIRED(DECORATOR, Decorator)                                                         \
-    _(DIRECT_EVAL, DirectEvalExpression)                                                  \
+    RETIRED(DIRECT_EVAL, DirectEvalExpression)                                            \
     _(DO_WHILE_STATEMENT, DoWhileStatement)                                               \
     _(EMPTY_STATEMENT, EmptyStatement)                                                    \
-    _(EXPORT_ALL_DECLARATION, ExportAllDeclaration)                                       \
-    _(EXPORT_DEFAULT_DECLARATION, ExportDefaultDeclaration)                               \
+    RETIRED(EXPORT_ALL_DECLARATION, ExportAllDeclaration)                                 \
+    RETIRED(EXPORT_DEFAULT_DECLARATION, ExportDefaultDeclaration)                         \
     _(EXPORT_NAMED_DECLARATION, ExportNamedDeclaration)                                   \
     _(EXPORT_SPECIFIER, ExportSpecifier)                                                  \
     _(EXPRESSION_STATEMENT, ExpressionStatement)                                          \
@@ -90,7 +90,7 @@
     _(ETS_NON_NULLISH_TYPE, ETSNonNullishTypeNode)                                        \
     _(ETS_NULL_TYPE, ETSNullType)                                                         \
     _(ETS_UNDEFINED_TYPE, ETSUndefinedType)                                               \
-    _(ETS_NEVER_TYPE, ETSNeverType)                                                       \
+    RETIRED(ETS_NEVER_TYPE, ETSNeverType)                                                 \
     _(ETS_STRING_LITERAL_TYPE, ETSStringLiteralType)                                      \
     _(ETS_INTRINSIC_NODE_TYPE, ETSIntrinsicNode)                                          \
     _(ETS_FUNCTION_TYPE, ETSFunctionType)                                                 \
@@ -132,9 +132,9 @@
     _(TS_ARRAY_TYPE, TSArrayType)                                                         \
     RETIRED(TS_UNION_TYPE, TSUnionType)                                                   \
     RETIRED(TS_TYPE_LITERAL, TSTypeLiteral)                                               \
-    _(TS_PROPERTY_SIGNATURE, TSPropertySignature)                                         \
-    _(TS_METHOD_SIGNATURE, TSMethodSignature)                                             \
-    _(TS_SIGNATURE_DECLARATION, TSSignatureDeclaration)                                   \
+    RETIRED(TS_PROPERTY_SIGNATURE, TSPropertySignature)                                   \
+    RETIRED(TS_METHOD_SIGNATURE, TSMethodSignature)                                       \
+    RETIRED(TS_SIGNATURE_DECLARATION, TSSignatureDeclaration)                             \
     RETIRED(TS_PARENT_TYPE, TSParenthesizedType)                                          \
     RETIRED(TS_LITERAL_TYPE, TSLiteralType)                                               \
     RETIRED(TS_INFER_TYPE, TSInferType)                                                   \
@@ -151,9 +151,9 @@
     RETIRED(TS_TYPE_PREDICATE, TSTypePredicate)                                           \
     RETIRED(TS_PARAMETER_PROPERTY, TSParameterProperty)                                   \
     _(TS_MODULE_DECLARATION, TSModuleDeclaration)                                         \
-    _(TS_IMPORT_EQUALS_DECLARATION, TSImportEqualsDeclaration)                            \
-    _(TS_FUNCTION_TYPE, TSFunctionType)                                                   \
-    _(TS_CONSTRUCTOR_TYPE, TSConstructorType)                                             \
+    RETIRED(TS_IMPORT_EQUALS_DECLARATION, TSImportEqualsDeclaration)                      \
+    RETIRED(TS_FUNCTION_TYPE, TSFunctionType)                                             \
+    RETIRED(TS_CONSTRUCTOR_TYPE, TSConstructorType)                                       \
     _(TS_TYPE_ALIAS_DECLARATION, TSTypeAliasDeclaration)                                  \
     RETIRED(TS_TYPE_REFERENCE, TSTypeReference)                                           \
     _(TS_QUALIFIED_NAME, TSQualifiedName)                                                 \

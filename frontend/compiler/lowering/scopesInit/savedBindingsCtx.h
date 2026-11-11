@@ -60,8 +60,6 @@ public:
 
     void BindExportDecl(ir::AstNode *exportDecl);
 
-protected:
-    static constexpr std::string_view DEFAULT_EXPORT = "*default*";
 };
 
 class ImportDeclarationContext : public SavedBindingsContext {

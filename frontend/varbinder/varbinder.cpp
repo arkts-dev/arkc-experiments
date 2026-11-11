@@ -112,7 +112,6 @@ void VarBinder::IdentifierAnalysis()
     topScope_->BindName(MAIN);
     topScope_->BindInternalName(BuildFunctionName(MAIN, 0));
 
-    topScope_->CheckDirectEval(context_);
 
     ResolveReferences(program_->Ast());
     AddMandatoryParams();
@@ -171,19 +170,6 @@ void VarBinder::InstantiateArguments()
 
         iter = scope->Parent();
     }
-}
-
-void VarBinder::PropagateDirectEval() const
-{
-    auto *iter = scope_;
-
-    do {
-        VariableScope *scope = iter->IsFunctionParamScope() ? iter->AsFunctionParamScope()->GetFunctionScope()
-                                                            : iter->EnclosingVariableScope();
-        ES2PANDA_ASSERT(scope != nullptr);
-        scope->AddFlag(ScopeFlags::NO_REG_STORE);
-        iter = iter->Parent();
-    } while (iter != nullptr);
 }
 
 void VarBinder::InstantiatePrivateContext(const ir::Identifier *ident) const
