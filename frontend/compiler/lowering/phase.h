@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_PHASE_H
 #define ES2PANDA_COMPILER_LOWERING_PHASE_H
 
+#include <type_traits>
+
 #include "libarkbase/macros.h"
 #include "parser/program/program.h"
 #include "varbinder/ETSBinder.h"
@@ -104,6 +106,19 @@ class PhaseForSelectedPrograms : public Phase {
     }
 };
 
+// Traversal-only callbacks return void; phase callbacks must retain their failure result.
+template <typename CB, typename Program>
+static bool ApplyProgramCallback(const CB &cb, Program *program)
+{
+    if constexpr (std::is_void_v<decltype(cb(program))>) {
+        cb(program);
+        return true;
+    } else {
+        static_assert(std::is_same_v<decltype(cb(program)), bool>, "Program callbacks must return bool or void");
+        return cb(program);
+    }
+}
+
 template <util::ModuleKind... PROGRAM_KINDS_TO_VISIT>
 struct ProgramsByKindSelector {
     template <typename CB>
@@ -121,12 +136,12 @@ struct ProgramsByKindSelector {
                     // except the case when invoking callback for the metadata-based programs only, to load them.
                     precondition = precondition || !extProg->IsMetadataLoadedIfApplicable();
                 }
-                result &= precondition || cb(extProg);
+                result &= precondition || ApplyProgramCallback(cb, extProg);
             });
 
         // 2. main program if match:
         if (((PROGRAM_KINDS_TO_VISIT == context->parserProgram->GetModuleKind()) || ...)) {
-            result &= cb(context->parserProgram);
+            result &= ApplyProgramCallback(cb, context->parserProgram);
         }
 
         return result;
@@ -138,26 +153,27 @@ struct ProgramsToBeEmittedSelector {
     template <typename CB>
     static bool Apply(public_lib::Context *context, const CB &cb)
     {
+        bool result = true;
         auto mode = context->config->options->GetCompilationMode();
 
         parser::Program *program = context->parserProgram;
 
         if (mode == CompilationMode::GEN_STD_LIB) {
-            program->GetExternalDecls()->Visit([&cb](auto *extProg) {
+            program->GetExternalDecls()->Visit([&cb, &result](auto *extProg) {
                 if (extProg->IsASTLowered()) {
                     return;
                 }
-                cb(extProg);
+                result &= ApplyProgramCallback(cb, extProg);
             });
         } else if (mode == CompilationMode::SIMULTANEOUS) {
-            program->GetExternalDecls()->Visit([&cb](auto *extProg) {
+            program->GetExternalDecls()->Visit([&cb, &result](auto *extProg) {
                 if (extProg->IsASTLowered() || !extProg->IsBuiltSimultaneously()) {
                     return;
                 }
-                cb(extProg);
+                result &= ApplyProgramCallback(cb, extProg);
             });
         } else if (mode == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-            program->GetExternalDecls()->Visit([&cb, context](auto *extProg) {
+            program->GetExternalDecls()->Visit([&cb, &result, context](auto *extProg) {
                 if (extProg->IsASTLowered() || !extProg->IsBuiltSimultaneously()) {
                     return;
                 }
@@ -168,18 +184,18 @@ struct ProgramsToBeEmittedSelector {
                 varbinder::RecordTableContext recordTableCtx(binder, extProg);
                 if (binder->TopScope() == nullptr) {
                     // Phases before InitScopesPhase, there are no scopes yet
-                    cb(extProg);
+                    result &= ApplyProgramCallback(cb, extProg);
                 } else {
                     checker::ScopeContext checkerScopeCtx(checker, extProg->GlobalScope());
                     varbinder::GlobalScopeContext binderScopeCtx(binder, extProg, extProg->GlobalScope());
                     varbinder::TopScopeContext binderTopScopeCtx(binder, extProg->GlobalScope());
-                    cb(extProg);
+                    result &= ApplyProgramCallback(cb, extProg);
                 }
             });
         }
 
-        cb(program);
-        return true;
+        result &= ApplyProgramCallback(cb, program);
+        return result;
     }
 };
 

@@ -82,7 +82,7 @@ bool ResolveIdentifiers::Perform()
     }
 
     if (Options()->IsParseOnly()) {
-        return false;
+        return true;
     }
 
     varbinder->SetGenStdLib(Options()->GetCompilationMode() == CompilationMode::GEN_STD_LIB);

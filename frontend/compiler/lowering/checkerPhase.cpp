@@ -17,6 +17,7 @@
 #include "checkerPhase.h"
 #include "checker/checker.h"
 #include "checker/ETSchecker.h"
+#include "util/options.h"
 
 namespace ark::es2panda::compiler {
 
@@ -48,13 +49,17 @@ bool CheckerPhase::Perform()
     });
     MarkStatementsNoCleanup(Context()->parserProgram);
 
+    if (Options()->IsParseOnly()) {
+        return true;
+    }
+
     if (Context()->parserProgram->Extension() == ScriptExtension::ETS) {
         try {
-            Context()->GetChecker()->StartChecker(Context()->parserProgram->VarBinder(), *Context()->config->options);
-        } catch (std::exception &e) {
-            // nothing to do - just to avoid program crash
+            return Context()->GetChecker()->StartChecker(Context()->parserProgram->VarBinder(),
+                                                        *Context()->config->options);
+        } catch (std::exception &) {
+            return false;
         }
-        return true;
     }
 
     return Context()->GetChecker()->StartChecker(Context()->parserProgram->VarBinder(), *Context()->config->options);

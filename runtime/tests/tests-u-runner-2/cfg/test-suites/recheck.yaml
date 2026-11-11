@@ -16,10 +16,10 @@ type: test-suite
 suite-name: recheck
 test-root: ${ARKCOMPILER_ETS_FRONTEND_PATH}/test/
 list-root: ${ARKCOMPILER_ETS_FRONTEND_PATH}/test/test-lists/recheck
-workflows: [es2panda-verifier]
+workflows: [es2panda-recheck]
 
 parameters:
-  validator: runner.extensions.validators.return_0_validator.Return0Validator
+  validator: runner.extensions.validators.recheck_validator.RecheckValidator
   work-dir: ${WORK_DIR}/${suite-name}
   build: ${PANDA_BUILD}
   enable-verifier: false
@@ -28,7 +28,6 @@ parameters:
   es2panda-workflow-args:
     - '--thread=0'
     - '--extension=${parameters.extension}'
-    - '--plugins=e2p_test_plugin_recheck'
     - '--exit-after-phase'
     - 'plugins-after-check'
     - '--arktsconfig=${parameters.arktsconfig}'

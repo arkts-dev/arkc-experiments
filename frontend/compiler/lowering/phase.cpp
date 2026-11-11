@@ -225,6 +225,9 @@ void PhaseManager::Reset()
 bool Phase::Apply(public_lib::Context *ctx)
 {
     ctx_ = ctx;
+    if (ctx_->state == ES2PANDA_STATE_ERROR) {
+        return false;
+    }
     Setup();
     SetPhaseManager(ctx_->phaseManager);
     GetPhaseManager()->SetCurrentPhaseId(id_);
@@ -236,7 +239,7 @@ bool Phase::Apply(public_lib::Context *ctx)
     }
 #endif
 
-    if (!Perform()) {
+    if (!Perform() || ctx_->state == ES2PANDA_STATE_ERROR) {
         return false;  // NOLINT(readability-simplify-boolean-expr)
     }
 

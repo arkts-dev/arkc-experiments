@@ -131,7 +131,7 @@ profile() {
     common) ur common panda-int unit-tests "$@" ;;
     cts) ur cts-7.0 panda-int ets-cts-7.0 "$@" ;;
     parser) ur parser es2panda-verifier parser --filter='*/ets/*' "$@" ;;
-    recheck) ur recheck es2panda-verifier recheck --extension=ets "$@" ;;
+    recheck) ur recheck es2panda-recheck recheck --extension=ets "$@" ;;
     warnings) ur warnings es2panda-verifier ets-warnings-tests "$@" ;;
     srcdumper) ur srcdumper run-srcdumper srcdumper "$@" ;;
     checker) ur checker checker compiler_checker_suite "$@" ;;

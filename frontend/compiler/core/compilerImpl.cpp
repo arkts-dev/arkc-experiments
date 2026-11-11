@@ -14,6 +14,7 @@
  */
 
 #include "ir/srcDump.h"
+#include "compiler/lowering/resolveIdentifiers.h"
 
 #include "es2panda.h"
 #include "ast_verifier/ASTVerifier.h"
@@ -215,8 +216,18 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
             continue;
         }
 
-        if (CheckOptionsBeforePhase(*context, name) || !phase->Apply(context) ||
-            CheckOptionsAfterPhase(*context, name)) {
+        if (CheckOptionsBeforePhase(*context, name)) {
+            return false;
+        }
+        if (!phase->Apply(context)) {
+            context->state = ES2PANDA_STATE_ERROR;
+            return false;
+        }
+        // ResolveIdentifiers keeps its parse-only dump actions, but binding/checking must not run.
+        if (options.IsParseOnly() && phase->Name() == ResolveIdentifiers::NAME) {
+            return false;
+        }
+        if (CheckOptionsAfterPhase(*context, name)) {
             return false;
         }
 

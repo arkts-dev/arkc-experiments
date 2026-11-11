@@ -19,7 +19,7 @@ endif()
 # NOTE(@srokashevich, #30057): enable with asan after fix
 if (NOT PANDA_ENABLE_ADDRESS_SANITIZER)
 ets2panda_add_gtest(es2panda_public_test
-    CPP_SOURCES es2panda_public_test.cpp
+    CPP_SOURCES es2panda_public_test.cpp phase_failure_test.cpp
 )
 endif()
 

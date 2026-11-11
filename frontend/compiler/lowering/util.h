@@ -42,8 +42,8 @@ void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &ran
 
 // Rerun varbinder on the node.
 varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, ir::AstNode *node);
-// Rerun varbinder and checker on the node.
-void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
+// Rerun varbinder and checker on the node; false means processing stopped before completion.
+bool Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
              ir::AstNode *node);
 
 // NOTE: used to get the declaration from identifier in Plugin API
