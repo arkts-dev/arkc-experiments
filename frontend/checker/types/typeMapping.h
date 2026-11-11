@@ -49,7 +49,6 @@
     _(TypeFlag::ENUM, EnumType)                                 \
     _(TypeFlag::EXTENSION_FUNC_HELPER, ExtensionFuncHelperType) \
     _(TypeFlag::TUPLE, TupleType)                               \
-    _(TypeFlag::PARTIAL_TYPE_PARAMETER, PartialTypeParameter)   \
     _(TypeFlag::TYPE_ERROR, TypeError)                          \
     _(TypeFlag::TYPE_ALIAS, TypeAliasType)
 

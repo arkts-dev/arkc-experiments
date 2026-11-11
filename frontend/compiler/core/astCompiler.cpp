@@ -1502,7 +1502,6 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
         case checker::TypeFlag::OBJECT:
         case checker::TypeFlag::TYPE_PARAMETER:
         case checker::TypeFlag::NONNULLISH:
-        case checker::TypeFlag::PARTIAL_TYPE_PARAMETER:
         case checker::TypeFlag::UNION:
         case checker::TypeFlag::ANY:
         case checker::TypeFlag::NULL_TYPE:

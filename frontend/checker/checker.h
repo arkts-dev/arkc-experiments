@@ -1067,8 +1067,6 @@ private:
     bool TryTransformingToStaticInvoke(ir::Identifier *ident, const Type *resolvedType);
 
     // Partial
-    Type *HandleUnionForPartialType(UnionType *typeToBePartial);
-    Type *CreatePartialTypeParameter(TypeParameter *typeToBePartial);
     Type *CreatePartialTypeClass(ObjectType *typeToBePartial, ir::AstNode *typeDeclNode);
     Type *CreatePartialTypeClassDef(ir::ClassDefinition *partialClassDef, ir::ClassDefinition *classDef,
                                     ObjectType *typeToBePartial, varbinder::RecordTable *recordTableToUse);

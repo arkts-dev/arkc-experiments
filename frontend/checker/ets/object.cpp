@@ -41,7 +41,6 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/nonNullishType.h"
-#include "checker/types/ets/partialTypeParameter.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/signature.h"
 #include "compiler/lowering/phase.h"
@@ -3576,11 +3575,6 @@ static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
         // When a ReturnType<T> was created for a type parameter, we don't know the return type of it when emitting the
         // functions. Using any type makes it possible to accept every possible type here in the bytecode.
         return checker->GlobalAnyType();
-    }
-    if (type->IsPartialTypeParameter()) {
-        return checker->CreatePartialType(
-
-            checker->GetApparentType(type->AsPartialTypeParameter()->GetUnderlying()->GetConstraintType()));
     }
     if (type->IsNonNullishType()) {
         auto *underlying = type->AsNonNullishType()->GetConstraintOrUnderlying();

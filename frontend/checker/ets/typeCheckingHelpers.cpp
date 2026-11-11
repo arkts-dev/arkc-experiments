@@ -33,7 +33,6 @@
 #include "checker/ets/wideningConverter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/partialTypeParameter.h"
 #include "checker/types/type.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/scriptFunction.h"
@@ -83,14 +82,6 @@ bool Checker::CheckNonNullish(ir::Expression const *expr)
         return true;
     }
 
-    if (expr->TsType()->IsPartialTypeParameter()) {
-        return true;
-    }
-
-    if (expr->TsType()->IsPartialTypeParameter()) {
-        return true;
-    }
-
     if (HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
         return false;
     }
@@ -110,9 +101,6 @@ Type *Checker::GetNonNullishType(Type *type)
     if (type->IsTypeParameter()) {
         return Allocator()->New<NonNullishType>(type->AsTypeParameter());
     }
-    if (type->IsPartialTypeParameter()) {
-        return type->AsPartialTypeParameter()->GetUnderlying();
-    }
     if (type->IsNullType() || type->IsUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalNeverType();
     }
@@ -130,10 +118,6 @@ Type *Checker::GetNonNullishType(Type *type)
 Type *Checker::RemoveNullType(Type *const type)
 {
     if (type->IsAnyType() || type->DefinitelyNotNullish() || type->IsUndefinedType()) {
-        return type;
-    }
-
-    if (type->IsPartialTypeParameter()) {
         return type;
     }
 
@@ -169,10 +153,6 @@ Type *Checker::RemoveUndefinedType(Type *const type)
         return type;
     }
 
-    if (type->IsPartialTypeParameter()) {
-        return type;
-    }
-
     if (type->IsUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalNeverType();
     }
@@ -197,11 +177,6 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
 
     if (type->IsAnyType()) {
         return {type, type};
-    }
-
-    if (type->IsPartialTypeParameter()) {
-        return {GetGlobalTypesHolder()->GlobalNeverType(),
-                Allocator()->New<NonNullishType>(type->AsPartialTypeParameter()->GetUnderlying())};
     }
 
     if (type->IsTypeParameter()) {
@@ -260,10 +235,6 @@ static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv
     }
     if (type->IsNonNullishType()) {
         return traverse(type->AsNonNullishType()->GetConstraintOrUnderlying());
-    }
-    if (type->IsPartialTypeParameter()) {
-        auto tparam = type->AsPartialTypeParameter()->GetUnderlying();
-        return traverse(tparam->GetConstraintType());
     }
     return false;
 }
@@ -351,7 +322,7 @@ bool Type::IsMethodType() const
     static constexpr TypeFlag SANE_REFERENCE_TYPE =
         TypeFlag::TYPE_ERROR | TypeFlag::NULL_TYPE | TypeFlag::UNDEFINED | TypeFlag::OBJECT | TypeFlag::TYPE_PARAMETER |
         TypeFlag::NONNULLISH | TypeFlag::REQUIRED_TYPE_PARAMETER | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION |
-        TypeFlag::ARRAY | TypeFlag::FUNCTION | TypeFlag::PARTIAL_TYPE_PARAMETER | TypeFlag::TUPLE | TypeFlag::ENUM |
+        TypeFlag::ARRAY | TypeFlag::FUNCTION | TypeFlag::TUPLE | TypeFlag::ENUM |
         TypeFlag::READONLY_TYPE | TypeFlag::AWAITED | TypeFlag::RETURN_TYPE_UTILITY | TypeFlag::WILDCARD;
 
     // Issues

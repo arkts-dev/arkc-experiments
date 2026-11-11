@@ -1278,7 +1278,7 @@ void CodeGen::CastToReftype(const ir::AstNode *const node, const checker::Type *
         return;
     }
 
-    ES2PANDA_ASSERT(!targetType->IsTypeParameter() && !targetType->IsPartialTypeParameter());
+    ES2PANDA_ASSERT(!targetType->IsTypeParameter() && !targetType->HasTypeFlag(checker::TypeFlag::PARTIAL_TYPE_PARAMETER));
     CheckedReferenceNarrowing(node, targetType);
     SetAccumulatorType(targetType);
 }

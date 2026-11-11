@@ -50,7 +50,6 @@
 #include "checker/checker.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
-#include "checker/types/ets/partialTypeParameter.h"
 #include "public/public.h"
 #include "util/nameMangler.h"
 #include "assembly-program.h"
@@ -196,10 +195,6 @@ static pandasm::Type PandasmTypeWithRank(detail::EmitterDependencies *dependenci
     if (type->IsNonNullishType()) {
         return PandasmTypeWithRank(dependencies, emitter, type->AsNonNullishType()->GetUnderlying());
     }
-    if (type->IsPartialTypeParameter()) {
-        return PandasmTypeWithRank(dependencies, emitter, type->AsPartialTypeParameter()->GetUnderlying());
-    }
-
     auto asmType = type->ToAssemblerType();
     auto res = pandasm::Type(asmType, type->Rank());
     if (res.IsObject() && !(res.IsArray() || res.IsUnion())) {

@@ -50,7 +50,6 @@
 #include "ir/ets/unionType.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "varbinder/binder.h"
-#include "checker/types/ets/partialTypeParameter.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "compiler/lowering/util.h"
@@ -371,27 +370,8 @@ Type *Checker::CreatePartialType(Type *const typeToBePartial)
         return typeToBePartial;
     }
 
-    if (typeToBePartial->IsTypeParameter()) {
-        return CreatePartialTypeParameter(typeToBePartial->AsTypeParameter());
-    }
-
-    if (typeToBePartial->IsUnionType()) {
-        return HandleUnionForPartialType(typeToBePartial->AsUnionType());
-    }
-
+    ES2PANDA_ASSERT(typeToBePartial->IsObjectType());
     return CreatePartialTypeClass(typeToBePartial->AsObjectType(), typeToBePartial->Variable()->Declaration()->Node());
-}
-
-Type *Checker::CreatePartialTypeParameter(TypeParameter *typeToBePartial)
-{
-    auto &typeCache = CachedUtilityTypes<static_cast<std::size_t>(UtilityType::PARTIAL)>();
-    if (const auto found = typeCache.find(typeToBePartial); found != typeCache.end()) {
-        return found->second;
-    }
-
-    auto *partialType = Allocator()->New<PartialTypeParameter>(typeToBePartial, this);
-    typeCache.emplace(typeToBePartial, partialType);
-    return partialType;
 }
 
 Type *Checker::CreatePartialTypeClass(ObjectType *typeToBePartial, ir::AstNode *typeDeclNode)
@@ -1111,24 +1091,6 @@ varbinder::Variable *Checker::SearchNamesInMultiplePrograms(const std::set<const
     }
 
     return nullptr;
-}
-
-Type *Checker::HandleUnionForPartialType(UnionType *const typeToBePartial)
-{
-    // Convert a union type to partial, by converting all types in it to partial, and making a new union
-    // type out of them
-    const auto *const unionTypeNode = typeToBePartial->AsUnionType();
-    std::vector<Type *> newTypesForUnion;
-
-    for (auto *const typeFromUnion : unionTypeNode->ConstituentTypes()) {
-        if ((typeFromUnion->Variable() != nullptr) && (typeFromUnion->Variable()->Declaration() != nullptr)) {
-            newTypesForUnion.emplace_back(CreatePartialType(typeFromUnion));
-        } else {
-            newTypesForUnion.emplace_back(typeFromUnion);
-        }
-    }
-
-    return CreateUnionType(std::move(newTypesForUnion));
 }
 
 Type *Checker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialClassDef,

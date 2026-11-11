@@ -560,7 +560,6 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/tupleType.cpp
   checker/types/ets/typeAliasType.cpp
   checker/types/ets/typeParameter.cpp
-  checker/types/ets/partialTypeParameter.cpp
   checker/types/ets/returnTypeUtilityType.cpp
   checker/types/ets/awaitedType.cpp
   checker/types/ets/unionType.cpp

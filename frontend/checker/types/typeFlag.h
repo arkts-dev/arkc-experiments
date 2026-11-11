@@ -57,7 +57,7 @@ enum class TypeFlag : uint64_t {
     NONNULLISH = 1ULL << 56ULL,               //  nonnullish type parameter
     READONLY_TYPE = 1ULL << 57ULL,                 //  readonly type parameter
     REQUIRED_TYPE_PARAMETER = 1ULL << 58ULL,  //  Required type parameter
-    PARTIAL_TYPE_PARAMETER = 1ULL << 59ULL,   //  Partial type parameter
+    PARTIAL_TYPE_PARAMETER = 1ULL << 59ULL,   // Reserved ABI bit; generic Partial representation retired.
     TYPE_ERROR = 1ULL << 60ULL,               // type error
     TYPE_ALIAS = 1ULL << 61ULL,               //  Type alias
     ANY = 1ULL << 22ULL,                      //  any

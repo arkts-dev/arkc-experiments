@@ -112,7 +112,6 @@ libes2panda_sources = [
   "checker/types/ets/nonNullishType.cpp",
   "checker/types/ets/nullishTypes.cpp",
   "checker/types/ets/objectType.cpp",
-  "checker/types/ets/partialTypeParameter.cpp",
   "checker/types/ets/readonlyType.cpp",
   "checker/types/ets/resizableArrayType.cpp",
   "checker/types/ets/returnTypeUtilityType.cpp",

@@ -40,7 +40,6 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/partialTypeParameter.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/tupleType.h"
@@ -670,18 +669,6 @@ static bool EnhanceSubstitutionForAwaited(Checker *checker, const ArenaVector<Ty
     return EnhanceSubstitutionForType(checker, typeParams, paramAwaitedType, argumentAwaitedType, substitution);
 }
 
-static bool EnhanceSubstitutionForPartialTypeParam(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                                   PartialTypeParameter *paramType, Type *argumentType,
-                                                   Substitution *substitution)
-{
-    if (!argumentType->IsObjectType() || !argumentType->AsObjectType()->IsPartial()) {
-        return false;
-    }
-    ES2PANDA_ASSERT(argumentType->AsObjectType()->GetBaseType() != nullptr);
-    return EnhanceSubstitutionForType(checker, typeParams, paramType->GetUnderlying(),
-                                      argumentType->AsObjectType()->GetBaseType(), substitution);
-}
-
 // Try to find the base type somewhere in object subtypes. Incomplete, yet safe
 static ObjectType *FindEnhanceTargetInSupertypes(ObjectType *object, ObjectType *base)
 {
@@ -769,10 +756,6 @@ static bool EnhanceSubstitutionForUtilityType(Checker *checker, const ArenaVecto
     if (paramType->IsReadonlyType()) {
         return EnhanceSubstitutionForReadonly(checker, typeParams, paramType->AsReadonlyType(), argumentType,
                                               substitution);
-    }
-    if (paramType->IsPartialTypeParameter()) {
-        return EnhanceSubstitutionForPartialTypeParam(checker, typeParams, paramType->AsPartialTypeParameter(),
-                                                      argumentType, substitution);
     }
     if (paramType->IsAwaitedType()) {
         return EnhanceSubstitutionForAwaited(checker, typeParams, paramType->AsAwaitedType(), argumentType,
