@@ -75,27 +75,33 @@ std::string GenericBridgesPhase::BuildMethodSignature(ir::ScriptFunction const *
 
 std::string GenericBridgesPhase::BuildMethodBody(ir::ClassDefinition const *classDefinition,
                                                  ir::ScriptFunction const *derivedFunction,
+                                                 checker::Type const *returnType,
                                                  std::vector<ir::AstNode *> &typeNodes) const noexcept
 {
     std::ostringstream body {};
     auto const &functionName = derivedFunction->Id()->Name().Mutf8();
 
-    // Add class type for casting
     typeNodes.emplace_back(AllocOpaqueTypeNode(classDefinition->TsType()));
     auto const classTypeIndex = typeNodes.size();
 
-    if (derivedFunction->IsGetter()) {
-        body << "{ return (this as @@T" << classTypeIndex << ")." << functionName;
-        body << "; }";
-    } else if (derivedFunction->IsSetter()) {
+    if (derivedFunction->IsSetter()) {
         body << "{ (this as @@T" << classTypeIndex << ")." << functionName
              << BuildSetterAssignment(derivedFunction, typeNodes) << "; }";
-    } else {
-        body << "{ return (this as @@T" << classTypeIndex << ")." << functionName
-             << BuildMethodCall(derivedFunction, typeNodes);
-        body << "; }";
+        return body.str();
     }
 
+    body << "{ return (this as @@T" << classTypeIndex << ")." << functionName;
+    if (!derivedFunction->IsGetter()) {
+        body << BuildMethodCall(derivedFunction, typeNodes);
+    }
+    // A bridge exposes the base signature after erasing its type parameters to
+    // their constraints. Adapt reference results just as we adapt its arguments:
+    // Holder<Derived> is not ordinarily assignable to the erased Holder<Base>.
+    if (returnType->IsETSReferenceType()) {
+        typeNodes.emplace_back(AllocOpaqueTypeNode(returnType));
+        body << " as @@T" << typeNodes.size();
+    }
+    body << "; }";
     return body.str();
 }
 
@@ -162,7 +168,7 @@ std::string GenericBridgesPhase::CreateMethodDefinitionString(ir::ClassDefinitio
     std::string signature = BuildMethodSignature(derivedFunction, baseSignature, typeNodes);
 
     // Build method body (implementation)
-    std::string body = BuildMethodBody(classDefinition, derivedFunction, typeNodes);
+    std::string body = BuildMethodBody(classDefinition, derivedFunction, baseSignature->ReturnType(), typeNodes);
 
     result = signature + body;
     return result;
