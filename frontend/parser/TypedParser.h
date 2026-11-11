@@ -90,10 +90,6 @@ protected:
     virtual std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseClassImplementsElement() = 0;
     virtual ir::TypeNode *ParseInterfaceExtendsElement() = 0;
 
-    virtual ir::Decorator *ParseDecorator()
-    {
-        return nullptr;
-    }
     virtual bool CurrentIsBasicType()
     {
         return false;
@@ -130,11 +126,6 @@ protected:
     {
         return nullptr;
     }
-    virtual void AddDecorators([[maybe_unused]] ir::AstNode *node,
-                               [[maybe_unused]] ArenaVector<ir::Decorator *> &decorators)
-    {
-    }
-
     ir::VariableDeclarator *ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
                                                     VariableParsingFlags flags) override = 0;
 

@@ -223,7 +223,6 @@ allowed_list:
   - ClassProperty
   - Expression
   - size_t
-  - Decorator
   - ReturnStatement
   - TSClassImplements
   - SwitchCaseStatement

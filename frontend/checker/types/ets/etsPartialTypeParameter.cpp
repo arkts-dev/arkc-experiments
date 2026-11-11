@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// This wrapper represents Partial applied to a symbolic type parameter.
+
 #include "etsPartialTypeParameter.h"
 
 #include "checker/ETSchecker.h"

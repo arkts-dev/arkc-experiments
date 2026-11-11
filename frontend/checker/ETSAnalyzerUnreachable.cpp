@@ -18,11 +18,6 @@
 namespace ark::es2panda::checker {
 
 // from as folder
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::Decorator *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ScriptFunction *node) const
 {
     ES2PANDA_UNREACHABLE();
@@ -187,11 +182,6 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSModuleBlock *st) const
 }
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSModuleDeclaration *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSParameterProperty *expr) const
 {
     ES2PANDA_UNREACHABLE();
 }

@@ -50,7 +50,6 @@
 #include "ir/ets/etsImportDeclaration.h"
 #include "ir/ets/etsParameterExpression.h"
 
-#include "ir/ts/tsParameterProperty.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 
@@ -676,9 +675,6 @@ std::tuple<util::StringView, bool> Helpers::ParamName(ArenaAllocator *allocator,
                 return {param->AsRestElement()->Argument()->AsIdentifier()->Name(), false};
             }
             break;
-        }
-        case ir::AstNodeType::TS_PARAMETER_PROPERTY: {
-            return ParamName(allocator, param->AsTSParameterProperty()->Parameter(), index);
         }
         case ir::AstNodeType::ETS_PARAMETER_EXPRESSION: {
             return {param->AsETSParameterExpression()->Name(), false};

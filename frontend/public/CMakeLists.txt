@@ -179,7 +179,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ts/tsThisType.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsTypeParameter.h
     ${ES2PANDA_ROOT}/checker/types/typeFacts.h
-    ${ES2PANDA_ROOT}/ir/base/decorator.h
     ${ES2PANDA_ROOT}/checker/types/globalTypesHolder.h
     ${ES2PANDA_ROOT}/ir/ets/etsClassLiteral.h
     ${ES2PANDA_ROOT}/ir/ets/etsDestructuring.h
@@ -205,7 +204,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/checker/types/ets/doubleType.h
     ${ES2PANDA_ROOT}/ir/visitor/IterateAstVisitor.h
     ${ES2PANDA_ROOT}/ir/expressions/directEvalExpression.h
-    ${ES2PANDA_ROOT}/ir/ts/tsParameterProperty.h
     ${ES2PANDA_ROOT}/ir/statements/continueStatement.h
     ${ES2PANDA_ROOT}/ir/expressions/literals/undefinedLiteral.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsWildcardType.h
@@ -254,7 +252,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsFunctionType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/ifStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsConstructorType.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/base/decorator.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsEnumDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/module/importDefaultSpecifier.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/objectExpression.yaml
@@ -417,7 +414,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsReExportDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsPrimitiveType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/typeNode.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/ts/tsParameterProperty.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/shortType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsThisType.yaml
     ${LIBGEN_DIR}/gen/headers/varbinder/variable.yaml

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// Generic inference uses this wrapper for symbolic readonly operands.
+
 #include "etsReadonlyType.h"
 
 #include "checker/ETSchecker.h"

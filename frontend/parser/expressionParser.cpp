@@ -16,7 +16,6 @@
 #include "parser/parserFlags.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/decorator.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"

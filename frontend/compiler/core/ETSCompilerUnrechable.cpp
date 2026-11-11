@@ -29,11 +29,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::ClassStaticBlock *st) const
     ES2PANDA_UNREACHABLE();
 }
 
-void ETSCompiler::Compile([[maybe_unused]] const ir::Decorator *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 void ETSCompiler::Compile([[maybe_unused]] const ir::MethodDefinition *node) const
 {
     ES2PANDA_UNREACHABLE();
@@ -297,11 +292,6 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::TSModuleBlock *st) const
 }
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::TSModuleDeclaration *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void ETSCompiler::Compile([[maybe_unused]] const ir::TSParameterProperty *expr) const
 {
     ES2PANDA_UNREACHABLE();
 }

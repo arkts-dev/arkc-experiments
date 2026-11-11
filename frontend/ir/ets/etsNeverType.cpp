@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+// Coverage gap: this public ETS type node has valid checker semantics, but the
+// approved workload does not construct it. Keep this AST boundary separate from
+// checker::ETSNeverType, which is required by return and union inference.
+
 #include "etsNeverType.h"
 
 #include "checker/ETSchecker.h"

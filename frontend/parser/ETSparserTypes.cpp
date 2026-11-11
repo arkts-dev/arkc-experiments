@@ -26,7 +26,6 @@
 #include "lexer/lexer.h"
 #include "lexer/ETSLexer.h"
 #include "ir/astNode.h"
-#include "ir/base/decorator.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/methodDefinition.h"

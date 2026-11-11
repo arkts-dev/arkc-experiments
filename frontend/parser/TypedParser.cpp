@@ -20,7 +20,6 @@
 #include "varbinder/privateBinding.h"
 #include "lexer/lexer.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/decorator.h"
 #include "ir/base/spreadElement.h"
 #include "ir/base/tsPropertySignature.h"
 #include "ir/base/tsMethodSignature.h"

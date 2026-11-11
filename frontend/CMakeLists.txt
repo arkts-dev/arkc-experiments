@@ -387,7 +387,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/classDefinition.cpp
   ir/base/classProperty.cpp
   ir/base/classStaticBlock.cpp
-  ir/base/decorator.cpp
   ir/base/methodDefinition.cpp
   ir/base/overloadDeclaration.cpp
   ir/base/property.cpp
@@ -502,7 +501,6 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsModuleBlock.cpp
   ir/ts/tsModuleDeclaration.cpp
   ir/ts/tsNonNullExpression.cpp
-  ir/ts/tsParameterProperty.cpp
   ir/ts/tsQualifiedName.cpp
   ir/ts/tsThisType.cpp
   ir/ts/tsTypeAliasDeclaration.cpp

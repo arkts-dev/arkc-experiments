@@ -29,7 +29,6 @@
 #include "ir/astNode.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/decorator.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
@@ -760,7 +759,7 @@ ir::MethodDefinition *ETSParser::ParseClassGetterSetterMethod(const ArenaVector<
                                                               const ir::ClassDefinitionModifiers modifiers,
                                                               const ir::ModifierFlags memberModifiers, bool isDefault)
 {
-    ClassElementDescriptor desc(Allocator());
+    ClassElementDescriptor desc;
     desc.methodKind = Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GET ? ir::MethodDefinitionKind::GET
                                                                                       : ir::MethodDefinitionKind::SET;
     desc.propStart = Lexer()->GetToken().Start();

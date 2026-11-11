@@ -26,7 +26,6 @@
 #include "lexer/lexer.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/decorator.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"

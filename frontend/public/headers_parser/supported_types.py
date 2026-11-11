@@ -137,7 +137,6 @@ ast_nodes_supported = [
     "TSTypeParameterDeclaration",
     "TSTypeParameterInstantiation",
     "TSTypePredicate",
-    "TSParameterProperty",
     "TSModuleDeclaration",
     "TSImportEqualsDeclaration",
     "TSFunctionType",

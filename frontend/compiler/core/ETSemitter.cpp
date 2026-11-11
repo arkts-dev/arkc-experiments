@@ -28,7 +28,6 @@
 #include "varbinder/ETSBinder.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
-#include "ir/base/decorator.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunction.h"

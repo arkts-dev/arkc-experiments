@@ -46,7 +46,7 @@
     _(CONDITIONAL_EXPRESSION, ConditionalExpression)                                      \
     _(CONTINUE_STATEMENT, ContinueStatement)                                              \
     RETIRED(DEBUGGER_STATEMENT, DebuggerStatement)                                        \
-    _(DECORATOR, Decorator)                                                               \
+    RETIRED(DECORATOR, Decorator)                                                         \
     _(DIRECT_EVAL, DirectEvalExpression)                                                  \
     _(DO_WHILE_STATEMENT, DoWhileStatement)                                               \
     _(EMPTY_STATEMENT, EmptyStatement)                                                    \
@@ -149,7 +149,7 @@
     _(TS_TYPE_PARAMETER_DECLARATION, TSTypeParameterDeclaration)                          \
     _(TS_TYPE_PARAMETER_INSTANTIATION, TSTypeParameterInstantiation)                      \
     RETIRED(TS_TYPE_PREDICATE, TSTypePredicate)                                           \
-    _(TS_PARAMETER_PROPERTY, TSParameterProperty)                                         \
+    RETIRED(TS_PARAMETER_PROPERTY, TSParameterProperty)                                   \
     _(TS_MODULE_DECLARATION, TSModuleDeclaration)                                         \
     _(TS_IMPORT_EQUALS_DECLARATION, TSImportEqualsDeclaration)                            \
     _(TS_FUNCTION_TYPE, TSFunctionType)                                                   \

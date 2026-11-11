@@ -99,10 +99,7 @@ inline constexpr char const STATEMENT_FORMAT_NODE = 'S';
 
 class ClassElementDescriptor {
 public:
-    explicit ClassElementDescriptor(ArenaAllocator *allocator) : decorators(allocator->Adapter()) {}
-
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    ArenaVector<ir::Decorator *> decorators;
     ir::MethodDefinitionKind methodKind {};
     ParserStatus newStatus {};
     ir::ModifierFlags modifiers {};

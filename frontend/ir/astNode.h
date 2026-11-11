@@ -373,22 +373,6 @@ public:
         }
     }
 
-    // When no decorators are allowed, we cannot return a reference to an empty vector.
-    virtual const ArenaVector<ir::Decorator *> *DecoratorsPtr() const
-    {
-        return nullptr;
-    }
-
-    virtual void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators)
-    {
-        ES2PANDA_UNREACHABLE();
-    }
-
-    virtual bool CanHaveDecorator([[maybe_unused]] bool inTs) const
-    {
-        return false;
-    }
-
     [[nodiscard]] bool IsReadonly() const noexcept;
 
     // NOTE: For readonly parameter type
