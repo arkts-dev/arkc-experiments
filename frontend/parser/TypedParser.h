@@ -31,7 +31,6 @@ public:
     }
 
 protected:
-    void ParseDecorators(ArenaVector<ir::Decorator *> &decorators);
     void CheckDeclare();
     ir::TSModuleDeclaration *ParseAmbientExternalModuleDeclaration(const lexer::SourcePosition &startLoc);
     ir::TSModuleBlock *ParseTsModuleBlock();
@@ -52,49 +51,45 @@ protected:
     ir::Expression *ParseQualifiedName(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     ir::Expression *ParseQualifiedReference(ir::Expression *typeName,
                                             ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    void ParsePotentialOptionalFunctionParameter(ir::AnnotatedExpression *returnNode);
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Expression *ParseExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS) override;
-    ir::Statement *ParseInterfaceDeclaration(bool isStatic) override;
+    ir::Statement *ParseInterfaceDeclaration(bool isStatic) override = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Statement *ParseEnumDeclaration(bool isConst = false, bool isStatic = false) override;
     ir::Statement *ParsePotentialExpressionStatement(StatementParsingFlags flags) override;
     void ConvertThisKeywordToIdentIfNecessary() override;
-    ir::TypeNode *ParseFunctionReturnType(ParserStatus status) override;
+    ir::TypeNode *ParseFunctionReturnType(ParserStatus status) override = 0;
     ir::TSTypeParameterDeclaration *ParseFunctionTypeParameters() override;
     // NOLINTNEXTLINE(google-default-arguments)
     ir::ClassDefinition *ParseClassDefinition(ir::ClassDefinitionModifiers modifiers,
                                               ir::ModifierFlags flags = ir::ModifierFlags::NONE) override;
     ir::AstNode *ParseClassElement(const ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
-                                   ir::ModifierFlags flags) override;
+                                   ir::ModifierFlags flags) override = 0;
 
     static bool CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<ir::AstNode *> &properties);
     bool CheckClassElement(ir::AstNode *property, ir::MethodDefinition *&ctor,
-                           ArenaVector<ir::AstNode *> &properties) override;
+                           ArenaVector<ir::AstNode *> &properties) override = 0;
     bool IsNamespaceDecl();
 
     ir::ModifierFlags ParseModifiers() override;
     ParserStatus ValidateArrowParameter(ir::Expression *expr, bool *seenOptional) override;
-    ir::Expression *ParsePotentialAsExpression(ir::Expression *primaryExpression) override;
+    ir::Expression *ParsePotentialAsExpression(ir::Expression *primaryExpression) override = 0;
 
     std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass() override;
-    ir::Expression *ParseSuperClassReference() override;
+    ir::Expression *ParseSuperClassReference() override = 0;
     virtual ArenaVector<ir::TSClassImplements *> ParseClassImplementClause();
 
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Statement *ParseModuleDeclaration(StatementParsingFlags flags = StatementParsingFlags::NONE) override;
-    virtual ir::Statement *ParseNamespace(ir::ModifierFlags flags);
+    virtual ir::Statement *ParseNamespace(ir::ModifierFlags flags) = 0;
     virtual void CheckIfTypeParameterNameIsReserved() {};
     virtual ArenaVector<ir::TSInterfaceHeritage *> ParseInterfaceExtendsClause();
-    virtual ir::Statement *ParseDeclareAndDecorators(StatementParsingFlags flags);
-    virtual void ParseOptionalClassElement(ClassElementDescriptor *desc);
-    virtual ir::TSTypeParameter *ParseTypeParameter(TypeAnnotationParsingOptions *options);
+    virtual ir::TSTypeParameter *ParseTypeParameter(TypeAnnotationParsingOptions *options) = 0;
     virtual ir::TSEnumDeclaration *ParseEnumMembers(ir::Identifier *key, const lexer::SourcePosition &enumStart,
-                                                    bool isConst, bool isStatic);
-    virtual std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseClassImplementsElement();
-    virtual ir::TypeNode *ParseInterfaceExtendsElement();
+                                                    bool isConst, bool isStatic) = 0;
+    virtual std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseClassImplementsElement() = 0;
+    virtual ir::TypeNode *ParseInterfaceExtendsElement() = 0;
 
-    virtual void ValidateIndexSignatureTypeAnnotation(ir::TypeNode *typeAnnotation);
     virtual ir::Decorator *ParseDecorator()
     {
         return nullptr;
@@ -103,7 +98,7 @@ protected:
     {
         return false;
     }
-    virtual ir::Statement *ParseTypeAliasStatement();
+    virtual ir::Statement *ParseTypeAliasStatement() = 0;
     virtual ir::TSTypeAliasDeclaration *ParseTypeAliasDeclaration()
     {
         return nullptr;
@@ -141,7 +136,7 @@ protected:
     }
 
     ir::VariableDeclarator *ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
-                                                    VariableParsingFlags flags) override;
+                                                    VariableParsingFlags flags) override = 0;
 
     using InterfaceId = std::tuple<ir::Identifier *, varbinder::InterfaceDecl *, bool>;
     InterfaceId ParseInterfaceDeclarationId();
@@ -159,8 +154,6 @@ private:
     ir::Expression *ParseLiteralIndent(ir::Expression *typeName, ExpressionParseFlags flags,
                                        const lexer::SourcePosition &startLoc);
 
-    ir::AstNode *ParseProperty(const ArenaVector<ir::AstNode *> &properties, ClassElementDescriptor &desc,
-                               ir::Expression *propName);
 };
 }  // namespace ark::es2panda::parser
 

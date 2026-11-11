@@ -424,7 +424,6 @@ libes2panda_sources = [
   "parser/ETSparserStatements.cpp",
   "parser/ETSparserTypes.cpp",
   "parser/TypedParser.cpp",
-  "parser/context/classPrivateContext.cpp",
   "parser/context/parserContext.cpp",
   "parser/expressionParser.cpp",
   "parser/parserImpl.cpp",

@@ -61,11 +61,6 @@
 
 namespace ark::es2panda::parser {
 
-ir::Expression *TypedParser::ParsePotentialAsExpression([[maybe_unused]] ir::Expression *primaryExpression)
-{
-    return nullptr;
-}
-
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *TypedParser::ParseExpression(ExpressionParseFlags flags)
 {
@@ -229,11 +224,6 @@ ir::Statement *TypedParser::ParseModuleDeclaration([[maybe_unused]] StatementPar
     return ParseModuleOrNamespaceDeclaration(startLoc);
 }
 
-ir::Statement *TypedParser::ParseNamespace([[maybe_unused]] ir::ModifierFlags flags)
-{
-    return ParseModuleDeclaration();
-}
-
 ir::ArrowFunctionExpression *TypedParser::ParseGenericArrowFunction()
 {
     ArrowFunctionContext arrowFunctionContext(this, false);
@@ -394,53 +384,6 @@ void TypedParser::CheckDeclare()
     }
 }
 
-void TypedParser::ParseDecorators(ArenaVector<ir::Decorator *> &decorators)
-{
-    while (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_AT) {
-        decorators.push_back(ParseDecorator());
-    }
-}
-
-ir::TypeNode *TypedParser::ParseFunctionReturnType(ParserStatus status)
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
-        Lexer()->NextToken();  // eat ':'
-        TypeAnnotationParsingOptions options =
-            TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::RETURN_TYPE;
-        return ParseTypeAnnotation(&options);
-    }
-
-    if ((status & ParserStatus::NEED_RETURN_TYPE) != 0) {
-        LogError(diagnostic::TYPE_EXPECTED);
-    }
-
-    return nullptr;
-}
-
-ir::TypeNode *TypedParser::ParseInterfaceExtendsElement()
-{
-    const lexer::SourcePosition &heritageStart = Lexer()->GetToken().Start();
-    lexer::SourcePosition heritageEnd = Lexer()->GetToken().End();
-    ir::Expression *expr = ParseQualifiedName();
-
-    if (Lexer()->Lookahead() == lexer::LEX_CHAR_LESS_THAN) {
-        Lexer()->ForwardToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, 1);
-    }
-
-    ir::TSTypeParameterInstantiation *typeParamInst = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
-        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-        typeParamInst = ParseTypeParameterInstantiation(&options);
-        ES2PANDA_ASSERT(typeParamInst != nullptr);
-        heritageEnd = typeParamInst->End();
-    }
-
-    auto *typeReference = AllocNode<ir::TSTypeReference>(expr, typeParamInst, Allocator());
-    ES2PANDA_ASSERT(typeReference != nullptr);
-    typeReference->SetRange({heritageStart, heritageEnd});
-    return typeReference;
-}
-
 ArenaVector<ir::TSInterfaceHeritage *> TypedParser::ParseInterfaceExtendsClause()
 {
     Lexer()->NextToken();  // eat extends keyword
@@ -478,47 +421,6 @@ ir::TSTypeParameterDeclaration *TypedParser::ParseFunctionTypeParameters()
     }
 
     return nullptr;
-}
-
-ir::Statement *TypedParser::ParseInterfaceDeclaration(bool isStatic)
-{
-    ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::KEYW_INTERFACE);
-    GetContext().Status() |= ParserStatus::ALLOW_THIS_TYPE;
-    lexer::SourcePosition interfaceStart = Lexer()->GetToken().Start();
-    Lexer()->NextToken();  // eat interface keyword
-
-    auto id = ExpectIdentifier(true);
-
-    ir::TSTypeParameterDeclaration *typeParamDecl = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
-        auto options = TypeAnnotationParsingOptions::REPORT_ERROR;
-        typeParamDecl = ParseTypeParameterDeclaration(&options);
-    }
-
-    ArenaVector<ir::TSInterfaceHeritage *> extends(Allocator()->Adapter());
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
-        extends = ParseInterfaceExtendsClause();
-    }
-
-    lexer::SourcePosition bodyStart = Lexer()->GetToken().Start();
-    auto members = ParseTypeLiteralOrInterface();
-
-    auto *body = AllocNode<ir::TSInterfaceBody>(std::move(members));
-    ES2PANDA_ASSERT(body != nullptr);
-    body->SetRange({bodyStart, Lexer()->GetToken().End()});
-
-    const auto isExternal = IsExternal();
-    auto *interfaceDecl = AllocNode<ir::TSInterfaceDeclaration>(
-        Allocator(), std::move(extends),
-        ir::TSInterfaceDeclaration::ConstructorData {id, typeParamDecl, body, isStatic, isExternal,
-                                                     GetContext().GetLanguage()});
-    ES2PANDA_ASSERT(interfaceDecl != nullptr);
-    interfaceDecl->SetRange({interfaceStart, Lexer()->GetToken().End()});
-
-    Lexer()->NextToken();
-    GetContext().Status() &= ~ParserStatus::ALLOW_THIS_TYPE;
-
-    return interfaceDecl;
 }
 
 static util::StringView GetTSPropertyName(ir::Expression *key)
@@ -651,58 +553,6 @@ ArenaVector<ir::AstNode *> TypedParser::ParseTypeLiteralOrInterface()
     return members;
 }
 
-ir::TSEnumDeclaration *TypedParser::ParseEnumMembers(ir::Identifier *key, const lexer::SourcePosition &enumStart,
-                                                     bool isConst, [[maybe_unused]] bool isStatic)
-{
-    ArenaVector<ir::AstNode *> members(Allocator()->Adapter());
-    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE, false);
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat '{'
-
-    lexer::SourcePosition endLoc;
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
-        [this, &members](bool &) {
-            ir::Expression *memberKey = nullptr;
-
-            if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-                memberKey = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-                memberKey->SetRange(Lexer()->GetToken().Loc());
-            } else if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
-                memberKey = AllocNode<ir::StringLiteral>(Lexer()->GetToken().String());
-                memberKey->SetRange(Lexer()->GetToken().Loc());
-            } else {
-                LogError(diagnostic::UNEXPECTED_TOKEN_ENUM);
-                memberKey = AllocBrokenExpression(Lexer()->GetToken().Loc());
-                // Consider that the current token is a memberKey and skip it.
-            }
-
-            Lexer()->NextToken();  // eat memberKey
-
-            ir::Expression *memberInit = nullptr;
-            lexer::SourcePosition initStart = Lexer()->GetToken().Start();
-
-            if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-                Lexer()->NextToken();  // eat '='
-                initStart = Lexer()->GetToken().Start();
-                memberInit = ParseExpression();
-            }
-
-            auto *member = AllocNode<ir::TSEnumMember>(memberKey, memberInit);
-            member->SetRange({initStart, Lexer()->GetToken().End()});
-            members.push_back(member);
-            return true;
-        },
-        &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
-
-    auto *enumDeclaration =
-        AllocNode<ir::TSEnumDeclaration>(Allocator(), key, std::move(members),
-                                         ir::TSEnumDeclaration::ConstructorFlags {isConst}, GetContext().GetLanguage());
-    ES2PANDA_ASSERT(enumDeclaration != nullptr);
-    enumDeclaration->SetRange({enumStart, endLoc});
-
-    return enumDeclaration;
-}
-
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Statement *TypedParser::ParseEnumDeclaration(bool isConst, [[maybe_unused]] bool isStatic)
 {
@@ -712,56 +562,6 @@ ir::Statement *TypedParser::ParseEnumDeclaration(bool isConst, [[maybe_unused]] 
     auto *key = ExpectIdentifier(true);
     auto *declNode = ParseEnumMembers(key, enumStart, isConst, false);
     return declNode;
-}
-
-ir::TSTypeParameter *TypedParser::ParseTypeParameter(TypeAnnotationParsingOptions *options)
-{
-    lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    bool reportError = ((*options) & TypeAnnotationParsingOptions::REPORT_ERROR) != 0;
-
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT || Lexer()->GetToken().IsDefinableTypeName()) {
-        if (!reportError) {
-            return nullptr;
-        }
-
-        LogError(diagnostic::TYPE_PARAM_DEC_EXPECTED);
-        return nullptr;
-    }
-
-    if (reportError) {
-        CheckIfTypeParameterNameIsReserved();
-    }
-
-    const auto &ident = Lexer()->GetToken().Ident();
-    auto *paramIdent = AllocNode<ir::Identifier>(ident, Allocator());
-    ES2PANDA_ASSERT(paramIdent != nullptr);
-    paramIdent->SetRange({Lexer()->GetToken().Start(), Lexer()->GetToken().End()});
-
-    Lexer()->NextToken();
-
-    TypeAnnotationParsingOptions newOptions = TypeAnnotationParsingOptions::NO_OPTS;
-
-    if (reportError) {
-        newOptions |= TypeAnnotationParsingOptions::REPORT_ERROR;
-    }
-
-    ir::TypeNode *constraint = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
-        Lexer()->NextToken();
-        constraint = ParseTypeAnnotation(&newOptions);
-    }
-
-    ir::TypeNode *defaultType = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        Lexer()->NextToken();
-        defaultType = ParseTypeAnnotation(&newOptions);
-    }
-
-    auto *typeParam = AllocNode<ir::TSTypeParameter>(paramIdent, constraint, defaultType, Allocator());
-    ES2PANDA_ASSERT(typeParam != nullptr);
-    typeParam->SetRange({startLoc, Lexer()->GetToken().End()});
-
-    return typeParam;
 }
 
 //  Auxiliary method to reduce the size of functions.
@@ -838,17 +638,6 @@ ir::TSTypeParameterDeclaration *TypedParser::ParseTypeParameterDeclaration(TypeA
     return nullptr;
 }
 
-ir::Expression *TypedParser::ParseSuperClassReference()
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
-        Lexer()->NextToken();
-
-        return ParseLeftHandSideExpression();
-    }
-
-    return nullptr;
-}
-
 std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> TypedParser::ParseSuperClass()
 {
     ir::Expression *superClass = ParseSuperClassReference();
@@ -865,24 +654,6 @@ std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> TypedParser::Pa
     }
 
     return {superClass, superTypeParams};
-}
-
-std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> TypedParser::ParseClassImplementsElement()
-{
-    ir::Expression *expr = ParseQualifiedName();
-
-    ir::TSTypeParameterInstantiation *implTypeParams = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN ||
-        Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
-            Lexer()->BackwardToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, 1);
-        }
-
-        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-        implTypeParams = ParseTypeParameterInstantiation(&options);
-    }
-
-    return {expr, implTypeParams};
 }
 
 ArenaVector<ir::TSClassImplements *> TypedParser::ParseClassImplementClause()
@@ -926,16 +697,6 @@ bool TypedParser::CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVec
     }
 
     return true;
-}
-
-bool TypedParser::CheckClassElement(ir::AstNode *property, ir::MethodDefinition *&ctor,
-                                    [[maybe_unused]] ArenaVector<ir::AstNode *> &properties)
-{
-    if (property->IsTSInterfaceBody()) {
-        return CheckClassElementInterfaceBody(property, properties);
-    }
-
-    return ParserImpl::CheckClassElement(property, ctor, properties);
 }
 
 // NOLINTNEXTLINE(google-default-arguments)
@@ -985,136 +746,6 @@ ir::ClassDefinition *TypedParser::ParseClassDefinition(ir::ClassDefinitionModifi
     classDefinition->SetRange(bodyRange);
 
     return classDefinition;
-}
-
-void TypedParser::ValidateIndexSignatureTypeAnnotation(ir::TypeNode *typeAnnotation)
-{
-    if (typeAnnotation == nullptr) {
-        LogError(diagnostic::INDEX_MISSING_TYPE);
-    }
-}
-
-ir::AstNode *TypedParser::ParseProperty(const ArenaVector<ir::AstNode *> &properties, ClassElementDescriptor &desc,
-                                        ir::Expression *propName)
-{
-    ir::AstNode *property = nullptr;
-    ir::TypeNode *typeAnnotation = ParseClassKeyAnnotation();
-
-    if (desc.isIndexSignature) {
-        if (!desc.decorators.empty()) {
-            LogError(diagnostic::DECORATORS_INVALID, {}, desc.decorators.front()->Start());
-        }
-
-        ValidateIndexSignatureTypeAnnotation(typeAnnotation);
-
-        if ((desc.modifiers & ir::ModifierFlags::DECLARE) != 0) {
-            LogError(diagnostic::DECALRE_IN_AMBIENT_CONTEXT);
-        }
-
-        property =
-            AllocNode<ir::TSIndexSignature>(propName, typeAnnotation, desc.modifiers & ir::ModifierFlags::READONLY);
-        ES2PANDA_ASSERT(property != nullptr);
-        property->SetRange({property->AsTSIndexSignature()->Param()->Start(),
-                            property->AsTSIndexSignature()->TypeAnnotation()->End()});
-    } else {
-        ValidateClassMethodStart(&desc, typeAnnotation);
-        property = ParseClassProperty(&desc, properties, propName, typeAnnotation);
-
-        if (!desc.decorators.empty()) {
-            if (desc.isPrivateIdent) {
-                LogError(diagnostic::DECORATORS_INVALID);
-            }
-            ES2PANDA_ASSERT(property != nullptr);
-            property->AddDecorators(std::move(desc.decorators));
-        }
-    }
-
-    ES2PANDA_ASSERT(property != nullptr);
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON &&
-        Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
-        ((Lexer()->GetToken().Flags() & lexer::TokenFlags::NEW_LINE) == 0) &&
-        !(property->IsMethodDefinition() &&
-          property->AsMethodDefinition()->Value()->AsFunctionExpression()->Function()->Body() != nullptr)) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-    }
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-    }
-
-    GetContext().Status() &= ~ParserStatus::ALLOW_THIS_TYPE;
-
-    if (desc.isPrivateIdent) {
-        AddPrivateElement(property->AsClassElement());
-    }
-
-    return property;
-}
-
-ir::AstNode *TypedParser::ParseClassElement(const ArenaVector<ir::AstNode *> &properties,
-                                            ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags)
-{
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STATIC &&
-        Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_BRACE) {
-        return ParseClassStaticBlock();
-    }
-
-    ClassElementDescriptor desc(Allocator());
-
-    desc.methodKind = ir::MethodDefinitionKind::METHOD;
-    desc.newStatus = ParserStatus::ALLOW_SUPER;
-    desc.hasSuperClass = (modifiers & ir::ClassDefinitionModifiers::HAS_SUPER) != 0;
-    desc.propStart = Lexer()->GetToken().Start();
-
-    ParseDecorators(desc.decorators);
-
-    desc.modifiers = ParseModifiers();
-
-    if (((desc.modifiers & ir::ModifierFlags::ABSTRACT) != 0) && ((flags & ir::ModifierFlags::ABSTRACT) == 0)) {
-        LogError(diagnostic::ABSTRACT_METHODS_ONLY_IN_ABSTRACT_CLASS);
-    }
-
-    char32_t nextCp = Lexer()->Lookahead();
-    CheckClassGeneratorMethod(&desc, &nextCp);
-    ParseClassAccessor(&desc, &nextCp);
-
-    if ((desc.modifiers & ir::ModifierFlags::STATIC) == 0) {
-        GetContext().Status() |= ParserStatus::ALLOW_THIS_TYPE;
-    }
-
-    ir::Expression *propName = ParseClassKey(&desc);
-    if (desc.methodKind == ir::MethodDefinitionKind::CONSTRUCTOR && !desc.decorators.empty()) {
-        LogError(diagnostic::DECORATORS_INVALID, {}, desc.decorators.front()->Start());
-    }
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
-        ParseOptionalClassElement(&desc);
-    } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-        if (desc.isIndexSignature || Lexer()->Lookahead() != lexer::LEX_CHAR_COLON) {
-            // test exists for ts extension only
-            LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-        }
-
-        desc.modifiers |= ir::ModifierFlags::DEFINITE;
-        Lexer()->NextToken();
-    }
-
-    return ParseProperty(properties, desc, propName);
-}
-
-void TypedParser::ParseOptionalClassElement(ClassElementDescriptor *desc)
-{
-    if (desc->isIndexSignature) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);  // no test
-    }
-
-    if (desc->methodKind == ir::MethodDefinitionKind::CONSTRUCTOR) {
-        // test exists for ts extension only
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-    }
-
-    desc->modifiers |= ir::ModifierFlags::OPTIONAL;
-    Lexer()->NextToken();
 }
 
 static std::pair<ir::ModifierFlags, ir::ModifierFlags> ParseActualNextStatus(lexer::TokenType keywordType)
@@ -1369,84 +1000,11 @@ ir::TSTypeParameterInstantiation *TypedParser::ParseTypeParameterInstantiation(T
     return nullptr;
 }
 
-ir::Statement *TypedParser::ParseDeclareAndDecorators(StatementParsingFlags flags)
-{
-    ArenaVector<ir::Decorator *> decorators(Allocator()->Adapter());
-
-    ParseDecorators(decorators);
-
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE) {
-        CheckDeclare();
-    }
-
-    ir::Statement *stmt = TypedParser::ParseStatement(flags);
-
-    GetContext().Status() &= ~ParserStatus::IN_AMBIENT_CONTEXT;
-    if (stmt != nullptr) {  // Error processing.
-        AddDecorators(stmt, decorators);
-    }
-
-    return stmt;
-}
-
 void TypedParser::ConvertThisKeywordToIdentIfNecessary()
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_THIS) {
         Lexer()->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
         Lexer()->GetToken().SetTokenStr(ERROR_LITERAL);
-    }
-}
-
-ir::VariableDeclarator *TypedParser::ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
-                                                             VariableParsingFlags flags)
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        return ParseVariableDeclaratorInitializer(init, flags, startLoc);
-    }
-
-    if (((flags & VariableParsingFlags::IN_FOR) == 0) && (init->IsArrayPattern() || init->IsObjectPattern())) {
-        LogError(diagnostic::MISSING_INIT_IN_DEST_DEC);
-    }
-
-    lexer::SourcePosition endLoc = init->End();
-    auto declarator = AllocNode<ir::VariableDeclarator>(GetFlag(flags), init);
-    declarator->SetRange({startLoc, endLoc});
-
-    return declarator;
-}
-
-void TypedParser::ParsePotentialOptionalFunctionParameter(ir::AnnotatedExpression *returnNode)
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
-        switch (returnNode->Type()) {
-            case ir::AstNodeType::IDENTIFIER: {
-                returnNode->AsIdentifier()->SetOptional(true);
-                break;
-            }
-            case ir::AstNodeType::OBJECT_PATTERN: {
-                returnNode->AsObjectPattern()->SetOptional(true);
-                break;
-            }
-            case ir::AstNodeType::ARRAY_PATTERN: {
-                returnNode->AsArrayPattern()->SetOptional(true);
-                break;
-            }
-            case ir::AstNodeType::REST_ELEMENT: {
-                returnNode->AsRestElement()->SetOptional(true);
-                break;
-            }
-            default: {
-                LogError(diagnostic::UNEXPECTED_TOKEN_FOR_PARAM);
-            }
-        }
-
-        Lexer()->NextToken();  // eat '?'
-    }
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
-        Lexer()->NextToken();  // eat ':'
-        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-        returnNode->SetTsTypeAnnotation(ParseTypeAnnotation(&options));
     }
 }
 
@@ -1539,11 +1097,6 @@ ParserStatus TypedParser::ValidateArrowParameter(ir::Expression *expr, bool *see
     }
     LogError(diagnostic::INSUFFICIENT_PARAM_IN_ARROW_FUN);
     return ParserStatus::NO_OPTS;
-}
-
-ir::Statement *TypedParser::ParseTypeAliasStatement()
-{
-    return ParseTypeAliasDeclaration();
 }
 
 }  // namespace ark::es2panda::parser

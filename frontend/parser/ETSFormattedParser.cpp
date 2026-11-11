@@ -437,7 +437,6 @@ ir::AstNode *ETSParser::CreateClassElement(std::string_view sourceCode, const Ar
     auto const lexer = InitFormattedLexer(GetContext().FormattingFileName(), sourceCode);
 
     auto savedCtx = SavedStatusContext<ParserStatus::IN_CLASS_BODY>(&GetContext());
-    SavedClassPrivateContext classContext(this);
 
     lexer->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
 

@@ -556,7 +556,6 @@ set(ES2PANDA_LIB_SRC
   lexer/token/number.cpp
   lexer/token/sourceLocation.cpp
   lexer/token/token.cpp
-  parser/context/classPrivateContext.cpp
   parser/context/parserContext.cpp
   parser/expressionParser.cpp
   parser/parserImpl.cpp

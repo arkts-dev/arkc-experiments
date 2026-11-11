@@ -93,26 +93,6 @@ private:
     ParserContext prev_;
 };
 
-class SavedClassPrivateContext {
-public:
-    explicit SavedClassPrivateContext(ParserImpl *parser) : parser_(parser), prev_(parser->classPrivateContext_)
-    {
-        parser_->classPrivateContext_ = ClassPrivateContext(&prev_);
-    }
-
-    NO_COPY_SEMANTIC(SavedClassPrivateContext);
-    DEFAULT_MOVE_SEMANTIC(SavedClassPrivateContext);
-
-    ~SavedClassPrivateContext()
-    {
-        parser_->classPrivateContext_ = prev_;
-    }
-
-private:
-    ParserImpl *parser_;
-    ClassPrivateContext prev_;
-};
-
 class FunctionContext : public SavedParserContext {
 public:
     explicit FunctionContext(ParserImpl *parser, ParserStatus newStatus) : SavedParserContext(parser, newStatus)

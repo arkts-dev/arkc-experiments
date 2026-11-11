@@ -20,7 +20,6 @@
 #include "ir/base/scriptFunctionSignature.h"
 #include "lexer/token/sourceLocation.h"
 #include "generated/tokenType.h"
-#include "parser/context/classPrivateContext.h"
 #include "parser/context/parserContext.h"
 #include "parser/parserFlags.h"
 #include "util/diagnosticEngine.h"
@@ -142,9 +141,6 @@ protected:
 
     void LogIfPrivateIdent(ClassElementDescriptor *desc, const diagnostic::DiagnosticKind &diagnostic,
                            const util::DiagnosticMessageParams &diagnosticParams = {});
-    void ValidateClassKey(ClassElementDescriptor *desc);
-    bool ValidatePrivateIdentifier();
-
     ir::VariableDeclaratorFlag GetFlag(VariableParsingFlags flags);
 
     void ValidateAccessor(ExpressionParseFlags flags);
@@ -166,12 +162,9 @@ protected:
     ir::Expression *ParseMemberExpression(bool ignoreCallExpression = false,
                                           ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     ir::Expression *SetupChainExpr(ir::Expression *const top, lexer::SourcePosition startLoc);
-    ir::MetaProperty *ParsePotentialNewTarget();
     void ValidateParenthesizedExpression(ir::Expression *lhsExpression);
     void ValidateGroupedExpression(ir::Expression *lhsExpression);
-    ir::Expression *ParseImportExpression();
-    ir::Expression *ParseOptionalChain(ir::Expression *leftSideExpr);
-    virtual ir::Expression *ParsePropertyKey(ExpressionParseFlags flags);
+    virtual ir::Expression *ParsePropertyKey(ExpressionParseFlags flags) = 0;
     void ValidateAssignmentTarget(ExpressionParseFlags flags, ir::Expression *node);
     void ValidateLvalueAssignmentTarget(ir::Expression *node);
     void ValidateArrowParameterBindings(const ir::Expression *node);
@@ -201,7 +194,7 @@ protected:
     std::tuple<ir::Expression *, ir::Expression *> ParseForUpdate(bool isAwait);
     std::tuple<ir::Expression *, ir::Statement *> ParseForLoopInitializer();
     ir::SwitchCaseStatement *ParseSwitchCaseStatement(bool *seenDefault);
-    virtual ir::Expression *ParseCatchParam();
+    virtual ir::Expression *ParseCatchParam() = 0;
     ir::CatchClause *ParseCatchClause();
     ir::VariableDeclaration *ParseContextualLet(VariableParsingFlags flags,
                                                 StatementParsingFlags stmFlags = StatementParsingFlags::ALLOW_LEXICAL);
@@ -210,7 +203,6 @@ protected:
 
     friend class Lexer;
     friend class SavedParserContext;
-    friend class SavedClassPrivateContext;
     friend class ArrowFunctionContext;
     friend class ETSNolintParser;
     friend class util::SourcePositionHelper;
@@ -234,7 +226,6 @@ public:
 protected:
     void LogParameterModifierError(ir::ModifierFlags status);
     // Error handling
-    ir::Statement *AllocEmptyStatement();
     ir::Statement *AllocBrokenStatement(const lexer::SourcePosition &pos);
     ir::Statement *AllocBrokenStatement(const lexer::SourceRange &range);
     bool IsBrokenStatement(ir::Statement *st);
@@ -281,7 +272,7 @@ protected:
 
     ir::SpreadElement *ParseSpreadElement(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     ir::YieldExpression *ParseYieldExpression();
-    virtual ir::Expression *ParsePotentialExpressionSequence(ir::Expression *expr, ExpressionParseFlags flags);
+    virtual ir::Expression *ParsePotentialExpressionSequence(ir::Expression *expr, ExpressionParseFlags flags) = 0;
     ir::ArrowFunctionExpression *ParseArrowFunctionExpressionBody(ArrowFunctionContext *arrowFunctionContext,
                                                                   ArrowFunctionDescriptor *desc,
                                                                   ir::TSTypeParameterDeclaration *typeParamDecl,
@@ -314,17 +305,16 @@ protected:
     ir::CharLiteral *ParseCharLiteral();
     ir::StringLiteral *ParseStringLiteral();
     ir::UndefinedLiteral *ParseUndefinedLiteral();
-    virtual ir::ThisExpression *ParseThisExpression();
+    virtual ir::ThisExpression *ParseThisExpression() = 0;
     ir::SuperExpression *ParseSuperExpression();
     ir::MemberExpression *ParseElementAccess(ir::Expression *primaryExpr, bool isOptional = false);
-    ir::MemberExpression *ParsePrivatePropertyAccess(ir::Expression *primaryExpr);
     ir::MemberExpression *ParsePropertyAccess(ir::Expression *primaryExpr, lexer::SourcePosition periodPos,
                                               bool isOptional = false);
     void CreateAmendedBinaryExpression(ir::Expression *left, ir::Expression *right, lexer::TokenType operatorType);
 
     // StatementParser
     ArenaVector<ir::Statement *> ParseStatementList(StatementParsingFlags flags = StatementParsingFlags::ALLOW_LEXICAL);
-    virtual bool ValidateLabeledStatement(lexer::TokenType type);
+    virtual bool ValidateLabeledStatement(lexer::TokenType type) = 0;
     ir::BlockStatement *ParseBlockStatement();
     ir::EmptyStatement *ParseEmptyStatement();
     ir::Statement *ParseForStatement();
@@ -336,8 +326,8 @@ protected:
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Statement *ParseStructStatement(StatementParsingFlags flags, ir::ClassDefinitionModifiers modifiers,
                                                 ir::ModifierFlags modFlags = ir::ModifierFlags::NONE);
-    virtual ir::Statement *ParseInterfaceStatement(StatementParsingFlags flags);
-    virtual ir::Statement *ParseEnumStatement(StatementParsingFlags flags);
+    virtual ir::Statement *ParseInterfaceStatement(StatementParsingFlags flags) = 0;
+    virtual ir::Statement *ParseEnumStatement(StatementParsingFlags flags) = 0;
     ir::Statement *ParseStatementBasedOnTokenType(StatementParsingFlags flags);
     ir::Statement *ParseVarStatement();
     ir::Statement *ParseLetStatement(StatementParsingFlags flags);
@@ -349,9 +339,9 @@ protected:
     ir::Statement *ParseReturnStatement();
     ir::Statement *ParseExpressionStatement(StatementParsingFlags flags = StatementParsingFlags::NONE);
     ir::Statement *ParseLabelledStatement(const lexer::LexerPosition &pos);
-    virtual void ValidateRestParameter(ir::Expression *param);
-    virtual bool ValidateBreakLabel(util::StringView label);
-    virtual bool ValidateContinueLabel(util::StringView label);
+    virtual void ValidateRestParameter(ir::Expression *param) = 0;
+    virtual bool ValidateBreakLabel(util::StringView label) = 0;
+    virtual bool ValidateContinueLabel(util::StringView label) = 0;
     bool InAmbientContext();
 
     ir::MethodDefinition *BuildImplicitConstructor(ir::ClassDefinitionModifiers modifiers,
@@ -359,23 +349,12 @@ protected:
 
     virtual void CreateImplicitConstructor(ir::MethodDefinition *&ctor, ArenaVector<ir::AstNode *> &properties,
                                            ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags,
-                                           const lexer::SourcePosition &startLoc);
-    void CheckClassGeneratorMethod(ClassElementDescriptor *desc, char32_t *nextCp);
-    void ParseClassAccessor(ClassElementDescriptor *desc, char32_t *nextCp);
-    ir::Expression *ParseClassKey(ClassElementDescriptor *desc);
-    ir::ClassElement *ParseClassProperty(ClassElementDescriptor *desc, const ArenaVector<ir::AstNode *> &properties,
-                                         ir::Expression *propName, ir::TypeNode *typeAnnotation);
-    void AddPrivateElement(const ir::ClassElement *elem);
+                                           const lexer::SourcePosition &startLoc) = 0;
     ir::ScriptFunction *ParseFunction(ParserStatus newStatus = ParserStatus::NO_OPTS);
-    ir::ModifierFlags GetAccessability(ir::ModifierFlags modifiers);
-    void CheckAccessorPair(const ArenaVector<ir::AstNode *> &properties, const ir::Expression *propName,
-                           ir::MethodDefinitionKind methodKind, ir::ModifierFlags access);
     ir::Identifier *ParseNamedImport(lexer::Token *importedToken);
     void ConsumeSemicolon(ir::Statement *statement);
-    ir::ExportAllDeclaration *ParseExportAllDeclaration(const lexer::SourcePosition &startLoc);
     ir::ExportNamedDeclaration *ParseExportNamedSpecifiers(const lexer::SourcePosition &startLoc);
     ir::Statement *ParseVariableDeclaration(VariableParsingFlags flags = VariableParsingFlags::NO_OPTS);
-    void ValidateDeclaratorId();
     void CheckRestrictedBinding();
     void CheckRestrictedBinding(lexer::TokenType keywordType);
     void CheckRestrictedBinding(const util::StringView &ident, const lexer::SourcePosition &pos);
@@ -389,7 +368,7 @@ protected:
                                          ir::ModifierFlags flags = ir::ModifierFlags::NONE);
     FunctionSignature ParseFunctionSignature(ParserStatus status);
 
-    [[nodiscard]] virtual std::unique_ptr<lexer::Lexer> InitLexer();
+    [[nodiscard]] virtual std::unique_ptr<lexer::Lexer> InitLexer() = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Statement *ParseStatementLiteralIdentHelper(StatementParsingFlags flags = StatementParsingFlags::NONE);
     // NOLINTNEXTLINE(google-default-arguments)
@@ -401,14 +380,14 @@ protected:
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParseExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     // NOLINTNEXTLINE(google-default-arguments)
-    virtual ir::Expression *ParseExpressionOrTypeAnnotation(lexer::TokenType type, ExpressionParseFlags flags);
+    virtual ir::Expression *ParseExpressionOrTypeAnnotation(lexer::TokenType type, ExpressionParseFlags flags) = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParsePatternElement(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS,
                                                 bool allowDefault = true);
     void ParsePatternElementErrorCheck(ExpressionParseFlags flags, bool allowDefault);
-    virtual bool ParsePotentialNonNullExpression(ir::Expression **returnExpression, lexer::SourcePosition startLoc);
+    virtual bool ParsePotentialNonNullExpression(ir::Expression **returnExpression, lexer::SourcePosition startLoc) = 0;
     virtual ir::AstNode *ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers);
-    virtual ir::Statement *ParseImportDeclaration(StatementParsingFlags flags);
+    virtual ir::Statement *ParseImportDeclaration(StatementParsingFlags flags) = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParsePropertyDefinition(
         [[maybe_unused]] ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
@@ -423,30 +402,29 @@ protected:
     virtual ir::ArrowFunctionExpression *ParsePotentialArrowExpression(ir::Expression **returnExpression,
                                                                        const lexer::SourcePosition &startLoc);
     virtual bool ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::Expression **returnExpression,
-                                                   const lexer::SourcePosition &startLoc, bool ignoreCallExpression);
-    virtual ir::Expression *ParsePotentialAsExpression(ir::Expression *primaryExpression);
+                                                   const lexer::SourcePosition &startLoc, bool ignoreCallExpression) = 0;
+    virtual ir::Expression *ParsePotentialAsExpression(ir::Expression *primaryExpression) = 0;
     virtual bool IsNamedFunctionExpression();
     virtual ir::Identifier *ParsePrimaryExpressionIdent(ExpressionParseFlags flags);
     virtual bool ValidateArrowFunctionRestParameter(ir::SpreadElement *restElement);
-    virtual ir::Statement *ParsePotentialExpressionStatement(StatementParsingFlags flags);
+    virtual ir::Statement *ParsePotentialExpressionStatement(StatementParsingFlags flags) = 0;
     virtual ArenaVector<ir::Expression *> ParseFunctionParams();
-    virtual ir::Expression *CreateParameterThis(ir::TypeNode *typeAnnotation);
-    virtual ir::Expression *ParseFunctionParameter();
+    virtual ir::Expression *CreateParameterThis(ir::TypeNode *typeAnnotation) = 0;
+    virtual ir::Expression *ParseFunctionParameter() = 0;
     virtual void ConvertThisKeywordToIdentIfNecessary() {}
     virtual void ParseCatchParamTypeAnnotation(ir::AnnotatedExpression *param);
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::ClassDefinition *ParseClassDefinition(ir::ClassDefinitionModifiers modifiers,
                                                       ir::ModifierFlags flags = ir::ModifierFlags::NONE);
-    virtual ir::Identifier *ParseClassIdent(ir::ClassDefinitionModifiers modifiers);
-    virtual ir::Statement *ParsePotentialConstEnum(VariableParsingFlags flags);
+    virtual ir::Identifier *ParseClassIdent(ir::ClassDefinitionModifiers modifiers) = 0;
+    virtual ir::Statement *ParsePotentialConstEnum(VariableParsingFlags flags) = 0;
     virtual ir::AstNode *ParseClassElement(const ArenaVector<ir::AstNode *> &properties,
-                                           ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags);
+                                           ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags) = 0;
     virtual bool CheckClassElement(ir::AstNode *property, ir::MethodDefinition *&ctor,
-                                   ArenaVector<ir::AstNode *> &properties);
-    virtual void ValidateClassMethodStart(ClassElementDescriptor *desc, ir::TypeNode *typeAnnotation);
+                                   ArenaVector<ir::AstNode *> &properties) = 0;
     virtual ir::MethodDefinition *ParseClassMethod(ClassElementDescriptor *desc,
                                                    const ArenaVector<ir::AstNode *> &properties,
-                                                   ir::Expression *propName, lexer::SourcePosition *propEnd);
+                                                   ir::Expression *propName, lexer::SourcePosition *propEnd) = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     virtual void ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, const ir::ScriptFunction *func,
                                       bool hasReceiver = false);
@@ -454,18 +432,17 @@ protected:
                                      ir::Expression *propName, ir::ScriptFunction *func);
     virtual void ValidateClassGetter(ClassElementDescriptor *desc, const ArenaVector<ir::AstNode *> &properties,
                                      ir::Expression *propName, ir::ScriptFunction *func);
-    virtual ir::ModifierFlags ParseModifiers();
+    virtual ir::ModifierFlags ParseModifiers() = 0;
     virtual ir::Statement *ParseConstStatement(StatementParsingFlags flags);
 
-    virtual ir::Expression *ParseVariableDeclaratorKey(VariableParsingFlags flags);
-    virtual ir::Statement *ParseAnnotationsInStatement(StatementParsingFlags flags);
-    virtual ir::Statement *ParseInitModuleStatement();
+    virtual ir::Expression *ParseVariableDeclaratorKey(VariableParsingFlags flags) = 0;
+    virtual ir::Statement *ParseAnnotationsInStatement(StatementParsingFlags flags) = 0;
+    virtual ir::Statement *ParseInitModuleStatement() = 0;
     virtual ir::VariableDeclarator *ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
                                                             VariableParsingFlags flags);
     virtual ir::VariableDeclarator *ParseVariableDeclaratorInitializer(ir::Expression *init, VariableParsingFlags flags,
-                                                                       const lexer::SourcePosition &startLoc);
+                                                                       const lexer::SourcePosition &startLoc) = 0;
     virtual bool IsModifierKind(const lexer::Token &token);
-    virtual void ConsumeClassPrivateIdentifier(ClassElementDescriptor *desc, char32_t *nextCp);
     virtual void ReportPossibleOutOfBoundaryJumpError(bool allowBreak);
     virtual void ReportIllegalBreakError(const lexer::SourcePosition &startLoc);
     virtual void ReportIllegalContinueError();
@@ -473,31 +450,23 @@ protected:
     virtual void ReportMultipleDefaultError();
     virtual void ReportIllegalNewLineErrorAfterThrow();
     virtual void ReportIfVarDeclaration(VariableParsingFlags flags);
-    virtual ir::Expression *ParsePrefixAssertionExpression();
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParseCoverParenthesizedExpressionAndArrowParameterList(
         ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     virtual void CheckIfStaticConstructor(ir::ModifierFlags flags);
-    virtual std::tuple<bool, bool, bool> ParseComputedClassFieldOrIndexSignature(ir::Expression **propName);
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParseUnaryOrPrefixUpdateExpression(
         ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     virtual ir::Expression *ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags) = 0;
-    ir::Expression *ParseHashMaskOperator();
-    ir::Expression *ParseClassExpression();
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Expression *ParsePrimaryExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS) = 0;
     virtual ir::Expression *ParsePostPrimaryExpression(ir::Expression *primaryExpr, lexer::SourcePosition startLoc,
-                                                       bool ignoreCallExpression, bool *isChainExpression);
-    ir::Expression *ParsePostPrimaryExpressionBackTick(ir::Expression *returnExpression,
-                                                       lexer::SourcePosition startLoc);
-    ir::Expression *ParsePostPrimaryExpressionDot(ir::Expression *returnExpression, lexer::TokenType tokenType,
-                                                  bool *isChainExpression);
+                                                       bool ignoreCallExpression, bool *isChainExpression) = 0;
     virtual ir::ClassElement *ParseClassStaticBlock();
-    virtual ParserStatus ValidateArrowParameter(ir::Expression *expr, bool *seenOptional);
+    virtual ParserStatus ValidateArrowParameter(ir::Expression *expr, bool *seenOptional) = 0;
     void ValidateArrowParameterAssignment(ir::AssignmentExpression *expr);
     virtual ArrowFunctionDescriptor ConvertToArrowParameter(ir::Expression *expr, bool isAsync);
-    virtual ir::Expression *ParseNewExpression();
+    virtual ir::Expression *ParseNewExpression() = 0;
 
     virtual ir::TSTypeParameterDeclaration *ParseFunctionTypeParameters()
     {
@@ -510,30 +479,27 @@ protected:
     }
 
     using NodeFormatType = std::tuple<bool, char, std::size_t>;
-    virtual ir::Identifier *ParseIdentifierFormatPlaceholder(std::optional<NodeFormatType> nodeFormat);
-    virtual ir::Statement *ParseStatementFormatPlaceholder();
-    virtual ir::AstNode *ParseTypeParametersFormatPlaceholder();
-    virtual ArenaVector<ir::AstNode *> &ParseAstNodesArrayFormatPlaceholder();
-    virtual ArenaVector<ir::Statement *> &ParseStatementsArrayFormatPlaceholder();
-    virtual ArenaVector<ir::Expression *> &ParseExpressionsArrayFormatPlaceholder();
+    virtual ir::Identifier *ParseIdentifierFormatPlaceholder(std::optional<NodeFormatType> nodeFormat) = 0;
+    virtual ir::Statement *ParseStatementFormatPlaceholder() = 0;
+    virtual ir::AstNode *ParseTypeParametersFormatPlaceholder() = 0;
+    virtual ArenaVector<ir::AstNode *> &ParseAstNodesArrayFormatPlaceholder() = 0;
+    virtual ArenaVector<ir::Statement *> &ParseStatementsArrayFormatPlaceholder() = 0;
+    virtual ArenaVector<ir::Expression *> &ParseExpressionsArrayFormatPlaceholder() = 0;
 
     virtual std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> ParseFunctionBody(
-        const ArenaVector<ir::Expression *> &params, ParserStatus newStatus, ParserStatus contextStatus);
-    virtual ir::AstNode *ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers);
-    virtual ir::Statement *ParseExportDeclaration(StatementParsingFlags flags);
+        const ArenaVector<ir::Expression *> &params, ParserStatus newStatus, ParserStatus contextStatus) = 0;
+    virtual ir::AstNode *ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers) = 0;
+    virtual ir::Statement *ParseExportDeclaration(StatementParsingFlags flags) = 0;
 
     // NOLINTNEXTLINE(google-default-arguments)
-    virtual ir::ExportDefaultDeclaration *ParseExportDefaultDeclaration(const lexer::SourcePosition &startLoc,
-                                                                        bool isExportEquals = false);
-    virtual ir::Statement *ParseNamedExportDeclaration(const lexer::SourcePosition &startLoc);
     virtual bool ValidateForInStatement()
     {
         return true;
     }
 
-    virtual ir::Statement *ParseTryStatement();
+    virtual ir::Statement *ParseTryStatement() = 0;
     virtual ir::Statement *ParseThrowStatement();
-    virtual ir::Statement *ParseDebuggerStatement();
+    virtual ir::Statement *ParseDebuggerStatement() = 0;
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Statement *ParseModuleDeclaration(StatementParsingFlags flags = StatementParsingFlags::NONE)
     {
@@ -554,8 +520,8 @@ protected:
         return nullptr;
     }
 
-    virtual std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass();
-    virtual ir::Expression *ParseSuperClassReference();
+    virtual std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass() = 0;
+    virtual ir::Expression *ParseSuperClassReference() = 0;
 
     using ClassBody = std::tuple<ir::MethodDefinition *, ArenaVector<ir::AstNode *>, lexer::SourceRange>;
     ClassBody ParseClassBody(ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags = ir::ModifierFlags::NONE);
@@ -615,7 +581,6 @@ private:
     bool GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode);
     Program *program_ {nullptr};
     ParserContext context_;
-    ClassPrivateContext classPrivateContext_;
     uint32_t classId_ {};
     lexer::Lexer *lexer_ {};
     const util::Options *options_;

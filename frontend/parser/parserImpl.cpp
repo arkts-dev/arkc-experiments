@@ -58,14 +58,6 @@ util::DiagnosticEngine &ParserImpl::DiagnosticEngine() const
     return *Context()->diagnosticEngine;
 }
 
-std::unique_ptr<lexer::Lexer> ParserImpl::InitLexer()
-{
-    ES2PANDA_ASSERT(GetProgram() == GetContext().GetProgram());
-    std::unique_ptr<lexer::Lexer> lexer = std::make_unique<lexer::Lexer>(&context_, DiagnosticEngine());
-    lexer_ = lexer.get();
-    return lexer;
-}
-
 void ParserImpl::ParseGlobal()
 {
     ES2PANDA_ASSERT(Context()->parserProgram == nullptr);
@@ -115,23 +107,6 @@ ExpressionParseFlags ParserImpl::CarryPatternFlags(ExpressionParseFlags flags)
                                                 ExpressionParseFlags::OBJECT_PATTERN);
 }
 
-ir::ModifierFlags ParserImpl::GetAccessability(ir::ModifierFlags modifiers)
-{
-    if ((modifiers & ir::ModifierFlags::PUBLIC) != 0) {
-        return ir::ModifierFlags::PUBLIC;
-    }
-
-    if ((modifiers & ir::ModifierFlags::PRIVATE) != 0) {
-        return ir::ModifierFlags::PRIVATE;
-    }
-
-    if ((modifiers & ir::ModifierFlags::PROTECTED) != 0) {
-        return ir::ModifierFlags::PROTECTED;
-    }
-
-    return ir::ModifierFlags::NONE;
-}
-
 bool ParserImpl::IsModifierKind(const lexer::Token &token)
 {
     switch (token.KeywordType()) {
@@ -145,144 +120,6 @@ bool ParserImpl::IsModifierKind(const lexer::Token &token)
     return false;
 }
 
-ir::ModifierFlags ParserImpl::ParseModifiers()
-{
-    ir::ModifierFlags resultStatus = ir::ModifierFlags::NONE;
-    ir::ModifierFlags prevStatus = ir::ModifierFlags::ALL;
-
-    while (IsModifierKind(lexer_->GetToken())) {
-        char32_t nextCp = lexer_->Lookahead();
-        if (nextCp == lexer::LEX_CHAR_LEFT_PAREN) {
-            return resultStatus;
-        }
-
-        lexer::TokenFlags tokenFlags = lexer_->GetToken().Flags();
-        if ((tokenFlags & lexer::TokenFlags::HAS_ESCAPE) != 0) {
-            LogError(diagnostic::KEYWORD_CONTAINS_ESCAPED_CHARS);
-        }
-
-        ir::ModifierFlags actualStatus = ir::ModifierFlags::NONE;
-        ir::ModifierFlags nextStatus = ir::ModifierFlags::NONE;
-
-        switch (lexer_->GetToken().KeywordType()) {
-            case lexer::TokenType::KEYW_STATIC: {
-                actualStatus = ir::ModifierFlags::STATIC;
-                nextStatus = ir::ModifierFlags::ASYNC;
-                break;
-            }
-            case lexer::TokenType::KEYW_ASYNC: {
-                actualStatus = ir::ModifierFlags::ASYNC;
-                nextStatus = ir::ModifierFlags::NONE;
-                break;
-            }
-            default: {
-                break;
-            }
-        }
-
-        if (lexer_->Lookahead() == lexer::LEX_CHAR_COLON || lexer_->Lookahead() == lexer::LEX_CHAR_COMMA ||
-            lexer_->Lookahead() == lexer::LEX_CHAR_RIGHT_PAREN || lexer_->Lookahead() == lexer::LEX_CHAR_QUESTION ||
-            lexer_->Lookahead() == lexer::LEX_CHAR_RIGHT_BRACE || lexer_->Lookahead() == lexer::LEX_CHAR_LESS_THAN) {
-            break;
-        }
-
-        if ((prevStatus & actualStatus) == 0) {
-            LogError(diagnostic::UNEXPECTED_MODIFIER);
-        }
-
-        if ((resultStatus & actualStatus) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER);
-        }
-
-        lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-
-        resultStatus |= actualStatus;
-        prevStatus = nextStatus;
-    }
-
-    return resultStatus;
-}
-
-void ParserImpl::CheckAccessorPair(const ArenaVector<ir::AstNode *> &properties, const ir::Expression *propName,
-                                   ir::MethodDefinitionKind methodKind, ir::ModifierFlags access)
-{
-    for (const auto &it : properties) {
-        if (!it->IsMethodDefinition() || it->AsMethodDefinition()->Kind() != methodKind) {
-            continue;
-        }
-
-        const ir::Expression *key = it->AsMethodDefinition()->Key();
-
-        if (key->Type() != propName->Type()) {
-            continue;
-        }
-
-        bool keyIsSame = false;
-
-        if (key->IsIdentifier()) {
-            const util::StringView &strName = propName->AsIdentifier()->Name();
-            const util::StringView &compareName = (key->AsIdentifier()->Name());
-
-            keyIsSame = strName == compareName;
-        } else if (key->IsNumberLiteral()) {
-            keyIsSame =
-                key->AsNumberLiteral()->Number().GetDouble() == propName->AsNumberLiteral()->Number().GetDouble();
-        } else if (key->IsStringLiteral()) {
-            keyIsSame = *key->AsStringLiteral() == *propName->AsStringLiteral();
-        }
-
-        if (!keyIsSame) {
-            continue;
-        }
-
-        ir::ModifierFlags getAccess;
-        ir::ModifierFlags setAccess;
-
-        if (methodKind == ir::MethodDefinitionKind::GET) {
-            setAccess = access;
-            getAccess = GetAccessability(it->Modifiers());
-        } else {
-            getAccess = access;
-            setAccess = GetAccessability(it->Modifiers());
-        }
-
-        if ((setAccess == ir::ModifierFlags::NONE && getAccess > ir::ModifierFlags::PUBLIC) ||
-            (setAccess != ir::ModifierFlags::NONE && getAccess > setAccess)) {
-            LogError(diagnostic::GET_ACCESSOR_MUST_BE_AT_LEAST_AS_ACCESSIBLE, {}, key->Start());
-        }
-    }
-}
-
-void ParserImpl::ParseClassAccessor(ClassElementDescriptor *desc, char32_t *nextCp)
-{
-    ConsumeClassPrivateIdentifier(desc, nextCp);
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        return;
-    }
-
-    auto keywordType = lexer_->GetToken().KeywordType();
-    if ((keywordType != lexer::TokenType::KEYW_GET && keywordType != lexer::TokenType::KEYW_SET) ||
-        (*nextCp == lexer::LEX_CHAR_EQUALS || *nextCp == lexer::LEX_CHAR_SEMICOLON ||
-         *nextCp == lexer::LEX_CHAR_LEFT_PAREN || *nextCp == lexer::LEX_CHAR_COLON ||
-         *nextCp == lexer::LEX_CHAR_LESS_THAN)) {
-        return;
-    }
-
-    LogIfPrivateIdent(desc, diagnostic::UNEXPECTED_ID);
-
-    if ((lexer_->GetToken().Flags() & lexer::TokenFlags::HAS_ESCAPE) != 0) {
-        LogError(diagnostic::KEYWORD_CONTAINS_ESCAPED_CHARS);
-    }
-
-    desc->methodKind =
-        keywordType == lexer::TokenType::KEYW_GET ? ir::MethodDefinitionKind::GET : ir::MethodDefinitionKind::SET;
-    desc->methodStart = lexer_->GetToken().Start();
-
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-    ConsumeClassPrivateIdentifier(desc, nextCp);
-}
-
 void ParserImpl::LogIfPrivateIdent(ClassElementDescriptor *desc, const diagnostic::DiagnosticKind &diagnostic,
                                    const util::DiagnosticMessageParams &diagnosticParams)
 {
@@ -292,139 +129,6 @@ void ParserImpl::LogIfPrivateIdent(ClassElementDescriptor *desc, const diagnosti
 }
 
 void ParserImpl::CheckIfStaticConstructor([[maybe_unused]] ir::ModifierFlags flags) {}
-
-void ParserImpl::ValidateClassKey(ClassElementDescriptor *desc)
-{
-    if (((desc->modifiers & ir::ModifierFlags::ASYNC) != 0 || desc->isGenerator) &&
-        (desc->methodKind == ir::MethodDefinitionKind::GET || desc->methodKind == ir::MethodDefinitionKind::SET)) {
-        LogError(diagnostic::INVALID_ACCESSOR);
-    }
-
-    const util::StringView &propNameStr = lexer_->GetToken().Ident();
-
-    if (propNameStr.Is("constructor")) {
-        if (lexer_->Lookahead() != lexer::LEX_CHAR_LEFT_PAREN) {
-            // test-class-constructor3.ts
-            LogError(diagnostic::CLASS_FIELD_CONSTRUCTOR);
-        }
-
-        LogIfPrivateIdent(desc, diagnostic::PRIVATE_IDENTIFIER_NOT_CONSTRUCTOR);
-
-        if ((desc->modifiers & ir::ModifierFlags::STATIC) == 0) {
-            if ((desc->modifiers & ir::ModifierFlags::ASYNC) != 0 ||
-                desc->methodKind == ir::MethodDefinitionKind::GET ||
-                desc->methodKind == ir::MethodDefinitionKind::SET || desc->isGenerator) {
-                LogError(diagnostic::SPECIAL_METHOD_CONSTRUCTOR);
-            }
-
-            desc->methodKind = ir::MethodDefinitionKind::CONSTRUCTOR;
-            desc->methodStart = lexer_->GetToken().Start();
-            desc->newStatus |= ParserStatus::CONSTRUCTOR_FUNCTION;
-
-            if (desc->hasSuperClass) {
-                desc->newStatus |= ParserStatus::ALLOW_SUPER_CALL;
-            }
-        }
-
-        CheckIfStaticConstructor(desc->modifiers);
-    } else if (propNameStr.Is("prototype") && (desc->modifiers & ir::ModifierFlags::STATIC) != 0) {
-        LogError(diagnostic::STATIC_PROPERTY_PROTOTYPE);
-    }
-}
-
-std::tuple<bool, bool, bool> ParserImpl::ParseComputedClassFieldOrIndexSignature(ir::Expression **propName)
-{
-    lexer_->NextToken();  // eat left square bracket
-    *propName = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
-        // test exists for js extension only
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
-    }
-
-    return {true, false, false};
-}
-
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-ir::Expression *ParserImpl::ParseClassKey(ClassElementDescriptor *desc)
-{
-    ir::Expression *propName = nullptr;
-    if (lexer_->GetToken().IsKeyword()) {
-        lexer_->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
-        Lexer()->GetToken().SetTokenStr(ERROR_LITERAL);
-    }
-
-    switch (lexer_->GetToken().Type()) {
-        case lexer::TokenType::LITERAL_IDENT: {
-            ValidateClassKey(desc);
-
-            propName = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
-            ES2PANDA_ASSERT(propName != nullptr);
-            propName->SetRange(lexer_->GetToken().Loc());
-            propName->AsIdentifier()->SetPrivate(desc->isPrivateIdent);
-            break;
-        }
-        case lexer::TokenType::LITERAL_STRING: {
-            LogIfPrivateIdent(desc, diagnostic::PRIVATE_IDENTIFIER_STRING);
-
-            if (lexer_->GetToken().Ident().Is("constructor")) {
-                LogError(diagnostic::CLASS_FIELD_CONSTRUCTOR);
-            }
-
-            if (lexer_->GetToken().Ident().Is("prototype") && (desc->modifiers & ir::ModifierFlags::STATIC) != 0) {
-                LogError(diagnostic::STATIC_PROPERTY_PROTOTYPE);
-            }
-
-            propName = AllocNode<ir::StringLiteral>(lexer_->GetToken().String());
-            ES2PANDA_ASSERT(propName != nullptr);
-            propName->SetRange(lexer_->GetToken().Loc());
-            break;
-        }
-        case lexer::TokenType::LITERAL_NUMBER: {
-            LogIfPrivateIdent(desc, diagnostic::PRIVATE_IDENTIFIER_NUMBER);
-
-            if ((lexer_->GetToken().Flags() & lexer::TokenFlags::NUMBER_BIGINT) != 0) {
-                propName = AllocNode<ir::BigIntLiteral>(lexer_->GetToken().BigInt());
-            } else {
-                propName = AllocNode<ir::NumberLiteral>(lexer_->GetToken().GetNumber());
-            }
-            ES2PANDA_ASSERT(propName != nullptr);
-
-            propName->SetRange(lexer_->GetToken().Loc());
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET: {
-            LogIfPrivateIdent(desc, diagnostic::UNEXPECTED_CHAR_PRIVATE_IDENTIFIER);
-            std::tie(desc->isComputed, desc->invalidComputedProperty, desc->isIndexSignature) =
-                ParseComputedClassFieldOrIndexSignature(&propName);
-            break;
-        }
-        default: {
-            LogError(diagnostic::UNEXPECTED_TOKEN);
-            propName = AllocBrokenExpression(Lexer()->GetToken().Loc());
-        }
-    }
-
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-
-    return propName;
-}
-
-void ParserImpl::ValidateClassMethodStart(ClassElementDescriptor *desc, [[maybe_unused]] ir::TypeNode *typeAnnotation)
-{
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        return;
-    }
-    desc->classMethod = true;
-
-    if ((desc->modifiers & ir::ModifierFlags::ASYNC) != 0) {
-        desc->newStatus |= ParserStatus::ASYNC_FUNCTION;
-    }
-
-    if (desc->isGenerator) {
-        desc->newStatus |= ParserStatus::GENERATOR_FUNCTION;
-    }
-}
 
 // NOLINTNEXTLINE(google-default-arguments)
 void ParserImpl::ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, const ir::ScriptFunction *func,
@@ -457,121 +161,6 @@ void ParserImpl::ValidateClassGetter([[maybe_unused]] ClassElementDescriptor *de
                                      [[maybe_unused]] ir::Expression *propName, ir::ScriptFunction *func)
 {
     ValidateGetterSetter(ir::MethodDefinitionKind::GET, func);
-}
-
-ir::MethodDefinition *ParserImpl::ParseClassMethod(ClassElementDescriptor *desc,
-                                                   const ArenaVector<ir::AstNode *> &properties,
-                                                   ir::Expression *propName, lexer::SourcePosition *propEnd)
-{
-    if (desc->methodKind != ir::MethodDefinitionKind::SET &&
-        (desc->newStatus & ParserStatus::CONSTRUCTOR_FUNCTION) == 0) {
-        desc->newStatus |= ParserStatus::NEED_RETURN_TYPE;
-    }
-
-    ir::ScriptFunction *func = ParseFunction(desc->newStatus);
-
-    auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
-    ES2PANDA_ASSERT(funcExpr != nullptr);
-    funcExpr->SetRange(func->Range());
-
-    if (desc->methodKind == ir::MethodDefinitionKind::SET) {
-        ValidateClassSetter(desc, properties, propName, func);
-    } else if (desc->methodKind == ir::MethodDefinitionKind::GET) {
-        ValidateClassGetter(desc, properties, propName, func);
-    }
-
-    *propEnd = func->End();
-    func->AddFlag(ir::ScriptFunctionFlags::METHOD);
-
-    auto *ident = !propName->IsArrowFunctionExpression() && !propName->IsFunctionExpression()
-                      ? propName->Clone(Allocator(), nullptr)->AsExpression()
-                      : propName;
-    auto *method = AllocNode<ir::MethodDefinition>(desc->methodKind, ident, funcExpr, desc->modifiers, Allocator(),
-                                                   desc->isComputed);
-    ES2PANDA_ASSERT(method != nullptr);
-    method->SetRange(funcExpr->Range());
-
-    return method;
-}
-
-ir::ClassElement *ParserImpl::ParseClassProperty(ClassElementDescriptor *desc,
-                                                 const ArenaVector<ir::AstNode *> &properties, ir::Expression *propName,
-                                                 ir::TypeNode *typeAnnotation)
-{
-    ES2PANDA_ASSERT(propName != nullptr);
-    lexer::SourcePosition propEnd = propName->End();
-    ir::ClassElement *property = nullptr;
-
-    if (desc->classMethod) {
-        property = ParseClassMethod(desc, properties, propName, &propEnd);
-        ES2PANDA_ASSERT(property != nullptr);
-        property->SetRange({desc->propStart, propEnd});
-        return property;
-    }
-
-    ir::Expression *value = nullptr;
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        lexer_->NextToken();  // eat equals
-
-        value = ParseExpression();
-
-        if (InAmbientContext() || (desc->modifiers & ir::ModifierFlags::DECLARE) != 0) {
-            LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS, {propName->AsIdentifier()->Name()}, value->Start());
-        }
-
-        propEnd = value->End();
-    }
-
-    property =
-        AllocNode<ir::ClassProperty>(propName, value, typeAnnotation, desc->modifiers, Allocator(), desc->isComputed);
-    ES2PANDA_ASSERT(property != nullptr);
-    property->SetRange({desc->propStart, propEnd});
-
-    return property;
-}
-
-void ParserImpl::CheckClassGeneratorMethod(ClassElementDescriptor *desc, char32_t *nextCp)
-{
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-        return;
-    }
-
-    desc->isGenerator = true;
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-    *nextCp = lexer_->Lookahead();
-}
-
-bool ParserImpl::ValidatePrivateIdentifier()
-{
-    size_t iterIdx = lexer_->GetToken().Start().index;
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT ||
-        (lexer_->GetToken().Start().index - iterIdx > 1)) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_IN_PRIVATE);
-        return false;
-    }
-
-    return true;
-}
-
-void ParserImpl::ConsumeClassPrivateIdentifier(ClassElementDescriptor *desc, char32_t *nextCp)
-{
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_HASH_MARK) {
-        return;
-    }
-
-    desc->isPrivateIdent = true;
-    ValidatePrivateIdentifier();
-    *nextCp = lexer_->Lookahead();
-}
-
-void ParserImpl::AddPrivateElement(const ir::ClassElement *elem)
-{
-    if (!classPrivateContext_.AddElement(elem)) {
-        LogError(diagnostic::PRIVATE_FIELD_REDEC);
-    }
 }
 
 ir::ClassElement *ParserImpl::ParseClassStaticBlock()
@@ -610,58 +199,6 @@ ir::ClassElement *ParserImpl::ParseClassStaticBlock()
     lexer_->NextToken();  // eat '}'
 
     return staticBlock;
-}
-
-ir::AstNode *ParserImpl::ParseClassElement(const ArenaVector<ir::AstNode *> &properties,
-                                           ir::ClassDefinitionModifiers modifiers,
-                                           [[maybe_unused]] ir::ModifierFlags flags)
-{
-    if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_STATIC &&
-        lexer_->Lookahead() == lexer::LEX_CHAR_LEFT_BRACE) {
-        return ParseClassStaticBlock();
-    }
-
-    ClassElementDescriptor desc(Allocator());
-
-    desc.methodKind = ir::MethodDefinitionKind::METHOD;
-    desc.newStatus = ParserStatus::ALLOW_SUPER;
-    desc.hasSuperClass = (modifiers & ir::ClassDefinitionModifiers::HAS_SUPER) != 0U;
-    desc.propStart = lexer_->GetToken().Start();
-    desc.modifiers = ParseModifiers();
-
-    char32_t nextCp = lexer_->Lookahead();
-    CheckClassGeneratorMethod(&desc, &nextCp);
-    ParseClassAccessor(&desc, &nextCp);
-
-    if ((desc.modifiers & ir::ModifierFlags::STATIC) == 0) {
-        context_.Status() |= ParserStatus::ALLOW_THIS_TYPE;
-    }
-
-    ir::Expression *propName = ParseClassKey(&desc);
-    ValidateClassMethodStart(&desc, nullptr);
-    ir::ClassElement *property = ParseClassProperty(&desc, properties, propName, nullptr);
-
-    if (property != nullptr && lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON &&
-        lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
-        (lexer_->GetToken().Flags() & lexer::TokenFlags::NEW_LINE) == 0 &&
-        !(property->IsMethodDefinition() &&
-          property->AsMethodDefinition()->Value()->AsFunctionExpression()->Function()->Body() != nullptr)) {
-        // test exists for js extension only
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-    }
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-        lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-    }
-
-    context_.Status() &= ~ParserStatus::ALLOW_THIS_TYPE;
-
-    // if Id() is nullptr, ParseClassKey has logged an error
-    if (desc.isPrivateIdent && property != nullptr && property->Id() != nullptr) {
-        AddPrivateElement(property);
-    }
-
-    return property;
 }
 
 ir::MethodDefinition *ParserImpl::BuildImplicitConstructor(ir::ClassDefinitionModifiers modifiers,
@@ -717,78 +254,6 @@ ir::MethodDefinition *ParserImpl::BuildImplicitConstructor(ir::ClassDefinitionMo
     return ctor;
 }
 
-void ParserImpl::CreateImplicitConstructor(ir::MethodDefinition *&ctor,
-                                           [[maybe_unused]] ArenaVector<ir::AstNode *> &properties,
-                                           ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags,
-                                           const lexer::SourcePosition &startLoc)
-{
-    if (ctor != nullptr) {
-        return;
-    }
-
-    ir::ModifierFlags ctorFlags {flags & ir::ModifierFlags::DECLARE};
-    ctorFlags |= ir::ModifierFlags::CONSTRUCTOR;
-    ctor = BuildImplicitConstructor(modifiers, startLoc, ctorFlags);
-    if ((flags & ir::ModifierFlags::DECLARE) != 0) {
-        ES2PANDA_ASSERT(ctor != nullptr);
-        auto *ctorFunc = ctor->Function();
-        ES2PANDA_ASSERT(ctorFunc != nullptr);
-        ctorFunc->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
-    }
-}
-
-ir::Identifier *ParserImpl::ParseClassIdent(ir::ClassDefinitionModifiers modifiers)
-{
-    if (lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        return ExpectIdentifier();
-    }
-
-    auto idRequired =
-        static_cast<ir::ClassDefinitionModifiers>(modifiers & ir::ClassDefinitionModifiers::DECLARATION_ID_REQUIRED);
-
-    if (idRequired == ir::ClassDefinitionModifiers::DECLARATION_ID_REQUIRED) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
-        return AllocBrokenExpression(Lexer()->GetToken().Loc());
-    }
-
-    return nullptr;
-}
-
-bool ParserImpl::CheckClassElement(ir::AstNode *property, ir::MethodDefinition *&ctor,
-                                   [[maybe_unused]] ArenaVector<ir::AstNode *> &properties)
-{
-    if (!property->IsMethodDefinition()) {
-        return false;
-    }
-
-    ir::MethodDefinition *def = property->AsMethodDefinition();
-    if (!def->IsConstructor()) {
-        return false;
-    }
-
-    if (ctor != nullptr) {
-        LogError(diagnostic::MULTIPLE_CONSTRUCTOR_IMPLEMENTATIONS, {}, property->Start());
-    }
-    ctor = def;
-
-    return true;
-}
-
-ir::Expression *ParserImpl::ParseSuperClassReference()
-{
-    if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
-        lexer_->NextToken();
-        return ParseLeftHandSideExpression();
-    }
-
-    return nullptr;
-}
-
-std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParserImpl::ParseSuperClass()
-{
-    return {ParseSuperClassReference(), nullptr};
-}
-
 // NOLINTNEXTLINE(google-default-arguments)
 ir::ClassDefinition *ParserImpl::ParseClassDefinition(ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags)
 {
@@ -838,7 +303,6 @@ ParserImpl::ClassBody ParserImpl::ParseClassBody(ir::ClassDefinitionModifiers mo
     ir::MethodDefinition *ctor = nullptr;
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
 
-    SavedClassPrivateContext classContext(this);
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
         lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
@@ -888,33 +352,6 @@ ParserImpl::ClassBody ParserImpl::ParseClassBody(ir::ClassDefinitionModifiers mo
     return {ctor, std::move(properties), lexer::SourceRange {startLoc, endLoc}};
 }
 
-void ParserImpl::ValidateRestParameter(ir::Expression *param)
-{
-    if (!param->IsIdentifier()) {
-        context_.Status() |= ParserStatus::HAS_COMPLEX_PARAM;
-        if (!param->IsRestElement()) {
-            return;
-        }
-        if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-            // for now test exists for js extension only
-            LogError(diagnostic::REST_PARAM_NOT_LAST);
-
-            lexer_->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-        }
-    }
-}
-
-bool ParserImpl::ValidateBreakLabel(util::StringView label)
-{
-    return context_.FindLabel(label) != nullptr;
-}
-
-bool ParserImpl::ValidateContinueLabel(util::StringView label)
-{
-    const ParserContext *labelCtx = context_.FindLabel(label);
-    return labelCtx != nullptr && ((labelCtx->Status() & ParserStatus::IN_ITERATION) != 0);
-}
-
 ArenaVector<ir::Expression *> ParserImpl::ParseFunctionParams()
 {
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
@@ -959,27 +396,6 @@ ArenaVector<ir::Expression *> ParserImpl::ParseFunctionParams()
               ParseListOptions::ALLOW_TRAILING_SEP);
 
     return ArenaVector<ir::Expression *>(params.begin(), params.end(), Allocator()->Adapter());
-}
-
-ir::Expression *ParserImpl::CreateParameterThis([[maybe_unused]] ir::TypeNode *typeAnnotation)
-{
-    LogError(diagnostic::UNEXPECTED_TOKEN_ID_FUN);
-    return AllocBrokenExpression(Lexer()->GetToken().Loc());
-}
-
-std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> ParserImpl::ParseFunctionBody(
-    // CC-OFFNXT(G.FMT.06-CPP) project code style
-    [[maybe_unused]] const ArenaVector<ir::Expression *> &params, [[maybe_unused]] ParserStatus newStatus,
-    [[maybe_unused]] ParserStatus contextStatus)
-{
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
-    }
-
-    ir::BlockStatement *body = ParseBlockStatement();
-    ES2PANDA_ASSERT(body != nullptr);
-
-    return {true, body, body->End(), false};
 }
 
 FunctionSignature ParserImpl::ParseFunctionSignature(ParserStatus status)
@@ -1098,17 +514,6 @@ void ParserImpl::CheckRestrictedBinding(const util::StringView &ident, const lex
     }
 }
 
-ir::Expression *ParserImpl::ParseFunctionParameter()
-{
-    ConvertThisKeywordToIdentIfNecessary();
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        CheckRestrictedBinding();
-    }
-
-    return ParsePatternElement(ExpressionParseFlags::NO_OPTS, true);
-}
-
 void ParserImpl::ValidateLvalueAssignmentTarget(ir::Expression *node)
 {
     switch (node->Type()) {
@@ -1198,48 +603,6 @@ void ParserImpl::LogParameterModifierError(ir::ModifierFlags status)
               : (status & ir::ModifierFlags::ASYNC) != 0 ? "async"
                                                          : "declare"},
              lexer_->GetToken().Start());
-}
-
-ir::Identifier *ParserImpl::ParseIdentifierFormatPlaceholder([[maybe_unused]] std::optional<NodeFormatType> nodeFormat)
-{
-    // NOTE(schernykh): add info about LoC
-    LOG(FATAL, ES2PANDA) << "Format placeholder with identifier is not supported";
-    return nullptr;
-}
-
-ir::Statement *ParserImpl::ParseStatementFormatPlaceholder()
-{
-    // NOTE(schernykh): add info about LoC
-    LOG(FATAL, ES2PANDA) << "Statement with format placeholder is not supported";
-    return nullptr;
-}
-
-ir::AstNode *ParserImpl::ParseTypeParametersFormatPlaceholder()
-{
-    // NOTE(schernykh): add info about LoC
-    LOG(FATAL, ES2PANDA) << "Format placeholder with type parameter(s) is not supported";
-    return nullptr;
-}
-
-ArenaVector<ir::Statement *> &ParserImpl::ParseStatementsArrayFormatPlaceholder()
-{
-    // NOTE(schernykh): add info about LoC
-    LOG(FATAL, ES2PANDA) << "Format placeholder from statements array is not supported";
-    ES2PANDA_UNREACHABLE();
-}
-
-ArenaVector<ir::AstNode *> &ParserImpl::ParseAstNodesArrayFormatPlaceholder()
-{
-    // NOTE(schernykh): add info about LoC
-    LOG(FATAL, ES2PANDA) << "Format placeholder from AST nodes is not supported";
-    ES2PANDA_UNREACHABLE();
-}
-
-ArenaVector<ir::Expression *> &ParserImpl::ParseExpressionsArrayFormatPlaceholder()
-{
-    // NOTE(schernykh): add info about LoC
-    LOG(FATAL, ES2PANDA) << "Format placeholder from expressions array is not supported";
-    ES2PANDA_UNREACHABLE();
 }
 
 bool ParserImpl::ParsePunctuatorGreaterThan(bool throwError)
