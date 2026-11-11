@@ -15,6 +15,9 @@
 
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "typeRelationContext.h"
+
+#include <vector>
+
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
@@ -42,10 +45,33 @@ bool InstantiationContext::ValidateTypeArguments(ETSObjectType *type, ir::TSType
     return false;
 }
 
+template <typename Container>
+static Substitution CreateInstantiationSubstitution(ETSChecker *checker, ETSObjectType *type, Container &typeArgTypes)
+{
+    auto const &typeParams = type->TypeArguments();
+
+    while (typeArgTypes.size() < typeParams.size()) {
+        typeArgTypes.push_back(typeParams.at(typeArgTypes.size()));
+    }
+
+    auto substitution = Substitution {};
+    for (size_t idx = 0; idx < typeParams.size(); idx++) {
+        if (!substitution.empty()) {
+            typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker->Relation(), &substitution);
+        }
+        if (!typeParams[idx]->IsETSTypeParameter()) {
+            continue;
+        }
+        checker->EmplaceSubstituted(&substitution, typeParams[idx]->AsETSTypeParameter(), typeArgTypes[idx]);
+    }
+
+    return substitution;
+}
+
 // CC-OFFNXT(huge_depth[C++]) solid logic
 void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParameterInstantiation *typeArgs)
 {
-    ArenaVector<Type *> typeArgTypes(checker_->Allocator()->Adapter());
+    std::vector<Type *> typeArgTypes;
     typeArgTypes.reserve(type->TypeArguments().size());
 
     if (typeArgs != nullptr) {
@@ -78,7 +104,7 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
     }
 
     auto pos = (typeArgs == nullptr) ? type->Variable()->Declaration()->Node()->Range().start : typeArgs->Range().start;
-    InstantiateType(type, std::move(typeArgTypes), pos);
+    InstantiateType(type, CreateInstantiationSubstitution(checker_, type, typeArgTypes), pos);
     ES2PANDA_ASSERT(result_->IsETSObjectType());
     result_->AsETSObjectType()->AddObjectFlag(ETSObjectFlags::NO_OPTS);
 }
@@ -119,23 +145,13 @@ void ConstraintCheckScope::TryCheckConstraints()
 void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type *> &&typeArgTypes,
                                            const lexer::SourcePosition &pos)
 {
+    InstantiateType(type, CreateInstantiationSubstitution(checker_, type, typeArgTypes), pos);
+}
+
+void InstantiationContext::InstantiateType(ETSObjectType *type, Substitution &&substitution,
+                                           const lexer::SourcePosition &pos)
+{
     auto const &typeParams = type->TypeArguments();
-
-    while (typeArgTypes.size() < typeParams.size()) {
-        typeArgTypes.push_back(typeParams.at(typeArgTypes.size()));
-    }
-
-    auto substitution = Substitution {};
-    for (size_t idx = 0; idx < typeParams.size(); idx++) {
-        if (!substitution.empty()) {
-            typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker_->Relation(), &substitution);
-        }
-        if (!typeParams[idx]->IsETSTypeParameter()) {
-            continue;
-        }
-        checker_->EmplaceSubstituted(&substitution, typeParams[idx]->AsETSTypeParameter(), typeArgTypes[idx]);
-    }
-
     ConstraintCheckScope ctScope(checker_);
     result_ = type->Substitute(checker_->Relation(), &substitution)->AsETSObjectType();
     checker_->PendingConstraintCheckRecords().emplace_back(&typeParams, std::move(substitution), pos);
