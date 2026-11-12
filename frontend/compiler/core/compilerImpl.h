@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_INCLUDE_COMPILER_IMPL_H
 
 #include "compiler/core/compileQueue.h"
+#include "parser/program/ImportCache.h"
 
 namespace ark::pandasm {
 struct Program;
@@ -73,6 +74,7 @@ public:
 private:
     static void HandleContextLiterals(public_lib::Context *context);
 
+    std::shared_ptr<parser::ImportCaches> importCaches_ = std::make_shared<parser::ImportCaches>();
     CompileQueue queue_;
     std::vector<util::Plugin> const *plugins_;
 };

@@ -358,7 +358,7 @@ options:
   default: false
   description: |
     If some of the cache-decls are generated, besides generating a file,
-    directly emplace them in global memory.
+    directly emplace them in the compiler session's in-memory import cache.
 
 #26986
 - name: ets-strings-concat

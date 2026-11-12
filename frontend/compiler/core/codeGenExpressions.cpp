@@ -638,13 +638,13 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
             LoadAccumulatorUndefined(node);
         } else if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
             //  Call default constructor for boxed primitive types.
-            static auto const DUMMY_ARGS = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
+            auto const dummyArgs = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
             auto const &signatures = type->AsObjectType()->ConstructSignatures(checker);
             auto const it = std::find_if(signatures.cbegin(), signatures.cend(), [](checker::Signature *signature) {
                 return signature->ArgCount() == 0U && !signature->HasRestParameter();
             });
             if (it != signatures.cend()) {
-                InitObject(node, *it, DUMMY_ARGS);
+                InitObject(node, *it, dummyArgs);
             } else {
                 LoadAccumulatorPoison(node, type);
             }

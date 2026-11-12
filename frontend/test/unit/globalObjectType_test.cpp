@@ -18,6 +18,7 @@
 
 #include "checker/SemanticAnalyzer.h"
 #include "checker/checker.h"
+#include "checker/ets/warningAnalyzer.h"
 #include "checker/declarationTypeContext.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/astCompiler.h"
@@ -330,6 +331,97 @@ TEST_F(GlobalObjectTypeTest, EmitterDependenciesBelongToCompilationAndProgram)
         EXPECT_EQ(dependencies, firstDependencies);
     }
     EXPECT_EQ(secondEmitter.DependenciesForProgram(program), secondDependencies);
+}
+
+
+TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
+{
+    struct ImportKey : parser::CacheReference<> {
+        explicit ImportKey(std::string_view key) { SetKey(key); }
+    };
+    public_lib::Context first;
+    public_lib::Context second;
+    ImportKey key("module");
+    auto &sources = first.Imports().Get<parser::CacheType::SOURCES>();
+    auto original = sources.StoreContents<util::ModuleKind::MODULE, true>(key, "module.ets", "original");
+    second.Imports().Get<parser::CacheType::SOURCES>().StoreContents<util::ModuleKind::MODULE, true>(
+        key, "module.ets", "independent");
+    ImportKey lookup("module");
+    sources.GetFromCache(&lookup);
+    EXPECT_EQ(lookup.DataFor<parser::CacheType::SOURCES>(), "original");
+    ImportKey otherLookup("module");
+    second.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(&otherLookup);
+    EXPECT_EQ(otherLookup.DataFor<parser::CacheType::SOURCES>(), "independent");
+    auto promoted = sources.PromoteExistingEntryToLowdeclaration(key, "declaration");
+    EXPECT_EQ(promoted, "declaration");
+    sources.Clear();
+    ImportKey cleared("module");
+    sources.GetFromCache(&cleared);
+    EXPECT_EQ(cleared.Kind(), util::ModuleKind::UNKNOWN);
+    EXPECT_EQ(original.Data(), "original");
+    EXPECT_EQ(promoted, "declaration");
+    auto metadata = first.Imports().Get<parser::CacheType::METADATA>()
+        .StoreContents<util::ModuleKind::METADATA_DECL, true>(key, "module.abc", {1, 2, 3});
+    first.Imports().Get<parser::CacheType::METADATA>().Clear();
+    EXPECT_EQ(*metadata.Data(), (std::vector<uint8_t> {1, 2, 3}));
+}
+
+TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetainsThem)
+{
+    public_lib::Context consumer;
+    std::weak_ptr<parser::ImportCaches> lifetime;
+    std::string_view borrowed;
+    {
+        public_lib::ConfigImpl session;
+        consumer.importCaches = session.importCaches;
+        lifetime = session.importCaches;
+        struct ImportKey : parser::CacheReference<> {
+            ImportKey() { SetKey("module"); }
+        } key;
+        borrowed = session.importCaches->Get<parser::CacheType::SOURCES>()
+            .StoreContents<util::ModuleKind::MODULE, true>(key, "module.ets", "source").Data();
+    }
+    EXPECT_FALSE(lifetime.expired());
+    EXPECT_EQ(borrowed, "source");
+    consumer.importCaches.reset();
+    EXPECT_TRUE(lifetime.expired());
+}
+
+
+TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)
+{
+    InitializeChecker("_.ets", R"(
+        class A { f(): void {} }
+        class B extends A { override f(): void {} }
+        class E { f(): void {} }
+    )");
+    auto *program = Checker()->Binder()->Program();
+    auto findClass = [&](std::string_view name) -> ir::ClassDeclaration * {
+        for (auto *statement : program->Ast()->Statements()) {
+            if (statement->IsClassDeclaration() &&
+                statement->AsClassDeclaration()->Definition()->Ident()->Name().Utf8() == name) {
+                return statement->AsClassDeclaration();
+            }
+        }
+        return nullptr;
+    };
+    auto *base = findClass("A");
+    auto *unrelated = findClass("E");
+    ASSERT_NE(base, nullptr);
+    ASSERT_NE(unrelated, nullptr);
+    util::DiagnosticEngine diagnostics;
+    checker::WarningAnalyzer(base, program, Warnings::SUGGEST_FINAL, diagnostics);
+    auto methodWarnings = [&]() {
+        const auto &warnings = diagnostics.GetDiagnosticStorage(util::DiagnosticType::WARNING);
+        return std::count_if(warnings.begin(), warnings.end(), [](const auto &warning) {
+            return warning->GetId() == diagnostic::SUGGEST_FINAL_MODIFIER_FOR_METHOD.Id();
+        });
+    };
+    EXPECT_EQ(methodWarnings(), 0);
+    diagnostics.ClearDiagnostics();
+    checker::WarningAnalyzer(unrelated, program, Warnings::SUGGEST_FINAL, diagnostics);
+    // B.f overrides A.f, not E.f: the second query must use its own class pair.
+    EXPECT_EQ(methodWarnings(), 1);
 }
 
 }  // namespace ark::es2panda

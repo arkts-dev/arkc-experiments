@@ -252,7 +252,7 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
 
 static void InitializeContext(Context *res)
 {
-    parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
+    res->importCaches = res->config->importCaches;
     res->phaseManager = new compiler::PhaseManager(res, res->allocator);
     res->queue = new compiler::CompileQueue(res->config->options->GetThread());
 

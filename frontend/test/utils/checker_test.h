@@ -170,7 +170,6 @@ public:
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
-        parser_alias::ImportCache<parser_alias::CacheType::SOURCES>::ActivateCache();
 
         parser.ParseGlobal();
         while (auto phase = publicContext_->phaseManager->NextPhase()) {

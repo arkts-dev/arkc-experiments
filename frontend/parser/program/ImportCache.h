@@ -16,6 +16,11 @@
 #ifndef ES2PANDA_IMPORT_CACHE_H
 #define ES2PANDA_IMPORT_CACHE_H
 
+#include <atomic>
+#include <cstdint>
+#include <tuple>
+#include <variant>
+#include <vector>
 #include <memory>
 #include <mutex>
 #include <shared_mutex>
@@ -26,6 +31,7 @@
 
 namespace ark::es2panda::parser {
 enum class CacheType : uint8_t { SOURCES, METADATA };
+
 }  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::util {
@@ -194,22 +200,17 @@ private:
 
 template <CacheType TYPE>
 class ImportCache final {
-private:
-    ImportCache();
-
 public:
-    ~ImportCache();
+    ImportCache();
+    ~ImportCache() = default;
 
     NO_COPY_SEMANTIC(ImportCache);
     NO_MOVE_SEMANTIC(ImportCache);
 
-    static void ActivateCache();
+    // Forget lookup entries without invalidating buffers already borrowed by programs.
+    void Clear() noexcept;
 
-    static bool IsCacheActivated() noexcept;
-
-    static void ClearAll() noexcept;
-
-    static void GetFromCache(CacheReference<> *importInfo) noexcept;
+    void GetFromCache(CacheReference<> *importInfo) noexcept;
 
     template <util::ModuleKind KIND>
     static constexpr bool AssertCacheType()
@@ -220,24 +221,18 @@ public:
     }
 
     template <util::ModuleKind KIND, bool SHOULD_CACHE>
-    static CacheReference<SelectCacheDataType<TYPE>> StoreContents(const CacheReference<> &importInfo,
+    CacheReference<SelectCacheDataType<TYPE>> StoreContents(const CacheReference<> &importInfo,
                                                                    std::string textSource,
                                                                    SelectCacheDataType<TYPE, true> data)
     {
         static_assert(AssertCacheType<KIND>());
-        auto cache = Instance();
-        ES2PANDA_ASSERT(cache != nullptr);
-        return cache->template Add<KIND, SHOULD_CACHE>(importInfo, textSource, std::move(data));
+        return Add<KIND, SHOULD_CACHE>(importInfo, textSource, std::move(data));
     }
 
-    static SelectCacheDataType<TYPE> PromoteExistingEntryToLowdeclaration(const CacheReference<> &importInfo,
+    SelectCacheDataType<TYPE> PromoteExistingEntryToLowdeclaration(const CacheReference<> &importInfo,
                                                                           SelectCacheDataType<TYPE, true> data);
 
 private:
-    static ImportCache *Instance() noexcept;
-
-    void Clear() noexcept;
-
     void Get(CacheReference<> *importInfo) const noexcept;
 
     template <util::ModuleKind KIND, bool SHOULD_CACHE>
@@ -272,10 +267,6 @@ private:
         return ref;
     }
 
-    static std::shared_mutex globalGuard_;
-    // NOLINTNEXTLINE(fuchsia-statically-constructed-objects)
-    static ImportCache *globalCache_;
-
     //  Synchronization object to control access to cached data:
     mutable std::shared_mutex dataGuard_ {};
     using NamedData = std::tuple<std::string, std::string, std::decay_t<SelectCacheDataType<TYPE, true>>>;
@@ -283,6 +274,26 @@ private:
     // mapping from importInfo
     std::unordered_map<std::string, CacheReference<SelectCacheDataType<TYPE>>> cache_ {};
 };
+
+// A compiler/configuration session owns these buffers. Contexts retain the owner
+// until every program borrowing its source views and metadata has been released.
+class ImportCaches final {
+public:
+    template <CacheType TYPE>
+    ImportCache<TYPE> &Get()
+    {
+        if constexpr (TYPE == CacheType::SOURCES) {
+            return sources_;
+        } else {
+            return metadata_;
+        }
+    }
+
+private:
+    ImportCache<CacheType::SOURCES> sources_;
+    ImportCache<CacheType::METADATA> metadata_;
+};
+
 
 }  // namespace ark::es2panda::parser
 

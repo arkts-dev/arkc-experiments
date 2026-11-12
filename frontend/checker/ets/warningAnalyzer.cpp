@@ -99,8 +99,8 @@ void WarningAnalyzer::AnalyzeClassMethodForFinalModifier(const ir::MethodDefinit
             if (!bodyPart->IsMethodDefinition()) {
                 continue;
             }
-            static auto classAsObject = classDef->TsType()->AsObjectType();
-            static auto potentialDescendant = statementDef->TsType()->AsObjectType();
+            auto *classAsObject = classDef->TsType()->AsObjectType();
+            auto *potentialDescendant = statementDef->TsType()->AsObjectType();
             if (!potentialDescendant->IsDescendantOf(classAsObject)) {
                 continue;
             }

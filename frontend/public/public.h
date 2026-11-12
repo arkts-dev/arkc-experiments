@@ -18,6 +18,7 @@
 
 #include <unordered_map>
 #include "util/generatedNames.h"
+#include "parser/program/ImportCache.h"
 #include "public/es2panda_lib.h"
 
 #include "assembler/assembly-program.h"
@@ -40,6 +41,7 @@ class PhaseManager;
 namespace ark::es2panda::public_lib {
 
 struct ConfigImpl final {
+    std::shared_ptr<parser::ImportCaches> importCaches = std::make_shared<parser::ImportCaches>();
     const util::Options *options = nullptr;
     util::DiagnosticEngine *diagnosticEngine = nullptr;
     std::list<diagnostic::DiagnosticKind> diagnosticKindStorage;
@@ -57,6 +59,11 @@ struct Context final {
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     using CodeGenCb =
         std::function<void(public_lib::Context *context, varbinder::FunctionScope *, compiler::ProgramElement *)>;
+
+    parser::ImportCaches &Imports()
+    {
+        return *importCaches;
+    }
 
     util::GeneratedNames &Names()
     {
@@ -102,6 +109,8 @@ struct Context final {
         analyzers_.clear();
     }
 
+    // Retain imported buffers independently of the driver/configuration lifetime.
+    std::shared_ptr<parser::ImportCaches> importCaches = std::make_shared<parser::ImportCaches>();
     ConfigImpl *config = nullptr;
     EHeap::Scope *eheapScope = nullptr;
 

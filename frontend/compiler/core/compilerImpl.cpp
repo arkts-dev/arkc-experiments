@@ -122,8 +122,7 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
 
     std::string_view textToWrite;
     if (context->config->options->IsStoreDeclarationCacheDirectlyInMemory()) {
-        using IC = parser::ImportCache<parser::CacheType::SOURCES>;
-        textToWrite = IC::PromoteExistingEntryToLowdeclaration(program->GetImportInfo(), std::move(res));
+        textToWrite = context->Imports().Get<parser::CacheType::SOURCES>().PromoteExistingEntryToLowdeclaration(program->GetImportInfo(), std::move(res));
     } else {
         textToWrite = res;
     }
@@ -327,8 +326,6 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
                                                                                   CompilerImpl *compilerImpl,
                                                                                   public_lib::Context *context)
 {
-    parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
-
     auto config = public_lib::ConfigImpl {};
     context->config = &config;
     context->config->options = &unit.options;
@@ -378,6 +375,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> CompilerImpl::Compile(const CompilationUnit &unit,
                                                                                          public_lib::Context *context)
 {
+    context->importCaches = importCaches_;
     return compiler::Compile(unit, this, context);
 }
 

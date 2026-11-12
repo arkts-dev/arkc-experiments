@@ -42,7 +42,6 @@ public:
 
     void SetUp() override
     {
-        parser::ImportCache<parser::CacheType::METADATA>::ActivateCache();
         EnableMetadataEmitting();
         SetWorkingDirWithConfig();
     }
@@ -95,7 +94,6 @@ protected:
         EXPECT_EQ(fileIfStream.good(), true) << "Source file " << sourceFilePath << " not found.";
         std::ostringstream sourceFileStream;
         sourceFileStream << fileIfStream.rdbuf();
-        parser::ImportCache<parser::CacheType::SOURCES>::ActivateCache();
         auto program = RunCheckerWithCustomFunc(fs::path(sourceFilePath).filename().string(), sourceFileStream.str(),
                                                 []([[maybe_unused]] ir::AstNode *ast) {});
         EXPECT_NE(program, nullptr) << "Couldn't compile a program for " << sourceFilePath;

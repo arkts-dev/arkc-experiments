@@ -956,6 +956,7 @@ public:
         const_cast<ImportInfo *>(&fractionBeingParsed->GetImportInfo())->moduleName_ = packageName;
         fractionBeingParsed->SetPackageInfo(packageName, util::ModuleKind::PACKAGE);
         ImportInfo pkgMetadata {};
+        pkgMetadata.importCaches_ = &ipm_->Context()->Imports();
         pkgMetadata.resolvedSource_ = packageName;
         pkgMetadata.moduleName_ = packageName;
         pkgMetadata.SetData<ModuleKind::PACKAGE, false>(std::string(packageName), "");
@@ -1111,9 +1112,9 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
 void ImportPathManager::LookupMemCache(ImportInfo *importInfo)
 {
     if (importInfo->Kind() == ModuleKind::METADATA_DECL) {
-        parser::ImportCache<parser::CacheType::METADATA>::GetFromCache(importInfo);
+        ctx_.Imports().Get<parser::CacheType::METADATA>().GetFromCache(importInfo);
     } else {
-        parser::ImportCache<parser::CacheType::SOURCES>::GetFromCache(importInfo);
+        ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(importInfo);
     }
 }
 
@@ -1439,7 +1440,7 @@ static void CheckModuleName(const ImportPathManager &ipm, const ImportInfo &imd)
 }
 
 ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, bool isExternalModule)
-    : resolvedSource_ {resolvedSource}
+    : importCaches_ {&ipm.Context()->Imports()}, resolvedSource_ {resolvedSource}
 {
     SetKey(resolvedSource_);
     if (isExternalModule) {
@@ -1462,6 +1463,7 @@ ImportInfo::ImportInfo(const ImportInfo &other)
 const ImportInfo &ImportInfo::operator=(const ImportInfo &other)
 {
     parser::CacheReference<>::operator=(other);
+    importCaches_ = other.importCaches_;
     resolvedSource_ = other.resolvedSource_;
     moduleName_ = other.moduleName_;
     extModuleData_ = other.extModuleData_;

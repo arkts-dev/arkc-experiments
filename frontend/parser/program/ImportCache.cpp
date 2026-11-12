@@ -22,12 +22,6 @@
 
 namespace ark::es2panda::parser {
 
-template <CacheType TYPE>
-std::shared_mutex ImportCache<TYPE>::globalGuard_;
-
-template <CacheType TYPE>
-ImportCache<TYPE> *ImportCache<TYPE>::globalCache_;
-
 UniqueSpinMutex::~UniqueSpinMutex()
 {
     // Atomic with relaxed order reason: read of field
@@ -87,12 +81,6 @@ bool ReadWriteSpinMutex::try_lock_shared()
            spin_.fetch_add(1, std::memory_order_acquire) > LOCK_OFF;
 }
 
-template <CacheType TYPE>
-ImportCache<TYPE>::~ImportCache()
-{
-    ClearAll();
-}
-
 constexpr std::size_t INITIAL_CACHE_SIZE = 256U;
 
 template <CacheType TYPE>
@@ -101,47 +89,11 @@ ImportCache<TYPE>::ImportCache()
     cache_.reserve(INITIAL_CACHE_SIZE);
 }
 
-//--------------------------------------------------------------------------------------------------------//
-//  Creates the new instance of ImportCache class (a singleton object)
-//--------------------------------------------------------------------------------------------------------//
-template <CacheType TYPE>
-void ImportCache<TYPE>::ActivateCache()
-{
-    std::scoped_lock<std::shared_mutex> lock(globalGuard_);
-    if (ImportCache::globalCache_ == nullptr) {
-        globalCache_ = new ImportCache();
-    }
-}
-
-template <CacheType TYPE>
-bool ImportCache<TYPE>::IsCacheActivated() noexcept
-{
-    std::shared_lock<std::shared_mutex> lock(globalGuard_);
-    return static_cast<bool>(globalCache_);
-}
-
-template <CacheType TYPE>
-ImportCache<TYPE> *ImportCache<TYPE>::Instance() noexcept
-{
-    std::shared_lock<std::shared_mutex> lock(globalGuard_);
-    return globalCache_;
-}
-
-template <CacheType TYPE>
-void ImportCache<TYPE>::ClearAll() noexcept
-{
-    if (auto cache = ImportCache::Instance(); static_cast<bool>(cache)) {
-        cache->Clear();
-    }
-}
-
 template <CacheType TYPE>
 void ImportCache<TYPE>::GetFromCache(CacheReference<> *importInfo) noexcept
 {
     ES2PANDA_ASSERT(importInfo->Kind() == util::ModuleKind::UNKNOWN);
-    if (auto cache = ImportCache::Instance(); cache != nullptr) {
-        cache->Get(importInfo);
-    }
+    Get(importInfo);
 }
 
 template <CacheType TYPE>
@@ -149,9 +101,7 @@ SelectCacheDataType<TYPE> ImportCache<TYPE>::PromoteExistingEntryToLowdeclaratio
                                                                                   SelectCacheDataType<TYPE, true> data)
 {
     if constexpr (TYPE == CacheType::SOURCES) {
-        auto cache = ImportCache::Instance();
-        ES2PANDA_ASSERT(cache != nullptr);
-        return cache->template Add<util::ModuleKind::CACHE_DECL, true>(importInfo, "", std::move(data)).Data();
+        return Add<util::ModuleKind::CACHE_DECL, true>(importInfo, "", std::move(data)).Data();
     } else {
         return nullptr;
     }

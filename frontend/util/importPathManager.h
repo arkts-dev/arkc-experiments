@@ -182,7 +182,8 @@ private:
     void SetData(std::string textSource, parser::SelectCacheDataType<SelectCacheType<KIND>(), true> contents)
     {
         ES2PANDA_ASSERT(Data().Kind() == ModuleKind::UNKNOWN);
-        Set(parser::ImportCache<SelectCacheType<KIND>()>::template StoreContents<KIND, SHOULD_CACHE>(
+        ES2PANDA_ASSERT(importCaches_ != nullptr);
+        Set(importCaches_->Get<SelectCacheType<KIND>()>().template StoreContents<KIND, SHOULD_CACHE>(
             *this, textSource, std::move(contents)));
     }
 
@@ -197,6 +198,7 @@ private:
     inline static Span<const uint8_t> GetMetadata(const panda_file::File &pf);
 
 private:
+    parser::ImportCaches *importCaches_ {};
     ArenaString resolvedSource_ {ERROR_LITERAL};
     ArenaString moduleName_ {};
 
