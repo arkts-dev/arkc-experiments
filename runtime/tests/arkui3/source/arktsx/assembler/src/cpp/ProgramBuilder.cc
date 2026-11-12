@@ -29,6 +29,7 @@
 #include "assembly-type.h"
 #include "lexer.h"
 #include "libarkfile/file_writer.h"
+#include "libarkfile/file_items.h"
 #include "libarkfile/modifiers.h"
 
 using ark::pandasm::Function;
@@ -348,6 +349,7 @@ void impl_ProgramBuilder_AddLiteralInt(KNativePointer self, KLong value)
         return;
     }
     LiteralArray::Literal literal;
+    state->program.arrayTypes.emplace(ark::pandasm::Type("i64", 1));
     literal.tag = ark::panda_file::LiteralTag::ARRAY_I64;
     literal.value = static_cast<uint64_t>(value);
     state->currentLiteralArray->literals.push_back(std::move(literal));
@@ -361,6 +363,7 @@ void impl_ProgramBuilder_AddLiteralF64(KNativePointer self, KDouble value)
         return;
     }
     LiteralArray::Literal literal;
+    state->program.arrayTypes.emplace(ark::pandasm::Type("f64", 1));
     literal.tag = ark::panda_file::LiteralTag::ARRAY_F64;
     literal.value = static_cast<double>(value);
     state->currentLiteralArray->literals.push_back(std::move(literal));
@@ -374,6 +377,8 @@ void impl_ProgramBuilder_AddLiteralString(KNativePointer self, const KStringPtr 
         return;
     }
     LiteralArray::Literal literal;
+    auto stringType = ark::pandasm::Type::FromDescriptor(ark::panda_file::GetStringClassDescriptor(state->program.lang));
+    state->program.arrayTypes.emplace(stringType, 1);
     literal.tag = ark::panda_file::LiteralTag::ARRAY_STRING;
     literal.value = kStringPtrToString(value);
     state->currentLiteralArray->literals.push_back(std::move(literal));

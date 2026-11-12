@@ -1,0 +1,2 @@
+option('arkc_source', type: 'string', value: '', description: 'Static ArkTS monorepo source root')
+option('arkc_build', type: 'string', value: '', description: 'Existing Ark build supplying assembler headers and libraries')
