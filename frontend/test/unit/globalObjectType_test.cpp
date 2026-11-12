@@ -226,15 +226,17 @@ TEST_F(GlobalObjectTypeTest, ContextReleasesOwnedCheckingRoots)
     auto *operation = compilation.CreateChecker();
     compilation.PushChecker(operation);
     operation->IdenticalResults().Insert(
-        checker::RelationHolder::MakeKey(1U, 2U),
-        {checker::RelationResult::FALSE, checker::RelationType::IDENTICAL});
+        checker::RelationHolder::RelationKey {checker::RelationHolder::MakeTypePair(1U, 2U),
+                                              checker::TypeRelationFlag::NONE, 0U},
+        {checker::RelationResult::FALSE});
     auto freedBefore = EHeap::FreedSize();
     compilation.ClearCheckers();
     // The root's arena-backed cache must run its destructor before heap release.
     EXPECT_GT(EHeap::FreedSize(), freedBefore);
     compilation.ClearCheckers();
     auto *nextOperation = compilation.CreateChecker();
-    EXPECT_EQ(nextOperation->IdenticalResults().Find(checker::RelationHolder::MakeKey(1U, 2U)), nullptr);
+    EXPECT_EQ(nextOperation->IdenticalResults().Find(checker::RelationHolder::RelationKey {checker::RelationHolder::MakeTypePair(1U, 2U),
+                                              checker::TypeRelationFlag::NONE, 0U}), nullptr);
 }
 
 TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
@@ -422,6 +424,34 @@ TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)
     checker::WarningAnalyzer(unrelated, program, Warnings::SUGGEST_FINAL, diagnostics);
     // B.f overrides A.f, not E.f: the second query must use its own class pair.
     EXPECT_EQ(methodWarnings(), 1);
+}
+
+TEST_F(GlobalObjectTypeTest, ExtensionAccessorMapKeepsSecondReceiver)
+{
+    InitializeChecker("_.ets", "");
+    auto *checker = Checker();
+    ASSERT_NE(checker, nullptr);
+    auto *holder = checker->GetGlobalTypesHolder();
+    auto *firstReceiver = checker->GlobalObjectType();
+    auto *secondReceiver = checker->GlobalBuiltinStringType();
+    ASSERT_NE(firstReceiver, secondReceiver);
+
+    auto *allocator = checker->Allocator();
+    auto *firstInfo = allocator->New<checker::SignatureInfo>(allocator);
+    auto *secondInfo = allocator->New<checker::SignatureInfo>(allocator);
+    auto *firstSignature = allocator->New<checker::Signature>(firstInfo, firstReceiver);
+    auto *secondSignature = allocator->New<checker::Signature>(secondInfo, secondReceiver);
+    const util::StringView name {"extensionCacheProbe"};
+    holder->InsertExtensionSetterToMap(name, firstReceiver, firstSignature);
+    holder->InsertExtensionSetterToMap(name, secondReceiver, secondSignature);
+    EXPECT_EQ(holder->FindExtensionSetterInMap(name, firstReceiver), firstSignature);
+    EXPECT_EQ(holder->FindExtensionSetterInMap(name, secondReceiver), secondSignature);
+    EXPECT_EQ(holder->FindExtensionGetterInMap(name, secondReceiver), nullptr);
+
+    const util::StringView otherName {"otherExtensionCacheProbe"};
+    holder->InsertExtensionGetterToMap(otherName, secondReceiver, secondSignature);
+    EXPECT_EQ(holder->FindExtensionGetterInMap(otherName, secondReceiver), secondSignature);
+    EXPECT_EQ(holder->FindExtensionGetterInMap(name, secondReceiver), nullptr);
 }
 
 }  // namespace ark::es2panda

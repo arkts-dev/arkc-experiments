@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES__TYPE_ALIAS_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES__TYPE_ALIAS_TYPE_H
 
+#include <vector>
+
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
@@ -92,9 +94,10 @@ public:
 private:
     TypeAliasType *GetInstantiatedType(util::StringView hash);
     void EmplaceInstantiatedType(util::StringView hash, TypeAliasType *emplaceType);
-    bool SubstituteTypeArgs(TypeRelation *const relation, ArenaVector<Type *> &newTypeArgs,
+    bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
                             const Substitution *const substitution);
     Type *GetIdenticalTarget(TypeRelation *relation);
+    bool CanExpandRelation(TypeRelation *relation);
 
     bool IsArgumentsIdentical(TypeRelation *relation, Type *other);
 
@@ -107,11 +110,9 @@ private:
     const ir::AstNode *declNode_;
     bool isRecursive_;
     TypeAliasType *base_ = nullptr;
-    TypeAliasType *parent_ = nullptr;
     Type *targetType_ = nullptr;
     InstantiationMap instantiationMap_;
     ArenaVector<Type *> typeArguments_;
-    const ArenaSubstitution *substitution_ = nullptr;
     mutable bool recursionCount_ = false;
 };
 }  // namespace ark::es2panda::checker

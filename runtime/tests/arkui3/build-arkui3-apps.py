@@ -69,30 +69,6 @@ def prepare_cv_test_models(out):
             hashes[name]=hashlib.sha256(data).hexdigest()
     (out/'test-assets.json').write_text(json.dumps({'url':url,'sha256':expected,'files':hashes},indent=2)+'\n')
 
-def prepare_device_native(env,out):
-    # Build the six Promise-aware methods from this checkout's source. The
-    # pinned SDK supplies the rest of the native module's headers and tools.
-    bundle=SDK/'node_modules/@idlizer/ui2abc/dest/node_modules/@panda/sdk/driver/build_system/node_modules'
-    for dependency in ('chalk','minimist','json5'):
-        if not (bundle/dependency/'package.json').is_file():
-            raise RuntimeError('Missing bundled native build dependency: '+dependency)
-    for directory in (REPO/'arktsx/scripts',REPO/'arktsx/tools'):
-        modules=directory/'node_modules'
-        if modules.is_symlink() and modules.resolve()!=bundle.resolve():
-            raise RuntimeError('Foreign native-build node_modules: '+str(modules))
-        if not modules.exists() and not modules.is_symlink():
-            modules.symlink_to(bundle, target_is_directory=True)
-    device=REPO/'arktsx/device'
-    prebuilts=device/'prebuilts'
-    if prebuilts.is_symlink():
-        if not prebuilts.resolve().is_relative_to(ROOT/'build/arkui3-sdk-0.4.13'):
-            raise RuntimeError('Foreign device prebuilt symlink: '+str(prebuilts))
-        prebuilts.unlink()
-        prebuilts.mkdir()
-    code=call(['node',REPO/'arktsx/scripts/build-native.mjs','.','linux-x64'],
-              device,env,out/'logs/device-native-build.log')
-    if code: raise RuntimeError('Device native build failed; see device-native-build.log')
-
 def prepare_io_test_resources(out):
     resources=REPO/'arktsx/io/test/resources'
     resources.mkdir(parents=True,exist_ok=True)
@@ -106,6 +82,33 @@ def prepare_io_test_resources(out):
         'sha256':hashlib.sha256(content).hexdigest(),
     },indent=2)+'\n')
 
+def prepare_native_modules(env,out,ark_build):
+    # Rebuild corrected device and assembler bindings from this checkout.
+    # The pinned SDK supplies their headers and native build tools.
+    bundle=SDK/'node_modules/@idlizer/ui2abc/dest/node_modules/@panda/sdk/driver/build_system/node_modules'
+    for dependency in ('chalk','minimist','json5'):
+        if not (bundle/dependency/'package.json').is_file():
+            raise RuntimeError('Missing bundled native build dependency: '+dependency)
+    for directory in (REPO/'arktsx/scripts',REPO/'arktsx/tools'):
+        modules=directory/'node_modules'
+        if modules.is_symlink() and modules.resolve()!=bundle.resolve():
+            raise RuntimeError('Foreign native-build node_modules: '+str(modules))
+        if not modules.exists() and not modules.is_symlink():
+            modules.symlink_to(bundle, target_is_directory=True)
+    for name in ('device', 'assembler'):
+        module=REPO/'arktsx'/name
+        prebuilts=module/'prebuilts'
+        if prebuilts.is_symlink():
+            if not prebuilts.resolve().is_relative_to(ROOT/'build/arkui3-sdk-0.4.13'):
+                raise RuntimeError('Foreign native prebuilt symlink: '+str(prebuilts))
+            prebuilts.unlink()
+            prebuilts.mkdir()
+        log=out/'logs'/(name+'-native-build.log')
+        command=['node',REPO/'arktsx/scripts/build-native.mjs','.','linux-x64']
+        if name=='assembler':
+            command+=['-D','arkc_source='+str(ROOT),'-D','arkc_build='+str(ark_build)]
+        code=call(command,module,env,log)
+        if code: raise RuntimeError('Native build failed; see '+str(log))
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -152,7 +155,7 @@ def main():
     before=json.loads((SDK/'local-build.json').read_text())
     ark_before={name:hashlib.sha256((pathlib.Path(before['ark_build'])/name).read_bytes()).hexdigest() for name in before['ark_artifacts']}
     if call([SDK/'bin/arkts','apm','install'],REPO,env,out/'logs/install.log'): raise RuntimeError('Dependency resolution failed; see install.log')
-    prepare_device_native(env,out)
+    prepare_native_modules(env,out,ark_build)
     inventory=read_inventory(env,out)
     if args.package: inventory=[p for p in inventory if p['name'] in args.package]
     if args.tests_only: inventory=[p for p in inventory if 'test' in p['targets'] or p['name'] in ('arktsx.ui.test','arktsx.ui.test.headless')]

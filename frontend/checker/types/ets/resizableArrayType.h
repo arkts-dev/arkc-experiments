@@ -25,8 +25,7 @@ class ResizableArrayType final : public ObjectType {
 public:
     explicit ResizableArrayType(ArenaAllocator *allocator, ObjectType *super)
         : ObjectType(allocator, "", compiler::Signatures::BUILTIN_ARRAY, nullptr,
-                     ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER),
-          element_(nullptr)
+                        ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER)
     {
         SetSuperType(super);
         if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
@@ -35,23 +34,9 @@ public:
     }
 
     explicit ResizableArrayType(ArenaAllocator *allocator, util::StringView name,
-                                std::tuple<ir::AstNode *, ObjectFlags, TypeRelation *> info)
-        : ObjectType(allocator, name, compiler::Signatures::BUILTIN_ARRAY, info), element_(nullptr)
+                                   std::tuple<ir::AstNode *, ObjectFlags, TypeRelation *> info)
+        : ObjectType(allocator, name, compiler::Signatures::BUILTIN_ARRAY, info)
     {
-        if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
-            AddTypeFlag(TypeFlag::READONLY);
-        }
-    }
-
-    explicit ResizableArrayType(ArenaAllocator *allocator, ObjectType *super, TypeRelation *relation, Type *element)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_ARRAY,
-                     std::make_tuple(nullptr,
-                                     ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER,
-                                     relation)),
-          element_(element)
-    {
-        SetSuperType(super);
-        variable_ = super->Variable();
         if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
             AddTypeFlag(TypeFlag::READONLY);
         }
@@ -65,29 +50,18 @@ public:
 
     Type *ElementType()
     {
-        if (element_ == nullptr) {
-            element_ = TypeArguments()[0];
-        }
-        return element_;
+        ES2PANDA_ASSERT(TypeArguments().size() == 1U);
+        return TypeArguments().front();
     }
 
     const Type *ElementType() const
     {
-        return TypeArguments()[0];
+        ES2PANDA_ASSERT(TypeArguments().size() == 1U);
+        return TypeArguments().front();
     }
-
-    void SetElementType(Type *element)
-    {
-        element_ = element;
-    }
-
-    ResizableArrayType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override;
-
-private:
-    Type *element_;
 };
 
 }  // namespace ark::es2panda::checker

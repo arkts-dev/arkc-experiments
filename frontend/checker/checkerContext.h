@@ -235,8 +235,8 @@ public:
         return CloneTestSmartCasts(true);
     }
 
-    [[nodiscard]] std::pair<SmartCastArray, bool> EnterLoop(const ir::LoopStatement &loop,
-                                                            const SmartCastTypes &loopConditionSmartCasts) noexcept;
+    [[nodiscard]] bool EnterLoop(const ir::LoopStatement &loop, const SmartCastTypes &loopConditionSmartCasts,
+                                 SmartCastArray *prevSmartCasts = nullptr) noexcept;
     void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop,
                                            const SmartCastTypes &loopConditionSmartCasts) noexcept;
 

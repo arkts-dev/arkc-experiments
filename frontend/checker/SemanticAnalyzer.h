@@ -75,30 +75,8 @@ public:
     AST_NODE_REINTERPRET_MAPPING(DECLARE_ANALYZER_CHECK_METHOD)
 #undef DECLARE_ANALYZER_CHECK_METHOD
     checker::Type *GetPreferredType(ir::ArrayExpression *expr) const;
-    void GetUnionPreferredType(ir::Expression *expr, Type *originalType) const;
-    void CollectNonOptionalProperty(const ObjectType *objType,
-                                    std::unordered_map<util::StringView, ObjectType *> &props) const;
-    void CheckObjectExprProps(const ir::ObjectExpression *expr, checker::ObjectType *objectTypeForProperties,
-                              checker::PropertySearchFlags searchFlags) const;
-    std::tuple<Type *, ir::Expression *> CheckAssignmentExprOperatorType(ir::AssignmentExpression *expr,
-                                                                         Type *leftType) const;
-    [[nodiscard]] checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st) const;
-    checker::Type *CheckObjectExprBaseOnObjectType(ir::ObjectExpression *expr, checker::ObjectType *objType) const;
-    checker::Type *CheckObjectExprBaseOnUnionType(ir::ObjectExpression *expr, checker::UnionType *preferredType) const;
 
 private:
-    void CheckInstantatedClass(ir::NewClassInstanceExpression *expr, ObjectType *&calleeObj) const;
-    void CheckMethodModifiers(ir::MethodDefinition *node) const;
-    checker::Type *GetFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc) const;
-    checker::Type *GetSmartTypeForAssignment(ir::AssignmentExpression *const expr, checker::Type *const leftType,
-                                             checker::Type *const rightType, ir::Expression *const relationNode) const;
-    bool SetAssignmentExpressionTarget(ir::AssignmentExpression *const expr, Checker *checker) const;
-    bool CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
-                                         checker::Type *&funcReturnType, ir::TypeNode *returnTypeAnnotation,
-                                         Checker *checker) const;
-    bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
-                                          checker::Type *funcReturnType, Checker *checker) const;
-    void CheckClassProperty(Checker *checker, ir::ScriptFunction *scriptFunc) const;
 
     checker::Type *ResolveMemberExpressionByBaseType(Checker *checker, checker::Type *baseType,
                                                      ir::MemberExpression *expr) const;

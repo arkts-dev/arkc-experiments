@@ -16,6 +16,7 @@
 #include "ir/astNodeFlags.h"
 #include "checkerPhase.h"
 #include "checker/checker.h"
+#include "util/options.h"
 
 namespace ark::es2panda::compiler {
 
@@ -45,15 +46,14 @@ bool CheckerPhase::Perform()
     });
     MarkStatementsNoCleanup(Context()->parserProgram);
 
-    {
-        try {
-            Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Context()->config->options);
-        } catch (std::exception &e) {
-            // nothing to do - just to avoid program crash
-        }
+    if (Options()->IsParseOnly()) {
         return true;
     }
 
-    return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Context()->config->options);
+    try {
+        return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Context()->config->options);
+    } catch (std::exception &) {
+        return false;
+    }
 }
 }  // namespace ark::es2panda::compiler

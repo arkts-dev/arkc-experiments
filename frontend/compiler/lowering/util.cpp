@@ -253,13 +253,21 @@ varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinde
 
         varBinder->CleanUp();
         for (auto *phase : phaseManager->RebindPhases()) {
-            phase->Apply(phaseManager->Context());
+            auto *ctx = phaseManager->Context();
+            if (!phase->Apply(ctx)) {
+                phaseManager->Context()->state = ES2PANDA_STATE_ERROR;
+                return nullptr;
+            }
         }
 
         return varBinder->TopScope();
     }
 
     auto *scope = NearestScope(node->Parent());
+    if (scope == nullptr) {
+        phaseManager->Context()->state = ES2PANDA_STATE_ERROR;
+        return nullptr;
+    }
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
 
     ClearTypesVariablesAndScopes(node);
@@ -488,11 +496,11 @@ static varbinder::Binder *SetupNewVarBinderHierarchy(public_lib::Context *ctx, p
     return newVarbinder;
 }
 
-static void RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBinder, parser::Program *program)
+static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBinder, parser::Program *program)
 {
     auto ctx = phaseManager->Context();
     if (!ExtendModifiedFlagOnDependentPrograms(ctx, program)) {
-        return;
+        return true;
     }
 
     auto newChecker = ctx->CreateChecker();
@@ -532,7 +540,10 @@ static void RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
     }
 
     for (auto *phase : phaseManager->RecheckPhases()) {
-        phase->Apply(ctx);
+        if (!phase->Apply(ctx)) {
+            ctx->state = ES2PANDA_STATE_ERROR;
+            return false;
+        }
     }
     phaseManager->SetCurrentPhaseIdToAfterCheck();
     IterateExternalProgramsForBinderAndCheckerPushing(program, [newVarbinder, newChecker](parser::Program *prog) {
@@ -542,10 +553,12 @@ static void RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
         }
         prog->PushChecker(newChecker);
     });
+    return true;
 }
 
 // Rerun varbinder and checker on the node.
-void Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node)
+bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker,
+             ir::AstNode *node)
 {
     RefineSourceRanges(node);
     if (node->IsProgram()) {
@@ -553,6 +566,10 @@ void Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
     }
 
     auto *scope = Rebind(phaseManager, varBinder, node);
+    if (scope == nullptr) {
+        phaseManager->Context()->state = ES2PANDA_STATE_ERROR;
+        return false;
+    }
 
     // NOTE(gogabr: should determine checker status more finely.
     auto *containingClass = ContainingClass(node);
@@ -565,6 +582,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     node->Check(checker);
+    return true;
 }
 
 // NOTE: used to get the declaration name in Plugin API

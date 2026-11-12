@@ -68,7 +68,7 @@ private:
                                      std::vector<ir::AstNode *> &typeNodes) const noexcept;
 
     std::string BuildMethodBody(ir::ClassDefinition const *classDefinition, ir::ScriptFunction const *derivedFunction,
-                                std::vector<ir::AstNode *> &typeNodes) const noexcept;
+                                checker::Type const *returnType, std::vector<ir::AstNode *> &typeNodes) const noexcept;
 
     std::string BuildSetterAssignment(ir::ScriptFunction const *derivedFunction,
                                       std::vector<ir::AstNode *> &typeNodes) const noexcept;

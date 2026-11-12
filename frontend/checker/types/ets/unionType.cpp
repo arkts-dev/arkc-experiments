@@ -194,8 +194,7 @@ void UnionType::Identical(TypeRelation *relation, Type *other)
 
 static void AmbiguousUnionOperation(TypeRelation *relation)
 {
-    auto checker = relation->GetChecker();
-    checker->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
+    relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
     conversion::Forbidden(relation);
 }
 
@@ -484,10 +483,8 @@ void UnionType::ExtractTypes(TypeRelation *relation, Type *testedType, std::vect
         }
 
         if (relation->IsIdenticalTo(constituentType, testedType)) {
-            //  #33914 (DZ) Temporary hack so that ArkUI demo applications could pass CI
-            //  After merging this patch and implementation of corresponding changes in ArkUI
-            //  should be returned back to consTypes-.-emplace_back(- constituentType -)
-            consTypes.emplace_back(!testedType->IsResizableArrayType() ? constituentType : testedType);
+            // Runtime type tests erase generic arguments; retain those known from the constituent.
+            consTypes.emplace_back(constituentType);
             if (!(*it)->IsTypeParameter()) {
                 it = altTypes.erase(it);
                 continue;

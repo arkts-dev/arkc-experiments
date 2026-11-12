@@ -42,8 +42,9 @@ Type *EnumType::Underlying() const
     return SuperType()->TypeArguments()[0];
 }
 
-static void SetGenerateValueOfFlag(TypeRelation *relation)
+void EnumType::SetGenerateValueOfFlag(TypeRelation *relation)
 {
+    PreventRelationCaching(relation);
     if (relation->GetNode() == nullptr) {
         return;
     }
@@ -72,9 +73,7 @@ bool StringEnumType::AssignmentSource(TypeRelation *relation, Type *target)
         result = true;
     } else if (target->IsStringType()) {
         result = true;
-        if (relation->GetNode() != nullptr) {
-            SetGenerateValueOfFlag(relation);
-        }
+        SetGenerateValueOfFlag(relation);
     } else if (target->IsUnionType()) {
         auto &unionConstituentTypes = target->AsUnionType()->ConstituentTypes();
         for (auto *constituentType : unionConstituentTypes) {

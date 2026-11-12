@@ -27,6 +27,8 @@
 #include <optional>
 
 namespace ark::es2panda::checker {
+checker::Type *GetSetterType(varbinder::Variable *var, Checker *checker);
+[[nodiscard]] checker::Type *ReturnTypeForStatement(const ir::Statement *st);
 void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
                                                        ir::ScriptFunction *extensionFunc,
                                                        checker::Signature *signature);

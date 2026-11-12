@@ -17,13 +17,6 @@
 
 namespace ark::es2panda::checker {
 
-ResizableArrayType *ResizableArrayType::Substitute(TypeRelation *relation, const Substitution *substitution)
-{
-    auto copiedType = ObjectType::Substitute(relation, substitution)->AsResizableArrayType();
-    element_ = TypeArguments()[0];
-    return copiedType;
-}
-
 void ResizableArrayType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
     if (ElementType() != nullptr) {

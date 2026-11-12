@@ -34,11 +34,16 @@ public:
     CastingContext(TypeRelation *relation, const diagnostic::DiagnosticKind &diagKind,
                    const util::DiagnosticMessageParams &list, ConstructorData &&data);
 
+    [[nodiscard]] bool IsCastable() const noexcept
+    {
+        return castable_;
+    }
+
     [[nodiscard]] bool UncheckedCast() const noexcept;
     [[nodiscard]] bool TrivialCast() const noexcept;
 
 private:
-    TypeRelationFlag flags_ {TypeRelationFlag::CASTING_CONTEXT | TypeRelationFlag::IN_CASTING_CONTEXT};
+    bool castable_ {false};
     bool uncheckedCast_ {true};
     bool trivialCast_ {false};
 };

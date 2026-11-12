@@ -16,6 +16,9 @@
 #include "ir/astNode.h"
 #include "typeAliasType.h"
 
+#include <sstream>
+#include <string>
+
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
@@ -92,7 +95,7 @@ void TypeAliasType::ToDebugInfoType(std::stringstream &ss) const
 
 bool TypeAliasType::IsArgumentsIdentical(TypeRelation *relation, Type *other)
 {
-    auto const otherTypeArguments = other->AsTypeAliasType()->typeArguments_;
+    auto const &otherTypeArguments = other->AsTypeAliasType()->typeArguments_;
 
     auto const argsNumber = typeArguments_.size();
     if (argsNumber != otherTypeArguments.size()) {
@@ -108,24 +111,34 @@ bool TypeAliasType::IsArgumentsIdentical(TypeRelation *relation, Type *other)
     return true;
 }
 
+bool TypeAliasType::CanExpandRelation(TypeRelation *relation)
+{
+    if (targetType_ == nullptr) {
+        PreventRelationCaching(relation);
+        return false;
+    }
+    return relation->IsAtTypeDepthLimit(GetBaseType());
+}
+
 Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
 {
     if (targetType_ != nullptr) {
         return targetType_;
     }
 
+    PreventRelationCaching(relation);
     if ((relation->GetTypeRelationFlags() &
          (TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | TypeRelationFlag::IN_CASTING_CONTEXT)) == 0) {
         return nullptr;
     }
 
-    if (base_ == nullptr || substitution_ == nullptr) {
+    if (base_ == nullptr) {
         return nullptr;
     }
 
     relation->IncreaseTypeRecursionCount(GetBaseType());
     Substitution substitution;
-    // Rebuild the substitution from the alias instance arguments: stored substitutions can describe an outer alias.
+    // Rebuild the substitution from the base parameters and this instance's arguments.
     auto const &baseTypeArguments = GetBaseType()->typeArguments_;
     ES2PANDA_ASSERT(baseTypeArguments.size() == typeArguments_.size());
     for (size_t index = 0; index < baseTypeArguments.size(); index++) {
@@ -157,7 +170,7 @@ void TypeAliasType::AssignmentTarget(TypeRelation *relation, Type *source)
         relation->IsIdenticalTo(this, source);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsAssignableTo(source, targetType_);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -170,7 +183,7 @@ bool TypeAliasType::AssignmentSource(TypeRelation *relation, Type *target)
         relation->IsIdenticalTo(target, this);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsAssignableTo(targetType_, target);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -185,7 +198,7 @@ void TypeAliasType::Cast(TypeRelation *const relation, Type *const target)
         relation->IsIdenticalTo(this, target);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         targetType_->Cast(relation, target);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -198,7 +211,7 @@ void TypeAliasType::CastTarget(TypeRelation *relation, Type *source)
         relation->IsIdenticalTo(this, source);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         targetType_->CastTarget(relation, source);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -211,7 +224,7 @@ void TypeAliasType::IsSupertypeOf(TypeRelation *relation, Type *source)
         relation->IsIdenticalTo(this, source);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsSupertypeOf(targetType_, source);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -224,7 +237,7 @@ void TypeAliasType::IsSubtypeOf(TypeRelation *relation, Type *target)
         relation->IsIdenticalTo(this, target);
     }
 
-    if (!relation->IsTrue() && relation->IsAtTypeDepthLimit(GetBaseType()) && targetType_ != nullptr) {
+    if (!relation->IsTrue() && CanExpandRelation(relation)) {
         relation->IncreaseTypeRecursionCount(GetBaseType());
         relation->IsSupertypeOf(target, targetType_);
         relation->DecreaseTypeRecursionCount(GetBaseType());
@@ -264,8 +277,8 @@ void TypeAliasType::EmplaceInstantiatedType(util::StringView hash, TypeAliasType
     instantiationMap.try_emplace(hash, emplaceType);
 }
 
-bool TypeAliasType::SubstituteTypeArgs(TypeRelation *const relation, ArenaVector<Type *> &newTypeArgs,
-                                       const Substitution *const substitution)
+bool TypeAliasType::SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
+                                          const Substitution *const substitution)
 {
     bool anyChange = false;
     newTypeArgs.reserve(typeArguments_.size());
@@ -285,6 +298,18 @@ void TypeAliasType::SetTypeArguments(ArenaVector<Type *> typeArguments)
     typeArguments_ = std::move(typeArguments);
 }
 
+static std::string HashTypeArguments(const std::vector<Type *> &typeArgs)
+{
+    std::stringstream ss;
+    for (auto *arg : typeArgs) {
+        arg->ToString(ss, true);
+        ss << compiler::Signatures::MANGLE_SEPARATOR;
+        // Type-parameter names can collide, so retain the pointer component of the existing key.
+        ss << arg << compiler::Signatures::MANGLE_SEPARATOR;
+    }
+    return ss.str();
+}
+
 Type *TypeAliasType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     if (substitution == nullptr || substitution->empty()) {
@@ -293,29 +318,26 @@ Type *TypeAliasType::Substitute(TypeRelation *relation, const Substitution *subs
 
     auto *const checker = relation->GetChecker();
 
-    ArenaVector<Type *> newTypeArgs {checker->Allocator()->Adapter()};
+    std::vector<Type *> newTypeArgs;
 
     if (!SubstituteTypeArgs(relation, newTypeArgs, substitution)) {
         return this;
     }
 
-    const util::StringView hash = checker->GetHashFromTypeArguments(newTypeArgs);
+    const std::string hash = HashTypeArguments(newTypeArgs);
+    const util::StringView lookupKey {std::string_view {hash}};
 
-    TypeAliasType *copiedType = GetInstantiatedType(hash);
+    TypeAliasType *copiedType = GetInstantiatedType(lookupKey);
     if (copiedType != nullptr) {
         return copiedType;
     }
 
-    auto arenaSubst = checker->NewArenaSubstitution();
-    std::copy(substitution->begin(), substitution->end(), std::inserter(*arenaSubst, arenaSubst->end()));
-
     copiedType = checker->CreateTypeAliasType(name_, declNode_, isRecursive_);
     copiedType->base_ = base_ == nullptr ? this : base_;
-    copiedType->parent_ = this;
-    copiedType->substitution_ = arenaSubst;
-    copiedType->typeArguments_ = newTypeArgs;
+    copiedType->typeArguments_.insert(copiedType->typeArguments_.end(), newTypeArgs.begin(), newTypeArgs.end());
 
-    EmplaceInstantiatedType(hash, copiedType);
+    const util::StringView storedKey = util::UString(hash, checker->Allocator()).View();
+    EmplaceInstantiatedType(storedKey, copiedType);
 
     if (targetType_ != nullptr) {
         copiedType->SetTargetType(targetType_->Substitute(relation, substitution));

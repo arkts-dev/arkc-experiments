@@ -188,8 +188,7 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
 {
     auto *sigInfo = signature->GetSignatureInfo();
     auto &sigParams = signature->GetSignatureInfo()->typeParams;
-    ArenaVector<bool> inferStatus(checker->Allocator()->Adapter());
-    inferStatus.assign(arguments.size(), false);
+    std::vector<bool> inferStatus(arguments.size(), false);
     bool anyChange = true;
     size_t lastSubsititutionSize = 0;
 
@@ -271,7 +270,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
 
     InferUntilFail(sigRenamed, arguments, checker, &substitution);
 
-    auto sigArgs = signature->Params();
+    auto const &sigArgs = signature->Params();
     auto noNeverArg = std::all_of(sigArgs.begin(), sigArgs.end(),
                                   [](varbinder::LocalVariable *param) { return !param->TsType()->IsNeverType(); });
     if (substitution.size() == sigParams.size()) {
@@ -622,7 +621,7 @@ static bool EnhanceSubstitutionTypeParameter(Checker *checker, TypeParameter *pa
 static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<Type *> &typeParams,
                                            FunctionType *paramType, Type *argumentType, Substitution *substitution)
 {
-    auto const enhance = [checker, typeParams, substitution](Type *ptype, Type *atype) {
+    auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
         return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
     };
 
@@ -632,6 +631,9 @@ static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<T
 
     auto *paramSig = paramType->ArrowSignature();
     auto *argSig = argumentType->AsFunctionType()->ArrowSignature();
+    auto *const argFunction = argSig->HasFunction() && argSig->Function()->Signature() == argSig
+                                  ? argSig->Function()
+                                  : nullptr;
 
     if (paramSig->MinArgCount() < argSig->MinArgCount()) {
         return false;
@@ -651,6 +653,12 @@ static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<T
     }
 
     ResetInferredNode(checker, inferredVarSet);
+    if (argFunction != nullptr) {
+        argSig = argFunction->Signature();
+        if (argSig == nullptr) {
+            return false;
+        }
+    }
 
     if (argSig->HasRestParameter() && paramSig->HasRestParameter()) {
         res &= enhance(paramSig->RestVar()->TsType(), argSig->RestVar()->TsType());
@@ -697,7 +705,7 @@ static ObjectType *FindEnhanceTargetInSupertypes(ObjectType *object, ObjectType 
 static bool EnhanceSubstitutionForObject(Checker *checker, const ArenaVector<Type *> &typeParams, ObjectType *paramType,
                                          Type *argumentType, Substitution *substitution)
 {
-    auto const enhance = [checker, typeParams, substitution](Type *ptype, Type *atype) {
+    auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
         return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
     };
 

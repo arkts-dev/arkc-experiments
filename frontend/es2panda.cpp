@@ -92,7 +92,13 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
     context.allocator = &allocator;
 
     try {
-        return compiler_->Compile(compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine}, &context);
+        auto programs = compiler_->Compile(
+            compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine}, &context);
+        if (context.state == ES2PANDA_STATE_ERROR && !diagnosticEngine.IsAnyError()) {
+            diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
+                                           util::DiagnosticMessageParams {input.filePath, options.GetOutput()});
+        }
+        return programs;
     } catch (util::ThrowableDiagnostic &e) {
         diagnosticEngine.EnsureLocations();
         e.EnsureLocation();

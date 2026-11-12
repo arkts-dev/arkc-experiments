@@ -96,7 +96,7 @@ protected:
         sourceFileStream << fileIfStream.rdbuf();
         auto program = RunCheckerWithCustomFunc(fs::path(sourceFilePath).filename().string(), sourceFileStream.str(),
                                                 []([[maybe_unused]] ir::AstNode *ast) {});
-        EXPECT_NE(program, nullptr) << "Couldn't compile a program for " << sourceFilePath;
+        // Callers assert success or expected rejection before inspecting the program.
         return program;
     }
 

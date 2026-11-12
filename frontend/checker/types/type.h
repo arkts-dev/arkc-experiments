@@ -305,6 +305,15 @@ public:
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
 protected:
+    friend class TypeRelation;
+    static bool PossiblyETSUndefinedInRelation(Type const *type, TypeRelation *relation);
+    static bool PossiblyETSNullishInRelation(Type const *type, TypeRelation *relation);
+
+    static void PreventRelationCaching(TypeRelation *relation)
+    {
+        relation->PreventCaching();
+    }
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;
     EPtr<varbinder::Variable> variable_ {};  // Variable associated with the type if any

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,4 +13,13 @@
  * limitations under the License.
  */
 
-export declare class A {}
+class Node {}
+class Child extends Node {}
+class Holder<T extends Node> {
+    value: T;
+    constructor(value: T) { this.value = value; }
+}
+function widen(holder: Holder<Child>): Holder<Node> {
+    return /* @@ result */holder;
+}
+/* @@@ result Error Semantic error ESE0091: Type 'Holder<Child>' is not compatible with the enclosing method's return type 'Holder<Node>' */

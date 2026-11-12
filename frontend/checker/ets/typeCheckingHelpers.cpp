@@ -210,11 +210,12 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
 }
 
 // NOTE(vpukhov): can be implemented with relation if etscompiler will support it
-template <typename Pred, typename Trv>
-static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
+template <typename Pred, typename Trv, typename OnConstraint>
+static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv,
+                                       OnConstraint const &onConstraint)
 {
-    auto const traverse = [&pred, &trv](const Type *ttype) {
-        return MatchConstituentOrConstraint<Pred, Trv>(ttype, pred, trv);
+    auto const traverse = [&pred, &trv, &onConstraint](const Type *ttype) {
+        return MatchConstituentOrConstraint(ttype, pred, trv, onConstraint);
     };
     if (pred(type)) {
         return true;
@@ -231,12 +232,22 @@ static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv
         return false;
     }
     if (type->IsTypeParameter()) {
+        onConstraint();
         return traverse(type->AsTypeParameter()->GetConstraintType());
     }
     if (type->IsNonNullishType()) {
+        if (type->AsNonNullishType()->GetUnderlying()->IsTypeParameter()) {
+            onConstraint();
+        }
         return traverse(type->AsNonNullishType()->GetConstraintOrUnderlying());
     }
     return false;
+}
+
+template <typename Pred, typename Trv>
+static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
+{
+    return MatchConstituentOrConstraint(type, pred, trv, [] {});
 }
 
 template <typename Pred>
@@ -250,6 +261,20 @@ bool Type::PossiblyNull() const
     return MatchConstituentOrConstraint(
         this, [](const Type *t) { return t->IsAnyType() || t->IsNullType(); },
         [](const Type *t) { return !t->IsNonNullishType(); });
+}
+
+bool Type::PossiblyETSUndefinedInRelation(Type const *type, TypeRelation *relation)
+{
+    return MatchConstituentOrConstraint(
+        type, [](const Type *t) { return t->IsAnyType() || t->IsUndefinedType(); },
+        [](const Type *t) { return !t->IsNonNullishType(); }, [relation] { PreventRelationCaching(relation); });
+}
+
+bool Type::PossiblyETSNullishInRelation(Type const *type, TypeRelation *relation)
+{
+    return MatchConstituentOrConstraint(
+        type, [](const Type *t) { return t->IsAnyType() || t->IsNullType() || t->IsUndefinedType(); },
+        [](const Type *t) { return !t->IsNonNullishType(); }, [relation] { PreventRelationCaching(relation); });
 }
 
 bool Type::PossiblyUndefined() const

@@ -407,7 +407,10 @@ __attribute__((unused)) static Context *Bind(Context *ctx)
         if (phase->Name() == "plugins-after-bind") {
             break;
         }
-        phase->Apply(ctx);
+        if (!phase->Apply(ctx)) {
+            ctx->state = ES2PANDA_STATE_ERROR;
+            return ctx;
+        }
     }
     ctx->state = ES2PANDA_STATE_BOUND;
     return ctx;
@@ -429,7 +432,10 @@ __attribute__((unused)) static Context *Check(Context *ctx)
             break;
         }
         ES2PANDA_PERF_EVENT_SCOPE("@phases/" + std::string(phase->Name()));
-        phase->Apply(ctx);
+        if (!phase->Apply(ctx)) {
+            ctx->state = ES2PANDA_STATE_ERROR;
+            return ctx;
+        }
     }
     ctx->phaseManager->SetCurrentPhaseIdToAfterCheck();
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
@@ -469,8 +475,7 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
     ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_CHECKED);
     while (auto phase = ctx->phaseManager->NextPhase()) {
         ES2PANDA_PERF_EVENT_SCOPE("@phases/" + std::string(phase->Name()));
-        phase->Apply(ctx);
-        if (ctx->diagnosticEngine->IsAnyError()) {
+        if (!phase->Apply(ctx) || ctx->diagnosticEngine->IsAnyError()) {
             ctx->state = ES2PANDA_STATE_ERROR;
             return ctx;
         }
@@ -688,8 +693,9 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
             E2pNode = E2pNode->Parent();
         }
     }
-    compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
-    context->state = !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
+    const bool completed = compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
+    context->state = completed && !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED
+                                                                        : ES2PANDA_STATE_ERROR;
     return;
 }
 

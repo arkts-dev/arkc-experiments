@@ -29,7 +29,7 @@ checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::Checker *checke
 {
     std::vector<checker::Type *> types {};
 
-    for (checker::Type *&it : const_cast<ArenaVector<checker::Type *> &>(exprType->ConstituentTypes())) {
+    for (auto *const it : exprType->ConstituentTypes()) {
         if (it->IsStringType()) {
             types.emplace_back(checker->GlobalBuiltinStringType());
         } else if (it->IsObjectType()) {
@@ -39,7 +39,6 @@ checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::Checker *checke
             types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
         } else if (it->IsTupleType()) {
             types.emplace_back(checker->GlobalAnyType());
-            it = it->AsTupleType()->GetWrapperType();
         } else {
             return checker->GlobalTypeError();
         }

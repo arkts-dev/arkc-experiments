@@ -29,6 +29,7 @@ void TypeParameter::ToString(std::stringstream &ss, bool precise) const
 
 void TypeParameter::Identical(TypeRelation *relation, Type *other)
 {
+    PreventRelationCaching(relation);
     if (UnderInference() && !(other->IsTypeParameter() && other->AsTypeParameter()->UnderInference())) {
         // We are optimistically assuming the needed relation
         relation->Result(true);
@@ -42,11 +43,13 @@ void TypeParameter::Identical(TypeRelation *relation, Type *other)
 
 bool TypeParameter::AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target)
 {
+    PreventRelationCaching(relation);
     return relation->IsSupertypeOf(target, this->GetConstraintType());
 }
 
 void TypeParameter::AssignmentTarget(TypeRelation *relation, Type *source)
 {
+    PreventRelationCaching(relation);
     if (source->IsTypeParameter() && source->AsTypeParameter()->GetOriginal() == GetOriginal()) {
         relation->Result(true);
         return;
@@ -80,6 +83,7 @@ void TypeParameter::CastTarget(TypeRelation *relation, Type *source)
 
 void TypeParameter::IsSupertypeOf(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
+    PreventRelationCaching(relation);
     if (UnderInference() && !(source->IsTypeParameter() && source->AsTypeParameter()->UnderInference())) {
         // We are optimistically assuming the needed relation
         relation->Result(true);
@@ -91,6 +95,7 @@ void TypeParameter::IsSupertypeOf(TypeRelation *relation, [[maybe_unused]] Type 
 
 void TypeParameter::IsSubtypeOf(TypeRelation *relation, Type *target)
 {
+    PreventRelationCaching(relation);
     if (UnderInference() && !(target->IsTypeParameter() && target->AsTypeParameter()->UnderInference())) {
         // We are optimistically assuming the needed relation
         relation->Result(true);
@@ -114,7 +119,7 @@ void TypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *rela
         return;
     }
 
-    auto classTypeParameters = relation->GetChecker()->Context().ContainingClass()->TypeArguments();
+    auto const &classTypeParameters = relation->GetChecker()->Context().ContainingClass()->TypeArguments();
     if (std::all_of(classTypeParameters.begin(), classTypeParameters.end(), [this](Type *param) {
             return this->GetDeclNode()->Name()->Name() != param->AsTypeParameter()->Name();
         })) {

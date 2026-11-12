@@ -90,6 +90,8 @@ public:
     Type *Underlying() const;
 
 protected:
+    static void SetGenerateValueOfFlag(TypeRelation *relation);
+
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
     explicit EnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,

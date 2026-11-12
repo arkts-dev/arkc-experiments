@@ -37,10 +37,37 @@
 #include <algorithm>
 
 #include "semanticAnalyzerHelpers.h"
+#include "ir/statement.h"
 #include "checker/types/typeError.h"
 #include "util/diagnostic.h"
 
 namespace ark::es2panda::checker {
+
+// In assignment expression or object literal, we need the type of the setter instead of the type of the getter
+checker::Type *GetSetterType(varbinder::Variable *const var, Checker *checker)
+{
+    if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
+        return nullptr;
+    }
+
+    if (var->TsType()->IsFunctionType()) {
+        auto *funcType = var->TsType()->AsFunctionType();
+        if (funcType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+            auto *setter = funcType->FindSetter();
+            ES2PANDA_ASSERT(setter != nullptr && setter->Params().size() == 1);
+            return setter->Params()[0]->TsType();
+        }
+    }
+
+    return nullptr;
+}
+
+checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st)
+{
+    ES2PANDA_ASSERT(st->IsStatement());
+    return nullptr;
+}
+
 
 static bool IsInterfaceObjLiteralAnnotation(ir::AnnotationUsage *annotation)
 {
@@ -580,17 +607,7 @@ void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, ch
 {
     switch (expr->OperatorType()) {
         case lexer::TokenType::PUNCTUATOR_MINUS:
-        case lexer::TokenType::PUNCTUATOR_PLUS: {
-            if (operandType == nullptr || !operandType->IsObjectType() ||
-                !operandType->AsObjectType()->HasObjectFlag(checker::ObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
-                checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-                break;
-            }
-
-            expr->SetTsType(operandType);
-            break;
-        }
+        case lexer::TokenType::PUNCTUATOR_PLUS:
         case lexer::TokenType::PUNCTUATOR_TILDE: {
             if (operandType == nullptr || !operandType->IsObjectType() ||
                 !operandType->AsObjectType()->HasObjectFlag(checker::ObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
@@ -598,16 +615,16 @@ void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, ch
                 expr->SetTsType(checker->GlobalTypeError());
                 break;
             }
-            expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
+            expr->SetTsType(expr->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE
+                                ? checker->SelectGlobalIntegerTypeForNumeric(operandType)
+                                : operandType);
             break;
         }
-        case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK: {
+        case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK:
             ProcessExclamationMark(checker, expr, operandType);
             break;
-        }
-        default: {
+        default:
             ES2PANDA_UNREACHABLE();
-        }
     }
 }
 

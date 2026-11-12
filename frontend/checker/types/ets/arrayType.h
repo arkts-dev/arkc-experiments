@@ -61,6 +61,8 @@ public:
 private:
     friend class Checker;
 
+    ArrayType *RebindElement(Type *element, TypeRelation *relation);
+
     Type *AssemblyElementType() const
     {
         return assemblyElement_;

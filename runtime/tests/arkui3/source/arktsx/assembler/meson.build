@@ -51,8 +51,13 @@ src = 'src/cpp'
 # Relative to the package source dir, mirroring the sqlite module's third_party path.
 assembler_rel = '../../third-party/assembler/prebuilt/a034e743/Release-linux-x64'
 
-if not fs.is_dir(assembler_rel / 'lib')
-    error('assembler prebuilt not found at ' + assembler_rel + '; run npm run fetch:prebuilts at the repo root (or third-party/assembler/checkout.sh + build.sh to build locally)')
+arkc_source = get_option('arkc_source')
+arkc_build = get_option('arkc_build')
+if (arkc_source == '') != (arkc_build == '')
+    error('arkc_source and arkc_build must be supplied together')
+endif
+if arkc_build == '' and not fs.is_dir(assembler_rel / 'lib')
+    error('assembler prebuilt not found at ' + assembler_rel + '; supply arkc_source/arkc_build or fetch the standalone assembler prebuilt')
 endif
 
 sources = [
@@ -73,12 +78,25 @@ include_dirs = [
     interop_src,
     interop_src / 'types',
 
-    # libarkassembler + libarkfile + libarkbase headers (source + generated)
-    assembler_rel / 'include',
-    assembler_rel / 'include' / 'assembler',
-    assembler_rel / 'include' / 'assembler-gen',
-    assembler_rel / 'include' / 'utils_native',
 ]
+if arkc_build != ''
+    include_dirs += [
+        arkc_source / 'runtime',
+        arkc_source / 'runtime/assembler',
+        arkc_source / 'runtime/plugins/ets/assembler/extension',
+        arkc_source / 'runtime/third_party/utils_native/base/include',
+        arkc_build,
+        arkc_build / 'assembler',
+        arkc_build / 'libarkbase/panda_gen_options',
+    ]
+else
+    include_dirs += [
+        assembler_rel / 'include',
+        assembler_rel / 'include/assembler',
+        assembler_rel / 'include/assembler-gen',
+        assembler_rel / 'include/utils_native',
+    ]
+endif
 
 include_dirs_ani = [
     interop_src / 'ani',
@@ -117,7 +135,7 @@ cflags += platform_defines
 
 # Link against the assembler prebuilt and its runtime deps. find_library needs
 # an absolute dir, unlike include_directories which wants the relative form.
-assembler_abs = source_dir / assembler_rel
+assembler_abs = arkc_build != '' ? arkc_build : source_dir / assembler_rel
 assembler_deps = [
     cpp.find_library('arkassembler', dirs: assembler_abs / 'lib', required: true),
     cpp.find_library('arkfile', dirs: assembler_abs / 'lib', required: true),

@@ -28,6 +28,9 @@
 #include "ir/statements/loopStatement.h"
 #include "checker.h"
 
+#include <unordered_map>
+#include <unordered_set>
+
 namespace ark::es2panda::checker {
 
 CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ObjectType const *containingClass,
@@ -94,26 +97,45 @@ SmartCastArray CheckerContext::CloneSmartCasts(bool const clearData) noexcept
 
 void CheckerContext::RestoreSmartCasts(SmartCastArray const &otherSmartCasts)
 {
-    smartCasts_.clear();
-    if (!otherSmartCasts.empty()) {
-        for (auto [variable, type] : otherSmartCasts) {
-            smartCasts_.emplace(variable, type);
+    if (otherSmartCasts.empty()) {
+        smartCasts_.clear();
+        return;
+    }
+    std::unordered_map<varbinder::Variable const *, checker::Type *> restored;
+    restored.reserve(otherSmartCasts.size());
+    // Preserve the first value if a snapshot contains a repeated variable.
+    for (auto [variable, type] : otherSmartCasts) {
+        restored.emplace(variable, type);
+    }
+
+    for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
+        if (auto saved = restored.find(it->first); saved != restored.end()) {
+            it->second = saved->second;
+            restored.erase(saved);
+            ++it;
+        } else {
+            it = smartCasts_.erase(it);
         }
     }
+    smartCasts_.insert(restored.begin(), restored.end());
 }
 
 void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept
 {
-    if (!smartCasts_.empty()) {
-        auto it = smartCasts_.begin();
-        while (it != smartCasts_.end()) {
-            if (std::find_if(otherSmartCasts.begin(), otherSmartCasts.end(), [&it](auto const &item) -> bool {
-                    return item.first == it->first;
-                }) == otherSmartCasts.end()) {
-                it = smartCasts_.erase(it);
-            } else {
-                ++it;
-            }
+    if (smartCasts_.empty() || otherSmartCasts.empty()) {
+        smartCasts_.clear();
+        return;
+    }
+    std::unordered_set<varbinder::Variable const *> variables;
+    variables.reserve(otherSmartCasts.size());
+    for (auto const &smartCast : otherSmartCasts) {
+        variables.insert(smartCast.first);
+    }
+    for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
+        if (variables.count(it->first) == 0) {
+            it = smartCasts_.erase(it);
+        } else {
+            ++it;
         }
     }
 }
@@ -156,19 +178,21 @@ void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
     RemoveSmartCasts(otherSmartCasts);
 }
 
-// Second return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
-std::pair<SmartCastArray, bool> CheckerContext::EnterLoop(const ir::LoopStatement &loop,
-                                                          const SmartCastTypes &loopConditionSmartCasts) noexcept
+// The return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
+bool CheckerContext::EnterLoop(const ir::LoopStatement &loop, const SmartCastTypes &loopConditionSmartCasts,
+                               SmartCastArray *prevSmartCasts) noexcept
 {
     bool const clearFlag = !IsInLoop();
     if (clearFlag) {
         status_ |= CheckerStatus::IN_LOOP;
     }
 
-    auto smartCasts = CloneSmartCasts();
+    if (prevSmartCasts != nullptr) {
+        *prevSmartCasts = CloneSmartCasts();
+    }
     InvalidateSmartCastsForLoopHeader(loop, loopConditionSmartCasts);
 
-    return {std::move(smartCasts), clearFlag};
+    return clearFlag;
 }
 
 void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop,
@@ -268,8 +292,13 @@ void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariabl
         }
     }
 
-    assignment->Right()->Iterate(
-        [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+    auto const *right = assignment->Right();
+    if (right->IsAssignmentExpression()) {
+        CheckAssignments(right, changedVariables);
+    } else {
+        right->Iterate(
+            [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+    }
 }
 
 SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept

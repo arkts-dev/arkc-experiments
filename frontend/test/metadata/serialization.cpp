@@ -45,6 +45,7 @@ TEST_F(MetadataTestSerialization, basic)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertClassPresented(program.get(), "MyClass");
 }
@@ -53,6 +54,7 @@ TEST_F(MetadataTestSerialization, method)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "hehehe");
 }
@@ -61,6 +63,7 @@ TEST_F(MetadataTestSerialization, several_methods)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "hehehe");
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "hohoho");
@@ -71,6 +74,7 @@ TEST_F(MetadataTestSerialization, method_return_type_builtin)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertBuiltinReturnTypeForMethod(program.get(), "MyClass", "hehehe", BuiltinTypeKind_void_);
     MetadataAssertions::AssertBuiltinReturnTypeForMethod(program.get(), "MyClass", "hohoho", BuiltinTypeKind_null);
@@ -86,6 +90,7 @@ TEST_F(MetadataTestSerialization, method_return_type_primitive)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertRefReturnTypeForMethod(program.get(), "MyClass", "hehehe", "std.core.Int");
     MetadataAssertions::AssertRefReturnTypeForMethod(program.get(), "MyClass", "hohoho", "std.core.Long");
@@ -101,6 +106,7 @@ TEST_F(MetadataTestSerialization, method_return_type_string_literal)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertClassPresented(program.get(), "MyClass");
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "getString");
@@ -111,6 +117,7 @@ TEST_F(MetadataTestSerialization, several_methods_return_type_string_literal)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertClassPresented(program.get(), "MyClass");
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "getFirst");
@@ -126,6 +133,7 @@ TEST_F(MetadataTestSerialization, method_type_params)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertTypeParamPresented(program.get(), "MyClass", "hehehe", "T");
     MetadataAssertions::AssertTypeParamPresented(program.get(), "MyClass", "hehehe", "K");
@@ -135,6 +143,7 @@ TEST_F(MetadataTestSerialization, annotation)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertClassPresented(program.get(), "MyClass");
     MetadataAssertions::AssertAnnotationPresented(program.get(), "MyAnnotation");
@@ -146,6 +155,7 @@ TEST_F(MetadataTestSerialization, annotation_not_exported)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     MetadataAssertions::AssertAnnotationNotPresented(program.get(), "InternalAnnotation");
     MetadataAssertions::AssertClassPresented(program.get(), "MyClass");
@@ -156,6 +166,7 @@ TEST_F(MetadataTestSerialization, enums)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
+    ASSERT_NE(program, nullptr);
 
     const auto root = GetRoot(program->metadata.data());
     ASSERT_NE(root, nullptr);

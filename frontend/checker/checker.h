@@ -537,10 +537,6 @@ public:
     std::tuple<Type *, Type *> CheckBinaryOperator(ir::Expression *left, ir::Expression *right, ir::Expression *expr,
                                                    lexer::TokenType operationType, lexer::SourcePosition pos,
                                                    bool forcePromotion = false);
-    std::tuple<Type *, Type *> CheckArithmeticOperations(
-        ir::Expression *expr,
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
     checker::Type *CheckBinaryOperatorMulDivMod(
         std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
         std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
@@ -581,8 +577,6 @@ public:
 
     bool ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, Type *target);
     Type *HandleArithmeticOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
-    void SetGenerateValueOfFlags(std::tuple<checker::Type *, checker::Type *, Type *, Type *> types,
-                                 std::tuple<ir::Expression *, ir::Expression *> nodes);
     template <typename TargetType>
     Type *PerformRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
 
@@ -809,7 +803,6 @@ public:
     void CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType *objectType);
 
     ObjectType *GetRelevantArgumentedTypeFromChild(ObjectType *child, ObjectType *target);
-    util::StringView GetHashFromTypeArguments(const ArenaVector<Type *> &typeArgTypes);
     util::StringView GetHashFromFunctionType(ir::FunctionType *type);
     static ObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
@@ -1211,9 +1204,9 @@ public:
 
     explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
                                  Signature *containingSignature)
-        : checker_(checker), prev_(checker->root_.context_)
+        : checker_(checker), prev_(std::move(checker->root_.context_))
     {
-        const bool inExternal = checker->HasStatus(CheckerStatus::IN_EXTERNAL);
+        const bool inExternal = (prev_.Status() & CheckerStatus::IN_EXTERNAL) != 0;
         checker_->root_.context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
         if (inExternal) {
             // handled here instead of at call sites to make things more foolproof
@@ -1242,7 +1235,7 @@ public:
     ~SavedCheckerContext()
     {
         if (checker_ != nullptr) {
-            checker_->root_.context_ = prev_;
+            checker_->root_.context_ = std::move(prev_);
         }
     }
 

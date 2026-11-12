@@ -15,9 +15,67 @@
 
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "typeRelationContext.h"
+
+#include <vector>
+
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
+
+// Both contexts share the conversion sequence; invocation additionally permits widening
+// after unboxing a reference source. These are conversions, not subtype facts.
+static bool CheckConversion(TypeRelation *relation, Type *source, Type *target, bool isInvocation)
+{
+    auto *checker = relation->GetChecker();
+    if (!relation->IsAssignableTo(source, target)) {
+        if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
+            relation->Result(true);
+        }
+        if (!relation->IsTrue() && source->IsObjectType() && !target->IsObjectType()) {
+            if (isInvocation) {
+                checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
+            } else {
+                checker->CheckUnboxedTypesAssignable(relation, source, target);
+            }
+        }
+        if (target->IsObjectType() && !relation->IsTrue()) {
+            checker->CheckBoxedSourceTypeAssignable(relation, source, target);
+        }
+    }
+    return relation->IsTrue();
+}
+
+AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
+                                     const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag,
+                                     TypeRelationFlag flags)
+{
+    ES2PANDA_ASSERT(target != nullptr);
+    ES2PANDA_ASSERT(node != nullptr);
+    ES2PANDA_ASSERT(source != nullptr);
+    TypeRelationContext const context(relation, node, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | flags);
+    auto *checker = relation->GetChecker();
+    if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
+        assignable_ = checker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
+        return;
+    }
+
+    assignable_ = CheckConversion(relation, source, target, false);
+    if (!assignable_ && diag.has_value()) {
+        relation->RaiseError(diag->kind, diag->params, pos);
+    }
+}
+
+InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
+                                     const lexer::SourcePosition &pos,
+                                     const std::optional<util::DiagnosticWithParams> &diag,
+                                     TypeRelationFlag initialFlags)
+{
+    TypeRelationContext const context(relation, node, initialFlags);
+    invocable_ = CheckConversion(relation, source, target, true);
+    if (!invocable_ && diag.has_value()) {
+        relation->RaiseError(diag->kind, diag->params, pos);
+    }
+}
 
 bool InstantiationContext::ValidateTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                                  const lexer::SourcePosition &pos)
@@ -42,10 +100,33 @@ bool InstantiationContext::ValidateTypeArguments(ObjectType *type, ir::TSTypePar
     return false;
 }
 
+template <typename Container>
+static Substitution CreateInstantiationSubstitution(Checker *checker, ObjectType *type, Container &typeArgTypes)
+{
+    auto const &typeParams = type->TypeArguments();
+
+    while (typeArgTypes.size() < typeParams.size()) {
+        typeArgTypes.push_back(typeParams.at(typeArgTypes.size()));
+    }
+
+    auto substitution = Substitution {};
+    for (size_t idx = 0; idx < typeParams.size(); idx++) {
+        if (!substitution.empty()) {
+            typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker->Relation(), &substitution);
+        }
+        if (!typeParams[idx]->IsTypeParameter()) {
+            continue;
+        }
+        checker->EmplaceSubstituted(&substitution, typeParams[idx]->AsTypeParameter(), typeArgTypes[idx]);
+    }
+
+    return substitution;
+}
+
 // CC-OFFNXT(huge_depth[C++]) solid logic
 void InstantiationContext::InstantiateType(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs)
 {
-    ArenaVector<Type *> typeArgTypes(checker_->Allocator()->Adapter());
+    std::vector<Type *> typeArgTypes;
     typeArgTypes.reserve(type->TypeArguments().size());
 
     if (typeArgs != nullptr) {
@@ -78,7 +159,7 @@ void InstantiationContext::InstantiateType(ObjectType *type, ir::TSTypeParameter
     }
 
     auto pos = (typeArgs == nullptr) ? type->Variable()->Declaration()->Node()->Range().start : typeArgs->Range().start;
-    InstantiateType(type, std::move(typeArgTypes), pos);
+    InstantiateType(type, CreateInstantiationSubstitution(checker_, type, typeArgTypes), pos);
     ES2PANDA_ASSERT(result_->IsObjectType());
     result_->AsObjectType()->AddObjectFlag(ObjectFlags::NO_OPTS);
 }
@@ -119,23 +200,13 @@ void ConstraintCheckScope::TryCheckConstraints()
 void InstantiationContext::InstantiateType(ObjectType *type, ArenaVector<Type *> &&typeArgTypes,
                                            const lexer::SourcePosition &pos)
 {
+    InstantiateType(type, CreateInstantiationSubstitution(checker_, type, typeArgTypes), pos);
+}
+
+void InstantiationContext::InstantiateType(ObjectType *type, Substitution &&substitution,
+                                           const lexer::SourcePosition &pos)
+{
     auto const &typeParams = type->TypeArguments();
-
-    while (typeArgTypes.size() < typeParams.size()) {
-        typeArgTypes.push_back(typeParams.at(typeArgTypes.size()));
-    }
-
-    auto substitution = Substitution {};
-    for (size_t idx = 0; idx < typeParams.size(); idx++) {
-        if (!substitution.empty()) {
-            typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker_->Relation(), &substitution);
-        }
-        if (!typeParams[idx]->IsTypeParameter()) {
-            continue;
-        }
-        checker_->EmplaceSubstituted(&substitution, typeParams[idx]->AsTypeParameter(), typeArgTypes[idx]);
-    }
-
     ConstraintCheckScope ctScope(checker_);
     result_ = type->Substitute(checker_->Relation(), &substitution)->AsObjectType();
     checker_->PendingConstraintCheckRecords().emplace_back(&typeParams, std::move(substitution), pos);

@@ -71,6 +71,7 @@ libes2panda_sources = [
   "ast_verifier/invariants/variableHasScope.cpp",
   "ast_verifier/invariants/variableNameIdentifierNameSame.cpp",
   "checker/semanticAnalyzer.cpp",
+  "checker/semanticAnalyzerObjectExpression.cpp",
   "checker/semanticAnalyzerHelpers.cpp",
   "checker/checkerTypes.cpp",
   "ir/visitor/IterateAstVisitor.cpp",

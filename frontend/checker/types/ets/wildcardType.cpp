@@ -30,6 +30,7 @@ void WildcardType::Identical(TypeRelation *relation, [[maybe_unused]] Type *othe
 
 bool WildcardType::AssignmentSource(TypeRelation *relation, Type *target)
 {
+    PreventRelationCaching(relation);
     relation->Result(false);
     return relation->IsSupertypeOf(target, GetUnderlying()->GetConstraintType());
 }
@@ -41,6 +42,7 @@ void WildcardType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Typ
 
 void WildcardType::Cast(TypeRelation *relation, Type *target)
 {
+    PreventRelationCaching(relation);
     relation->Result(false);
     relation->IsCastableTo(GetUnderlying()->GetConstraintType(), target);
 }

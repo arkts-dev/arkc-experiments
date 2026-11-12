@@ -121,7 +121,7 @@ ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
     auto substitution = Substitution {};
     ES2PANDA_ASSERT(!element->IsPrimitiveType());
     EmplaceSubstituted(&substitution, arrayType->TypeArguments()[0]->AsTypeParameter()->GetOriginal(), element);
-    return arrayType->Substitute(Relation(), &substitution);
+    return arrayType->Substitute(Relation(), &substitution)->AsResizableArrayType();
 }
 
 ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray)

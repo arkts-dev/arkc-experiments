@@ -992,9 +992,9 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
     if (annotationType != nullptr) {
         if (typeAnnotation != nullptr) {
             CheckRecordType(init, annotationType);
-            AssignmentContext(Relation(), init, initType, annotationType, init->Start(),
-                              {{diagnostic::INVALID_ASSIGNMNENT, {initType, annotationType}}});
-            if (!Relation()->IsTrue()) {
+            const AssignmentContext context(Relation(), init, initType, annotationType, init->Start(),
+                                            {{diagnostic::INVALID_ASSIGNMNENT, {initType, annotationType}}});
+            if (!context.IsAssignable()) {
                 return GlobalTypeError();
             }
         }
@@ -1040,10 +1040,7 @@ Signature *Checker::FindRelativeExtensionGetter(ir::MemberExpression *const expr
     ES2PANDA_ASSERT(expr->ObjType() != nullptr);
     ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
     ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
-    if (auto sig = FindExtensionGetterInMap(funcType->Name(), expr->ObjType()); sig != nullptr) {
-        return sig;
-    }
-
+    // Resolve against the current accessor signatures; a name and receiver do not identify their candidate set.
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
     auto accessorSigs = funcType->CollectExtensionAccessorSigs(Allocator());
@@ -1056,7 +1053,6 @@ Signature *Checker::FindRelativeExtensionGetter(ir::MemberExpression *const expr
         return nullptr;
     }
 
-    InsertExtensionGetterToMap(funcType->Name(), expr->ObjType(), signature);
     return signature;
 }
 
@@ -1066,10 +1062,7 @@ Signature *Checker::FindRelativeExtensionSetter(ir::MemberExpression *expr, Func
     ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
     ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
     ES2PANDA_ASSERT(expr->Parent()->IsAssignmentExpression() || expr->Parent()->IsUpdateExpression());
-    if (auto const sig = FindExtensionSetterInMap(funcType->Name(), expr->ObjType()); sig != nullptr) {
-        return sig;
-    }
-
+    // Setter selection also depends on the right-hand expression or getter result.
     Signature *signature = nullptr;
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
@@ -1097,7 +1090,6 @@ Signature *Checker::FindRelativeExtensionSetter(ir::MemberExpression *expr, Func
         return nullptr;
     }
 
-    InsertExtensionSetterToMap(funcType->Name(), expr->ObjType(), signature);
     return signature;
 }
 
@@ -2730,25 +2722,6 @@ void Checker::EmplaceSubstituted(ArenaSubstitution *substitution, TypeParameter 
     // *only* reference type may be substituted, no exceptions
     ES2PANDA_ASSERT(typeArg->IsReferenceType());
     substitution->emplace(tparam, typeArg);
-}
-
-util::StringView Checker::GetHashFromTypeArguments(const ArenaVector<Type *> &typeArgTypes)
-{
-    std::stringstream ss;
-
-    for (auto *it : typeArgTypes) {
-        it->ToString(ss, true);
-        ss << compiler::Signatures::MANGLE_SEPARATOR;
-
-        // In case of TypeParameters storing the name might not be sufficient as there can
-        // be multiple different type parameters with the same name. For those we test identity based
-        // on their memory address equality, so we store them in the hash to keep it unique.
-        // To make it consistent we store it for every type.
-        // NOTE (mmartin): change bare address to something more appropriate unique representation
-        ss << it << compiler::Signatures::MANGLE_SEPARATOR;
-    }
-
-    return util::UString(ss.str(), Allocator()).View();
 }
 
 util::StringView Checker::GetHashFromFunctionType(ir::FunctionType *type)

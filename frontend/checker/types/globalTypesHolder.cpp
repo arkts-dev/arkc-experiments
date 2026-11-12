@@ -595,7 +595,6 @@ void GlobalTypesHolder::InsertExtensionAccessorToMap(util::StringView name, Obje
         return;
     }
 
-    auto targetMap = it->second;
-    targetMap.emplace(type, sig);
+    it->second.emplace(type, sig);
 }
 }  // namespace ark::es2panda::checker

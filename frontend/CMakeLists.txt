@@ -512,6 +512,7 @@ set(ES2PANDA_LIB_SRC
   checker/checker.cpp
   checker/checkerContext.cpp
   checker/semanticAnalyzer.cpp
+  checker/semanticAnalyzerObjectExpression.cpp
   checker/semanticAnalyzerHelpers.cpp
   checker/checkerTypes.cpp
   checker/ets/aliveAnalyzer.cpp

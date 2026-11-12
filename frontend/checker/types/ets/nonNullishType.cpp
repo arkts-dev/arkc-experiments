@@ -49,7 +49,7 @@ bool NonNullishType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [
 void NonNullishType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
 {
     if (!GetUnderlying()->IsTypeParameter()) {
-        if (source->PossiblyNullish()) {
+        if (PossiblyETSNullishInRelation(source, relation)) {
             relation->Result(false);
             return;
         }
@@ -89,7 +89,7 @@ void NonNullishType::CastTarget(TypeRelation *relation, Type *source)
 
 void NonNullishType::IsSupertypeOf([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    if (GetUnderlying()->IsTypeParameter() || source->PossiblyNullish()) {
+    if (GetUnderlying()->IsTypeParameter() || PossiblyETSNullishInRelation(source, relation)) {
         relation->Result(false);
         return;
     }

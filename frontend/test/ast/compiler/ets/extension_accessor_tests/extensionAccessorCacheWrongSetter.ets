@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,15 @@
  * limitations under the License.
  */
 
-import {A} from "testjs"
-
-function main(){
-    arktest.assertEQ(Class.from<A>(), Class.from<Any>())
+class AccessorCacheReceiver {
+    numberValue: int = 0;
 }
+
+set value(this: AccessorCacheReceiver, next: int) { this.numberValue = next; }
+
+let receiver = new AccessorCacheReceiver();
+receiver.value = 1;
+receiver.value = "wrong";
+
+/* @@? 24:10 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
+/* @@? 24:18 Error Semantic error ESE0046: Type '"wrong"' is not compatible with type 'Int' at index 2 */

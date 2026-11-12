@@ -70,8 +70,10 @@ uint32_t ArrayType::Rank() const
 
 void ArrayType::Identical(TypeRelation *relation, Type *other)
 {
+    relation->Result(false);
     if (other->IsArrayType()) {
-        if (IsValueArray() != other->AsArrayType()->IsValueArray()) {
+        if (IsValueArray() != other->AsArrayType()->IsValueArray() ||
+            HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
             relation->Result(false);
             return;
         }
@@ -81,22 +83,7 @@ void ArrayType::Identical(TypeRelation *relation, Type *other)
 
 void ArrayType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    if (source->HasTypeFlag(TypeFlag::READONLY)) {
-        relation->Result(false);
-        return;
-    }
-    if (source->IsArrayType()) {
-        auto *sourceArray = source->AsArrayType();
-        if (IsValueArray() != sourceArray->IsValueArray()) {
-            relation->Result(false);
-            return;
-        }
-        if (IsValueArray()) {
-            relation->IsIdenticalTo(element_, sourceArray->ElementType());
-        } else {
-            relation->IsSupertypeOf(element_, sourceArray->ElementType());
-        }
-    }
+    IsSupertypeOf(relation, source);
 }
 
 void ArrayType::Cast(TypeRelation *const relation, Type *const target)
@@ -126,6 +113,10 @@ void ArrayType::Cast(TypeRelation *const relation, Type *const target)
 
 void ArrayType::IsSupertypeOf(TypeRelation *const relation, Type *source)
 {
+    relation->Result(false);
+    if (source->HasTypeFlag(TypeFlag::READONLY) && !HasTypeFlag(TypeFlag::READONLY)) {
+        return;
+    }
     if (source->IsArrayType()) {
         auto *sourceArray = source->AsArrayType();
         if (IsValueArray() != sourceArray->IsValueArray()) {
@@ -142,19 +133,33 @@ void ArrayType::IsSupertypeOf(TypeRelation *const relation, Type *source)
 
 void ArrayType::IsSubtypeOf(TypeRelation *const relation, Type *target)
 {
+    relation->Result(false);
     if (target->IsObjectType() && target->AsObjectType()->IsGlobalObjectType()) {
         relation->Result(true);
         return;
     }
 }
 
+ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
+{
+    auto *source = this;
+    auto *checker = relation->GetChecker();
+    auto *canonical = checker->CreateArrayType(element, source->IsValueArray());
+    if (canonical->TypeFlags() == source->TypeFlags()) {
+        return canonical;
+    }
+
+    // The factory interns by element and representation. Qualifying a copy must not mutate that entry.
+    auto *copy = checker->Allocator()->New<ArrayType>(element, source->IsValueArray(), canonical->AssemblyElementType());
+    copy->AddTypeFlag(source->TypeFlags());
+    return copy;
+}
+
 Type *ArrayType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     auto *elementType = element_->Instantiate(allocator, relation, globalTypes);
 
-    ArrayType *arrayType = relation->GetChecker()->CreateArrayType(elementType, IsValueArray());
-    arrayType->typeFlags_ = typeFlags_;
-    return arrayType;
+    return RebindElement(elementType, relation);
 }
 
 Type *ArrayType::Substitute(TypeRelation *relation, const Substitution *substitution)
@@ -170,9 +175,7 @@ Type *ArrayType::Substitute(TypeRelation *relation, const Substitution *substitu
     }
 
     // NOTE(vpukhov): ValueArrays should not be generic
-    ArrayType *result = relation->GetChecker()->CreateArrayType(resultElt, IsValueArray());
-    result->typeFlags_ = typeFlags_;
-    return result;
+    return RebindElement(resultElt, relation);
 }
 
 void ArrayType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
