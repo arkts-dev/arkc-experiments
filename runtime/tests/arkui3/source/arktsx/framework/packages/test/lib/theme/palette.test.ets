@@ -111,7 +111,7 @@ export async function testPalette(): Promise<void> {
             const a = factory.palette(SOURCE, ThemeBrightness.Light)
             const b = factory.palette(SOURCE, ThemeBrightness.Light)
             for (let i = 0; i < PALETTE_ROLE_COUNT; i++) {
-                assert.isTrue(a.color(i as PaletteRole).equals(b.color(i as PaletteRole)))
+                assert.isTrue(a.color(PaletteRole.fromValue(i)).equals(b.color(PaletteRole.fromValue(i))))
             }
         })
 
@@ -190,7 +190,7 @@ export async function testPalette(): Promise<void> {
             for (const model of models) {
                 const p = paletteFactoryFor(model).palette(SOURCE, ThemeBrightness.Light)
                 for (let i = 0; i < PALETTE_ROLE_COUNT; i++) {
-                    const c = p.color(i as PaletteRole)
+                    const c = p.color(PaletteRole.fromValue(i))
                     assert.isTrue(c.alpha == 255, `${model} role ${i} is opaque`)
                 }
                 const onPrimary = contrast(p.onPrimary, p.primary)
@@ -209,7 +209,7 @@ export async function testPalette(): Promise<void> {
                     const p = paletteFactoryFor(model).palette(SOURCE, brightness)
                     const tag = `${model} ${brightness}`
                     for (let i = 0; i < PALETTE_ROLE_COUNT; i++) {
-                        const c = p.color(i as PaletteRole)
+                        const c = p.color(PaletteRole.fromValue(i))
                         assert.isTrue(c.alpha == 255, `${tag} role ${i} is opaque`)
                     }
                     const onPrimary = contrast(p.onPrimary, p.primary)

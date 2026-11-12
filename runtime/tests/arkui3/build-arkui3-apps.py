@@ -69,6 +69,19 @@ def prepare_cv_test_models(out):
             hashes[name]=hashlib.sha256(data).hexdigest()
     (out/'test-assets.json').write_text(json.dumps({'url':url,'sha256':expected,'files':hashes},indent=2)+'\n')
 
+def prepare_io_test_resources(out):
+    resources=REPO/'arktsx/io/test/resources'
+    resources.mkdir(parents=True,exist_ok=True)
+    fixture=resources/'test.txt'
+    content=b'Hello, world!\n'
+    if fixture.exists() and fixture.read_bytes()!=content:
+        raise RuntimeError('Unexpected I/O test fixture content: '+str(fixture))
+    fixture.write_bytes(content)
+    (out/'io-test-fixtures.json').write_text(json.dumps({
+        'path':str(fixture.relative_to(REPO)),
+        'sha256':hashlib.sha256(content).hexdigest(),
+    },indent=2)+'\n')
+
 def prepare_native_modules(env,out,ark_build):
     # Rebuild corrected device and assembler bindings from this checkout.
     # The pinned SDK supplies their headers and native build tools.
@@ -96,20 +109,6 @@ def prepare_native_modules(env,out,ark_build):
             command+=['-D','arkc_source='+str(ROOT),'-D','arkc_build='+str(ark_build)]
         code=call(command,module,env,log)
         if code: raise RuntimeError('Native build failed; see '+str(log))
-
-def prepare_io_test_resources(out):
-    resources=REPO/'arktsx/io/test/resources'
-    resources.mkdir(parents=True,exist_ok=True)
-    fixture=resources/'test.txt'
-    content=b'Hello, world!\n'
-    if fixture.exists() and fixture.read_bytes()!=content:
-        raise RuntimeError('Unexpected I/O test fixture content: '+str(fixture))
-    fixture.write_bytes(content)
-    (out/'io-test-fixtures.json').write_text(json.dumps({
-        'path':str(fixture.relative_to(REPO)),
-        'sha256':hashlib.sha256(content).hexdigest(),
-    },indent=2)+'\n')
-
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
