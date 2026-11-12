@@ -486,10 +486,8 @@ void ETSUnionType::ExtractTypes(TypeRelation *relation, Type *testedType, std::v
         }
 
         if (relation->IsIdenticalTo(constituentType, testedType)) {
-            //  #33914 (DZ) Temporary hack so that ArkUI demo applications could pass CI
-            //  After merging this patch and implementation of corresponding changes in ArkUI
-            //  should be returned back to consTypes-.-emplace_back(- constituentType -)
-            consTypes.emplace_back(!testedType->IsETSResizableArrayType() ? constituentType : testedType);
+            // Runtime type tests erase generic arguments; retain those known from the constituent.
+            consTypes.emplace_back(constituentType);
             if (!(*it)->IsETSTypeParameter()) {
                 it = altTypes.erase(it);
                 continue;

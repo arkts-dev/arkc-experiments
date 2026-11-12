@@ -1082,6 +1082,7 @@ static void ReportIfInstanceofTrivialKnown(ETSChecker *checker, Type *lhs, Type 
     if (lhs == checker->GlobalETSAnyType() || rhs == checker->GlobalETSAnyType()) {
         return;
     }
+    SavedTypeRelationFlagsContext const erasedContext(checker->Relation(), TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
     auto *intersectionType = checker->Context().GetIntersectionOfTypes(lhs, rhs);
 
     if (intersectionType != nullptr && checker->Relation()->IsIdenticalTo(lhs, intersectionType)) {
