@@ -169,7 +169,7 @@ void CodeGen::CompileAndCheck(const ir::Expression *expr)
 {
     // NOTE: vpukhov. bad accumulator type leads to terrible bugs in codegen
     // make exact types match mandatory
-    expr->Compile(this);
+    Compile(expr);
 
     auto const *const accType = GetAccumulatorType();
     auto const *const exprType = expr->TsType();
@@ -2055,7 +2055,7 @@ void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Labe
 void CodeGen::CompileStatements(const ArenaVector<ir::Statement *> &statements)
 {
     for (const auto *stmt : statements) {
-        stmt->Compile(this);
+        Compile(stmt);
     }
 }
 
@@ -2285,7 +2285,7 @@ void CodeGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
     RegScope rs(this);
     util::StringView signature {};
 
-    node->Compile(this);
+    Compile(node);
 
     std::unordered_map<checker::TypeFlag, std::string_view> typeFlagToSignaturesMap {
         {checker::TypeFlag::BOOLEAN, Signatures::BUILTIN_STRING_BUILDER_APPEND_BOOLEAN},
@@ -2379,7 +2379,7 @@ void CodeGen::CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VR
         CreateStringBuilder(node->Left()->AsBinaryExpression(), lhs, builder);
         StringBuilderAppend(node->Right(), builder);
     } else {
-        node->Left()->Compile(this);
+        Compile(node->Left());
         ApplyConversionAndStoreAccumulator(node->Left(), lhs, node->OperationType());
         ES2PANDA_ASSERT(GetVRegType(lhs)->IsStringType());
 
@@ -2488,7 +2488,7 @@ void CodeGen::ConcatTemplateString(const ir::TemplateLiteral *node)
         return;
     }
     const auto node2str = [this, reg](const ir::Expression *expr) {
-        expr->Compile(this);
+        Compile(expr);
         if (GetAccumulatorType()->IsVoidType()) {
             LoadAccumulatorUndefined(expr);
         }
@@ -2668,7 +2668,7 @@ void CodeGen::ThrowException(const ir::Expression *expr)
 {
     RegScope rs(this);
 
-    expr->Compile(this);
+    Compile(expr);
     VReg arg = AllocReg();
     StoreAccumulator(expr, arg);
     EmitThrow(expr, arg);

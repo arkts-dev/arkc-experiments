@@ -28,10 +28,6 @@
 #include "util/es2pandaMacros.h"
 #include "libarkbase/utils/bit_field.h"
 
-namespace ark::es2panda::compiler {
-class CodeGen;
-}  // namespace ark::es2panda::compiler
-
 namespace ark::es2panda::checker {
 class Checker;
 class Type;
@@ -658,7 +654,6 @@ public:
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
-    void Compile(compiler::CodeGen *etsg) const;
 
     void SetTransformedNode(AstNode *transformedNode);
 

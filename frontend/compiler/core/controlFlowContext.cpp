@@ -96,7 +96,7 @@ void TryContext::EmitFinalizer(
     ES2PANDA_ASSERT(finalizerTable != nullptr);
 
     // First compile of the finaly clause, executed if the statement executed normally
-    tryStmt_->FinallyBlock()->Compile(etsg);
+    etsg->Compile(tryStmt_->FinallyBlock());
 
     ES2PANDA_ASSERT(finalizerTable != nullptr);
     etsg->Branch(tryStmt_, finalizerTable->LabelSet().CatchEnd());
@@ -109,7 +109,7 @@ void TryContext::EmitFinalizer(
 
     compiler::VReg error = etsg->StoreError(tryStmt_);
     // Third compile of the finaly clause, executed if the statement executed abruptly
-    tryStmt_->FinallyBlock()->Compile(etsg);
+    etsg->Compile(tryStmt_->FinallyBlock());
 
     etsg->LoadAccumulator(tryStmt_, error);
     etsg->EmitThrow(tryStmt_, error);
@@ -159,7 +159,7 @@ void TryContext::EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair label
 
     // Second compile of the finaly clause, executed if the statement executed normally, but abrupted by
     // return, break, or continue statements.
-    tryStmt_->FinallyBlock()->Compile(etsg);
+    etsg->Compile(tryStmt_->FinallyBlock());
 
     if (isReturn && !isReturnVoid) {
         etsg->SetAccumulatorType(returnType);

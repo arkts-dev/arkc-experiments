@@ -169,7 +169,7 @@ public:
     {
         auto const [size, expr] = Args<2U>(intrin);
         auto *type = expr->TsType();
-        size->Compile(etsg);
+        etsg->Compile(size);
 
         auto const arr = etsg->AllocReg();
         auto const dim = etsg->AllocReg();
@@ -210,8 +210,8 @@ public:
     {
         auto size = intrin->Arguments()[0U];
         auto initializer = intrin->Arguments()[1U];
-        size->Compile(etsg);
-        initializer->Compile(etsg);
+        etsg->Compile(size);
+        etsg->Compile(initializer);
 
         auto createVar = intrin->TsType()->AsObjectType()->StaticMethods(etsg->Context()->GetChecker())["create"];
         ArenaVector<ir::Expression *> args(etsg->Context()->Allocator()->Adapter());
@@ -271,7 +271,7 @@ public:
         compiler::RegScope rs(etsg);
 
         const auto [value] = Args<1U>(intrin);
-        value->Compile(etsg);
+        etsg->Compile(value);
 
         const auto resultReg = etsg->AllocReg();
         etsg->StoreAccumulator(intrin, resultReg);
@@ -302,7 +302,7 @@ public:
         compiler::RegScope rs(etsg);
 
         const auto [error] = Args<1U>(intrin);
-        error->Compile(etsg);
+        etsg->Compile(error);
 
         const auto resultReg = etsg->AllocReg();
         etsg->StoreAccumulator(intrin, resultReg);

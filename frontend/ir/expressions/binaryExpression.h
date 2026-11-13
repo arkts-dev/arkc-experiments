@@ -24,6 +24,10 @@ namespace ark::es2panda::checker {
 class SemanticAnalyzer;
 }  // namespace ark::es2panda::checker
 
+namespace ark::es2panda::compiler {
+class CodeGen;
+}  // namespace ark::es2panda::compiler
+
 namespace ark::es2panda::ir {
 class BinaryExpression final : public Expression {
 public:

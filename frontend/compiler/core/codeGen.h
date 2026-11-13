@@ -133,6 +133,7 @@ public:
     [[nodiscard]] uint32_t GetSpillDebugOffset() const noexcept;
 
     compiler::AstCompiler *GetAstCompiler() const;
+    void Compile(const ir::AstNode *node) const;
 
     const SArenaList<IRNode *> &GetInsns() const noexcept
     {
@@ -712,7 +713,7 @@ private:
     auto *param##idx = (idx) < signature->Params().size() ? signature->Params()[(idx)] : signature->RestVar(); \
     auto *paramType##idx = param##idx->TsType();                                                               \
     auto ttctx##idx = TargetTypeContext(this, paramType##idx);                                                 \
-    arguments[idx]->Compile(this);                                                                             \
+    Compile(arguments[idx]);                                                                                   \
     VReg arg##idx = AllocReg();                                                                                \
     ApplyConversion(arguments[idx], nullptr);                                                                  \
     ApplyConversionAndStoreAccumulator(arguments[idx], arg##idx, paramType##idx)

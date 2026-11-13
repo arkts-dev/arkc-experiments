@@ -55,7 +55,7 @@ public:
 
     void CompileTagOfSwitch(const VReg tag)
     {
-        stmt_->Discriminant()->Compile(cg_);
+        cg_->Compile(stmt_->Discriminant());
         if constexpr (std::is_same_v<CodeGen, CodeGen>) {
             cg_->ApplyConversion(stmt_->Discriminant(), stmt_->Discriminant()->TsType());
         }
@@ -65,14 +65,14 @@ public:
     void CompileCaseStatements(uint32_t index)
     {
         for (const auto *stmt : stmt_->Cases()[index]->Consequent()) {
-            stmt->Compile(cg_);
+            cg_->Compile(stmt);
         }
     }
 
     void JumpIfCase(const VReg tag, const uint32_t index)
     {
         const auto *const caseTarget = stmt_->Cases()[index];
-        caseTarget->Test()->Compile(cg_);
+        cg_->Compile(caseTarget->Test());
 
         const compiler::TargetTypeContext ttctx(cg_, cg_->GetVRegType(tag));
         cg_->Condition(caseTarget, lexer::TokenType::PUNCTUATOR_NOT_EQUAL, tag, caseLabels_[index]);

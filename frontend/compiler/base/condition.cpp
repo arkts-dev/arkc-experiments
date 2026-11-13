@@ -60,9 +60,9 @@ bool Condition::CompileBinaryExprForBigInt(CodeGen *etsg, const ir::BinaryExpres
     auto ttctx = TargetTypeContext(etsg, expr->OperationType());
     RegScope rs(etsg);
     VReg lhs = etsg->AllocReg();
-    expr->Left()->Compile(etsg);
+    etsg->Compile(expr->Left());
     etsg->ApplyConversionAndStoreAccumulator(expr->Left(), lhs, expr->OperationType());
-    expr->Right()->Compile(etsg);
+    etsg->Compile(expr->Right());
     etsg->ApplyConversion(expr->Right(), expr->OperationType());
     compiler::VReg rhs = etsg->AllocReg();
     etsg->StoreAccumulator(expr, rhs);
@@ -75,7 +75,7 @@ bool Condition::CompileBinaryExprForBigInt(CodeGen *etsg, const ir::BinaryExpres
 void Condition::CompileInstanceofExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
 {
     ES2PANDA_ASSERT(binExpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF);
-    binExpr->Compile(etsg);
+    etsg->Compile(binExpr);
     etsg->BranchIfFalse(binExpr, falseLabel);
 }
 
@@ -154,13 +154,13 @@ void Condition::Compile(CodeGen *etsg, const ir::Expression *expr, Label *falseL
         }
     } else if (expr->IsUnaryExpression() &&
                expr->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-        expr->AsUnaryExpression()->Argument()->Compile(etsg);
+        etsg->Compile(expr->AsUnaryExpression()->Argument());
         etsg->ApplyConversion(expr->AsUnaryExpression()->Argument(), etsg->Checker()->GlobalBooleanType());
         etsg->ResolveConditionalResultIfTrue<false, false>(expr, falseLabel);
         etsg->BranchIfTrue(expr, falseLabel);
         return;
     }
-    expr->Compile(etsg);
+    etsg->Compile(expr);
     etsg->ApplyConversion(expr, etsg->Checker()->GlobalBooleanType());
     etsg->ResolveConditionalResultIfFalse(expr, falseLabel);
     etsg->BranchIfFalse(expr, falseLabel);

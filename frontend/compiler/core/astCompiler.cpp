@@ -123,7 +123,7 @@ void AstCompiler::Compile(const ir::CatchClause *st) const
     etsg->SetAccumulatorType(st->TsType());
     auto lref = compiler::LReference::Create(etsg, st->Param(), true);
     lref.SetValue();
-    st->Body()->Compile(etsg);
+    etsg->Compile(st->Body());
 }
 
 void AstCompiler::Compile(const ir::ClassProperty *st) const
@@ -139,7 +139,7 @@ void AstCompiler::Compile(const ir::ClassProperty *st) const
     if (st->Value() == nullptr) {
         etsg->LoadDefaultValue(st, st->TsType());
     } else {
-        st->Value()->Compile(etsg);
+        etsg->Compile(st->Value());
         if (st->Value()->TsType()->IsNeverType()) {
             return;
         }
@@ -171,7 +171,7 @@ void AstCompiler::Compile(const ir::ClassLiteral *expr) const
 
     bool const isPrimitive = !literalType->IsReferenceType();
     if (!isPrimitive) {
-        literal->Compile(etsg);
+        etsg->Compile(literal);
     } else {
         ES2PANDA_ASSERT(literalType->IsPrimitiveType());
         etsg->SetAccumulatorType(literalType);
@@ -251,7 +251,7 @@ void AstCompiler::Compile(const ir::NewMultiDimArrayInstanceExpression *expr) co
 void AstCompiler::Compile(const ir::ParameterExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
-    expr->Ident()->Compile(etsg);
+    etsg->Compile(expr->Ident());
 
     if (auto *const paramType = expr->TsType();
         !etsg->Checker()->Relation()->IsIdenticalTo(paramType, etsg->GetAccumulatorType())) {
@@ -264,14 +264,14 @@ void AstCompiler::Compile(const ir::ParameterExpression *expr) const
 void AstCompiler::Compile(const ir::TypeReference *node) const
 {
     CodeGen *etsg = GetCodeGen();
-    node->Part()->Compile(etsg);
+    etsg->Compile(node->Part());
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), node->TsType()));
 }
 
 void AstCompiler::Compile(const ir::TypeReferencePart *node) const
 {
     CodeGen *etsg = GetCodeGen();
-    node->Name()->Compile(etsg);
+    etsg->Compile(node->Name());
     if (node->TypeParams() != nullptr) {
         // Setting accumulator to exact type
         etsg->SetAccumulatorType(node->TsType());
@@ -316,7 +316,7 @@ void AstCompiler::CompileArrayCreation(const ir::ArrayExpression *expr) const
         etsg->StoreAccumulator(expr, indexReg);
 
         const compiler::TargetTypeContext ttctx2(etsg, elementType);
-        expression->Compile(etsg);
+        etsg->Compile(expression);
         etsg->ApplyConversion(expression, elementType);
 
         if (expression->TsType()->IsArrayType()) {
@@ -353,7 +353,7 @@ void AstCompiler::Compile(const ir::AssignmentExpression *expr) const
     auto lref = compiler::LReference::Create(etsg, expr->Left(), false);
     auto ttctx = compiler::TargetTypeContext(etsg, exprType);
 
-    expr->Right()->Compile(etsg);
+    etsg->Compile(expr->Right());
     etsg->ApplyConversion(expr->Right(), exprType);
     etsg->SetAccumulatorType(exprType);
 
@@ -378,7 +378,7 @@ void AstCompiler::Compile([[maybe_unused]] const ir::AwaitExpression *expr) cons
     static constexpr bool IS_UNCHECKED_CAST = false;
     compiler::RegScope rs(etsg);
     compiler::VReg argumentReg = etsg->AllocReg();
-    expr->Argument()->Compile(etsg);
+    etsg->Compile(expr->Argument());
     etsg->StoreAccumulator(expr, argumentReg);
 
     if (etsg->Context()->config->options->IsStacklessCoros()) {
@@ -439,7 +439,7 @@ static void CompileLogical(compiler::CodeGen *etsg, const ir::BinaryExpression *
     if (expr->Result() != nullptr) {
         if (expr->Result() != expr->Left()) {
             ES2PANDA_ASSERT(expr->Result() == expr->Right());
-            expr->Result()->Compile(etsg);
+            etsg->Compile(expr->Result());
         }
         etsg->ApplyConversion(expr->Result(), expr->OperationType());
         etsg->ApplyConversion(expr, expr->TsType());
@@ -483,7 +483,7 @@ static void CompileInstanceof(compiler::CodeGen *etsg, const ir::BinaryExpressio
     compiler::RegScope rs(etsg);
     auto lhs = etsg->AllocReg();
 
-    expr->Left()->Compile(etsg);
+    etsg->Compile(expr->Left());
     if (expr->Left()->TsType()->IsVoidType()) {
         etsg->LoadAccumulatorUndefined(expr->Left());
     }
@@ -542,9 +542,9 @@ static bool CompileBigInt(compiler::CodeGen *etsg, const ir::BinaryExpression *e
     auto ttctx = compiler::TargetTypeContext(etsg, operationType);
     compiler::RegScope rs(etsg);
     compiler::VReg lhs = etsg->AllocReg();
-    expr->Left()->Compile(etsg);
+    etsg->Compile(expr->Left());
     etsg->ApplyConversionAndStoreAccumulator(expr->Left(), lhs, operationType);
-    expr->Right()->Compile(etsg);
+    etsg->Compile(expr->Right());
     etsg->ApplyConversion(expr->Right(), operationType);
     compiler::VReg rhs = etsg->AllocReg();
     etsg->StoreAccumulator(expr, rhs);
@@ -642,7 +642,7 @@ void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
         if (IsCastCall(signature)) {
             ES2PANDA_ASSERT(expr->Arguments().size() == 1);
             auto *param = expr->Arguments()[0];
-            param->Compile(etsg);
+            etsg->Compile(param);
 
             const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
             auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
@@ -699,7 +699,7 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
         }
     } else if (callee->IsMemberExpression()) {
         if (!isStatic) {
-            callee->AsMemberExpression()->Object()->Compile(etsg);
+            etsg->Compile(callee->AsMemberExpression()->Object());
             if (etsg->GetAccumulatorType()->IsNeverType()) {
                 return;
             }
@@ -707,7 +707,7 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
         }
     } else if (callee->IsSuperExpression() || callee->IsThisExpression()) {
         ES2PANDA_ASSERT(expr->IsConstructorCall());
-        callee->Compile(etsg);  // ctor is not a value!
+        etsg->Compile(callee);  // ctor is not a value!
         etsg->StoreAccumulator(expr, calleeReg);
     } else {
         ES2PANDA_UNREACHABLE();
@@ -737,12 +737,12 @@ void AstCompiler::Compile(const ir::ConditionalExpression *expr) const
 
     auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
 
-    expr->Consequent()->Compile(etsg);
+    etsg->Compile(expr->Consequent());
     etsg->ApplyConversion(expr->Consequent());
     etsg->Branch(expr, endLabel);
 
     etsg->SetLabel(expr, falseLabel);
-    expr->Alternate()->Compile(etsg);
+    etsg->Compile(expr->Alternate());
     etsg->ApplyConversion(expr->Alternate());
 
     etsg->SetLabel(expr, endLabel);
@@ -945,7 +945,7 @@ void AstCompiler::Compile(const ir::SequenceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
     for (const auto *it : expr->Sequence()) {
-        it->Compile(etsg);
+        etsg->Compile(it);
     }
 }
 
@@ -975,7 +975,7 @@ void AstCompiler::Compile([[maybe_unused]] const ir::TypeofExpression *expr) con
 {
     CodeGen *etsg = GetCodeGen();
     ir::Expression *arg = expr->Argument();
-    arg->Compile(etsg);
+    etsg->Compile(arg);
     if (expr->TsType()->IsStringType() && expr->TsType()->HasTypeFlag(checker::TypeFlag::CONSTANT)) {
         etsg->LoadAccumulatorString(expr, expr->TsType()->AsStringType()->GetValue());
         return;
@@ -991,7 +991,7 @@ void AstCompiler::Compile(const ir::UnaryExpression *expr) const
     CodeGen *etsg = GetCodeGen();
     auto ttctx = compiler::TargetTypeContext(etsg, expr->Argument()->TsType());
 
-    expr->Argument()->Compile(etsg);
+    etsg->Compile(expr->Argument());
     etsg->ApplyConversion(expr->Argument(), expr->Argument()->TsType());
 
     etsg->Unary(expr, expr->OperatorType());
@@ -1118,7 +1118,7 @@ void CompileImpl(const ir::DoWhileStatement *self, CodeGen *etsg)
     {
         compiler::LocalRegScope regScope(etsg, self->Scope());
         compiler::LabelContext labelCtx(etsg, labelTarget);
-        self->Body()->Compile(etsg);
+        etsg->Compile(self->Body());
     }
 
     etsg->SetLabel(self, labelTarget.ContinueTarget());
@@ -1139,7 +1139,7 @@ void AstCompiler::Compile([[maybe_unused]] const ir::EmptyStatement *st) const {
 void AstCompiler::Compile(const ir::ExpressionStatement *st) const
 {
     CodeGen *etsg = GetCodeGen();
-    st->GetExpression()->Compile(etsg);
+    etsg->Compile(st->GetExpression());
 }
 
 void AstCompiler::Compile([[maybe_unused]] const ir::ForOfStatement *st) const
@@ -1154,7 +1154,7 @@ void AstCompiler::Compile(const ir::ForUpdateStatement *st) const
 
     if (st->Init() != nullptr) {
         ES2PANDA_ASSERT(st->Init()->IsVariableDeclaration() || st->Init()->IsExpression());
-        st->Init()->Compile(etsg);
+        etsg->Compile(st->Init());
     }
 
     auto *startLabel = etsg->AllocLabel();
@@ -1169,12 +1169,12 @@ void AstCompiler::Compile(const ir::ForUpdateStatement *st) const
             compiler::Condition::Compile(etsg, st->Test(), labelTarget.BreakTarget());
         }
 
-        st->Body()->Compile(etsg);
+        etsg->Compile(st->Body());
         etsg->SetLabel(st, labelTarget.ContinueTarget());
     }
 
     if (st->Update() != nullptr) {
-        st->Update()->Compile(etsg);
+        etsg->Compile(st->Update());
     }
 
     etsg->Branch(st, startLabel);
@@ -1190,14 +1190,14 @@ void AstCompiler::Compile(const ir::IfStatement *st) const
 
     compiler::Condition::Compile(etsg, st->Test(), consequentEnd);
 
-    st->Consequent()->Compile(etsg);
+    etsg->Compile(st->Consequent());
 
     if (st->Alternate() != nullptr) {
         statementEnd = etsg->AllocLabel();
         etsg->Branch(etsg->Insns().back()->Node(), statementEnd);
 
         etsg->SetLabel(st, consequentEnd);
-        st->Alternate()->Compile(etsg);
+        etsg->Compile(st->Alternate());
     }
 
     etsg->SetLabel(st, statementEnd);
@@ -1206,7 +1206,7 @@ void AstCompiler::Compile(const ir::IfStatement *st) const
 void CompileImpl(const ir::LabelledStatement *self, CodeGen *cg)
 {
     compiler::LabelContext labelCtx(cg, self);
-    self->Body()->Compile(cg);
+    cg->Compile(self->Body());
 }
 
 void AstCompiler::Compile(const ir::LabelledStatement *st) const
@@ -1238,7 +1238,7 @@ static bool TryCompileVoidCallReturn(CodeGen *etsg, const ir::ReturnStatement *s
         return false;
     }
 
-    argument->Compile(etsg);
+    etsg->Compile(argument);
     EmitDefaultValueOrVoidReturn(etsg, st);
     return true;
 }
@@ -1273,7 +1273,7 @@ void AstCompiler::Compile(const ir::ReturnStatement *st) const
         return;
     }
     auto ttctx = compiler::TargetTypeContext(etsg, st->ReturnType());
-    argument->Compile(etsg);
+    etsg->Compile(argument);
     NarrowSuperThisReturnIfNeeded(etsg, argument, st->ReturnType(), argument);
     etsg->ApplyConversion(argument, st->ReturnType());
     if (etsg->ExtendWithFinalizer(st->Parent(), st)) {
@@ -1358,7 +1358,7 @@ void AstCompiler::Compile(const ir::TryStatement *st) const
     auto catchTables = tryCtx.GetCatchTable();
 
     etsg->SetLabel(st, tryLabelPair.Begin());
-    st->Block()->Compile(etsg);
+    etsg->Compile(st->Block());
     etsg->Branch(st, statementEnd);
     etsg->SetLabel(st, tryLabelPair.End());
 
@@ -1367,7 +1367,7 @@ void AstCompiler::Compile(const ir::TryStatement *st) const
     for (uint32_t i = 0; i < st->CatchClauses().size(); i++) {
         etsg->SetLabel(st, catchTables.at(i)->LabelSet().CatchBegin());
 
-        st->CatchClauses().at(i)->Compile(etsg);
+        etsg->Compile(st->CatchClauses().at(i));
 
         etsg->Branch(st, statementEnd);
     }
@@ -1386,7 +1386,7 @@ void AstCompiler::Compile(const ir::VariableDeclarator *st) const
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
 
     if (st->Init() != nullptr) {
-        st->Init()->Compile(etsg);
+        etsg->Compile(st->Init());
         etsg->ApplyConversion(st->Init(), st->Id()->AsIdentifier()->Variable()->TsType());
     } else {
         etsg->LoadDefaultValue(st, st->Id()->AsIdentifier()->Variable()->TsType());
@@ -1401,7 +1401,7 @@ void AstCompiler::Compile(const ir::VariableDeclaration *st) const
 {
     CodeGen *etsg = GetCodeGen();
     for (const auto *it : st->Declarators()) {
-        it->Compile(etsg);
+        etsg->Compile(it);
     }
 }
 
@@ -1416,7 +1416,7 @@ void CompileImpl(const ir::WhileStatement *whileStmt, [[maybe_unused]] CodeGen *
     {
         compiler::LocalRegScope regScope(cg, whileStmt->Scope());
         compiler::LabelContext labelCtx(cg, labelTarget);
-        whileStmt->Body()->Compile(cg);
+        cg->Compile(whileStmt->Body());
     }
 
     cg->Branch(whileStmt, labelTarget.ContinueTarget());
@@ -1521,7 +1521,7 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
 void AstCompiler::Compile(const ir::TSAsExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
-    expr->Expr()->Compile(etsg);
+    etsg->Compile(expr->Expr());
 
     const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
 
@@ -1539,7 +1539,7 @@ void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
     CodeGen *etsg = GetCodeGen();
     compiler::RegScope rs(etsg);
 
-    expr->Expr()->Compile(etsg);
+    etsg->Compile(expr->Expr());
     if (etsg->GetAccumulatorType()->IsVoidType()) {
         etsg->ApplyConversion(expr->Expr(), etsg->Checker()->GlobalUndefinedType());
     }

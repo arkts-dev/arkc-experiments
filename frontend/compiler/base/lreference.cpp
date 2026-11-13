@@ -96,13 +96,13 @@ LReference::LReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKi
     }
 
     TargetTypeContext ttctx(etsg_, memberExpr->Object()->TsType());
-    memberExpr->Object()->Compile(etsg_);
+    etsg_->Compile(memberExpr->Object());
     baseReg_ = etsg_->AllocReg();
     etsg_->StoreAccumulator(node, baseReg_);
 
     if (memberExpr->IsComputed()) {
         TargetTypeContext pttctx(etsg_, memberExpr->Property()->TsType());
-        memberExpr->Property()->Compile(etsg_);
+        etsg_->Compile(memberExpr->Property());
         etsg_->ApplyConversion(memberExpr->Property());
         ES2PANDA_ASSERT(memberExpr->Object()->TsType()->IsAnyType() ||
                         etsg_->GetAccumulatorType()->HasTypeFlag(checker::TypeFlag::INTEGRAL));
@@ -167,7 +167,7 @@ void LReference::GetValue() const
 {
     switch (Kind()) {
         case ReferenceKind::MEMBER: {
-            Node()->AsMemberExpression()->Compile(etsg_);
+            etsg_->Compile(Node()->AsMemberExpression());
             break;
         }
         default: {

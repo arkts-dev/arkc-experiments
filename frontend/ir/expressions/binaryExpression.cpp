@@ -63,7 +63,7 @@ void BinaryExpression::Dump(ir::SrcDumper *dumper) const
 
 void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg lhs) const
 {
-    left_->Compile(etsg);
+    etsg->Compile(left_);
 
     if (operator_ == lexer::TokenType::KEYW_INSTANCEOF) {
         etsg->StoreAccumulator(left_, lhs);
@@ -71,7 +71,7 @@ void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg l
         etsg->ApplyConversionAndStoreAccumulator(left_, lhs, operationType_);
     }
 
-    right_->Compile(etsg);
+    etsg->Compile(right_);
     etsg->ApplyConversion(right_, operationType_);
 }
 

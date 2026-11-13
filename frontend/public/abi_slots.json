@@ -1094,7 +1094,7 @@
   ["AstNodeDumpConst","715622b6abf743ce5cc320414fe6f196aa6f799af108df855431c8f17cab759f","retired"],
   ["AstNodeDumpConst1","04875be664727dfc258ce19b7ee8fe0b7f6d2c2fc35de0c60519423f2d203db1","retired"],
   ["AstNodeCompileConst","3444871a9230c099d0ef743fe350397d339606fbbce74529301725598ae3d5a8","retired"],
-  ["AstNodeCompileConst1","42357149b396892463dfab2898653542df209322f535d8f3b543175864bcb505",null,"AstNodeCompileConst"],
+  ["AstNodeCompileConst1","42357149b396892463dfab2898653542df209322f535d8f3b543175864bcb505","retired"],
   ["AstNodeCheck","e394c84d8a3ef87c481786c6bf7bc6749d4648c70d230353e1681a0824896237","retired"],
   ["AstNodeSetTransformedNode","5da6ebcd00a80f0dda588ed114284b768a623d5aec0d30dbd49c490afa5e0512","retired"],
   ["AstNodeAccept","bb2d297d5d53c035117081c9c93475da8fa6c8915967cb056d57157066388006","retired"],

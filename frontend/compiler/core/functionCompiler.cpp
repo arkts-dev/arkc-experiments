@@ -41,7 +41,7 @@ void FunctionCompiler::CompileConstructorWithExplicitSuper(CodeGen *etsg,
 {
     bool fieldsInitialized = false;
     for (const auto *stmt : statements) {
-        stmt->Compile(etsg);
+        etsg->Compile(stmt);
         if (!fieldsInitialized && stmt->IsExpressionStatement() &&
             stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
             stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression()) {
@@ -119,7 +119,7 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg)
         auto *const item = prop->AsClassProperty();
 
         if (item->Value() != nullptr) {
-            item->Compile(etsg);
+            etsg->Compile(item);
         }
     }
 }
@@ -134,7 +134,7 @@ void FunctionCompiler::CompileInstanceFieldInitializers(CodeGen *etsg)
 
     for (const auto *prop : classDef->Body()) {
         if (prop->IsClassProperty() && !prop->IsStatic()) {
-            prop->AsClassProperty()->Compile(etsg);
+            etsg->Compile(prop->AsClassProperty());
         }
     }
 }

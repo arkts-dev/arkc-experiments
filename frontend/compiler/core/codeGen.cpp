@@ -343,6 +343,11 @@ compiler::AstCompiler *CodeGen::GetAstCompiler() const
     return astCompiler_;
 }
 
+void CodeGen::Compile(const ir::AstNode *node) const
+{
+    astCompiler_->Compile(node);
+}
+
 std::uint32_t CodeGen::GetSpillDebugOffset() const noexcept
 {
     return spillDebugOffset_;

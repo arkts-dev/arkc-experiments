@@ -1,6 +1,4 @@
 #include "checker/checker.h"
-#include "compiler/core/codeGen.h"
-#include "compiler/core/astCompiler.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -248,11 +246,4 @@ void AstNode::CleanCheckInformation()
     Iterate([&](auto *childNode) { childNode->CleanCheckInformation(); });
 }
 
-}  // namespace ark::es2panda::ir
-
-namespace ark::es2panda::ir {
-void AstNode::Compile(compiler::CodeGen *codegen) const
-{
-    codegen->GetAstCompiler()->Compile(this);
-}
 }  // namespace ark::es2panda::ir
