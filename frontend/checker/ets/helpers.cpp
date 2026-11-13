@@ -3517,7 +3517,7 @@ Type *Checker::GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *impor
                                   .View();
 
     auto *moduleObjectType = Allocator()->New<ObjectType>(
-        Allocator(), moduleName, internalName, std::make_tuple(ident, checker::ObjectFlags::CLASS, Relation()));
+        Allocator(), moduleName, internalName, std::make_tuple(ident, checker::ObjectFlags::CLASS, &Types()));
     moduleObjectType->SetSuperType(GlobalObjectType());
 
     auto *rootDecl = Allocator()->New<varbinder::ClassDecl>(moduleName);

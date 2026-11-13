@@ -26,17 +26,6 @@
 namespace ark::es2panda::checker {
 
 
-GlobalTypeContext *ObjectType::TypeContextForRelation(TypeRelation *relation)
-{
-    return relation == nullptr ? nullptr : &relation->GetChecker()->types_;
-}
-
-void ObjectType::SetTypeContext(TypeRelation *relation)
-{
-    ES2PANDA_ASSERT(relation != nullptr);
-    types_ = TypeContextForRelation(relation);
-}
-
 Checker *ObjectType::DeclarationChecker(Checker *request) const
 {
     ES2PANDA_ASSERT(request != nullptr);
@@ -1299,7 +1288,8 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
     auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
-    copiedType->SetTypeContext(relation);
+    ES2PANDA_ASSERT(relation != nullptr);
+    copiedType->types_ = &relation->GetChecker()->Types();
 
     ES2PANDA_ASSERT(copiedType->internalName_ == internalName_);
     ES2PANDA_ASSERT(copiedType->name_ == name_);
@@ -1409,7 +1399,8 @@ void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectTyp
 
     copiedType->SetTypeArguments(std::move(typeArgs));
     ES2PANDA_ASSERT(relation);
-    copiedType->SetTypeContext(relation);
+    ES2PANDA_ASSERT(relation != nullptr);
+    copiedType->types_ = &relation->GetChecker()->Types();
 }
 
 static std::string GetHashFromTArgs(std::vector<Type *> &targs, const bool isReadonly, const bool extensionFuncFlag)
@@ -1463,7 +1454,7 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     }
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
-    auto const copiedType = checker->CreateObjectType(declNode_, flags_, {{Allocator(), relation}});
+    auto const copiedType = checker->CreateObjectType(declNode_, flags_, {{Allocator(), &relation->GetChecker()->Types()}});
     SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
     if (isExtensionFunctionType) {
         copiedType->AddObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);

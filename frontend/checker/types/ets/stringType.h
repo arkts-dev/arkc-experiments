@@ -28,18 +28,18 @@ public:
         SetSuperType(super);
     }
 
-    explicit StringType(ArenaAllocator *allocator, ObjectType *super, TypeRelation *relation)
+    explicit StringType(ArenaAllocator *allocator, ObjectType *super, GlobalTypeContext *types)
         : ObjectType(allocator, "", compiler::Signatures::BUILTIN_STRING,
                      std::make_tuple(super->GetDeclNode(),
-                                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER, relation))
+                                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER, types))
     {
         SetSuperType(super);
     }
 
-    explicit StringType(ArenaAllocator *allocator, ObjectType *super, TypeRelation *relation, util::StringView value)
+    explicit StringType(ArenaAllocator *allocator, ObjectType *super, GlobalTypeContext *types, util::StringView value)
         : ObjectType(allocator, "", compiler::Signatures::BUILTIN_STRING,
                      std::make_tuple(super->GetDeclNode(),
-                                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER, relation)),
+                                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER, types)),
           value_(value)
     {
         SetSuperType(super);

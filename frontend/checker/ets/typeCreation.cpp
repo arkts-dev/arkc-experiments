@@ -32,49 +32,9 @@
 
 namespace ark::es2panda::checker {
 
-ByteType *Checker::CreateByteType(int8_t value)
-{
-    return Allocator()->New<ByteType>(value);
-}
-
-BooleanType *Checker::CreateBooleanType(bool value)
-{
-    return Allocator()->New<BooleanType>(value);
-}
-
-DoubleType *Checker::CreateDoubleType(double value)
-{
-    return Allocator()->New<DoubleType>(value);
-}
-
-FloatType *Checker::CreateFloatType(float value)
-{
-    return Allocator()->New<FloatType>(value);
-}
-
-IntType *Checker::CreateIntType(int32_t value)
-{
-    return Allocator()->New<IntType>(value);
-}
-
-LongType *Checker::CreateLongType(int64_t value)
-{
-    return Allocator()->New<LongType>(value);
-}
-
-ShortType *Checker::CreateShortType(int16_t value)
-{
-    return Allocator()->New<ShortType>(value);
-}
-
-CharType *Checker::CreateCharType(char16_t value)
-{
-    return Allocator()->New<CharType>(value);
-}
-
 BigIntType *Checker::CreateBigIntLiteralType(util::StringView value)
 {
-    return Allocator()->New<BigIntType>(Allocator(), GlobalBuiltinBigIntType(), Relation(), value);
+    return Allocator()->New<BigIntType>(Allocator(), GlobalBuiltinBigIntType(), &Types(), value);
 }
 
 StringType *Checker::CreateStringLiteralType(util::StringView value)
@@ -87,7 +47,7 @@ StringType *Checker::CreateStringLiteralType(util::StringView value)
     }
 
     // Key not found
-    StringType *newValue = Allocator()->New<StringType>(Allocator(), GlobalBuiltinStringType(), Relation(), value);
+    StringType *newValue = Allocator()->New<StringType>(Allocator(), GlobalBuiltinStringType(), &Types(), value);
     stringLiteralTypes_.emplace(std::move(valueString), newValue);
     return newValue;
 }
@@ -401,7 +361,7 @@ static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *de
     auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
     auto *stringObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
     SetGlobalTypeIfAbsent(checker, GlobalTypeId::STRING,
-                          allocator->New<StringType>(allocator, stringObj, checker->Relation()));
+                          allocator->New<StringType>(allocator, stringObj, &checker->Types()));
     return stringObj;
 }
 
@@ -546,20 +506,20 @@ ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlag
 
 ObjectType *Checker::CreateObjectType(
     ir::AstNode *declNode, ObjectFlags flags,
-    /* this parameter maintanis the behavior of the broken ast-cache logic, avoid it whenever possible */
-    std::optional<std::pair<ArenaAllocator *, TypeRelation *>> caches)
+    // Preserve allocation and declaration-storage selection for existing cached types.
+    std::optional<std::pair<ArenaAllocator *, GlobalTypeContext *>> storage)
 {
-    auto const allocator = caches.has_value() ? caches->first : Allocator();
-    auto const relation = caches.has_value() ? caches->second : Relation();
+    auto const allocator = storage.has_value() ? storage->first : Allocator();
+    auto *const types = storage.has_value() ? storage->second : &Types();
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
         EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
-            enumObject = allocator->New<NumericEnumType>(Allocator(), name, internalName, declNode, relation);
+            enumObject = allocator->New<NumericEnumType>(Allocator(), name, internalName, declNode, types);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            enumObject = allocator->New<StringEnumType>(Allocator(), name, internalName, declNode, relation);
+            enumObject = allocator->New<StringEnumType>(Allocator(), name, internalName, declNode, types);
         }
 
         ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
@@ -571,12 +531,12 @@ ObjectType *Checker::CreateObjectType(
 
     ObjectType *objectType = nullptr;
     if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType = allocator->New<ResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, relation));
+        objectType = allocator->New<ResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, types));
         return objectType;
     }
 
     objectType =
-        allocator->New<ObjectType>(Allocator(), name, internalName, std::make_tuple(declNode, flags, relation));
+        allocator->New<ObjectType>(Allocator(), name, internalName, std::make_tuple(declNode, flags, types));
 
     return objectType;
 }

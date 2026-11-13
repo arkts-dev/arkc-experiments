@@ -28,11 +28,11 @@ public:
         SetSuperType(super);
     }
 
-    explicit BigIntType(ArenaAllocator *allocator, ObjectType *super, TypeRelation *relation, util::StringView value)
+    explicit BigIntType(ArenaAllocator *allocator, ObjectType *super, GlobalTypeContext *types, util::StringView value)
         : ObjectType(allocator, "", compiler::Signatures::BUILTIN_BIGINT,
                      std::make_tuple(nullptr,
                                      ObjectFlags::CLASS | ObjectFlags::BUILTIN_BIGINT | ObjectFlags::RESOLVED_SUPER,
-                                     relation)),
+                                     types)),
           value_(value)
     {
         SetSuperType(super);

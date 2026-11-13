@@ -349,7 +349,7 @@ TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
     auto *checker = Checker();
     auto *array = Allocator()->New<checker::ResizableArrayType>(
         Allocator(), "", std::make_tuple(nullptr, checker::ObjectFlags::CLASS | checker::ObjectFlags::BUILTIN_ARRAY,
-                                        checker->Relation()));
+                                        &checker->Types()));
     auto *firstElement = checker->GlobalIntBuiltinType();
     auto *secondElement = checker->GlobalDoubleBuiltinType();
     array->SetTypeArguments(ArenaVector<checker::Type *>({firstElement}, Allocator()->Adapter()));

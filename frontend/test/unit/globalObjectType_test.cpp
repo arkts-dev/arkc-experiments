@@ -257,19 +257,15 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
     EXPECT_TRUE(field->TsType()->IsIntType());
 }
 
-TEST_F(GlobalObjectTypeTest, LazyObjectQueryOutlivesCreatingOperation)
+TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
 {
     InitializeChecker("_.ets", "class A { value: int = 1; }\n");
     auto *source = FindClassType(Checker()->Binder(), "A")->AsObjectType();
     checker::GlobalTypeContext types(Allocator());
     util::DiagnosticEngine diagnostics;
-    checker::ObjectType *representation = nullptr;
-    {
-        checker::Checker producer(types, diagnostics);
-        representation = Allocator()->New<checker::ObjectType>(
-            Allocator(), source->Name(), source->AssemblerName(),
-            std::make_tuple(source->GetDeclNode(), source->GetObjectFlags(), producer.Relation()));
-    }
+    auto *representation = Allocator()->New<checker::ObjectType>(
+        Allocator(), source->Name(), source->AssemblerName(),
+        std::make_tuple(source->GetDeclNode(), source->GetObjectFlags(), &types));
     checker::Checker consumer(types, diagnostics);
     consumer.Initialize(Checker()->Binder());
     ASSERT_FALSE(representation->IsPropertiesInstantiated());

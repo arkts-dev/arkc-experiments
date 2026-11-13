@@ -138,6 +138,11 @@ public:
         return root_.relation_;
     }
 
+    GlobalTypeContext &Types() noexcept
+    {
+        return types_;
+    }
+
     void InitGlobalTypes()
     {
         types_.ResetGlobalTypes();
@@ -452,14 +457,6 @@ public:
     Type *GetConstantBuiltinType(Type *type);
 
     // Type creation
-    ByteType *CreateByteType(int8_t value);
-    BooleanType *CreateBooleanType(bool value);
-    DoubleType *CreateDoubleType(double value);
-    FloatType *CreateFloatType(float value);
-    IntType *CreateIntType(int32_t value);
-    LongType *CreateLongType(int64_t value);
-    ShortType *CreateShortType(int16_t value);
-    CharType *CreateCharType(char16_t value);
     BigIntType *CreateBigIntLiteralType(util::StringView value);
     StringType *CreateStringLiteralType(util::StringView value);
     ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
@@ -494,8 +491,8 @@ public:
 
     ObjectType *CreateObjectType(
         ir::AstNode *declNode, ObjectFlags flags,
-        /* this parameter maintanis the behavior of the broken ast-cache logic, avoid it whenever possible */
-        std::optional<std::pair<ArenaAllocator *, TypeRelation *>> caches = std::nullopt);
+        // Preserve allocation and declaration-storage selection for existing cached types.
+        std::optional<std::pair<ArenaAllocator *, GlobalTypeContext *>> storage = std::nullopt);
     ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
     std::tuple<util::StringView, SignatureInfo *> CreateBuiltinArraySignatureInfo(const ArrayType *arrayType,
                                                                                   size_t dim);

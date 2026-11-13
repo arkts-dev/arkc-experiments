@@ -95,8 +95,8 @@ protected:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
     explicit EnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                      ir::AstNode *declNode, TypeRelation *relation, ObjectFlags const flag)
-        : ObjectType(allocator, name, internalName, std::make_tuple(declNode, ObjectFlags::CLASS | flag, relation)),
+                      ir::AstNode *declNode, GlobalTypeContext *types, ObjectFlags const flag)
+        : ObjectType(allocator, name, internalName, std::make_tuple(declNode, ObjectFlags::CLASS | flag, types)),
           memberNameToOrdinal_(allocator->Adapter())
     {
         InitElementsShortcuts(declNode->AsClassDefinition());
@@ -115,8 +115,8 @@ private:
 class NumericEnumType final : public EnumType {
 public:
     explicit NumericEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                             ir::AstNode *declNode, TypeRelation *relation)
-        : EnumType(allocator, name, internalName, declNode, relation, ObjectFlags::NUMERIC_ENUM_OBJECT)
+                             ir::AstNode *declNode, GlobalTypeContext *types)
+        : EnumType(allocator, name, internalName, declNode, types, ObjectFlags::NUMERIC_ENUM_OBJECT)
     {
         AddTypeFlag(checker::TypeFlag::NUMERIC_ENUM);
     }
@@ -139,8 +139,8 @@ public:
 class StringEnumType final : public EnumType {
 public:
     explicit StringEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                            ir::AstNode *declNode, TypeRelation *relation)
-        : EnumType(allocator, name, internalName, declNode, relation, ObjectFlags::STRING_ENUM_OBJECT)
+                            ir::AstNode *declNode, GlobalTypeContext *types)
+        : EnumType(allocator, name, internalName, declNode, types, ObjectFlags::STRING_ENUM_OBJECT)
     {
         AddTypeFlag(checker::TypeFlag::STRING_ENUM);
     }

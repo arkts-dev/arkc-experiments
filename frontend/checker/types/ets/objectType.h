@@ -46,8 +46,9 @@ public:
     {
     }
 
+    // Bind storage directly; no active relation operation is needed to construct a type.
     explicit ObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                        std::tuple<ir::AstNode *, ObjectFlags, TypeRelation *> info)
+                        std::tuple<ir::AstNode *, ObjectFlags, GlobalTypeContext *> info)
         : ObjectType(allocator, name, internalName, info,
                      std::make_index_sequence<static_cast<size_t>(PropertyType::COUNT)> {})
     {
@@ -436,7 +437,7 @@ protected:
 private:
     template <size_t... IS>
     explicit ObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
-                        std::tuple<ir::AstNode *, ObjectFlags, TypeRelation *> info,
+                        std::tuple<ir::AstNode *, ObjectFlags, GlobalTypeContext *> info,
                         [[maybe_unused]] std::index_sequence<IS...> s)
         : Type(TypeFlag::OBJECT),
           allocator_(allocator),
@@ -449,16 +450,14 @@ private:
           flags_(std::get<ObjectFlags>(info)),
           typeArguments_(allocator->Adapter()),
           transitiveSupertypes_(nullptr),
-          types_(TypeContextForRelation(std::get<TypeRelation *>(info))),
+          types_(std::get<GlobalTypeContext *>(info)),
           constructSignatures_(allocator->Adapter()),
           properties_ {}  // NOLINT(modernize-use-default-member-init)
     {
     }
 
     friend class DeclarationTypeContext;
-    static GlobalTypeContext *TypeContextForRelation(TypeRelation *relation);
     Checker *DeclarationChecker(Checker *request) const;
-    void SetTypeContext(TypeRelation *relation);
 
 
     /* Properties and construct signatures are instantiated lazily. */

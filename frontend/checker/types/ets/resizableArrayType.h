@@ -34,7 +34,7 @@ public:
     }
 
     explicit ResizableArrayType(ArenaAllocator *allocator, util::StringView name,
-                                   std::tuple<ir::AstNode *, ObjectFlags, TypeRelation *> info)
+                                   std::tuple<ir::AstNode *, ObjectFlags, GlobalTypeContext *> info)
         : ObjectType(allocator, name, compiler::Signatures::BUILTIN_ARRAY, info)
     {
         if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
