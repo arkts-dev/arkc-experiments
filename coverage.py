@@ -105,7 +105,7 @@ def gate(root):
     inputs = json.loads((root / "build/ci/source-input.json").read_text())
     if inputs["dirty"].strip() or inputs["source_ids"] != source_ids(root):
         raise RuntimeError("CI source inputs differ from the committed collection sources.")
-    if pathlib.Path(inputs["build"]).resolve() != root / "build/cov":
+    if pathlib.Path(inputs["build"]).resolve() != root / "build/default":
         raise RuntimeError("CI did not validate the canonical collection build.")
     result = json.loads((root / "build/arkui3-ci/results.json").read_text())
     if result.get("ark_unchanged") is not True or not result.get("results"):
@@ -113,7 +113,7 @@ def gate(root):
     if any(row["status"] != "passed" for row in result["results"]):
         raise RuntimeError("ArkUI3 has failed checks.")
     finished = datetime.datetime.fromisoformat(result["finished"]).timestamp()
-    if any(p.stat().st_mtime > finished for p in artifact_paths(root / "build/cov")):
+    if any(p.stat().st_mtime > finished for p in artifact_paths(root / "build/default")):
         raise RuntimeError("Build artifacts were modified after the CI application check.")
     # A green summary is not permission to run concurrently with another main CI.
     processes = checked(["ps", "-eo", "pid=,args="], root).splitlines()
@@ -501,7 +501,7 @@ def main():
     parser.add_argument("--ci-build", type=pathlib.Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = args.repo.resolve()
-    build = root / "build/cov"
+    build = root / "build/default"
     out = (args.out if args.out.is_absolute() else root / args.out).resolve()
     if args.jobs < 1:
         parser.error("--jobs must be positive")

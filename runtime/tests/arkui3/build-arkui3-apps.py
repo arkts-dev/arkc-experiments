@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile every ArkUI3 workspace target and runnable demo using the existing coverage frontend."""
+"""Compile every ArkUI3 workspace target and runnable demo using the existing frontend build."""
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, signal, subprocess, sys, time, zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[3]
 REPO=pathlib.Path(__file__).resolve().parent/'source'

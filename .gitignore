@@ -8,3 +8,5 @@ __pycache__/
 /runtime/tests/arkui3/source/.apmrc
 /runtime/tests/arkui3/source/arkts.lock
 /frontend/test/tsconfig/test-class-from/main.abc
+/compile_commands.json
+/.cache/

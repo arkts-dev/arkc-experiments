@@ -186,7 +186,7 @@ def main():
     desired='cache: '+str(BASE/'arkts-cache')+'\nregistry: https://nexus.cn.bz-openlab.ru:10443/repository/arkts-npm/\n'
     if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')
     rc.write_text(desired)
-    build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'cov'))).resolve()
+    build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
     manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit}
     (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')

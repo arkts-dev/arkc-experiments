@@ -6,16 +6,16 @@ The dynamic-runtime repository root, dynamic `es2panda`, ArkGuard, old repositor
 
 Four shared libpandabase headers required outside the original static_core subtree are now local under `runtime/libarkbase/compat/`; the three wrapper includes were redirected there without changing their definitions.
 
-## Build with mandatory coverage
+## Default FastVerify build
 
-Host prerequisites: plain `clang-format` on PATH, Linux x86-64, Clang/LLVM 18 (including profiling runtime, llvm-profdata-18 and llvm-cov-18), CMake, Ninja, ccache, Git, Ruby, Python 3/venv/pip, and native development libraries checked by CMake. ArkUI3 additionally needs Node/npm and its graphics/runtime dependencies.
+Host prerequisites: plain `clang-format` on PATH, Linux x86-64, Clang/LLVM 18, CMake, Ninja, ccache, Git, Ruby, Python 3/venv/pip, and native development libraries checked by CMake. ArkUI3 additionally needs Node/npm and its graphics/runtime dependencies.
 
 ```bash
 ./setup.sh
 ./build.sh
 ```
 
-`build.sh` configures a fresh `build/cov` with the same 28 CMake options as the original coverage build, after source-path substitution. `build-options.json` records those arguments with `${REPO}` placeholders for the checkout path. FastVerify, assertions, debug information, LLVM source coverage, native JIT/AOT, bytecode optimization, tests and benchmarks are enabled. The separate LLVM backend and JS interop/hybrid features remain off. Assembly is not source-instrumented.
+`build.sh` configures `build/default` as FastVerify without coverage instrumentation and exports compile commands. `build-options.json` records those arguments with `${REPO}` placeholders for the checkout path. Assertions, debug information, native JIT/AOT, bytecode optimization, tests and benchmarks are enabled. The separate LLVM backend and JS interop/hybrid features remain off.
 
 `runtime/third_party/` is an ignored dependency cache. Its manifest pins all 17 source dependencies to the revisions used for extraction; see `DEPENDENCIES.json`. A checkout without the cache uses the bootstrap to fetch and patch these dependencies. Node is no longer downloaded by default by the runtime bootstrap.
 
@@ -26,7 +26,7 @@ Host prerequisites: plain `clang-format` on PATH, Linux x86-64, Clang/LLVM 18 (i
 ./ci.sh --clean
 ```
 
-This builds with LLVM coverage instrumentation, runs the full retained test matrix and additional plugin/linker/probe checks, then builds and executes the retained ArkUI3 workload. CI discards profile data; collection is a separate, explicit run. Exit status is nonzero if any required step fails. Results and exit codes are under `build/ci/`. The `--clean` option removes only this repository’s `build/cov` before the run; dependency and SDK caches remain reusable. `./ci.sh` also supports incremental verification. Coverage export is separate from CI. Setup uses the host command `clang-format`, with no version-specific formatter installation or alias. It also installs checksum-pinned LCOV 1.16 tools into `.venv/bin` for the runtime coverage-listener integration test.
+This builds without coverage instrumentation, runs the full retained test matrix and additional plugin/linker/probe checks, then builds and executes the retained ArkUI3 workload. Exit status is nonzero if any required step fails. Results and exit codes are under `build/ci/`. The `--clean` option removes only this repository’s `build/default` before the run; dependency and SDK caches remain reusable. `./ci.sh` also supports incremental verification. Coverage collection requires an explicit separate build. Setup uses the host command `clang-format`, with no version-specific formatter installation or alias. It also installs checksum-pinned LCOV 1.16 tools into `.venv/bin` for the runtime coverage-listener integration test.
 
 ## Test commands
 
@@ -53,13 +53,13 @@ Use `--work-dir-runner` to isolate a runner invocation. The runner appends the s
 
 `full` runs the native `tests` target, ETS astchecker/parser/warnings, srcdumper, compiler checker, and all of `ets-runtime`, `ets-func-tests`, `unit-tests`, and `ets-cts-7.0` in interpreter, JIT and AOT modes. The smaller runtime/functional/common suites force JIT; CTS uses the upstream JIT hotness threshold. It prepares the AOT standard library. Native/runner failures remain failures; they are not masked by changing tests or skip lists.
 
-The full CTS profile runs about 31,673 cases in each of three configurations. Use `./test.sh cts` for interpreter-only CTS, or the brief profiles above for the frontend edit loop. The full profile retains all three CTS configurations.
+The full CTS profile runs about 31,673 cases in each of three configurations. CTS uses es2panda/BCO optimization level 0 by default in all three workflows. Use `./test.sh cts` for interpreter-only CTS, or the brief profiles above for the frontend edit loop. The full profile retains all three CTS configurations.
 
-Logs and command exit codes are under `build/cov/test-logs/`; runner reports are under `build/cov/urunner-work/<suite>/report/`. Modes run sequentially because generation/report directories are shared by suite. Archive reports before another mode when preserving per-test details. Excluded cases are not run; known-failure cases are run but do not count as new failures. Inspect those counts even when the runner exits zero.
+Logs and command exit codes are under `build/default/test-logs/`; runner reports are under `build/default/urunner-work/<suite>/report/`. Modes run sequentially because generation/report directories are shared by suite. Archive reports before another mode when preserving per-test details. Excluded cases are not run; known-failure cases are run but do not count as new failures. Inspect those counts even when the runner exits zero.
 
 ## Frontend cleanup batches
 
-Group related removals with their parser/binder consumers, API retirements, build wiring, and includes. Finish that dependency cleanup before regenerating or rebuilding. Remove deleted-header references immediately and periodically sweep touched files with compiler-backed unused-include diagnostics using `build/cov/compile_commands.json`. Keep necessary direct includes explicit.
+Group related removals with their parser/binder consumers, API retirements, build wiring, and includes. Finish that dependency cleanup before regenerating or rebuilding. Remove deleted-header references immediately and periodically sweep touched files with compiler-backed unused-include diagnostics using `build/default/compile_commands.json`. Keep necessary direct includes explicit.
 
 Finish configuration and all object/library builds before starting suites or apps. Never rebuild or reconfigure concurrently with their execution: relinking a loaded shared library can produce loader errors and invalidate results. Independent test suites may run concurrently.
 
@@ -67,13 +67,12 @@ After the initial configured build, use this incremental check sequence once per
 
 ```bash
 export PATH="$PWD/.venv/bin:$PATH"
-export LLVM_PROFILE_FILE=/dev/null ARKC_COLLECT_PROFILES=0
-cmake --build build/cov --parallel "${ARKC_JOBS:-24}" -- -k0
+cmake --build build/default --parallel "${ARKC_JOBS:-24}" -- -k0
 ./test.sh names
 ./test.sh astchecker
 ./test.sh runtime
 ./test.sh func
-ninja -C build/cov -j"${ARKC_JOBS:-24}" es2panda-api-abi-test \
+ninja -C build/default -j"${ARKC_JOBS:-24}" es2panda-api-abi-test \
   es2panda-runtime-boundary-test \
   ets_test_suite_coroutines_launch_yield_stackful_default_workers_one-ets-int \
   ets_test_suite_coroutines_launch_yield_stackless_default_workers_auto-ets-int
@@ -91,7 +90,7 @@ Frontend dead-code cleanup does not run JIT or AOT tests, including final valida
 
 `./test.sh names` rejects AS/JS-prefixed implementation identifiers, dynamic/gradual/gradula remnants, retired `any.*` instruction helpers, obsolete TS type mappings/flags, and removed allocator/phase aliases in frontend C++ source and headers. It also rejects a restored `frontend/linter` directory. Native shared-library filename macros remain supported for compiler plugins. When the build is configured it also checks generated frontend C++ files, including keyword classes and signature metadata. The Ninja equivalent is `es2panda-legacy-names-test`. Comments, strings/test fixtures, and ordinary AST/async/ASCII/assignment/JSON/sanitizer vocabulary and arithmetic-shift opcodes are skipped. The retired `Language` enum and its per-node/import state are absent. Supported API slots and published AST tag numbers retain their positions. The `brief` profile runs this audit first; its plugin step uses the explicitly interpreter-only `es2panda-brief-plugin-int` target.
 
-The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prerequisite compile commands, recorded header dependencies, and ELF shared-library dependencies. It fails if frontend sources, headers, or libraries enter `libarkruntime.so`; its JSON report is `build/cov/tools/es2panda/test/abi/runtime-boundary.json`. This is a dependency audit and executes no language tests.
+The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prerequisite compile commands, recorded header dependencies, and ELF shared-library dependencies. It fails if frontend sources, headers, or libraries enter `libarkruntime.so`; its JSON report is `build/default/tools/es2panda/test/abi/runtime-boundary.json`. This is a dependency audit and executes no language tests.
 
 ## ArkUI3 integration
 
@@ -101,11 +100,11 @@ The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prere
 ./apps.sh --package arktsx.chat --tests --native
 ```
 
-The apps are built against this repository’s coverage compiler/public API, linker, runtime and stdlib. The matching checksum-pinned SDK 0.4.13 supplies Koala plugins/bindings and native assets; it is not rebuilt from source. The retained app snapshot includes the source compatibility changes and excludes unrelated server/presentation workspace members. SDK archives, package caches, generated bindings and outputs stay ignored. `build/arkui3-apps/results.json` records compile, native-packaging and host-test results separately. GUI interaction and external model/service availability are separate validation steps.
+The apps are built against this repository’s compiler/public API, linker, runtime and stdlib. The matching checksum-pinned SDK 0.4.13 supplies Koala plugins/bindings and native assets; it is not rebuilt from source. The retained app snapshot includes the source compatibility changes and excludes unrelated server/presentation workspace members. SDK archives, package caches, generated bindings and outputs stay ignored. `build/arkui3-apps/results.json` records compile, native-packaging and host-test results separately. GUI interaction and external model/service availability are separate validation steps.
 
 ## Coverage reports
 
-CI and ordinary test/app runs discard LLVM profiles. Use the controlled collector after a completely green `./ci.sh`:
+The default FastVerify build has no coverage instrumentation. Coverage collection requires a separately configured instrumented build. For an instrumented build, run:
 
 ```bash
 ./coverage.sh plan

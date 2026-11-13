@@ -1,23 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-BUILD=${ARKC_BUILD:-"$ROOT/build/cov"}
+BUILD=${ARKC_BUILD:-"$ROOT/build/default"}
 export PATH="$ROOT/.venv/bin:$PATH"
-export CCACHE_DIR="${CCACHE_DIR:-$ROOT/build/ccache}"
-if [[ ${ARKC_COLLECT_PROFILES:-0} == 1 ]]; then
-  mkdir -p "$BUILD/profiles/build"
-  export LLVM_PROFILE_FILE="$BUILD/profiles/build/%m-%p.profraw"
-else
-  export LLVM_PROFILE_FILE=/dev/null
-fi
+export CCACHE_DIR="${CCACHE_DIR:-$BUILD/ccache}"
 export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-Ark dependency bootstrap}"
 export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-build@localhost}"
 cmake -S "$ROOT/runtime" -B "$BUILD" -G Ninja \
   "-DCMAKE_BUILD_TYPE=FastVerify" \
-  "-DCMAKE_TOOLCHAIN_FILE=$ROOT/runtime/cmake/toolchain/coverage/common_coverage.cmake" \
+  "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON" \
+  "-DCMAKE_TOOLCHAIN_FILE=$ROOT/runtime/cmake/toolchain/host_clang_default.cmake" \
   "-DCMAKE_C_COMPILER_NAME=clang" \
   "-DCMAKE_CXX_COMPILER_NAME=clang++" \
-  "-DUSE_LLVM_COV_TOOLS=ON" \
+  "-DUSE_LLVM_COV_TOOLS=OFF" \
   "-DUSE_GCOV_TOOLS=OFF" \
   "-DUNIT_TESTS_COVERAGE=OFF" \
   "-DENABLE_UNIT_TESTS_FULL_COVERAGE=OFF" \

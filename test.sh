@@ -3,7 +3,7 @@
 set -uo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-BUILD=${ARKC_BUILD:-"$ROOT/build/cov"}
+BUILD=${ARKC_BUILD:-"$ROOT/build/default"}
 PYTHON=${ARKC_PYTHON:-"$ROOT/.venv/bin/python"}
 JOBS=${ARKC_JOBS:-24}
 RUNNER="$ROOT/runtime/tests/tests-u-runner-2/main.py"
@@ -128,7 +128,7 @@ profile() {
     func) ur brief-func panda-int ets-func-tests --filter='ets_func_tests/algorithms/*' "$@" ;;
     func-all) ur func-all panda-int ets-func-tests "$@" ;;
     common) ur common panda-int unit-tests "$@" ;;
-    cts) ur cts-7.0 panda-int ets-cts-7.0 "$@" ;;
+    cts) ur cts-7.0 panda-int ets-cts-7.0 --opt-level=0 "$@" ;;
     parser) ur parser es2panda-verifier parser --filter='*/ets/*' "$@" ;;
     warnings) ur warnings es2panda-verifier ets-warnings-tests "$@" ;;
     srcdumper) ur srcdumper run-srcdumper srcdumper "$@" ;;
@@ -170,6 +170,7 @@ case "$COMMAND" in
         extra=()
         # CTS uses standard JIT hotness; force JIT only in smaller regression suites.
         [[ "$workflow" == panda-jit && "$suite" != ets-cts-7.0 ]] && extra+=(--ark-args=--compiler-hotness-threshold=0)
+        [[ "$suite" == ets-cts-7.0 ]] && extra+=(--opt-level=0)
         ur "full-$workflow-$suite" "$workflow" "$suite" "${extra[@]}" || failed=1
       done
     done

@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$ROOT"
-BUILD=$(realpath -m -- "${ARKC_BUILD:-$ROOT/build/cov}")
+BUILD=$(realpath -m -- "${ARKC_BUILD:-$ROOT/build/default}")
 FRONTEND=0
 CLEAN=0
 for argument in "$@"; do
@@ -15,7 +15,7 @@ for argument in "$@"; do
   esac
 done
 if (( CLEAN )); then
-  [[ "$BUILD" == "$ROOT/build/cov" && ! -L "$BUILD" ]] || { echo "Clean is restricted to build/cov" >&2; exit 2; }
+  [[ "$BUILD" == "$ROOT/build/default" && ! -L "$BUILD" ]] || { echo "Clean is restricted to build/default" >&2; exit 2; }
   rm -rf -- "$BUILD"
 fi
 [[ -x "$ROOT/.venv/bin/python" ]] || { echo "Run ./setup.sh first" >&2; exit 2; }

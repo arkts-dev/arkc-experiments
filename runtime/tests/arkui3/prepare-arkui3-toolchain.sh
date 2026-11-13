@@ -2,7 +2,7 @@
 # Expose the coverage build in Panda SDK layout; install nothing.
 set -euo pipefail
 ARKC_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
-python3 - "$ARKC_ROOT" "${ARKC_BUILD:-$ARKC_ROOT/build/cov}" <<'PY'
+python3 - "$ARKC_ROOT" "${ARKC_BUILD:-$ARKC_ROOT/build/default}" <<'PY'
 import json, pathlib, shlex, subprocess, sys
 root, build = (pathlib.Path(p).resolve() for p in sys.argv[1:])
 view = root / "build/arkui3-toolchain"
@@ -25,7 +25,7 @@ for rel, target in links.items():
 revisions = json.loads((root / "SOURCE.json").read_text())
 (view / "package.json").write_text(json.dumps({"name": "@panda/sdk", "version": "0.0.0-local-coverage", "private": True}, indent=2) + "\n")
 (view / "provenance.json").write_text(json.dumps({"build": str(build), "revisions": revisions}, indent=2) + "\n")
-profiles = root / "build/cov/profiles/arkui3-workload"
+profiles = root / "build/default/profiles/arkui3-workload"
 profiles.mkdir(parents=True, exist_ok=True)
 env = {"PANDA_SDK_PATH": str(view), "ARK_PATH": str(build / "bin/ark"),
        "ARKLINK_PATH": str(build / "bin/ark_link"),
