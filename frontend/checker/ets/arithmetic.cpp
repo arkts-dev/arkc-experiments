@@ -24,7 +24,9 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "arithmetic.h"
 
+#include <algorithm>
 #include <optional>
+#include <string>
 
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
@@ -1103,7 +1105,9 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expr
             break;
         }
         case BinaryExpressionValidity::RHS_ERR: {
-            LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {rightType}, right->Start());
+            std::string rightTypeName = rightType->ToString();
+        rightTypeName.erase(std::remove(rightTypeName.begin(), rightTypeName.end(), '\0'), rightTypeName.end());
+        LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {rightTypeName}, right->Start());
             break;
         }
         default:
@@ -1461,6 +1465,7 @@ static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(Checker *c
         case lexer::TokenType::PUNCTUATOR_LESS_THAN:
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
         case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            return {checker->GlobalBooleanBuiltinType(), checker->GlobalBigIntType()};
         case lexer::TokenType::PUNCTUATOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:

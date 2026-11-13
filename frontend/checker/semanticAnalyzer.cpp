@@ -36,6 +36,7 @@
 #include "util/helpers.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "parser/program/program.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
@@ -135,6 +136,17 @@
 #include "ir/ets/destructuring.h"
 
 namespace ark::es2panda::checker {
+
+static std::string DiagnosticSourceSpelling(const ir::AstNode *node)
+{
+    const auto start = node->Start();
+    const auto end = node->End();
+    const auto *program = start.Program();
+    if (program == nullptr || start.index >= end.index || end.index > program->SourceCode().size()) {
+        return {};
+    }
+    return std::string(program->SourceCode().substr(start.index, end.index - start.index));
+}
 
 // Node dispatch borrows the analyzer's state for one visit. Its overloads and
 // AST-friend access are implementation details, not part of SemanticAnalyzer's API.
@@ -6275,7 +6287,8 @@ static bool CheckTSAsExpressionInvalidCast(ir::TSAsExpression *expr, checker::Ty
 
     if (!ValueFitsTargetType(expr)) {
         checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
-                          {expr->Expr()->AsNumberLiteral()->ToString(), targetType},
+                          {expr->Expr()->AsNumberLiteral()->ToString(),
+                           DiagnosticSourceSpelling(expr->TypeAnnotation())},
                           expr->Expr()->Start());
         expr->SetTsType(targetType);
         return false;
@@ -6350,7 +6363,7 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
 
     if (castExpr->IsArrayExpression() && targetType->IsObjectType() && targetType->AsObjectType()->IsInterface() &&
         GetPreferredTypeFromArraySupertypes(checker, targetType) == nullptr) {
-        checker->LogError(diagnostic::NOT_A_SUPERINTERFACE_OF_ARRAY, {sourceType, targetType, targetType},
+        checker->LogError(diagnostic::NOT_A_SUPERINTERFACE_OF_ARRAY, {DiagnosticSourceSpelling(castExpr), targetType, targetType},
                           expr->Start());
         return expr->SetTsType(targetType);
     }

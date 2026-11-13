@@ -2409,8 +2409,12 @@ void CodeGen::CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VRe
 void CodeGen::CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs,
                                          const util::StringView signature)
 {
-    LoadAccumulator(node, lhs);
-    CallExact(node, signature, lhs, rhs);
+    RegScope rs(this);
+    const VReg argStart = AllocReg();
+    const VReg argEnd = AllocReg();
+    Ra().Emit<MovObj>(node, argStart, lhs);
+    Ra().Emit<MovObj>(node, argEnd, rhs);
+    Rra().Emit<CallRange>(node, argStart, 2, AssemblerSignatureReference(signature), argStart);
     SetAccumulatorType(Checker()->GlobalBooleanType());
 }
 

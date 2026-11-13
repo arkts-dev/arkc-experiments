@@ -14,4 +14,4 @@
  */
 let a = -128.5 as byte
 
-/* @@? 15:9 Error Semantic error ESE1050320: -128.5 won't fit in a Byte */
+/* @@? 15:9 Error Semantic error ESE1050320: -128.5 won't fit in a byte */
