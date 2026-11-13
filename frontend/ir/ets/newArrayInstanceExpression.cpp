@@ -13,15 +13,11 @@
  * limitations under the License.
  */
 
-#include "checker/typeResolver.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "newArrayInstanceExpression.h"
-
-#include "checker/checker.h"
-#include "checker/ets/typeRelationContext.h"
 
 namespace ark::es2panda::ir {
 void NewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb)
@@ -117,25 +113,4 @@ void NewArrayInstanceExpression::CleanCheckInformation()
     }
 }
 
-void NewArrayInstanceExpression::SetPreferredTypeBasedOnFuncParam(checker::Checker *checker, checker::Type *param,
-                                                                  checker::TypeRelationFlag flags)
-{
-    // NOTE (mmartin): This needs a complete solution
-    if (PreferredType() != nullptr) {
-        return;
-    }
-
-    if (!param->IsArrayType()) {
-        return;
-    }
-
-    auto *elementType = param->AsArrayType()->ElementType();
-
-    auto assignCtx = checker::AssignmentContext(
-        checker->Relation(), typeReference_, checker::TypeResolver(checker).Resolve(typeReference_), elementType,
-        typeReference_->Start(), std::nullopt, flags);
-    if (assignCtx.IsAssignable()) {
-        SetPreferredType(param);
-    }
-}
 }  // namespace ark::es2panda::ir

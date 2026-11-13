@@ -25,10 +25,6 @@
 #include "arrayExpression.h"
 #include <cstddef>
 
-#include "checker/checker.h"
-#include "checker/ets/typeRelationContext.h"
-#include "checker/types/ets/tupleType.h"
-
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
                                  ArenaAllocator *const allocator)
@@ -163,120 +159,6 @@ void ArrayExpression::CleanCheckInformation()
         element->CleanCheckInformation();
         SetPreferredType(nullptr);
         element->SetTsType(nullptr);
-    }
-}
-
-bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::Checker *const checker,
-                                                            ArrayExpression *const nestedArrayExpr,
-                                                            const std::size_t idx) const
-{
-    auto doesArrayExprFitInTuple = [&checker, &nestedArrayExpr](const checker::Type *const possibleTupleType) {
-        return !possibleTupleType->IsTupleType() ||
-               checker->IsArrayExprSizeValidForTuple(nestedArrayExpr, possibleTupleType->AsTupleType());
-    };
-
-    if (PreferredType()->IsTupleType()) {
-        if (idx >= PreferredType()->AsTupleType()->GetTupleSize()) {
-            return false;
-        }
-        auto *const typeInTupleAtIdx = PreferredType()->AsTupleType()->GetTypeAtIndex(idx);
-        nestedArrayExpr->SetPreferredType(typeInTupleAtIdx);
-
-        return doesArrayExprFitInTuple(typeInTupleAtIdx);
-    }
-
-    if (PreferredType()->IsArrayType()) {
-        auto *const arrayElementType = PreferredType()->AsArrayType()->ElementType();
-        nestedArrayExpr->SetPreferredType(arrayElementType);
-
-        return doesArrayExprFitInTuple(arrayElementType);
-    }
-
-    if (PreferredType()->IsResizableArrayType()) {
-        auto *const arrayElementType = PreferredType()->AsObjectType()->TypeArguments()[0];
-        if (!doesArrayExprFitInTuple(arrayElementType)) {
-            return false;
-        }
-        nestedArrayExpr->SetPreferredType(arrayElementType);
-        return true;
-    }
-
-    if (nestedArrayExpr->PreferredType() == nullptr) {
-        nestedArrayExpr->SetPreferredType(PreferredType());
-    }
-
-    return true;
-}
-
-static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)
-{
-    ES2PANDA_ASSERT(type);
-    if (type->IsArrayType() || type->IsTupleType() || type->IsResizableArrayType()) {
-        return std::make_optional(type);
-    }
-
-    return std::nullopt;
-}
-
-void ArrayExpression::SetPreferredTypeOnFuncParam(checker::Checker *checker, checker::Type *param,
-                                                  checker::TypeRelationFlag flags)
-{
-    auto possiblePreferredType = ExtractPossiblePreferredType(param);
-    if (!possiblePreferredType.has_value()) {
-        return;
-    }
-
-    param = possiblePreferredType.value();
-    if (param->IsTupleType()) {
-        SetPreferredType(param);
-        return;
-    }
-
-    checker::Type *targetType = nullptr;
-    if (param->IsArrayType()) {
-        targetType = param->AsArrayType()->ElementType();
-    } else {
-        targetType = param->AsResizableArrayType()->ElementType();
-    }
-
-    bool isAssignable = true;
-
-    for (auto *const elem : elements_) {
-        if (!elem->IsSpreadElement()) {
-            elem->SetPreferredType(targetType);
-        }
-        checker::Type *elemType = checker->Analyzer().CheckNode(elem);
-        if (elem->IsSpreadElement()) {
-            elemType = checker->GetElementTypeOfSpreadType(elemType);
-        }
-        checker::AssignmentContext assignCtx(checker->Relation(), elem, elemType, targetType, elem->Start(),
-                                             std::nullopt, flags);
-        isAssignable &= assignCtx.IsAssignable();
-    }
-
-    if (isAssignable) {
-        SetPreferredType(param);
-    } else {
-        for (auto *const elem : elements_) {
-            elem->CleanCheckInformation();
-        }
-    }
-}
-
-void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::Checker *checker, checker::Type *param,
-                                                       checker::TypeRelationFlag flags)
-{
-    // NOTE (mmartin): This needs a complete solution
-    if (PreferredType() != nullptr) {
-        return;
-    }
-
-    if (param->IsUnionType()) {
-        for (checker::Type *typeOfUnion : param->AsUnionType()->ConstituentTypes()) {
-            SetPreferredTypeOnFuncParam(checker, typeOfUnion, flags);
-        }
-    } else {
-        SetPreferredTypeOnFuncParam(checker, param, flags);
     }
 }
 

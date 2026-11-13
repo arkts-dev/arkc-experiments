@@ -13,16 +13,12 @@
  * limitations under the License.
  */
 
-#include "checker/typeResolver.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "newMultiDimArrayInstanceExpression.h"
-#include "checker/checker.h"
-
-#include "checker/ets/typeRelationContext.h"
 
 namespace ark::es2panda::ir {
 void NewMultiDimArrayInstanceExpression::TransformChildren(const NodeTransformer &cb)
@@ -107,30 +103,4 @@ NewMultiDimArrayInstanceExpression *NewMultiDimArrayInstanceExpression::Clone(Ar
     return clone;
 }
 
-void NewMultiDimArrayInstanceExpression::SetPreferredTypeBasedOnFuncParam(checker::Checker *checker,
-                                                                          checker::Type *param,
-                                                                          checker::TypeRelationFlag flags)
-{
-    // NOTE (mmartin): This needs a complete solution
-    if (PreferredType() != nullptr) {
-        return;
-    }
-    if (!param->IsArrayType()) {
-        return;
-    }
-    checker::Type *elementType = param->AsArrayType();
-
-    for (size_t i = 0; i < dimensions_.size(); i++) {
-        if (!elementType->IsArrayType()) {
-            return;
-        }
-        elementType = elementType->AsArrayType()->ElementType();
-    }
-    auto assignCtx = checker::AssignmentContext(
-        checker->Relation(), typeReference_, checker::TypeResolver(checker).Resolve(typeReference_), elementType,
-        typeReference_->Start(), std::nullopt, flags);
-    if (assignCtx.IsAssignable()) {
-        SetPreferredType(param);
-    }
-}
 }  // namespace ark::es2panda::ir

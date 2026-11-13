@@ -90,8 +90,6 @@ public:
 
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void SetPreferredTypeBasedOnFuncParam(checker::Checker *checker, checker::Type *param,
-                                          checker::TypeRelationFlag flags);
 
     void Accept(ASTVisitorT *v) override
     {

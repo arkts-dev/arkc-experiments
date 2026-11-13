@@ -1090,6 +1090,124 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
     return true;
 }
 
+static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)
+{
+    ES2PANDA_ASSERT(type);
+    if (type->IsArrayType() || type->IsTupleType() || type->IsResizableArrayType()) {
+        return std::make_optional(type);
+    }
+
+    return std::nullopt;
+}
+
+static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, checker::Type *param,
+                                  checker::TypeRelationFlag flags)
+{
+    auto possiblePreferredType = ExtractPossiblePreferredType(param);
+    if (!possiblePreferredType.has_value()) {
+        return;
+    }
+
+    param = possiblePreferredType.value();
+    if (param->IsTupleType()) {
+        array->SetPreferredType(param);
+        return;
+    }
+
+    checker::Type *targetType = nullptr;
+    if (param->IsArrayType()) {
+        targetType = param->AsArrayType()->ElementType();
+    } else {
+        targetType = param->AsResizableArrayType()->ElementType();
+    }
+
+    bool isAssignable = true;
+
+    for (auto *const elem : array->Elements()) {
+        if (!elem->IsSpreadElement()) {
+            elem->SetPreferredType(targetType);
+        }
+        checker::Type *elemType = checker->Analyzer().CheckNode(elem);
+        if (elem->IsSpreadElement()) {
+            elemType = checker->GetElementTypeOfSpreadType(elemType);
+        }
+        checker::AssignmentContext assignCtx(checker->Relation(), elem, elemType, targetType, elem->Start(),
+                                             std::nullopt, flags);
+        isAssignable &= assignCtx.IsAssignable();
+    }
+
+    if (isAssignable) {
+        array->SetPreferredType(param);
+    } else {
+        for (auto *const elem : array->Elements()) {
+            elem->CleanCheckInformation();
+        }
+    }
+}
+
+static void SetArrayArgumentType(Checker *checker, ir::ArrayExpression *array, checker::Type *param,
+                                 checker::TypeRelationFlag flags)
+{
+    // NOTE (mmartin): This needs a complete solution
+    if (array->PreferredType() != nullptr) {
+        return;
+    }
+
+    if (param->IsUnionType()) {
+        for (checker::Type *typeOfUnion : param->AsUnionType()->ConstituentTypes()) {
+            SetArrayParameterType(checker, array, typeOfUnion, flags);
+        }
+    } else {
+        SetArrayParameterType(checker, array, param, flags);
+    }
+}
+
+static void SetArrayArgumentType(Checker *checker, ir::NewArrayInstanceExpression *array, checker::Type *param,
+                                 checker::TypeRelationFlag flags)
+{
+    // NOTE (mmartin): This needs a complete solution
+    if (array->PreferredType() != nullptr) {
+        return;
+    }
+
+    if (!param->IsArrayType()) {
+        return;
+    }
+
+    auto *elementType = param->AsArrayType()->ElementType();
+
+    auto assignCtx = checker::AssignmentContext(checker->Relation(), array->TypeReference(),
+                                                checker::TypeResolver(checker).Resolve(array->TypeReference()),
+                                                elementType, array->TypeReference()->Start(), std::nullopt, flags);
+    if (assignCtx.IsAssignable()) {
+        array->SetPreferredType(param);
+    }
+}
+static void SetArrayArgumentType(Checker *checker, ir::NewMultiDimArrayInstanceExpression *array, checker::Type *param,
+                                 checker::TypeRelationFlag flags)
+{
+    // NOTE (mmartin): This needs a complete solution
+    if (array->PreferredType() != nullptr) {
+        return;
+    }
+    if (!param->IsArrayType()) {
+        return;
+    }
+    checker::Type *elementType = param->AsArrayType();
+
+    for (size_t i = 0; i < array->Dimensions().size(); i++) {
+        if (!elementType->IsArrayType()) {
+            return;
+        }
+        elementType = elementType->AsArrayType()->ElementType();
+    }
+    auto assignCtx = checker::AssignmentContext(checker->Relation(), array->TypeReference(),
+                                                checker::TypeResolver(checker).Resolve(array->TypeReference()),
+                                                elementType, array->TypeReference()->Start(), std::nullopt, flags);
+    if (assignCtx.IsAssignable()) {
+        array->SetPreferredType(param);
+    }
+}
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType,
                                            TypeRelationFlag flags, bool isRestParam = false);
 
@@ -2483,15 +2601,15 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     }
 
     if (argument->IsArrayExpression()) {
-        argument->AsArrayExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType, flags);
+        SetArrayArgumentType(checker, argument->AsArrayExpression(), paramType, flags);
     }
 
     if (argument->IsNewArrayInstanceExpression()) {
-        argument->AsNewArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType, flags);
+        SetArrayArgumentType(checker, argument->AsNewArrayInstanceExpression(), paramType, flags);
     }
 
     if (argument->IsNewMultiDimArrayInstanceExpression()) {
-        argument->AsNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType, flags);
+        SetArrayArgumentType(checker, argument->AsNewMultiDimArrayInstanceExpression(), paramType, flags);
     }
 
     return true;

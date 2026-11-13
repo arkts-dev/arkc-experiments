@@ -111,17 +111,11 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    bool TrySetPreferredTypeForNestedArrayExpr(checker::Checker *checker, ArrayExpression *nestedArrayExpr,
-                                               std::size_t idx) const;
 
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
-
-    void SetPreferredTypeOnFuncParam(checker::Checker *checker, checker::Type *param, checker::TypeRelationFlag flags);
-    void SetPreferredTypeBasedOnFuncParam(checker::Checker *checker, checker::Type *param,
-                                          checker::TypeRelationFlag flags);
 
 private:
     ArenaVector<Expression *> elements_;
