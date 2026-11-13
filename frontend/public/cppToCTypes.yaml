@@ -2934,57 +2934,6 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: 'ResolveResult'
-        namespace: 'checker'
-      min_ptr_depth: 1
-    new_args:
-    - type:
-        name: "es2panda_ResolveResult"
-        ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
-      name: '|arg_name|'
-      namespace: 'checker::'
-    cast:
-        expression: >-
-          auto |es2panda_arg.type.ptr_depth||arg_name|E2p =
-          reinterpret_cast<checker::ResolveResult |es2panda_arg.type.ptr_depth|>(|arg_name|);
-        reverse_cast:
-          start: >-
-            reinterpret_cast<?const? es2panda_ResolveResult |es2panda_arg.type.ptr_depth|>
-        call_cast:
-          call_var:
-            name: classInstance
-            type:
-              name: es2panda_ResolveResult
-              ptr_depth: 1
-          start: >-
-            (reinterpret_cast<?const? checker::ResolveResult *>(classInstance))->
-        constructor_cast:
-          start: >-
-            ctxAllocator->New<checker::ResolveResult>(
-          end: )
-        var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: 'ResolveResult'
-        namespace: 'checker'
-      max_ptr_depth: 0
-    new_args:
-    - type:
-        name: "es2panda_ResolveResult"
-        ptr_depth: 1
-      name: '|arg_name|'
-      namespace: 'checker::'
-    cast:
-        expression: >-
-          auto &|arg_name|E2p =
-          *(reinterpret_cast<checker::ResolveResult *>(|arg_name|));
-        var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
         name: StringView
         namespace: util
       min_ptr_depth: 0

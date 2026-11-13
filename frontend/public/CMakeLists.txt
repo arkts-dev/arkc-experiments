@@ -214,7 +214,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/checker/checker.h
     ${ES2PANDA_ROOT}/checker/verifiedType.h
     ${ES2PANDA_ROOT}/checker/checkerContext.h
-    ${ES2PANDA_ROOT}/checker/resolveResult.h
     ${ES2PANDA_ROOT}/parser/parser.h
     ${ES2PANDA_ROOT}/parser/parserFlags.h
     ${ES2PANDA_ROOT}/parser/program/program.h

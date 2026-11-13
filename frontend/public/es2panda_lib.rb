@@ -575,7 +575,6 @@ module Es2pandaLibApi
         'es2panda_Type' => 'checker.Type',
         'es2panda_TypeRelation' => 'checker.TypeRelation',
         'es2panda_CheckerContext' => 'checker.CheckerContext',
-        'es2panda_ResolveResult' => 'checker.ResolveResult',
         'es2panda_Variable' => 'varbinder.Variable',
         'es2panda_Scope' => 'varbinder.Scope',
         'es2panda_RecordTable' => 'varbinder.RecordTable',
@@ -1325,7 +1324,6 @@ module Es2pandaLibApi
       Checker
       Checker
       CheckerContext
-      ResolveResult
       SignatureInfo
       Signature
       Binder

@@ -572,7 +572,6 @@ HEADERS_TO_BE_PARSED = [
   "checker/checker.h",
   "checker/checker.h",
   "checker/checkerContext.h",
-  "checker/resolveResult.h",
   "parser/parser.h",
   "parser/parserFlags.h",
   "parser/parser.h",

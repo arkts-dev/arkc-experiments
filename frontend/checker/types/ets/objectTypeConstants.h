@@ -83,7 +83,7 @@ enum class ObjectFlags : std::uint64_t {
 };
 
 // NOTE: Do not change the order of the first 7 flags (including NO_OPTS)!
-// Because Checker::ValidateResolvedProperty relies on the order of the flags.
+// Because ValidateResolvedProperty relies on the order of the flags.
 enum class PropertySearchFlags : std::uint32_t {
     NO_OPTS = 0,
     SEARCH_INSTANCE_METHOD = 1U << 0U,

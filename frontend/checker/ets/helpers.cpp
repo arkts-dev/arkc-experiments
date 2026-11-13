@@ -21,6 +21,7 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/binaryExpression.h"
@@ -342,6 +343,57 @@ void Checker::SaveCapturedVariable(varbinder::Variable *const var, ir::Identifie
         }
         scopeIter = scopeIter->Parent();
     }
+}
+
+PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
+{
+    constexpr auto FUNCTIONAL_FLAGS = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_FIELD;
+    constexpr auto GETTER_FLAGS = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::IS_GETTER;
+    constexpr auto SETTER_FLAGS = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::IS_SETTER;
+
+    switch (expr->Parent()->Type()) {
+        case ir::AstNodeType::CALL_EXPRESSION: {
+            if (expr->Parent()->AsCallExpression()->Callee() == expr) {
+                return PropertySearchFlags::SEARCH_ALL;
+            }
+            break;
+        }
+        case ir::AstNodeType::OVERLOAD_DECLARATION: {
+            return FUNCTIONAL_FLAGS | GETTER_FLAGS;
+            break;
+        }
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
+            if (expr->Parent()->AsNewClassInstanceExpression()->GetTypeRef() == expr) {
+                return PropertySearchFlags::SEARCH_DECL;
+            }
+            break;
+        }
+        case ir::AstNodeType::MEMBER_EXPRESSION: {
+            return PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | GETTER_FLAGS;
+        }
+        case ir::AstNodeType::UPDATE_EXPRESSION:
+        case ir::AstNodeType::UNARY_EXPRESSION:
+        case ir::AstNodeType::BINARY_EXPRESSION: {
+            return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS;
+        }
+        case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
+            const auto *const assignmentExpr = expr->Parent()->AsAssignmentExpression();
+
+            if (assignmentExpr->Left() == expr) {
+                if (assignmentExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+                    return PropertySearchFlags::SEARCH_FIELD | SETTER_FLAGS;
+                }
+                return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS | SETTER_FLAGS;
+            }
+
+            return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS;
+        }
+        default: {
+            break;
+        }
+    }
+
+    return PropertySearchFlags::SEARCH_FIELD | FUNCTIONAL_FLAGS | GETTER_FLAGS;
 }
 
 void Checker::ValidateAccessorIdentifier(ir::Identifier *ident)

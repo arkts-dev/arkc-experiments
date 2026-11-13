@@ -2269,6 +2269,534 @@ static checker::Type *GetSmartTypeForAssignment(Checker *checker, ir::Assignment
     return smartType;
 }
 
+namespace {
+enum class ResolvedKind { PROPERTY, EXTENSION_FUNCTION, EXTENSION_ACCESSOR };
+
+struct MemberResolution {
+    varbinder::Variable *variable;
+    ResolvedKind kind;
+};
+}  // namespace
+
+static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *property, const ObjectType *target,
+                                      const ir::Identifier *ident)
+{
+    if (property->TsType() != nullptr && !property->TsType()->IsTypeError()) {
+        if (property->TsType()->IsMethodType()) {
+            auto funcType = property->TsType()->AsFunctionType();
+            property = !property->HasFlag(varbinder::VariableFlags::OVERLOAD)
+                           ? funcType->CallSignatures()[0]->OwnerVar()
+                           : property;
+            ES2PANDA_ASSERT(property != nullptr);
+        } else if (auto *parent = ident->Parent();
+                   parent->IsMemberExpression() && parent->AsMemberExpression()->Object()->IsSuperExpression()) {
+            checker->LogError(diagnostic::SUPER_NOT_ACCESSIBLE, {ident->Name()}, ident->Start());
+            const_cast<ir::AstNode *>(parent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
+            return;
+        }
+    }
+
+    if (property->Declaration() == nullptr) {
+        return;
+    }
+
+    auto node = property->Declaration()->Node();
+    if (node == nullptr) {
+        return;
+    }
+
+    ir::AstNode *parent = node->Parent();
+    if (node->IsClassDefinition()) {
+        parent = parent->Parent();
+    }
+
+    bool isExported = node->IsExported() || node->IsDefaultExported();
+    if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
+        !parent->AsClassDefinition()->IsDeclare() && !isExported) {
+        checker->LogError(diagnostic::NOT_EXPORTED, {ident->Name(), target->Name()}, ident->Start());
+        if (auto *identParent = ident->Parent(); identParent->IsMemberExpression()) {
+            const_cast<ir::AstNode *>(identParent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
+        }
+    }
+}
+
+static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariable *property);
+
+static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable **property,
+                                     const ObjectType *const target, const ir::Identifier *const ident,
+                                     const PropertySearchFlags flags)
+{
+    if (*property != nullptr) {
+        ValidateNamespaceProperty(checker, *property, target, ident);
+        return;
+    }
+
+    if (ident->Name().Is(ERROR_LITERAL)) {
+        return;
+    }
+
+    using Utype = std::underlying_type_t<PropertySearchFlags>;
+    static constexpr uint32_t CORRECT_PROPERTY_SEARCH_ORDER_INSTANCE = 7U;
+    static_assert(static_cast<Utype>(PropertySearchFlags::SEARCH_INSTANCE) == CORRECT_PROPERTY_SEARCH_ORDER_INSTANCE,
+                  "PropertySearchFlags order changed");
+    static constexpr uint32_t CORRECT_PROPERTY_SEARCH_ORDER_STATIC = 56U;
+    static_assert(static_cast<Utype>(PropertySearchFlags::SEARCH_STATIC) == CORRECT_PROPERTY_SEARCH_ORDER_STATIC,
+                  "PropertySearchFlags order changed");
+    const auto flagsNum = static_cast<Utype>(flags);
+    // This algorithm swaps the first 3 bits of a number with it's consecutive 3 bits, example: 0b110001 -> 0b001110
+    // Effectively it changes PropertySearchFlags to search for the appropriate declarations
+    const Utype x = (flagsNum ^ (flagsNum >> 3U)) & 7U;
+    const auto newFlags = PropertySearchFlags {flagsNum ^ (x | (x << 3U))};
+
+    auto *newProp = target->GetProperty(checker, ident->Name(), newFlags);
+    if (newProp == nullptr) {
+        if (ident->Name() == "setPrototypeOf") {
+            checker->LogError(diagnostic::ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE, {}, ident->Start());
+        } else {
+            checker->LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
+        }
+        return;
+    }
+
+    *property = newProp;  // trying to recover as much as possible; log the error but treat the property as legal
+
+    if (checker->IsVariableStatic(newProp)) {
+        const auto *declaringType =
+            newProp->IsLocalVariable() ? GetStaticPropertyDeclType(newProp->AsLocalVariable()) : nullptr;
+        checker->LogError(diagnostic::PROP_IS_STATIC,
+                          {ident->Name(), declaringType != nullptr ? declaringType : target}, ident->Start());
+        return;
+    }
+
+    checker->LogError(diagnostic::PROP_NOT_STATIC, {ident->Name(), target->Name()}, ident->Start());
+}
+
+static varbinder::Variable *ResolveInstanceExtension(Checker *checker, const ir::MemberExpression *const memberExpr)
+{
+    auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
+    auto *globalFunctionVar =
+        checker->Scope()->FindInGlobal(propertyName, varbinder::ResolveBindingOptions::STATIC_METHODS).variable;
+    if (globalFunctionVar == nullptr) {
+        return nullptr;
+    }
+
+    if (!checker->IsExtensionFunctionType(checker->GetTypeOfVariable(globalFunctionVar))) {
+        return nullptr;
+    }
+
+    return globalFunctionVar;
+}
+
+static bool ShouldRemoveStaticSearchFlag(const ir::MemberExpression *const memberExpr,
+                                         const varbinder::Variable *targetRef)
+{
+    if ((targetRef != nullptr && targetRef->Declaration() != nullptr && targetRef->Declaration()->IsLetOrConstDecl()) ||
+        !memberExpr->Object()->TsType()->IsEnumType()) {
+        auto object = memberExpr->Object();
+        if (object->IsMemberExpression()) {
+            object = object->AsMemberExpression()->Property();
+        }
+        if (object->IsTypeNode()) {
+            return false;
+        }
+        if (!object->IsIdentifier() || (object->AsIdentifier()->Variable() == nullptr) ||
+            object->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED) ||
+            !object->AsIdentifier()->Variable()->TsType()->IsObjectType()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static PropertySearchFlags GetSearchFlags(const ir::MemberExpression *const memberExpr,
+                                          const varbinder::Variable *targetRef)
+{
+    auto searchFlag = GetInitialSearchFlags(memberExpr);
+    searchFlag |= PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES;
+    if (targetRef != nullptr && targetRef->Declaration() != nullptr &&
+        targetRef->Declaration()->Node()->IsClassDefinition() &&
+        targetRef->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
+        return searchFlag;
+    }
+
+    if (targetRef != nullptr &&
+        (targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM) ||
+         //  NOTE (DZ):  need to investigate when and why `targetRef->TsType()->Variable()` can be `nullptr`
+         //              (see ast/parser/ets/union_static_method.ets)
+         (targetRef->HasFlag(varbinder::VariableFlags::TYPE_ALIAS) && targetRef->TsType()->Variable() != nullptr &&
+          targetRef->TsType()->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)))) {
+        searchFlag &= ~PropertySearchFlags::SEARCH_INSTANCE;
+    } else if (ShouldRemoveStaticSearchFlag(memberExpr, targetRef)) {
+        searchFlag &= ~PropertySearchFlags::SEARCH_STATIC;
+    }
+    return searchFlag;
+}
+
+static const varbinder::Variable *GetTargetRef(const ir::MemberExpression *const memberExpr)
+{
+    if (memberExpr->Object()->IsIdentifier()) {
+        return memberExpr->Object()->AsIdentifier()->Variable();
+    }
+    if (memberExpr->Object()->IsMemberExpression()) {
+        return memberExpr->Object()->AsMemberExpression()->PropVar();
+    }
+    if (memberExpr->Object()->IsTypeNode() && memberExpr->Object()->TsType()->IsObjectType()) {
+        return memberExpr->Object()->TsType()->Variable();
+    }
+    return nullptr;
+}
+
+static bool FindPropertyInAssignment(const ir::AstNode *it, const std::string &targetName)
+{
+    return it->AsClassProperty()->Value()->FindChild([&targetName](ir::AstNode *node) {
+        return node->IsIdentifier() && node->AsIdentifier()->Name().Is(targetName) && node->Parent() != nullptr &&
+               node->Parent()->IsMemberExpression();
+    }) != nullptr;
+}
+
+static bool IsInitializedProperty(const ir::ClassDefinition *classDefinition, const ir::ClassProperty *prop)
+{
+    std::string targetName = prop->Key()->AsIdentifier()->Name().Mutf8();
+
+    for (auto *it : classDefinition->Body()) {
+        if (it->IsClassProperty() && it->AsClassProperty()->Value() != nullptr) {
+            return FindPropertyInAssignment(it, targetName);
+        }
+    }
+
+    return false;
+}
+
+static ir::ClassProperty *FindClassProperty(const ObjectType *const objectType, const FunctionType *propType)
+{
+    auto propName = propType->Name();
+
+    ir::ClassProperty *classProp = nullptr;
+    if (objectType->GetDeclNode()->IsClassDefinition()) {
+        auto body = objectType->GetDeclNode()->AsClassDefinition()->Body();
+        auto foundValue = std::find_if(body.begin(), body.end(), [propName](ir::AstNode *node) {
+            return node->IsClassProperty() && node->AsClassProperty()->Key()->AsIdentifier()->Name() == propName;
+        });
+        if (foundValue != body.end()) {
+            classProp = (*foundValue)->AsClassProperty();
+        }
+    }
+
+    return classProp;
+}
+
+static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpression *const memberExpr,
+                                     const FunctionType *propType, const lexer::SourcePosition sourcePos)
+{
+    ir::ClassProperty *classProp = nullptr;
+    ObjectType *currentObj = memberExpr->ObjType();
+    bool foundInThis = false;
+    while (classProp == nullptr && currentObj != nullptr) {
+        classProp = FindClassProperty(currentObj, propType);
+        if (classProp != nullptr && currentObj == memberExpr->ObjType()) {
+            foundInThis = true;
+        }
+
+        currentObj = currentObj->SuperType();
+    }
+
+    if (classProp != nullptr && checker->Analyzer().State().ContainingSignature() != nullptr &&
+        classProp->IsReadonly()) {
+        if (!foundInThis || (!checker->Analyzer().State().ContainingSignature()->Function()->IsConstructor())) {
+            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
+            return;
+        }
+
+        if (IsInitializedProperty(memberExpr->ObjType()->GetDeclNode()->AsClassDefinition(), classProp)) {
+            checker->LogError(diagnostic::READONLY_FIELD_MULTIPLE_INIT, {}, sourcePos);
+        }
+    }
+}
+
+static FunctionType *ResolveAccessorTypeByFlag(Checker *checker, ir::MemberExpression *const memberExpr,
+                                               FunctionType *propType, FunctionType *funcType,
+                                               PropertySearchFlags searchFlag)
+{
+    FunctionType *finalRes = nullptr;
+    auto const &sourcePos = memberExpr->Property()->Start();
+    if ((searchFlag & PropertySearchFlags::IS_GETTER) != 0) {
+        if (propType != nullptr && propType->HasTypeFlag(TypeFlag::GETTER)) {
+            checker->ValidateSignatureAccessibility(memberExpr->ObjType(), propType->FindGetter(), sourcePos);
+            finalRes = propType;
+        }
+
+        if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
+
+            checker->FindRelativeExtensionGetter(memberExpr, funcType) != nullptr) {
+            finalRes = funcType;
+        }
+
+        if (finalRes == nullptr) {
+            checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, sourcePos);
+            return finalRes;
+        }
+    }
+
+    if ((searchFlag & PropertySearchFlags::IS_SETTER) != 0) {
+        finalRes = nullptr;
+        if (propType != nullptr) {
+            ValidateReadonlyProperty(checker, memberExpr, propType, sourcePos);
+            if (propType->FindSetter() != nullptr) {
+                checker->ValidateSignatureAccessibility(memberExpr->ObjType(), propType->FindSetter(), sourcePos);
+                finalRes = propType;
+            }
+        }
+
+        if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
+
+            checker->FindRelativeExtensionSetter(memberExpr, funcType) != nullptr) {
+            finalRes = funcType;
+        }
+
+        if (finalRes == nullptr) {
+            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
+        }
+    }
+
+    return finalRes;
+}
+
+// Note: Need to validate extension Accessor and original Accessor.
+static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::MemberExpression *const memberExpr,
+                                                     varbinder::LocalVariable *const oAcc,
+                                                     varbinder::Variable *const eAcc, PropertySearchFlags searchFlag)
+{
+    if ((eAcc != nullptr && !eAcc->TsType()->IsFunctionType()) ||
+        (oAcc != nullptr && !oAcc->TsType()->IsFunctionType())) {
+        memberExpr->SetTsType(checker->GlobalTypeError());
+        return {};
+    }
+    auto *funcType = eAcc != nullptr ? eAcc->TsType()->AsFunctionType() : nullptr;
+    auto *propType = oAcc != nullptr ? oAcc->TsType()->AsFunctionType() : nullptr;
+    searchFlag = memberExpr->Parent()->IsUpdateExpression() ? searchFlag | PropertySearchFlags::IS_SETTER : searchFlag;
+
+    FunctionType *finalRes = ResolveAccessorTypeByFlag(checker, memberExpr, propType, funcType, searchFlag);
+
+    if (oAcc != nullptr && oAcc->Declaration() != nullptr && oAcc->Declaration()->Node() != nullptr) {
+        auto node = oAcc->Declaration()->Node();
+        auto parent = node->Parent();
+        bool isExported = node->IsExported() || node->IsDefaultExported();
+        if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
+            !parent->AsClassDefinition()->IsDeclare() && !isExported) {
+            checker->LogError(diagnostic::NOT_EXPORTED,
+                              {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()->Name()},
+                              memberExpr->Property()->Start());
+            memberExpr->SetTsType(checker->GlobalTypeError());
+            return {};
+        }
+    }
+
+    std::vector<MemberResolution> resolveRes = {};
+    if (finalRes == nullptr) {
+        return resolveRes;
+    }
+
+    if (finalRes == propType) {
+        resolveRes.push_back({oAcc, ResolvedKind::PROPERTY});
+        return resolveRes;
+    }
+    resolveRes.push_back({eAcc, ResolvedKind::EXTENSION_ACCESSOR});
+    return resolveRes;
+}
+
+static bool IsExtensionAccessorCallUse(checker::Checker *checker, const ir::MemberExpression *const memberExpr,
+                                       ResolvedKind resolvedKind)
+{
+    return resolvedKind == ResolvedKind::EXTENSION_ACCESSOR &&
+           !checker->Analyzer().HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) &&
+           memberExpr->Parent()->IsCallExpression() && memberExpr->Parent()->AsCallExpression()->Callee() == memberExpr;
+}
+
+static ResolvedKind DecideResolvedKind(Type *typeOfGlobalFunctionVar)
+{
+    ES2PANDA_ASSERT(typeOfGlobalFunctionVar != nullptr);
+    ES2PANDA_ASSERT(typeOfGlobalFunctionVar->IsObjectType() || typeOfGlobalFunctionVar->IsFunctionType());
+    if (typeOfGlobalFunctionVar->IsObjectType()) {
+        return ResolvedKind::EXTENSION_FUNCTION;
+    }
+
+    if (typeOfGlobalFunctionVar->AsFunctionType()->IsExtensionAccessorType()) {
+        return ResolvedKind::EXTENSION_ACCESSOR;
+    }
+
+    return ResolvedKind::EXTENSION_FUNCTION;
+}
+
+static varbinder::LocalVariable *PreferPartialInheritedField(Checker *checker, ObjectType *target,
+                                                             util::StringView searchName,
+                                                             PropertySearchFlags searchFlag)
+{
+    auto *prop = target->GetProperty(checker, searchName, searchFlag);
+    if (prop == nullptr || !target->IsPartial() || !target->GetDeclNode()->IsClassDefinition() ||
+        !checker->IsVariableGetterSetter(prop) || (searchFlag & PropertySearchFlags::SEARCH_FIELD) == 0) {
+        return prop;
+    }
+
+    constexpr auto PARTIAL_FIELD_FLAGS =
+        PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | PropertySearchFlags::SEARCH_IN_BASE;
+    auto *fieldProp = target->GetProperty(checker, searchName, PARTIAL_FIELD_FLAGS);
+    if (fieldProp != nullptr && !checker->IsVariableGetterSetter(fieldProp)) {
+        return fieldProp;
+    }
+
+    return prop;
+}
+
+static void CheckAnnotationReference(Checker *checker, const ir::MemberExpression *memberExpr,
+                                     const varbinder::LocalVariable *prop)
+{
+    // Note: there might be a better way to handle annotations
+    if (prop != nullptr && prop->Declaration() != nullptr && prop->Declaration()->IsAnnotationDecl() &&
+        memberExpr->Parent()->IsCallExpression()) {
+        checker->LogError(diagnostic::ANNOTATION_INSTANTIATION, {prop->Declaration()->Name()}, memberExpr->Start());
+    }
+}
+
+static std::vector<MemberResolution> HandlePropertyResolution(Checker *checker, varbinder::LocalVariable *const prop,
+                                                             ir::MemberExpression *const memberExpr,
+                                                             varbinder::Variable *const globalFunctionVar,
+                                                             PropertySearchFlags searchFlag)
+{
+    std::vector<MemberResolution> resolveRes {};
+
+    if (prop != nullptr && checker->IsVariableGetterSetter(prop) &&
+        ((searchFlag & PropertySearchFlags::IS_GETTER) != 0 || (searchFlag & PropertySearchFlags::IS_SETTER) != 0)) {
+        return ValidateAccessor(checker, memberExpr, prop, globalFunctionVar, searchFlag);
+    }
+    if (prop != nullptr) {
+        resolveRes.push_back({prop, ResolvedKind::PROPERTY});
+    }
+    return resolveRes;
+}
+
+static bool IsClassStaticAccessTarget(const varbinder::Variable *targetRef)
+{
+    return targetRef != nullptr && (targetRef->HasFlag(varbinder::VariableFlags::CLASS) ||
+                                    (targetRef->HasFlag(varbinder::VariableFlags::TYPE_ALIAS) &&
+                                     targetRef->TsType() != nullptr && targetRef->TsType()->Variable() != nullptr &&
+                                     targetRef->TsType()->Variable()->HasFlag(varbinder::VariableFlags::CLASS)));
+}
+
+static bool IsStaticInvokeOrInstantiate(const ir::Identifier *ident)
+{
+    return ident->Name().Is(compiler::Signatures::STATIC_INVOKE_METHOD) ||
+           ident->Name().Is(compiler::Signatures::STATIC_INSTANTIATE_METHOD);
+}
+
+static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariable *property)
+{
+    if (!Checker::IsVariableStatic(property)) {
+        return nullptr;
+    }
+    if (property->TsType() != nullptr && property->TsType()->IsMethodType()) {
+        auto *funcType = property->TsType()->AsFunctionType();
+        if (funcType->CallSignatures().empty()) {
+            return nullptr;
+        }
+        auto *owner = funcType->CallSignatures()[0]->Owner();
+        if (owner == nullptr || owner->GetDeclNode() == nullptr || !owner->GetDeclNode()->IsClassDefinition()) {
+            return nullptr;
+        }
+        return owner;
+    }
+
+    if (property->Declaration() == nullptr || property->Declaration()->Node() == nullptr) {
+        return nullptr;
+    }
+    auto *owner = property->Declaration()->Node()->Parent();
+    if (owner == nullptr || !owner->IsClassDefinition() || owner->AsClassDefinition()->TsType() == nullptr) {
+        return nullptr;
+    }
+    auto *ownerTsType = owner->AsClassDefinition()->TsType();
+    if (ownerTsType == nullptr || !ownerTsType->IsObjectType()) {
+        return nullptr;
+    }
+    return ownerTsType->AsObjectType();
+}
+
+static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Variable *targetRef,
+                                           const ObjectType *target, const varbinder::LocalVariable *prop,
+                                           const ir::Identifier *ident)
+{
+    if (prop == nullptr || !IsClassStaticAccessTarget(targetRef) || !checker->IsVariableStatic(prop) ||
+        IsStaticInvokeOrInstantiate(ident)) {
+        return;
+    }
+
+    const auto *declaringType = GetStaticPropertyDeclType(prop);
+    if (declaringType == nullptr || declaringType->IsSameBasedGeneric(checker->Relation(), target)) {
+        return;
+    }
+
+    checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
+}
+
+// checker->NOLINTNEXTLINE(readability-function-size)
+static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
+                                                           const ir::MemberExpression *const memberExpr,
+                                                           ObjectType *const target)
+{
+    checker->ObjectTypeDeclNode(checker, target);
+
+    const auto *const targetRef = GetTargetRef(memberExpr);
+    auto searchFlag = GetSearchFlags(memberExpr, targetRef);
+    auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
+    auto *prop = PreferPartialInheritedField(checker, target, searchName, searchFlag);
+
+    CheckAnnotationReference(checker, memberExpr, prop);
+    CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
+
+    varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(checker, memberExpr);
+    if (targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
+        // Note: extension function only for instance.
+        ValidateResolvedProperty(checker, &prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
+
+        return HandlePropertyResolution(checker, prop, const_cast<ir::MemberExpression *>(memberExpr),
+                                        globalFunctionVar, searchFlag);
+    }
+
+    if (checker->Analyzer().HasStatus(CheckerStatus::IN_GETTER)) {
+        checker->WarnForEndlessLoopInGetterSetter(memberExpr);
+    }
+
+    const bool preferClassPropertyAccessor = prop != nullptr && checker->IsVariableGetterSetterClassProperty(prop);
+    // Note: validate originalAccessor and extensionAccessor.
+    if ((checker->IsVariableGetterSetter(prop) || checker->IsVariableExtensionAccessor(globalFunctionVar)) &&
+        ((searchFlag & PropertySearchFlags::IS_GETTER) != 0 || (searchFlag & PropertySearchFlags::IS_SETTER) != 0) &&
+        !preferClassPropertyAccessor) {
+        return ValidateAccessor(checker, const_cast<ir::MemberExpression *>(memberExpr), prop, globalFunctionVar,
+                                searchFlag);
+    }
+
+    std::vector<MemberResolution> resolveRes {};
+    if (globalFunctionVar != nullptr && !preferClassPropertyAccessor) {
+        ResolvedKind resolvedKind = DecideResolvedKind(globalFunctionVar->TsType());
+        if (IsExtensionAccessorCallUse(checker, memberExpr, resolvedKind)) {
+            checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, memberExpr->Start());
+            return resolveRes;
+        }
+        if (resolvedKind == ResolvedKind::EXTENSION_FUNCTION && !memberExpr->Parent()->IsCallExpression()) {
+            checker->LogError(diagnostic::PROPERTY_NONEXISTENT,
+                              {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()},
+                              memberExpr->Property()->Start());
+            return resolveRes;
+        }
+        resolveRes.push_back({globalFunctionVar, resolvedKind});
+    } else {
+        ValidateResolvedProperty(checker, &prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
+    }
+
+    if (prop != nullptr) {
+        resolveRes.push_back({prop, ResolvedKind::PROPERTY});
+    }
+    return resolveRes;
+}
+
 static checker::Type const *ResolveMethodDefinition(const ir::Expression *const expression, Checker *checker)
 {
     if (!expression->IsMemberExpression()) {
@@ -2286,9 +2814,9 @@ static checker::Type const *ResolveMethodDefinition(const ir::Expression *const 
         if (auto *objectType = const_cast<checker::Type *>(memberExpression->Object()->TsType());
             objectType != nullptr && objectType->IsObjectType()) {
             // Process possible case of the same name method with receiver defined
-            auto resolved = checker->ResolveMemberReference(memberExpression, objectType->AsObjectType());
-            if (resolved.size() == 2U && resolved[1]->Kind() == checker::ResolvedKind::PROPERTY) {
-                variable = resolved[1U]->Variable()->AsLocalVariable();
+            auto resolved = ResolveMemberReference(checker, memberExpression, objectType->AsObjectType());
+            if (resolved.size() == 2U && resolved[1].kind == ResolvedKind::PROPERTY) {
+                variable = resolved[1U].variable->AsLocalVariable();
             }
         }
     }
@@ -3550,10 +4078,10 @@ static checker::Type *GetTypeOfTupleElement(checker::Checker *checker, ir::Membe
     return idxIfAny.has_value() ? baseType->AsTupleType()->GetTypeAtIndex(*idxIfAny) : nullptr;
 }
 
-static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<checker::ResolveResult *> &resolveRes)
+static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<MemberResolution> &resolveRes)
 {
-    for (auto *res : resolveRes) {
-        auto *var = res->Variable();
+    for (auto const &res : resolveRes) {
+        auto *var = res.variable;
         if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
             continue;
         }
@@ -3567,7 +4095,7 @@ static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<
 
 static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(Checker *checker, ir::MemberExpression *expr)
 {
-    auto resolveRes = checker->ResolveMemberReference(expr, expr->ObjType());
+    auto resolveRes = ResolveMemberReference(checker, expr, expr->ObjType());
     if (expr->ObjType() != nullptr && expr->ObjType()->HasObjectFlag(checker::ObjectFlags::REQUIRED) &&
         CheckRequiredCallError(checker, resolveRes)) {
         checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
@@ -3579,28 +4107,28 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
             return {nullptr, nullptr};
         }
         case 1U: {
-            if (resolveRes[0]->Kind() == checker::ResolvedKind::PROPERTY) {
-                auto var = resolveRes[0]->Variable()->AsLocalVariable();
+            if (resolveRes[0].kind == ResolvedKind::PROPERTY) {
+                auto var = resolveRes[0].variable->AsLocalVariable();
                 checker->ValidatePropertyAccess(var, expr->ObjType(), expr->Property());
                 return {checker->GetTypeOfVariable(var), var};
             }
 
-            if (resolveRes[0]->Kind() == checker::ResolvedKind::EXTENSION_ACCESSOR) {
+            if (resolveRes[0].kind == ResolvedKind::EXTENSION_ACCESSOR) {
                 auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
                 callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
-                return {resolveRes[0]->Variable()->TsType(), nullptr};
+                return {resolveRes[0].variable->TsType(), nullptr};
             }
 
-            return {checker->GetTypeOfVariable(resolveRes[0]->Variable()), nullptr};
+            return {checker->GetTypeOfVariable(resolveRes[0].variable), nullptr};
         }
         case 2U: {
-            auto classMethodType = checker->GetTypeOfVariable(resolveRes[1]->Variable());
-            auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0]->Variable());
+            auto classMethodType = checker->GetTypeOfVariable(resolveRes[1].variable);
+            auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0].variable);
             auto *resolvedType = extensionMethodType;
             if (classMethodType->IsArrowType()) {
                 auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
                 callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
-                return {resolveRes[0]->Variable()->TsType(), nullptr};
+                return {resolveRes[0].variable->TsType(), nullptr};
             }
 
             if (classMethodType->IsFunctionType()) {
@@ -5873,7 +6401,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr)
             return checker->GlobalTypeError();
         }
 
-        checker->ValidateNamespaceProperty(prop, baseType->AsObjectType(), expr->Right());
+        ValidateNamespaceProperty(checker, prop, baseType->AsObjectType(), expr->Right());
         expr->Right()->SetVariable(prop);
         return checker->GetTypeOfVariable(prop);
     }
