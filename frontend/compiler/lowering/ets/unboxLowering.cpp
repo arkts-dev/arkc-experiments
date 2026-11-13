@@ -1164,10 +1164,10 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
         auto *propDeclNode = mexpr->Property()->Variable()->Declaration()->Node();
         if (propDeclNode->IsMethodDefinition()) {
-            return propDeclNode->AsMethodDefinition()->IsStatic();
+            return propDeclNode->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::STATIC);
         }
         if (propDeclNode->IsClassProperty()) {
-            return propDeclNode->AsClassProperty()->IsStatic();
+            return propDeclNode->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC);
         }
         return propDeclNode->IsTSEnumMember();
     }

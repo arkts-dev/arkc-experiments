@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsEnumDeclaration.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/typeNode.h"
@@ -203,7 +204,7 @@ struct PostDumper final {
 
         for (auto it = nsChain.rbegin(); it != nsChain.rend(); ++it) {
             auto ns = *it;
-            if (ns->IsExported()) {
+            if (ir::IsExported(ns)) {
                 dumper_->Add("export ");
             }
             dumper_->TryDeclareAmbientContext();

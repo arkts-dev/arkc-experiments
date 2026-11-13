@@ -292,7 +292,7 @@ void ScriptFunction::Dump(ir::AstDumper *dumper) const
                  {"params", Params()},
                  {"returnType", AstDumper::Optional(ReturnTypeAnnotation())},
                  {"typeParameters", AstDumper::Optional(TypeParams())},
-                 {"declare", AstDumper::Optional(IsDeclare())},
+                 {"declare", AstDumper::Optional(HasAnyModifier(ir::ModifierFlags::DECLARE))},
                  {"body", AstDumper::Optional(Body())},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }

@@ -17,6 +17,7 @@
 #define ES2PANDA_IR_MODULE_EXPORT_SPECIFIER_H
 
 #include "ir/statement.h"
+#include "ir/astNodeHelpers.h"
 
 namespace ark::es2panda::ir {
 class Identifier;
@@ -70,7 +71,7 @@ public:
 
     [[nodiscard]] bool IsDefaultExport() const noexcept
     {
-        return IsDefault() || IsDefaultExported();
+        return IsDefault() || ir::IsDefaultExported(this);
     }
 
 private:

@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/statements/classDeclaration.h"
 #include "tsInterfaceDeclaration.h"
 
@@ -177,7 +178,7 @@ bool TSInterfaceDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper)
         return false;
     }
 
-    if (id_->Parent()->IsDefaultExported() || id_->Parent()->IsExported()) {
+    if (ir::IsDefaultExported(id_->Parent()) || ir::IsExported(id_->Parent())) {
         return false;
     }
 
@@ -191,7 +192,7 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
     auto guard = dumper->BuildAmbientContextGuard();
     ES2PANDA_ASSERT(id_);
 
-    if (!id_->Parent()->IsDefaultExported() && !id_->Parent()->IsExported() && dumper->IsDeclgen() &&
+    if (!ir::IsDefaultExported(id_->Parent()) && !ir::IsExported(id_->Parent()) && dumper->IsDeclgen() &&
         !dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
         dumper->GetDeclgen()->AddNode(id_->Name().Mutf8(), this);
         return;
@@ -199,14 +200,14 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
 
     DumpAnnotations(dumper);
 
-    if (id_->Parent()->IsExported()) {
+    if (ir::IsExported(id_->Parent())) {
         dumper->Add("export ");
-    } else if (id_->Parent()->IsDefaultExported()) {
+    } else if (ir::IsDefaultExported(id_->Parent())) {
         dumper->Add("export default ");
         dumper->SetDefaultExport();
     }
 
-    if (dumper->IsDeclgen() || IsDeclare()) {
+    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         dumper->TryDeclareAmbientContext();
     }
 

@@ -285,14 +285,14 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
 static void CheckMethodBodyForNativeAbstractDeclare(Checker *checker, ir::MethodDefinition *node,
                                                     ir::ScriptFunction *scriptFunc)
 {
-    if ((node->IsNative() && !node->IsConstructor()) || node->IsAbstract() || node->IsDeclare()) {
+    if ((node->HasAnyModifier(ir::ModifierFlags::NATIVE) && !node->IsConstructor()) || node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || node->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         checker->LogError(diagnostic::UNEXPECTED_FUNC_BODY, {}, scriptFunc->Body()->Start());
     }
 }
 
 static void CheckNativeConstructorBody(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
 {
-    if (node->IsNative() && node->IsConstructor()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::NATIVE) && node->IsConstructor()) {
         checker->LogError(diagnostic::NATIVE_WITH_BODY, {}, scriptFunc->Body()->Start());
     }
 }
@@ -314,7 +314,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
                                               checker->Analyzer().State().ContainingClass());
     checker->Analyzer().State().SetContainingSignature(checker->GetSignatureFromMethodDefinition(node));
 
-    if (node->IsStatic() && !node->IsConstructor() &&
+    if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && !node->IsConstructor() &&
         !checker->Analyzer().State().ContainingClass()->HasObjectFlag(checker::ObjectFlags::GLOBAL)) {
         checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
@@ -900,7 +900,7 @@ bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
 {
     bool needReturnType = true;
     auto *scriptFunc = node->Function();
-    needReturnType &= (node->IsNative() || node->IsDeclare());
+    needReturnType &= (node->HasAnyModifier(ir::ModifierFlags::NATIVE) || node->HasAnyModifier(ir::ModifierFlags::DECLARE));
     needReturnType &= !node->IsConstructor();
     ES2PANDA_ASSERT(scriptFunc != nullptr);
     needReturnType &= !scriptFunc->IsSetter();

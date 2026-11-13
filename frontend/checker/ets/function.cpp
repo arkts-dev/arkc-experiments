@@ -1552,7 +1552,7 @@ Signature *Checker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo *si
         signature->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
     }
 
-    if (signature->Owner() != nullptr && signature->Owner()->GetDeclNode()->IsFinal()) {
+    if (signature->Owner() != nullptr && signature->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL)) {
         signature->AddSignatureFlag(SignatureFlags::FINAL);
     }
     return signature;
@@ -1751,12 +1751,12 @@ void Checker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstructS
     auto *nameVar = isArrow ? nullptr : func->Id()->Variable();
     auto funcName = nameVar == nullptr ? util::StringView() : nameVar->Name();
 
-    if (func->IsConstructor() && func->IsStatic()) {
+    if (func->IsConstructor() && func->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         LogError(diagnostic::INVALID_DECORATOR_CONSTRUCTOR, {}, func->Start());
         return;
     }
 
-    if ((func->IsConstructor() || !func->IsStatic()) && !func->IsArrow()) {
+    if ((func->IsConstructor() || !func->HasAnyModifier(ir::ModifierFlags::STATIC)) && !func->IsArrow()) {
         if (!func->Scope()->ParamScope()->Params().empty()) {
             func->Scope()->ParamScope()->Params().front()->SetTsType(Analyzer().State().ContainingClass());
         }
@@ -1837,7 +1837,7 @@ static bool IsMethodOverridesOther(Checker *checker, Signature *base, Signature 
                 return false;
             }
 
-            derived->Function()->SetOverride();
+            derived->Function()->AddModifiers(ir::ModifierFlags::OVERRIDE);
             return true;
         }
     }
@@ -2102,7 +2102,7 @@ static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature *c
     }
 
     for (auto *const other : target->TsType()->AsFunctionType()->CallSignatures()) {
-        if (other == signature || other->Function()->IsStatic() != signature->Function()->IsStatic()) {
+        if (other == signature || other->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) != signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
         // Report only on the second declaration.
@@ -2152,7 +2152,7 @@ void Checker::CheckOverride(Signature *signature)
     lexer::SourcePosition ownerPos = signature->Owner()->GetDeclNode()->Start();
     lexer::SourcePosition signaturePos = signature->Function()->Start();
     lexer::SourcePosition pos = signaturePos.line == 0 && signaturePos.index == 0 ? ownerPos : signaturePos;
-    if (!isOverriding && signature->Function()->IsOverride()) {
+    if (!isOverriding && signature->Function()->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
         LogError(diagnostic::OVERRIDE_DOESNT_OVERRIDE,
                  {signature->Function()->Id()->Name(), signature, signature->Owner()}, pos);
     }
@@ -2222,7 +2222,7 @@ void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature *sign
         auto *signatureOwner = signature->Owner();
         if (signatureOwner == containingClass && callee->IsDescendantOf(containingClass)) {
             auto *containingSignature = Analyzer().State().ContainingSignature();
-            if (containingSignature != nullptr && containingSignature->Function()->IsStatic()) {
+            if (containingSignature != nullptr && containingSignature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
                 return;
             }
         }
@@ -2317,7 +2317,7 @@ ir::MethodDefinition *Checker::CreateMethod(const util::StringView &name, ir::Mo
     scope->BindParamScope(paramScope);
     paramScope->BindFunctionScope(scope);
 
-    if (!func->IsStatic()) {
+    if (!func->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         auto classDef = Binder()->GetScope()->AsClassScope()->Node()->AsClassDefinition();
         Binder()->AddFunctionThisParam(func);
         func->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->SetTsType(classDef->TsType());

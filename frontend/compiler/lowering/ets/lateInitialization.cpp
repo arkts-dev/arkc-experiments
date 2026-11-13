@@ -47,7 +47,7 @@ static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir:
     property->SetTypeAnnotation(typeAnnotation);
     property->SetTsType(annotationType);
     property->Key()->Variable()->SetTsType(annotationType);
-    property->ClearModifier(ir::ModifierFlags::DEFINITE);
+    property->ClearModifiers(ir::ModifierFlags::DEFINITE);
     return property;
 }
 
@@ -95,7 +95,7 @@ bool LateInitializationConvert::PerformForProgram(parser::Program *program)
                 }
                 auto decl = property->AsIdentifier()->Variable()->Declaration();
                 if (decl != nullptr && decl->Node() != nullptr && decl->Node()->IsClassProperty() &&
-                    decl->Node()->IsDefinite()) {
+                    decl->Node()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
                     return TransformerMemberExpression(node->AsMemberExpression(), ctx);
                 }
             }
@@ -104,7 +104,7 @@ bool LateInitializationConvert::PerformForProgram(parser::Program *program)
 
     program->Ast()->TransformChildrenRecursively(
         [ctx = Context()](ir::AstNode *node) -> AstNodePtr {
-            if (node->IsClassProperty() && node->IsDefinite()) {
+            if (node->IsClassProperty() && node->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
                 return TransformerClassProperty(ctx, node->AsClassProperty());
             }
             return node;

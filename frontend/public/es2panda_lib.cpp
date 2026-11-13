@@ -698,6 +698,12 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
+extern "C" bool AstNodeIsStaticConst([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance)
+{
+    auto *node = reinterpret_cast<const ir::AstNode *>(classInstance);
+    return node->HasAnyModifier(ir::ModifierFlags::STATIC);
+}
+
 extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
 {
     auto E2pNode = reinterpret_cast<ir::Identifier *>(node);

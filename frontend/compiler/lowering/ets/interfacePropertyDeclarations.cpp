@@ -49,7 +49,7 @@ namespace ark::es2panda::compiler {
 void InterfacePropertyDeclarationsPhase::TransformOptionalFieldTypeAnnotation(ir::ClassProperty *const field,
                                                                               bool isInterface)
 {
-    if (!field->IsOptionalDeclaration()) {
+    if (!field->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
         return;
     }
 
@@ -76,7 +76,7 @@ void InterfacePropertyDeclarationsPhase::TransformOptionalFieldTypeAnnotation(ir
         field->SetTypeAnnotation(unionType);
         unionType->SetParent(field);
     }
-    field->ClearModifier(ir::ModifierFlags::OPTIONAL);
+    field->ClearModifiers(ir::ModifierFlags::OPTIONAL);
 
     if (isInterface) {
         GetPropCollector().InsertInterfaceProperty(field->Key()->ToString());
@@ -147,7 +147,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GetMethodDefinition(bo
     method->SetRange(field->Range());
     method->SetParent(field->Parent());
     method->Function()->SetIdent(method->Id()->Clone(Context()->Allocator(), nullptr));
-    method->Function()->AddModifier(method->Modifiers());
+    method->Function()->AddModifiers(method->Modifiers());
     return method;
 }
 
@@ -291,8 +291,8 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
             continue;
         }
         auto *originProp = prop->Clone(Context()->allocator, nullptr);
-        bool isOptional = prop->AsClassProperty()->IsOptionalDeclaration();
-        bool isDeclare = interface->Parent()->IsDeclare();
+        bool isOptional = prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::OPTIONAL);
+        bool isDeclare = interface->Parent()->HasAnyModifier(ir::ModifierFlags::DECLARE);
         ir::MethodDefinition *getter = GenerateGetterOrSetter(prop->AsClassProperty(), false, isOptional, isDeclare);
         getter->SetOriginalNode(originProp);
 
@@ -311,7 +311,7 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
 
             AddOverload(method, getter, var);
 
-            if (!prop->AsClassProperty()->IsReadonly()) {
+            if (!prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
                 auto setter = GenerateGetterOrSetter(prop->AsClassProperty(), true, isOptional, isDeclare);
                 AddOverload(method, setter, var);
             }
@@ -321,7 +321,7 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
         getter->Function()->Id()->SetVariable(variable);
         newPropertyList.emplace_back(getter);
 
-        if (!prop->AsClassProperty()->IsReadonly()) {
+        if (!prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
             auto setter = GenerateGetterOrSetter(prop->AsClassProperty(), true, isOptional, isDeclare);
             AddOverload(getter, setter, variable);
         }

@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsEnumMember.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
@@ -244,7 +245,7 @@ Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(Fla
                                           Metadata::CreateBuiltinType(builder, Metadata::BuiltinTypeKind_void_).Union())
                          : BuildType(builder, func->Signature()->ReturnType());
 
-    return Metadata::CreateFunctionDecl(builder, methodName, returnTypeKind, returnTypeOff, func->IsStatic(),
+    return Metadata::CreateFunctionDecl(builder, methodName, returnTypeKind, returnTypeOff, func->HasAnyModifier(ir::ModifierFlags::STATIC),
                                         valueParams, typeParams);
 }
 
@@ -254,7 +255,7 @@ Offset<Metadata::VarDecl> MetadataSerializationPhase::BuildVarDecl(FlatBufferBui
     const auto returnType = var->TsType();
     const auto varName = builder.CreateSharedString(var->Id()->ToString());
     const auto [returnTypeKind, returnTypeOff] = BuildType(builder, returnType);
-    return Metadata::CreateVarDecl(builder, varName, returnTypeKind, returnTypeOff, var->IsStatic());
+    return Metadata::CreateVarDecl(builder, varName, returnTypeKind, returnTypeOff, var->HasAnyModifier(ir::ModifierFlags::STATIC));
 }
 
 std::vector<uint8_t> MetadataSerializationPhase::GetMetadataBytes(
@@ -285,7 +286,7 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
         classes.emplace_back(BuildClassDecl(builder, stmt.AsClassDeclaration()->Definition()));
         return;
     }
-    if (!stmt.IsExported() && !stmt.IsDefaultExported()) {
+    if (!ir::IsExported(&stmt) && !ir::IsDefaultExported(&stmt)) {
         return;
     }
 

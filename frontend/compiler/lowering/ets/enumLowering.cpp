@@ -14,6 +14,7 @@
  */
 
 #include "ir/ets/module.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -195,7 +196,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
 {
     ir::BlockStatement *bodyBlock = nullptr;
 
-    if (functionInfo.enumDecl->IsDeclare()) {
+    if (functionInfo.enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         functionInfo.flags |= ir::ModifierFlags::DECLARE;
     } else {
         bodyBlock = AllocNode<ir::BlockStatement>(Allocator(), std::move(functionInfo.body));
@@ -390,27 +391,27 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
     auto *classDef = AllocNode<ir::ClassDefinition>(
         Allocator(), ident,
         flags.isLocal ? baseClassDefinitionFlag | ir::ClassDefinitionModifiers::LOCAL : baseClassDefinitionFlag,
-        enumDecl->IsDeclare() ? ir::ModifierFlags::FINAL | ir::ModifierFlags::DECLARE : ir::ModifierFlags::FINAL);
+        enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE) ? ir::ModifierFlags::FINAL | ir::ModifierFlags::DECLARE : ir::ModifierFlags::FINAL);
     classDef->SetAnnotations(std::move(enumDecl->Annotations()));
     classDef->SetSuper(superClass);
     auto *classDecl = AllocNode<ir::ClassDeclaration>(classDef, Allocator());
 
-    if (enumDecl->IsExported()) {
-        classDecl->AddModifier(ir::ModifierFlags::EXPORT);
-        classDef->AddModifier(ir::ModifierFlags::EXPORT);
+    if (ir::IsExported(enumDecl)) {
+        classDecl->AddModifiers(ir::ModifierFlags::EXPORT);
+        classDef->AddModifiers(ir::ModifierFlags::EXPORT);
         program_->GlobalClass()->AddToExportedClasses(classDecl);
-    } else if (enumDecl->IsDefaultExported()) {
-        classDecl->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
-        classDef->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
-    } else if (enumDecl->HasExportAlias()) {
-        classDecl->AddModifier(ir::ModifierFlags::EXPORT_WITH_ALIAS);
-        classDef->AddModifier(ir::ModifierFlags::EXPORT_WITH_ALIAS);
+    } else if (ir::IsDefaultExported(enumDecl)) {
+        classDecl->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
+        classDef->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
+    } else if (ir::HasExportAlias(enumDecl)) {
+        classDecl->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
+        classDef->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
     }
 
     classDef->SetOrigEnumDecl(enumDecl);
 
     CreateOrdinalField(classDef);
-    if (!enumDecl->IsDeclare()) {
+    if (!enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         CreateCCtorForEnumClass(classDef);
     }
 
@@ -484,7 +485,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
     auto *body = AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
 
     auto scriptFlags = ir::ScriptFunctionFlags::CONSTRUCTOR;
-    scriptFlags |= enumClass->IsDeclare() ? ir::ScriptFunctionFlags::EXTERNAL : ir::ScriptFunctionFlags::NONE;
+    scriptFlags |= enumClass->HasAnyModifier(ir::ModifierFlags::DECLARE) ? ir::ScriptFunctionFlags::EXTERNAL : ir::ScriptFunctionFlags::NONE;
 
     auto *func = AllocNode<ir::ScriptFunction>(
         Allocator(),
@@ -495,7 +496,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 
     func->SetIdent(AllocNode<ir::Identifier>("constructor", Allocator()));
 
-    if (enumClass->IsDeclare()) {
+    if (enumClass->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         // NOTE: In aliveAnalyzer call to super is processed and leads to error. Need to invetigate it
         return func;
     }

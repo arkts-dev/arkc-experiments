@@ -410,9 +410,9 @@ Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
             auto *typeParameter = typeParameters[idx];
 
             Type *type = nullptr;
-            if (typeParameter->IsOut()) {
+            if (typeParameter->HasAnyModifier(ir::ModifierFlags::OUT)) {
                 type = typeArgument->GetConstraintType();
-            } else if (typeParameter->IsIn()) {
+            } else if (typeParameter->HasAnyModifier(ir::ModifierFlags::IN)) {
                 type = parent_->GetGlobalTypesHolder()->GlobalNeverType();
             } else {
                 //  We cannot cache wildcard types and should always create the unique instance because of

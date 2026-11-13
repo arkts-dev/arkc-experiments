@@ -101,8 +101,8 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::Checker *checker, ir
         flags |= ir::ScriptFunctionFlags::HAS_RETURN;
     }
 
-    asyncMethod->AddModifier(ir::ModifierFlags::NATIVE);
-    asyncFunc->AddModifier(ir::ModifierFlags::NATIVE);
+    asyncMethod->AddModifiers(ir::ModifierFlags::NATIVE);
+    asyncFunc->AddModifiers(ir::ModifierFlags::NATIVE);
     // Create async_impl method copied from CreateInvokeFunction
     auto scopeCtx =
         varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->Binder(), classDef->Scope()->AsClassScope());
@@ -167,7 +167,7 @@ static ir::MethodDefinition *CreateAsyncProxy(checker::Checker *checker, ir::Met
 
     checker->ReplaceScope(implMethod->Function()->Body(), asyncFunc, implFuncScope);
 
-    bool isStatic = asyncMethod->IsStatic();
+    bool isStatic = asyncMethod->HasAnyModifier(ir::ModifierFlags::STATIC);
     if (isStatic) {
         CreateFuncDecl(checker, implMethod, classDef->Scope()->AsClassScope()->StaticMethodScope());
     } else {

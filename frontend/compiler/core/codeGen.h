@@ -535,7 +535,7 @@ public:
                      const ArenaVector<ir::Expression *> &arguments)
     {
         ES2PANDA_ASSERT(!signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
-        ES2PANDA_ASSERT(!signature->Owner()->GetDeclNode()->IsFinal() || signature->IsFinal());
+        ES2PANDA_ASSERT(!signature->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL) || signature->IsFinal());
         if (IsDevirtualizedSignature(signature)) {
             CallArgStartDevirtual<CallShort, Call, CallRange>(node, signature, athis, arguments);
         } else {

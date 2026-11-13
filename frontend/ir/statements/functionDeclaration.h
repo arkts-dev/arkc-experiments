@@ -33,7 +33,7 @@ public:
           isAnonymous_(isAnonymous)
     {
         if (func != nullptr) {
-            AddModifier(func->Modifiers());
+            AddModifiers(func->Modifiers());
         }
     }
 
@@ -44,7 +44,7 @@ public:
           isAnonymous_(isAnonymous)
     {
         if (func != nullptr) {
-            AddModifier(func->Modifiers());
+            AddModifiers(func->Modifiers());
         }
     }
 

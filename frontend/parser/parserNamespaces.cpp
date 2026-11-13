@@ -73,9 +73,9 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
                                       GetGlobalProgram());  // todo: why global?
         child->SetParent(parent);
         child->SetRange({start, Lexer()->GetToken().Start()});
-        child->AddModifier(ir::ModifierFlags::EXPORT);
+        child->AddModifiers(ir::ModifierFlags::EXPORT);
         if ((flags & ir::ModifierFlags::DECLARE) != 0) {
-            child->AddModifier(ir::ModifierFlags::DECLARE);
+            child->AddModifiers(ir::ModifierFlags::DECLARE);
         }
         parent->AddStatement(child);
         parent = child;
@@ -90,7 +90,7 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
         result->SetNamespaceChainLastNode();
         result->SetStatements(std::move(statements));
     }
-    result->AddModifier(flags);
+    result->AddModifiers(flags);
     result->SetRange({nsStart, nsEnd});
     return result;
 }

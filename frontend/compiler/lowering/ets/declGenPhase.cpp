@@ -75,7 +75,7 @@ static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *gl
     properties.push_back(valueProp);
 
     auto *annotationUsage = checker->AllocNode<ir::AnnotationUsage>(defaultRef, std::move(properties));
-    annotationUsage->AddModifier(flags);
+    annotationUsage->AddModifiers(flags);
     annotationUsage->SetParent(globalClass);
 
     globalClass->EmplaceAnnotation(annotationUsage);

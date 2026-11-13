@@ -559,7 +559,7 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
         checker->LogError(diagnostic::EXTENDING_STRUCT, {classDef->Ident()->Name()}, classDef->Super()->Start());
     }
 
-    if (superObj->GetDeclNode()->IsFinal()) {
+    if (superObj->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL)) {
         checker->LogError(diagnostic::EXTENDING_FINAL, {}, classDef->Super()->Start());
         /* It still makes sense to treat superObj as the supertype in future checking */
     }
@@ -1002,7 +1002,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
 
 Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
 {
-    if (classDef->IsFinal() && classDef->IsAbstract()) {
+    if (classDef->HasAnyModifier(ir::ModifierFlags::FINAL) && classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         LogError(diagnostic::ABSTRACT_IS_FINAL, {}, classDef->Start());
     }
 
@@ -1017,7 +1017,7 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
         classType = CreateObjectTypeOrBuiltin(classDef, checker::ObjectFlags::CLASS);
         classType->SetVariable(var);
         var->SetTsType(classType);
-        if (classDef->IsAbstract()) {
+        if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
             classType->AddObjectFlag(checker::ObjectFlags::ABSTRACT);
         }
     } else if (var->TsType()->IsObjectType()) {
@@ -1348,7 +1348,7 @@ static bool AreOverrideCompatible(Checker *checker, Signature *const s1, Signatu
 void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature *sig, Signature *sigFunc)
 {
     bool throwError = false;
-    if (AreOverrideCompatible(this, sigFunc, sig) && sigFunc->Function()->IsStatic() == sig->Function()->IsStatic()) {
+    if (AreOverrideCompatible(this, sigFunc, sig) && sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) == sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         SavedTypeRelationFlagsContext const savedFlags(Relation(), TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
         // optional property has no ABSTRACT flag, and abstract method may not has GETTER_OR_SETTER flag
         if (sig->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER) ||
@@ -1361,7 +1361,7 @@ void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature
             return;
         }
         throwError = true;
-    } else if (sigFunc->Function()->IsStatic() == sig->Function()->IsStatic()) {
+    } else if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) == sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         Relation()->Result(false);
         SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
@@ -1427,7 +1427,7 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
 {
     ir::ScriptFunction *func = method->Function();
     ES2PANDA_ASSERT(func != nullptr);
-    if (!func->IsAbstract() && !func->IsSetter() && !func->IsGetter()) {
+    if (!func->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && !func->IsSetter() && !func->IsGetter()) {
         auto *sigFunc = funcType->FindSignature(func);
         checker->CheckFunctionRedeclarationInInterface(classType, similarSignatures, sigFunc);
     } else if (!classType->IsPartial() && classType->IsInterface() && !func->IsExternal()) {
@@ -1548,7 +1548,7 @@ void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<F
     auto superClassType = classType->SuperType();
     while (!functionOverridden && superClassType != nullptr) {
         for (auto *field : superClassType->Fields(this)) {
-            if (field->Declaration()->Node()->AsClassProperty()->IsStatic() || field->Name() != (*it)->Name() ||
+            if (field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC) || field->Name() != (*it)->Name() ||
                 field->HasFlag(varbinder::VariableFlags::PRIVATE)) {
                 continue;
             }
@@ -1562,8 +1562,8 @@ void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<F
 
             auto *newProp =
                 field->Declaration()->Node()->Clone(Allocator(), classType->GetDeclNode())->AsClassProperty();
-            newProp->AddModifier(ir::ModifierFlags::SUPER_OWNER);
-            newProp->AddModifier(isGetSet.isGetter && isGetSet.isSetter ? ir::ModifierFlags::GETTER_SETTER
+            newProp->AddModifiers(ir::ModifierFlags::SUPER_OWNER);
+            newProp->AddModifiers(isGetSet.isGetter && isGetSet.isSetter ? ir::ModifierFlags::GETTER_SETTER
                                  : isGetSet.isGetter                    ? ir::ModifierFlags::GETTER
                                                                         : ir::ModifierFlags::SETTER);
             auto *newFieldDecl = Allocator()->New<varbinder::LetDecl>(newProp->Key()->AsIdentifier()->Name());
@@ -1593,7 +1593,7 @@ void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionTy
                                                           const Accessor &isGetSetExternal)
 {
     for (auto *field : classType->Fields(this)) {
-        if (field->Declaration()->Node()->AsClassProperty()->IsStatic()) {
+        if (field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
 
@@ -1606,7 +1606,7 @@ void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionTy
                 break;
             }
 
-            field->Declaration()->Node()->AddModifier(isGetSetExternal.isGetter && isGetSetExternal.isSetter
+            field->Declaration()->Node()->AddModifiers(isGetSetExternal.isGetter && isGetSetExternal.isSetter
                                                           ? ir::ModifierFlags::GETTER_SETTER
                                                       : isGetSetExternal.isGetter ? ir::ModifierFlags::GETTER
                                                                                   : ir::ModifierFlags::SETTER);
@@ -1619,7 +1619,7 @@ void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionTy
 
 static bool IsPropertyOptional(ir::ClassProperty *prop)
 {
-    if (prop->IsOptionalDeclaration()) {
+    if (prop->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
         return true;
     }
 
@@ -1647,7 +1647,7 @@ void Checker::ValidateOptionalPropOverriding(const std::vector<FunctionType *> &
     for (auto *prop : optionalProps) {
         for (auto *field : classType->Fields(this)) {
             auto classProp = field->Declaration()->Node()->AsClassProperty();
-            if (classProp->IsStatic()) {
+            if (classProp->HasAnyModifier(ir::ModifierFlags::STATIC)) {
                 continue;
             }
 
@@ -1730,18 +1730,18 @@ void Checker::AddAccessorFlagsForOptionalPropInterface(ObjectType *classType, Ob
 {
     // Since optional properties in interface have default implementation,
     // Getter/Setter flags need manually add to class field to ensure correct overriding.
-    if (ifaceMethod->IsAbstract() || ifaceMethod->Function()->Body() == nullptr || classType == interfaceType) {
+    if (ifaceMethod->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || ifaceMethod->Function()->Body() == nullptr || classType == interfaceType) {
         return;
     }
 
     for (auto *field : classType->Fields(this)) {
-        if (field->Declaration()->Node()->AsClassProperty()->IsStatic()) {
+        if (field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
 
         if (field->Name() == ifaceMethod->Id()->Name()) {
             auto flags = ifaceMethod->IsGetter() ? ir::ModifierFlags::GETTER : ir::ModifierFlags::SETTER;
-            field->Declaration()->Node()->AddModifier(flags);
+            field->Declaration()->Node()->AddModifiers(flags);
             break;
         }
     }
@@ -1793,7 +1793,7 @@ void Checker::AddOptionalProps(std::vector<FunctionType *> *optionalProps, varbi
     }
     auto functionType = function->TsType()->AsFunctionType();
     for (auto signature : functionType->CallSignatures()) {
-        if (signature->Function()->IsAbstract() || signature->Function()->IsStatic()) {
+        if (signature->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
 
@@ -1813,7 +1813,7 @@ void Checker::AddImplementedSignature(std::vector<Signature *> *implementedSigna
     }
 
     for (auto signature : function->TsType()->AsFunctionType()->CallSignatures()) {
-        if (signature->Function()->IsAbstract() || signature->Function()->IsStatic()) {
+        if (signature->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
 
@@ -1890,12 +1890,12 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 
     ResolveDeclaredMembersOfObject(classType);
 
-    if (classDef->IsAbstract()) {
+    if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         Analyzer().AddStatus(checker::CheckerStatus::IN_ABSTRACT);
         classType->AddObjectFlag(checker::ObjectFlags::ABSTRACT);
     }
 
-    if (classDef->IsStatic() && !Analyzer().State().ContainingClass()->HasObjectFlag(ObjectFlags::GLOBAL)) {
+    if (classDef->HasAnyModifier(ir::ModifierFlags::STATIC) && !Analyzer().State().ContainingClass()->HasObjectFlag(ObjectFlags::GLOBAL)) {
         Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
@@ -1960,7 +1960,7 @@ void Checker::CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDec
 
 void Checker::CheckConstructors(ir::ClassDefinition *classDef, ObjectType *classType)
 {
-    if (!classDef->IsDeclare()) {
+    if (!classDef->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         for (auto *it : classType->ConstructSignatures(this)) {
             if (it->Function()->Body() == nullptr) {
                 continue;
@@ -1993,7 +1993,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature *ctorSig)
         return;
     }
 
-    if (ctorSig->Function()->IsNative() && ctorSig->Function()->IsConstructor()) {
+    if (ctorSig->Function()->HasAnyModifier(ir::ModifierFlags::NATIVE) && ctorSig->Function()->IsConstructor()) {
         return;
     }
 
@@ -2032,7 +2032,7 @@ void Checker::CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature
         return;
     }
 
-    if (ctorSig->Function()->IsNative() && ctorSig->Function()->IsConstructor()) {
+    if (ctorSig->Function()->HasAnyModifier(ir::ModifierFlags::NATIVE) && ctorSig->Function()->IsConstructor()) {
         return;
     }
 
@@ -2117,7 +2117,7 @@ ArenaVector<const ir::Expression *> Checker::CheckMemberOrCallOrObjectExpression
         if (arg->AsCallExpression()->Callee()->IsMemberExpression() &&
             (arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsSuperExpression() ||
              arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsThisExpression()) &&
-            !arg->AsCallExpression()->Callee()->AsMemberExpression()->Property()->IsStatic()) {
+            !arg->AsCallExpression()->Callee()->AsMemberExpression()->Property()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             const auto what =
                 (arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsSuperExpression() ? "super"
                                                                                                         : "this");
@@ -2145,7 +2145,7 @@ void Checker::CheckConstFields(const ObjectType *classType)
 
 void Checker::CheckConstFieldInitialized(const ObjectType *classType, varbinder::LocalVariable *classVar)
 {
-    const bool classVarStatic = classVar->Declaration()->Node()->AsClassProperty()->IsStatic();
+    const bool classVarStatic = classVar->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC);
     for (const auto &prop : classType->Methods(this)) {
         if (!prop->TsType()->IsFunctionType()) {
             continue;
@@ -2858,7 +2858,7 @@ void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *class
     const auto &interfaceList = GetInterfaces(classType);
     if (field == nullptr || field->Declaration() == nullptr || field->Declaration()->Node() == nullptr ||
         !field->Declaration()->Node()->IsClassProperty() ||
-        !field->Declaration()->Node()->AsClassProperty()->IsReadonly()) {
+        !field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         return;
     }
 

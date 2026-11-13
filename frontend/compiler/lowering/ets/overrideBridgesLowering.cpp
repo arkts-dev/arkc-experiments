@@ -241,8 +241,8 @@ void ForEachByMethod(ir::ClassDefinition *classDefinition, ArenaAllocator *alloc
             continue;
         }
         auto *method = member->AsMethodDefinition();
-        if ((!method->IsMethod() && !method->IsGetter() && !method->IsSetter()) || method->IsStatic() ||
-            method->IsPrivate()) {
+        if ((!method->IsMethod() && !method->IsGetter() && !method->IsSetter()) || method->HasAnyModifier(ir::ModifierFlags::STATIC) ||
+            method->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
             continue;
         }
         methods.push_back(method);
@@ -507,8 +507,8 @@ void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassDefiniti
                            checker::Signature const *subSign)
 {
     auto const configureModifiersAndFlags = [](auto *target, auto *source) {
-        target->AddModifier(source->Modifiers());
-        target->ClearModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT);
+        target->AddModifiers(source->Modifiers());
+        target->ClearModifiers(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT);
         target->AddAstNodeFlags(source->GetAstNodeFlags());
     };
 
@@ -544,7 +544,7 @@ void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassDefiniti
     }
 
     bridgeMethod->SetParent(const_cast<ir::ClassDefinition *>(classDefinition));
-    bridgeMethod->Function()->AddModifier(ir::ModifierFlags::PUBLIC);
+    bridgeMethod->Function()->AddModifiers(ir::ModifierFlags::PUBLIC);
 }
 
 void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDefinition,

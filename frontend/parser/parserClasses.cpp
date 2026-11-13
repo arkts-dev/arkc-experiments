@@ -505,7 +505,7 @@ void Parser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFl
     ES2PANDA_ASSERT(field != nullptr);
     field->SetDefaultAccessModifier(isDefault);
     if (optionalField) {
-        field->AddModifier(ir::ModifierFlags::OPTIONAL);
+        field->AddModifiers(ir::ModifierFlags::OPTIONAL);
     }
     field->SetRange({fieldName->Start(), initializer != nullptr ? initializer->End() : endLoc});
 
@@ -580,7 +580,7 @@ ir::MethodDefinition *Parser::ParseClassMethodDefinition(ir::Identifier *methodN
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     ES2PANDA_ASSERT(funcExpr != nullptr);
     funcExpr->SetRange(func->Range());
-    func->AddModifier(modifiers);
+    func->AddModifiers(modifiers);
 
     auto *id = methodName->Clone(Allocator(), nullptr);
     ES2PANDA_ASSERT(id != nullptr);
@@ -782,7 +782,7 @@ ir::MethodDefinition *Parser::ParseClassGetterSetterMethod(const ArenaVector<ir:
     method->SetDefaultAccessModifier(isDefault);
     auto *func = method->Function();
     ES2PANDA_ASSERT(func != nullptr);
-    func->AddModifier(desc.modifiers);
+    func->AddModifiers(desc.modifiers);
     method->SetRange({desc.propStart, propEnd});
     if (desc.methodKind == ir::MethodDefinitionKind::GET) {
         func->AddFlag(ir::ScriptFunctionFlags::GETTER);
@@ -803,7 +803,7 @@ ir::MethodDefinition *Parser::ParseInterfaceGetterSetterMethod(const ir::Modifie
     if (method == nullptr) {
         return nullptr;
     }
-    method->AddModifier(ir::ModifierFlags::PUBLIC);
+    method->AddModifiers(ir::ModifierFlags::PUBLIC);
     auto *id = method->Id();
     auto *func = method->Function();
     ES2PANDA_ASSERT(id != nullptr);
@@ -815,10 +815,10 @@ ir::MethodDefinition *Parser::ParseInterfaceGetterSetterMethod(const ir::Modifie
         id->SetMutator();
         func->AddFlag(ir::ScriptFunctionFlags::SETTER);
     }
-    method->AddModifier(ir::ModifierFlags::PUBLIC);
+    method->AddModifiers(ir::ModifierFlags::PUBLIC);
 
     func->SetIdent(id->Clone(Allocator(), nullptr));
-    func->AddModifier(method->Modifiers());
+    func->AddModifiers(method->Modifiers());
 
     bool hasReturn = func->ReturnTypeAnnotation() != nullptr;
     if (hasReturn && methodKind == ir::MethodDefinitionKind::SET) {
@@ -1092,7 +1092,7 @@ ir::AstNode *Parser::ParseInterfaceField()
     field->SetEnd(typeAnnotation->End());
 
     if (optionalField || HasUndefinedAnnotation(typeAnnotation)) {
-        field->AddModifier(ir::ModifierFlags::OPTIONAL);
+        field->AddModifiers(ir::ModifierFlags::OPTIONAL);
     }
 
     return field;
@@ -1197,7 +1197,7 @@ ir::MethodDefinition *Parser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::
         ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), functionContext.Flags(), flags});
     ES2PANDA_ASSERT(func != nullptr);
     if ((flags & ir::ModifierFlags::STATIC) == 0 && (flags & ir::ModifierFlags::DEFAULT) == 0 && body == nullptr) {
-        func->AddModifier(ir::ModifierFlags::ABSTRACT);
+        func->AddModifiers(ir::ModifierFlags::ABSTRACT);
     }
     func->SetRange({name->Start(), GetEndLoc(body, func, Lexer())});
     ValidateGetterSetter(methodKind, func);
@@ -1299,7 +1299,7 @@ ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
         }
         field->SetStart(startLoc);
         if (isReadonly) {
-            field->AddModifier(ir::ModifierFlags::READONLY);
+            field->AddModifiers(ir::ModifierFlags::READONLY);
         }
         return field;
     }

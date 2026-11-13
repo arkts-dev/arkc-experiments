@@ -237,11 +237,11 @@ void Program::VerifyDeclarationModule()
             continue;
         }
 
-        if (stmt->IsDeclare() || stmt->IsTSTypeAliasDeclaration() || stmt->IsResolvedImportDeclaration() ||
+        if (stmt->HasAnyModifier(ir::ModifierFlags::DECLARE) || stmt->IsTSTypeAliasDeclaration() || stmt->IsResolvedImportDeclaration() ||
             stmt->IsExportNamedDeclaration() || stmt->IsReExportDeclaration() || stmt->IsTSInterfaceDeclaration()) {
             continue;
         }
-        stmt->AddModifier(ir::ModifierFlags::DECLARE);
+        stmt->AddModifiers(ir::ModifierFlags::DECLARE);
     }
 }
 

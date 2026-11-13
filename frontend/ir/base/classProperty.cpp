@@ -14,6 +14,7 @@
  */
 
 #include "ir/astDump.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
@@ -86,13 +87,13 @@ void ClassProperty::Dump(ir::AstDumper *dumper) const
                  {"key", Key()},
                  {"value", AstDumper::Optional(Value())},
                  {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(Modifiers()))},
-                 {"static", IsStatic()},
-                 {"readonly", IsReadonly()},
-                 {"declare", IsDeclare()},
-                 {"optional", IsOptionalDeclaration()},
+                 {"static", HasAnyModifier(ir::ModifierFlags::STATIC)},
+                 {"readonly", HasAnyModifier(ir::ModifierFlags::READONLY)},
+                 {"declare", HasAnyModifier(ir::ModifierFlags::DECLARE)},
+                 {"optional", HasAnyModifier(ir::ModifierFlags::OPTIONAL)},
                  {"computed", IsComputed()},
                  {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
-                 {"definite", IsDefinite()},
+                 {"definite", HasAnyModifier(ir::ModifierFlags::DEFINITE)},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }
 
@@ -101,13 +102,13 @@ void ClassProperty::DumpModifiers(ir::SrcDumper *dumper) const
     ES2PANDA_ASSERT(key_);
     if (Parent() != nullptr) {
         if (compiler::HasGlobalClassParent(this)) {
-            if (IsExported()) {
+            if (ir::IsExported(this)) {
                 dumper->Add("export ");
             }
             if (dumper->IsDeclgen()) {
                 dumper->Add("declare ");
             }
-            if (IsConst()) {
+            if (HasAnyModifier(ir::ModifierFlags::CONST)) {
                 dumper->Add("const ");
             } else {
                 dumper->Add("let ");
@@ -116,9 +117,9 @@ void ClassProperty::DumpModifiers(ir::SrcDumper *dumper) const
         }
 
         if (Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal()) {
-            if (IsPrivate()) {
+            if (HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
                 dumper->Add("private ");
-            } else if (IsProtected()) {
+            } else if (HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
                 dumper->Add("protected ");
             } else {
                 dumper->Add("public ");
@@ -126,11 +127,11 @@ void ClassProperty::DumpModifiers(ir::SrcDumper *dumper) const
         }
     }
 
-    if (IsStatic()) {
+    if (HasAnyModifier(ir::ModifierFlags::STATIC)) {
         dumper->Add("static ");
     }
 
-    if (IsReadonly()) {
+    if (HasAnyModifier(ir::ModifierFlags::READONLY)) {
         dumper->Add("readonly ");
     }
 }
@@ -199,7 +200,7 @@ bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
         return true;
     }
 
-    if (IsPrivate()) {
+    if (HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
         return true;
     }
 
@@ -211,7 +212,7 @@ bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
         return false;
     }
 
-    if (key_->Parent()->IsExported() || key_->Parent()->IsDefaultExported()) {
+    if (ir::IsExported(key_->Parent()) || ir::IsDefaultExported(key_->Parent())) {
         return false;
     }
 
@@ -224,7 +225,7 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
     bool isNamespaceTransformed =
         Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsNamespaceTransformed();
     // For declgen dump only if explicitly marked as export or it is public property of class (not namespace or module)
-    if (dumper->IsDeclgen() && !(IsExported() || IsDefaultExported() || (!isNamespaceTransformed && !IsPrivate()))) {
+    if (dumper->IsDeclgen() && !(ir::IsExported(this) || ir::IsDefaultExported(this) || (!isNamespaceTransformed && !HasAnyModifier(ir::ModifierFlags::PRIVATE)))) {
         return;
     }
     if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
@@ -243,11 +244,11 @@ void ClassProperty::ForceDump(ir::SrcDumper *dumper) const
         Key()->Dump(dumper);
     }
 
-    if (IsOptionalDeclaration()) {
+    if (HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
         dumper->Add("?");
     }
 
-    if (IsDefinite()) {
+    if (HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
         dumper->Add("!");
     }
 

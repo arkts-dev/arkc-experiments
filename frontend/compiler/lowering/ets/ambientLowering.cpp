@@ -85,9 +85,9 @@ ir::MethodDefinition *CreateMethodFunctionDefinition(ir::DummyNode *node, public
     compiler::SetSourceRangesRecursively(methodDefinition, node->Range());
 
     methodDefinition->SetParent(node->Parent());
-    methodDefinition->AddModifier(ir::ModifierFlags::DECLARE);
+    methodDefinition->AddModifiers(ir::ModifierFlags::DECLARE);
     ES2PANDA_ASSERT(methodDefinition->AsMethodDefinition()->Function() != nullptr);
-    methodDefinition->AsMethodDefinition()->Function()->AddModifier(ir::ModifierFlags::DECLARE);
+    methodDefinition->AsMethodDefinition()->Function()->AddModifiers(ir::ModifierFlags::DECLARE);
     return methodDefinition->AsMethodDefinition();
 }
 

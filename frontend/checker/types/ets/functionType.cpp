@@ -428,7 +428,7 @@ static bool IsGeneratedSetterForReadonlyProperty(const checker::Signature *const
 
     const ir::ScriptFunction *func = sig->Function();
     return (func->OriginalNode() != nullptr) && func->OriginalNode()->IsClassProperty() &&
-           func->OriginalNode()->AsClassProperty()->IsReadonly();
+           func->OriginalNode()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY);
 }
 
 void FunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)

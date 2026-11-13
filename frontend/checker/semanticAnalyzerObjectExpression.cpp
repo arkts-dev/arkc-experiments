@@ -198,7 +198,7 @@ static bool IsPropertyOptional(varbinder::LocalVariable *property, checker::Type
     auto *decl = property->Declaration();
     if (decl != nullptr && decl->Node() != nullptr && decl->Node()->IsClassProperty()) {
         auto *classProp = decl->Node()->AsClassProperty();
-        if (classProp->IsOptionalDeclaration()) {
+        if (classProp->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
             return true;
         }
     }
@@ -566,7 +566,7 @@ static void CollectNonOptionalPropertyInterface(checker::Checker *checker, const
             continue;
         }
 
-        if (var->Declaration()->Node()->IsOptionalDeclaration()) {
+        if (var->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
             // optional properties
             continue;
         }
@@ -579,7 +579,7 @@ static void CollectLateInitPropertyClass(Checker *checker, const ObjectType *obj
 {
     auto const &fields = objType->InstanceFields(checker);
     for (const auto &[propName, var] : fields) {
-        if (!var->Declaration()->Node()->IsDefinite()) {
+        if (!var->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
             continue;
         }
         props.insert({propName, const_cast<ObjectType *>(objType)});
@@ -699,7 +699,7 @@ static bool ReportReadonlyClassPropertyAssignmentIfNeeded(Checker *const checker
     }
 
     auto *const classProp = decl->Node()->AsClassProperty();
-    if (!classProp->IsReadonly()) {
+    if (!classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         return false;
     }
 

@@ -373,7 +373,7 @@ static Type *ResolveNode(Checker *checker, ir::Tuple *node)
         return node->SetTsType(checker->GlobalTypeError());
     }
 
-    return node->SetTsType(checker->CreateTupleType(std::move(typeList), node->IsReadonlyType()));
+    return node->SetTsType(checker->CreateTupleType(std::move(typeList), node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)));
 }
 
 static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
@@ -382,7 +382,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
         return node->TsType();
     }
     auto *type = TypeResolver(checker).Resolve(node->Part());
-    if (node->IsReadonlyType()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
         type = checker->GetReadonlyType(type);
     }
 
@@ -394,7 +394,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
 static Type *ResolveNode(Checker *checker, ir::TSArrayType *node)
 {
     checker::Type *type = checker->CreateArrayType(TypeResolver(checker).Resolve(node->ElementType()), false);
-    if (node->IsReadonlyType()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
         type = checker->GetReadonlyType(type);
     }
     node->SetTsType(type);

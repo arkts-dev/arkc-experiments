@@ -616,7 +616,7 @@ Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variab
                         std::string::npos);
         const auto *const node = var->Declaration()->Node();
 
-        if (!(node->IsExported() || node->IsDefaultExported() || node->HasExportAlias())) {
+        if (!(ir::IsExported(node) || ir::IsDefaultExported(node) || ir::HasExportAlias(node))) {
             return Scope::InsertResult {Bindings().end(), false};
         }
     }
@@ -880,7 +880,7 @@ void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStat
 
 Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable, Decl *newDecl)
 {
-    bool isStatic = newDecl->Node()->IsStatic();
+    bool isStatic = newDecl->Node()->HasAnyModifier(ir::ModifierFlags::STATIC);
     BindingProps props;
 
     if (isStatic) {
@@ -920,7 +920,7 @@ Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Var
 
     if (auto node = newDecl->Node(); node->IsStatement() && (node->AsStatement()->IsMethodDefinition() ||
                                                              node->IsClassProperty() || node->IsClassStaticBlock())) {
-        if ((ir::AsClassElement(node->AsStatement())->Value() != nullptr) || node->IsDeclare()) {
+        if ((ir::AsClassElement(node->AsStatement())->Value() != nullptr) || node->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
             props.SetFlagsType(VariableFlags::INITIALIZED);
         }
 

@@ -150,7 +150,7 @@ ir::AnnotationDeclaration *Parser::ParseAnnotationDeclaration(ir::ModifierFlags 
     auto *annotationDecl = AllocNode<ir::AnnotationDeclaration>(expr, std::move(properties), Allocator());
     ES2PANDA_ASSERT(annotationDecl != nullptr);
     annotationDecl->SetRange({startLoc, endLoc});
-    annotationDecl->AddModifier(flags);
+    annotationDecl->AddModifiers(flags);
     return annotationDecl;
 }
 
@@ -467,7 +467,7 @@ ir::AnnotationUsage *Parser::ParseAnnotationUsage()
         }
 
         auto *annotationUsage = AllocNode<ir::AnnotationUsage>(expr, std::move(properties));
-        annotationUsage->AddModifier(flags);
+        annotationUsage->AddModifiers(flags);
         annotationUsage->SetRange({startLoc, Lexer()->GetToken().End()});
         annotationUsage->SetHasParameterParen(true);
         ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, true);  // eat ')'
@@ -477,7 +477,7 @@ ir::AnnotationUsage *Parser::ParseAnnotationUsage()
 
     auto *annotationUsage = AllocNode<ir::AnnotationUsage>(expr, std::move(properties));
     ES2PANDA_ASSERT(annotationUsage != nullptr);
-    annotationUsage->AddModifier(flags);
+    annotationUsage->AddModifiers(flags);
     annotationUsage->SetRange({startLoc, GetAnnotationExpressionEndLoc(expr)});
 
     return annotationUsage;

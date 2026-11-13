@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/statement.h"
@@ -44,8 +45,8 @@ void WarningAnalyzer::AnalyzeClassDefForFinalModifier(const ir::ClassDefinition 
 {
     ES2PANDA_ASSERT(classDef != nullptr);
 
-    if (program_ == nullptr || classDef->IsFinal() || classDef->IsAbstract() || classDef->IsStatic() ||
-        classDef->IsGlobal() || classDef->IsExported() || classDef->HasExportAlias()) {
+    if (program_ == nullptr || classDef->HasAnyModifier(ir::ModifierFlags::FINAL) || classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || classDef->HasAnyModifier(ir::ModifierFlags::STATIC) ||
+        classDef->IsGlobal() || ir::IsExported(classDef) || ir::HasExportAlias(classDef)) {
         return;
     }
 
@@ -80,8 +81,8 @@ void WarningAnalyzer::AnalyzeClassMethodForFinalModifier(const ir::MethodDefinit
 {
     ES2PANDA_ASSERT(methodDef != nullptr && classDef != nullptr);
 
-    if (methodDef->IsAbstract() || methodDef->IsStatic() || classDef->IsFinal() || program_ == nullptr ||
-        methodDef->IsFinal() || methodDef->IsConstructor() || classDef->IsGlobal()) {
+    if (methodDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || methodDef->HasAnyModifier(ir::ModifierFlags::STATIC) || classDef->HasAnyModifier(ir::ModifierFlags::FINAL) || program_ == nullptr ||
+        methodDef->HasAnyModifier(ir::ModifierFlags::FINAL) || methodDef->IsConstructor() || classDef->IsGlobal()) {
         return;
     }
 
@@ -109,7 +110,7 @@ void WarningAnalyzer::AnalyzeClassMethodForFinalModifier(const ir::MethodDefinit
             const util::StringView bodyMethodName = signature->Function()->Id()->Name();
             const auto *func = methodDef->Function();
             ES2PANDA_ASSERT(func != nullptr);
-            if (bodyPart->IsOverride() && bodyMethodName != compiler::Signatures::CTOR &&
+            if (bodyPart->HasAnyModifier(ir::ModifierFlags::OVERRIDE) && bodyMethodName != compiler::Signatures::CTOR &&
                 bodyMethodName == func->Id()->Name()) {
                 suggestFinal = false;
                 break;
@@ -255,7 +256,7 @@ void WarningAnalyzer::WarningRemoveAsync(const ir::AstNode *node)
 {
     if (node->IsMethodDefinition() && !program_->NodeContainsNolint(node, Warnings::REMOVE_ASYNC)) {
         const auto methodDefinition = node->AsMethodDefinition();
-        if (methodDefinition->IsAsync()) {
+        if (methodDefinition->HasAnyModifier(ir::ModifierFlags::ASYNC)) {
             LogWarning(diagnostic::REPLACE_ASYNC_FUNCTION_WITH_COROUTINE, methodDefinition->Start());
         }
     }

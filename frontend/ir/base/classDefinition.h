@@ -17,6 +17,7 @@
 #define ES2PANDA_PARSER_INCLUDE_AST_CLASS_DEFINITION_H
 
 #include "varbinder/scope.h"
+#include "ir/astNodeHelpers.h"
 #include "varbinder/variable.h"
 #include "ir/srcDump.h"
 #include "ir/annotationAllowed.h"
@@ -453,7 +454,7 @@ public:
 
     void AddToExportedClasses(const ir::ClassDeclaration *cls)
     {
-        ES2PANDA_ASSERT(cls->IsExported() || cls->Definition()->IsGlobal());
+        ES2PANDA_ASSERT(ir::IsExported(cls) || cls->Definition()->IsGlobal());
         auto newNode = reinterpret_cast<ClassDefinition *>(this->AsMutable());
         newNode->exportedClasses_.emplace_back(cls);
     }

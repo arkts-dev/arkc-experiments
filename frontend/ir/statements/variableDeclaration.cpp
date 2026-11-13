@@ -103,14 +103,14 @@ void VariableDeclaration::Dump(ir::AstDumper *dumper) const
                  {"declarations", Declarators()},
                  {"kind", kind},
                  {"annotations", AstDumper::Optional(Annotations())},
-                 {"declare", AstDumper::Optional(IsDeclare())}});
+                 {"declare", AstDumper::Optional(HasAnyModifier(ir::ModifierFlags::DECLARE))}});
 }
 
 void VariableDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
 
-    if (IsDeclare()) {
+    if (HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         dumper->Add("declare ");
     }
 

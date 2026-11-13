@@ -316,7 +316,7 @@ static parser::Program *GetProgram(ir::AstNode *node)
 bool FunctionEmitter::IsEmissionRequired(ir::ScriptFunction *func, parser::Program *globalProgram)
 {
     auto *scriptFunc = func;
-    if (scriptFunc->IsExternal() || scriptFunc->Signature()->Owner()->GetDeclNode()->IsDeclare()) {
+    if (scriptFunc->IsExternal() || scriptFunc->Signature()->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return false;
     }
 
@@ -390,7 +390,7 @@ void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptF
         return;
     }
 
-    auto func = GenScriptFunction(dependencies, scriptFunc, this, external || scriptFunc->IsDeclare());  // #28197
+    auto func = GenScriptFunction(dependencies, scriptFunc, this, external || scriptFunc->HasAnyModifier(ir::ModifierFlags::DECLARE));  // #28197
     if (scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
         Program()->functionStaticTable.find(name) != Program()->functionStaticTable.cend()) {
         return;
@@ -497,7 +497,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
 {
     // #28197: We should just bailout if programIsExternal is not equal to traverseExternals, but there are
     // some sources which have declare* entities inside non-declare programs
-    // Also, IsDeclare() for entity implies the program is external!
+    // Also, HasAnyModifier(ir::ModifierFlags::DECLARE) for entity implies the program is external!
     // after it is fixed, the parameter traverseExternals to be removed
     if (!traverseExternals && programIsExternal) {  // #28197
         return;
@@ -507,7 +507,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
 
     auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
     for (auto *annoDecl : table->AnnotationDeclarations()) {
-        auto external = programIsExternal || annoDecl->IsDeclare();
+        auto external = programIsExternal || annoDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
             continue;
         }
@@ -517,7 +517,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
     }
 
     for (auto *classDecl : table->ClassDefinitions()) {
-        auto external = programIsExternal || classDecl->IsDeclare();
+        auto external = programIsExternal || classDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
             continue;
         }
@@ -525,7 +525,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
     }
 
     for (auto *interfaceDecl : table->InterfaceDeclarations()) {
-        auto external = programIsExternal || interfaceDecl->IsDeclare();
+        auto external = programIsExternal || interfaceDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
             continue;
         }
@@ -627,7 +627,7 @@ static checker::Type const *GetPropTypeWorkaround(public_lib::Context const *ctx
 void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
 {
     if (dependencies->IsNotRequired(classRecord.name + '.' + prop->Id()->Name().Mutf8(), external) ||
-        prop->IsOverride()) {
+        prop->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
         return;
     }
 
@@ -642,7 +642,7 @@ void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir:
         field.metadata->SetAnnotations(GenCustomAnnotations(dependencies, prop->Annotations(), field.name));
     }
 
-    if (external || prop->IsDeclare()) {  // #28197
+    if (external || prop->HasAnyModifier(ir::ModifierFlags::DECLARE)) {  // #28197
         field.metadata->SetAttribute(Signatures::EXTERNAL);
     } else if (type->IsPrimitiveType() || type->IsStringType()) {
         EmitDefaultFieldValue(field, prop->Value());
@@ -757,13 +757,13 @@ std::vector<pandasm::AnnotationData> Emitter::GenAnnotations(detail::EmitterDepe
 static uint32_t GetAccessFlags(const ir::ClassDefinition *classDef)
 {
     uint32_t accessFlags = ACC_PUBLIC;
-    if (classDef->IsAbstract()) {
+    if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         accessFlags |= ACC_ABSTRACT;
-    } else if (classDef->IsFinal()) {
+    } else if (classDef->HasAnyModifier(ir::ModifierFlags::FINAL)) {
         accessFlags |= ACC_FINAL;
     }
 
-    if (classDef->IsStatic()) {
+    if (classDef->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         accessFlags |= ACC_STATIC;
     }
 
@@ -1158,7 +1158,7 @@ pandasm::AnnotationData Emitter::GenAnnotationModule(detail::EmitterDependencies
     std::vector<pandasm::ScalarValue> exportedClasses {};
 
     for (auto cls : classDef->ExportedClasses()) {
-        if (cls->IsDeclare()) {  // #28197
+        if (cls->HasAnyModifier(ir::ModifierFlags::DECLARE)) {  // #28197
             continue;            // AST inconsistency!
         }
         exportedClasses.emplace_back(pandasm::ScalarValue::Create<pandasm::Value::Type::RECORD>(
@@ -1178,7 +1178,7 @@ pandasm::AnnotationData Emitter::GenAnnotationFunctionalReference(detail::Emitte
 {
     AddDependence(dependencies, std::string(Signatures::ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE));
     pandasm::AnnotationData functionalReference(Signatures::ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE);
-    bool isStatic = classDef->FunctionalReferenceReferencedMethod()->IsStatic();
+    bool isStatic = classDef->FunctionalReferenceReferencedMethod()->HasAnyModifier(ir::ModifierFlags::STATIC);
     ES2PANDA_ASSERT(const_cast<ir::ClassDefinition *>(classDef) != nullptr);
     pandasm::AnnotationElement value(
         Signatures::ANNOTATION_KEY_VALUE,

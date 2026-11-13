@@ -14,6 +14,7 @@
  */
 
 #include "ir/base/scriptFunction.h"
+#include "ir/astNodeHelpers.h"
 #include "functionDeclaration.h"
 
 #include "varbinder/variable.h"
@@ -62,19 +63,19 @@ void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     auto func = Function();
-    if (IsExported()) {
+    if (ir::IsExported(this)) {
         dumper->Add("export ");
-    } else if (IsDefaultExported()) {
+    } else if (ir::IsDefaultExported(this)) {
         dumper->Add("export default ");
         dumper->SetDefaultExport();
     }
-    if (func->IsDeclare() && !(parent_ != nullptr && parent_->IsDeclare())) {
+    if (func->HasAnyModifier(ir::ModifierFlags::DECLARE) && !(parent_ != nullptr && parent_->HasAnyModifier(ir::ModifierFlags::DECLARE))) {
         dumper->Add("declare ");
     }
     if (func->IsAsyncFunc()) {
         dumper->Add("async ");
     }
-    if (func->IsNative()) {
+    if (func->HasAnyModifier(ir::ModifierFlags::NATIVE)) {
         dumper->Add("native ");
     }
     dumper->Add("function ");

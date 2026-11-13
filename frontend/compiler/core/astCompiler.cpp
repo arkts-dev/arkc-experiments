@@ -129,7 +129,7 @@ void AstCompiler::Compile(const ir::CatchClause *st) const
 void AstCompiler::Compile(const ir::ClassProperty *st) const
 {
     CodeGen *etsg = GetCodeGen();
-    if (st->Value() == nullptr && (st->TsType()->IsPrimitiveType() || st->IsOverride())) {
+    if (st->Value() == nullptr && (st->TsType()->IsPrimitiveType() || st->HasAnyModifier(ir::ModifierFlags::OVERRIDE))) {
         return;
     }
 
@@ -147,7 +147,7 @@ void AstCompiler::Compile(const ir::ClassProperty *st) const
     }
 
     auto fullName = etsg->FormClassPropReference(st->Key()->Variable());
-    if (st->IsStatic()) {
+    if (st->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         etsg->StoreStaticProperty(st, st->TsType(), fullName);
     } else {
         etsg->StoreProperty(st, st->TsType(), etsg->GetThisReg(), fullName);

@@ -815,7 +815,7 @@ bool Checker::IsInGeneratedSetterForReadonlyProperty()
 
     const ir::ScriptFunction *func = sig->Function();
     return (func->OriginalNode() != nullptr) && func->OriginalNode()->IsClassProperty() &&
-           func->OriginalNode()->AsClassProperty()->IsReadonly();
+           func->OriginalNode()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY);
 }
 
 }  // namespace ark::es2panda::checker

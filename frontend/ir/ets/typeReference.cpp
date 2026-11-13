@@ -123,7 +123,7 @@ TypeReference *TypeReference::Clone(ArenaAllocator *const allocator, AstNode *co
         partClone->SetParent(clone);
     }
 
-    clone->AddModifier(Modifiers());
+    clone->AddModifiers(Modifiers());
 
     if (parent != nullptr) {
         clone->SetParent(parent);

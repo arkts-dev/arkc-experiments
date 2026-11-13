@@ -82,7 +82,7 @@ static constexpr int LOOP_PHASES = 2;
 
 static bool IsStaticClassProperty(const ir::AstNode *node)
 {
-    return node->IsClassProperty() && node->IsStatic();
+    return node->IsClassProperty() && node->HasAnyModifier(ir::ModifierFlags::STATIC);
 }
 
 static bool ShouldAnalyzeStaticFieldInitializer(const ir::ClassProperty *prop)
@@ -93,13 +93,13 @@ static bool ShouldAnalyzeStaticFieldInitializer(const ir::ClassProperty *prop)
 static bool IsStaticInitNode(const ir::AstNode *node)
 {
     return node->IsClassStaticBlock() ||
-           (node->IsStatic() && node->IsMethodDefinition() &&
+           (node->HasAnyModifier(ir::ModifierFlags::STATIC) && node->IsMethodDefinition() &&
             node->AsMethodDefinition()->Key()->AsIdentifier()->Name().Is(compiler::Signatures::INIT_METHOD));
 }
 
 static bool IsNamespaceInitializerBlockMethod(const ir::AstNode *node)
 {
-    return node->IsStatic() && node->IsMethodDefinition() &&
+    return node->HasAnyModifier(ir::ModifierFlags::STATIC) && node->IsMethodDefinition() &&
            node->AsMethodDefinition()->Key()->AsIdentifier()->Name().StartsWith(
                compiler::Signatures::INITIALIZER_BLOCK_INIT);
 }
@@ -381,7 +381,7 @@ void AssignAnalyzer::AnalyzeClassDef(const ir::ClassDefinition *classDef)
 
     // define all the instance fields
     for (const auto it : classDef->Body()) {
-        if (it->IsClassProperty() && !it->IsStatic()) {
+        if (it->IsClassProperty() && !it->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             const auto prop = it->AsClassProperty();
             NewVar(prop);
             if (prop->Value() != nullptr) {
@@ -457,7 +457,7 @@ void AssignAnalyzer::ProcessClassDefStaticFields(const ir::ClassDefinition *clas
     if (!classDef->IsModule()) {
         for (int i = firstAdr_; i < nextAdr_; i++) {
             const ir::AstNode *var = varDecls_[i];
-            if (var->IsStatic() && (var->IsConst() || CHECK_ALL_PROPERTIES)) {
+            if (var->HasAnyModifier(ir::ModifierFlags::STATIC) && (var->HasAnyModifier(ir::ModifierFlags::CONST) || CHECK_ALL_PROPERTIES)) {
                 CheckInit(var);
             }
         }
@@ -482,7 +482,7 @@ void AssignAnalyzer::CheckAnonymousClassCtor(const ir::ClassDefinition *classDef
     if (!hasCtor) {
         for (int i = firstAdr_; i < nextAdr_; i++) {
             const ir::AstNode *var = varDecls_[i];
-            if (!var->IsStatic() && (var->IsConst() || CHECK_ALL_PROPERTIES)) {
+            if (!var->HasAnyModifier(ir::ModifierFlags::STATIC) && (var->HasAnyModifier(ir::ModifierFlags::CONST) || CHECK_ALL_PROPERTIES)) {
                 CheckInit(var);
             }
         }
@@ -561,7 +561,7 @@ void AssignAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
     if (isInitialConstructor_) {
         for (int i = firstAdr_; i < nextAdr_; i++) {
             const ir::AstNode *var = varDecls_[i];
-            if (!var->IsStatic() && (var->IsConst() || CHECK_ALL_PROPERTIES)) {
+            if (!var->HasAnyModifier(ir::ModifierFlags::STATIC) && (var->HasAnyModifier(ir::ModifierFlags::CONST) || CHECK_ALL_PROPERTIES)) {
                 CheckInit(var);
             }
         }
@@ -1101,7 +1101,7 @@ void AssignAnalyzer::AnalyzeAssignExpr(const ir::AssignmentExpression *assignExp
     NodeId provisionalInitAdr = INVALID_ID;
     if (assignExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
         assignExpr->Right()->IsArrowFunctionExpression()) {
-        if (declNode != nullptr && !declNode->IsDeclare()) {
+        if (declNode != nullptr && !declNode->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
             provisionalInitAdr = GetNodeId(declNode);
             if (provisionalInitAdr != INVALID_ID && !inits_.IsMember(provisionalInitAdr)) {
                 inits_.Incl(provisionalInitAdr);
@@ -1359,12 +1359,12 @@ bool AssignAnalyzer::Trackable(const ir::AstNode *node) const
 
 bool AssignAnalyzer::IsConstUninitializedField(const ir::AstNode *node) const
 {
-    return node->IsClassProperty() && node->IsConst();
+    return node->IsClassProperty() && node->HasAnyModifier(ir::ModifierFlags::CONST);
 }
 
 bool AssignAnalyzer::IsConstUninitializedStaticField(const ir::AstNode *node) const
 {
-    return IsConstUninitializedField(node) && node->IsStatic();
+    return IsConstUninitializedField(node) && node->HasAnyModifier(ir::ModifierFlags::STATIC);
 }
 
 static ir::AstNode const *OwnerDef(const ir::AstNode *node)
@@ -1420,7 +1420,7 @@ static const ir::AstNode *CheckInterfaceProp(const ark::es2panda::ir::AstNode *c
                                             : node->AsClassProperty()->Key()->AsIdentifier()->Name();
     for (const auto it : classDef->Body()) {
         // Check if there is corresponding class property in the same class.
-        if (it->IsClassProperty() && !it->IsStatic()) {
+        if (it->IsClassProperty() && !it->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             const auto *prop = it->AsClassProperty();
             auto *propIdentifier = prop->Key()->AsIdentifier();
             if (propIdentifier->Name().Is(std::string(targetName.Utf8()))) {
@@ -1507,7 +1507,7 @@ bool AssignAnalyzer::VariableHasDefaultValue(const ir::AstNode *node)
 
     if (node->IsClassProperty()) {
         type = node->AsClassProperty()->TsType();
-        isNonReadonlyField = !node->IsReadonly();  // NOTE(pantos) readonly is true, const is not set?
+        isNonReadonlyField = !node->HasAnyModifier(ir::ModifierFlags::READONLY);  // NOTE(pantos) readonly is true, const is not set?
     } else if (node->IsVariableDeclarator()) {
         varbinder::Variable *variable = GetBoundVariable(node);
         ES2PANDA_ASSERT(variable != nullptr);
@@ -1522,7 +1522,7 @@ void AssignAnalyzer::LetInit(const ir::AstNode *node)
 {
     const ir::AstNode *declNode = GetDeclaringNode(node);
 
-    if (declNode == nullptr || declNode->IsDeclare()) {
+    if (declNode == nullptr || declNode->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return;
     }
 
@@ -1537,7 +1537,7 @@ void AssignAnalyzer::LetInit(const ir::AstNode *node)
         return;
     }
 
-    if (node != declNode && declNode->IsConst()) {
+    if (node != declNode && declNode->HasAnyModifier(ir::ModifierFlags::CONST)) {
         // check reassignment of readonly properties
         util::StringView type = GetVariableType(declNode);
         util::StringView name = GetVariableName(declNode);
@@ -1598,12 +1598,12 @@ bool AssignAnalyzer::CheckStaticFieldInit(const ir::AstNode *node, const ir::Ast
 bool AssignAnalyzer::CheckClassProperty(const ir::AstNode *node, const ir::AstNode *declNode)
 {
     if (declNode->IsClassProperty()) {
-        if (!CHECK_ALL_PROPERTIES && !declNode->IsConst()) {
+        if (!CHECK_ALL_PROPERTIES && !declNode->HasAnyModifier(ir::ModifierFlags::CONST)) {
             // non readonly property
             return false;
         }
 
-        if (node->IsDefinite() || node->IsOverride()) {
+        if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE) || node->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
             return false;
         }
 
@@ -1622,7 +1622,7 @@ void AssignAnalyzer::CheckInheritedReadonlyAssignment(const ir::AstNode *node, c
         return;
     }
 
-    if (!declNode->IsReadonly()) {
+    if (!declNode->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         return;
     }
 
@@ -1739,7 +1739,7 @@ void AssignAnalyzer::ReportUseBeforeInit(const ir::AstNode *node, const ir::AstN
 void AssignAnalyzer::CheckInit(const ir::AstNode *node, const ir::AstNode *currentTopLevelDecl)
 {
     const ir::AstNode *declNode = GetDeclaringNode(node);
-    if (declNode == nullptr || declNode->IsDeclare()) {
+    if (declNode == nullptr || declNode->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return;
     }
 

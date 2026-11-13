@@ -14,6 +14,7 @@
  */
 
 #include "ir/astDump.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/srcDump.h"
@@ -59,40 +60,40 @@ void OverloadDeclaration::Dump(ir::AstDumper *dumper) const
     dumper->Add({{"type", "OverloadDeclaration"},
                  {"key", key_},
                  {"optional", AstDumper::Optional(AstDumper::ModifierToString(Modifiers()))},
-                 {"static", IsStatic()},
+                 {"static", HasAnyModifier(ir::ModifierFlags::STATIC)},
                  {"overloadedList", overloadedList_}});
 }
 
 void OverloadDeclaration::DumpModifier(ir::SrcDumper *dumper) const
 {
     if (compiler::HasGlobalClassParent(this) || Parent()->IsModule()) {
-        if (IsExported()) {
+        if (ir::IsExported(this)) {
             dumper->Add("export ");
-        } else if (IsDefaultExported()) {
+        } else if (ir::IsDefaultExported(this)) {
             dumper->Add("export default ");
         }
     }
 
-    if (dumper->IsDeclgen() || IsDeclare()) {
+    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         dumper->TryDeclareAmbientContext();
     }
 
     if (Parent() != nullptr && Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal() &&
         !compiler::HasGlobalClassParent(this)) {
-        if (IsPrivate()) {
+        if (HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
             dumper->Add("private ");
-        } else if (IsProtected()) {
+        } else if (HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
             dumper->Add("protected ");
         } else {
             dumper->Add("public ");
         }
 
-        if (IsStatic()) {
+        if (HasAnyModifier(ir::ModifierFlags::STATIC)) {
             dumper->Add("static ");
         }
     }
 
-    if (IsAsync()) {
+    if (HasAnyModifier(ir::ModifierFlags::ASYNC)) {
         dumper->Add("async ");
     }
 }
@@ -101,7 +102,7 @@ void OverloadDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     DumpModifier(dumper);
     dumper->Add("overload ");
-    dumper->Add(IsConstructor() ? "constructor " : key_->AsIdentifier()->Name().Mutf8());
+    dumper->Add(HasAnyModifier(ir::ModifierFlags::CONSTRUCTOR) ? "constructor " : key_->AsIdentifier()->Name().Mutf8());
     dumper->Add("{ ");
     for (size_t i = 0; i < overloadedList_.size(); i++) {
         if (i != 0) {

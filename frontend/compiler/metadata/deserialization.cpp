@@ -106,7 +106,7 @@ ir::ClassDefinition *MetadataDeserializationPhase::CreateClass(parser::Program *
     const auto classDef = Context()->GetChecker()->CreateClassPrototype(className, program);
 
     classDef->SetInternalName(classDef->Ident()->Name());
-    classDef->Parent()->AddModifier(ir::ModifierFlags::EXPORT);
+    classDef->Parent()->AddModifiers(ir::ModifierFlags::EXPORT);
     program->GlobalScope()->InsertBinding(classDef->Ident()->Name(), classDef->Variable());
     return classDef;
 }

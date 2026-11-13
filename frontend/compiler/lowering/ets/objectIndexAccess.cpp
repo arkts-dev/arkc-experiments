@@ -55,7 +55,7 @@ static ir::AstNode *ProcessIndexSetAccess(public_lib::Context *ctx, ir::Assignme
     auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(),
                                                                   NearestScope(assignmentExpression->Parent()));
     CheckLoweredNode(checker->Binder(), checker, loweringResult);
-    loweringResult->AddModifier(ir::ModifierFlags::SETTER);
+    loweringResult->AddModifiers(ir::ModifierFlags::SETTER);
     return loweringResult;
 }
 
@@ -72,7 +72,7 @@ static ir::AstNode *ProcessIndexGetAccess(public_lib::Context *ctx, ir::MemberEx
     // Parse ArkTS code string and create and process corresponding AST node(s)
     auto *const loweringResult =
         parser->CreateFormattedExpression(CALL_EXPRESSION, memberExpression->Object(), memberExpression->Property());
-    loweringResult->AddModifier(ir::ModifierFlags::GETTER);
+    loweringResult->AddModifiers(ir::ModifierFlags::GETTER);
     loweringResult->SetParent(memberExpression->Parent());
     loweringResult->SetRange(memberExpression->Range());
 

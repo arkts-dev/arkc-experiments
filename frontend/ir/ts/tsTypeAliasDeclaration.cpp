@@ -14,6 +14,7 @@
  */
 
 #include "tsTypeAliasDeclaration.h"
+#include "ir/astNodeHelpers.h"
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -105,7 +106,7 @@ bool TSTypeAliasDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper)
         return false;
     }
 
-    if (id_->Parent()->IsExported() || id_->Parent()->IsDefaultExported()) {
+    if (ir::IsExported(id_->Parent()) || ir::IsDefaultExported(id_->Parent())) {
         return false;
     }
 
@@ -121,7 +122,7 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
         return;
     }
     DumpAnnotations(dumper);
-    if (id_->Parent()->IsExported()) {
+    if (ir::IsExported(id_->Parent())) {
         dumper->Add("export ");
     }
     dumper->Add("type ");

@@ -120,18 +120,18 @@ void TSTypeParameter::Dump(ir::AstDumper *dumper) const
                  {"name", Name()},
                  {"constraint", AstDumper::Optional(Constraint())},
                  {"default", AstDumper::Optional(DefaultType())},
-                 {"in", AstDumper::Optional(IsIn())},
-                 {"out", AstDumper::Optional(IsOut())},
+                 {"in", AstDumper::Optional(HasAnyModifier(ir::ModifierFlags::IN))},
+                 {"out", AstDumper::Optional(HasAnyModifier(ir::ModifierFlags::OUT))},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }
 
 void TSTypeParameter::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
-    if (IsIn()) {
+    if (HasAnyModifier(ir::ModifierFlags::IN)) {
         dumper->Add("in ");
     }
-    if (IsOut()) {
+    if (HasAnyModifier(ir::ModifierFlags::OUT)) {
         dumper->Add("out ");
     }
 

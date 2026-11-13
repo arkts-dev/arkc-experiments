@@ -450,7 +450,7 @@ util::StringView CodeGen::FormClassPropReference(varbinder::Variable const *cons
 {
     auto *node = var->Declaration()->Node();
     ES2PANDA_ASSERT(node->IsClassProperty());
-    if (node->IsOverride()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
         ES2PANDA_ASSERT(node->AsClassProperty()->BasePropertyVar() != nullptr);
         return FormClassPropReference(node->AsClassProperty()->BasePropertyVar());
     }
@@ -2009,7 +2009,7 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
         return std::nullopt;
     }
     // NOTE(vpukhov): emit faster code
-    bool isFinal = obj->GetDeclNode()->IsFinal();
+    bool isFinal = obj->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL);
     auto methodSig = MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(), obj->AssemblerName().Mutf8()) + ".equals:Y;u1;");
     return std::make_tuple(checker->GetNonConstantType(obj), methodSig, isFinal);
 }

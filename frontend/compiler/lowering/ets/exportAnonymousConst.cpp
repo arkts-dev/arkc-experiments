@@ -14,6 +14,7 @@
  */
 
 #include "ir/statements/variableDeclaration.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -41,7 +42,7 @@ static ir::AstNode *CreateAnonymousVariableDecl(public_lib::Context *ctx, ir::Ex
         "const @@I1 = @@E2;", anonymousIdentifier, exportDecl->Specifiers().front()->GetConstantExpression());
 
     auto *anonymousVariableDecl = anonymousConstant->AsBlockExpression()->Statements().front()->AsVariableDeclaration();
-    anonymousVariableDecl->AddModifier(ir::ModifierFlags::CONST | ir::ModifierFlags::STATIC |
+    anonymousVariableDecl->AddModifiers(ir::ModifierFlags::CONST | ir::ModifierFlags::STATIC |
                                        ir::ModifierFlags::PUBLIC);
 
     return anonymousVariableDecl;
@@ -52,7 +53,7 @@ bool IsDefaultExport(ark::es2panda::ir::Statement *ast)
     if (ast->IsExportNamedDeclaration()) {
         return std::any_of(ast->AsExportNamedDeclaration()->Specifiers().begin(),
                            ast->AsExportNamedDeclaration()->Specifiers().end(),
-                           [](auto *specific) { return specific->IsDefault() || specific->IsDefaultExported(); });
+                           [](auto *specific) { return specific->IsDefault() || ir::IsDefaultExported(specific); });
     }
     if (ast->IsReExportDeclaration()) {
         return std::any_of(
@@ -152,7 +153,7 @@ static void HandleExportDefaultInExportNamedDecl(public_lib::Context *const ctx,
 
             ir::ExportNamedDeclaration *exportDefaultNamedDeclaration = allocator->New<ir::ExportNamedDeclaration>(
                 allocator, static_cast<ir::StringLiteral *>(nullptr), std::move(exports));
-            exportDefaultNamedDeclaration->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
+            exportDefaultNamedDeclaration->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
             exportDefaultNamedDeclaration->SetParent(exportNamedDeclaration->Parent());
             exportDefaultNamedDeclaration->SetRange(exportNamedDeclaration->Range());
 
@@ -164,7 +165,7 @@ static void HandleExportDefaultInExportNamedDecl(public_lib::Context *const ctx,
     }
 
     if (!specifiers.empty()) {
-        exportNamedDeclaration->ClearModifier(ir::ModifierFlags::DEFAULT_EXPORT);
+        exportNamedDeclaration->ClearModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
     } else {
         stmt.erase(iterator);
     }

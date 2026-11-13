@@ -14,6 +14,7 @@
  */
 
 #include "ir/typeNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/expressions/identifier.h"
@@ -74,7 +75,7 @@ void TSEnumDeclaration::Dump(ir::AstDumper *dumper) const
                  {"id", Key()},
                  {"members", Members()},
                  {"const", IsConst()},
-                 {"declare", IsDeclare()}});
+                 {"declare", HasAnyModifier(ir::ModifierFlags::DECLARE)}});
 }
 
 bool TSEnumDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
@@ -85,7 +86,7 @@ bool TSEnumDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) cons
         return false;
     }
 
-    if (key_->Parent()->IsDefaultExported() || key_->Parent()->IsExported()) {
+    if (ir::IsDefaultExported(key_->Parent()) || ir::IsExported(key_->Parent())) {
         return false;
     }
 
@@ -102,13 +103,13 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
-    if (key_->Parent()->IsExported() && dumper->IsDeclgen()) {
+    if (ir::IsExported(key_->Parent()) && dumper->IsDeclgen()) {
         dumper->Add("export ");
-    } else if (key_->Parent()->IsDefaultExported() && dumper->IsDeclgen()) {
+    } else if (ir::IsDefaultExported(key_->Parent()) && dumper->IsDeclgen()) {
         dumper->Add("export default ");
         dumper->SetDefaultExport();
     }
-    if (dumper->IsDeclgen() || IsDeclare()) {
+    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         dumper->TryDeclareAmbientContext();
     }
     dumper->Add("enum ");

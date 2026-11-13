@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "varbinder/declaration.h"
 #include "variableNameIdentifierNameSame.h"
 #include "ir/expressions/identifier.h"
@@ -34,7 +35,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     }
     const auto variableNode = variable->Declaration()->Node();
     // NOTE(psaykerone): skip because, this exceptions need to be fixed in checker and lowering
-    if (variableNode->IsExported() || variableNode->IsDefaultExported() || variableNode->HasExportAlias() ||
+    if (ir::IsExported(variableNode) || ir::IsDefaultExported(variableNode) || ir::HasExportAlias(variableNode) ||
         id->Name().Utf8().find("field") == 0 || variable->Name().Utf8().find("field") == 0) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }

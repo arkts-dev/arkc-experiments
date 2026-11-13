@@ -1190,9 +1190,9 @@ void ObjectType::IsGenericSupertypeOf(TypeRelation *relation, ObjectType *source
 
         relation->Result(false);
 
-        if (typeParam->IsOut()) {
+        if (typeParam->HasAnyModifier(ir::ModifierFlags::OUT)) {
             relation->IsSupertypeOf(typeArg, sourceTypeArg);
-        } else if (typeParam->IsIn()) {
+        } else if (typeParam->HasAnyModifier(ir::ModifierFlags::IN)) {
             relation->IsSupertypeOf(sourceTypeArg, typeArg);
         } else {
             relation->IsIdenticalTo(typeArg, sourceTypeArg);
@@ -1680,8 +1680,8 @@ void ObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag v
         // Contravariant.
         auto param = params->Params().at(i);
         relation->CheckVarianceRecursively(
-            typeArgs.at(i), relation->TransferVariant(varianceFlag, param->IsIn()    ? VarianceFlag::CONTRAVARIANT
-                                                                    : param->IsOut() ? VarianceFlag::COVARIANT
+            typeArgs.at(i), relation->TransferVariant(varianceFlag, param->HasAnyModifier(ir::ModifierFlags::IN)    ? VarianceFlag::CONTRAVARIANT
+                                                                    : param->HasAnyModifier(ir::ModifierFlags::OUT) ? VarianceFlag::COVARIANT
                                                                                      : VarianceFlag::INVARIANT));
     }
 }

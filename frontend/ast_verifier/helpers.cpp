@@ -195,10 +195,10 @@ bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode
     if (IsContainedIn<const ir::AstNode>(ast, propVarDeclNodeParent)) {
         return true;
     }
-    if (propVarDeclNode->IsPrivate()) {
+    if (propVarDeclNode->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
         return false;
     }
-    if (propVarDeclNode->IsProtected()) {
+    if (propVarDeclNode->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
         auto *classDefinitionType = GetClassDefinitionType(ast);
         if (classDefinitionType != nullptr && classDefinitionType->IsObjectType()) {
             auto *classObjectType = classDefinitionType->AsObjectType();

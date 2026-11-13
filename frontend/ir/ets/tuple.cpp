@@ -67,7 +67,7 @@ Tuple *Tuple::Clone(ArenaAllocator *const allocator, AstNode *const parent)
     auto *const clone = allocator->New<Tuple>(allocator, size_);
     ES2PANDA_ASSERT(clone != nullptr);
 
-    clone->AddModifier(Modifiers());
+    clone->AddModifiers(Modifiers());
 
     if (parent != nullptr) {
         clone->SetParent(parent);

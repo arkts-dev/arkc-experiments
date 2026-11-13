@@ -97,7 +97,7 @@ public:
 
     [[nodiscard]] bool IsConstructorOverloadDeclaration()
     {
-        return IsConstructor();
+        return HasAnyModifier(ModifierFlags::CONSTRUCTOR);
     }
 
     [[nodiscard]] bool IsFunctionOverloadDeclaration()

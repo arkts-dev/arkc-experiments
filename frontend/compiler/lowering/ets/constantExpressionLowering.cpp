@@ -1797,7 +1797,7 @@ static void PostCheckGlobalIfPackage(public_lib::Context *context, ir::ClassDefi
                           [context](ir::AstNode *node) { CheckInitializerInPackage(context, node); });
         }
 
-        if (element->IsClassProperty() && element->AsClassProperty()->IsConst() &&
+        if (element->IsClassProperty() && element->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::CONST) &&
             !element->AsClassProperty()->NeedInitInStaticBlock()) {
             CheckInitializerInPackage(context, element);
         }

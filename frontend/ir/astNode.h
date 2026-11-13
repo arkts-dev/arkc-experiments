@@ -349,101 +349,19 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsReadonly() const noexcept;
+    void AddModifiers(ModifierFlags const flags) noexcept;
 
-    // NOTE: For readonly parameter type
-    [[nodiscard]] bool IsReadonlyType() const noexcept;
+    void ClearModifiers(ModifierFlags const flags) noexcept;
 
-    [[nodiscard]] bool IsOptionalDeclaration() const noexcept;
-
-    [[nodiscard]] bool IsDefinite() const noexcept;
-
-    [[nodiscard]] bool IsConstructor() const noexcept;
-
-    [[nodiscard]] bool IsOverride() const noexcept;
-
-    void SetOverride() noexcept
+    [[nodiscard]] bool HasAnyModifier(ModifierFlags flags) const noexcept
     {
-        AddModifier(ModifierFlags::OVERRIDE);
+        return Any(Modifiers(), flags);
     }
 
-    [[nodiscard]] bool IsAsync() const noexcept
+    [[nodiscard]] bool HasAllModifiers(ModifierFlags flags) const noexcept
     {
-        return (Modifiers() & ModifierFlags::ASYNC) != 0;
+        return All(Modifiers(), flags);
     }
-
-    [[nodiscard]] bool IsSynchronized() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::SYNCHRONIZED) != 0;
-    }
-
-    [[nodiscard]] bool IsNative() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::NATIVE) != 0;
-    }
-
-    [[nodiscard]] bool IsConst() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::CONST) != 0;
-    }
-
-    [[nodiscard]] bool IsStatic() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::STATIC) != 0;
-    }
-
-    [[nodiscard]] bool IsFinal() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::FINAL) != 0U;
-    }
-
-    [[nodiscard]] bool IsAbstract() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::ABSTRACT) != 0;
-    }
-
-    [[nodiscard]] bool IsPublic() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::PUBLIC) != 0;
-    }
-
-    [[nodiscard]] bool IsProtected() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::PROTECTED) != 0;
-    }
-
-    [[nodiscard]] bool IsPrivate() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::PRIVATE) != 0;
-    }
-
-    [[nodiscard]] bool IsExported() const noexcept;
-
-    [[nodiscard]] bool IsDefaultExported() const noexcept;
-
-    [[nodiscard]] bool IsDeclare() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::DECLARE) != 0;
-    }
-
-    [[nodiscard]] bool IsIn() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::IN) != 0;
-    }
-
-    [[nodiscard]] bool IsOut() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::OUT) != 0;
-    }
-
-    [[nodiscard]] bool IsSetter() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::SETTER) != 0;
-    }
-
-    void AddModifier(ModifierFlags const flags) noexcept;
-
-    void ClearModifier(ModifierFlags const flags) noexcept;
 
     [[nodiscard]] ModifierFlags Modifiers() noexcept
     {
@@ -456,8 +374,6 @@ public:
         return static_cast<ModifierFlags>(FlagsField::Decode(AsMutable()->bitFields_));
 
     }
-
-    [[nodiscard]] bool HasExportAlias() const noexcept;
 
     [[nodiscard]] AstNodeFlags Flags() noexcept
     {

@@ -175,7 +175,7 @@ bool ClassDefinition::HasNativeMethod() const
 {
     auto const body = Body();
     return std::any_of(body.cbegin(), body.cend(), [](auto const *element) {
-        return element->IsMethodDefinition() && element->AsMethodDefinition()->IsNative();
+        return element->IsMethodDefinition() && element->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::NATIVE);
     });
 }
 
@@ -394,22 +394,22 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 
 void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
 {
-    if (IsExported()) {
+    if (ir::IsExported(this)) {
         dumper->Add("export ");
-    } else if (IsDefaultExported()) {
+    } else if (ir::IsDefaultExported(this)) {
         dumper->Add("export default ");
         dumper->SetDefaultExport();
     }
 
-    if (dumper->IsDeclgen() || IsDeclare()) {
+    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         dumper->TryDeclareAmbientContext();
     }
 
-    if (IsFinal()) {
+    if (HasAnyModifier(ir::ModifierFlags::FINAL)) {
         dumper->Add("final ");
     }
 
-    if (IsAbstract() && !IsNamespaceTransformed()) {
+    if (HasAnyModifier(ir::ModifierFlags::ABSTRACT) && !IsNamespaceTransformed()) {
         dumper->Add("abstract ");
     }
 
@@ -430,7 +430,7 @@ bool ClassDefinition::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
         return false;
     }
 
-    if (IsExported() || IsDefaultExported()) {
+    if (ir::IsExported(this) || ir::IsDefaultExported(this)) {
         return false;
     }
 
@@ -471,7 +471,7 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 
     DumpItems(dumper, " implements ", Implements());
 
-    if (!IsDeclare() || !Body().empty()) {
+    if (!HasAnyModifier(ir::ModifierFlags::DECLARE) || !Body().empty()) {
         DumpBody(dumper);
     }
     if (IsLocal()) {

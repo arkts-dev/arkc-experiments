@@ -111,7 +111,7 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg)
     }
 
     for (const auto *prop : classDef->Body()) {
-        if (!prop->IsClassProperty() || !prop->IsStatic()) {
+        if (!prop->IsClassProperty() || !prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
 
@@ -133,7 +133,7 @@ void FunctionCompiler::CompileInstanceFieldInitializers(CodeGen *etsg)
     const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();
 
     for (const auto *prop : classDef->Body()) {
-        if (prop->IsClassProperty() && !prop->IsStatic()) {
+        if (prop->IsClassProperty() && !prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             etsg->Compile(prop->AsClassProperty());
         }
     }
@@ -154,10 +154,10 @@ void FunctionCompiler::CompileAsConstructor(CodeGen *etsg, const ir::ScriptFunct
 void FunctionCompiler::CompileFunction(CodeGen *etsg)
 {
     const auto *decl = etsg->RootNode()->AsScriptFunction();
-    if (decl->IsDeclare() || decl->IsExternal()) {
+    if (decl->HasAnyModifier(ir::ModifierFlags::DECLARE) || decl->IsExternal()) {
         return;  // such methods should've been filtered in advance
     }
-    if (decl->Signature()->Owner()->GetDeclNode()->IsDeclare()) {
+    if (decl->Signature()->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return;  // AST inconsistency!
     }
     for (auto *param : decl->Signature()->Params()) {

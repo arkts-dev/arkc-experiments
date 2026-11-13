@@ -654,7 +654,7 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
     auto *containingClass = util::Helpers::GetContainingClassDefinition(node);
 
     if (containingClass != nullptr) {
-        if (containingClass->IsAbstract()) {
+        if (containingClass->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
             newStatus = checker::CheckerStatus::IN_ABSTRACT;
         } else {
             newStatus = checker::CheckerStatus::IN_CLASS;

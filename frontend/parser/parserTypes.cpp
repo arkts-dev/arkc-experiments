@@ -600,7 +600,7 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
             }
         }
         typeAnnotation->SetStart(startPos);
-        typeAnnotation->AddModifier(ir::ModifierFlags::READONLY_PARAMETER);
+        typeAnnotation->AddModifiers(ir::ModifierFlags::READONLY_PARAMETER);
     }
 
     if (((*options) & TypeAnnotationParsingOptions::DISALLOW_UNION) == 0 &&

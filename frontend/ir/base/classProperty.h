@@ -79,7 +79,7 @@ public:
 
     void SetBasePropertyVar(varbinder::Variable *baseProperty)
     {
-        ES2PANDA_ASSERT((baseProperty != nullptr) == IsOverride());
+        ES2PANDA_ASSERT((baseProperty != nullptr) == HasAnyModifier(ir::ModifierFlags::OVERRIDE));
         this->AsMutable<ClassProperty>()->basePropertyVar_ = baseProperty;
     }
 

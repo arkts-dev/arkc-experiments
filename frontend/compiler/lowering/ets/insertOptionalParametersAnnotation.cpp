@@ -109,7 +109,7 @@ static void TryInsertDefaultAnnotation(public_lib::Context *ctx, ir::AstNode *no
     }
 
     auto methodDef = node->AsMethodDefinition();
-    if (!methodDef->IsConstructor() && !methodDef->IsAbstract() && methodDef->Function() != nullptr) {
+    if (!methodDef->IsConstructor() && !methodDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && methodDef->Function() != nullptr) {
         auto methodFunc = methodDef->Function();
         auto defaultAnno = CreateDefaultAnnotationUsageForFunction(ctx, methodFunc);
         if (defaultAnno != nullptr) {

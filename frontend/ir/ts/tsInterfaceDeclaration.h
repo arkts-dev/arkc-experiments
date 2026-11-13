@@ -54,7 +54,7 @@ public:
           isExternal_(data.isExternal)
     {
         if (isStatic_) {
-            AddModifier(ir::ModifierFlags::STATIC);
+            AddModifiers(ir::ModifierFlags::STATIC);
         }
     }
 

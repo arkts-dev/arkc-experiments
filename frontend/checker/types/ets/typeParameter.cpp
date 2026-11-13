@@ -111,7 +111,7 @@ void TypeParameter::IsSubtypeOf(TypeRelation *relation, Type *target)
 
 void TypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *relation, VarianceFlag varianceFlag)
 {
-    if (!declNode_->IsIn() && !declNode_->IsOut()) {
+    if (!declNode_->HasAnyModifier(ir::ModifierFlags::IN) && !declNode_->HasAnyModifier(ir::ModifierFlags::OUT)) {
         return;
     }
 
@@ -128,19 +128,19 @@ void TypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *rela
 
     if (varianceFlag == VarianceFlag::INVARIANT) {
         relation->GetChecker()->LogError(diagnostic::VARIANT_PARAM_INVARIAN_USE,
-                                         {declNode_->Name()->Name(), declNode_->IsOut() ? " 'out'" : " 'in'"},
+                                         {declNode_->Name()->Name(), declNode_->HasAnyModifier(ir::ModifierFlags::OUT) ? " 'out'" : " 'in'"},
                                          relation->GetNode()->Start());
         relation->Result(false);
         return;
     }
 
-    if (varianceFlag == VarianceFlag::COVARIANT && !declNode_->IsOut()) {
+    if (varianceFlag == VarianceFlag::COVARIANT && !declNode_->HasAnyModifier(ir::ModifierFlags::OUT)) {
         relation->GetChecker()->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declNode_->Name()->Name()},
                                          relation->GetNode()->Start());
         relation->Result(false);
     }
 
-    if (varianceFlag == VarianceFlag::CONTRAVARIANT && !declNode_->IsIn()) {
+    if (varianceFlag == VarianceFlag::CONTRAVARIANT && !declNode_->HasAnyModifier(ir::ModifierFlags::IN)) {
         relation->GetChecker()->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declNode_->Name()->Name()},
                                          relation->GetNode()->Start());
         relation->Result(false);

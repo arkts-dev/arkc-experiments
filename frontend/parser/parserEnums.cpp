@@ -178,7 +178,7 @@ ir::TSEnumDeclaration *Parser::ParseEnumMembers(ir::Identifier *const key, const
     ES2PANDA_ASSERT(enumDeclaration != nullptr);
 
     if (InAmbientContext()) {
-        enumDeclaration->AddModifier(ir::ModifierFlags::DECLARE);
+        enumDeclaration->AddModifiers(ir::ModifierFlags::DECLARE);
     }
     enumDeclaration->SetRange({enumStart, enumEnd});
 

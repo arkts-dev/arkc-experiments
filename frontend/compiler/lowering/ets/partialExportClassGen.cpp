@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "partialExportClassGen.h"
 
 #include "checker/checker.h"
@@ -45,7 +46,7 @@ static void CreatePartialDecls(public_lib::Context *ctx, parser::Program *progra
     program->Ast()->TransformChildrenRecursively(
         [ctx, program](ir::AstNode *const ast) {
             if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) &&
-                (ast->IsExported() || ast->IsDefaultExported())) {
+                (ir::IsExported(ast) || ir::IsDefaultExported(ast))) {
                 auto *const savedProg = ctx->GetChecker()->Binder()->Program();
                 ctx->GetChecker()->Binder()->SetProgram(program);
                 GeneratePartialDeclForExported(ctx, ast);

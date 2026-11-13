@@ -232,7 +232,7 @@ ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassPr
     }
 
     ir::Expression *initializer = nullptr;
-    if (classProperty->TypeAnnotation() != nullptr && !classProperty->IsConst()) {
+    if (classProperty->TypeAnnotation() != nullptr && !classProperty->HasAnyModifier(ir::ModifierFlags::CONST)) {
         initializer = classProperty->Value();
         classProperty->SetEnd(classProperty->Value()->Start());
         classProperty->SetValue(nullptr);

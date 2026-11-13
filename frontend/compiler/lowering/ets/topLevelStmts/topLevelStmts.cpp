@@ -14,6 +14,7 @@
  */
 
 #include "ir/ets/module.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -64,7 +65,7 @@ static void AddExportModifierForInterface(ir::AstNode *const ast)
     auto body = ast->AsClassDeclaration()->Definition()->BodyForUpdate();
     for (auto it : body) {
         if (it->IsTSInterfaceDeclaration()) {
-            it->AsTSInterfaceDeclaration()->AddModifier(ir::ModifierFlags::EXPORT);
+            it->AsTSInterfaceDeclaration()->AddModifiers(ir::ModifierFlags::EXPORT);
         }
     }
 }
@@ -73,7 +74,7 @@ static void DeclareNamespaceExportAdjust(parser::Program *program)
 {
     program->Ast()->Iterate([](ir::AstNode *const ast) {
         if (ast->IsClassDeclaration() && ast->AsClassDeclaration()->Definition()->IsNamespaceTransformed() &&
-            ast->AsClassDeclaration()->Definition()->IsDeclare() && (ast->IsExported() || ast->IsDefaultExported())) {
+            ast->AsClassDeclaration()->Definition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && (ir::IsExported(ast) || ir::IsDefaultExported(ast))) {
             AddExportModifierForInterface(ast);
         }
     });

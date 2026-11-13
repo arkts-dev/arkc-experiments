@@ -588,7 +588,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     ES2PANDA_ASSERT(newCall != nullptr);
     restArgsArray->SetParent(newCall);
     newCall->SetParent(originalCall->Parent());
-    newCall->AddModifier(originalCall->Modifiers());
+    newCall->AddModifiers(originalCall->Modifiers());
     newCall->SetTypeParams(originalCall->TypeParams());
     restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::REST_ARGUMENT);
 
@@ -619,7 +619,7 @@ static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_
     restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::REST_ARGUMENT);
     restArgsArray->SetParent(newCall);
     newCall->SetParent(originalCall->Parent());
-    newCall->AddModifier(originalCall->Modifiers());
+    newCall->AddModifiers(originalCall->Modifiers());
     SetSourceRangesRecursively(newCall, originalCall->Range());
 
     auto *scope = NearestScope(newCall->Parent());

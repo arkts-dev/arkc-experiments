@@ -1,4 +1,5 @@
 #include "checker/typeResolver.h"
+#include "ir/astNodeHelpers.h"
 #include <type_traits>
 #include "ir/module/importDeclaration.h"
 #include "ir/statements/blockStatement.h"
@@ -333,7 +334,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassDefinition *node)
         checker->CheckClassDefinition(node);
     }
 
-    if ((node->IsExported() || node->IsDefaultExported()) && node->TsType() != nullptr) {
+    if ((ir::IsExported(node) || ir::IsDefaultExported(node)) && node->TsType() != nullptr) {
         const auto *classType = node->TsType();
         if (classType->IsObjectType() && classType->AsObjectType()->SuperType() != nullptr) {
             CheckExport(checker, classType->AsObjectType()->SuperType());
@@ -348,8 +349,8 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
 {
     auto *propNode = propVar->Declaration()->Node();
     checker->Analyzer().CheckNode(propNode);
-    if (propNode->IsPrivate()) {
-        if (st->IsOverride()) {
+    if (propNode->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
+        if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
             checker->LogError(diagnostic::OVERRIDE_NOT_PRIVATE, {propVar->Declaration()->Name(), superTypeName},
                               st->Start());
         }
@@ -360,8 +361,8 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
         checker->LogError(diagnostic::CANNOT_ANNOTATE, {propVar->Declaration()->Name(), superTypeName}, st->Start());
     }
 
-    size_t baseAccessLevel = propNode->IsPrivate() ? 0 : propNode->IsProtected() ? 1 : 2;
-    size_t derivedAccessLevel = st->IsPrivate() ? 0 : st->IsProtected() ? 1 : 2;
+    size_t baseAccessLevel = propNode->HasAnyModifier(ir::ModifierFlags::PRIVATE) ? 0 : propNode->HasAnyModifier(ir::ModifierFlags::PROTECTED) ? 1 : 2;
+    size_t derivedAccessLevel = st->HasAnyModifier(ir::ModifierFlags::PRIVATE) ? 0 : st->HasAnyModifier(ir::ModifierFlags::PROTECTED) ? 1 : 2;
     if (baseAccessLevel != derivedAccessLevel) {
         checker->LogError(diagnostic::ACCESS_MODIFIER_MISMATCH,
                           {st->Id()->Name(), classDef->Ident()->Name(), superTypeName}, st->Start());
@@ -380,12 +381,12 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
                           st->Start());
     }
 
-    st->SetOverride();
+    st->AddModifiers(ir::ModifierFlags::OVERRIDE);
     st->SetBasePropertyVar(propVar);
-    if (propNode->IsDefinite()) {
-        st->AddModifier(ir::ModifierFlags::DEFINITE);
+    if (propNode->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        st->AddModifiers(ir::ModifierFlags::DEFINITE);
     } else {
-        st->ClearModifier(ir::ModifierFlags::DEFINITE);
+        st->ClearModifiers(ir::ModifierFlags::DEFINITE);
     }
 }
 
@@ -467,7 +468,7 @@ static void CheckOverridenField(ir::ClassProperty *st, Checker *checker, ir::Cla
     }
 
     if (superType == nullptr) {
-        if (st->IsOverride()) {
+        if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
             checker->LogError(diagnostic::OVERRIDE_NOT_IN_BASE, {classDef->Super()->TsType()->AsObjectType()->Name()},
                               st->Start());
         }
@@ -487,8 +488,8 @@ static void CheckOverridenField(ir::ClassProperty *st, Checker *checker, ir::Cla
 
 static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
 {
-    if (st->IsStatic()) {
-        if (st->IsOverride()) {
+    if (st->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
             checker->LogError(diagnostic::STATIC_OVERRIDE, {st->Id()->Name()}, st->Start());
         }
         return;
@@ -502,7 +503,7 @@ static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
     ir::ClassDefinition *classDef = parent->AsClassDefinition();
     util::StringView subClassName = classDef->Ident()->Name();
     if (classDef->Super() == nullptr) {
-        if (st->IsOverride()) {
+        if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
             checker->LogError(diagnostic::OVERRIDE_NOT_EXTENDS, {subClassName}, st->Start());
         }
         return;
@@ -570,7 +571,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st)
                                               checker->Analyzer().State().ContainingClass(),
                                               checker->Analyzer().State().ContainingSignature());
 
-    if (st->IsStatic()) {
+    if (st->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
@@ -580,12 +581,12 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st)
     propertyType = propertyType != nullptr ? propertyType : checker->GlobalTypeError();
     st->SetTsType(propertyType);
 
-    if (st->IsDefinite() && propertyType->PossiblyNullish()) {
+    if (st->HasAnyModifier(ir::ModifierFlags::DEFINITE) && propertyType->PossiblyNullish()) {
         checker->LogError(diagnostic::LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE, st->TypeAnnotation()->Start());
     }
     CheckFieldOverride(st, checker);
 
-    if (!st->IsPrivate() && util::Helpers::IsExported(st)) {
+    if (!st->HasAnyModifier(ir::ModifierFlags::PRIVATE) && util::Helpers::IsExported(st)) {
         CheckExport(checker, propertyType);
         TypeAnnoCheckForExportedClassProp(checker, st);
     }
@@ -661,7 +662,7 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
         checker->Analyzer().CheckNode(overload);
     }
 
-    if (!method->IsPrivate() && method->Function() != nullptr && util::Helpers::IsExported(method) &&
+    if (!method->HasAnyModifier(ir::ModifierFlags::PRIVATE) && method->Function() != nullptr && util::Helpers::IsExported(method) &&
         method->Id()->Name().Utf8().find("lambda_invoke-") == std::string_view::npos) {
         CheckExport(checker, methodType);
         CheckExportForTypeParams(checker, method->Function()->TypeParams());
@@ -741,7 +742,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MethodDefinition *node)
     }
 
     // NOTE: aszilagyi. make it correctly check for open function not have body
-    if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
+    if (!scriptFunc->HasBody() && !(node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || node->HasAnyModifier(ir::ModifierFlags::NATIVE) || node->HasAnyModifier(ir::ModifierFlags::DECLARE) ||
                                     checker->Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::FUNCTION_WITHOUT_BODY, {}, scriptFunc->Start());
         return returnErrorType();
@@ -781,13 +782,13 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
     auto const notValidInAbstract = ir::ModifierFlags::NATIVE | ir::ModifierFlags::PRIVATE |
                                     ir::ModifierFlags::OVERRIDE | ir::ModifierFlags::FINAL | ir::ModifierFlags::STATIC;
 
-    if (node->IsAbstract() && (node->Modifiers() & notValidInAbstract) != 0U) {
+    if (node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && (node->Modifiers() & notValidInAbstract) != 0U) {
         checker->LogError(diagnostic::ABSTRACT_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
         return;
     }
 
-    if ((node->IsAbstract() || (!node->Function()->HasBody() && !node->IsNative() && !node->IsDeclare())) &&
+    if ((node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || (!node->Function()->HasBody() && !node->HasAnyModifier(ir::ModifierFlags::NATIVE) && !node->HasAnyModifier(ir::ModifierFlags::DECLARE))) &&
         !(checker->Analyzer().HasStatus(checker::CheckerStatus::IN_ABSTRACT) ||
           checker->Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {}, node->Start());
@@ -796,14 +797,14 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
 
     auto const notValidInFinal = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::STATIC;
 
-    if (node->IsFinal() && (node->Modifiers() & notValidInFinal) != 0U) {
+    if (node->HasAnyModifier(ir::ModifierFlags::FINAL) && (node->Modifiers() & notValidInFinal) != 0U) {
         checker->LogError(diagnostic::FINAL_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
 
     auto const notValidInStatic = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::FINAL | ir::ModifierFlags::OVERRIDE;
 
-    if (node->IsStatic() && (node->Modifiers() & notValidInStatic) != 0U) {
+    if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && (node->Modifiers() & notValidInStatic) != 0U) {
         checker->LogError(diagnostic::STATIC_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
@@ -854,10 +855,10 @@ static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDecl
     }
 
     PropertySearchFlags searchFlags = PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION |
-                                      (overloadDecl->IsStatic() || overloadDecl->IsFunctionOverloadDeclaration()
+                                      (overloadDecl->HasAnyModifier(ir::ModifierFlags::STATIC) || overloadDecl->IsFunctionOverloadDeclaration()
                                            ? PropertySearchFlags::SEARCH_STATIC_METHOD
                                            : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
-    if (!overloadDecl->IsStatic() && overloadDecl->IsClassMethodOverloadDeclaration()) {
+    if (!overloadDecl->HasAnyModifier(ir::ModifierFlags::STATIC) && overloadDecl->IsClassMethodOverloadDeclaration()) {
         searchFlags |= PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE;
     }
     auto *sameNameMethod = objectType->AsObjectType()->GetProperty(checker, overloadDecl->Id()->Name(), searchFlags);
@@ -1035,7 +1036,7 @@ checker::Type *SemanticAnalyzer::Check(ir::FunctionType *node)
     }
     auto *returnType = node->IsExtensionFunction() && node->ReturnType()->IsTSThisType()
                            ? signatureInfo->params.front()->TsType()
-                           : checker->ComposeReturnType(node->ReturnType(), node->IsAsync());
+                           : checker->ComposeReturnType(node->ReturnType(), node->HasAnyModifier(ir::ModifierFlags::ASYNC));
 
     auto *const signature =
         checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction());
@@ -2310,9 +2311,9 @@ static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *pro
         parent = parent->Parent();
     }
 
-    bool isExported = node->IsExported() || node->IsDefaultExported();
+    bool isExported = ir::IsExported(node) || ir::IsDefaultExported(node);
     if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
-        !parent->AsClassDefinition()->IsDeclare() && !isExported) {
+        !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
         checker->LogError(diagnostic::NOT_EXPORTED, {ident->Name(), target->Name()}, ident->Start());
         if (auto *identParent = ident->Parent(); identParent->IsMemberExpression()) {
             const_cast<ir::AstNode *>(identParent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
@@ -2501,7 +2502,7 @@ static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpressio
     }
 
     if (classProp != nullptr && checker->Analyzer().State().ContainingSignature() != nullptr &&
-        classProp->IsReadonly()) {
+        classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         if (!foundInThis || (!checker->Analyzer().State().ContainingSignature()->Function()->IsConstructor())) {
             checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
             return;
@@ -2580,9 +2581,9 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
     if (oAcc != nullptr && oAcc->Declaration() != nullptr && oAcc->Declaration()->Node() != nullptr) {
         auto node = oAcc->Declaration()->Node();
         auto parent = node->Parent();
-        bool isExported = node->IsExported() || node->IsDefaultExported();
+        bool isExported = ir::IsExported(node) || ir::IsDefaultExported(node);
         if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
-            !parent->AsClassDefinition()->IsDeclare() && !isExported) {
+            !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
             checker->LogError(diagnostic::NOT_EXPORTED,
                               {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()->Name()},
                               memberExpr->Property()->Start());
@@ -2870,7 +2871,7 @@ static bool TryExtractNumberFromIdentifier(ir::Expression *expr, lexer::Number &
 
     if (declNode->IsClassProperty()) {
         auto *prop = declNode->AsClassProperty();
-        return prop->IsConst() && getNumberFromLiteral(prop->Value());
+        return prop->HasAnyModifier(ir::ModifierFlags::CONST) && getNumberFromLiteral(prop->Value());
     }
 
     if (declNode->IsVariableDeclarator()) {
@@ -3524,7 +3525,7 @@ static bool IsDirectlyInStaticInit(const ir::AstNode *node)
 {
     for (auto *iter = node->Parent(); iter != nullptr; iter = iter->Parent()) {
         if (iter->IsClassProperty()) {
-            return iter->IsStatic();
+            return iter->HasAnyModifier(ir::ModifierFlags::STATIC);
         }
         if (iter->IsScriptFunction()) {
             auto *func = iter->AsScriptFunction();
@@ -3670,7 +3671,7 @@ static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
 
     bool isExported = util::Helpers::IsExported(functionNode);
     if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
-        !parent->AsClassDefinition()->IsDeclare() && !isExported) {
+        !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
         checker->LogError(diagnostic::NOT_EXPORTED,
                           {sig->OwnerVar()->Declaration()->Name(), parent->AsClassDefinition()->Ident()->Name()},
                           expr->Start());
@@ -5234,7 +5235,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AnnotationDeclaration *st)
     }
 
     // Check if types used in properties are exported (for exported annotation declarations)
-    if (st->IsExported() || st->IsDefaultExported()) {
+    if (ir::IsExported(st) || ir::IsDefaultExported(st)) {
         const auto checkTypeNode = [checker](const ir::AstNode *node) { CheckExportForTypeAlias(checker, node); };
         for (auto *it : st->Properties()) {
             auto *property = it->AsClassProperty();
@@ -5248,7 +5249,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AnnotationDeclaration *st)
     auto baseName = st->GetBaseName();
     if (!baseName->IsErrorPlaceHolder() && baseName->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
         auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-        if (annoDecl != st && annoDecl->IsDeclare()) {
+        if (annoDecl != st && annoDecl->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
             checker->CheckAmbientAnnotation(st, annoDecl);
         }
     }
@@ -5293,7 +5294,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st)
     checker->Analyzer().CheckNode(annoDecl);
 
     auto *parentNode = st->Parent();
-    if (parentNode != nullptr && (parentNode->IsExported() || parentNode->IsDefaultExported())) {
+    if (parentNode != nullptr && (ir::IsExported(parentNode) || ir::IsDefaultExported(parentNode))) {
         if (!util::Helpers::IsExported(annoDecl)) {
             checker->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {baseName->Name()}, st->Start());
         }
@@ -5986,7 +5987,7 @@ checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st)
         flags |= ir::ModifierFlags::CONST;
     }
 
-    if (ident->IsOptionalDeclaration()) {
+    if (ident->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
         flags |= ir::ModifierFlags::OPTIONAL;
     }
 
@@ -6421,7 +6422,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st)
         if (st->TypeAnnotation()->TsType() == nullptr) {
             checker->Analyzer().CheckNode(st->TypeAnnotation());
         }
-        if ((st->IsExported() || st->IsDefaultExported()) && st->TypeAnnotation()->TsType() != nullptr) {
+        if ((ir::IsExported(st) || ir::IsDefaultExported(st)) && st->TypeAnnotation()->TsType() != nullptr) {
             CheckExport(checker, st->TypeAnnotation()->TsType());
         }
         return ReturnTypeForStatement(st);
@@ -6444,7 +6445,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st)
     if (st->TypeAnnotation()->TsType() == nullptr) {
         checker->Analyzer().CheckNode(st->TypeAnnotation());
     }
-    if ((st->IsExported() || st->IsDefaultExported()) && st->TypeAnnotation()->TsType() != nullptr) {
+    if ((ir::IsExported(st) || ir::IsDefaultExported(st)) && st->TypeAnnotation()->TsType() != nullptr) {
         CheckExport(checker, st->TypeAnnotation()->TsType());
     }
 

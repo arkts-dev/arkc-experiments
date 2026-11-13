@@ -34,33 +34,6 @@ AstNode::AstNode(AstNode const &other)
     // boxing_unboxing_flags_ {};  leave default value!
 }
 
-[[nodiscard]] bool AstNode::IsExported() const noexcept
-{
-    if (UNLIKELY(IsClassDefinition())) {
-        return AsMutable()->parent_->IsExported();
-    }
-
-    return (Modifiers() & ModifierFlags::EXPORT) != 0;
-}
-
-[[nodiscard]] bool AstNode::IsDefaultExported() const noexcept
-{
-    if (UNLIKELY(IsClassDefinition())) {
-        return AsMutable()->parent_->IsDefaultExported();
-    }
-
-    return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;
-}
-
-[[nodiscard]] bool AstNode::HasExportAlias() const noexcept
-{
-    if (UNLIKELY(IsClassDefinition())) {
-        return AsMutable()->parent_->HasExportAlias();
-    }
-    return (Modifiers() & ModifierFlags::EXPORT_WITH_ALIAS) != 0;
-
-}
-
 bool AstNode::IsScopeBearer() const noexcept
 {
     return false;
@@ -125,38 +98,8 @@ void AstNode::CleanUp()
     }
 }
 
-bool AstNode::IsReadonly() const noexcept
-{
-    return (Modifiers() & ModifierFlags::READONLY) != 0;
-}
-
 // NOTE: For readonly parameter type
-bool AstNode::IsReadonlyType() const noexcept
-{
-    return (Modifiers() & ModifierFlags::READONLY_PARAMETER) != 0;
-}
-
-bool AstNode::IsOptionalDeclaration() const noexcept
-{
-    return (Modifiers() & ModifierFlags::OPTIONAL) != 0;
-}
-
-bool AstNode::IsDefinite() const noexcept
-{
-    return (Modifiers() & ModifierFlags::DEFINITE) != 0;
-}
-
-bool AstNode::IsConstructor() const noexcept
-{
-    return (Modifiers() & ModifierFlags::CONSTRUCTOR) != 0;
-}
-
-bool AstNode::IsOverride() const noexcept
-{
-    return (Modifiers() & ModifierFlags::OVERRIDE) != 0;
-}
-
-void AstNode::AddModifier(ModifierFlags const flags) noexcept
+void AstNode::AddModifiers(ModifierFlags const flags) noexcept
 {
     if (!All(Modifiers(), flags)) {
         FlagsField::Set(FlagsField::Decode(AsMutable()->bitFields_) | static_cast<uint64_t>(flags),
@@ -165,7 +108,7 @@ void AstNode::AddModifier(ModifierFlags const flags) noexcept
     }
 }
 
-void AstNode::ClearModifier(ModifierFlags const flags) noexcept
+void AstNode::ClearModifiers(ModifierFlags const flags) noexcept
 {
     if (Any(Modifiers(), flags)) {
         FlagsField::Set(FlagsField::Decode(AsMutable()->bitFields_) & ~static_cast<uint64_t>(flags),

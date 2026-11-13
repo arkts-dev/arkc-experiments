@@ -87,7 +87,7 @@ static ir::Expression *CreateMemberOrThisExpression(public_lib::Context *ctx, ir
 {
     auto *allocator = ctx->allocator;
 
-    if (definition->IsConstructor()) {
+    if (definition->AsMethodDefinition()->IsConstructor()) {
         return ctx->AllocNode<ir::ThisExpression>();
     }
 
@@ -95,7 +95,7 @@ static ir::Expression *CreateMemberOrThisExpression(public_lib::Context *ctx, ir
 
     ir::Expression *ident = nullptr;
 
-    if (definition->AsMethodDefinition()->IsStatic()) {
+    if (definition->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         auto *parentClass = util::Helpers::FindAncestorGivenByType(definition, ir::AstNodeType::CLASS_DEFINITION);
         ES2PANDA_ASSERT(parentClass != nullptr);
         ident = parentClass->AsClassDefinition()->Ident()->AsIdentifier()->Clone(allocator, parentClass->Parent());
@@ -292,7 +292,7 @@ static ir::ScriptFunction *CreateNewScriptFunction(public_lib::Context *ctx, ir:
                        body, ir::FunctionSignature(newParamDeclaration, std::move(newParams), newReturnTypeAnno),
                        scriptFunc->Flags() | ir::ScriptFunctionFlags::SYNTHETIC});
     ES2PANDA_ASSERT(newScriptFunc != nullptr);
-    newScriptFunc->AddModifier(scriptFunc->AsScriptFunction()->Modifiers());
+    newScriptFunc->AddModifiers(scriptFunc->AsScriptFunction()->Modifiers());
 
     if (scriptFunc->HasAnnotations()) {
         newScriptFunc->SetAnnotations(scriptFunc->Annotations());

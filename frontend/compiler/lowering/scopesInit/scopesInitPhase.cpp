@@ -14,6 +14,7 @@
  */
 
 #include "util/helpers.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ets/module.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/statements/labelledStatement.h"
@@ -110,7 +111,7 @@ void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *scriptFunction)
         auto const *const curScope = Binder()->GetScope();
         auto const &functionName = id->Name();
         auto const res =
-            curScope->Find(functionName, scriptFunction->IsStatic() ? varbinder::ResolveBindingOptions::STATIC_METHODS
+            curScope->Find(functionName, scriptFunction->HasAnyModifier(ir::ModifierFlags::STATIC) ? varbinder::ResolveBindingOptions::STATIC_METHODS
                                                                     : varbinder::ResolveBindingOptions::METHODS);
         if (res.variable != nullptr && res.variable->Declaration()->IsFunctionDecl()) {
             id->SetVariable(res.variable);
@@ -741,7 +742,7 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
     ES2PANDA_ASSERT(methodName != nullptr);
     auto *const clsScope = Binder()->GetScope()->AsClassScope();
     auto options =
-        method->IsStatic()
+        method->HasAnyModifier(ir::ModifierFlags::STATIC)
             ? varbinder::ResolveBindingOptions::STATIC_VARIABLES | varbinder::ResolveBindingOptions::STATIC_DECLARATION
             : varbinder::ResolveBindingOptions::VARIABLES | varbinder::ResolveBindingOptions::DECLARATION;
     auto variable = clsScope->FindLocal(methodName->Name(), options);
@@ -751,7 +752,7 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
     }
 
     varbinder::LocalScope *targetScope {};
-    if (method->IsStatic() || method->IsConstructor()) {
+    if (method->HasAnyModifier(ir::ModifierFlags::STATIC) || method->IsConstructor()) {
         targetScope = clsScope->StaticMethodScope();
     } else {
         targetScope = clsScope->InstanceMethodScope();
@@ -810,7 +811,7 @@ void ScopesInitPhase::VisitOverloadDeclaration(ir::OverloadDeclaration *overload
     auto *const clsScope = Binder()->GetScope()->AsClassScope();
     const auto overloadName = overload->Id();
     auto options =
-        (overload->IsStatic() || overload->IsConstructorOverloadDeclaration())
+        (overload->HasAnyModifier(ir::ModifierFlags::STATIC) || overload->IsConstructorOverloadDeclaration())
             ? varbinder::ResolveBindingOptions::STATIC_VARIABLES | varbinder::ResolveBindingOptions::STATIC_DECLARATION
             : varbinder::ResolveBindingOptions::VARIABLES | varbinder::ResolveBindingOptions::DECLARATION;
 
@@ -841,7 +842,7 @@ varbinder::LocalScope *ScopesInitPhase::OverloadTargetScope(ir::OverloadDeclarat
         overloaddecl->PushFront(anonyConstructor);
         anonyConstructor->SetParent(overloaddecl);
     } else {
-        targetScope = overloaddecl->IsStatic() ? clsScope->StaticDeclScope() : clsScope->InstanceDeclScope();
+        targetScope = overloaddecl->HasAnyModifier(ir::ModifierFlags::STATIC) ? clsScope->StaticDeclScope() : clsScope->InstanceDeclScope();
     }
 
     return targetScope;
@@ -856,7 +857,7 @@ void ScopesInitPhase::DeclareClassOverload(ir::OverloadDeclaration *overloaddecl
 
     varbinder::LocalScope *targetScope = OverloadTargetScope(overloaddecl, clsScope);
     varbinder::LocalScope *serachMethodScope =
-        (overloaddecl->IsStatic() || overloaddecl->IsConstructorOverloadDeclaration())
+        (overloaddecl->HasAnyModifier(ir::ModifierFlags::STATIC) || overloaddecl->IsConstructorOverloadDeclaration())
             ? clsScope->StaticMethodScope()
             : clsScope->InstanceMethodScope();
 
@@ -952,7 +953,7 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
     const auto methodName = method->Id();
     ES2PANDA_ASSERT(methodName != nullptr);
     auto res =
-        curScope->Find(methodName->Name(), method->IsStatic() ? varbinder::ResolveBindingOptions::ALL_STATIC
+        curScope->Find(methodName->Name(), method->HasAnyModifier(ir::ModifierFlags::STATIC) ? varbinder::ResolveBindingOptions::ALL_STATIC
                                                               : varbinder::ResolveBindingOptions::ALL_NON_STATIC);
     if (res.variable != nullptr && !res.variable->Declaration()->IsFunctionDecl() && res.scope == curScope &&
         (res.variable->Declaration()->Node()->Modifiers() & ir::ModifierFlags::GETTER_SETTER) == 0U) {
@@ -1155,9 +1156,9 @@ void ScopesInitPhase::VisitClassProperty(ir::ClassProperty *classProp)
 
     ES2PANDA_ASSERT(!classProp->IsClassStaticBlock());
 
-    if (classProp->IsConst()) {
+    if (classProp->HasAnyModifier(ir::ModifierFlags::CONST)) {
         AddOrGetDecl<varbinder::ConstDecl>(Binder(), name, classProp, classProp->Key()->Start(), name, classProp);
-    } else if (classProp->IsReadonly()) {
+    } else if (classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         AddOrGetDecl<varbinder::ReadonlyDecl>(Binder(), name, classProp, classProp->Key()->Start(), name, classProp);
     } else {
         AddOrGetDecl<varbinder::LetDecl>(Binder(), name, classProp, classProp->Key()->Start(), name, classProp);
@@ -1220,7 +1221,7 @@ void ScopesInitPhase::ParseGlobalClass(ir::ClassDefinition *global)
 {
     bool defaultExported = false;
     for (auto decl : global->Body()) {
-        if (decl->IsDefaultExported()) {
+        if (ir::IsDefaultExported(decl)) {
             if (defaultExported) {
                 LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS, decl->Start());
             }

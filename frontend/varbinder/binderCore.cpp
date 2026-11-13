@@ -411,7 +411,7 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         return;
     }
 
-    if (!func->IsDeclare()) {
+    if (!func->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         AddCompilableFunction(func);
     }
 

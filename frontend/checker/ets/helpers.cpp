@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeResolver.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/statements/tryStatement.h"
@@ -857,7 +858,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
                 auto *sigInfo = ComposeSignatureInfo(lambda->TypeParams(), lambda->Params());
                 ES2PANDA_ASSERT(sigInfo != nullptr);
 
-                checker::Type *returnType = ComposeReturnType(lambda->ReturnTypeAnnotation(), lambda->IsAsync());
+                checker::Type *returnType = ComposeReturnType(lambda->ReturnTypeAnnotation(), lambda->HasAnyModifier(ir::ModifierFlags::ASYNC));
                 checker::Signature *sig = ComposeSignature(lambda, sigInfo, returnType, bindingVar);
                 ES2PANDA_ASSERT(sig != nullptr);
 
@@ -1819,9 +1820,9 @@ void Checker::BindingsModuleObjectAddProperty(checker::ObjectType *moduleObjType
         (void)_;
         auto [foundInSpecifiers, aliasedName] = FindSpecifierForModuleObject(importDecl, var);
         auto node = var->AsLocalVariable()->Declaration()->Node();
-        auto isReExportDefault = node->IsDefaultExported() && !importDecl->Specifiers().empty() &&
+        auto isReExportDefault = ir::IsDefaultExported(node) && !importDecl->Specifiers().empty() &&
                                  !importDecl->Specifiers()[0]->IsImportNamespaceSpecifier();
-        if ((node->IsExported() || node->HasExportAlias() || isReExportDefault) && foundInSpecifiers) {
+        if ((ir::IsExported(node) || ir::HasExportAlias(node) || isReExportDefault) && foundInSpecifiers) {
             if (node->IsMethodDefinition()) {
                 BuildExportedFunctionSignature(this, var);
             }
@@ -2560,11 +2561,11 @@ util::StringView Checker::GetContainingObjectNameFromSignature(Signature *signat
 
 varbinder::VariableFlags Checker::GetAccessFlagFromNode(const ir::AstNode *node)
 {
-    if (node->IsPrivate()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
         return varbinder::VariableFlags::PRIVATE;
     }
 
-    if (node->IsProtected()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
         return varbinder::VariableFlags::PROTECTED;
     }
 
@@ -3148,7 +3149,7 @@ static ir::BlockStatement *GenGetterSetterBodyHelper(Checker *checker, ArenaVect
                                                      ir::ClassProperty *const property,
                                                      varbinder::FunctionScope *functionScope)
 {
-    if (property->IsDeclare()) {
+    if (property->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return nullptr;
     }
     auto *body = checker->ProgramAllocNode<ir::BlockStatement>(checker->Allocator(), std::move(stmts));
@@ -3235,7 +3236,7 @@ ir::MethodDefinition *Checker::GenerateDefaultGetterSetter(ir::ClassProperty *co
     CHECK_NOT_NULL(methodFunc);
 
     methodFunc->SetIdent(methodId->Clone(checker->Allocator(), nullptr));
-    methodFunc->AddModifier(method->Modifiers());
+    methodFunc->AddModifiers(method->Modifiers());
     method->SetVariable(var);
     method->SetParent(field->Parent());
 
@@ -3259,7 +3260,7 @@ ir::ClassProperty *GetSuperClassProp(checker::Checker *checker, ir::ClassPropert
             ->Declaration()
             ->Node()
             ->AsClassProperty();
-    classProp->AddModifier(ir::ModifierFlags::SUPER_OWNER);
+    classProp->AddModifiers(ir::ModifierFlags::SUPER_OWNER);
     return classProp;
 }
 
@@ -3282,16 +3283,16 @@ void Checker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ObjectType
         auto *func = method->Function();
         ES2PANDA_ASSERT(func != nullptr);
         if (((originalProp->Modifiers() & mflag) != 0U)) {
-            func->AddModifier(ir::ModifierFlags::OVERRIDE);
+            func->AddModifiers(ir::ModifierFlags::OVERRIDE);
         }
 
         if (inExternal && !getProgram(originalProp)->IsBuiltSimultaneously()) {
             func->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
         }
 
-        if (originalProp->IsDeclare()) {  // NOTE(vpukhov): #28197 DECLARE flag should not be read from the method
-            method->AddModifier(ir::ModifierFlags::DECLARE);
-            func->AddModifier(ir::ModifierFlags::DECLARE);
+        if (originalProp->HasAnyModifier(ir::ModifierFlags::DECLARE)) {  // NOTE(vpukhov): #28197 DECLARE flag should not be read from the method
+            method->AddModifiers(ir::ModifierFlags::DECLARE);
+            func->AddModifiers(ir::ModifierFlags::DECLARE);
         }
         this->CheckOverride(func->Signature());
         method->SetParent(classDef);
@@ -3303,7 +3304,7 @@ void Checker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalP
 {
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
 
-    originalProp->ClearModifier(ir::ModifierFlags::OVERRIDE);
+    originalProp->ClearModifiers(ir::ModifierFlags::OVERRIDE);
     auto isSuperClassProp = (originalProp->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U;
 
     auto *const classProp = isSuperClassProp ? GetSuperClassProp(this, originalProp, classType) : originalProp;
@@ -3316,7 +3317,7 @@ void Checker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalP
 
     auto *interfaceProp = originalProp->Clone(Allocator(), originalProp->Parent());
     interfaceProp->SetRange(originalProp->Range());
-    interfaceProp->ClearModifier(ir::ModifierFlags::GETTER_SETTER);
+    interfaceProp->ClearModifiers(ir::ModifierFlags::GETTER_SETTER);
 
     auto *const scope = Scope()->AsClassScope();
 
@@ -3334,9 +3335,9 @@ void Checker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalP
         GenerateDefaultGetterSetter(interfaceProp, classProp, Scope()->AsClassScope(), true, this);
     setter->SetOriginalNode(classProp);
 
-    if (classProp->IsReadonly()) {
-        setter->ClearModifier(ir::ModifierFlags::PUBLIC | ir::ModifierFlags::PROTECTED);
-        setter->AddModifier(ir::ModifierFlags::PRIVATE);
+    if (classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+        setter->ClearModifiers(ir::ModifierFlags::PUBLIC | ir::ModifierFlags::PROTECTED);
+        setter->AddModifiers(ir::ModifierFlags::PRIVATE);
     }
 
     auto *const methodScope = scope->InstanceMethodScope();
@@ -3593,7 +3594,7 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
             continue;
         }
         // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
-        checkVariance(it->AsClassProperty()->IsReadonly() ? VarianceFlag::COVARIANT : VarianceFlag::INVARIANT,
+        checkVariance(it->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY) ? VarianceFlag::COVARIANT : VarianceFlag::INVARIANT,
                       it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());
     }
 

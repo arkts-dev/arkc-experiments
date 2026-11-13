@@ -165,8 +165,8 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
                  {"key", Key()},
                  {"kind", kind},
                  {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(Modifiers()))},
-                 {"static", IsStatic()},
-                 {"optional", IsOptionalDeclaration()},
+                 {"static", HasAnyModifier(ir::ModifierFlags::STATIC)},
+                 {"optional", HasAnyModifier(ir::ModifierFlags::OPTIONAL)},
                  {"computed", IsComputed()},
                  {"value", Value()},
                  {"overloads", Overloads()}});
@@ -175,25 +175,25 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
 static void DumpModifierPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dumper)
 {
     ES2PANDA_ASSERT(!compiler::HasGlobalClassParent(m));
-    if (m->IsStatic()) {
+    if (m->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         dumper->Add("static ");
     }
 
-    if (m->IsAbstract() &&
+    if (m->HasAnyModifier(ir::ModifierFlags::ABSTRACT) &&
         !(m->Parent()->IsTSInterfaceBody() ||
           (m->BaseOverloadMethod() != nullptr && m->BaseOverloadMethod()->Parent()->IsTSInterfaceBody()))) {
         dumper->Add("abstract ");
     }
-    if (m->IsFinal()) {
+    if (m->HasAnyModifier(ir::ModifierFlags::FINAL)) {
         dumper->Add("final ");
     }
-    if (m->IsNative()) {
+    if (m->HasAnyModifier(ir::ModifierFlags::NATIVE)) {
         dumper->Add("native ");
     }
-    if (m->IsAsync() && !dumper->IsDeclgen()) {
+    if (m->HasAnyModifier(ir::ModifierFlags::ASYNC) && !dumper->IsDeclgen()) {
         dumper->Add("async ");
     }
-    if (m->IsOverride()) {
+    if (m->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
         dumper->Add("override ");
     }
 
@@ -227,9 +227,9 @@ static void DumpAccessorPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dum
     }
 
     if (parent->IsClassDefinition() && !parent->AsClassDefinition()->IsLocal()) {
-        if (m->IsPrivate()) {
+        if (m->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
             dumper->Add("private ");
-        } else if (m->IsProtected()) {
+        } else if (m->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
             dumper->Add("protected ");
         } else if (!dumper->IsDeclgen()) {
             dumper->Add("public ");
@@ -251,14 +251,14 @@ static void DumpPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dumper)
 {
     bool global = compiler::HasGlobalClassParent(m);
     if (global || IsNamespaceTransformed(m)) {
-        if (m->IsExported()) {
+        if (ir::IsExported(m)) {
             dumper->Add("export ");
         }
-        if (m->IsDefaultExported()) {
+        if (ir::IsDefaultExported(m)) {
             dumper->Add("export default ");
             dumper->SetDefaultExport();
         }
-        if (dumper->IsDeclgen() || m->IsDeclare()) {
+        if (dumper->IsDeclgen() || m->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
             auto g = dumper->BuildAmbientContextGuard();
             dumper->TryDeclareAmbientContext();
         }
@@ -286,7 +286,7 @@ bool MethodDefinition::FilterForDeclGen() const
         return true;
     }
 
-    if (compiler::HasGlobalClassParent(this) && !key_->Parent()->IsExported() && !key_->Parent()->IsDefaultExported()) {
+    if (compiler::HasGlobalClassParent(this) && !ir::IsExported(key_->Parent()) && !ir::IsDefaultExported(key_->Parent())) {
         return true;
     }
 
@@ -346,7 +346,7 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         if (FilterForDeclGen()) {
             return;
         }
-        if (Parent() != nullptr && (IsGetter() || IsSetter()) && IsOptionalDeclaration() &&
+        if (Parent() != nullptr && (IsGetter() || IsSetter()) && HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
             Parent()->IsTSInterfaceBody() && OriginalNode() != nullptr && OriginalNode()->IsClassProperty()) {
             OriginalNode()->AsClassProperty()->ForceDump(dumper);
             dumper->Endl();
@@ -354,7 +354,7 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         }
     }
 
-    if (!dumper->IsDeclgen() || !IsPrivate()) {
+    if (!dumper->IsDeclgen() || !HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
         DumpSingleOverload(this, dumper);
     }
 

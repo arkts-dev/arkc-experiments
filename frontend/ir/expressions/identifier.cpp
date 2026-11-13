@@ -315,7 +315,7 @@ bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent) const
         return true;
     }
 
-    if (parent->IsDeclare()) {
+    if (parent->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return true;
     }
 

@@ -409,7 +409,7 @@ ir::AstNode *Parser::ParseInnerTypeDeclaration(ir::ModifierFlags memberModifiers
         return nullptr;
     }
     memberModifiers &= (ir::ModifierFlags::PUBLIC | ir::ModifierFlags::PROTECTED | ir::ModifierFlags::PRIVATE);
-    typeDecl->AddModifier(memberModifiers);
+    typeDecl->AddModifiers(memberModifiers);
 
     if (!seenStatic) {
         if (typeDecl->IsClassDeclaration()) {
@@ -826,7 +826,7 @@ ir::Statement *Parser::CreateReExportDeclarationNode(ir::ResolvedImportDeclarati
     auto reExport = AllocNode<ir::ReExportDeclaration>(reExportDeclaration, std::vector<std::string>(),
                                                        GetProgram()->AbsoluteName(), Allocator());
     ES2PANDA_ASSERT(reExport != nullptr);
-    reExport->AddModifier(modifiers);
+    reExport->AddModifiers(modifiers);
     reExport->SetRange(reExportDeclaration->Range());
     return reExport;
 }
@@ -872,7 +872,7 @@ ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const Specifier
     auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                         std::move(exports));
     ES2PANDA_ASSERT(result != nullptr);
-    result->AddModifier(modifiers);
+    result->AddModifiers(modifiers);
     result->SetRange({startLoc, endLoc});
     return result;
 }
@@ -894,7 +894,7 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
         ParseNameSpaceSpecifier(&specifiers, true);
         // export * as xxx from yyy, the xxx should have export flag to pass the following check.
-        specifiers[0]->AddModifier(ir::ModifierFlags::EXPORT);
+        specifiers[0]->AddModifiers(ir::ModifierFlags::EXPORT);
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         ir::ExportKinds exportKind =
             (modifiers & ir::ModifierFlags::EXPORT_TYPE) != 0U ? ir::ExportKinds::TYPES : ir::ExportKinds::ALL;
@@ -1071,7 +1071,7 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExportForAnonymousConst(ir::Modif
     auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                         std::move(exports));
     ES2PANDA_ASSERT(result != nullptr);
-    result->AddModifier(modifiers);
+    result->AddModifiers(modifiers);
     ConsumeSemicolon(result);
 
     return result;
@@ -1099,7 +1099,7 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
 
     auto *specifier = AllocNode<ir::ExportSpecifier>(exported, ParseNamedExport(&token));
     specifier->SetRange(exported->Range());
-    specifier->AddModifier(modifiers);
+    specifier->AddModifiers(modifiers);
 
     ArenaVector<ir::ExportSpecifier *> exports(Allocator()->Adapter());
     exports.emplace_back(specifier);
@@ -1107,7 +1107,7 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
     auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                         std::move(exports));
     result->SetRange(exported->Range());
-    result->AddModifier(modifiers);
+    result->AddModifiers(modifiers);
     ConsumeSemicolon(result);
 
     return result;
@@ -1625,7 +1625,7 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
         if ((flags & VariableParsingFlags::FOR_OF) != 0U) {
             LogError(diagnostic::OPTIONAL_VAR_IN_FOR_OF);
         } else {
-            init->AddModifier(ir::ModifierFlags::OPTIONAL);
+            init->AddModifiers(ir::ModifierFlags::OPTIONAL);
             LogError(diagnostic::OPTIONAL_VARIABLE);
         }
     }
@@ -2205,7 +2205,7 @@ ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, i
 
     ES2PANDA_ASSERT(funcDecl != nullptr);
     funcDecl->SetRange(func->Range());
-    func->AddModifier(modifiers);
+    func->AddModifiers(modifiers);
     func->SetStart(startLoc);
     return funcDecl;
 }
@@ -2282,7 +2282,7 @@ ir::FunctionDeclaration *Parser::ParseTopLevelAccessor(ir::ModifierFlags modifie
     auto *funcDecl = AllocNode<ir::FunctionDeclaration>(Allocator(), func);
     ES2PANDA_ASSERT(funcDecl != nullptr);
     funcDecl->SetRange(func->Range());
-    func->AddModifier(modifiers);
+    func->AddModifiers(modifiers);
     return funcDecl;
 }
 

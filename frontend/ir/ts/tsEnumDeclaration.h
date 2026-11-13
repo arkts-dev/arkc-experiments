@@ -48,10 +48,10 @@ public:
           isConst_(flags.isConst)
     {
         if (flags.isStatic) {
-            AddModifier(ModifierFlags::STATIC);
+            AddModifiers(ModifierFlags::STATIC);
         }
         if (flags.isDeclare) {
-            AddModifier(ModifierFlags::DECLARE);
+            AddModifiers(ModifierFlags::DECLARE);
         }
     }
 
@@ -65,10 +65,10 @@ public:
           isConst_(flags.isConst)
     {
         if (flags.isStatic) {
-            AddModifier(ModifierFlags::STATIC);
+            AddModifiers(ModifierFlags::STATIC);
         }
         if (flags.isDeclare) {
-            AddModifier(ModifierFlags::DECLARE);
+            AddModifiers(ModifierFlags::DECLARE);
         }
     }
 

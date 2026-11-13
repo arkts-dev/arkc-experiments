@@ -22,6 +22,26 @@ namespace ark::es2panda::ir {
 
 class ClassElement;
 
+inline const AstNode *ExportOwner(const AstNode *node) noexcept
+{
+    return node->IsClassDefinition() ? node->Parent() : node;
+}
+
+inline bool IsExported(const AstNode *node) noexcept
+{
+    return ExportOwner(node)->HasAnyModifier(ModifierFlags::EXPORT);
+}
+
+inline bool IsDefaultExported(const AstNode *node) noexcept
+{
+    return ExportOwner(node)->HasAnyModifier(ModifierFlags::DEFAULT_EXPORT);
+}
+
+inline bool HasExportAlias(const AstNode *node) noexcept
+{
+    return ExportOwner(node)->HasAnyModifier(ModifierFlags::EXPORT_WITH_ALIAS);
+}
+
 inline ClassElement *AsClassElement(AstNode *node)
 {
     ES2PANDA_ASSERT(node->IsMethodDefinition() || node->IsClassProperty() || node->IsClassStaticBlock() ||

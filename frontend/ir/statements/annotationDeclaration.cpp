@@ -14,6 +14,7 @@
  */
 
 #include "ir/ets/typeReferencePart.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/astNode.h"
@@ -111,7 +112,7 @@ void AnnotationDeclaration::Dump(ir::SrcDumper *dumper) const
     auto guard = dumper->BuildAmbientContextGuard();
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(Expr() != nullptr);
-    if (IsExported()) {
+    if (ir::IsExported(this)) {
         dumper->Add("export ");
     }
     if (dumper->IsDeclgen()) {

@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsInterfaceBody.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -257,11 +258,11 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     util::UString anonClassFieldName(ifaceMethod->Id()->Name(), ctx->allocator);
 
     auto *field = CreateAnonClassField(ctx, copyIfaceMethod, fieldType, isSetter, anonClassFieldName);
-    if (field->IsReadonly()) {
+    if (field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         readonlyFields.emplace_back(
             std::make_tuple(anonClassFieldName, ifaceMethod->Id()->Name(), field->TypeAnnotation()->TsType()));
     }
-    field->AddModifier(ir::ModifierFlags::GETTER_SETTER);
+    field->AddModifiers(ir::ModifierFlags::GETTER_SETTER);
     classBody.emplace_back(field);
     SetSourceRangesRecursively(field, ifaceMethod->Range());
 
@@ -360,7 +361,7 @@ static void AnnotateGeneratedAnonClass(checker::Checker *checker, ir::ClassDefin
     annoId->SetAnnotationUsage();
     auto *annoUsage = checker->ProgramAllocNode<ir::AnnotationUsage>(annoId, checker->Allocator());
     ES2PANDA_ASSERT(annoUsage);
-    annoUsage->AddModifier(ir::ModifierFlags::ANNOTATION_USAGE);
+    annoUsage->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
     annoUsage->SetParent(classDef);
     annoId->SetParent(annoUsage);
     classDef->EmplaceAnnotation(annoUsage);
@@ -712,7 +713,7 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
 
             function = function->Clone(allocator, nullptr);
             function->ClearFlag(ir::ScriptFunctionFlags::ARROW);
-            function->AddModifier(ir::ModifierFlags::PUBLIC);
+            function->AddModifiers(ir::ModifierFlags::PUBLIC);
 
             auto *const ident = key->AsIdentifier()->Clone(allocator, function);
             function->SetIdent(ident);
@@ -950,7 +951,7 @@ static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ObjectT
     }
 
     auto *classDef = declNode->AsClassDefinition();
-    ES2PANDA_ASSERT(classDef->IsAbstract());
+    ES2PANDA_ASSERT(classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT));
 
     if (objExpr->HasMethodDefinition()) {
         return GenerateAnonClassFromAbstractClassWithMethods(ctx, classDef, objExpr);
@@ -958,7 +959,7 @@ static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ObjectT
 
     if (classDef->GetAnonClass() == nullptr) {
         for (auto it : classDef->Body()) {
-            if (!it->IsMethodDefinition() || !it->AsMethodDefinition()->IsAbstract()) {
+            if (!it->IsMethodDefinition() || !it->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
                 continue;
             }
 
@@ -1012,7 +1013,7 @@ static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker,
         return false;
     }
     for (auto it : classDef->Body()) {
-        if (it->IsMethodDefinition() && it->AsMethodDefinition()->IsAbstract()) {
+        if (it->IsMethodDefinition() && it->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
             return false;
         }
     }
@@ -1029,7 +1030,7 @@ static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
                     program->IsBuiltSimultaneously());
 
     auto const isRequired = [&requiredTypes, isLocal](checker::ObjectType *type) {
-        if (isLocal && (type->GetDeclNode()->IsExported() || type->GetDeclNode()->IsDefaultExported())) {
+        if (isLocal && (ir::IsExported(type->GetDeclNode()) || ir::IsDefaultExported(type->GetDeclNode()))) {
             return true;
         }
         return requiredTypes.find(type->GetDeclNode()) != requiredTypes.end();
@@ -1043,7 +1044,7 @@ static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
             CheckInterfaceShouldGenerateAnonClass(ctx->GetChecker(), ast->AsTSInterfaceDeclaration())) {
             GenerateAnonClassFromInterface(ctx, ast->AsTSInterfaceDeclaration(), ast);
         } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
-                   ast->AsClassDefinition()->IsAbstract() &&
+                   ast->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) &&
                    isRequired(ast->AsClassDefinition()->TsType()->AsObjectType()) &&
                    CheckAbstractClassShouldGenerateAnonClass(ctx->GetChecker(), ast->AsClassDefinition())) {
             GenerateAnonClassFromAbstractClass(ctx, ast->AsClassDefinition(), ast);

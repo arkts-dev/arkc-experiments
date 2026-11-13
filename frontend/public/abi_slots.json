@@ -1067,8 +1067,8 @@
   ["AstNodeIsInConst","a768b21238dddee60a3ee55ab11bb4459c088880195749e38d003eaca4237309","retired"],
   ["AstNodeIsOutConst","ec1186aecaf5618869c4a8457bbb4ea7d03c1d33802879d946e216919e89b400","retired"],
   ["AstNodeIsSetterConst","885bf6b059919c6d84c78730ecba335a433c6bfe8bc3298679a71add67eb3631","retired"],
-  ["AstNodeAddModifier","4525744d0444010bc9eef48a52984e41d9e1ae895458bc673cdd004ef49b45b7"],
-  ["AstNodeClearModifier","025edb05a8f5697d54e3c7fc234539dab653599ff61559aac99088d66791d2dc"],
+  ["AstNodeAddModifier","4525744d0444010bc9eef48a52984e41d9e1ae895458bc673cdd004ef49b45b7",null,"AstNodeAddModifiers"],
+  ["AstNodeClearModifier","025edb05a8f5697d54e3c7fc234539dab653599ff61559aac99088d66791d2dc",null,"AstNodeClearModifiers"],
   ["AstNodeModifiers","261795bfade4f33de999edd761fc4644777f7f9abda79002b9568bc504739423"],
   ["AstNodeModifiersConst","ab4a68917b918f5c5aca77b1485af5075bc0f31a39e8bea2dbcfa43c81794e2f","retired"],
   ["AstNodeHasExportAliasConst","c75375689c398bf3cb2019335df10956598e09960eae13257e05e2421e91637d","retired"],
@@ -3108,5 +3108,7 @@
   ["ASTVerifierTreatAsWarningConst","48620c3ae67b555502bf6aa8745b1a79bf2033ccee37bdaf5dea78685e9cf0d9","retired"],
   ["ASTVerifierTreatAsErrorConst","3468489a1e1a016719cffd38f6315f5dfb35d74773af2c9e51e5c1e9434d9a04","retired"],
   ["ASTVerifierHasErrorsConst","203c81fccd32d40faa7bb844d4d9776e6a594cd52afcb84241ab0c5e041c6545","retired"],
-  ["ASTVerifierHasWarningsConst","d0e03653a20d4a8c804a91eaea6790520dc60649f68bb49a113719ea78a45355","retired"]
+  ["ASTVerifierHasWarningsConst","d0e03653a20d4a8c804a91eaea6790520dc60649f68bb49a113719ea78a45355","retired"],
+  ["AstNodeHasAnyModifierConst","0cab92ac2543a2fd61dc4ecbf0bae81f4a16ac94276a1266d22a25fae46f8837"],
+  ["AstNodeHasAllModifiersConst","dffa2b081792cfad9eecfa3ccf467aad8906b8c9c70cd1765e25f75f7fd228a5"]
 ]

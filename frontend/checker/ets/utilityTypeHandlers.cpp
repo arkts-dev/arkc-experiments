@@ -586,7 +586,7 @@ ir::TSTypeParameterDeclaration *Checker::ProcessTypeParamAndGenSubstitution(
 
             CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->DefaultType(), Allocator()), Allocator());
         ES2PANDA_ASSERT(newTypeParam != nullptr);
-        newTypeParam->AddModifier(classOrInterfaceDefTypeParam->Modifiers());
+        newTypeParam->AddModifiers(classOrInterfaceDefTypeParam->Modifiers());
         newTypeParams->AddParam(newTypeParam);
         newTypeParam->SetParent(newTypeParams);
         ES2PANDA_ASSERT(likeSubstitution != nullptr);
@@ -675,7 +675,7 @@ void Checker::CreatePartialClassDeclaration(ir::ClassDefinition *const newClassD
                 CloneNodeIfNotNullptr(classDefTypeParam->Constraint(), Allocator()),
 
                 CloneNodeIfNotNullptr(classDefTypeParam->DefaultType(), Allocator()), Allocator());
-            newTypeParam->AddModifier(classDefTypeParam->Modifiers());
+            newTypeParam->AddModifiers(classDefTypeParam->Modifiers());
             typeParams.emplace_back(newTypeParam);
         }
 
@@ -689,7 +689,7 @@ void Checker::CreatePartialClassDeclaration(ir::ClassDefinition *const newClassD
     }
 
     newClassDefinition->SetVariable(newClassDefinition->Ident()->Variable());
-    newClassDefinition->AddModifier(static_cast<const ir::AstNode *>(classDef)->Modifiers());
+    newClassDefinition->AddModifiers(static_cast<const ir::AstNode *>(classDef)->Modifiers());
 
     for (auto *const prop : classDef->Body()) {
         // Only handle class properties (members)
@@ -731,12 +731,12 @@ void Checker::CreatePartialClassDeclaration(ir::ClassDefinition *const newClassD
             newClassDefinition->EmplaceBody(CreateNullishPropertyFromAccessor(method, newClassDefinition));
         }
     }
-    if (classDef->IsDeclare()) {
-        newClassDefinition->AddModifier(ir::ModifierFlags::DECLARE);
+    if (classDef->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+        newClassDefinition->AddModifiers(ir::ModifierFlags::DECLARE);
     }
 
     // The logic of IsExport() and IsDefaultExported() ASTNode methods binds them to the ClassDeclaration
-    newClassDefinition->Parent()->AddModifier(static_cast<ir::ModifierFlags>(
+    newClassDefinition->Parent()->AddModifiers(static_cast<ir::ModifierFlags>(
         classDef->Parent()->Modifiers() & (ir::ModifierFlags::EXPORT | ir::ModifierFlags::DEFAULT_EXPORT)));
 
     // Run varbinder for new partial class to set scopes
@@ -778,15 +778,15 @@ ir::MethodDefinition *Checker::CreateNullishAccessor(ir::MethodDefinition *const
     nullishAccessor->SetRange(accessor->Range());
     function->SetRange(accessor->Function()->Range());
 
-    if (!accessor->IsDeclare()) {
+    if (!accessor->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         ir::AstNode *newBody = CreateGetterOrSetterBodyForOptional(function->IsSetter(), true);
-        function->ClearModifier(ir::ModifierFlags::ABSTRACT);
-        nullishAccessor->ClearModifier(ir::ModifierFlags::ABSTRACT);
+        function->ClearModifiers(ir::ModifierFlags::ABSTRACT);
+        nullishAccessor->ClearModifiers(ir::ModifierFlags::ABSTRACT);
         function->SetBody(newBody);
         newBody->SetParent(function);
     } else {
-        function->AddModifier(ir::ModifierFlags::DEFAULT);
-        nullishAccessor->AddModifier(ir::ModifierFlags::DEFAULT);
+        function->AddModifiers(ir::ModifierFlags::DEFAULT);
+        nullishAccessor->AddModifiers(ir::ModifierFlags::DEFAULT);
     }
 
     auto *decl = Allocator()->New<varbinder::FunctionDecl>(Allocator(), nullishAccessor->Id()->Name(), nullishAccessor);
@@ -811,11 +811,11 @@ ir::MethodDefinition *Checker::CreateNullishAccessor(ir::MethodDefinition *const
         SetupFunctionParams(function, this);
     }
     nullishAccessor->SetOverloads(ArenaVector<ir::MethodDefinition *>(Allocator()->Adapter()));
-    nullishAccessor->AddModifier(ir::ModifierFlags::OPTIONAL);
+    nullishAccessor->AddModifiers(ir::ModifierFlags::OPTIONAL);
 
     compiler::ScopesInitPhase::RunExternalNode(nullishAccessor, Binder());
     Binder()->ResolveReferencesForScopeWithContext(nullishAccessor, compiler::NearestScope(nullishAccessor));
-    if (!function->IsAbstract()) {
+    if (!function->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         Binder()->AddCompilableFunction(function);
     }
     return nullishAccessor;
@@ -862,7 +862,7 @@ ir::TSInterfaceDeclaration *Checker::CreateInterfaceProto(util::StringView name,
     interfaceDeclProgram->Ast()->AddStatement(partialInterface);
     interfaceDeclProgram->GlobalScope()->InsertBinding(name, var);
 
-    partialInterface->AddModifier(flags);
+    partialInterface->AddModifiers(flags);
     return partialInterface;
 }
 
@@ -1017,7 +1017,7 @@ void Checker::CreateConstructorForPartialType(ir::ClassDefinition *const partial
 
     auto *const ctor = CreateNonStaticClassInitializer(classCtx.GetScope(), recordTable);
     auto *const ctorFunc = ctor->Function();
-    if (partialClassDef->IsDeclare()) {
+    if (partialClassDef->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         ctorFunc->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
     }
     auto *const ctorId = ctor->Function()->Id();

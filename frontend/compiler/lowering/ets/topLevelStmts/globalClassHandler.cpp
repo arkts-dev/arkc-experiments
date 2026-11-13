@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/ets/module.h"
@@ -48,7 +49,7 @@ using util::NodeAllocator;
 
 void GlobalClassHandler::AddStaticBlockToClass(ir::ClassDefinition *classDef)
 {
-    if (classDef->AsClassDefinition()->IsDeclare()) {
+    if (classDef->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return;
     }
     if (auto staticBlock = CreateStaticBlock(classDef); staticBlock != nullptr) {
@@ -130,7 +131,7 @@ void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::Cl
                                                 const ArenaVector<Node *> &statements)
 {
     for (const auto *statement : statements) {
-        if (!statement->IsExported()) {
+        if (!ir::IsExported(statement)) {
             continue;
         }
         if (statement->IsClassDeclaration()) {
@@ -145,7 +146,7 @@ void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::Cl
     bool foundExport = false;
     // Add GLOBAL_CLASS_NAME to Module in case of export let a = 10
     for (auto &p : globalClass->Body()) {
-        if (p->IsExported()) {
+        if (ir::IsExported(p)) {
             foundExport = true;
             break;
         }
@@ -167,12 +168,12 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::Module *ns)
         allocator_, allocator_, ident, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::ABSTRACT);
     ES2PANDA_ASSERT(classDef != nullptr);
     classDef->SetRange(ns->Range());
-    classDef->AddModifier(ns->Modifiers());
+    classDef->AddModifiers(ns->Modifiers());
     auto *classDecl = NodeAllocator::Alloc<ir::ClassDeclaration>(allocator_, classDef, allocator_);
     ES2PANDA_ASSERT(classDecl != nullptr);
     classDecl->SetRange(ns->Range());
-    classDef->AddModifier(ns->Modifiers());
-    classDecl->AddModifier(ns->Modifiers());
+    classDef->AddModifiers(ns->Modifiers());
+    classDecl->AddModifiers(ns->Modifiers());
     classDef->SetNamespaceTransformed();
 
     if (ns->HasAnnotations()) {
@@ -304,7 +305,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
     AddStaticBlockToClass(globalClass);
     auto immediateInitStatements = FormInitMethodStatements(std::move(immediateInitializers));
     auto initializerBlockStatements = FormInitStaticBlockMethodStatements(std::move(initializerBlock));
-    SetupGlobalMethods(std::move(immediateInitStatements), globalClass, ns->IsDeclare());
+    SetupGlobalMethods(std::move(immediateInitStatements), globalClass, ns->HasAnyModifier(ir::ModifierFlags::DECLARE));
     SetupInitializerBlock(std::move(initializerBlockStatements), globalClass);
 
     // remove namespaceDecl from orginal node
@@ -442,7 +443,7 @@ ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_v
         ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature), functionFlags, {}});
     ES2PANDA_ASSERT(func != nullptr);
     func->SetIdent(ident);
-    func->AddModifier(functionModifiers);
+    func->AddModifiers(functionModifiers);
 
     // Note(zihan): Only initializer block need type anno, because namespace can be exported.
     if (needTypeAnno) {
@@ -571,7 +572,7 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
         if (prop->IsClassStaticBlock()) {
             return nullptr;
         }
-        if (prop->IsClassProperty() && prop->AsClassProperty()->IsStatic()) {
+        if (prop->IsClassProperty() && prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             hasStaticField = true;
         }
     }
@@ -600,7 +601,7 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
     funcExpr->SetRange({classDef->Start(), classDef->Start()});
     auto *staticBlock = NodeAllocator::Alloc<ir::ClassStaticBlock>(allocator_, funcExpr, allocator_);
     ES2PANDA_ASSERT(staticBlock != nullptr);
-    staticBlock->AddModifier(ir::ModifierFlags::STATIC);
+    staticBlock->AddModifiers(ir::ModifierFlags::STATIC);
     staticBlock->SetRange({classDef->Start(), classDef->Start()});
     return staticBlock;
 }

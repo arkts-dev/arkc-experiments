@@ -143,11 +143,11 @@ ReferenceKind LReference::ResolveReferenceKind(const varbinder::Variable *variab
     switch (declNode->Type()) {
         case ir::AstNodeType::CLASS_PROPERTY: {
             auto *classField = declNode->AsClassProperty();
-            return classField->IsStatic() ? ReferenceKind::STATIC_FIELD : ReferenceKind::FIELD;
+            return classField->HasAnyModifier(ir::ModifierFlags::STATIC) ? ReferenceKind::STATIC_FIELD : ReferenceKind::FIELD;
         }
         case ir::AstNodeType::CLASS_DEFINITION: {
             auto *classDef = declNode->AsClassDefinition();
-            return classDef->IsStatic() ? ReferenceKind::STATIC_CLASS : ReferenceKind::CLASS;
+            return classDef->HasAnyModifier(ir::ModifierFlags::STATIC) ? ReferenceKind::STATIC_CLASS : ReferenceKind::CLASS;
         }
         case ir::AstNodeType::METHOD_DEFINITION: {
             return ReferenceKind::METHOD;
@@ -209,7 +209,7 @@ void LReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) co
 
     auto argReg = etsg_->AllocReg();
     etsg_->StoreAccumulator(Node(), argReg);
-    if (sig->Function()->IsStatic()) {
+    if (sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         etsg_->CallExact(Node(), sig->InternalName(), argReg);
     } else if (memberExpr->Object()->IsSuperExpression()) {
         etsg_->CallExact(Node(), sig->InternalName(), baseReg_, argReg);

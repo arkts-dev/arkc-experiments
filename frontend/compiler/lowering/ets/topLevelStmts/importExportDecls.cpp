@@ -14,6 +14,7 @@
  */
 
 #include "util/helpers.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDefaultSpecifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
@@ -144,7 +145,7 @@ void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
         if (stmt->IsReExportDeclaration()) {
             processReExportDefaultSpecifier(stmt);
         }
-        if (stmt->IsTSTypeAliasDeclaration() && (stmt->IsExported() || stmt->IsDefaultExported())) {
+        if (stmt->IsTSTypeAliasDeclaration() && (ir::IsExported(stmt) || ir::IsDefaultExported(stmt))) {
             PopulateAliasMap(stmt->AsTSTypeAliasDeclaration(), program->SourceFilePath());
         }
     }
@@ -189,13 +190,13 @@ void ImportExportDecls::PopulateAliasMap(const ir::ExportNamedDeclaration *decl,
 void ImportExportDecls::AddExportFlags(ir::AstNode *node, util::StringView originalFieldName, bool exportedWithAlias)
 {
     if (exportedWithAlias) {
-        node->AddModifier(ir::ModifierFlags::EXPORT_WITH_ALIAS);
+        node->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
         return;
     }
     if (originalFieldName == exportDefaultName_) {
-        node->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
+        node->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
     } else {
-        node->AddModifier(ir::ModifierFlags::EXPORT);
+        node->AddModifiers(ir::ModifierFlags::EXPORT);
     }
 }
 void ImportExportDecls::PopulateAliasMap(const ir::TSTypeAliasDeclaration *decl, const util::StringView &path)
@@ -234,12 +235,12 @@ void ImportExportDecls::HandleSelectiveExportWithAlias(util::StringView original
             // Checking for the alias might be unnecessary, because explicit exports cannot
             // have an alias yet.
             bool alreadyExported = ((declItem->second->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) &&
-                                   !declItem->second->HasExportAlias();
+                                   !ir::HasExportAlias(declItem->second);
             if (!alreadyExported && declItem->second->IsVariableDeclaration()) {
                 auto declarator = declItem->second->AsVariableDeclaration()->GetDeclaratorByName(exportName);
                 ES2PANDA_ASSERT(declarator != nullptr);
                 alreadyExported |=
-                    ((declarator->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) && !declarator->HasExportAlias();
+                    ((declarator->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) && !ir::HasExportAlias(declarator);
             }
             if (alreadyExported) {
                 parser_->LogError(diagnostic::DUPLICATE_EXPORT_NAME, {exportName.Mutf8()}, startLoc);
@@ -371,7 +372,7 @@ void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclara
 void ImportExportDecls::HandleSimpleType(std::set<util::StringView> &exportedStatements, ir::Statement *stmt,
                                          util::StringView name)
 {
-    if (stmt->IsExported()) {
+    if (ir::IsExported(stmt)) {
         exportedStatements.insert(name);
     }
 }

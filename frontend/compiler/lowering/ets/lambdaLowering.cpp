@@ -1241,7 +1241,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
     auto *invokeMethod = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator, ir::MethodDefinitionKind::METHOD, invokeIdClone, funcExpr, ir::ModifierFlags::NONE, allocator,
         false);
-    ES2PANDA_ASSERT(!invokeMethod->IsStatic());
+    ES2PANDA_ASSERT(!invokeMethod->HasAnyModifier(ir::ModifierFlags::STATIC));
 
     lciInfo->classDefinition->EmplaceBody(invokeMethod);
     invokeMethod->SetParent(lciInfo->classDefinition);
@@ -1306,7 +1306,7 @@ static void CreateLambdaClassInvokeN(public_lib::Context *ctx, LambdaInfo const 
     auto *invokeMethod = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator, ir::MethodDefinitionKind::METHOD, invokeIdClone, funcExpr, ir::ModifierFlags::NONE, allocator,
         false);
-    ES2PANDA_ASSERT(!invokeMethod->IsStatic());
+    ES2PANDA_ASSERT(!invokeMethod->HasAnyModifier(ir::ModifierFlags::STATIC));
 
     lciInfo->classDefinition->EmplaceBody(invokeMethod);
     invokeMethod->SetParent(lciInfo->classDefinition);
@@ -1408,7 +1408,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
 
     // Adjust the class definition compared to what the parser gives.
     classDefinition->ClearBody();  // remove the default empty constructor
-    classDefinition->AddModifier(ir::ModifierFlags::PUBLIC | ir::ModifierFlags::FUNCTIONAL);
+    classDefinition->AddModifiers(ir::ModifierFlags::PUBLIC | ir::ModifierFlags::FUNCTIONAL);
     if (newTypeParams != nullptr) {
         classDefinition->SetTypeParams(newTypeParams);
         newTypeParams->SetParent(classDefinition);
@@ -1726,11 +1726,11 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     info.enclosingFunction = nullptr;
     info.name = CreateCalleeName(ctx);
     info.originalFuncName = method->Id()->Name();
-    info.isFunctionAsync = method->IsAsync();
+    info.isFunctionAsync = method->HasAnyModifier(ir::ModifierFlags::ASYNC);
     info.capturedVars = allocator->New<ArenaSet<varbinder::Variable *>>(allocator->Adapter());
     info.isFunctionReference = true;
 
-    if (method->IsStatic()) {
+    if (method->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         info.callReceiver = nullptr;
     } else {
         ES2PANDA_ASSERT(funcRef->IsMemberExpression());
@@ -1766,7 +1766,7 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     ES2PANDA_ASSERT(var->Declaration()->Node()->IsMethodDefinition());
     auto *method = var->Declaration()->Node()->AsMethodDefinition();
 
-    if (method->IsPrivate() || method->IsProtected()) {
+    if (method->HasAnyModifier(ir::ModifierFlags::PRIVATE) || method->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
         // Direct reference to method will be impossible from the lambda class, so replace func ref with a lambda
         // that will translate to a proxy method
         auto *lam = CreateWrappingLambda(ctx, funcRef);

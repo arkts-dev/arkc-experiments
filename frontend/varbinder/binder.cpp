@@ -493,7 +493,7 @@ void Binder::ResolveMethodDefinition(ir::MethodDefinition *methodDef)
             ResolveReference(anno);
         }
     }
-    if (methodDef->IsStatic() || func->IsStaticBlock()) {
+    if (methodDef->HasAnyModifier(ir::ModifierFlags::STATIC) || func->IsStaticBlock()) {
         return;
     }
 
@@ -541,7 +541,7 @@ LocalScope *Binder::ResolvePropertyReference(ir::ClassProperty *prop, ClassScope
 {
     ResolveReferences(prop);
 
-    if (prop->IsStatic()) {
+    if (prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         return scope->StaticFieldScope();
     }
 
@@ -580,7 +580,7 @@ void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
             if (fieldVar->Declaration()->Node()->IsClassProperty() &&
                 fieldVar->Declaration()->Node()->AsClassProperty()->NeedInitInStaticBlock()) {
                 fieldVar->AddFlag(VariableFlags::INIT_IN_STATIC_BLOCK);
-            } else if (!fieldVar->Declaration()->Node()->IsDefinite()) {
+            } else if (!fieldVar->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
                 fieldVar->AddFlag(VariableFlags::INITIALIZED);
             }
 
@@ -687,8 +687,8 @@ void Binder::ImportAllForeignBindings(const parser::Program *const importedProgr
         if (util::Helpers::IsGlobalVar(var)) {
             continue;
         }
-        if (!importGlobalScope->IsForeignBinding(bindingName) && !var->Declaration()->Node()->IsDefaultExported() &&
-            (var->AsLocalVariable()->Declaration()->Node()->IsExported())) {
+        if (!importGlobalScope->IsForeignBinding(bindingName) && !ir::IsDefaultExported(var->Declaration()->Node()) &&
+            (ir::IsExported(var->AsLocalVariable()->Declaration()->Node()))) {
             auto variable = Program()->GlobalClassScope()->FindLocal(bindingName, ResolveBindingOptions::ALL);
             if (variable == nullptr || var == variable) {
                 InsertForeignBinding(bindingName, var);
@@ -716,13 +716,13 @@ void Binder::ImportAllForeignBindings(const parser::Program *const importedProgr
     }
 
     for (const auto [bindingName, var] : importedProgram->GlobalClassScope()->StaticMethodScope()->Bindings()) {
-        if (!var->Declaration()->Node()->IsDefaultExported()) {
+        if (!ir::IsDefaultExported(var->Declaration()->Node())) {
             InsertForeignBinding(bindingName, var);
         }
     }
 
     for (const auto [bindingName, var] : importedProgram->GlobalClassScope()->StaticFieldScope()->Bindings()) {
-        if (!var->Declaration()->Node()->IsDefaultExported()) {
+        if (!ir::IsDefaultExported(var->Declaration()->Node())) {
             InsertForeignBinding(bindingName, var);
         }
     }
@@ -786,8 +786,8 @@ Variable *Binder::FindImportSpecifiersVariable(const util::StringView &imported,
 static bool IsExportedVariable(varbinder::Variable *const var)
 {
     return var != nullptr &&
-           (var->Declaration()->Node()->IsExported() || var->Declaration()->Node()->IsDefaultExported() ||
-            var->Declaration()->Node()->HasExportAlias());
+           (ir::IsExported(var->Declaration()->Node()) || ir::IsDefaultExported(var->Declaration()->Node()) ||
+            ir::HasExportAlias(var->Declaration()->Node()));
 }
 
 std::pair<ir::ResolvedImportDeclaration *, ir::AstNode *> Binder::FindImportDeclInExports(
@@ -913,10 +913,10 @@ std::pair<ir::ResolvedImportDeclaration *, ir::AstNode *> Binder::FindImportDecl
 void Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode,
                                     const util::StringView &imported, const ir::ResolvedImportDeclaration *const import)
 {
-    if (node->IsDefaultExported() && !declNode->IsExported() &&
+    if (ir::IsDefaultExported(node) && !ir::IsExported(declNode) &&
         imported != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         ThrowError(import->Start(), diagnostic::DEFAULT_EXPORT_DIRECT_IMPORTED);
-    } else if (!node->IsExported() && !node->IsDefaultExported() && !node->HasExportAlias() &&
+    } else if (!ir::IsExported(node) && !ir::IsDefaultExported(node) && !ir::HasExportAlias(node) &&
                !node->IsImportSpecifier() && !node->IsResolvedImportDeclaration()) {
         ThrowError(import->Start(), diagnostic::IMPORTED_NOT_EXPORTED, {imported});
     }
@@ -934,7 +934,7 @@ bool Binder::DetectNameConflict(const util::StringView localName, Variable *cons
         return true;
     }
 
-    bool isAmbient = var->Declaration()->Node()->IsDeclare() && !otherVar->Declaration()->Node()->IsDeclare();
+    bool isAmbient = var->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !otherVar->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::DECLARE);
     if (isAmbient) {
         return false;
     }
@@ -1058,8 +1058,8 @@ bool Binder::AddImportSpecifiersToTopBindings(parser::Program *const importedPro
 
     // The first part of the condition will be true, if something was given an alias when exported, but we try
     // to import it using its original name and if original name is not exported.
-    if ((exportNode == nullptr && !varFoundThroughReExport) && var->Declaration()->Node()->HasExportAlias() &&
-        !var->Declaration()->Node()->IsExported()) {
+    if ((exportNode == nullptr && !varFoundThroughReExport) && ir::HasExportAlias(var->Declaration()->Node()) &&
+        !ir::IsExported(var->Declaration()->Node())) {
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
         return false;
     }
@@ -1073,7 +1073,7 @@ static bool IsDefaultExported(const GlobalBindingItem &item)
     if (item.second.second == nullptr) {
         return false;
     }
-    if (item.second.second->IsDefaultExported()) {
+    if (ir::IsDefaultExported(item.second.second)) {
         return true;
     }
     if (!item.second.second->IsResolvedImportDeclaration()) {
@@ -1144,7 +1144,7 @@ void Binder::AddImportDefaultSpecifiersToTopBindings(parser::Program *const impo
 
 static Variable *FindInStatic(parser::Program *program)
 {
-    auto predicateFunc = [](const auto &item) { return item.second->Declaration()->Node()->IsDefaultExported(); };
+    auto predicateFunc = [](const auto &item) { return ir::IsDefaultExported(item.second->Declaration()->Node()); };
     const auto &staticMethodBindings = program->GlobalClassScope()->StaticMethodScope()->Bindings();
     auto result = std::find_if(staticMethodBindings.begin(), staticMethodBindings.end(), predicateFunc);
     if (result == staticMethodBindings.end()) {
@@ -1164,7 +1164,7 @@ static Variable *FindInStatic(parser::Program *program)
 static Variable *FindInInstance(parser::Program *program)
 {
     auto predicateFunc = [](const auto &item) {
-        return item.second->Declaration()->Node()->IsDefaultExported();
+        return ir::IsDefaultExported(item.second->Declaration()->Node());
     };
     const auto &instanceMethodBindings = program->GlobalClassScope()->InstanceMethodScope()->Bindings();
     auto result = std::find_if(instanceMethodBindings.begin(), instanceMethodBindings.end(), predicateFunc);
@@ -1565,8 +1565,8 @@ void Binder::ThrowReexportError(const parser::Program *importedProgram,
         if (util::Helpers::IsGlobalVar(var)) {
             continue;
         }
-        if (!importGlobalScope->IsForeignBinding(bindingName) && !var->Declaration()->Node()->IsDefaultExported() &&
-            var->AsLocalVariable()->Declaration()->Node()->IsExported()) {
+        if (!importGlobalScope->IsForeignBinding(bindingName) && !ir::IsDefaultExported(var->Declaration()->Node()) &&
+            ir::IsExported(var->AsLocalVariable()->Declaration()->Node())) {
             if (!reexportedNames_.insert(bindingName).second) {
                 ThrowError(import->Start(), diagnostic::ALREADY_EXPORTED, {bindingName});
             }

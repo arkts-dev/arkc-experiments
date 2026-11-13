@@ -53,7 +53,7 @@ void VariableDeclarator::Dump(ir::SrcDumper *dumper) const
 {
     if (id_ != nullptr) {
         id_->Dump(dumper);
-        if (id_->IsOptionalDeclaration()) {
+        if (id_->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
             dumper->Add("?");
         }
         if (id_->IsAnnotatedExpression()) {

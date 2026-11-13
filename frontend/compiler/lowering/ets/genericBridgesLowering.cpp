@@ -192,8 +192,8 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     ES2PANDA_ASSERT(bridgeMethod != nullptr && methodDefinition->Id() != nullptr);
 
     auto configureModifiersAndFlags = [](auto *target, auto *source) {
-        target->AddModifier(source->Modifiers());
-        target->ClearModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT);
+        target->AddModifiers(source->Modifiers());
+        target->ClearModifiers(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT);
         target->AddAstNodeFlags(source->GetAstNodeFlags());
     };
 
@@ -316,14 +316,14 @@ static ir::MethodDefinition *FindBridgeCandidate(ir::ClassDefinition const *cons
     bool const isSpecialMethodKind =
         (baseMethod->Kind() != ir::MethodDefinitionKind::METHOD &&
          baseMethod->Kind() != ir::MethodDefinitionKind::GET && baseMethod->Kind() != ir::MethodDefinitionKind::SET);
-    if (isSpecialMethodKind || baseMethod->IsStatic() || baseMethod->IsFinal() ||
+    if (isSpecialMethodKind || baseMethod->HasAnyModifier(ir::ModifierFlags::STATIC) || baseMethod->HasAnyModifier(ir::ModifierFlags::FINAL) ||
         baseMethod->Id()->Name().Utf8().find("lambda_invoke-") != std::string_view::npos) {
         return nullptr;
     }
 
     // Check if the derived class has any possible overrides of this method
     auto isOverridePred = [&name = baseMethod->Id()->Name()](ir::AstNode const *node) -> bool {
-        return node->IsMethodDefinition() && !node->IsStatic() && node->AsMethodDefinition()->Id()->Name() == name;
+        return node->IsMethodDefinition() && !node->HasAnyModifier(ir::ModifierFlags::STATIC) && node->AsMethodDefinition()->Id()->Name() == name;
     };
     auto it = std::find_if(classBody.cbegin(), classBody.end(), isOverridePred);
     return it == classBody.cend() ? nullptr : (*it)->AsMethodDefinition();

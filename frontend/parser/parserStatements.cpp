@@ -145,7 +145,7 @@ static ir::Statement *ValidateExportableStatement(Parser *parser, ir::Statement 
                 parser->LogError(diagnostic::INVALID_EXPORT_DEFAULT, {}, stmt->Start());
             }
         }
-        stmt->AddModifier(memberModifiers);
+        stmt->AddModifiers(memberModifiers);
     } else {
         if ((memberModifiers & (ir::ModifierFlags::EXPORT | ir::ModifierFlags::DEFAULT_EXPORT)) != 0U) {
             parser->LogError(diagnostic::EXPORT_NON_DECLARATION, {}, pos);

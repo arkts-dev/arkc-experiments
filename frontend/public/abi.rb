@@ -51,6 +51,8 @@ module Es2pandaLibApi
       add.call("VariableIs#{entry[1]}", 'bool ', 'es2panda_Variable *variable') unless entry[1] == 'Variable'
     end
     add.call('AstNodeName', 'char const *', 'es2panda_AstNode *ast')
+    add.call('AstNodeIsStaticConst', 'bool ',
+             'es2panda_Context *context, es2panda_AstNode *classInstance')
     context = 'es2panda_Context *context'
     classes&.each do |_, namespace_classes|
       namespace_classes&.each do |name, data|

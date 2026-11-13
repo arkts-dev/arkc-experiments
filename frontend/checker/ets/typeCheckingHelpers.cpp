@@ -1813,7 +1813,7 @@ static bool CheckOverloadedName(Checker *checker, ir::OverloadDeclaration *node,
     }
     // Constructor will lowering to multiple Constructor if have rest parameters or optional parameters.
     // Need to modify RestTupleConstructionPhase.
-    if (!identDeclNode->AsMethodDefinition()->Overloads().empty() && !identDeclNode->IsConstructor()) {
+    if (!identDeclNode->AsMethodDefinition()->Overloads().empty() && !identDeclNode->AsMethodDefinition()->IsConstructor()) {
         checker->LogError(diagnostic::OVERLOADED_NAME_REFER_TO_OVERLOAD_FUNCTION, {overloadedName->Variable()->Name()},
                           overloadedName->Start());
         overloadedName->SetTsType(checker->GlobalTypeError());
@@ -1974,7 +1974,7 @@ void Checker::CheckClassMethodOverloadDeclaration(Checker *checker, ir::Overload
     PropertySearchFlags searchFlags =
         PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES |
         PropertySearchFlags::IS_GETTER | PropertySearchFlags::IGNORE_OVERLOAD |
-        (node->IsStatic() ? PropertySearchFlags::SEARCH_STATIC_METHOD : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
+        (node->HasAnyModifier(ir::ModifierFlags::STATIC) ? PropertySearchFlags::SEARCH_STATIC_METHOD : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
 
     std::unordered_set<util::StringView> currOverloadedNames;
     for (auto *overloadedName : node->OverloadedList()) {
@@ -2018,7 +2018,7 @@ void Checker::CheckInterfaceMethodOverloadDeclaration(Checker *checker, ir::Over
     PropertySearchFlags searchFlags =
         PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES |
         PropertySearchFlags::IS_GETTER | PropertySearchFlags::IGNORE_OVERLOAD |
-        (node->IsStatic() ? PropertySearchFlags::SEARCH_STATIC_METHOD : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
+        (node->HasAnyModifier(ir::ModifierFlags::STATIC) ? PropertySearchFlags::SEARCH_STATIC_METHOD : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
 
     std::unordered_set<util::StringView> currOverloadedNames;
     for (auto *overloadedName : node->OverloadedList()) {

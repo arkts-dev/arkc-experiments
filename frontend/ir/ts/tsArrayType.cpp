@@ -63,7 +63,7 @@ TSArrayType *TSArrayType::Clone(ArenaAllocator *const allocator, AstNode *const 
     auto *const clone = allocator->New<TSArrayType>(elementTypeClone, allocator);
     ES2PANDA_ASSERT(clone != nullptr);
 
-    clone->AddModifier(Modifiers());
+    clone->AddModifiers(Modifiers());
 
     if (elementTypeClone != nullptr) {
         elementTypeClone->SetParent(clone);

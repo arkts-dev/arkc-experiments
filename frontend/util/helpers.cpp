@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/ets/typeReference.h"
 #include "ir/astDump.h"
@@ -793,7 +794,7 @@ bool Helpers::IsExported(ir::AstNode const *node) noexcept
 
     bool exported;
     do {
-        exported = node->IsExported() || node->IsDefaultExported();
+        exported = ir::IsExported(node) || ir::IsDefaultExported(node);
         node = node->Parent();
     } while (!exported && node != nullptr);
 

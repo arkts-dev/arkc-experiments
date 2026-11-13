@@ -63,7 +63,7 @@ static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction 
 
     checker::CheckerStatus newStatus = checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY;
     if (ownerType->GetDeclNode() != nullptr && ownerType->GetDeclNode()->IsClassDefinition() &&
-        ownerType->GetDeclNode()->AsClassDefinition()->IsAbstract()) {
+        ownerType->GetDeclNode()->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         newStatus = checker::CheckerStatus::IN_ABSTRACT;
     }
     if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {

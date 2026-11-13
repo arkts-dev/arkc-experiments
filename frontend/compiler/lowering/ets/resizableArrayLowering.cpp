@@ -27,7 +27,7 @@ using AstNodePtr = ir::AstNode *;
 static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_lib::Context *ctx, bool insideAnnotdecl)
 {
     std::stringstream typeAnnotationSrc;
-    typeAnnotationSrc << (insideAnnotdecl ? "FixedArray" : (node->IsReadonlyType() ? "ReadonlyArray" : "Array")) << "<"
+    typeAnnotationSrc << (insideAnnotdecl ? "FixedArray" : (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) ? "ReadonlyArray" : "Array")) << "<"
                       << node->ElementType()->DumpEtsSrc() << ">";
 
     auto *parser = ctx->parser;
@@ -40,10 +40,10 @@ static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_li
     typeAnnotation->SetRange(node->Range());
     RefineSourceRanges(node);
     auto modifier = node->Modifiers();
-    if (node->IsReadonlyType()) {
+    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
         modifier &= ~ir::ModifierFlags::READONLY_PARAMETER;
     }
-    typeAnnotation->AddModifier(modifier);
+    typeAnnotation->AddModifiers(modifier);
     return typeAnnotation;
 }
 
