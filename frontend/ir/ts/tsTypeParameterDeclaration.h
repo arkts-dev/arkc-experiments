@@ -38,7 +38,7 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<TSTypeParameterDeclaration>()->scope_;
+        return AsMutable<TSTypeParameterDeclaration>()->scope_;
     }
 
     void SetScope(varbinder::LocalScope *source);
@@ -50,12 +50,12 @@ public:
 
     const ArenaVector<TSTypeParameter *> &Params() const
     {
-        return GetHistoryNodeAs<TSTypeParameterDeclaration>()->params_;
+        return AsMutable<TSTypeParameterDeclaration>()->params_;
     }
 
     void SetParams(ArenaVector<TSTypeParameter *> &&paramsList)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<TSTypeParameterDeclaration>();
+        auto newNode = AsMutable<TSTypeParameterDeclaration>();
         auto &params = newNode->params_;
         params = std::move(paramsList);
 
@@ -70,13 +70,13 @@ public:
         if (RequiredParams() == Params().size() && param->DefaultType() == nullptr) {
             SetRequiredParams(RequiredParams() + 1);
         }
-        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->GetOrCreateHistoryNode());
+        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->AsMutable());
         newNode->params_.emplace_back(param);
     }
 
     void SetValueParams(TSTypeParameter *source, size_t index)
     {
-        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->GetOrCreateHistoryNode());
+        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->AsMutable());
         auto &arenaVector = newNode->params_;
         ES2PANDA_ASSERT(arenaVector.size() > index);
         arenaVector[index] = source;
@@ -84,12 +84,12 @@ public:
 
     size_t RequiredParams() const
     {
-        return GetHistoryNodeAs<TSTypeParameterDeclaration>()->requiredParams_;
+        return AsMutable<TSTypeParameterDeclaration>()->requiredParams_;
     }
 
     [[nodiscard]] TSTypeParameterDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -100,7 +100,6 @@ public:
     }
 
 private:
-    friend class SizeOfNodeTest;
 
     void SetRequiredParams(size_t source);
 

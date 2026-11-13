@@ -33,7 +33,6 @@
 
 namespace ark::es2panda::compiler {
 
-static constexpr std::string_view LOWERING_NAME = "boxing-for-locals";
 
 static ArenaSet<varbinder::Variable *> FindCaptured(public_lib::Context *ctx, ir::ScriptFunction *func)
 {
@@ -436,7 +435,7 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
         return ast;
     };
 
-    func->TransformChildrenRecursivelyPostorder(handleNode, LOWERING_NAME);
+    func->TransformChildrenRecursivelyPostorder(handleNode);
 }
 
 bool BoxingForLocals::PerformForProgram(parser::Program *program)

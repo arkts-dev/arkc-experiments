@@ -683,9 +683,6 @@ void Binder::ImportAllForeignBindings(const parser::Program *const importedProgr
     bool const isStdLib = util::Helpers::IsStdLib(Program());
 
     for (const auto [bindingName, var] : importGlobalScope->Bindings()) {
-        if (!var->Declaration()->Node()->IsValidInCurrentPhase()) {
-            continue;
-        }
         if (util::Helpers::IsGlobalVar(var)) {
             continue;
         }
@@ -1166,8 +1163,7 @@ static Variable *FindInStatic(parser::Program *program)
 static Variable *FindInInstance(parser::Program *program)
 {
     auto predicateFunc = [](const auto &item) {
-        return item.second->Declaration()->Node()->IsValidInCurrentPhase() &&
-               item.second->Declaration()->Node()->IsDefaultExported();
+        return item.second->Declaration()->Node()->IsDefaultExported();
     };
     const auto &instanceMethodBindings = program->GlobalClassScope()->InstanceMethodScope()->Bindings();
     auto result = std::find_if(instanceMethodBindings.begin(), instanceMethodBindings.end(), predicateFunc);
@@ -1565,7 +1561,7 @@ void Binder::ThrowReexportError(const parser::Program *importedProgram,
 {
     const auto *const importGlobalScope = importedProgram->GlobalScope();
     for (const auto &[bindingName, var] : importGlobalScope->Bindings()) {
-        if (!var->Declaration()->Node()->IsValidInCurrentPhase() || util::Helpers::IsGlobalVar(var)) {
+        if (util::Helpers::IsGlobalVar(var)) {
             continue;
         }
         if (!importGlobalScope->IsForeignBinding(bindingName) && !var->Declaration()->Node()->IsDefaultExported() &&

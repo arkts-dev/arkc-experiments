@@ -26,18 +26,18 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void SwitchCaseStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void SwitchCaseStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (test_ != nullptr) {
         if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-            test_->SetTransformedNode(transformationName, transformedNode);
+            test_->SetTransformedNode(transformedNode);
             test_ = transformedNode->AsExpression();
         }
     }
 
     for (auto *&it : VectorIterationGuard(consequent_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsStatement();
         }
     }

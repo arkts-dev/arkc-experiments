@@ -855,8 +855,7 @@ bool RestArgsLowering::PerformForProgram(parser::Program *program)
                 return TransformCallConstructWithRestArgs(newClassExpr, ctx);
             }
             return node;
-        },
-        Name());
+        });
     return true;
 }
 }  // namespace ark::es2panda::compiler

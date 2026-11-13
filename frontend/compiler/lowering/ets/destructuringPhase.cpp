@@ -149,8 +149,7 @@ bool DestructuringPhase::PerformForProgram(parser::Program *program)
                 return ProcessVariableDeclaration(ctx, node->AsVariableDeclaration());
             }
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

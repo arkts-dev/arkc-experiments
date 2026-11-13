@@ -47,19 +47,19 @@ public:
 
     void SetIdent(Identifier *ident) noexcept
     {
-        this->GetOrCreateHistoryNodeAs<ParameterExpression>()->ident_ = ident;
+        this->AsMutable<ParameterExpression>()->ident_ = ident;
         ES2PANDA_ASSERT(ident);
         ident->SetParent(this);
     }
 
     SpreadElement *Spread() noexcept
     {
-        return GetHistoryNodeAs<ParameterExpression>()->spread_;
+        return AsMutable<ParameterExpression>()->spread_;
     }
 
     const SpreadElement *Spread() const noexcept
     {
-        return GetHistoryNodeAs<ParameterExpression>()->spread_;
+        return AsMutable<ParameterExpression>()->spread_;
     }
 
     void SetSpread(SpreadElement *spread);
@@ -83,18 +83,18 @@ public:
 
     [[nodiscard]] bool IsOptional() const noexcept
     {
-        return GetHistoryNodeAs<ParameterExpression>()->isOptional_;
+        return AsMutable<ParameterExpression>()->isOptional_;
     }
 
     void SetOptional(bool value) noexcept
     {
-        this->GetOrCreateHistoryNodeAs<ParameterExpression>()->isOptional_ = value;
+        this->AsMutable<ParameterExpression>()->isOptional_ = value;
         ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
     }
 
     void SetInitializer(Expression *initExpr) noexcept
     {
-        this->GetOrCreateHistoryNodeAs<ParameterExpression>()->initializer_ = initExpr;
+        this->AsMutable<ParameterExpression>()->initializer_ = initExpr;
         ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
     }
 
@@ -105,7 +105,7 @@ public:
 
     [[nodiscard]] std::size_t GetRequiredParams() const noexcept
     {
-        return GetHistoryNodeAs<ParameterExpression>()->extraValue_;
+        return AsMutable<ParameterExpression>()->extraValue_;
     }
 
     void SetRequiredParams(std::size_t const extraValue);
@@ -113,7 +113,7 @@ public:
     [[nodiscard]] ParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void Iterate(const NodeTraverser &cb) const override;
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 
@@ -123,7 +123,6 @@ public:
     }
 
 private:
-    friend class SizeOfNodeTest;
 
     EPtr<Identifier> ident_;
     EPtr<Expression> initializer_ = nullptr;

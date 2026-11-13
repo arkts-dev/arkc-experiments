@@ -66,8 +66,7 @@ bool ResizableArrayConvert::PerformForProgram(parser::Program *program)
                 ES2PANDA_ASSERT(insideAnnotdecl);
                 insideAnnotdecl = false;
             }
-        },
-        Name());
+        });
 
     return true;
 }

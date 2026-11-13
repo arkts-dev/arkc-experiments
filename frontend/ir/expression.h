@@ -33,26 +33,26 @@ public:
 
     [[nodiscard]] bool IsGrouped() const noexcept
     {
-        return AstNode::GetHistoryNodeAs<Expression>()->HasAstNodeFlags(AstNodeFlags::IS_GROUPED);
+        return AstNode::AsMutable<Expression>()->HasAstNodeFlags(AstNodeFlags::IS_GROUPED);
     }
 
     void SetGrouped() noexcept
     {
         if (!IsGrouped()) {
-            AstNode::GetOrCreateHistoryNodeAs<Expression>()->SetAstNodeFlags(AstNodeFlags::IS_GROUPED);
+            AstNode::AsMutable<Expression>()->SetAstNodeFlags(AstNodeFlags::IS_GROUPED);
         }
     }
 
     [[nodiscard]] const Literal *AsLiteral() const
     {
         ES2PANDA_ASSERT(IsLiteral());
-        return reinterpret_cast<const Literal *>(GetHistoryNodeAs<Expression>());
+        return reinterpret_cast<const Literal *>(AsMutable<Expression>());
     }
 
     [[nodiscard]] Literal *AsLiteral()
     {
         ES2PANDA_ASSERT(IsLiteral());
-        return reinterpret_cast<Literal *>(GetHistoryNodeAs<Expression>());
+        return reinterpret_cast<Literal *>(AsMutable<Expression>());
     }
 
     [[nodiscard]] virtual bool IsLiteral() const noexcept
@@ -78,25 +78,25 @@ public:
     [[nodiscard]] TypeNode *AsTypeNode()
     {
         ES2PANDA_ASSERT(IsTypeNode());
-        return reinterpret_cast<TypeNode *>(GetHistoryNodeAs<Expression>());
+        return reinterpret_cast<TypeNode *>(AsMutable<Expression>());
     }
 
     [[nodiscard]] const TypeNode *AsTypeNode() const
     {
         ES2PANDA_ASSERT(IsTypeNode());
-        return reinterpret_cast<const TypeNode *>(GetHistoryNodeAs<Expression>());
+        return reinterpret_cast<const TypeNode *>(AsMutable<Expression>());
     }
 
     [[nodiscard]] AnnotatedExpression *AsAnnotatedExpression()
     {
         ES2PANDA_ASSERT(IsAnnotatedExpression());
-        return reinterpret_cast<AnnotatedExpression *>(GetHistoryNodeAs<Expression>());
+        return reinterpret_cast<AnnotatedExpression *>(AsMutable<Expression>());
     }
 
     [[nodiscard]] const AnnotatedExpression *AsAnnotatedExpression() const
     {
         ES2PANDA_ASSERT(IsAnnotatedExpression());
-        return reinterpret_cast<const AnnotatedExpression *>(GetHistoryNodeAs<Expression>());
+        return reinterpret_cast<const AnnotatedExpression *>(AsMutable<Expression>());
     }
 
     bool IsBrokenExpression() const noexcept;
@@ -110,7 +110,6 @@ protected:
     Expression(Expression const &other) : TypedAstNode(static_cast<TypedAstNode const &>(other)) {}
 
 private:
-    friend class SizeOfNodeTest;
 };
 
 class AnnotatedExpression : public Annotated<Expression> {
@@ -148,12 +147,12 @@ public:
 
     [[nodiscard]] bool IsOptional() const noexcept
     {
-        return GetHistoryNodeAs<MaybeOptionalExpression>()->optional_;
+        return AsMutable<MaybeOptionalExpression>()->optional_;
     }
 
     void ClearOptional() noexcept
     {
-        GetOrCreateHistoryNodeAs<MaybeOptionalExpression>()->optional_ = false;
+        AsMutable<MaybeOptionalExpression>()->optional_ = false;
     }
 
 protected:

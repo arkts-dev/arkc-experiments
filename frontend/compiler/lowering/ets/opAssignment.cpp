@@ -386,8 +386,7 @@ static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentE
         [rng](auto *node) {
             node->SetRange(rng);
             return node;
-        },
-        "");
+        });
 
     auto *const scope = NearestScope(assignment);
 
@@ -518,8 +517,7 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
         [rng](auto *node) {
             node->SetRange(rng);
             return node;
-        },
-        "");
+        });
 
     ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
 
@@ -542,8 +540,7 @@ bool OpAssignmentLowering::PerformForProgram(parser::Program *program)
             }
 
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

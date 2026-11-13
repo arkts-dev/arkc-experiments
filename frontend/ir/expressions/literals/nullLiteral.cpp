@@ -19,8 +19,7 @@
 #include "nullLiteral.h"
 
 namespace ark::es2panda::ir {
-void NullLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                    [[maybe_unused]] std::string_view const transformationName)
+void NullLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

@@ -26,20 +26,20 @@ namespace ark::es2panda::ir {
 
 void ClassProperty::SetTypeAnnotation(TypeNode *typeAnnotation)
 {
-    this->GetOrCreateHistoryNodeAs<ClassProperty>()->typeAnnotation_ = typeAnnotation;
+    this->AsMutable<ClassProperty>()->typeAnnotation_ = typeAnnotation;
 }
 
 void ClassProperty::SetDefaultAccessModifier(bool isDefault)
 {
-    this->GetOrCreateHistoryNodeAs<ClassProperty>()->isDefault_ = isDefault;
+    this->AsMutable<ClassProperty>()->isDefault_ = isDefault;
 }
 
-void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ClassProperty::TransformChildren(const NodeTransformer &cb)
 {
     auto *key = Key();
     if (key != nullptr) {
         if (auto *transformedNode = cb(key); key != transformedNode) {
-            key->SetTransformedNode(transformationName, transformedNode);
+            key->SetTransformedNode(transformedNode);
             SetKey(transformedNode->AsExpression());
         }
     }
@@ -47,7 +47,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
     auto *value = Value();
     if (value != nullptr) {
         if (auto *transformedNode = cb(value); value != transformedNode) {
-            value->SetTransformedNode(transformationName, transformedNode);
+            value->SetTransformedNode(transformedNode);
             SetValue(transformedNode->AsExpression());
         }
     }
@@ -55,20 +55,20 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
     auto *typeAnnotation = TypeAnnotation();
     if (typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void ClassProperty::Iterate(const NodeTraverser &cb) const
 {
-    auto const key = GetHistoryNode()->AsClassProperty()->key_;
+    auto const key = AsMutable()->AsClassProperty()->key_;
     cb(key);
 
-    auto const value = GetHistoryNode()->AsClassProperty()->value_;
+    auto const value = AsMutable()->AsClassProperty()->value_;
     if (value != nullptr) {
         cb(value);
     }

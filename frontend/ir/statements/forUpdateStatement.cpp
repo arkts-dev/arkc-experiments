@@ -25,31 +25,31 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void ForUpdateStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ForUpdateStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (init_ != nullptr) {
         if (auto *transformedNode = cb(init_); init_ != transformedNode) {
-            init_->SetTransformedNode(transformationName, transformedNode);
+            init_->SetTransformedNode(transformedNode);
             init_ = transformedNode;
         }
     }
 
     if (test_ != nullptr) {
         if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-            test_->SetTransformedNode(transformationName, transformedNode);
+            test_->SetTransformedNode(transformedNode);
             test_ = transformedNode->AsExpression();
         }
     }
 
     if (update_ != nullptr) {
         if (auto *transformedNode = cb(update_); update_ != transformedNode) {
-            update_->SetTransformedNode(transformationName, transformedNode);
+            update_->SetTransformedNode(transformedNode);
             update_ = transformedNode->AsExpression();
         }
     }
 
     if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformationName, transformedNode);
+        body_->SetTransformedNode(transformedNode);
         body_ = transformedNode->AsStatement();
     }
 }

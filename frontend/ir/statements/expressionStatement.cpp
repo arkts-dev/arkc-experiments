@@ -19,10 +19,10 @@
 #include "expressionStatement.h"
 
 namespace ark::es2panda::ir {
-void ExpressionStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ExpressionStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformationName, transformedNode);
+        expression_->SetTransformedNode(transformedNode);
         expression_ = transformedNode->AsExpression();
     }
 }

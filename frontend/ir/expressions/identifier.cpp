@@ -65,7 +65,7 @@ Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotati
 void Identifier::SetName(const util::StringView &newName) noexcept
 {
     ES2PANDA_ASSERT(newName != ERROR_LITERAL);
-    GetOrCreateHistoryNodeAs<Identifier>()->name_ = newName;
+    AsMutable<Identifier>()->name_ = newName;
 }
 
 Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -92,11 +92,11 @@ Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode 
     return clone;
 }
 
-void Identifier::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void Identifier::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }

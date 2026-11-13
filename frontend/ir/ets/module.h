@@ -57,17 +57,17 @@ public:
 
     ir::Identifier *Ident()
     {
-        return GetHistoryNodeAs<Module>()->ident_;
+        return AsMutable<Module>()->ident_;
     }
 
     const ir::Identifier *Ident() const
     {
-        return GetHistoryNodeAs<Module>()->ident_;
+        return AsMutable<Module>()->ident_;
     }
 
     void SetIdent(ir::Identifier *ident)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<Module>();
+        auto newNode = AsMutable<Module>();
         newNode->ident_ = ident;
 
         if (ident != nullptr) {
@@ -77,23 +77,23 @@ public:
 
     parser::Program *Program()
     {
-        return GetHistoryNodeAs<Module>()->program_;
+        return AsMutable<Module>()->program_;
     }
 
     const ir::ClassDefinition *GlobalClass() const
     {
-        return GetHistoryNodeAs<Module>()->globalClass_;
+        return AsMutable<Module>()->globalClass_;
     }
 
     ir::ClassDefinition *GlobalClass()
     {
-        return GetHistoryNodeAs<Module>()->globalClass_;
+        return AsMutable<Module>()->globalClass_;
     }
 
     void SetGlobalClass(ir::ClassDefinition *globalClass)
     {
         if (globalClass != GlobalClass()) {
-            GetOrCreateHistoryNode()->AsModule()->globalClass_ = globalClass;
+            AsMutable()->AsModule()->globalClass_ = globalClass;
         }
     }
 
@@ -120,7 +120,7 @@ public:
 
     const parser::Program *Program() const
     {
-        return GetHistoryNodeAs<Module>()->program_;
+        return AsMutable<Module>()->program_;
     }
     void Dump(ir::SrcDumper *dumper) const override;
     void Accept(ASTVisitorT *v) override
@@ -129,23 +129,22 @@ public:
     }
 
 private:
-    friend class SizeOfNodeTest;
     ModuleFlag ModuleFlags() const
     {
-        return GetHistoryNodeAs<Module>()->flag_;
+        return AsMutable<Module>()->flag_;
     }
 
     void AddModuleFlag(ModuleFlag flag) noexcept
     {
         if (!All(ModuleFlags(), flag)) {
-            GetOrCreateHistoryNode()->AsModule()->flag_ |= flag;
+            AsMutable()->AsModule()->flag_ |= flag;
         }
     }
 
     void ClearModuleFlag(ModuleFlag flag) noexcept
     {
         if (Any(ModuleFlags(), flag)) {
-            GetOrCreateHistoryNode()->AsModule()->flag_ &= ~flag;
+            AsMutable()->AsModule()->flag_ &= ~flag;
         }
     }
 

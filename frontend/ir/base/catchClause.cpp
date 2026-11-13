@@ -23,17 +23,17 @@
 #include "catchClause.h"
 
 namespace ark::es2panda::ir {
-void CatchClause::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void CatchClause::TransformChildren(const NodeTransformer &cb)
 {
     if (param_ != nullptr) {
         if (auto *transformedNode = cb(param_); param_ != transformedNode) {
-            param_->SetTransformedNode(transformationName, transformedNode);
+            param_->SetTransformedNode(transformedNode);
             param_ = transformedNode->AsExpression();
         }
     }
 
     if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformationName, transformedNode);
+        body_->SetTransformedNode(transformedNode);
         body_ = transformedNode->AsBlockStatement();
     }
 }

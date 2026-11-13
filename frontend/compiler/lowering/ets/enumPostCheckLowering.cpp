@@ -462,9 +462,8 @@ bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
                 return GenerateGetOrdinalCallForSwitch(node->AsSwitchStatement());
             }
             return node;
-        },
+        });
         // clang-format on
-        Name());
     return true;
 }
 

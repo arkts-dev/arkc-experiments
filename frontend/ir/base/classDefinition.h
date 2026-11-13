@@ -137,7 +137,7 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<ClassDefinition>()->scope_;
+        return AsMutable<ClassDefinition>()->scope_;
     }
 
     void ClearScope() noexcept override
@@ -147,34 +147,34 @@ public:
 
     [[nodiscard]] const Identifier *Ident() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->ident_;
+        return AsMutable<ClassDefinition>()->ident_;
     }
 
     [[nodiscard]] Identifier *Ident() noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->ident_;
+        return AsMutable<ClassDefinition>()->ident_;
     }
 
     void SetIdent(ir::Identifier *ident) noexcept;
 
     [[nodiscard]] const util::StringView &InternalName() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->internalName_;
+        return AsMutable<ClassDefinition>()->internalName_;
     }
 
     [[nodiscard]] Expression *Super() noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->superClass_;
+        return AsMutable<ClassDefinition>()->superClass_;
     }
 
     [[nodiscard]] const Expression *Super() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->superClass_;
+        return AsMutable<ClassDefinition>()->superClass_;
     }
 
     void SetSuper(Expression *superClass)
     {
-        auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+        auto newNode = this->AsMutable<ClassDefinition>();
         newNode->superClass_ = superClass;
         if (newNode->superClass_ != nullptr) {
             newNode->superClass_->SetParent(this);
@@ -297,7 +297,7 @@ public:
 
     [[nodiscard]] ClassDefinitionModifiers Modifiers() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->modifiers_;
+        return AsMutable<ClassDefinition>()->modifiers_;
     }
 
     void AddProperties(ArenaVector<AstNode *> &&body)
@@ -306,43 +306,43 @@ public:
             prop->SetParent(this);
         }
 
-        auto newNode = GetOrCreateHistoryNode()->AsClassDefinition();
+        auto newNode = AsMutable()->AsClassDefinition();
         newNode->body_.insert(newNode->body_.end(), body.begin(), body.end());
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> &Body() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->body_;
+        return AsMutable<ClassDefinition>()->body_;
     }
 
     [[nodiscard]] MethodDefinition *Ctor() noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->ctor_;
+        return AsMutable<ClassDefinition>()->ctor_;
     }
 
     [[nodiscard]] const ArenaVector<ir::TSClassImplements *> &Implements() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->implements_;
+        return AsMutable<ClassDefinition>()->implements_;
     }
 
     [[nodiscard]] const ir::TSTypeParameterDeclaration *TypeParams() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->typeParams_;
+        return AsMutable<ClassDefinition>()->typeParams_;
     }
 
     [[nodiscard]] ir::TSTypeParameterDeclaration *TypeParams() noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->typeParams_;
+        return AsMutable<ClassDefinition>()->typeParams_;
     }
 
     const TSTypeParameterInstantiation *SuperTypeParams() const
     {
-        return GetHistoryNodeAs<ClassDefinition>()->superTypeParams_;
+        return AsMutable<ClassDefinition>()->superTypeParams_;
     }
 
     TSTypeParameterInstantiation *SuperTypeParams()
     {
-        return GetHistoryNodeAs<ClassDefinition>()->superTypeParams_;
+        return AsMutable<ClassDefinition>()->superTypeParams_;
     }
 
     void SetSuperTypeParams(TSTypeParameterInstantiation *superTypeParams);
@@ -355,7 +355,7 @@ public:
 
     [[nodiscard]] int LocalIndex() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->localIndex_;
+        return AsMutable<ClassDefinition>()->localIndex_;
     }
 
     [[nodiscard]] MethodDefinition *FunctionalReferenceReferencedMethod() const noexcept
@@ -370,46 +370,46 @@ public:
 
     [[nodiscard]] const std::string &LocalPrefix() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->localPrefix_;
+        return AsMutable<ClassDefinition>()->localPrefix_;
     }
 
     bool CaptureVariable(varbinder::Variable *var)
     {
-        auto newNode = GetOrCreateHistoryNode()->AsClassDefinition();
+        auto newNode = AsMutable()->AsClassDefinition();
         return newNode->capturedVars_.insert(var).second;
     }
 
     bool AddToLocalVariableIsNeeded(varbinder::Variable *var)
     {
-        auto newNode = GetOrCreateHistoryNode()->AsClassDefinition();
+        auto newNode = AsMutable()->AsClassDefinition();
         return newNode->localVariableIsNeeded_.insert(var).second;
     }
 
     bool IsLocalVariableNeeded(varbinder::Variable *var) const
     {
-        auto const newNode = GetHistoryNode()->AsClassDefinition();
+        auto const newNode = AsMutable()->AsClassDefinition();
         return newNode->localVariableIsNeeded_.find(var) != newNode->localVariableIsNeeded_.end();
     }
 
     [[nodiscard]] const ArenaSet<varbinder::Variable *> &CapturedVariables() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->capturedVars_;
+        return AsMutable<ClassDefinition>()->capturedVars_;
     }
 
     bool EraseCapturedVariable(varbinder::Variable *var)
     {
-        auto newNode = GetOrCreateHistoryNode()->AsClassDefinition();
+        auto newNode = AsMutable()->AsClassDefinition();
         return newNode->capturedVars_.erase(var) != 0;
     }
 
     ir::TSEnumDeclaration *OrigEnumDecl() const
     {
-        return GetHistoryNodeAs<ClassDefinition>()->origEnumDecl_;
+        return AsMutable<ClassDefinition>()->origEnumDecl_;
     }
 
     ClassDeclaration *GetAnonClass() noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->anonClass_;
+        return AsMutable<ClassDefinition>()->anonClass_;
     }
 
     const FunctionExpression *Ctor() const;
@@ -418,8 +418,8 @@ public:
     bool HasComputedInstanceField() const;
     bool HasMatchingPrivateKey(const util::StringView &name) const;
 
-    void TransformBase(const NodeTransformer &cb, std::string_view transformationName);
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformBase(const NodeTransformer &cb);
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
 
     void Dump(ir::AstDumper *dumper) const override;
@@ -454,7 +454,7 @@ public:
     void AddToExportedClasses(const ir::ClassDeclaration *cls)
     {
         ES2PANDA_ASSERT(cls->IsExported() || cls->Definition()->IsGlobal());
-        auto newNode = reinterpret_cast<ClassDefinition *>(this->GetOrCreateHistoryNode());
+        auto newNode = reinterpret_cast<ClassDefinition *>(this->AsMutable());
         newNode->exportedClasses_.emplace_back(cls);
     }
 
@@ -467,7 +467,7 @@ public:
 
     [[nodiscard]] const ArenaVector<const ir::ClassDeclaration *> &ExportedClasses() const noexcept
     {
-        return GetHistoryNodeAs<ClassDefinition>()->exportedClasses_;
+        return AsMutable<ClassDefinition>()->exportedClasses_;
     }
     void SetScope(varbinder::LocalScope *scope);
     void SetModifiers(ClassDefinitionModifiers modifiers);
@@ -495,14 +495,14 @@ protected:
     void AddClassModifiers(ClassDefinitionModifiers const flags) noexcept
     {
         if (!All(Modifiers(), flags)) {
-            GetOrCreateHistoryNodeAs<ClassDefinition>()->modifiers_ |= flags;
+            AsMutable<ClassDefinition>()->modifiers_ |= flags;
         }
     }
 
     void ClearClassModifiers(ClassDefinitionModifiers const flags) noexcept
     {
         if (Any(Modifiers(), flags)) {
-            GetOrCreateHistoryNodeAs<ClassDefinition>()->modifiers_ &= ~flags;
+            AsMutable<ClassDefinition>()->modifiers_ &= ~flags;
         }
     }
 
@@ -511,12 +511,12 @@ private:
 
     [[nodiscard]] Expression *SuperClass()
     {
-        return GetHistoryNodeAs<ClassDefinition>()->superClass_;
+        return AsMutable<ClassDefinition>()->superClass_;
     }
 
     [[nodiscard]] const Expression *SuperClass() const
     {
-        return GetHistoryNodeAs<ClassDefinition>()->superClass_;
+        return AsMutable<ClassDefinition>()->superClass_;
     }
 
     // This method is needed by OHOS CI code checker
@@ -525,7 +525,6 @@ private:
     void DumpPrefix(ir::SrcDumper *dumper) const;
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
 
-    friend class SizeOfNodeTest;
     EPtr<varbinder::LocalScope> scope_ {nullptr};
     util::StringView internalName_ {};
     EPtr<Identifier> ident_ {};

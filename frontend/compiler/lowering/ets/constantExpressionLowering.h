@@ -51,7 +51,7 @@ class ConstantExpressionLoweringImpl final {
 public:
     explicit ConstantExpressionLoweringImpl(public_lib::Context *context) : context_(context) {}
 
-    bool PerformForProgram(parser::Program *program, std::string_view name);
+    bool PerformForProgram(parser::Program *program);
 
     using Variable = varbinder::Variable;
 
@@ -270,7 +270,7 @@ class ConstantExpressionLowering final : public PhaseForSourcePrograms {
     bool PerformForProgram(parser::Program *program) override
     {
         ConstantExpressionLoweringImpl cf {Context()};
-        return cf.PerformForProgram(program, Name());
+        return cf.PerformForProgram(program);
     }
 };
 

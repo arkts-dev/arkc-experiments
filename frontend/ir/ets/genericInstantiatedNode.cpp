@@ -22,15 +22,15 @@
 
 namespace ark::es2panda::ir {
 
-void GenericInstantiatedNode::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void GenericInstantiatedNode::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformationName, transformedNode);
+        expression_->SetTransformedNode(transformedNode);
         expression_ = static_cast<TypeNode *>(transformedNode);
     }
 
     if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-        typeParams_->SetTransformedNode(transformationName, transformedNode);
+        typeParams_->SetTransformedNode(transformedNode);
         typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
     }
 }

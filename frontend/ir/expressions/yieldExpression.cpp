@@ -19,11 +19,11 @@
 #include "yieldExpression.h"
 
 namespace ark::es2panda::ir {
-void YieldExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void YieldExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (argument_ != nullptr) {
         if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-            argument_->SetTransformedNode(transformationName, transformedNode);
+            argument_->SetTransformedNode(transformedNode);
             argument_ = transformedNode->AsExpression();
         }
     }

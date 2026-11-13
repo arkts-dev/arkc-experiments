@@ -88,8 +88,7 @@ bool OptionalArgumentsLowering::PerformForProgram(parser::Program *program)
                 TransformArguments(ctx, newExpr, newExpr->Signature(), newExpr->GetArguments());
             }
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

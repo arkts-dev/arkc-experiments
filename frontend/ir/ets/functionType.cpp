@@ -25,7 +25,7 @@
 namespace ark::es2panda::ir {
 void FunctionType::SetParams(ArenaVector<Expression *> &&paramsList)
 {
-    auto &params = GetOrCreateHistoryNodeAs<FunctionType>()->signature_.Params();
+    auto &params = AsMutable<FunctionType>()->signature_.Params();
     params = std::move(paramsList);
 
     for (auto *param : params) {
@@ -35,7 +35,7 @@ void FunctionType::SetParams(ArenaVector<Expression *> &&paramsList)
 
 void FunctionType::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    auto newNode = GetOrCreateHistoryNodeAs<FunctionType>();
+    auto newNode = AsMutable<FunctionType>();
     newNode->signature_.SetTypeParams(typeParams);
 
     if (typeParams != nullptr) {
@@ -43,15 +43,15 @@ void FunctionType::SetTypeParams(TSTypeParameterDeclaration *typeParams)
     }
 }
 
-void FunctionType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void FunctionType::TransformChildren(const NodeTransformer &cb)
 {
-    GetHistoryNodeAs<FunctionType>()->signature_.TransformChildren(cb, transformationName);
-    TransformAnnotations(cb, transformationName);
+    AsMutable<FunctionType>()->signature_.TransformChildren(cb);
+    TransformAnnotations(cb);
 }
 
 void FunctionType::Iterate(const NodeTraverser &cb) const
 {
-    GetHistoryNodeAs<FunctionType>()->signature_.Iterate(cb);
+    AsMutable<FunctionType>()->signature_.Iterate(cb);
     IterateAnnotations(cb);
 }
 

@@ -85,8 +85,7 @@ bool InitModuleLowering::PerformForProgram(parser::Program *program)
                 return TransformInitModuleCallExpression(node->AsCallExpression(), ctx, program);
             }
             return node;
-        },
-        Name());
+        });
     return true;
 }
 

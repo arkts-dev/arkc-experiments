@@ -279,9 +279,8 @@ void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
                 return res;
             }
             return child;
-        },
+        });
         // clang-format on
-        "TransformBrokenNamespace");
 }
 
 ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)

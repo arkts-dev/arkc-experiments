@@ -22,14 +22,14 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::ir {
-void TSArrayType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSArrayType::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode) {
-        elementType_->SetTransformedNode(transformationName, transformedNode);
+        elementType_->SetTransformedNode(transformedNode);
         elementType_ = static_cast<TypeNode *>(transformedNode);
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void TSArrayType::Iterate(const NodeTraverser &cb) const

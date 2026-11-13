@@ -31,25 +31,25 @@ public:
 
     ResolvedImportDeclaration *GetResolvedImportDeclarations() const
     {
-        return GetHistoryNodeAs<ReExportDeclaration>()->etsImportDeclarations_;
+        return AsMutable<ReExportDeclaration>()->etsImportDeclarations_;
     }
 
     ResolvedImportDeclaration *GetResolvedImportDeclarations()
     {
-        return GetHistoryNodeAs<ReExportDeclaration>()->etsImportDeclarations_;
+        return AsMutable<ReExportDeclaration>()->etsImportDeclarations_;
     }
 
     const ArenaVector<util::StringView> &GetUserPaths() const
     {
-        return GetHistoryNodeAs<ReExportDeclaration>()->userPaths_;
+        return AsMutable<ReExportDeclaration>()->userPaths_;
     }
 
     util::StringView const &GetProgramPath() const
     {
-        return GetHistoryNodeAs<ReExportDeclaration>()->programPath_;
+        return AsMutable<ReExportDeclaration>()->programPath_;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
 
     void Iterate(const NodeTraverser &cb) const override;
 
@@ -67,7 +67,6 @@ protected:
     void SetResolvedImportDeclarations(ResolvedImportDeclaration *etsImportDeclarations);
 
 private:
-    friend class SizeOfNodeTest;
     // NOTE(rsipka): this should use a singular name
     ResolvedImportDeclaration *etsImportDeclarations_;
     ArenaVector<util::StringView> userPaths_;

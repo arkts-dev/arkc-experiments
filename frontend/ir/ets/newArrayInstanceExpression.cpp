@@ -23,20 +23,20 @@
 #include "checker/ets/typeRelationContext.h"
 
 namespace ark::es2panda::ir {
-void NewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void NewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
-        typeReference_->SetTransformedNode(transformationName, transformedNode);
+        typeReference_->SetTransformedNode(transformedNode);
         typeReference_ = static_cast<TypeNode *>(transformedNode);
     }
 
     if (auto *transformedNode = cb(dimension_); dimension_ != transformedNode) {
-        dimension_->SetTransformedNode(transformationName, transformedNode);
+        dimension_->SetTransformedNode(transformedNode);
         dimension_ = transformedNode->AsExpression();
     }
 
     if (auto *transformedNode = cb(initializer_); initializer_ != transformedNode) {
-        initializer_->SetTransformedNode(transformationName, transformedNode);
+        initializer_->SetTransformedNode(transformedNode);
         initializer_ = transformedNode->AsExpression();
     }
 }

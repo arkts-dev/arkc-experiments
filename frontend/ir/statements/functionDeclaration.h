@@ -50,22 +50,22 @@ public:
 
     ScriptFunction *Function()
     {
-        return GetHistoryNodeAs<FunctionDeclaration>()->func_;
+        return AsMutable<FunctionDeclaration>()->func_;
     }
 
     void SetFunction(ScriptFunction *func);
 
     bool IsAnonymous() const
     {
-        return GetHistoryNodeAs<FunctionDeclaration>()->isAnonymous_;
+        return AsMutable<FunctionDeclaration>()->isAnonymous_;
     }
 
     const ScriptFunction *Function() const
     {
-        return GetHistoryNodeAs<FunctionDeclaration>()->func_;
+        return AsMutable<FunctionDeclaration>()->func_;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -76,7 +76,6 @@ public:
     }
 
 private:
-    friend class SizeOfNodeTest;
 
     ScriptFunction *func_;
     bool isAnonymous_;

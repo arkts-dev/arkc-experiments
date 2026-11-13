@@ -40,7 +40,7 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
     }
 }
 
-static void CreatePartialDecls(public_lib::Context *ctx, parser::Program *program, std::string_view phaseName)
+static void CreatePartialDecls(public_lib::Context *ctx, parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursively(
         [ctx, program](ir::AstNode *const ast) {
@@ -53,13 +53,12 @@ static void CreatePartialDecls(public_lib::Context *ctx, parser::Program *progra
             }
 
             return ast;
-        },
-        phaseName);
+        });
 }
 
 bool PartialExportClassGen::PerformForProgram(parser::Program *program)
 {
-    CreatePartialDecls(Context(), program, Name());
+    CreatePartialDecls(Context(), program);
     return true;
 }
 

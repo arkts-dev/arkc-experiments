@@ -21,24 +21,24 @@
 #include "exportNamedDeclaration.h"
 
 namespace ark::es2panda::ir {
-void ExportNamedDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ExportNamedDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     if (decl_ != nullptr) {
         if (auto *transformedNode = cb(decl_); decl_ != transformedNode) {
-            decl_->SetTransformedNode(transformationName, transformedNode);
+            decl_->SetTransformedNode(transformedNode);
             decl_ = transformedNode;
         }
     } else {
         if (source_ != nullptr) {
             if (auto *transformedNode = cb(source_); source_ != transformedNode) {
-                source_->SetTransformedNode(transformationName, transformedNode);
+                source_->SetTransformedNode(transformedNode);
                 source_ = transformedNode->AsStringLiteral();
             }
         }
 
         for (auto *&it : VectorIterationGuard(specifiers_)) {
             if (auto *transformedNode = cb(it); it != transformedNode) {
-                it->SetTransformedNode(transformationName, transformedNode);
+                it->SetTransformedNode(transformedNode);
                 it = transformedNode->AsExportSpecifier();
             }
         }

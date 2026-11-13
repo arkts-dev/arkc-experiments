@@ -102,7 +102,7 @@ public:
         return name_.Is(std::string(node.Name().Bytes()));
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;

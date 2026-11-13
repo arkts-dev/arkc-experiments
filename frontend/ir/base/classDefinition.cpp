@@ -38,64 +38,64 @@ namespace ark::es2panda::ir {
 
 void ClassDefinition::SetCtor(MethodDefinition *ctor)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->ctor_ = ctor;
+    this->AsMutable<ClassDefinition>()->ctor_ = ctor;
 }
 
 void ClassDefinition::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->typeParams_ = typeParams;
+    this->AsMutable<ClassDefinition>()->typeParams_ = typeParams;
 }
 
 void ClassDefinition::SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->origEnumDecl_ = origEnumDecl;
+    this->AsMutable<ClassDefinition>()->origEnumDecl_ = origEnumDecl;
 }
 
 void ClassDefinition::SetAnonClass(ClassDeclaration *anonClass)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->anonClass_ = anonClass;
+    this->AsMutable<ClassDefinition>()->anonClass_ = anonClass;
 }
 
 void ClassDefinition::SetSuperClass(Expression *superClass)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->superClass_ = superClass;
+    this->AsMutable<ClassDefinition>()->superClass_ = superClass;
 }
 
 void ClassDefinition::SetSuperTypeParams(TSTypeParameterInstantiation *superTypeParams)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->superTypeParams_ = superTypeParams;
+    this->AsMutable<ClassDefinition>()->superTypeParams_ = superTypeParams;
 }
 
 void ClassDefinition::SetScope(varbinder::LocalScope *scope)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->scope_ = scope;
+    this->AsMutable<ClassDefinition>()->scope_ = scope;
 }
 
 void ClassDefinition::SetModifiers(ClassDefinitionModifiers modifiers)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->modifiers_ = modifiers;
+    this->AsMutable<ClassDefinition>()->modifiers_ = modifiers;
 }
 
 void ClassDefinition::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->internalName_ = internalName;
+    this->AsMutable<ClassDefinition>()->internalName_ = internalName;
 }
 
 void ClassDefinition::EmplaceBody(AstNode *body)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     newNode->body_.emplace_back(body);
 }
 
 void ClassDefinition::ClearBody()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     newNode->body_.clear();
 }
 
 void ClassDefinition::SetValueBody(AstNode *body, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     auto &arenaVector = newNode->body_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = body;
@@ -103,31 +103,31 @@ void ClassDefinition::SetValueBody(AstNode *body, size_t index)
 
 [[nodiscard]] const ArenaVector<AstNode *> &ClassDefinition::Body()
 {
-    auto newNode = this->GetHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     return newNode->body_;
 }
 
 [[nodiscard]] ArenaVector<AstNode *> &ClassDefinition::BodyForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     return newNode->body_;
 }
 
 void ClassDefinition::EmplaceImplements(TSClassImplements *implements)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     newNode->implements_.emplace_back(implements);
 }
 
 void ClassDefinition::ClearImplements()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     newNode->implements_.clear();
 }
 
 void ClassDefinition::SetValueImplements(TSClassImplements *implements, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     auto &arenaVector = newNode->implements_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = implements;
@@ -135,7 +135,7 @@ void ClassDefinition::SetValueImplements(TSClassImplements *implements, size_t i
 
 void ClassDefinition::SetImplements(ArenaVector<TSClassImplements *> &&implementsList)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     auto &implements = newNode->implements_;
     implements = std::move(implementsList);
 
@@ -146,19 +146,19 @@ void ClassDefinition::SetImplements(ArenaVector<TSClassImplements *> &&implement
 
 [[nodiscard]] const ArenaVector<TSClassImplements *> &ClassDefinition::Implements()
 {
-    auto newNode = this->GetHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     return newNode->implements_;
 }
 
 [[nodiscard]] ArenaVector<TSClassImplements *> &ClassDefinition::ImplementsForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     return newNode->implements_;
 }
 
 const FunctionExpression *ClassDefinition::Ctor() const
 {
-    auto const newNode = GetHistoryNode()->AsClassDefinition();
+    auto const newNode = AsMutable()->AsClassDefinition();
     return newNode->ctor_ != nullptr ? newNode->ctor_->Value()->AsFunctionExpression() : nullptr;
 }
 
@@ -195,12 +195,12 @@ bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
     });
 }
 
-void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view transformationName)
+void ClassDefinition::TransformBase(const NodeTransformer &cb)
 {
     auto const ident = Ident();
     if (ident != nullptr) {
         if (auto *transformedNode = cb(ident); ident != transformedNode) {
-            ident->SetTransformedNode(transformationName, transformedNode);
+            ident->SetTransformedNode(transformedNode);
             SetIdent(transformedNode->AsIdentifier());
         }
     }
@@ -208,7 +208,7 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
     auto const typeParam = TypeParams();
     if (typeParam != nullptr) {
         if (auto *transformedNode = cb(typeParam); typeParam != transformedNode) {
-            typeParam->SetTransformedNode(transformationName, transformedNode);
+            typeParam->SetTransformedNode(transformedNode);
             SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
@@ -216,7 +216,7 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
     auto const superClass = SuperClass();
     if (superClass != nullptr) {
         if (auto *transformedNode = cb(superClass); superClass != transformedNode) {
-            superClass->SetTransformedNode(transformationName, transformedNode);
+            superClass->SetTransformedNode(transformedNode);
             SetSuperClass(transformedNode->AsExpression());
         }
     }
@@ -224,30 +224,30 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
     auto const superTypeParam = SuperTypeParams();
     if (superTypeParam != nullptr) {
         if (auto *transformedNode = cb(superTypeParam); superTypeParam != transformedNode) {
-            superTypeParam->SetTransformedNode(transformationName, transformedNode);
+            superTypeParam->SetTransformedNode(transformedNode);
             SetSuperTypeParams(transformedNode->AsTSTypeParameterInstantiation());
         }
     }
 }
 
-void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ClassDefinition::TransformChildren(const NodeTransformer &cb)
 {
-    TransformBase(cb, transformationName);
+    TransformBase(cb);
 
     auto const &implement = Implements();
     for (size_t ix = 0; ix < implement.size(); ix++) {
         if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode) {
-            implement[ix]->SetTransformedNode(transformationName, transformedNode);
+            implement[ix]->SetTransformedNode(transformedNode);
             SetValueImplements(transformedNode->AsTSClassImplements(), ix);
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 
     auto const &ctor = Ctor();
     if (ctor != nullptr) {
         if (auto *transformedNode = cb(ctor); ctor != transformedNode) {
-            ctor->SetTransformedNode(transformationName, transformedNode);
+            ctor->SetTransformedNode(transformedNode);
             SetCtor(transformedNode->AsMethodDefinition());
         }
     }
@@ -257,7 +257,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
     auto const &body = Body();
     for (size_t ix = 0; ix < body.size(); ix++) {
         if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode) {
-            body[ix]->SetTransformedNode(transformationName, transformedNode);
+            body[ix]->SetTransformedNode(transformedNode);
             SetValueBody(transformedNode, ix);
         }
     }
@@ -265,41 +265,41 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
 
 void ClassDefinition::Iterate(const NodeTraverser &cb) const
 {
-    auto const ident = GetHistoryNodeAs<ClassDefinition>()->ident_;
+    auto const ident = AsMutable<ClassDefinition>()->ident_;
     if (ident != nullptr) {
         cb(ident);
     }
 
-    auto const typeParams = GetHistoryNodeAs<ClassDefinition>()->typeParams_;
+    auto const typeParams = AsMutable<ClassDefinition>()->typeParams_;
     if (typeParams != nullptr) {
         cb(typeParams);
     }
 
-    auto const superClass = GetHistoryNodeAs<ClassDefinition>()->superClass_;
+    auto const superClass = AsMutable<ClassDefinition>()->superClass_;
     if (superClass != nullptr) {
         cb(superClass);
     }
 
-    auto const superTypeParams = GetHistoryNodeAs<ClassDefinition>()->superTypeParams_;
+    auto const superTypeParams = AsMutable<ClassDefinition>()->superTypeParams_;
     if (superTypeParams != nullptr) {
         cb(superTypeParams);
     }
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto const &implements = GetHistoryNodeAs<ClassDefinition>()->implements_;
+    auto const &implements = AsMutable<ClassDefinition>()->implements_;
     for (auto implement : implements) {
         cb(implement);
     }
 
     IterateAnnotations(cb);
 
-    auto const ctor = GetHistoryNodeAs<ClassDefinition>()->ctor_;
+    auto const ctor = AsMutable<ClassDefinition>()->ctor_;
     if (ctor != nullptr) {
         cb(ctor);
     }
 
-    auto const &body = GetHistoryNodeAs<ClassDefinition>()->body_;
+    auto const &body = AsMutable<ClassDefinition>()->body_;
     // NOLINTNEXTLINE(modernize-loop-convert)
     for (size_t ix = 0; ix < body.size(); ix++) {
         cb(body[ix]);
@@ -308,7 +308,7 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
 
 void ClassDefinition::SetIdent(ir::Identifier *ident) noexcept
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+    auto newNode = this->AsMutable<ClassDefinition>();
     newNode->ident_ = ident;
     if (ident != nullptr) {
         ident->SetParent(this);
@@ -320,7 +320,7 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
     auto propFilter = [](AstNode *prop) -> bool {
         return !prop->IsClassStaticBlock() || !prop->AsClassStaticBlock()->Function()->IsHidden();
     };
-    auto ctor = GetHistoryNodeAs<ClassDefinition>()->ctor_;
+    auto ctor = AsMutable<ClassDefinition>()->ctor_;
     dumper->Add({{"id", AstDumper::Nullish(Ident())},
                  {"typeParameters", AstDumper::Optional(TypeParams())},
                  {"superClass", AstDumper::Nullish(SuperClass())},

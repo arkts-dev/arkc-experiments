@@ -125,8 +125,7 @@ bool StringConstantsLowering::PerformForProgram(parser::Program *program)
             }
 
             return node;
-        },
-        Name());
+        });
     return true;
 }
 

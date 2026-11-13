@@ -65,7 +65,7 @@ public:
 
     MethodDefinitionKind Kind() const
     {
-        return GetHistoryNodeAs<MethodDefinition>()->kind_;
+        return AsMutable<MethodDefinition>()->kind_;
     }
 
     [[nodiscard]] bool IsConstructor() const noexcept
@@ -97,39 +97,39 @@ public:
 
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->isDefault_;
+        return AsMutable<MethodDefinition>()->isDefault_;
     }
 
     void SetDefaultAccessModifier(bool isDefault);
 
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->overloads_;
+        return AsMutable<MethodDefinition>()->overloads_;
     }
 
     [[nodiscard]] const MethodDefinition *BaseOverloadMethod() const noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->baseOverloadMethod_;
+        return AsMutable<MethodDefinition>()->baseOverloadMethod_;
     }
 
     [[nodiscard]] MethodDefinition *BaseOverloadMethod() noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->baseOverloadMethod_;
+        return AsMutable<MethodDefinition>()->baseOverloadMethod_;
     }
 
     [[nodiscard]] const MethodDefinition *AsyncPairMethod() const noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->asyncPairMethod_;
+        return AsMutable<MethodDefinition>()->asyncPairMethod_;
     }
 
     [[nodiscard]] MethodDefinition *AsyncPairMethod() noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->asyncPairMethod_;
+        return AsMutable<MethodDefinition>()->asyncPairMethod_;
     }
 
     void SetOverloads(OverloadsT &&overloadsList)
     {
-        auto newNode = this->GetOrCreateHistoryNode()->AsMethodDefinition();
+        auto newNode = this->AsMutable()->AsMethodDefinition();
         auto &overloads = newNode->overloads_;
         overloads = std::move(overloadsList);
 
@@ -141,7 +141,7 @@ public:
     void AddOverload(MethodDefinition *const overload)
     {
         ES2PANDA_ASSERT(overload != nullptr);
-        auto newNode = this->GetOrCreateHistoryNode()->AsMethodDefinition();
+        auto newNode = this->AsMutable()->AsMethodDefinition();
         newNode->overloads_.emplace_back(overload);
         ES2PANDA_ASSERT(overload->Function() != nullptr);
         overload->Function()->AddFlag((ir::ScriptFunctionFlags::OVERLOAD));
@@ -164,7 +164,7 @@ public:
 
     [[nodiscard]] MethodDefinition *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
 
     void ResolveReferences(const NodeTraverser &cb) const;
@@ -190,7 +190,6 @@ private:
     void DumpPrefixForDeclGen(ir::SrcDumper *dumper) const;
     bool FilterForDeclGen() const;
 
-    friend class SizeOfNodeTest;
     // Overloads are stored like in an 1:N fashion.
     // The very firstly processed method becomes the base(1) and the others tied into it as overloads(N).
     OverloadsT overloads_;

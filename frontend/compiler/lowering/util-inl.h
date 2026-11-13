@@ -30,11 +30,11 @@ namespace ark::es2panda::compiler {
 // Optimized version of ASTNode::TransformChildren for module-level declarations (classes, interfaces etc)
 template <typename F>
 // CC-OFFNXT(G.FUD.06) perf critical, ODR
-inline void TransformRecords(ir::BlockStatement *ast, const F &cb, std::string_view transformationName = "")
+inline void TransformRecords(ir::BlockStatement *ast, const F &cb)
 {
     ES2PANDA_ASSERT(ast->IsProgram());
 
-    std::function<void(ir::ClassDeclaration *)> traverse = [&cb, &transformationName,
+    std::function<void(ir::ClassDeclaration *)> traverse = [&cb,
                                                             &traverse](ir::ClassDeclaration *node) {
         auto def = node->AsClassDeclaration()->Definition();
         auto const &body = def->Body();
@@ -45,7 +45,7 @@ inline void TransformRecords(ir::BlockStatement *ast, const F &cb, std::string_v
                 traverse(member->AsClassDeclaration());
             }
             if (auto *transformedNode = cb(body[ix]); UNLIKELY(body[ix] != transformedNode)) {
-                body[ix]->SetTransformedNode(transformationName, transformedNode);
+                body[ix]->SetTransformedNode(transformedNode);
                 def->SetValueBody(transformedNode, ix);
             }
         }
@@ -59,7 +59,7 @@ inline void TransformRecords(ir::BlockStatement *ast, const F &cb, std::string_v
             traverse(stmt->AsClassDeclaration());
         }
         if (auto *transformed = cb(stmt); UNLIKELY(stmt != transformed)) {
-            stmt->SetTransformedNode(transformationName, transformed);
+            stmt->SetTransformedNode(transformed);
             ast->StatementsForUpdates()[idx] = transformed->AsStatement();
         }
     }
@@ -68,31 +68,31 @@ inline void TransformRecords(ir::BlockStatement *ast, const F &cb, std::string_v
 // Optimized version of ASTNode::TransformChildren for interface and class bodies
 template <typename F>
 // CC-OFFNXT(G.FUD.06) perf critical, ODR
-inline void TransformRecordBodies(ir::BlockStatement *ast, const F &cb, std::string_view transformationName = "")
+inline void TransformRecordBodies(ir::BlockStatement *ast, const F &cb)
 {
-    auto const transformClassBody = [&cb, transformationName](ir::ClassDeclaration *node) {
+    auto const transformClassBody = [&cb](ir::ClassDeclaration *node) {
         auto def = node->AsClassDeclaration()->Definition();
         auto ctor = def->Ctor();
         if (ctor != nullptr) {
             if (auto *transformedNode = cb(ctor); UNLIKELY(ctor != transformedNode)) {
-                ctor->SetTransformedNode(transformationName, transformedNode);
+                ctor->SetTransformedNode(transformedNode);
                 def->SetCtor(transformedNode->AsMethodDefinition());
             }
         }
         auto const &body = def->Body();
         for (size_t ix = 0; ix < body.size(); ix++) {
             if (auto *transformedNode = cb(body[ix]); UNLIKELY(body[ix] != transformedNode)) {
-                body[ix]->SetTransformedNode(transformationName, transformedNode);
+                body[ix]->SetTransformedNode(transformedNode);
                 def->SetValueBody(transformedNode, ix);
             }
         }
     };
 
-    auto const transformInterfaceBody = [&cb, transformationName](ir::TSInterfaceDeclaration *node) {
+    auto const transformInterfaceBody = [&cb](ir::TSInterfaceDeclaration *node) {
         auto def = node->AsTSInterfaceDeclaration()->Body();
         for (auto &it : def->Body()) {
             if (auto *transformedNode = cb(it); UNLIKELY(it != transformedNode)) {
-                it->SetTransformedNode(transformationName, transformedNode);
+                it->SetTransformedNode(transformedNode);
                 it = transformedNode;
             }
         }
@@ -107,8 +107,7 @@ inline void TransformRecordBodies(ir::BlockStatement *ast, const F &cb, std::str
                 transformInterfaceBody(node->AsTSInterfaceDeclaration());
             }
             return node;
-        },
-        transformationName);
+        });
 }
 
 }  // namespace ark::es2panda::compiler

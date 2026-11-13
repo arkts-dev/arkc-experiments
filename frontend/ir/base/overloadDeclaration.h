@@ -59,34 +59,34 @@ public:
 
     OverloadDeclFlags Flag() const
     {
-        return GetHistoryNodeAs<OverloadDeclaration>()->overloadFlags_;
+        return AsMutable<OverloadDeclaration>()->overloadFlags_;
     }
 
     [[nodiscard]] ArenaVector<ir::Expression *> &OverloadedList() noexcept
     {
-        return GetOrCreateHistoryNodeAs<OverloadDeclaration>()->overloadedList_;
+        return AsMutable<OverloadDeclaration>()->overloadedList_;
     }
 
     [[nodiscard]] const ArenaVector<ir::Expression *> &OverloadedList() const noexcept
     {
-        return GetOrCreateHistoryNodeAs<OverloadDeclaration>()->overloadedList_;
+        return AsMutable<OverloadDeclaration>()->overloadedList_;
     }
 
     void SetOverloadedList(ArenaVector<Expression *> overloadedList)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<OverloadDeclaration>();
+        auto newNode = AsMutable<OverloadDeclaration>();
         newNode->overloadedList_ = std::move(overloadedList);
     }
 
     void PushFront(Identifier *const overloadedExpression)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<OverloadDeclaration>();
+        auto newNode = AsMutable<OverloadDeclaration>();
         newNode->overloadedList_.insert(newNode->overloadedList_.begin(), overloadedExpression);
     }
 
     void AddOverloadDeclFlag(OverloadDeclFlags overloadFlag)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<OverloadDeclaration>();
+        auto newNode = AsMutable<OverloadDeclaration>();
         newNode->overloadFlags_ |= overloadFlag;
     }
 
@@ -123,7 +123,7 @@ public:
     }
 
     PrivateFieldKind ToPrivateFieldKind(bool isStatic) const override;
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;

@@ -49,8 +49,7 @@ public:
         scope_ = nullptr;
     }
 
-    void TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                           [[maybe_unused]] std::string_view const transformationName) override
+    void TransformChildren([[maybe_unused]] const NodeTransformer &cb) override
     {
         ES2PANDA_UNREACHABLE();
     }

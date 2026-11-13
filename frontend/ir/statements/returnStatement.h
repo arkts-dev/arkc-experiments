@@ -63,7 +63,7 @@ public:
         returnType_ = nullptr;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void SetReturnType(checker::Checker *checker, checker::Type *type) override;
     void SetArgument(Expression *arg);
 

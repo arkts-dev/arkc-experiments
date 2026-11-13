@@ -22,16 +22,16 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void TSEnumMember::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSEnumMember::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformationName, transformedNode);
+        key_->SetTransformedNode(transformedNode);
         key_ = transformedNode->AsExpression();
     }
 
     if (init_ != nullptr) {
         if (auto *transformedNode = cb(init_); init_ != transformedNode) {
-            init_->SetTransformedNode(transformationName, transformedNode);
+            init_->SetTransformedNode(transformedNode);
             init_ = transformedNode->AsExpression();
         }
     }

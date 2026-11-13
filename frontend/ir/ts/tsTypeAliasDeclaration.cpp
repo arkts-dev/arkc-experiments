@@ -27,12 +27,12 @@ namespace ark::es2panda::ir {
 
 void TSTypeAliasDeclaration::SetTypeParameters(TSTypeParameterDeclaration *typeParams)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>()->typeParams_ = typeParams;
+    this->AsMutable<TSTypeAliasDeclaration>()->typeParams_ = typeParams;
 }
 
 void TSTypeAliasDeclaration::SetId(Identifier *id)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>();
+    auto newNode = this->AsMutable<TSTypeAliasDeclaration>();
     newNode->id_ = id;
     id->SetParent(newNode);
 }
@@ -45,27 +45,27 @@ void TSTypeAliasDeclaration::SetTypeAnnotation(TypeNode *typeAnnotation)
     }
 }
 
-void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 
     auto const id = Id();
     if (auto *transformedNode = cb(id); id != transformedNode) {
-        id->SetTransformedNode(transformationName, transformedNode);
+        id->SetTransformedNode(transformedNode);
         SetId(transformedNode->AsIdentifier());
     }
 
     auto const typeParams = TypeParams();
     if (typeParams != nullptr) {
         if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
-            typeParams->SetTransformedNode(transformationName, transformedNode);
+            typeParams->SetTransformedNode(transformedNode);
             SetTypeParameters(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
 
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }
@@ -75,10 +75,10 @@ void TSTypeAliasDeclaration::Iterate(const NodeTraverser &cb) const
 {
     IterateAnnotations(cb);
 
-    auto const id = GetHistoryNode()->AsTSTypeAliasDeclaration()->id_;
+    auto const id = AsMutable()->AsTSTypeAliasDeclaration()->id_;
     cb(id);
 
-    auto typeParams = GetHistoryNode()->AsTSTypeAliasDeclaration()->typeParams_;
+    auto typeParams = AsMutable()->AsTSTypeAliasDeclaration()->typeParams_;
     if (typeParams != nullptr) {
         cb(typeParams);
     }
@@ -144,19 +144,19 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
 
 void TSTypeAliasDeclaration::EmplaceTypeParamterTypes(checker::Type *typeParamTypes)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>();
+    auto newNode = this->AsMutable<TSTypeAliasDeclaration>();
     newNode->typeParamTypes_.emplace_back(typeParamTypes);
 }
 
 void TSTypeAliasDeclaration::ClearTypeParamterTypes()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>();
+    auto newNode = this->AsMutable<TSTypeAliasDeclaration>();
     newNode->typeParamTypes_.clear();
 }
 
 void TSTypeAliasDeclaration::SetValueTypeParamterTypes(checker::Type *typeParamTypes, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>();
+    auto newNode = this->AsMutable<TSTypeAliasDeclaration>();
     auto &arenaVector = newNode->typeParamTypes_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = typeParamTypes;
@@ -164,7 +164,7 @@ void TSTypeAliasDeclaration::SetValueTypeParamterTypes(checker::Type *typeParamT
 
 [[nodiscard]] ArenaVector<checker::Type *> &TSTypeAliasDeclaration::TypeParamterTypesForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>();
+    auto newNode = this->AsMutable<TSTypeAliasDeclaration>();
     return newNode->typeParamTypes_;
 }
 }  // namespace ark::es2panda::ir

@@ -24,12 +24,12 @@ namespace ark::es2panda::ir {
 
 void ClassElement::SetOrigEnumMember(TSEnumMember *enumMember)
 {
-    this->GetOrCreateHistoryNodeAs<ClassElement>()->enumMember_ = enumMember;
+    this->AsMutable<ClassElement>()->enumMember_ = enumMember;
 }
 
 void ClassElement::SetKey(Expression *key)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassElement>();
+    auto newNode = this->AsMutable<ClassElement>();
     newNode->key_ = key;
 
     if (key != nullptr) {
@@ -46,24 +46,24 @@ void ClassElement::SetValue(Expression *value) noexcept
     if (value != nullptr) {
         value->SetParent(this);
     }
-    this->GetOrCreateHistoryNodeAs<ClassElement>()->value_ = value;
+    this->AsMutable<ClassElement>()->value_ = value;
 }
 
 Identifier *ClassElement::Id() noexcept
 {
-    auto const key = GetHistoryNode()->AsClassElement()->key_;
+    auto const key = AsMutable()->AsClassElement()->key_;
     return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 const Identifier *ClassElement::Id() const noexcept
 {
-    auto const key = GetHistoryNode()->AsClassElement()->key_;
+    auto const key = AsMutable()->AsClassElement()->key_;
     return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 void ClassElement::SetId(Identifier *id)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassElement>();
+    auto newNode = this->AsMutable<ClassElement>();
     newNode->key_ = id;
 
     if (id != nullptr) {
@@ -77,7 +77,7 @@ bool ClassElement::IsPrivateElement() const noexcept
         return false;
     }
 
-    auto const key = GetHistoryNode()->AsClassElement()->key_;
+    auto const key = AsMutable()->AsClassElement()->key_;
     return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
 }
 

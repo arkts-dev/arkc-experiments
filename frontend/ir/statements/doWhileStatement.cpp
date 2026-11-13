@@ -25,15 +25,15 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void DoWhileStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void DoWhileStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformationName, transformedNode);
+        body_->SetTransformedNode(transformedNode);
         body_ = transformedNode->AsStatement();
     }
 
     if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-        test_->SetTransformedNode(transformationName, transformedNode);
+        test_->SetTransformedNode(transformedNode);
         test_ = transformedNode->AsExpression();
     }
 }

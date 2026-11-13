@@ -60,27 +60,27 @@ public:
 
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
-        return GetHistoryNodeAs<ClassProperty>()->isDefault_;
+        return AsMutable<ClassProperty>()->isDefault_;
     }
 
     void SetDefaultAccessModifier(bool isDefault);
 
     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
     {
-        return GetHistoryNodeAs<ClassProperty>()->typeAnnotation_;
+        return AsMutable<ClassProperty>()->typeAnnotation_;
     }
 
     void SetTypeAnnotation(TypeNode *typeAnnotation);
 
     [[nodiscard]] varbinder::Variable *BasePropertyVar() const noexcept
     {
-        return GetHistoryNodeAs<ClassProperty>()->basePropertyVar_;
+        return AsMutable<ClassProperty>()->basePropertyVar_;
     }
 
     void SetBasePropertyVar(varbinder::Variable *baseProperty)
     {
         ES2PANDA_ASSERT((baseProperty != nullptr) == IsOverride());
-        this->GetOrCreateHistoryNodeAs<ClassProperty>()->basePropertyVar_ = baseProperty;
+        this->AsMutable<ClassProperty>()->basePropertyVar_ = baseProperty;
     }
 
     [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
@@ -90,7 +90,7 @@ public:
 
     [[nodiscard]] ClassProperty *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
 
     void Dump(ir::AstDumper *dumper) const override;
@@ -139,7 +139,6 @@ private:
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
 
-    friend class SizeOfNodeTest;
     TypeNode *typeAnnotation_;
     varbinder::Variable *basePropertyVar_;
     bool isDefault_ = false;

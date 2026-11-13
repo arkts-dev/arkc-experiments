@@ -56,34 +56,34 @@ public:
 
     [[nodiscard]] const Identifier *Id() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->id_;
+        return AsMutable<ScriptFunction>()->id_;
     }
 
     [[nodiscard]] Identifier *Id() noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->id_;
+        return AsMutable<ScriptFunction>()->id_;
     }
 
     [[nodiscard]] const checker::Signature *Signature() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->signature_;
+        return AsMutable<ScriptFunction>()->signature_;
     }
 
     [[nodiscard]] checker::Signature *Signature() noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->signature_;
+        return AsMutable<ScriptFunction>()->signature_;
     }
 
     [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->irSignature_.Params();
+        return AsMutable<ScriptFunction>()->irSignature_.Params();
     }
 
     [[nodiscard]] const ArenaVector<ir::Expression *> &Params();
 
     const ArenaVector<ReturnStatement *> &ReturnStatements() const
     {
-        return GetHistoryNodeAs<ScriptFunction>()->returnStatements_;
+        return AsMutable<ScriptFunction>()->returnStatements_;
     }
 
     [[nodiscard]] const ArenaVector<ReturnStatement *> &ReturnStatements();
@@ -91,24 +91,24 @@ public:
 
     [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->irSignature_.TypeParams();
+        return AsMutable<ScriptFunction>()->irSignature_.TypeParams();
     }
 
     [[nodiscard]] TSTypeParameterDeclaration *TypeParams() noexcept
     {
-        return GetHistoryNode()->AsScriptFunction()->irSignature_.TypeParams();
+        return AsMutable()->AsScriptFunction()->irSignature_.TypeParams();
     }
 
     void SetTypeParams(TSTypeParameterDeclaration *typeParams);
 
     [[nodiscard]] const AstNode *Body() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->body_;
+        return AsMutable<ScriptFunction>()->body_;
     }
 
     [[nodiscard]] AstNode *Body() noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->body_;
+        return AsMutable<ScriptFunction>()->body_;
     }
 
     void AddReturnStatement(ReturnStatement *returnStatement)
@@ -120,12 +120,12 @@ public:
 
     [[nodiscard]] const TypeNode *ReturnTypeAnnotation() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->irSignature_.ReturnType();
+        return AsMutable<ScriptFunction>()->irSignature_.ReturnType();
     }
 
     [[nodiscard]] TypeNode *ReturnTypeAnnotation() noexcept
     {
-        return GetHistoryNode()->AsScriptFunction()->irSignature_.ReturnType();
+        return AsMutable()->AsScriptFunction()->irSignature_.ReturnType();
     }
 
     void SetReturnTypeAnnotation(TypeNode *node) noexcept;
@@ -258,7 +258,7 @@ public:
     // Do not use anywhere except the Emitter, should be removed
     [[nodiscard]] bool HasRestParameter() const noexcept
     {
-        auto const &params = GetHistoryNodeAs<ScriptFunction>()->irSignature_.Params();
+        auto const &params = AsMutable<ScriptFunction>()->irSignature_.Params();
         return !params.empty() && params.back()->AsParameterExpression()->IsRestParameter();
     }
 
@@ -295,12 +295,12 @@ public:
 
     [[nodiscard]] ir::ScriptFunctionFlags Flags() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->funcFlags_;
+        return AsMutable<ScriptFunction>()->funcFlags_;
     }
 
     [[nodiscard]] bool HasReceiver() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->irSignature_.HasReceiver();
+        return AsMutable<ScriptFunction>()->irSignature_.HasReceiver();
     }
 
     void SetIdent(Identifier *id) noexcept;
@@ -310,14 +310,14 @@ public:
     void AddFlag(ir::ScriptFunctionFlags flags) noexcept
     {
         if (!All(Flags(), flags)) {
-            GetOrCreateHistoryNode()->AsScriptFunction()->funcFlags_ |= flags;
+            AsMutable()->AsScriptFunction()->funcFlags_ |= flags;
         }
     }
 
     void ClearFlag(ir::ScriptFunctionFlags flags) noexcept
     {
         if (Any(Flags(), flags)) {
-            GetOrCreateHistoryNode()->AsScriptFunction()->funcFlags_ &= ~flags;
+            AsMutable()->AsScriptFunction()->funcFlags_ &= ~flags;
         }
     }
 
@@ -330,7 +330,7 @@ public:
 
     [[nodiscard]] varbinder::FunctionScope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<ScriptFunction>()->scope_;
+        return AsMutable<ScriptFunction>()->scope_;
     }
 
     void SetScope(varbinder::FunctionScope *scope);
@@ -344,32 +344,32 @@ public:
 
     [[nodiscard]] checker::Type *GetPreferredReturnType() noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->preferredReturnType_;
+        return AsMutable<ScriptFunction>()->preferredReturnType_;
     }
 
     [[nodiscard]] checker::Type const *GetPreferredReturnType() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->preferredReturnType_;
+        return AsMutable<ScriptFunction>()->preferredReturnType_;
     }
 
     void SetAsyncPairMethod(ScriptFunction *asyncPairFunction)
     {
-        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->asyncPairFunction_ = asyncPairFunction;
+        this->AsMutable<ScriptFunction>()->asyncPairFunction_ = asyncPairFunction;
     }
 
     [[nodiscard]] const ScriptFunction *AsyncPairMethod() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->asyncPairFunction_;
+        return AsMutable<ScriptFunction>()->asyncPairFunction_;
     }
 
     [[nodiscard]] ScriptFunction *AsyncPairMethod() noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->asyncPairFunction_;
+        return AsMutable<ScriptFunction>()->asyncPairFunction_;
     }
 
     [[nodiscard]] ScriptFunction *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
 
     void Dump(ir::AstDumper *dumper) const override;
@@ -409,7 +409,6 @@ public:
 private:
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
-    friend class SizeOfNodeTest;
     EPtr<Identifier> id_ {};
     FunctionSignature irSignature_;
     EPtr<AstNode> body_;

@@ -34,13 +34,13 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept override
     {
-        return AstNode::GetHistoryNodeAs<BlockStatement>()->scope_;
+        return AstNode::AsMutable<BlockStatement>()->scope_;
     }
 
     void SetScope(varbinder::Scope *scope) noexcept
     {
         if (Scope() != scope) {
-            AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->scope_ = scope;
+            AstNode::AsMutable<BlockStatement>()->scope_ = scope;
         }
     }
 
@@ -51,22 +51,22 @@ public:
 
     ArenaVector<Statement *> &StatementsForUpdates()
     {
-        return AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        return AstNode::AsMutable<BlockStatement>()->statements_;
     }
 
     const ArenaVector<Statement *> &Statements()
     {
-        return AstNode::GetHistoryNodeAs<BlockStatement>()->statements_;
+        return AstNode::AsMutable<BlockStatement>()->statements_;
     }
 
     const ArenaVector<Statement *> &Statements() const
     {
-        return AstNode::GetHistoryNodeAs<BlockStatement>()->statements_;
+        return AstNode::AsMutable<BlockStatement>()->statements_;
     }
 
     void SetStatements(ArenaVector<Statement *> &&statementList)
     {
-        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
         statements = std::move(statementList);
 
         for (auto *statement : Statements()) {
@@ -76,7 +76,7 @@ public:
 
     void AddStatements(const ArenaVector<Statement *> &statementList)
     {
-        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
 
         for (auto statement : statementList) {
             statement->SetParent(this);
@@ -86,42 +86,42 @@ public:
 
     void ClearStatements()
     {
-        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
         statements.clear();
     }
 
     void AddStatement(Statement *statement)
     {
         statement->SetParent(this);
-        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
         statements.emplace_back(statement);
     }
 
     void AddStatement(std::size_t idx, Statement *statement)
     {
         statement->SetParent(this);
-        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
         statements.emplace(std::next(statements.begin() + idx), statement);
     }
 
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
-        AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
+        AstNode::AsMutable<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
     }
 
     BlockStatement *SearchStatementInTrailingBlock(Statement *item)
     {
-        auto &trailingBlock = AstNode::GetHistoryNodeAs<BlockStatement>()->trailingBlocks_;
-        auto nowNode = item->GetHistoryNode();
+        auto &trailingBlock = AstNode::AsMutable<BlockStatement>()->trailingBlocks_;
+        auto nowNode = item;
         for (auto &it : trailingBlock) {
-            if (it.first->GetHistoryNode() == nowNode) {
+            if (it.first == nowNode) {
                 return it.second;
             }
         }
         return nullptr;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
 
     AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
 
@@ -135,7 +135,6 @@ public:
     }
 
 private:
-    friend class SizeOfNodeTest;
     EPtr<varbinder::Scope> scope_ {};
     ArenaVector<Statement *> statements_;
     ArenaUnorderedMap<AstNode *, BlockStatement *> trailingBlocks_;

@@ -54,37 +54,37 @@ public:
 
     Identifier *Id()
     {
-        return GetHistoryNodeAs<TSTypeAliasDeclaration>()->id_;
+        return AsMutable<TSTypeAliasDeclaration>()->id_;
     }
 
     const Identifier *Id() const
     {
-        return GetHistoryNodeAs<TSTypeAliasDeclaration>()->id_;
+        return AsMutable<TSTypeAliasDeclaration>()->id_;
     }
 
     void SetId(Identifier *id);
 
     TSTypeParameterDeclaration *TypeParams() const
     {
-        return GetHistoryNodeAs<TSTypeAliasDeclaration>()->typeParams_;
+        return AsMutable<TSTypeAliasDeclaration>()->typeParams_;
     }
 
     void SetTypeParameters(ir::TSTypeParameterDeclaration *typeParams);
 
     void SetTypeParameterTypes(ArenaVector<checker::Type *> &&typeParamTypes)
     {
-        auto newNode = reinterpret_cast<TSTypeAliasDeclaration *>(GetOrCreateHistoryNode());
+        auto newNode = reinterpret_cast<TSTypeAliasDeclaration *>(AsMutable());
         newNode->typeParamTypes_ = std::move(typeParamTypes);
     }
 
     ArenaVector<checker::Type *> const &TypeParameterTypes() const
     {
-        return GetHistoryNodeAs<TSTypeAliasDeclaration>()->typeParamTypes_;
+        return AsMutable<TSTypeAliasDeclaration>()->typeParamTypes_;
     }
 
     void SetTypeAnnotation(TypeNode *typeAnnotation);
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -107,7 +107,6 @@ public:
 
 private:
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-    friend class SizeOfNodeTest;
 
     Identifier *id_;
     TSTypeParameterDeclaration *typeParams_;

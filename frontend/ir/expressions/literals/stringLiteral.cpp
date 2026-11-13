@@ -20,8 +20,7 @@
 #include "stringLiteral.h"
 
 namespace ark::es2panda::ir {
-void StringLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                      [[maybe_unused]] std::string_view const transformationName)
+void StringLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

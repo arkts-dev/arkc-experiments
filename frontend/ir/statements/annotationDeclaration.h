@@ -87,19 +87,19 @@ public:
 
     const util::StringView &InternalName() const
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->internalName_;
+        return AsMutable<AnnotationDeclaration>()->internalName_;
     }
 
     void SetInternalName(util::StringView internalName);
 
     [[nodiscard]] const Expression *Expr() const noexcept
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->expr_;
+        return AsMutable<AnnotationDeclaration>()->expr_;
     }
 
     [[nodiscard]] Expression *Expr() noexcept
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->expr_;
+        return AsMutable<AnnotationDeclaration>()->expr_;
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> &Properties();
@@ -107,7 +107,7 @@ public:
 
     [[nodiscard]] const ArenaVector<AstNode *> &Properties() const noexcept
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->properties_;
+        return AsMutable<AnnotationDeclaration>()->properties_;
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> *PropertiesPtr() const
@@ -117,7 +117,7 @@ public:
 
     void AddProperties(ArenaVector<AstNode *> &&properties)
     {
-        auto newNode = reinterpret_cast<AnnotationDeclaration *>(this->GetOrCreateHistoryNode());
+        auto newNode = reinterpret_cast<AnnotationDeclaration *>(this->AsMutable());
         newNode->properties_ = std::move(properties);
     }
 
@@ -138,31 +138,31 @@ public:
 
     void SetSourceRetention() noexcept
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::SOURCE;
+        AsMutable<AnnotationDeclaration>()->policy_ = RetentionPolicy::SOURCE;
     }
 
     void SetBytecodeRetention() noexcept
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::BYTECODE;
+        AsMutable<AnnotationDeclaration>()->policy_ = RetentionPolicy::BYTECODE;
     }
 
     void SetRuntimeRetention() noexcept
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::RUNTIME;
+        AsMutable<AnnotationDeclaration>()->policy_ = RetentionPolicy::RUNTIME;
     }
 
     [[nodiscard]] const ArenaVector<AnnotationTargets> &Targets() const noexcept
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->targets_;
+        return AsMutable<AnnotationDeclaration>()->targets_;
     }
 
     void AddTargets(ArenaVector<AnnotationTargets> &&targets)
     {
-        auto newNode = reinterpret_cast<AnnotationDeclaration *>(this->GetOrCreateHistoryNode());
+        auto newNode = reinterpret_cast<AnnotationDeclaration *>(this->AsMutable());
         newNode->targets_ = std::move(targets);
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -179,18 +179,18 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->scope_;
+        return AsMutable<AnnotationDeclaration>()->scope_;
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(scope_ == nullptr);
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->scope_ = scope;
+        AsMutable<AnnotationDeclaration>()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->scope_ = nullptr;
+        AsMutable<AnnotationDeclaration>()->scope_ = nullptr;
     }
 
     Identifier *GetBaseName() const;
@@ -200,10 +200,9 @@ public:
     void SetValueProperties(AstNode *properties, size_t index);
 
 private:
-    friend class SizeOfNodeTest;
     RetentionPolicy Policy() const
     {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->policy_;
+        return AsMutable<AnnotationDeclaration>()->policy_;
     }
 
     void SetExpr(Expression *expr);

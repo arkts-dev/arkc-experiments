@@ -36,7 +36,6 @@
 
 namespace ark::es2panda::compiler {
 
-static constexpr std::string_view LOWERING_NAME = "async-method-lowering-stackless";
 
 std::string_view AsyncMethodLoweringStackless::Name() const
 {
@@ -296,7 +295,7 @@ static void TransformAsyncFunctionBody(public_lib::Context *ctx, ir::ScriptFunct
          * NOTE(knazarov): first, transform children, since `return` and
          * `await` can be nested.
          */
-        node->TransformChildren(transformer, LOWERING_NAME);
+        node->TransformChildren(transformer);
 
         if (node->IsReturnStatement()) {
             const auto loweringResult = HandleReturnStatement(ctx, func, node->AsReturnStatement());
@@ -307,7 +306,7 @@ static void TransformAsyncFunctionBody(public_lib::Context *ctx, ir::ScriptFunct
         return node;
     };
 
-    body->TransformChildren(transformer, LOWERING_NAME);
+    body->TransformChildren(transformer);
 }
 
 static void IteratorCallback(public_lib::Context *ctx, ir::AstNode *node)

@@ -25,19 +25,19 @@ namespace ark::es2panda::ir {
 
 void VariableDeclaration::EmplaceDeclarators(VariableDeclarator *source)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<VariableDeclaration>();
+    auto newNode = this->AsMutable<VariableDeclaration>();
     newNode->declarators_.emplace_back(source);
 }
 
 void VariableDeclaration::ClearDeclarators()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<VariableDeclaration>();
+    auto newNode = this->AsMutable<VariableDeclaration>();
     newNode->declarators_.clear();
 }
 
 void VariableDeclaration::SetValueDeclarators(VariableDeclarator *source, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<VariableDeclaration>();
+    auto newNode = this->AsMutable<VariableDeclaration>();
     auto &arenaVector = newNode->declarators_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = source;
@@ -45,24 +45,24 @@ void VariableDeclaration::SetValueDeclarators(VariableDeclarator *source, size_t
 
 [[nodiscard]] const ArenaVector<VariableDeclarator *> &VariableDeclaration::Declarators()
 {
-    auto newNode = this->GetHistoryNodeAs<VariableDeclaration>();
+    auto newNode = this->AsMutable<VariableDeclaration>();
     return newNode->declarators_;
 }
 
 [[nodiscard]] ArenaVector<VariableDeclarator *> &VariableDeclaration::DeclaratorsForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<VariableDeclaration>();
+    auto newNode = this->AsMutable<VariableDeclaration>();
     return newNode->declarators_;
 }
 
-void VariableDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void VariableDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 
     auto const &declarators = Declarators();
     for (size_t index = 0; index < declarators.size(); ++index) {
         if (auto *transformedNode = cb(declarators[index]); declarators[index] != transformedNode) {
-            declarators[index]->SetTransformedNode(transformationName, transformedNode);
+            declarators[index]->SetTransformedNode(transformedNode);
             SetValueDeclarators(transformedNode->AsVariableDeclarator(), index);
         }
     }

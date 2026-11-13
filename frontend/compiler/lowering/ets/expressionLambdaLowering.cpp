@@ -66,8 +66,7 @@ bool ExpressionLambdaConstructionPhase::PerformForProgram(parser::Program *progr
             }
 
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

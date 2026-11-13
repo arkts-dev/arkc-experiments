@@ -489,8 +489,7 @@ bool GenericBridgesPhase::PerformForProgram(parser::Program *program)
                 return ProcessClassDefinition(ast->AsClassDefinition());
             }
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

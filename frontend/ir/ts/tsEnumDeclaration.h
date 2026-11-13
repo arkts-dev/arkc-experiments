@@ -79,13 +79,13 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->scope_;
+        return AsMutable<TSEnumDeclaration>()->scope_;
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(Scope() == nullptr);
-        GetOrCreateHistoryNode()->AsTSEnumDeclaration()->scope_ = scope;
+        AsMutable()->AsTSEnumDeclaration()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
@@ -95,49 +95,49 @@ public:
 
     const Identifier *Key() const
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->key_;
+        return AsMutable<TSEnumDeclaration>()->key_;
     }
 
     Identifier *Key()
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->key_;
+        return AsMutable<TSEnumDeclaration>()->key_;
     }
 
     const ArenaVector<AstNode *> &Members() const
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->members_;
+        return AsMutable<TSEnumDeclaration>()->members_;
     }
 
     const util::StringView &InternalName() const
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->internalName_;
+        return AsMutable<TSEnumDeclaration>()->internalName_;
     }
 
     void SetInternalName(util::StringView internalName);
 
     ir::ClassDefinition *BoxedClass() const
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->boxedClass_;
+        return AsMutable<TSEnumDeclaration>()->boxedClass_;
     }
 
     void SetBoxedClass(ir::ClassDefinition *boxedClass);
 
     bool IsConst() const
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->isConst_;
+        return AsMutable<TSEnumDeclaration>()->isConst_;
     }
 
     [[nodiscard]] TypeNode *TypeAnnotation() noexcept
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->typeAnnotation_;
+        return AsMutable<TSEnumDeclaration>()->typeAnnotation_;
     }
 
     [[nodiscard]] const TypeNode *TypeAnnotation() const noexcept
     {
-        return GetHistoryNodeAs<TSEnumDeclaration>()->typeAnnotation_;
+        return AsMutable<TSEnumDeclaration>()->typeAnnotation_;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -154,7 +154,6 @@ public:
 
 private:
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-    friend class SizeOfNodeTest;
     void SetKey(Identifier *key);
 
     varbinder::LocalScope *scope_ {nullptr};

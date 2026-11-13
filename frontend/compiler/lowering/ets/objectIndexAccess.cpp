@@ -189,8 +189,7 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
                 }
             }
             return ast;
-        },
-        Name());
+        });
 
     program->Ast()->TransformChildrenRecursively(
         [ctx = Context(), &isGetSetExpression, &isTupleAccess](ir::AstNode *const ast) {
@@ -205,8 +204,7 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
                 }
             }
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

@@ -48,18 +48,18 @@ TemplateLiteral *TemplateLiteral::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-void TemplateLiteral::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void TemplateLiteral::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : VectorIterationGuard(expressions_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsExpression();
         }
     }
 
     for (auto *&it : VectorIterationGuard(quasis_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsTemplateElement();
         }
     }

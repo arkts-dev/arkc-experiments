@@ -1804,7 +1804,7 @@ static void PostCheckGlobalIfPackage(public_lib::Context *context, ir::ClassDefi
     }
 }
 
-bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program, std::string_view name)
+bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program)
 {
     program->Ast()->IterateRecursively([this](ir::AstNode *node) {
         if (node->IsExpression()) {
@@ -1834,8 +1834,7 @@ bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program,
                 folded->AsNumberLiteral()->SetFolded();
             }
             return folded;
-        },
-        name);
+        });
 
     if (program->Is<util::ModuleKind::PACKAGE>()) {
         PostCheckGlobalIfPackage(context_, program->GlobalClass());

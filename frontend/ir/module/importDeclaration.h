@@ -42,24 +42,24 @@ public:
 
     const StringLiteral *Source() const
     {
-        return GetHistoryNodeAs<ImportDeclaration>()->source_;
+        return AsMutable<ImportDeclaration>()->source_;
     }
 
     StringLiteral *Source()
     {
-        return GetHistoryNodeAs<ImportDeclaration>()->source_;
+        return AsMutable<ImportDeclaration>()->source_;
     }
 
     void SetSource(StringLiteral *source);
 
     const ArenaVector<AstNode *> &Specifiers() const
     {
-        return GetHistoryNodeAs<ImportDeclaration>()->specifiers_;
+        return AsMutable<ImportDeclaration>()->specifiers_;
     }
 
     void SetSpecifiers(ArenaVector<AstNode *> &&specifiersList)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<ImportDeclaration>();
+        auto newNode = AsMutable<ImportDeclaration>();
         auto &specifiers = newNode->specifiers_;
         specifiers = std::move(specifiersList);
 
@@ -68,7 +68,7 @@ public:
         }
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -80,11 +80,10 @@ public:
 
     bool IsTypeKind() const
     {
-        return GetHistoryNodeAs<ImportDeclaration>()->importKinds_ == ImportKinds::TYPES;
+        return AsMutable<ImportDeclaration>()->importKinds_ == ImportKinds::TYPES;
     }
 
 private:
-    friend class SizeOfNodeTest;
 
     StringLiteral *source_;
     ArenaVector<AstNode *> specifiers_;

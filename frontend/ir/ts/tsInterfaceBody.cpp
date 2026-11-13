@@ -19,11 +19,11 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void TSInterfaceBody::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSInterfaceBody::TransformChildren(const NodeTransformer &cb)
 {
     for (auto &it : body_) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode;
         }
     }

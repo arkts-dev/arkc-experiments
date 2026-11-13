@@ -83,7 +83,7 @@ public:
     }
 
     void Iterate(const NodeTraverser &cb) const;
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName);
+    void TransformChildren(const NodeTransformer &cb);
 
     [[nodiscard]] FunctionSignature Clone(ArenaAllocator *allocator);
 

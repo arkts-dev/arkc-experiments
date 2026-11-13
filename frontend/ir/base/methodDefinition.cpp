@@ -30,17 +30,17 @@ namespace ark::es2panda::ir {
 
 void MethodDefinition::SetDefaultAccessModifier(bool isDefault)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->isDefault_ = isDefault;
+    this->AsMutable<MethodDefinition>()->isDefault_ = isDefault;
 }
 
 void MethodDefinition::SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->baseOverloadMethod_ = baseOverloadMethod;
+    this->AsMutable<MethodDefinition>()->baseOverloadMethod_ = baseOverloadMethod;
 }
 
 void MethodDefinition::SetAsyncPairMethod(MethodDefinition *const asyncPairMethod)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->asyncPairMethod_ = asyncPairMethod;
+    this->AsMutable<MethodDefinition>()->asyncPairMethod_ = asyncPairMethod;
 }
 
 ScriptFunction *MethodDefinition::Function()
@@ -75,8 +75,8 @@ PrivateFieldKind MethodDefinition::ToPrivateFieldKind(bool const isStatic) const
 
 void MethodDefinition::ResolveReferences(const NodeTraverser &cb) const
 {
-    auto key = GetHistoryNode()->AsMethodDefinition()->key_;
-    auto value = GetHistoryNode()->AsMethodDefinition()->value_;
+    auto key = AsMutable()->AsMethodDefinition()->key_;
+    auto value = AsMutable()->AsMethodDefinition()->value_;
     cb(key);
     cb(value);
 
@@ -87,8 +87,8 @@ void MethodDefinition::ResolveReferences(const NodeTraverser &cb) const
 
 void MethodDefinition::Iterate(const NodeTraverser &cb) const
 {
-    auto key = GetHistoryNode()->AsMethodDefinition()->key_;
-    auto value = GetHistoryNode()->AsMethodDefinition()->value_;
+    auto key = AsMutable()->AsMethodDefinition()->key_;
+    auto value = AsMutable()->AsMethodDefinition()->value_;
     cb(key);
     cb(value);
 
@@ -99,24 +99,24 @@ void MethodDefinition::Iterate(const NodeTraverser &cb) const
     }
 }
 
-void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void MethodDefinition::TransformChildren(const NodeTransformer &cb)
 {
     auto *key = Key();
     if (auto *transformedNode = cb(key); key != transformedNode) {
-        key->SetTransformedNode(transformationName, transformedNode);
+        key->SetTransformedNode(transformedNode);
         SetKey(transformedNode->AsExpression());
     }
 
     auto *value = Value();
     if (auto *transformedNode = cb(value); value != transformedNode) {
-        value->SetTransformedNode(transformationName, transformedNode);
+        value->SetTransformedNode(transformedNode);
         SetValue(transformedNode->AsExpression());
     }
 
     auto const &overloads = Overloads();
     for (size_t ix = 0; ix < overloads.size(); ix++) {
         if (auto *transformedNode = cb(overloads[ix]); overloads[ix] != transformedNode) {
-            overloads[ix]->SetTransformedNode(transformationName, transformedNode);
+            overloads[ix]->SetTransformedNode(transformedNode);
             SetValueOverloads(transformedNode->AsMethodDefinition(), ix);
         }
     }
@@ -429,19 +429,19 @@ void MethodDefinition::CleanUp()
 
 void MethodDefinition::EmplaceOverloads(MethodDefinition *overloads)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<MethodDefinition>();
+    auto newNode = this->AsMutable<MethodDefinition>();
     newNode->overloads_.emplace_back(overloads);
 }
 
 void MethodDefinition::ClearOverloads()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<MethodDefinition>();
+    auto newNode = this->AsMutable<MethodDefinition>();
     newNode->overloads_.clear();
 }
 
 void MethodDefinition::SetValueOverloads(MethodDefinition *overloads, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<MethodDefinition>();
+    auto newNode = this->AsMutable<MethodDefinition>();
     auto &arenaVector = newNode->overloads_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = overloads;
@@ -449,7 +449,7 @@ void MethodDefinition::SetValueOverloads(MethodDefinition *overloads, size_t ind
 
 [[nodiscard]] ArenaVector<MethodDefinition *> &MethodDefinition::OverloadsForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<MethodDefinition>();
+    auto newNode = this->AsMutable<MethodDefinition>();
     return newNode->overloads_;
 }
 

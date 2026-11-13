@@ -59,8 +59,7 @@ bool ArrayConversionLowering::PerformForProgram(parser::Program *program)
                 return node;
             }
             return ModifySyntaxToConstructorCall(ctx, node);
-        },
-        Name());
+        });
 
     return true;
 }

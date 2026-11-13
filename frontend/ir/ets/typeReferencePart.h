@@ -35,41 +35,41 @@ public:
 
     ir::TypeReferencePart *Previous()
     {
-        return GetHistoryNodeAs<TypeReferencePart>()->prev_;
+        return AsMutable<TypeReferencePart>()->prev_;
     }
 
     const ir::TypeReferencePart *Previous() const
     {
-        return GetHistoryNodeAs<TypeReferencePart>()->prev_;
+        return AsMutable<TypeReferencePart>()->prev_;
     }
 
     void SetPrevious(ir::TypeReferencePart *prev);
 
     ir::Expression *Name()
     {
-        return GetHistoryNodeAs<TypeReferencePart>()->name_;
+        return AsMutable<TypeReferencePart>()->name_;
     }
 
     void SetName(ir::Expression *name);
 
     ir::TSTypeParameterInstantiation *TypeParams()
     {
-        return GetHistoryNodeAs<TypeReferencePart>()->typeParams_;
+        return AsMutable<TypeReferencePart>()->typeParams_;
     }
 
     void SetTypeParams(ir::TSTypeParameterInstantiation *typeParams);
 
     const ir::TSTypeParameterInstantiation *TypeParams() const
     {
-        return GetHistoryNodeAs<TypeReferencePart>()->typeParams_;
+        return AsMutable<TypeReferencePart>()->typeParams_;
     }
 
     const ir::Expression *Name() const
     {
-        return GetHistoryNodeAs<TypeReferencePart>()->name_;
+        return AsMutable<TypeReferencePart>()->name_;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -86,7 +86,6 @@ public:
 private:
     checker::Type *HandleInternalTypes(checker::Checker *checker);
 
-    friend class SizeOfNodeTest;
 
     EPtr<ir::Expression> name_;
     EPtr<ir::TSTypeParameterInstantiation> typeParams_ {};

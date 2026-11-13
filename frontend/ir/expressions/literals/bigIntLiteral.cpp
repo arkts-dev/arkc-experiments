@@ -19,8 +19,7 @@
 #include "bigIntLiteral.h"
 
 namespace ark::es2panda::ir {
-void BigIntLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                      [[maybe_unused]] std::string_view const transformationName)
+void BigIntLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

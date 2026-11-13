@@ -20,10 +20,10 @@
 #include "classLiteral.h"
 
 namespace ark::es2panda::ir {
-void ClassLiteral::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ClassLiteral::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
-        expr_->SetTransformedNode(transformationName, transformedNode);
+        expr_->SetTransformedNode(transformedNode);
         expr_ = static_cast<TypeNode *>(transformedNode);
     }
 }

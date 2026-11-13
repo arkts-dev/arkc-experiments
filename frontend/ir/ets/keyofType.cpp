@@ -22,10 +22,10 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::ir {
-void KeyofType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void KeyofType::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(type_); type_ != transformedNode) {
-        type_->SetTransformedNode(transformationName, transformedNode);
+        type_->SetTransformedNode(transformedNode);
         type_ = static_cast<TypeNode *>(transformedNode);
     }
 }
@@ -66,7 +66,7 @@ checker::Type *KeyofType::GetType(checker::Checker *checker)
         return checker->GlobalTypeError();
     }
 
-    checker::TypeStackElement tse(checker, GetHistoryNode(), {{diagnostic::CYCLIC_TYPE_OF, {}}}, Start());
+    checker::TypeStackElement tse(checker, AsMutable(), {{diagnostic::CYCLIC_TYPE_OF, {}}}, Start());
     if (tse.HasTypeError()) {
         return checker->GlobalTypeError();
     }

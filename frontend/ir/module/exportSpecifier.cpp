@@ -21,15 +21,15 @@
 #include "exportSpecifier.h"
 
 namespace ark::es2panda::ir {
-void ExportSpecifier::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ExportSpecifier::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(local_); local_ != transformedNode) {
-        local_->SetTransformedNode(transformationName, transformedNode);
+        local_->SetTransformedNode(transformedNode);
         local_ = transformedNode->AsIdentifier();
     }
 
     if (auto *transformedNode = cb(exported_); exported_ != transformedNode) {
-        exported_->SetTransformedNode(transformationName, transformedNode);
+        exported_->SetTransformedNode(transformedNode);
         exported_ = transformedNode->AsIdentifier();
     }
 }

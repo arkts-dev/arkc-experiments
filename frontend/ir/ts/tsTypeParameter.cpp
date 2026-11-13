@@ -25,17 +25,17 @@ namespace ark::es2panda::ir {
 
 void TSTypeParameter::SetConstraint(TypeNode *constraint)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->constraint_ = constraint;
+    this->AsMutable<TSTypeParameter>()->constraint_ = constraint;
 }
 
 void TSTypeParameter::SetDefaultType(TypeNode *defaultType)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->defaultType_ = defaultType;
+    this->AsMutable<TSTypeParameter>()->defaultType_ = defaultType;
 }
 
 void TSTypeParameter::SetName(Identifier *name)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->name_ = name;
+    this->AsMutable<TSTypeParameter>()->name_ = name;
 }
 
 TSTypeParameter *TSTypeParameter::Clone(ArenaAllocator *allocator, AstNode *parent)
@@ -69,18 +69,18 @@ TSTypeParameter *TSTypeParameter::Clone(ArenaAllocator *allocator, AstNode *pare
     return clone;
 }
 
-void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSTypeParameter::TransformChildren(const NodeTransformer &cb)
 {
     auto const name = Name();
     if (auto *transformedNode = cb(name); name != transformedNode) {
-        name->SetTransformedNode(transformationName, transformedNode);
+        name->SetTransformedNode(transformedNode);
         SetName(transformedNode->AsIdentifier());
     }
 
     auto const constraint = Constraint();
     if (constraint != nullptr) {
         if (auto *transformedNode = cb(constraint); constraint != transformedNode) {
-            constraint->SetTransformedNode(transformationName, transformedNode);
+            constraint->SetTransformedNode(transformedNode);
             SetConstraint(static_cast<TypeNode *>(transformedNode));
         }
     }
@@ -88,25 +88,25 @@ void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_v
     auto const defaultType = DefaultType();
     if (defaultType != nullptr) {
         if (auto *transformedNode = cb(defaultType); defaultType != transformedNode) {
-            defaultType->SetTransformedNode(transformationName, transformedNode);
+            defaultType->SetTransformedNode(transformedNode);
             SetDefaultType(static_cast<TypeNode *>(transformedNode));
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void TSTypeParameter::Iterate(const NodeTraverser &cb) const
 {
-    auto const name = GetHistoryNodeAs<TSTypeParameter>()->name_;
+    auto const name = AsMutable<TSTypeParameter>()->name_;
     cb(name);
 
-    auto const constraint = GetHistoryNodeAs<TSTypeParameter>()->constraint_;
+    auto const constraint = AsMutable<TSTypeParameter>()->constraint_;
     if (constraint != nullptr) {
         cb(constraint);
     }
 
-    auto const defaultType = GetHistoryNodeAs<TSTypeParameter>()->defaultType_;
+    auto const defaultType = AsMutable<TSTypeParameter>()->defaultType_;
     if (defaultType != nullptr) {
         cb(defaultType);
     }

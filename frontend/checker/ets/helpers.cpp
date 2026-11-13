@@ -1766,9 +1766,6 @@ void Checker::BindingsModuleObjectAddProperty(checker::ObjectType *moduleObjType
         (void)_;
         auto [foundInSpecifiers, aliasedName] = FindSpecifierForModuleObject(importDecl, var);
         auto node = var->AsLocalVariable()->Declaration()->Node();
-        if (!node->IsValidInCurrentPhase()) {
-            continue;
-        }
         auto isReExportDefault = node->IsDefaultExported() && !importDecl->Specifiers().empty() &&
                                  !importDecl->Specifiers()[0]->IsImportNamespaceSpecifier();
         if ((node->IsExported() || node->HasExportAlias() || isReExportDefault) && foundInSpecifiers) {

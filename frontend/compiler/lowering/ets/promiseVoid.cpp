@@ -42,8 +42,7 @@ ir::BlockStatement *PromiseVoidInferencePhase::HandleAsyncScriptFunctionBody(ir:
                 }
             }
             return ast;
-        },
-        Name());
+        });
 
     return body;
 }
@@ -56,8 +55,7 @@ void PromiseVoidInferencePhase::SetRangeRecursively(ir::TypeNode *node, const le
         [loc](ir::AstNode *ast) -> ir::AstNode * {
             ast->SetRange(loc);
             return ast;
-        },
-        Name());
+        });
 }
 
 ir::TypeNode *PromiseVoidInferencePhase::CreatePromiseVoidType(const lexer::SourceRange &loc)
@@ -173,7 +171,7 @@ bool PromiseVoidInferencePhase::PerformForProgram(parser::Program *program)
         return ast;
     };
 
-    program->Ast()->TransformChildrenRecursively(transformer, Name());
+    program->Ast()->TransformChildrenRecursively(transformer);
 
     return true;
 }

@@ -65,69 +65,69 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->scope_;
+        return AsMutable<TSInterfaceDeclaration>()->scope_;
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(Scope() == nullptr);
-        GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = scope;
+        AsMutable()->AsTSInterfaceDeclaration()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
     {
-        GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = nullptr;
+        AsMutable()->AsTSInterfaceDeclaration()->scope_ = nullptr;
     }
 
     TSInterfaceBody *Body()
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->body_;
+        return AsMutable<TSInterfaceDeclaration>()->body_;
     }
 
     const TSInterfaceBody *Body() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->body_;
+        return AsMutable<TSInterfaceDeclaration>()->body_;
     }
 
     void SetBody(TSInterfaceBody *body);
 
     Identifier *Id()
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->id_;
+        return AsMutable<TSInterfaceDeclaration>()->id_;
     }
 
     const Identifier *Id() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->id_;
+        return AsMutable<TSInterfaceDeclaration>()->id_;
     }
 
     void SetId(Identifier *id);
 
     const util::StringView &InternalName() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->internalName_;
+        return AsMutable<TSInterfaceDeclaration>()->internalName_;
     }
 
     void SetInternalName(util::StringView internalName);
 
     bool IsStatic() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->isStatic_;
+        return AsMutable<TSInterfaceDeclaration>()->isStatic_;
     }
 
     bool IsFromExternal() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->isExternal_;
+        return AsMutable<TSInterfaceDeclaration>()->isExternal_;
     }
 
     const TSTypeParameterDeclaration *TypeParams() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->typeParams_;
+        return AsMutable<TSInterfaceDeclaration>()->typeParams_;
     }
 
     TSTypeParameterDeclaration *TypeParams()
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->typeParams_;
+        return AsMutable<TSInterfaceDeclaration>()->typeParams_;
     }
 
     void SetTypeParams(TSTypeParameterDeclaration *typeParams);
@@ -137,19 +137,19 @@ public:
 
     const ArenaVector<TSInterfaceHeritage *> &Extends() const
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->extends_;
+        return AsMutable<TSInterfaceDeclaration>()->extends_;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
 
     ClassDeclaration *GetAnonClass() noexcept
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->anonClass_;
+        return AsMutable<TSInterfaceDeclaration>()->anonClass_;
     }
 
     ClassDeclaration *GetAnonClass() const noexcept
     {
-        return GetHistoryNodeAs<TSInterfaceDeclaration>()->anonClass_;
+        return AsMutable<TSInterfaceDeclaration>()->anonClass_;
     }
 
     void SetAnonClass(ClassDeclaration *anonClass);
@@ -170,7 +170,6 @@ public:
 
 private:
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-    friend class SizeOfNodeTest;
 
     varbinder::LocalScope *scope_ {nullptr};
     Identifier *id_;

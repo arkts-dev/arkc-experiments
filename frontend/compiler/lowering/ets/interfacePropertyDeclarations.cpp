@@ -391,8 +391,7 @@ bool InterfacePropertyDeclarationsPhase::PerformForProgram(parser::Program *prog
     program->Ast()->TransformChildrenRecursively(
         [handleClassPropertyDecl, handleInterfacePropertyDecl](ir::AstNode *const ast) {
             return handleClassPropertyDecl(handleInterfacePropertyDecl(ast));
-        },
-        Name());
+        });
 
     return true;
 }

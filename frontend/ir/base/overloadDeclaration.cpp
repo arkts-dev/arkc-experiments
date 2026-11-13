@@ -35,12 +35,12 @@ void OverloadDeclaration::ResolveReferences(const NodeTraverser &cb) const
     }
 }
 
-void OverloadDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void OverloadDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     cb(key_);
     for (auto *&it : VectorIterationGuard(overloadedList_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsIdentifier();
         }
     }

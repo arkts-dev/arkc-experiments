@@ -19,8 +19,7 @@
 #include "templateElement.h"
 
 namespace ark::es2panda::ir {
-void TemplateElement::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                        [[maybe_unused]] std::string_view const transformationName)
+void TemplateElement::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

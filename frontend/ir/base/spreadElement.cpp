@@ -77,16 +77,16 @@ bool SpreadElement::ConvertibleToRest(bool isDeclaration, bool allowPattern)
     return convResult;
 }
 
-void SpreadElement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void SpreadElement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-        argument_->SetTransformedNode(transformationName, transformedNode);
+        argument_->SetTransformedNode(transformedNode);
         argument_ = transformedNode->AsExpression();
     }
 
     if (auto *const typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }
@@ -113,7 +113,7 @@ void SpreadElement::Dump(ir::SrcDumper *dumper) const
     dumper->Add("...");
     argument_->Dump(dumper);
     auto type = TypeAnnotation();
-    if (type != nullptr && type->IsValidInCurrentPhase()) {
+    if (type != nullptr) {
         dumper->Add(": ");
         type->Dump(dumper);
     }

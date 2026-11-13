@@ -90,8 +90,7 @@ bool AnnotationCopyLowering::PerformForProgram(parser::Program *const program)
             }
 
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

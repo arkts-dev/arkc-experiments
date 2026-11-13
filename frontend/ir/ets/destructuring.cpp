@@ -21,12 +21,12 @@
 
 namespace ark::es2panda::ir {
 
-void Destructuring::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void Destructuring::TransformChildren(const NodeTransformer &cb)
 {
     auto const &elements = Elements();
     for (size_t ix = 0; ix < elements.size(); ix++) {
         if (auto *transformedNode = cb(elements[ix]); elements[ix] != transformedNode) {
-            elements[ix]->SetTransformedNode(transformationName, transformedNode);
+            elements[ix]->SetTransformedNode(transformedNode);
             SetValueTypes(static_cast<Expression *>(transformedNode), ix);
         }
     }
@@ -34,7 +34,7 @@ void Destructuring::TransformChildren(const NodeTransformer &cb, std::string_vie
 
 void Destructuring::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *expr : GetHistoryNodeAs<Destructuring>()->elements_) {
+    for (auto *expr : AsMutable<Destructuring>()->elements_) {
         cb(expr);
     }
 }

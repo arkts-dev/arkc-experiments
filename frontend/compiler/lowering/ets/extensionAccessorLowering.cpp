@@ -135,7 +135,7 @@ bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
 {
     checker::Checker *const checker = Context()->GetChecker();
     program->Ast()->TransformChildrenRecursively(
-        [&checker](ir::AstNode *const node) -> AstNodePtr { return CheckAndReturnNode(checker, node); }, Name());
+        [&checker](ir::AstNode *const node) -> AstNodePtr { return CheckAndReturnNode(checker, node); });
     return true;
 }
 

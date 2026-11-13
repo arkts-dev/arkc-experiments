@@ -354,8 +354,7 @@ bool ArrayLiteralLowering::PerformForProgram(parser::Program *program)
                 return TryTransformNewMultiDimArrayToRefArray(ast->AsNewMultiDimArrayInstanceExpression());
             }
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

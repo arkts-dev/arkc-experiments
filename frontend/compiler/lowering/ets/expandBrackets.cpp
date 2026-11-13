@@ -169,8 +169,7 @@ bool ExpandBracketsPhase::PerformForProgram(parser::Program *program)
             }
 
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

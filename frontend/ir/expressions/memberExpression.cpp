@@ -42,15 +42,15 @@ bool MemberExpression::IsPrivateReference() const noexcept
     return property_->IsIdentifier() && property_->AsIdentifier()->IsPrivateIdent();
 }
 
-void MemberExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void MemberExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(object_); object_ != transformedNode) {
-        object_->SetTransformedNode(transformationName, transformedNode);
+        object_->SetTransformedNode(transformedNode);
         object_ = transformedNode->AsExpression();
     }
 
     if (auto *transformedNode = cb(property_); property_ != transformedNode) {
-        property_->SetTransformedNode(transformationName, transformedNode);
+        property_->SetTransformedNode(transformedNode);
         property_ = transformedNode->AsExpression();
     }
 }

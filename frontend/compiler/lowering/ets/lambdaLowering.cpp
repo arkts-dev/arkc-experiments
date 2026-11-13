@@ -2115,10 +2115,10 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
     }
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
-        [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); }, Name());
+        [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); });
 
     program->Ast()->TransformChildrenRecursivelyPreorder(
-        [ctx = Context()](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); }, Name());
+        [ctx = Context()](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); });
 
     auto insertInvokeIfNeeded = [ctx = Context()](ir::AstNode *node) {
         if (node->IsCallExpression() && !IsFunctionOrMethodCall(ctx->GetChecker(), node->AsCallExpression()) &&
@@ -2129,7 +2129,7 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
     };
 
     // at this moment, the AST in subexpressions is not consistent, so the preorder is chosen
-    program->Ast()->TransformChildrenRecursivelyPreorder(insertInvokeIfNeeded, Name());
+    program->Ast()->TransformChildrenRecursivelyPreorder(insertInvokeIfNeeded);
 
     return true;
 }

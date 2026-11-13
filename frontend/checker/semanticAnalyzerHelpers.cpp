@@ -234,8 +234,7 @@ static void ReplaceThisInExtensionMethod(checker::Checker *checker, ir::ScriptFu
                 return static_cast<ir::AstNode *>(thisParam);
             }
             return ast;
-        },
-        "replace-this-in-extension-method");
+        });
 }
 
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node)

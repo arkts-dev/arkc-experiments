@@ -121,8 +121,7 @@ bool DefaultParametersLowering::PerformForProgram(parser::Program *program)
                 TransformFunction(ctx, node->AsScriptFunction());
             }
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

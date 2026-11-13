@@ -712,8 +712,7 @@ bool OverrideBridgesPhase::PerformForProgram(parser::Program *program)
                 return Process(locator, node->AsClassDefinition());
             }
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

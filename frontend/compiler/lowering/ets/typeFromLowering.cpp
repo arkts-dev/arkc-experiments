@@ -184,8 +184,7 @@ bool TypeFromLowering::PerformForProgram(parser::Program *program)
                 return ReplaceTypeFrom(ctx, ast->AsCallExpression());
             }
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

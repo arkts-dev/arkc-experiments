@@ -446,8 +446,7 @@ bool SpreadConstructionPhase::PerformForProgram(parser::Program *program)
             }
 
             return node;
-        },
-        Name());
+        });
     return true;
 }
 

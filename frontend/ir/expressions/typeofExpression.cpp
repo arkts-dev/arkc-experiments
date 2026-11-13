@@ -19,10 +19,10 @@
 #include "typeofExpression.h"
 
 namespace ark::es2panda::ir {
-void TypeofExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void TypeofExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-        argument_->SetTransformedNode(transformationName, transformedNode);
+        argument_->SetTransformedNode(transformedNode);
         argument_ = transformedNode->AsExpression();
     }
 }

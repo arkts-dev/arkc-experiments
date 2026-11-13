@@ -31,16 +31,16 @@ void SwitchStatement::SetCases(ArenaVector<SwitchCaseStatement *> &&casesList)
     }
 }
 
-void SwitchStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void SwitchStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(discriminant_); discriminant_ != transformedNode) {
-        discriminant_->SetTransformedNode(transformationName, transformedNode);
+        discriminant_->SetTransformedNode(transformedNode);
         discriminant_ = transformedNode->AsExpression();
     }
 
     for (auto *&it : VectorIterationGuard(cases_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsSwitchCaseStatement();
         }
     }

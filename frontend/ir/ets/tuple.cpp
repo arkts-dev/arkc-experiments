@@ -24,16 +24,16 @@
 
 namespace ark::es2panda::ir {
 
-void Tuple::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void Tuple::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : GetTupleTypeAnnotationsList()) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void Tuple::Iterate(const NodeTraverser &cb) const

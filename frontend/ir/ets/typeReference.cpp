@@ -30,7 +30,7 @@ namespace ark::es2panda::ir {
 
 void TypeReference::SetPart(TypeReferencePart *part)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TypeReference>();
+    auto newNode = this->AsMutable<TypeReference>();
     newNode->part_ = part;
 
     if (part != nullptr) {
@@ -38,20 +38,20 @@ void TypeReference::SetPart(TypeReferencePart *part)
     }
 }
 
-void TypeReference::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void TypeReference::TransformChildren(const NodeTransformer &cb)
 {
     auto const part = Part();
     if (auto *transformedNode = cb(part); part != transformedNode) {
-        part->SetTransformedNode(transformationName, transformedNode);
+        part->SetTransformedNode(transformedNode);
         SetPart(transformedNode->AsTypeReferencePart());
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void TypeReference::Iterate(const NodeTraverser &cb) const
 {
-    auto const part = GetHistoryNodeAs<TypeReference>()->part_;
+    auto const part = AsMutable<TypeReference>()->part_;
     cb(part);
     IterateAnnotations(cb);
 }

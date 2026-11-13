@@ -61,12 +61,12 @@ public:
 
     void SetAssemblerName(util::StringView assemblerName)
     {
-        GetOrCreateHistoryNode()->AsResolvedImportDeclaration()->assemblerName_ = assemblerName;
+        AsMutable()->AsResolvedImportDeclaration()->assemblerName_ = assemblerName;
     }
 
     const util::StringView &AssemblerName() const
     {
-        return GetHistoryNode()->AsResolvedImportDeclaration()->assemblerName_;
+        return AsMutable()->AsResolvedImportDeclaration()->assemblerName_;
     }
 
     std::string_view ResolvedSource() const
@@ -76,7 +76,7 @@ public:
 
     const util::ImportInfo &ImportInfo() const
     {
-        return GetHistoryNode()->AsResolvedImportDeclaration()->importInfo_;
+        return AsMutable()->AsResolvedImportDeclaration()->importInfo_;
     }
 
     void Accept(ASTVisitorT *v) override

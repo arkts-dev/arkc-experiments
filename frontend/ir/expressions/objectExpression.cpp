@@ -122,18 +122,18 @@ bool ObjectExpression::HasMethodDefinition() const noexcept
     });
 }
 
-void ObjectExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ObjectExpression::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : VectorIterationGuard(properties_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsExpression();
         }
     }
 
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }

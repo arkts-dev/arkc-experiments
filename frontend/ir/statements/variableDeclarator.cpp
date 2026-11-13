@@ -20,16 +20,16 @@
 #include "variableDeclarator.h"
 
 namespace ark::es2panda::ir {
-void VariableDeclarator::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void VariableDeclarator::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(id_); id_ != transformedNode) {
-        id_->SetTransformedNode(transformationName, transformedNode);
+        id_->SetTransformedNode(transformedNode);
         id_ = transformedNode->AsExpression();
     }
 
     if (init_ != nullptr) {
         if (auto *transformedNode = cb(init_); init_ != transformedNode) {
-            init_->SetTransformedNode(transformationName, transformedNode);
+            init_->SetTransformedNode(transformedNode);
             init_ = transformedNode->AsExpression();
         }
     }

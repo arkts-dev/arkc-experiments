@@ -40,14 +40,14 @@ void ArrowFunctionExpression::SetFunction(ScriptFunction *func)
     }
 }
 
-void ArrowFunctionExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ArrowFunctionExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(func_); func_ != transformedNode) {
-        func_->SetTransformedNode(transformationName, transformedNode);
+        func_->SetTransformedNode(transformedNode);
         func_ = transformedNode->AsScriptFunction();
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void ArrowFunctionExpression::Iterate(const NodeTraverser &cb) const

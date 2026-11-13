@@ -46,12 +46,12 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept override
     {
-        return GetHistoryNodeAs<FunctionType>()->scope_;
+        return AsMutable<FunctionType>()->scope_;
     }
 
     void SetScope(varbinder::Scope *scope)
     {
-        GetOrCreateHistoryNodeAs<FunctionType>()->scope_ = scope;
+        AsMutable<FunctionType>()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
@@ -61,36 +61,36 @@ public:
 
     const TSTypeParameterDeclaration *TypeParams() const
     {
-        return GetHistoryNodeAs<FunctionType>()->signature_.TypeParams();
+        return AsMutable<FunctionType>()->signature_.TypeParams();
     }
 
     TSTypeParameterDeclaration *TypeParams()
     {
-        return GetHistoryNodeAs<FunctionType>()->signature_.TypeParams();
+        return AsMutable<FunctionType>()->signature_.TypeParams();
     }
 
     void SetTypeParams(TSTypeParameterDeclaration *typeParams);
 
     const ArenaVector<ir::Expression *> &Params() const
     {
-        return GetHistoryNodeAs<FunctionType>()->signature_.Params();
+        return AsMutable<FunctionType>()->signature_.Params();
     }
 
     void SetParams(ArenaVector<Expression *> &&paramsList);
 
     const TypeNode *ReturnType() const
     {
-        return GetHistoryNodeAs<FunctionType>()->signature_.ReturnType();
+        return AsMutable<FunctionType>()->signature_.ReturnType();
     }
 
     TypeNode *ReturnType()
     {
-        return GetHistoryNodeAs<FunctionType>()->signature_.ReturnType();
+        return AsMutable<FunctionType>()->signature_.ReturnType();
     }
 
     void SetReturnType(TypeNode *returnType)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<FunctionType>();
+        auto newNode = AsMutable<FunctionType>();
         newNode->signature_.SetReturnType(returnType);
 
         returnType->SetParent(newNode);
@@ -98,35 +98,35 @@ public:
 
     ir::TSInterfaceDeclaration *FunctionalInterface()
     {
-        return GetHistoryNodeAs<FunctionType>()->functionalInterface_;
+        return AsMutable<FunctionType>()->functionalInterface_;
     }
 
     const ir::TSInterfaceDeclaration *FunctionalInterface() const
     {
-        return GetHistoryNodeAs<FunctionType>()->functionalInterface_;
+        return AsMutable<FunctionType>()->functionalInterface_;
     }
 
     void SetFunctionalInterface(ir::TSInterfaceDeclaration *functionalInterface)
     {
-        GetOrCreateHistoryNodeAs<FunctionType>()->functionalInterface_ = functionalInterface;
+        AsMutable<FunctionType>()->functionalInterface_ = functionalInterface;
     }
 
     ir::ScriptFunctionFlags Flags()
     {
-        return GetHistoryNodeAs<FunctionType>()->funcFlags_;
+        return AsMutable<FunctionType>()->funcFlags_;
     }
 
     ir::ScriptFunctionFlags Flags() const
     {
-        return GetHistoryNodeAs<FunctionType>()->funcFlags_;
+        return AsMutable<FunctionType>()->funcFlags_;
     }
 
     bool IsExtensionFunction() const
     {
-        return GetHistoryNodeAs<FunctionType>()->signature_.HasReceiver();
+        return AsMutable<FunctionType>()->signature_.HasReceiver();
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;

@@ -21,10 +21,9 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::ir {
-void UndefinedType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                      [[maybe_unused]] std::string_view const transformationName)
+void UndefinedType::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void UndefinedType::Iterate(const NodeTraverser &cb) const
@@ -65,10 +64,9 @@ UndefinedType *UndefinedType::Clone(ArenaAllocator *allocator, AstNode *parent)
     return clone;
 }
 
-void NullType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                 [[maybe_unused]] std::string_view const transformationName)
+void NullType::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void NullType::Iterate(const NodeTraverser &cb) const

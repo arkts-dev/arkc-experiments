@@ -115,9 +115,7 @@ bool PrimitiveConversionPhase::PerformForProgram(parser::Program *program)
                 return ConvertCallIfNeeded(ctx, ast->AsCallExpression());
             }
             return ast;
-        },
-        // clang-format on
-        "PrimitiveConversion");
+        });
     return true;
 }
 

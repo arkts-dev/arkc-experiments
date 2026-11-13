@@ -31,7 +31,7 @@ namespace ark::es2panda::ir {
 
 void TypeReferencePart::SetName(Expression *name)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TypeReferencePart>();
+    auto newNode = this->AsMutable<TypeReferencePart>();
     newNode->name_ = name;
 
     if (name != nullptr) {
@@ -41,7 +41,7 @@ void TypeReferencePart::SetName(Expression *name)
 
 void TypeReferencePart::SetTypeParams(TSTypeParameterInstantiation *typeParams)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TypeReferencePart>();
+    auto newNode = this->AsMutable<TypeReferencePart>();
     newNode->typeParams_ = typeParams;
 
     if (typeParams != nullptr) {
@@ -51,7 +51,7 @@ void TypeReferencePart::SetTypeParams(TSTypeParameterInstantiation *typeParams)
 
 void TypeReferencePart::SetPrevious(TypeReferencePart *prev)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TypeReferencePart>();
+    auto newNode = this->AsMutable<TypeReferencePart>();
     newNode->prev_ = prev;
 
     if (prev != nullptr) {
@@ -59,12 +59,12 @@ void TypeReferencePart::SetPrevious(TypeReferencePart *prev)
     }
 }
 
-void TypeReferencePart::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void TypeReferencePart::TransformChildren(const NodeTransformer &cb)
 {
     auto const name = Name();
     if (name != nullptr) {
         if (auto *transformedNode = cb(name); name != transformedNode) {
-            name->SetTransformedNode(transformationName, transformedNode);
+            name->SetTransformedNode(transformedNode);
             SetName(transformedNode->AsExpression());
         }
     }
@@ -72,7 +72,7 @@ void TypeReferencePart::TransformChildren(const NodeTransformer &cb, std::string
     auto const typeParams = TypeParams();
     if (typeParams != nullptr) {
         if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
-            typeParams->SetTransformedNode(transformationName, transformedNode);
+            typeParams->SetTransformedNode(transformedNode);
             SetTypeParams(transformedNode->AsTSTypeParameterInstantiation());
         }
     }
@@ -80,7 +80,7 @@ void TypeReferencePart::TransformChildren(const NodeTransformer &cb, std::string
     auto const prev = Previous();
     if (prev != nullptr) {
         if (auto *transformedNode = cb(prev); prev != transformedNode) {
-            prev->SetTransformedNode(transformationName, transformedNode);
+            prev->SetTransformedNode(transformedNode);
             SetPrevious(transformedNode->AsTypeReferencePart());
         }
     }
@@ -88,15 +88,15 @@ void TypeReferencePart::TransformChildren(const NodeTransformer &cb, std::string
 
 void TypeReferencePart::Iterate(const NodeTraverser &cb) const
 {
-    auto const name = GetHistoryNodeAs<TypeReferencePart>()->name_;
+    auto const name = AsMutable<TypeReferencePart>()->name_;
     cb(name);
 
-    auto const typeParams = GetHistoryNodeAs<TypeReferencePart>()->typeParams_;
+    auto const typeParams = AsMutable<TypeReferencePart>()->typeParams_;
     if (typeParams != nullptr) {
         cb(typeParams);
     }
 
-    auto const prev = GetHistoryNodeAs<TypeReferencePart>()->prev_;
+    auto const prev = AsMutable<TypeReferencePart>()->prev_;
     if (prev != nullptr) {
         cb(prev);
     }

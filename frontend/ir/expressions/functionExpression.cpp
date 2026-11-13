@@ -47,10 +47,10 @@ void FunctionExpression::SetId(ir::Identifier *id)
     }
 }
 
-void FunctionExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void FunctionExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(func_); func_ != transformedNode) {
-        func_->SetTransformedNode(transformationName, transformedNode);
+        func_->SetTransformedNode(transformedNode);
         func_ = transformedNode->AsScriptFunction();
     }
 }

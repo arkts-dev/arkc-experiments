@@ -41,15 +41,15 @@ void TSQualifiedName::Iterate(const NodeTraverser &cb) const
     cb(right_);
 }
 
-void TSQualifiedName::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSQualifiedName::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(left_); left_ != transformedNode) {
-        left_->SetTransformedNode(transformationName, transformedNode);
+        left_->SetTransformedNode(transformedNode);
         left_ = transformedNode->AsExpression();
     }
 
     if (auto *transformedNode = cb(right_); right_ != transformedNode) {
-        right_->SetTransformedNode(transformationName, transformedNode);
+        right_->SetTransformedNode(transformedNode);
         right_ = transformedNode->AsIdentifier();
     }
 }

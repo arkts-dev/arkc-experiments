@@ -281,8 +281,7 @@ bool UnionLowering::PerformForProgram(parser::Program *program)
             }
 
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

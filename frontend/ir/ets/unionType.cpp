@@ -22,17 +22,17 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::ir {
-void UnionType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void UnionType::TransformChildren(const NodeTransformer &cb)
 {
     auto const &types = Types();
     for (size_t ix = 0; ix < types.size(); ix++) {
         if (auto *transformedNode = cb(types[ix]); types[ix] != transformedNode) {
-            types[ix]->SetTransformedNode(transformationName, transformedNode);
+            types[ix]->SetTransformedNode(transformedNode);
             SetValueTypes(static_cast<TypeNode *>(transformedNode), ix);
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void UnionType::Iterate(const NodeTraverser &cb) const

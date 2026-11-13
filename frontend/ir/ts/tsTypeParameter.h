@@ -45,36 +45,36 @@ public:
 
     const Identifier *Name() const
     {
-        return GetHistoryNodeAs<TSTypeParameter>()->name_;
+        return AsMutable<TSTypeParameter>()->name_;
     }
 
     Identifier *Name()
     {
-        return GetHistoryNodeAs<TSTypeParameter>()->name_;
+        return AsMutable<TSTypeParameter>()->name_;
     }
 
     TypeNode *Constraint()
     {
-        return GetHistoryNodeAs<TSTypeParameter>()->constraint_;
+        return AsMutable<TSTypeParameter>()->constraint_;
     }
 
     const TypeNode *Constraint() const
     {
-        return GetHistoryNodeAs<TSTypeParameter>()->constraint_;
+        return AsMutable<TSTypeParameter>()->constraint_;
     }
 
     void SetConstraint(TypeNode *constraint);
 
     TypeNode *DefaultType() const
     {
-        return GetHistoryNodeAs<TSTypeParameter>()->defaultType_;
+        return AsMutable<TSTypeParameter>()->defaultType_;
     }
 
     void SetDefaultType(TypeNode *defaultType);
 
     [[nodiscard]] TSTypeParameter *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -85,7 +85,6 @@ public:
     }
 
 private:
-    friend class SizeOfNodeTest;
     void SetName(Identifier *name);
 
     Identifier *name_;

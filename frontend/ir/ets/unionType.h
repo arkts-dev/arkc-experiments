@@ -28,17 +28,17 @@ public:
 
     const ArenaVector<TypeNode *> &Types() const
     {
-        return GetHistoryNodeAs<UnionType>()->types_;
+        return AsMutable<UnionType>()->types_;
     }
 
     void SetValueTypes(TypeNode *type, size_t index) const
     {
-        GetOrCreateHistoryNodeAs<UnionType>()->types_[index] = type;
+        AsMutable<UnionType>()->types_[index] = type;
     }
 
     void SetTypes(ArenaVector<TypeNode *> &&typesList)
     {
-        auto newNode = GetOrCreateHistoryNodeAs<UnionType>();
+        auto newNode = AsMutable<UnionType>();
         auto &types = newNode->types_;
         types = std::move(typesList);
 
@@ -47,7 +47,7 @@ public:
         }
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;

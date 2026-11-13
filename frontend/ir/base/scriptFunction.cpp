@@ -35,27 +35,27 @@ namespace ark::es2panda::ir {
 
 void ScriptFunction::SetBody(AstNode *body)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->body_ = body;
+    this->AsMutable<ScriptFunction>()->body_ = body;
 }
 
 void ScriptFunction::SetSignature(checker::Signature *signature)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->signature_ = signature;
+    this->AsMutable<ScriptFunction>()->signature_ = signature;
 }
 
 void ScriptFunction::SetScope(varbinder::FunctionScope *scope)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->scope_ = scope;
+    this->AsMutable<ScriptFunction>()->scope_ = scope;
 }
 
 void ScriptFunction::SetPreferredReturnType(checker::Type *preferredReturnType)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->preferredReturnType_ = preferredReturnType;
+    this->AsMutable<ScriptFunction>()->preferredReturnType_ = preferredReturnType;
 }
 
 void ScriptFunction::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    auto newNode = GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = AsMutable<ScriptFunction>();
     newNode->irSignature_.SetTypeParams(typeParams);
 
     if (typeParams != nullptr) {
@@ -65,13 +65,13 @@ void ScriptFunction::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 
 void ScriptFunction::EmplaceParams(Expression *params)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     newNode->irSignature_.Params().emplace_back(params);
 }
 
 void ScriptFunction::SetParams(ArenaVector<Expression *> &&paramsList)
 {
-    auto &params = this->GetOrCreateHistoryNodeAs<ScriptFunction>()->irSignature_.Params();
+    auto &params = this->AsMutable<ScriptFunction>()->irSignature_.Params();
     params = std::move(paramsList);
 
     for (auto *param : params) {
@@ -81,13 +81,13 @@ void ScriptFunction::SetParams(ArenaVector<Expression *> &&paramsList)
 
 void ScriptFunction::ClearParams()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     newNode->irSignature_.Params().clear();
 }
 
 void ScriptFunction::SetValueParams(Expression *params, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     auto &arenaVector = newNode->irSignature_.Params();
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = params;
@@ -95,31 +95,31 @@ void ScriptFunction::SetValueParams(Expression *params, size_t index)
 
 [[nodiscard]] const ArenaVector<Expression *> &ScriptFunction::Params()
 {
-    auto newNode = this->GetHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     return newNode->irSignature_.Params();
 }
 
 [[nodiscard]] ArenaVector<Expression *> &ScriptFunction::ParamsForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     return newNode->irSignature_.Params();
 }
 
 void ScriptFunction::EmplaceReturnStatements(ReturnStatement *returnStatements)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     newNode->returnStatements_.emplace_back(returnStatements);
 }
 
 void ScriptFunction::ClearReturnStatements()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     newNode->returnStatements_.clear();
 }
 
 void ScriptFunction::SetValueReturnStatements(ReturnStatement *returnStatements, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     auto &arenaVector = newNode->returnStatements_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = returnStatements;
@@ -127,13 +127,13 @@ void ScriptFunction::SetValueReturnStatements(ReturnStatement *returnStatements,
 
 [[nodiscard]] const ArenaVector<ReturnStatement *> &ScriptFunction::ReturnStatements()
 {
-    auto newNode = this->GetHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     return newNode->returnStatements_;
 }
 
 [[nodiscard]] ArenaVector<ReturnStatement *> &ScriptFunction::ReturnStatementsForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     return newNode->returnStatements_;
 }
 
@@ -193,7 +193,7 @@ std::size_t ScriptFunction::FormalParamsLength() const noexcept
 
 void ScriptFunction::SetIdent(Identifier *id) noexcept
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ScriptFunction>();
+    auto newNode = this->AsMutable<ScriptFunction>();
     newNode->id_ = id;
 
     if (id != nullptr) {
@@ -234,38 +234,38 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     return clone;
 }
 
-void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ScriptFunction::TransformChildren(const NodeTransformer &cb)
 {
     auto const id = Id();
     if (id != nullptr) {
         if (auto *transformedNode = cb(id); id != transformedNode) {
-            id->SetTransformedNode(transformationName, transformedNode);
+            id->SetTransformedNode(transformedNode);
             SetIdent(transformedNode->AsIdentifier());
         }
     }
 
-    GetOrCreateHistoryNode()->AsScriptFunction()->irSignature_.TransformChildren(cb, transformationName);
+    AsMutable()->AsScriptFunction()->irSignature_.TransformChildren(cb);
 
     auto const &body = Body();
     if (body != nullptr) {
         if (auto *transformedNode = cb(body); body != transformedNode) {
-            body->SetTransformedNode(transformationName, transformedNode);
+            body->SetTransformedNode(transformedNode);
             SetBody(transformedNode);
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void ScriptFunction::Iterate(const NodeTraverser &cb) const
 {
-    auto id = GetHistoryNode()->AsScriptFunction()->id_;
+    auto id = AsMutable()->AsScriptFunction()->id_;
     if (id != nullptr) {
         cb(id);
     }
-    GetHistoryNode()->AsScriptFunction()->irSignature_.Iterate(cb);
+    AsMutable()->AsScriptFunction()->irSignature_.Iterate(cb);
 
-    auto body = GetHistoryNode()->AsScriptFunction()->body_;
+    auto body = AsMutable()->AsScriptFunction()->body_;
     if (body != nullptr) {
         cb(body);
     }
@@ -275,7 +275,7 @@ void ScriptFunction::Iterate(const NodeTraverser &cb) const
 
 void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) noexcept
 {
-    auto newNode = GetOrCreateHistoryNode()->AsScriptFunction();
+    auto newNode = AsMutable()->AsScriptFunction();
     newNode->irSignature_.SetReturnType(node);
     if (node != nullptr) {
         node->SetParent(this);

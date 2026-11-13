@@ -21,16 +21,16 @@
 #include "newClassInstanceExpression.h"
 
 namespace ark::es2panda::ir {
-void NewClassInstanceExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void NewClassInstanceExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
-        typeReference_->SetTransformedNode(transformationName, transformedNode);
+        typeReference_->SetTransformedNode(transformedNode);
         typeReference_ = transformedNode->AsExpression();
     }
 
     for (auto *&arg : arguments_) {
         if (auto *transformedNode = cb(arg); arg != transformedNode) {
-            arg->SetTransformedNode(transformationName, transformedNode);
+            arg->SetTransformedNode(transformedNode);
             arg = transformedNode->AsExpression();
         }
     }

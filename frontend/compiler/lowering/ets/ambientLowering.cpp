@@ -52,8 +52,7 @@ bool AmbientLowering::PerformForProgram(parser::Program *program)
                 return CreateIndexerMethodIfNeeded(ast->AsTSInterfaceBody());
             }
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

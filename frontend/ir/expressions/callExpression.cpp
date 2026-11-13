@@ -32,30 +32,30 @@ void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
     }
 }
 
-void CallExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void CallExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(callee_); callee_ != transformedNode) {
-        callee_->SetTransformedNode(transformationName, transformedNode);
+        callee_->SetTransformedNode(transformedNode);
         callee_ = transformedNode->AsExpression();
     }
 
     if (typeParams_ != nullptr) {
         if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformationName, transformedNode);
+            typeParams_->SetTransformedNode(transformedNode);
             typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
         }
     }
 
     for (auto *&it : VectorIterationGuard(arguments_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsExpression();
         }
     }
 
     if (trailingLambdaInfo_.block != nullptr) {
         if (auto *transformedNode = cb(trailingLambdaInfo_.block); trailingLambdaInfo_.block != transformedNode) {
-            trailingLambdaInfo_.block->SetTransformedNode(transformationName, transformedNode);
+            trailingLambdaInfo_.block->SetTransformedNode(transformedNode);
             trailingLambdaInfo_.block = transformedNode->AsBlockStatement();
         }
     }

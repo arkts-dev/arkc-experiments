@@ -23,7 +23,6 @@
 #include "util/eheap.h"
 #include "astNodeFlags.h"
 #include "astNodeMapping.h"
-#include "compiler/lowering/phase_id.h"
 #include "ir/visitor/AstVisitor.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/es2pandaMacros.h"
@@ -33,7 +32,6 @@ namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
-  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::compiler {
 class CodeGen;
@@ -130,17 +128,13 @@ AST_NODE_REINTERPRET_MAPPING(DECLARE_CLASSES)
 
 class AstNode {
 public:
-#ifndef NDEBUG
-    explicit AstNode(AstNodeType type) : type_(type) {};
-    explicit AstNode(AstNodeType type, ModifierFlags flags) : flags_(flags), type_(type) {};
-#else
     explicit AstNode(AstNodeType type)
         : bitFields_(FlagsField::Encode(0) | AstNodeFlagsField::Encode(0) |
                      TypeField::Encode(static_cast<uint64_t>(type))) {};
     explicit AstNode(AstNodeType type, ModifierFlags flags)
         : bitFields_(FlagsField::Encode(static_cast<uint64_t>(flags)) | AstNodeFlagsField::Encode(0) |
                      TypeField::Encode(static_cast<uint64_t>(type))) {};
-#endif
+
 
     virtual ~AstNode() = default;
 
@@ -149,7 +143,7 @@ public:
 
     bool IsProgram() const
     {
-        return GetHistoryNode()->parent_ == nullptr;
+        return AsMutable()->parent_ == nullptr;
     }
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -288,29 +282,29 @@ public:
 
     void SetRange(const lexer::SourceRange &loc) noexcept
     {
-        if (GetHistoryNode()->range_.GetRange() != loc) {
-            GetOrCreateHistoryNode()->range_.SetRange(loc);
+        if (AsMutable()->range_.GetRange() != loc) {
+            AsMutable()->range_.SetRange(loc);
         }
     }
 
     void SetProgram(const parser::Program *program) noexcept
     {
         if (program != nullptr) {
-            GetOrCreateHistoryNode()->range_.SetProgram(program);
+            AsMutable()->range_.SetProgram(program);
         }
     }
 
     void SetStart(const lexer::SourcePosition &start) noexcept
     {
-        if (GetHistoryNode()->range_.GetStart() != start) {
-            GetOrCreateHistoryNode()->range_.SetStart(start);
+        if (AsMutable()->range_.GetStart() != start) {
+            AsMutable()->range_.SetStart(start);
         }
     }
 
     void SetEnd(const lexer::SourcePosition &end) noexcept
     {
-        if (GetHistoryNode()->range_.GetEnd() != end) {
-            GetOrCreateHistoryNode()->range_.SetEnd(end);
+        if (AsMutable()->range_.GetEnd() != end) {
+            AsMutable()->range_.SetEnd(end);
         }
     }
 
@@ -321,57 +315,54 @@ public:
 
     [[nodiscard]] lexer::SourcePosition Start() const noexcept
     {
-        return GetHistoryNode()->range_.GetStart();
+        return AsMutable()->range_.GetStart();
     }
 
     [[nodiscard]] lexer::SourcePosition End() const noexcept
     {
-        return GetHistoryNode()->range_.GetEnd();
+        return AsMutable()->range_.GetEnd();
     }
 
     [[nodiscard]] lexer::SourceRange Range() const noexcept
     {
-        return GetHistoryNode()->range_.GetRange();
+        return AsMutable()->range_.GetRange();
     }
 
     [[nodiscard]] AstNodeType Type() const noexcept
     {
-#ifndef NDEBUG
-        return GetHistoryNode()->type_;
-#else
-        return static_cast<AstNodeType>(TypeField::Decode(GetHistoryNode()->bitFields_));
-#endif
+        return static_cast<AstNodeType>(TypeField::Decode(AsMutable()->bitFields_));
+
     }
 
     [[nodiscard]] AstNode *Parent() noexcept
     {
-        return GetHistoryNode()->parent_;
+        return AsMutable()->parent_;
     }
 
     [[nodiscard]] const AstNode *Parent() const noexcept
     {
-        return GetHistoryNode()->parent_;
+        return AsMutable()->parent_;
     }
 
     void SetParent(AstNode *const parent) noexcept
     {
-        if (GetHistoryNode()->parent_ != parent) {
-            GetOrCreateHistoryNode()->parent_ = parent;
+        if (AsMutable()->parent_ != parent) {
+            AsMutable()->parent_ = parent;
         }
         if (parent != nullptr && Program() == nullptr) {
-            GetOrCreateHistoryNode()->SetProgram(parent->Program());
+            AsMutable()->SetProgram(parent->Program());
         }
     }
 
     [[nodiscard]] varbinder::Variable *Variable() const noexcept
     {
-        return GetHistoryNode()->variable_;
+        return AsMutable()->variable_;
     }
 
     void SetVariable(varbinder::Variable *variable) noexcept
     {
-        if (GetHistoryNode()->variable_ != variable) {
-            GetOrCreateHistoryNode()->variable_ = variable;
+        if (AsMutable()->variable_ != variable) {
+            AsMutable()->variable_ = variable;
         }
     }
 
@@ -475,123 +466,72 @@ public:
 
     [[nodiscard]] ModifierFlags Modifiers() noexcept
     {
-#ifndef NDEBUG
-        return GetHistoryNode()->flags_;
-#else
-        return static_cast<ModifierFlags>(FlagsField::Decode(GetHistoryNode()->bitFields_));
-#endif
+        return static_cast<ModifierFlags>(FlagsField::Decode(AsMutable()->bitFields_));
+
     }
 
     [[nodiscard]] ModifierFlags Modifiers() const noexcept
     {
-#ifndef NDEBUG
-        return GetHistoryNode()->flags_;
-#else
-        return static_cast<ModifierFlags>(FlagsField::Decode(GetHistoryNode()->bitFields_));
-#endif
+        return static_cast<ModifierFlags>(FlagsField::Decode(AsMutable()->bitFields_));
+
     }
 
     [[nodiscard]] bool HasExportAlias() const noexcept;
 
     [[nodiscard]] AstNodeFlags Flags() noexcept
     {
-#ifndef NDEBUG
-        return GetHistoryNode()->astNodeFlags_;
-#else
-        return static_cast<AstNodeFlags>(AstNodeFlagsField::Decode(GetHistoryNode()->bitFields_));
-#endif
+        return static_cast<AstNodeFlags>(AstNodeFlagsField::Decode(AsMutable()->bitFields_));
+
     }
 
     [[nodiscard]] AstNodeFlags Flags() const noexcept
     {
-#ifndef NDEBUG
-        return GetHistoryNode()->astNodeFlags_;
-#else
-        return static_cast<AstNodeFlags>(AstNodeFlagsField::Decode(GetHistoryNode()->bitFields_));
-#endif
+        return static_cast<AstNodeFlags>(AstNodeFlagsField::Decode(AsMutable()->bitFields_));
+
     }
-#ifndef NDEBUG
-    // CC-OFFNXT(G.PRE.06) solid logic
-    // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_BITFIELD_FLAG_OPERATIONS(flag_type, member_name)                            \
-    void Set##flag_type(flag_type flags) const noexcept                                     \
-    {                                                                                       \
-        if (GetHistoryNode()->member_name != flags) {                                       \
-            GetOrCreateHistoryNode()->member_name = flags;                                  \
-        }                                                                                   \
-    }                                                                                       \
-                                                                                            \
-    void Add##flag_type(flag_type flag) const noexcept                                      \
-    {                                                                                       \
-        if (!All(GetHistoryNode()->member_name, flag)) {                                    \
-            GetOrCreateHistoryNode()->member_name |= flag;                                  \
-        }                                                                                   \
-    }                                                                                       \
-                                                                                            \
-    [[nodiscard]] flag_type Get##flag_type() const noexcept                                 \
-    {                                                                                       \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return GetHistoryNode()->member_name;                                               \
-    }                                                                                       \
-                                                                                            \
-    bool Has##flag_type(flag_type flag) const noexcept                                      \
-    {                                                                                       \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return (GetHistoryNode()->member_name & flag) != 0U;                                \
-    }                                                                                       \
-    void Remove##flag_type(flag_type flag) const noexcept                                   \
-    {                                                                                       \
-        if (Any(GetHistoryNode()->member_name, flag)) {                                     \
-            GetOrCreateHistoryNode()->member_name &= ~flag;                                 \
-        }                                                                                   \
-    }
-    // Use macro to generate AstNodeFlags operations
-    DECLARE_BITFIELD_FLAG_OPERATIONS(AstNodeFlags, astNodeFlags_);
-#undef DECLARE_BITFIELD_FLAG_OPERATIONS
-#else
     // CC-OFFNXT(G.PRE.06) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_BITFIELD_FLAG_OPERATIONS(flag_type, member_name)                                                \
     void Set##flag_type(flag_type flag) const noexcept                                                          \
     {                                                                                                           \
-        if (static_cast<flag_type>(AstNodeFlagsField::Decode(GetHistoryNode()->member_name)) != flag) {         \
-            AstNodeFlagsField::Set(static_cast<uint64_t>(flag), &(GetOrCreateHistoryNode()->member_name));      \
+        if (static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)) != flag) {         \
+            AstNodeFlagsField::Set(static_cast<uint64_t>(flag), &(AsMutable()->member_name));      \
         }                                                                                                       \
     }                                                                                                           \
                                                                                                                 \
     void Add##flag_type(flag_type flag) const noexcept                                                          \
     {                                                                                                           \
-        if (!All(static_cast<flag_type>(AstNodeFlagsField::Decode(GetHistoryNode()->member_name)), flag)) {     \
-            AstNodeFlagsField::Set(AstNodeFlagsField::Decode(GetOrCreateHistoryNode()->member_name) |           \
+        if (!All(static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)), flag)) {     \
+            AstNodeFlagsField::Set(AstNodeFlagsField::Decode(AsMutable()->member_name) |           \
                                        static_cast<uint64_t>(flag),                                             \
-                                   &(GetOrCreateHistoryNode()->member_name));                                   \
+                                   &(AsMutable()->member_name));                                   \
         }                                                                                                       \
     }                                                                                                           \
                                                                                                                 \
     [[nodiscard]] flag_type Get##flag_type() const noexcept                                                     \
     {                                                                                                           \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/                     \
-        return static_cast<flag_type>(AstNodeFlagsField::Decode(GetHistoryNode()->member_name));                \
+        return static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name));                \
     }                                                                                                           \
                                                                                                                 \
     bool Has##flag_type(flag_type flag) const noexcept                                                          \
     {                                                                                                           \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/                     \
-        return (static_cast<flag_type>(AstNodeFlagsField::Decode(GetHistoryNode()->member_name)) & flag) != 0U; \
+        return (static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)) & flag) != 0U; \
     }                                                                                                           \
     void Remove##flag_type(flag_type flag) const noexcept                                                       \
     {                                                                                                           \
-        if (Any(static_cast<flag_type>(AstNodeFlagsField::Decode(GetHistoryNode()->member_name)), flag)) {      \
-            AstNodeFlagsField::Set(AstNodeFlagsField::Decode(GetOrCreateHistoryNode()->member_name) &           \
+        if (Any(static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)), flag)) {      \
+            AstNodeFlagsField::Set(AstNodeFlagsField::Decode(AsMutable()->member_name) &           \
                                        ~static_cast<uint64_t>(flag),                                            \
-                                   &(GetOrCreateHistoryNode()->member_name));                                   \
+                                   &(AsMutable()->member_name));                                   \
         }                                                                                                       \
     }
 
     // Use macro to generate AstNodeFlags operations
     DECLARE_BITFIELD_FLAG_OPERATIONS(AstNodeFlags, bitFields_)
 #undef DECLARE_BITFIELD_FLAG_OPERATIONS
-#endif
+
 
     ir::ClassElement *AsClassElement();
     const ir::ClassElement *AsClassElement() const;
@@ -608,67 +548,67 @@ public:
 
     [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
 
-    virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
+    virtual void TransformChildren(const NodeTransformer &cb) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;
 
     template <typename F>
-    void TransformChildrenRecursively(const F &cb, std::string_view transformationName)
+    void TransformChildrenRecursively(const F &cb)
     {
-        TransformChildrenRecursivelyPostorder(cb, transformationName);
+        TransformChildrenRecursivelyPostorder(cb);
     }
 
     // Preserved for the API bindings
-    void TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName)
+    void TransformChildrenRecursively(const NodeTransformer &cb)
     {
-        return TransformChildrenRecursively<NodeTransformer>(cb, transformationName);
+        return TransformChildrenRecursively<NodeTransformer>(cb);
     }
 
     template <typename F>
-    void TransformChildrenRecursivelyPreorder(const F &cb, std::string_view transformationName)
+    void TransformChildrenRecursivelyPreorder(const F &cb)
     {
         std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
             AstNode *res = cb(child);
-            res->TransformChildren(hcb, transformationName);
+            res->TransformChildren(hcb);
             return res;
         };
-        TransformChildren(hcb, transformationName);
+        TransformChildren(hcb);
     }
 
     template <typename F>
-    void TransformChildrenRecursivelyPostorder(const F &cb, std::string_view transformationName)
+    void TransformChildrenRecursivelyPostorder(const F &cb)
     {
         std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
-            child->TransformChildren(hcb, transformationName);
+            child->TransformChildren(hcb);
             return cb(child);
         };
-        TransformChildren(hcb, transformationName);
+        TransformChildren(hcb);
     }
 
     template <typename F1, typename F2>
-    void PreTransformChildrenRecursively(const F1 &pre, const F2 &post, std::string_view transformationName)
+    void PreTransformChildrenRecursively(const F1 &pre, const F2 &post)
     {
         static_assert(std::is_convertible_v<std::invoke_result_t<F1, ir::AstNode *>, ir::AstNode *>);
         static_assert(std::is_same_v<std::invoke_result_t<F2, ir::AstNode *>, void>);
         std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
             AstNode *upd = pre(child);
-            upd->TransformChildren(hcb, transformationName);
+            upd->TransformChildren(hcb);
             post(upd);
             return upd;
         };
-        TransformChildren(hcb, transformationName);
+        TransformChildren(hcb);
     }
 
     template <typename F1, typename F2>
-    void PostTransformChildrenRecursively(const F1 &pre, const F2 &post, std::string_view transformationName)
+    void PostTransformChildrenRecursively(const F1 &pre, const F2 &post)
     {
         static_assert(std::is_same_v<std::invoke_result_t<F1, ir::AstNode *>, void>);
         static_assert(std::is_convertible_v<std::invoke_result_t<F2, ir::AstNode *>, ir::AstNode *>);
         std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
             pre(child);
-            child->TransformChildren(hcb, transformationName);
+            child->TransformChildren(hcb);
             return post(child);
         };
-        TransformChildren(hcb, transformationName);
+        TransformChildren(hcb);
     }
 
     template <typename F>
@@ -736,7 +676,7 @@ public:
     void Compile(compiler::CodeGen *etsg) const;
     checker::VerifiedType Check(checker::Checker *checker);
 
-    void SetTransformedNode(std::string_view transformationName, AstNode *transformedNode);
+    void SetTransformedNode(AstNode *transformedNode);
 
     using ASTVisitorT = visitor::ASTAbstractVisitor;
 
@@ -753,58 +693,32 @@ public:
 
     virtual void CleanUp();
 
-    bool IsValidInCurrentPhase() const
-    {
-        return true;
-    }
-
-    AstNode *GetHistoryNode() const
-    {
-        return const_cast<AstNode *>(this);
-    }
-
-    AstNode *GetOrCreateHistoryNode() const
-    {
-        return const_cast<AstNode *>(this);
-    }
-
     virtual void CleanCheckInformation();
 
 protected:
+    AstNode *AsMutable() const
+    {
+        return const_cast<AstNode *>(this);
+    }
+
     AstNode(AstNode const &other);
 
     void SetType(AstNodeType const type) noexcept
     {
         if (Type() != type) {
-#ifndef NDEBUG
-            GetOrCreateHistoryNode()->type_ = type;
-#else
-            TypeField::Set(static_cast<uint64_t>(type), &(GetOrCreateHistoryNode()->bitFields_));
-#endif
+            TypeField::Set(static_cast<uint64_t>(type), &(AsMutable()->bitFields_));
         }
     }
 
     template <typename T>
-    T *GetHistoryNodeAs() const
+    T *AsMutable() const
     {
-        return reinterpret_cast<T *>(GetHistoryNode());
+        return reinterpret_cast<T *>(AsMutable());
     }
 
-    template <typename T>
-    T *GetOrCreateHistoryNodeAs() const
-    {
-        return reinterpret_cast<T *>(GetOrCreateHistoryNode());
-    }
-
-    friend class SizeOfNodeTest;
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     lexer::CompressedSourceRange range_ {};
     EPtr<AstNode> parent_ {};
-#ifndef NDEBUG
-    ModifierFlags flags_ {};
-    mutable AstNodeFlags astNodeFlags_ {};
-    AstNodeType type_;
-#else
     uint64_t bitFields_ {0};
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
     using FlagsField = BitField<uint64_t, 0, sizeof(ModifierFlags) * 8>;
@@ -812,7 +726,7 @@ protected:
     using AstNodeFlagsField = FlagsField::NextField<uint64_t, sizeof(AstNodeFlags) * 8>;
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
     using TypeField = AstNodeFlagsField::NextField<uint64_t, sizeof(AstNodeType) * 8>;
-#endif
+
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -833,13 +747,13 @@ public:
 
     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
     {
-        return AstNode::GetHistoryNodeAs<Annotated<T>>()->typeAnnotation_;
+        return AstNode::AsMutable<Annotated<T>>()->typeAnnotation_;
     }
 
     void SetTsTypeAnnotation(TypeNode *const typeAnnotation) noexcept
     {
         if (TypeAnnotation() != typeAnnotation) {
-            AstNode::GetOrCreateHistoryNodeAs<Annotated<T>>()->typeAnnotation_ = typeAnnotation;
+            AstNode::AsMutable<Annotated<T>>()->typeAnnotation_ = typeAnnotation;
         }
     }
 
@@ -854,7 +768,6 @@ protected:
     Annotated(Annotated const &other) : T(static_cast<T const &>(other)) {}
 
 private:
-    friend class SizeOfNodeTest;
     EPtr<TypeNode> typeAnnotation_ {};
 };
 

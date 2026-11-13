@@ -24,7 +24,7 @@ namespace ark::es2panda::ir {
 
 void FunctionDeclaration::SetFunction(ScriptFunction *func)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<FunctionDeclaration>();
+    auto newNode = this->AsMutable<FunctionDeclaration>();
     newNode->func_ = func;
 
     if (func != nullptr) {
@@ -32,13 +32,13 @@ void FunctionDeclaration::SetFunction(ScriptFunction *func)
     }
 }
 
-void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void FunctionDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 
     auto const func = Function();
     if (auto *transformedNode = cb(func); func != transformedNode) {
-        func->SetTransformedNode(transformationName, transformedNode);
+        func->SetTransformedNode(transformedNode);
         SetFunction(transformedNode->AsScriptFunction());
     }
 }
@@ -47,7 +47,7 @@ void FunctionDeclaration::Iterate(const NodeTraverser &cb) const
 {
     IterateAnnotations(cb);
 
-    auto func = GetHistoryNode()->AsFunctionDeclaration()->func_;
+    auto func = AsMutable()->AsFunctionDeclaration()->func_;
     cb(func);
 }
 

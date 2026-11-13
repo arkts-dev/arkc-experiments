@@ -20,17 +20,17 @@
 #include "ir/typeNode.h"
 
 namespace ark::es2panda::ir {
-void TSTypeAssertion::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSTypeAssertion::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }
 
     if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformationName, transformedNode);
+        expression_->SetTransformedNode(transformedNode);
         expression_ = transformedNode->AsExpression();
     }
 }

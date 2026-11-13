@@ -27,29 +27,29 @@ namespace ark::es2panda::ir {
 
 void AnnotationDeclaration::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->internalName_ = internalName;
+    this->AsMutable<AnnotationDeclaration>()->internalName_ = internalName;
 }
 
 void AnnotationDeclaration::SetExpr(Expression *expr)
 {
-    this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->expr_ = expr;
+    this->AsMutable<AnnotationDeclaration>()->expr_ = expr;
 }
 
 void AnnotationDeclaration::EmplaceProperties(AstNode *properties)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>();
+    auto newNode = this->AsMutable<AnnotationDeclaration>();
     newNode->properties_.emplace_back(properties);
 }
 
 void AnnotationDeclaration::ClearProperties()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>();
+    auto newNode = this->AsMutable<AnnotationDeclaration>();
     newNode->properties_.clear();
 }
 
 void AnnotationDeclaration::SetValueProperties(AstNode *properties, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>();
+    auto newNode = this->AsMutable<AnnotationDeclaration>();
     auto &arenaVector = newNode->properties_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = properties;
@@ -57,22 +57,22 @@ void AnnotationDeclaration::SetValueProperties(AstNode *properties, size_t index
 
 [[nodiscard]] const ArenaVector<AstNode *> &AnnotationDeclaration::Properties()
 {
-    auto newNode = this->GetHistoryNodeAs<AnnotationDeclaration>();
+    auto newNode = this->AsMutable<AnnotationDeclaration>();
     return newNode->properties_;
 }
 
 [[nodiscard]] ArenaVector<AstNode *> &AnnotationDeclaration::PropertiesForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>();
+    auto newNode = this->AsMutable<AnnotationDeclaration>();
     return newNode->properties_;
 }
 
-void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     auto const &properties = Properties();
     for (size_t ix = 0; ix < properties.size(); ix++) {
         if (auto *transformedNode = cb(properties[ix]); properties[ix] != transformedNode) {
-            properties[ix]->SetTransformedNode(transformationName, transformedNode);
+            properties[ix]->SetTransformedNode(transformedNode);
             SetValueProperties(transformedNode->AsTSClassImplements(), ix);
         }
     }
@@ -80,16 +80,16 @@ void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::st
     auto const expr = Expr();
     if (expr != nullptr) {
         if (auto *transformedNode = cb(expr); expr != transformedNode) {
-            expr->SetTransformedNode(transformationName, transformedNode);
+            expr->SetTransformedNode(transformedNode);
             SetExpr(transformedNode->AsIdentifier());
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 void AnnotationDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    auto const expr = GetHistoryNodeAs<AnnotationDeclaration>()->expr_;
+    auto const expr = AsMutable<AnnotationDeclaration>()->expr_;
     if (expr != nullptr) {
         cb(expr);
     }
@@ -139,7 +139,7 @@ void AnnotationDeclaration::Dump(ir::SrcDumper *dumper) const
 Identifier *AnnotationDeclaration::GetBaseName() const
 {
     if (Expr()->IsIdentifier()) {
-        return GetHistoryNodeAs<AnnotationDeclaration>()->expr_->AsIdentifier();
+        return AsMutable<AnnotationDeclaration>()->expr_->AsIdentifier();
     }
     return expr_->AsTypeReference()->Part()->GetIdent();
 }

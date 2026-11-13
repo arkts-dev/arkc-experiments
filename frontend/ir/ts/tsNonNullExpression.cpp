@@ -19,10 +19,10 @@
 #include "tsNonNullExpression.h"
 
 namespace ark::es2panda::ir {
-void TSNonNullExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSNonNullExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
-        expr_->SetTransformedNode(transformationName, transformedNode);
+        expr_->SetTransformedNode(transformedNode);
         expr_ = transformedNode->AsExpression();
     }
 }

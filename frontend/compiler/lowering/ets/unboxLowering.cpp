@@ -280,9 +280,8 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
                 }
             }
             return child;
-        },
+        });
         // clang-format on
-        "unbox-normalize-types");
 }
 
 static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *func)
@@ -909,7 +908,7 @@ static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
         return child;
     };
     // clang-format on
-    from->Parent()->TransformChildren(replaceNode, "UnboxLoweringReplaceInParent");
+    from->Parent()->TransformChildren(replaceNode);
 }
 
 namespace {

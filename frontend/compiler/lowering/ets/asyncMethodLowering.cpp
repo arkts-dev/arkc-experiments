@@ -246,7 +246,7 @@ bool AsyncMethodLowering::PerformForProgram(parser::Program *program)
         return ast;
     };
 
-    program->Ast()->TransformChildrenRecursively(handleClassAsyncMethod, Name());
+    program->Ast()->TransformChildrenRecursively(handleClassAsyncMethod);
 
     return true;
 }

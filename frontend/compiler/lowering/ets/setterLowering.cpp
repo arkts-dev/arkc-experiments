@@ -115,8 +115,7 @@ bool SetterLowering::PerformForProgram(parser::Program *program)
             loweringResult->Check(checker);
 
             return loweringResult;
-        },
-        Name());
+        });
 
     return true;
 }

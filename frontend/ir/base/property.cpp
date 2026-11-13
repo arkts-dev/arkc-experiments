@@ -86,15 +86,15 @@ bool Property::ConvertibleToPatternProperty()
     return true;
 }
 
-void Property::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void Property::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformationName, transformedNode);
+        key_->SetTransformedNode(transformedNode);
         key_ = transformedNode->AsExpression();
     }
 
     if (auto *transformedNode = cb(value_); value_ != transformedNode) {
-        value_->SetTransformedNode(transformationName, transformedNode);
+        value_->SetTransformedNode(transformedNode);
         value_ = transformedNode->AsExpression();
     }
 }

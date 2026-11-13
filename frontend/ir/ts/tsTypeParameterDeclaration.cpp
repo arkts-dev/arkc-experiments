@@ -24,12 +24,12 @@ namespace ark::es2panda::ir {
 
 void TSTypeParameterDeclaration::SetScope(varbinder::LocalScope *source)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameterDeclaration>()->scope_ = source;
+    this->AsMutable<TSTypeParameterDeclaration>()->scope_ = source;
 }
 
 void TSTypeParameterDeclaration::SetRequiredParams(size_t source)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameterDeclaration>()->requiredParams_ = source;
+    this->AsMutable<TSTypeParameterDeclaration>()->requiredParams_ = source;
 }
 
 TSTypeParameterDeclaration *TSTypeParameterDeclaration::Clone(ArenaAllocator *allocator, AstNode *parent)
@@ -53,12 +53,12 @@ TSTypeParameterDeclaration *TSTypeParameterDeclaration::Clone(ArenaAllocator *al
     return clone;
 }
 
-void TSTypeParameterDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSTypeParameterDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     auto const params = Params();
     for (size_t ix = 0; ix < params.size(); ix++) {
         if (auto *transformedNode = cb(params[ix]); params[ix] != transformedNode) {
-            params[ix]->SetTransformedNode(transformationName, transformedNode);
+            params[ix]->SetTransformedNode(transformedNode);
             SetValueParams(transformedNode->AsTSTypeParameter(), ix);
         }
     }

@@ -44,12 +44,12 @@ public:
 
     const ArenaVector<VariableDeclarator *> &Declarators() const
     {
-        return GetHistoryNodeAs<VariableDeclaration>()->declarators_;
+        return AsMutable<VariableDeclaration>()->declarators_;
     }
 
     void SetDeclarators(ArenaVector<VariableDeclarator *> &&declaratorsList)
     {
-        auto newNode = this->GetOrCreateHistoryNodeAs<VariableDeclaration>();
+        auto newNode = this->AsMutable<VariableDeclaration>();
         auto &declarators = newNode->declarators_;
         declarators = std::move(declaratorsList);
 
@@ -64,7 +64,7 @@ public:
 
     VariableDeclarationKind Kind() const
     {
-        return GetHistoryNodeAs<VariableDeclaration>()->kind_;
+        return AsMutable<VariableDeclaration>()->kind_;
     }
 
     VariableDeclarator *GetDeclaratorByName(util::StringView name) const
@@ -77,7 +77,7 @@ public:
         return nullptr;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -95,7 +95,6 @@ public:
     [[nodiscard]] VariableDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    friend class SizeOfNodeTest;
     void SetValueDeclarators(VariableDeclarator *source, size_t index);
     void EmplaceDeclarators(VariableDeclarator *source);
     void ClearDeclarators();

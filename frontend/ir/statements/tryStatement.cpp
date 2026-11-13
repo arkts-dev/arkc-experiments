@@ -49,23 +49,23 @@ void TryStatement::SetCatchClauses(ArenaVector<CatchClause *> &&catchClausesList
     }
 }
 
-void TryStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TryStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(block_); block_ != transformedNode) {
-        block_->SetTransformedNode(transformationName, transformedNode);
+        block_->SetTransformedNode(transformedNode);
         block_ = transformedNode->AsBlockStatement();
     }
 
     for (auto *&it : VectorIterationGuard(catchClauses_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsCatchClause();
         }
     }
 
     if (finalizer_ != nullptr) {
         if (auto *transformedNode = cb(finalizer_); finalizer_ != transformedNode) {
-            finalizer_->SetTransformedNode(transformationName, transformedNode);
+            finalizer_->SetTransformedNode(transformedNode);
             finalizer_ = transformedNode->AsBlockStatement();
         }
     }

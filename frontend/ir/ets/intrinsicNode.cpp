@@ -77,11 +77,11 @@ IntrinsicNode::IntrinsicNode(util::StringView id, ArenaVector<ir::Expression *> 
 {
 }
 
-void IntrinsicNode::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void IntrinsicNode::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&args : arguments_) {
         if (auto *transformedNode = cb(args); args != transformedNode) {
-            args->SetTransformedNode(transformationName, transformedNode);
+            args->SetTransformedNode(transformedNode);
             args = static_cast<TypeNode *>(transformedNode);
         }
     }

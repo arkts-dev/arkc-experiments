@@ -113,8 +113,7 @@ bool OptionalLowering::PerformForProgram(parser::Program *program)
                 return RefineSourceRanges(LowerChain(ctx, node->AsChainExpression()));
             }
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

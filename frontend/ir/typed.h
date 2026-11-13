@@ -39,19 +39,19 @@ public:
 
     [[nodiscard]] checker::Type const *TsType() const
     {
-        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
+        return AstNode::AsMutable<Typed<T>>()->tsType_;
     }
 
     [[nodiscard]] checker::Type *TsType()
     {
-        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
+        return AstNode::AsMutable<Typed<T>>()->tsType_;
     }
 
     checker::Type *SetTsType(checker::Type *tsType) noexcept
     {
-        auto nowNode = AstNode::GetHistoryNodeAs<Typed<T>>();
+        auto nowNode = AstNode::AsMutable<Typed<T>>();
         if (nowNode->tsType_ != tsType) {
-            AstNode::GetOrCreateHistoryNodeAs<Typed<T>>()->tsType_ = tsType;
+            AstNode::AsMutable<Typed<T>>()->tsType_ = tsType;
         }
         return tsType;
     }
@@ -79,7 +79,6 @@ protected:
     Typed(Typed const &other) : T(static_cast<T const &>(other)) {}
 
 private:
-    friend class SizeOfNodeTest;
     EPtr<checker::Type> tsType_ {};
     EPtr<checker::Type> preferredType_ {};  // used by the checker to supply information from context
 };

@@ -683,8 +683,7 @@ static void TransformMethodBody(public_lib::Context *ctx, ir::AstNode *const bod
             }
 
             return node;
-        },
-        LoweringName());
+        });
 }
 
 static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,

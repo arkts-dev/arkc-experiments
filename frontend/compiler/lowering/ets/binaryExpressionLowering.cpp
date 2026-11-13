@@ -62,8 +62,7 @@ bool BinaryExpressionLowering::PerformForProgram(parser::Program *program)
             }
 
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

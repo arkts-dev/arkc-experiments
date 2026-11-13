@@ -29,17 +29,17 @@ namespace ark::es2panda::ir {
 
 void ParameterExpression::SetRequiredParams(size_t extraValue)
 {
-    this->GetOrCreateHistoryNodeAs<ParameterExpression>()->extraValue_ = extraValue;
+    this->AsMutable<ParameterExpression>()->extraValue_ = extraValue;
 }
 
 void ParameterExpression::SetLexerSaved(util::StringView savedLexer)
 {
-    this->GetOrCreateHistoryNodeAs<ParameterExpression>()->savedLexer_ = savedLexer;
+    this->AsMutable<ParameterExpression>()->savedLexer_ = savedLexer;
 }
 
 void ParameterExpression::SetSpread(SpreadElement *spread)
 {
-    this->GetOrCreateHistoryNodeAs<ParameterExpression>()->spread_ = spread;
+    this->AsMutable<ParameterExpression>()->spread_ = spread;
 }
 
 ParameterExpression::ParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
@@ -79,32 +79,32 @@ const util::StringView &ParameterExpression::Name() const noexcept
 
 const Identifier *ParameterExpression::Ident() const noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->ident_;
+    return AsMutable<ParameterExpression>()->ident_;
 }
 
 Identifier *ParameterExpression::Ident() noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->ident_;
+    return AsMutable<ParameterExpression>()->ident_;
 }
 
 const SpreadElement *ParameterExpression::RestParameter() const noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->spread_;
+    return AsMutable<ParameterExpression>()->spread_;
 }
 
 SpreadElement *ParameterExpression::RestParameter() noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->spread_;
+    return AsMutable<ParameterExpression>()->spread_;
 }
 
 const Expression *ParameterExpression::Initializer() const noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->initializer_;
+    return AsMutable<ParameterExpression>()->initializer_;
 }
 
 Expression *ParameterExpression::Initializer() noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->initializer_;
+    return AsMutable<ParameterExpression>()->initializer_;
 }
 
 varbinder::Variable *ParameterExpression::Variable() const noexcept
@@ -134,23 +134,23 @@ void ParameterExpression::SetVariable(varbinder::Variable *const variable) noexc
 
 util::StringView ParameterExpression::LexerSaved() const noexcept
 {
-    return GetHistoryNodeAs<ParameterExpression>()->savedLexer_;
+    return AsMutable<ParameterExpression>()->savedLexer_;
 }
 
-void ParameterExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ParameterExpression::TransformChildren(const NodeTransformer &cb)
 {
     auto const spread = Spread();
     auto const ident = Ident();
-    auto newNode = GetOrCreateHistoryNodeAs<ParameterExpression>();
+    auto newNode = AsMutable<ParameterExpression>();
     if (IsRestParameter()) {
         if (auto *transformedNode = cb(spread); spread != transformedNode) {
-            spread->SetTransformedNode(transformationName, transformedNode);
+            spread->SetTransformedNode(transformedNode);
             SetSpread(transformedNode->AsRestElement());
         }
         newNode->ident_ = Spread()->Argument()->AsIdentifier();
     } else {
         if (auto *transformedNode = cb(ident); ident != transformedNode) {
-            ident->SetTransformedNode(transformationName, transformedNode);
+            ident->SetTransformedNode(transformedNode);
             SetIdent(transformedNode->AsIdentifier());
         }
     }
@@ -158,25 +158,25 @@ void ParameterExpression::TransformChildren(const NodeTransformer &cb, std::stri
     auto const initializer = Initializer();
     if (initializer != nullptr) {
         if (auto *transformedNode = cb(initializer); initializer != transformedNode) {
-            initializer->SetTransformedNode(transformationName, transformedNode);
+            initializer->SetTransformedNode(transformedNode);
             SetInitializer(transformedNode->AsExpression());
         }
     }
 
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void ParameterExpression::Iterate(const NodeTraverser &cb) const
 {
     if (IsRestParameter()) {
-        auto const spread = GetHistoryNode()->AsParameterExpression()->spread_;
+        auto const spread = AsMutable()->AsParameterExpression()->spread_;
         cb(spread);
     } else {
-        auto const ident = GetHistoryNode()->AsParameterExpression()->ident_;
+        auto const ident = AsMutable()->AsParameterExpression()->ident_;
         cb(ident);
     }
 
-    auto const initializer = GetHistoryNode()->AsParameterExpression()->initializer_;
+    auto const initializer = AsMutable()->AsParameterExpression()->initializer_;
     if (initializer != nullptr) {
         cb(initializer);
     }

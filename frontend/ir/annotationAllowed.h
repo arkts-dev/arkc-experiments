@@ -31,13 +31,13 @@ public:
 
     [[nodiscard]] bool HasAnnotations() const noexcept
     {
-        auto *node = AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         return node->annotations_ != nullptr && !node->annotations_->empty();
     }
 
     void EmplaceAnnotation(AnnotationUsage *source)
     {
-        auto *node = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ == nullptr) {
             ES2PANDA_ASSERT(allocator_ != nullptr);
             node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
@@ -48,20 +48,20 @@ public:
 
     void ClearAnnotations()
     {
-        auto *node = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ != nullptr) {
             node->annotations_->clear();
         }
     }
 
-    void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)
+    void TransformAnnotations(const NodeTransformer &cb)
     {
-        auto *node = AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ != nullptr && !node->annotations_->empty()) {
             auto &annotations = *node->annotations_;
             for (size_t ix = 0; ix < annotations.size(); ix++) {
                 if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
-                    annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+                    annotations[ix]->SetTransformedNode(transformedNode);
                     transformedNode->SetParent(this);
                     annotations[ix] = transformedNode->AsAnnotationUsage();
                 }
@@ -71,7 +71,7 @@ public:
 
     void IterateAnnotations(const NodeTraverser &cb) const
     {
-        auto *node = AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ != nullptr && !node->annotations_->empty()) {
             auto &annotations = *node->annotations_;
             for (auto *anno : VectorIterationGuard(annotations)) {
@@ -82,7 +82,7 @@ public:
 
     void DumpAnnotations(ir::SrcDumper *dumper) const
     {
-        auto *node = AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ != nullptr && !node->annotations_->empty()) {
             auto &annotations = *node->annotations_;
             for (auto *anno : annotations) {
@@ -93,14 +93,14 @@ public:
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &AnnotationsForUpdate()
     {
-        auto *node = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         ES2PANDA_ASSERT(node->annotations_ != nullptr);
         return *node->annotations_;
     }
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations()
     {
-        auto *node = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ == nullptr) {
             ES2PANDA_ASSERT(allocator_ != nullptr);
             node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
@@ -110,7 +110,7 @@ public:
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> const &Annotations() const
     {
-        auto *node = AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ != nullptr) {
             return *node->annotations_;
         }
@@ -121,7 +121,7 @@ public:
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotationList)
     {
-        auto *node = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (!annotationList.empty()) {
             if (node->annotations_ == nullptr) {
                 ES2PANDA_ASSERT(allocator_ != nullptr);
@@ -140,7 +140,7 @@ public:
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> const &annotationList)
     {
         ES2PANDA_ASSERT(!annotationList.empty());
-        auto *node = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>();
+        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
         if (node->annotations_ == nullptr) {
             ES2PANDA_ASSERT(allocator_ != nullptr);
             node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
@@ -204,7 +204,6 @@ protected:
     }
 
 private:
-    friend class SizeOfNodeTest;
     EPtr<ArenaVector<AnnotationUsage *>> annotations_ = nullptr;
 
     // #33459 improper memory management

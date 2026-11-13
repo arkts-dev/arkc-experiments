@@ -206,7 +206,7 @@ public:
     std::optional<std::size_t> GetTupleIndexValue(const checker::Checker *checker) const;
     checker::Type *GetTypeOfTupleElement(checker::Checker *checker, checker::Type *baseType);
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;

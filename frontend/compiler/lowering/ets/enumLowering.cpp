@@ -801,8 +801,7 @@ bool EnumLoweringPhase::PerformForProgram(parser::Program *program)
                 return TransformEnumChildrenRecursively(ast);
             }
             return ast;
-        },
-        Name());
+        });
 
     return true;
 }

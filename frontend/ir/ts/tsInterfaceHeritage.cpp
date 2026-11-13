@@ -20,10 +20,10 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void TSInterfaceHeritage::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSInterfaceHeritage::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
-        expr_->SetTransformedNode(transformationName, transformedNode);
+        expr_->SetTransformedNode(transformedNode);
         expr_ = static_cast<TypeNode *>(transformedNode);
     }
 }

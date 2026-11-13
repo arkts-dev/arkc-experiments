@@ -77,8 +77,7 @@ bool OverloadMappingLowering::PerformForProgram(parser::Program *program)
                 return MethodMapping(ctx, node->AsCallExpression());
             }
             return node;
-        },
-        Name());
+        });
 
     return true;
 }

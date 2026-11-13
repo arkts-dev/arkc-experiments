@@ -29,15 +29,10 @@ namespace ark::es2panda::ir {
 
 AstNode::AstNode(AstNode const &other)
 {
-    auto otherHistoryNode = other.GetHistoryNode();
+    auto otherHistoryNode = other.AsMutable();
     range_ = otherHistoryNode->range_;
-#ifndef NDEBUG
-    type_ = otherHistoryNode->type_;
-    flags_ = otherHistoryNode->flags_;
-    astNodeFlags_ = otherHistoryNode->astNodeFlags_;
-#else
     bitFields_ = otherHistoryNode->bitFields_;
-#endif
+
     if (otherHistoryNode->variable_ != nullptr) {
         variable_ = otherHistoryNode->variable_;
     }
@@ -47,7 +42,7 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::IsExported() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return GetHistoryNode()->parent_->IsExported();
+        return AsMutable()->parent_->IsExported();
     }
 
     return (Modifiers() & ModifierFlags::EXPORT) != 0;
@@ -56,7 +51,7 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::IsDefaultExported() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return GetHistoryNode()->parent_->IsDefaultExported();
+        return AsMutable()->parent_->IsDefaultExported();
     }
 
     return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;
@@ -65,7 +60,7 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::IsExportedType() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return GetHistoryNode()->parent_->IsExportedType();
+        return AsMutable()->parent_->IsExportedType();
     }
 
     return (Modifiers() & ModifierFlags::EXPORT_TYPE) != 0;
@@ -74,13 +69,10 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::HasExportAlias() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return GetHistoryNode()->parent_->HasExportAlias();
+        return AsMutable()->parent_->HasExportAlias();
     }
-#ifndef NDEBUG
-    return (GetHistoryNode()->flags_ & ModifierFlags::EXPORT_WITH_ALIAS) != 0;
-#else
     return (Modifiers() & ModifierFlags::EXPORT_WITH_ALIAS) != 0;
-#endif
+
 }
 
 bool AstNode::IsScopeBearer() const noexcept
@@ -171,16 +163,16 @@ std::string AstNode::DumpDecl(public_lib::Context *context) const
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
 {
     if (OriginalNode() != originalNode) {
-        GetOrCreateHistoryNode()->originalNode_ = originalNode;
+        AsMutable()->originalNode_ = originalNode;
     }
 }
 
 AstNode *AstNode::OriginalNode() const noexcept
 {
-    return GetHistoryNode()->originalNode_;
+    return AsMutable()->originalNode_;
 }
 
-void AstNode::SetTransformedNode([[maybe_unused]] std::string_view const transformationName, AstNode *transformedNode)
+void AstNode::SetTransformedNode(AstNode *transformedNode)
 {
     if (transformedNode != nullptr) {
         transformedNode->SetOriginalNode(this);
@@ -233,24 +225,18 @@ bool AstNode::IsOverride() const noexcept
 void AstNode::AddModifier(ModifierFlags const flags) noexcept
 {
     if (!All(Modifiers(), flags)) {
-#ifndef NDEBUG
-        GetOrCreateHistoryNode()->flags_ |= flags;
-#else
-        FlagsField::Set(FlagsField::Decode(GetOrCreateHistoryNode()->bitFields_) | static_cast<uint64_t>(flags),
-                        &(GetOrCreateHistoryNode()->bitFields_));
-#endif
+        FlagsField::Set(FlagsField::Decode(AsMutable()->bitFields_) | static_cast<uint64_t>(flags),
+                        &(AsMutable()->bitFields_));
+
     }
 }
 
 void AstNode::ClearModifier(ModifierFlags const flags) noexcept
 {
     if (Any(Modifiers(), flags)) {
-#ifndef NDEBUG
-        GetOrCreateHistoryNode()->flags_ &= ~flags;
-#else
-        FlagsField::Set(FlagsField::Decode(GetOrCreateHistoryNode()->bitFields_) & ~static_cast<uint64_t>(flags),
-                        &(GetOrCreateHistoryNode()->bitFields_));
-#endif
+        FlagsField::Set(FlagsField::Decode(AsMutable()->bitFields_) & ~static_cast<uint64_t>(flags),
+                        &(AsMutable()->bitFields_));
+
     }
 }
 

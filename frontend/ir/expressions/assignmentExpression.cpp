@@ -86,15 +86,15 @@ bool AssignmentExpression::ConvertibleToAssignmentPattern(bool mustBePattern)
     return ConvertibleToAssignmentPatternRight();
 }
 
-void AssignmentExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void AssignmentExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(left_); left_ != transformedNode) {
-        left_->SetTransformedNode(transformationName, transformedNode);
+        left_->SetTransformedNode(transformedNode);
         left_ = transformedNode->AsExpression();
     }
 
     if (auto *transformedNode = cb(right_); right_ != transformedNode) {
-        right_->SetTransformedNode(transformationName, transformedNode);
+        right_->SetTransformedNode(transformedNode);
         right_ = transformedNode->AsExpression();
     }
 }

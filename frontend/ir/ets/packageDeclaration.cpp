@@ -20,10 +20,10 @@
 #include "packageDeclaration.h"
 
 namespace ark::es2panda::ir {
-void PackageDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void PackageDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(name_); name_ != transformedNode) {
-        name_->SetTransformedNode(transformationName, transformedNode);
+        name_->SetTransformedNode(transformedNode);
         name_ = transformedNode->AsExpression();
     }
 }

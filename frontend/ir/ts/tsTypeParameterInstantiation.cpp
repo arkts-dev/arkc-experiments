@@ -42,11 +42,11 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
     return clone;
 }
 
-void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : VectorIterationGuard(params_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
         }
     }

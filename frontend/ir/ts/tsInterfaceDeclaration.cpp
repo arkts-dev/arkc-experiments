@@ -33,57 +33,57 @@ namespace ark::es2panda::ir {
 
 void TSInterfaceDeclaration::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->internalName_ = internalName;
+    this->AsMutable<TSInterfaceDeclaration>()->internalName_ = internalName;
 }
 
 void TSInterfaceDeclaration::SetAnonClass(ClassDeclaration *anonClass)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->anonClass_ = anonClass;
+    this->AsMutable<TSInterfaceDeclaration>()->anonClass_ = anonClass;
 }
 
 void TSInterfaceDeclaration::SetId(Identifier *id)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     newNode->id_ = id;
     id->SetParent(newNode);
 }
 
 void TSInterfaceDeclaration::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     newNode->typeParams_ = typeParams;
     typeParams->SetParent(newNode);
 }
 
 void TSInterfaceDeclaration::SetBody(TSInterfaceBody *body)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     newNode->body_ = body;
     body->SetParent(newNode);
 }
 
 void TSInterfaceDeclaration::EmplaceExtends(TSInterfaceHeritage *extends)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     newNode->extends_.emplace_back(extends);
 }
 
 void TSInterfaceDeclaration::ClearExtends()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     newNode->extends_.clear();
 }
 
 void TSInterfaceDeclaration::SetValueExtends(TSInterfaceHeritage *extends, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     auto &arenaVector = newNode->extends_;
     arenaVector[index] = extends;
 }
 
 void TSInterfaceDeclaration::SetExtends(ArenaVector<TSInterfaceHeritage *> &&extendsList)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     auto &extends = newNode->extends_;
     extends = std::move(extendsList);
 
@@ -94,30 +94,30 @@ void TSInterfaceDeclaration::SetExtends(ArenaVector<TSInterfaceHeritage *> &&ext
 
 [[nodiscard]] const ArenaVector<TSInterfaceHeritage *> &TSInterfaceDeclaration::Extends()
 {
-    auto newNode = this->GetHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     return newNode->extends_;
 }
 
 [[nodiscard]] ArenaVector<TSInterfaceHeritage *> &TSInterfaceDeclaration::ExtendsForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>();
+    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     return newNode->extends_;
 }
 
-void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 
     auto const id = Id();
     if (auto *transformedNode = cb(id); id != transformedNode) {
-        id->SetTransformedNode(transformationName, transformedNode);
+        id->SetTransformedNode(transformedNode);
         SetId(transformedNode->AsIdentifier());
     }
 
     auto const typeParams = TypeParams();
     if (typeParams != nullptr) {
         if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
-            typeParams->SetTransformedNode(transformationName, transformedNode);
+            typeParams->SetTransformedNode(transformedNode);
             SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
@@ -125,14 +125,14 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
     auto const &extends = Extends();
     for (size_t ix = 0; ix < extends.size(); ix++) {
         if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode) {
-            extends[ix]->SetTransformedNode(transformationName, transformedNode);
+            extends[ix]->SetTransformedNode(transformedNode);
             SetValueExtends(transformedNode->AsTSInterfaceHeritage(), ix);
         }
     }
 
     auto const &body = Body();
     if (auto *transformedNode = cb(body); body != transformedNode) {
-        body->SetTransformedNode(transformationName, transformedNode);
+        body->SetTransformedNode(transformedNode);
         SetBody(transformedNode->AsTSInterfaceBody());
     }
 }
@@ -141,10 +141,10 @@ void TSInterfaceDeclaration::Iterate(const NodeTraverser &cb) const
 {
     IterateAnnotations(cb);
 
-    auto const id = GetHistoryNode()->AsTSInterfaceDeclaration()->id_;
+    auto const id = AsMutable()->AsTSInterfaceDeclaration()->id_;
     cb(id);
 
-    auto const typeParams = GetHistoryNode()->AsTSInterfaceDeclaration()->typeParams_;
+    auto const typeParams = AsMutable()->AsTSInterfaceDeclaration()->typeParams_;
     if (typeParams != nullptr) {
         cb(typeParams);
     }
@@ -153,7 +153,7 @@ void TSInterfaceDeclaration::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    auto const body = GetHistoryNode()->AsTSInterfaceDeclaration()->body_;
+    auto const body = AsMutable()->AsTSInterfaceDeclaration()->body_;
     cb(body);
 }
 

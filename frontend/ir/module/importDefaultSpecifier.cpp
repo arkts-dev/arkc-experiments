@@ -21,10 +21,10 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void ImportDefaultSpecifier::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ImportDefaultSpecifier::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(local_); local_ != transformedNode) {
-        local_->SetTransformedNode(transformationName, transformedNode);
+        local_->SetTransformedNode(transformedNode);
         local_ = transformedNode->AsIdentifier();
     }
 }

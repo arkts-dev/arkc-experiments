@@ -19,8 +19,7 @@
 #include "superExpression.h"
 
 namespace ark::es2panda::ir {
-void SuperExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                        [[maybe_unused]] std::string_view const transformationName)
+void SuperExpression::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

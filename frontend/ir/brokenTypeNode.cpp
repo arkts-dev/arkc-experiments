@@ -21,8 +21,7 @@
 
 namespace ark::es2panda::ir {
 
-void BrokenTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                       [[maybe_unused]] std::string_view transformationName)
+void BrokenTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

@@ -19,16 +19,16 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void TSModuleDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSModuleDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(name_); name_ != transformedNode) {
-        name_->SetTransformedNode(transformationName, transformedNode);
+        name_->SetTransformedNode(transformedNode);
         name_ = transformedNode->AsExpression();
     }
 
     if (body_ != nullptr) {
         if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-            body_->SetTransformedNode(transformationName, transformedNode);
+            body_->SetTransformedNode(transformedNode);
             body_ = transformedNode->AsStatement();
         }
     }

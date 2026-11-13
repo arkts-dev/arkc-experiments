@@ -25,7 +25,7 @@ namespace ark::es2panda::ir {
 
 void ReExportDeclaration::SetResolvedImportDeclarations(ResolvedImportDeclaration *etsImportDeclarations)
 {
-    this->GetOrCreateHistoryNodeAs<ReExportDeclaration>()->etsImportDeclarations_ = etsImportDeclarations;
+    this->AsMutable<ReExportDeclaration>()->etsImportDeclarations_ = etsImportDeclarations;
 }
 
 ReExportDeclaration::ReExportDeclaration(ResolvedImportDeclaration *etsImportDeclarations,
@@ -41,12 +41,12 @@ ReExportDeclaration::ReExportDeclaration(ResolvedImportDeclaration *etsImportDec
     }
 }
 
-void ReExportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ReExportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     auto const etsImportDecl = GetResolvedImportDeclarations();
     if (etsImportDecl != nullptr) {
         if (auto *transformedNode = cb(etsImportDecl); etsImportDecl != transformedNode) {
-            etsImportDecl->SetTransformedNode(transformationName, transformedNode);
+            etsImportDecl->SetTransformedNode(transformedNode);
             SetResolvedImportDeclarations(transformedNode->AsResolvedImportDeclaration());
         }
     }

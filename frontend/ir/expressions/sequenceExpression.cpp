@@ -40,11 +40,11 @@ SequenceExpression *SequenceExpression::Clone(ArenaAllocator *const allocator, A
     return clone;
 }
 
-void SequenceExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void SequenceExpression::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : VectorIterationGuard(sequence_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsExpression();
         }
     }

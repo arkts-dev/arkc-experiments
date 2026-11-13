@@ -68,12 +68,12 @@ public:
 
     [[nodiscard]] const util::StringView &Name() const noexcept
     {
-        return GetHistoryNodeAs<Identifier>()->name_;
+        return AsMutable<Identifier>()->name_;
     }
 
     [[nodiscard]] util::StringView &Name() noexcept
     {
-        return GetHistoryNodeAs<Identifier>()->name_;
+        return AsMutable<Identifier>()->name_;
     }
 
     void SetName(const util::StringView &newName) noexcept;
@@ -181,7 +181,7 @@ public:
     [[nodiscard]] Identifier *Clone(ArenaAllocator *allocator, AstNode *parent) override;
     [[nodiscard]] Identifier *CloneReference(ArenaAllocator *allocator, AstNode *parent);
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -195,21 +195,21 @@ public:
 
     IdentifierFlags IdFlags() const
     {
-        return GetHistoryNodeAs<Identifier>()->flags_;
+        return AsMutable<Identifier>()->flags_;
     }
 
 private:
     void AddIdFlags(IdentifierFlags const flags) noexcept
     {
         if (!All(IdFlags(), flags)) {
-            GetOrCreateHistoryNodeAs<Identifier>()->flags_ |= flags;
+            AsMutable<Identifier>()->flags_ |= flags;
         }
     }
 
     void ClearIdFlags(IdentifierFlags const flags) noexcept
     {
         if (Any(IdFlags(), flags)) {
-            GetOrCreateHistoryNodeAs<Identifier>()->flags_ &= ~flags;
+            AsMutable<Identifier>()->flags_ &= ~flags;
         }
     }
 

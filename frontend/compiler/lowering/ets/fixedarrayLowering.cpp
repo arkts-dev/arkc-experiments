@@ -115,8 +115,7 @@ bool FixedArrayLowering::PerformForProgram(parser::Program *program)
             }
 
             return ModifyArguments(ctx, node);
-        },
-        Name());
+        });
 
     return true;
 }

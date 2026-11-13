@@ -125,8 +125,7 @@ bool ConditionalSimplifyLowering::PerformForProgram(parser::Program *program)
                 return node;
             }
             return SimplifyConditional(checker, node->AsConditionalExpression());
-        },
-        Name());
+        });
 
     return true;
 }

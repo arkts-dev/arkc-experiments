@@ -100,8 +100,7 @@ bool LateInitializationConvert::PerformForProgram(parser::Program *program)
                 }
             }
             return node;
-        },
-        Name());
+        });
 
     program->Ast()->TransformChildrenRecursively(
         [ctx = Context()](ir::AstNode *node) -> AstNodePtr {
@@ -109,8 +108,7 @@ bool LateInitializationConvert::PerformForProgram(parser::Program *program)
                 return TransformerClassProperty(ctx, node->AsClassProperty());
             }
             return node;
-        },
-        Name());
+        });
     return true;
 }
 }  // namespace ark::es2panda::compiler

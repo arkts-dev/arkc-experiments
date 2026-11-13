@@ -38,15 +38,15 @@ BlockStatement::BlockStatement(ArenaAllocator *allocator, ArenaVector<Statement 
     }
 }
 
-void BlockStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void BlockStatement::TransformChildren(const NodeTransformer &cb)
 {
     // This will survive pushing element to the back of statements_ in the process
     auto const &constStatements = Statements();
     for (size_t index = 0; index < constStatements.size(); index++) {
         auto statement = constStatements[index];
         if (auto *transformedNode = cb(statement); statement != transformedNode) {
-            statement->SetTransformedNode(transformationName, transformedNode);
-            auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+            statement->SetTransformedNode(transformedNode);
+            auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
             statements[index] = transformedNode->AsStatement();
         }
     }

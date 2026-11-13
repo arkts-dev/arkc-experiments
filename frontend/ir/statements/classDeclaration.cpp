@@ -23,21 +23,21 @@ namespace ark::es2panda::ir {
 
 void ClassDeclaration::SetDefinition(ClassDefinition *def)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDeclaration>()->def_ = def;
+    this->AsMutable<ClassDeclaration>()->def_ = def;
 }
 
-void ClassDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ClassDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     auto const def = Definition();
     if (auto *transformedNode = cb(def); def != transformedNode) {
-        def->SetTransformedNode(transformationName, transformedNode);
+        def->SetTransformedNode(transformedNode);
         SetDefinition(transformedNode->AsClassDefinition());
     }
 }
 
 void ClassDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    auto def = GetHistoryNodeAs<ClassDeclaration>()->def_;
+    auto def = AsMutable<ClassDeclaration>()->def_;
     cb(def);
 }
 

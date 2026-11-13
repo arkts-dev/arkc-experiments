@@ -36,25 +36,25 @@ void FunctionSignature::Iterate(const NodeTraverser &cb) const
     }
 }
 
-void FunctionSignature::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void FunctionSignature::TransformChildren(const NodeTransformer &cb)
 {
     if (typeParams_ != nullptr) {
         if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformationName, transformedNode);
+            typeParams_->SetTransformedNode(transformedNode);
             typeParams_ = transformedNode->AsTSTypeParameterDeclaration();
         }
     }
 
     for (auto *&it : VectorIterationGuard(params_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsExpression();
         }
     }
 
     if (returnTypeAnnotation_ != nullptr) {
         if (auto *transformedNode = cb(returnTypeAnnotation_); returnTypeAnnotation_ != transformedNode) {
-            returnTypeAnnotation_->SetTransformedNode(transformationName, transformedNode);
+            returnTypeAnnotation_->SetTransformedNode(transformedNode);
             returnTypeAnnotation_ = static_cast<TypeNode *>(transformedNode);
         }
     }

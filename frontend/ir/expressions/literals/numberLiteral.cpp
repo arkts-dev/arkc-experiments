@@ -29,8 +29,7 @@ inline constexpr int SIX = 6;
 inline constexpr int TWENTY_ONE = 21;
 inline constexpr size_t TEN = 10;
 
-void NumberLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                      [[maybe_unused]] std::string_view const transformationName)
+void NumberLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
 }
 

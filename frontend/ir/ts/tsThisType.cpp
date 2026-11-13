@@ -21,10 +21,9 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::ir {
-void TSThisType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                   [[maybe_unused]] std::string_view const transformationName)
+void TSThisType::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void TSThisType::Iterate(const NodeTraverser &cb) const

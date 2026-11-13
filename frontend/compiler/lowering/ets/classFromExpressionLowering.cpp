@@ -71,8 +71,7 @@ bool ClassFromExpressionLowering::PerformForProgram(parser::Program *const progr
                 return LowerToSyntheticFromNode(ctx, ast->AsCallExpression());
             }
             return ast;
-        },
-        Name());
+        });
     return true;
 }
 }  // namespace ark::es2panda::compiler

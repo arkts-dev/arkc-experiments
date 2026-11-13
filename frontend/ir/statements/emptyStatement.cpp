@@ -20,8 +20,7 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void EmptyStatement::TransformChildren([[maybe_unused]] const NodeTransformer &c,
-                                       [[maybe_unused]] std::string_view const transformationName)
+void EmptyStatement::TransformChildren([[maybe_unused]] const NodeTransformer &c)
 {
 }
 

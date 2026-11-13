@@ -21,11 +21,10 @@
 #include "nonNullishTypeNode.h"
 
 namespace ark::es2panda::ir {
-void NonNullishTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                           [[maybe_unused]] std::string_view const transformationName)
+void NonNullishTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(typeNode_); typeNode_ != transformedNode) {
-        typeNode_->SetTransformedNode(transformationName, transformedNode);
+        typeNode_->SetTransformedNode(transformedNode);
         typeNode_ = static_cast<TypeNode *>(transformedNode);
     }
 }

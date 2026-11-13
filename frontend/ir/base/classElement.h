@@ -45,31 +45,31 @@ public:
 
     [[nodiscard]] Expression *Key() noexcept
     {
-        return GetHistoryNodeAs<ClassElement>()->key_;
+        return AsMutable<ClassElement>()->key_;
     }
 
     [[nodiscard]] const Expression *Key() const noexcept
     {
-        return GetHistoryNodeAs<ClassElement>()->key_;
+        return AsMutable<ClassElement>()->key_;
     }
 
     void SetKey(Expression *key);
 
     [[nodiscard]] Expression *Value() noexcept
     {
-        return GetHistoryNodeAs<ClassElement>()->value_;
+        return AsMutable<ClassElement>()->value_;
     }
 
     void SetValue(Expression *value) noexcept;
 
     [[nodiscard]] const Expression *Value() const noexcept
     {
-        return GetHistoryNodeAs<ClassElement>()->value_;
+        return AsMutable<ClassElement>()->value_;
     }
 
     [[nodiscard]] const TSEnumMember *OriginEnumMember() const noexcept
     {
-        return GetHistoryNodeAs<ClassElement>()->enumMember_;
+        return AsMutable<ClassElement>()->enumMember_;
     }
 
     void SetOrigEnumMember(ir::TSEnumMember *enumMember);
@@ -78,13 +78,12 @@ public:
 
     [[nodiscard]] bool IsComputed() const noexcept
     {
-        return GetHistoryNodeAs<ClassElement>()->isComputed_;
+        return AsMutable<ClassElement>()->isComputed_;
     }
 
     [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind(bool isStatic) const = 0;
 
 protected:
-    friend class SizeOfNodeTest;
 
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

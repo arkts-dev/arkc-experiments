@@ -24,17 +24,16 @@
 #include "checker/ets/typeRelationContext.h"
 
 namespace ark::es2panda::ir {
-void NewMultiDimArrayInstanceExpression::TransformChildren(const NodeTransformer &cb,
-                                                           std::string_view const transformationName)
+void NewMultiDimArrayInstanceExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
-        typeReference_->SetTransformedNode(transformationName, transformedNode);
+        typeReference_->SetTransformedNode(transformedNode);
         typeReference_ = static_cast<TypeNode *>(transformedNode);
     }
 
     for (auto *&dim : dimensions_) {
         if (auto *transformedNode = cb(dim); dim != transformedNode) {
-            dim->SetTransformedNode(transformationName, transformedNode);
+            dim->SetTransformedNode(transformedNode);
             dim = transformedNode->AsExpression();
         }
     }

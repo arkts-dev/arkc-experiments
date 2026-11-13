@@ -24,7 +24,7 @@ namespace ark::es2panda::ir {
 
 void ImportDeclaration::SetSource(StringLiteral *source)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ImportDeclaration>();
+    auto newNode = this->AsMutable<ImportDeclaration>();
     newNode->source_ = source;
 
     if (source != nullptr) {
@@ -32,18 +32,18 @@ void ImportDeclaration::SetSource(StringLiteral *source)
     }
 }
 
-void ImportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ImportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     auto const source = Source();
     if (auto *transformedNode = cb(source); source != transformedNode) {
-        source->SetTransformedNode(transformationName, transformedNode);
+        source->SetTransformedNode(transformedNode);
         SetSource(transformedNode->AsStringLiteral());
     }
 
     auto const &specifiers = Specifiers();
     for (size_t index = 0; index < specifiers.size(); ++index) {
         if (auto *transformedNode = cb(specifiers[index]); specifiers[index] != transformedNode) {
-            specifiers[index]->SetTransformedNode(transformationName, transformedNode);
+            specifiers[index]->SetTransformedNode(transformedNode);
             SetValueSpecifiers(transformedNode, index);
         }
     }
@@ -54,7 +54,7 @@ void ImportDeclaration::Iterate(const NodeTraverser &cb) const
     for (auto *it : VectorIterationGuard(Specifiers())) {
         cb(it);
     }
-    auto source = GetHistoryNodeAs<ImportDeclaration>()->source_;
+    auto source = AsMutable<ImportDeclaration>()->source_;
     cb(source);
 }
 
@@ -95,19 +95,19 @@ void ImportDeclaration::Dump(ir::SrcDumper *dumper) const
 
 void ImportDeclaration::EmplaceSpecifiers(AstNode *source)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ImportDeclaration>();
+    auto newNode = this->AsMutable<ImportDeclaration>();
     newNode->specifiers_.emplace_back(source);
 }
 
 void ImportDeclaration::ClearSpecifiers()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ImportDeclaration>();
+    auto newNode = this->AsMutable<ImportDeclaration>();
     newNode->specifiers_.clear();
 }
 
 void ImportDeclaration::SetValueSpecifiers(AstNode *source, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ImportDeclaration>();
+    auto newNode = this->AsMutable<ImportDeclaration>();
     auto &arenaVector = newNode->specifiers_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = source;
@@ -115,7 +115,7 @@ void ImportDeclaration::SetValueSpecifiers(AstNode *source, size_t index)
 
 [[nodiscard]] ArenaVector<AstNode *> &ImportDeclaration::SpecifiersForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ImportDeclaration>();
+    auto newNode = this->AsMutable<ImportDeclaration>();
     return newNode->specifiers_;
 }
 

@@ -29,19 +29,19 @@ public:
 
     ir::TypeReferencePart *Part()
     {
-        return GetHistoryNodeAs<TypeReference>()->part_;
+        return AsMutable<TypeReference>()->part_;
     }
 
     ir::TypeReferencePart *Part() const
     {
-        return GetHistoryNodeAs<TypeReference>()->part_;
+        return AsMutable<TypeReference>()->part_;
     }
 
     void SetPart(TypeReferencePart *part);
 
     ir::Identifier *BaseName() const;
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -56,7 +56,6 @@ public:
     [[nodiscard]] TypeReference *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    friend class SizeOfNodeTest;
 
     ir::TypeReferencePart *part_;
 };

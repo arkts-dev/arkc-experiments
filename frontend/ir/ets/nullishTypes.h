@@ -24,7 +24,7 @@ class NullType final : public TypeNode {
 public:
     explicit NullType(ArenaAllocator *const allocator) : TypeNode(AstNodeType::NULL_TYPE, allocator) {}
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -41,7 +41,7 @@ class UndefinedType final : public TypeNode {
 public:
     explicit UndefinedType(ArenaAllocator *const allocator) : TypeNode(AstNodeType::UNDEFINED_TYPE, allocator) {}
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;

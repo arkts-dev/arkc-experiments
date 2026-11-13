@@ -28,15 +28,15 @@ public:
 
     ClassDefinition *Definition()
     {
-        return GetHistoryNodeAs<ClassDeclaration>()->def_;
+        return AsMutable<ClassDeclaration>()->def_;
     }
 
     const ClassDefinition *Definition() const
     {
-        return GetHistoryNodeAs<ClassDeclaration>()->def_;
+        return AsMutable<ClassDeclaration>()->def_;
     }
 
-    void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
+    void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -57,7 +57,6 @@ protected:
     }
 
 private:
-    friend class SizeOfNodeTest;
     ClassDefinition *def_;
 };
 }  // namespace ark::es2panda::ir

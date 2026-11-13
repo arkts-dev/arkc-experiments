@@ -23,18 +23,18 @@
 #include "ir/expressions/functionExpression.h"
 
 namespace ark::es2panda::ir {
-void ClassStaticBlock::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void ClassStaticBlock::TransformChildren(const NodeTransformer &cb)
 {
     auto const value = Value();
     if (auto *transformedNode = cb(value); value != transformedNode) {
-        value->SetTransformedNode(transformationName, transformedNode);
+        value->SetTransformedNode(transformedNode);
         SetValue(transformedNode->AsExpression());
     }
 }
 
 void ClassStaticBlock::Iterate(const NodeTraverser &cb) const
 {
-    auto const value = reinterpret_cast<ClassStaticBlock *>(GetHistoryNode())->value_;
+    auto const value = reinterpret_cast<ClassStaticBlock *>(AsMutable())->value_;
     cb(value);
 }
 

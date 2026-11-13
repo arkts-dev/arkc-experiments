@@ -31,10 +31,9 @@ OpaqueTypeNode::OpaqueTypeNode(checker::Type *const type, ArenaAllocator *const 
     SetTsType(!type->IsWildcardType() ? type : type->AsWildcardType()->GetUnderlying()->GetConstraintType());
 }
 
-void OpaqueTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
-                                       [[maybe_unused]] std::string_view transformationName)
+void OpaqueTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
-    TransformAnnotations(cb, transformationName);
+    TransformAnnotations(cb);
 }
 
 void OpaqueTypeNode::Iterate([[maybe_unused]] const NodeTraverser &cb) const

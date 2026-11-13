@@ -319,7 +319,6 @@ void Checker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Ex
 void Checker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *const typeAliasNode,
                                                     const ir::TSTypeParameterInstantiation *const exactTypeParams)
 {
-    static std::string_view const TRANSFORMATION_NAME = __func__;
 
     RecursionPreserver<ir::TSTypeAliasDeclaration> recursionPreserver(root_.elementStack_, typeAliasNode);
 
@@ -373,8 +372,7 @@ void Checker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *
             }
 
             return typeParamType->Clone(Allocator(), nullptr);
-        },
-        TRANSFORMATION_NAME);
+        });
 
     if (checkTypealias) {
         clonedNode->Check(this);

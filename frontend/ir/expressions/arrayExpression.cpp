@@ -106,18 +106,18 @@ bool ArrayExpression::ConvertibleToArrayPattern()
     return convResult;
 }
 
-void ArrayExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
+void ArrayExpression::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : VectorIterationGuard(elements_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsExpression();
         }
     }
 
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            typeAnnotation->SetTransformedNode(transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }

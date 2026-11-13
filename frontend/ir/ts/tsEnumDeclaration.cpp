@@ -28,31 +28,31 @@ namespace ark::es2panda::ir {
 
 void TSEnumDeclaration::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->internalName_ = internalName;
+    this->AsMutable<TSEnumDeclaration>()->internalName_ = internalName;
 }
 
 void TSEnumDeclaration::SetBoxedClass(ClassDefinition *boxedClass)
 {
-    this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->boxedClass_ = boxedClass;
+    this->AsMutable<TSEnumDeclaration>()->boxedClass_ = boxedClass;
 }
 
 void TSEnumDeclaration::SetKey(Identifier *key)
 {
-    this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->key_ = key;
+    this->AsMutable<TSEnumDeclaration>()->key_ = key;
 }
 
-void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     auto const key = Key();
     if (auto *transformedNode = cb(key); key != transformedNode) {
-        key->SetTransformedNode(transformationName, transformedNode);
+        key->SetTransformedNode(transformedNode);
         SetKey(transformedNode->AsIdentifier());
     }
 
     auto const &members = Members();
     for (size_t ix = 0; ix < members.size(); ix++) {
         if (auto *transformedNode = cb(members[ix]); members[ix] != transformedNode) {
-            members[ix]->SetTransformedNode(transformationName, transformedNode);
+            members[ix]->SetTransformedNode(transformedNode);
             SetValueMembers(transformedNode, ix);
         }
     }
@@ -60,7 +60,7 @@ void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string
 
 void TSEnumDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    auto const key = GetHistoryNode()->AsTSEnumDeclaration()->key_;
+    auto const key = AsMutable()->AsTSEnumDeclaration()->key_;
     cb(key);
 
     for (auto *it : VectorIterationGuard(Members())) {
@@ -138,19 +138,19 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
 
 void TSEnumDeclaration::EmplaceMembers(AstNode *source)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>();
+    auto newNode = this->AsMutable<TSEnumDeclaration>();
     newNode->members_.emplace_back(source);
 }
 
 void TSEnumDeclaration::ClearMembers()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>();
+    auto newNode = this->AsMutable<TSEnumDeclaration>();
     newNode->members_.clear();
 }
 
 void TSEnumDeclaration::SetValueMembers(AstNode *source, size_t index)
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>();
+    auto newNode = this->AsMutable<TSEnumDeclaration>();
     auto &arenaVector = newNode->members_;
     ES2PANDA_ASSERT(arenaVector.size() > index);
     arenaVector[index] = source;
@@ -158,7 +158,7 @@ void TSEnumDeclaration::SetValueMembers(AstNode *source, size_t index)
 
 [[nodiscard]] ArenaVector<AstNode *> &TSEnumDeclaration::MembersForUpdate()
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>();
+    auto newNode = this->AsMutable<TSEnumDeclaration>();
     return newNode->members_;
 }
 

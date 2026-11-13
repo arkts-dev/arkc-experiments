@@ -20,11 +20,11 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
-void TSModuleBlock::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
+void TSModuleBlock::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&it : VectorIterationGuard(statements_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
+            it->SetTransformedNode(transformedNode);
             it = transformedNode->AsStatement();
         }
     }
