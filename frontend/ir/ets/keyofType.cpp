@@ -19,8 +19,6 @@
 #include "ir/typeNode.h"
 #include "keyofType.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 void KeyofType::TransformChildren(const NodeTransformer &cb)
 {
@@ -45,34 +43,6 @@ void KeyofType::Dump(ir::SrcDumper *dumper) const
     DumpAnnotations(dumper);
     dumper->Add("keyof ");
     type_->Dump(dumper);
-}
-
-checker::Type *KeyofType::GetType(checker::Checker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-
-    auto *typeReference = type_->GetType(checker);
-    ES2PANDA_ASSERT(typeReference);
-
-    if (typeReference->IsPrimitiveType()) {
-        typeReference = checker->MaybeBoxType(typeReference);
-    }
-
-    if (!typeReference->IsObjectType()) {
-        checker->LogError(diagnostic::KEYOF_REFERENCE_TYPE, {}, Start());
-        SetTsType(checker->GlobalTypeError());
-        return checker->GlobalTypeError();
-    }
-
-    checker::TypeStackElement tse(checker, AsMutable(), {{diagnostic::CYCLIC_TYPE_OF, {}}}, Start());
-    if (tse.HasTypeError()) {
-        return checker->GlobalTypeError();
-    }
-
-    SetTsType(checker->CreateUnionFromKeyofType(typeReference->AsObjectType()));
-    return TsType();
 }
 
 KeyofType *KeyofType::Clone(ArenaAllocator *const allocator, AstNode *const parent)

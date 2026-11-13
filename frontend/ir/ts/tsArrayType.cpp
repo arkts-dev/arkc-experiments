@@ -19,8 +19,6 @@
 #include "ir/typeNode.h"
 #include "tsArrayType.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 void TSArrayType::TransformChildren(const NodeTransformer &cb)
 {
@@ -57,16 +55,6 @@ void TSArrayType::Dump(ir::SrcDumper *dumper) const
         dumper->Add(")");
     }
     dumper->Add("[]");
-}
-
-checker::Type *TSArrayType::GetType(checker::Checker *checker)
-{
-    checker::Type *type = checker->CreateArrayType(elementType_->GetType(checker), false);
-    if (IsReadonlyType()) {
-        type = checker->GetReadonlyType(type);
-    }
-    SetTsType(type);
-    return type;
 }
 
 TSArrayType *TSArrayType::Clone(ArenaAllocator *const allocator, AstNode *const parent)

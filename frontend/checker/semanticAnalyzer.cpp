@@ -1,3 +1,4 @@
+#include "checker/typeResolver.h"
 #include <type_traits>
 #include "ir/module/importDeclaration.h"
 #include "ir/statements/blockStatement.h"
@@ -251,11 +252,11 @@ static void CheckExportForTypeParams(Checker *checker, ir::TSTypeParameterDeclar
     for (auto *typeParam : typeParams->Params()) {
         auto *constraintType = typeParam->Constraint();
         if (constraintType != nullptr) {
-            CheckExport(checker, constraintType->GetType(checker));
+            CheckExport(checker, checker::TypeResolver(checker).Resolve(constraintType));
         }
         auto *defaultType = typeParam->DefaultType();
         if (defaultType != nullptr) {
-            CheckExport(checker, defaultType->GetType(checker));
+            CheckExport(checker, checker::TypeResolver(checker).Resolve(defaultType));
         }
     }
 }
@@ -290,7 +291,8 @@ checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st)
         ir::Identifier *paramIdent = st->Param()->AsIdentifier();
         if (!paramIdent->IsErrorPlaceHolder()) {
             if (paramIdent->TypeAnnotation() != nullptr) {
-                checker::Type *catchParamAnnotationType = paramIdent->TypeAnnotation()->GetType(checker);
+                checker::Type *catchParamAnnotationType =
+                    checker::TypeResolver(checker).Resolve(paramIdent->TypeAnnotation());
                 exceptionType = checker->CheckExceptionOrErrorType(catchParamAnnotationType, st->Param()->Start());
             } else {
                 exceptionType = checker->GlobalBuiltinErrorType();
@@ -1331,7 +1333,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NewMultiDimArrayInstanceExpression *e
     }
     Checker *checker = GetChecker();
 
-    auto *elementType = expr->TypeReference()->GetType(checker);
+    auto *elementType = checker::TypeResolver(checker).Resolve(expr->TypeReference());
     CheckArrayElementType(checker, expr->AsNewMultiDimArrayInstanceExpression(), elementType);
 
     auto *fixedArrayType = elementType;
@@ -1378,7 +1380,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ParameterExpression *expr)
 checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PrimitiveType *node)
 {
     Checker *checker = GetChecker();
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 
 checker::Type *SemanticAnalyzer::Check(ir::StructDeclaration *node)
@@ -1393,13 +1395,13 @@ checker::Type *SemanticAnalyzer::Check(ir::TypeReference *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 
 checker::Type *SemanticAnalyzer::Check(ir::TypeReferencePart *node)
 {
     Checker *checker = GetChecker();
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 
 checker::Type *SemanticAnalyzer::Check(ir::NonNullishTypeNode *node)
@@ -1429,13 +1431,13 @@ checker::Type *SemanticAnalyzer::Check(ir::StringLiteralType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 
 checker::Type *SemanticAnalyzer::Check(ir::KeyofType *node)
 {
     Checker *checker = GetChecker();
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 
 // compile methods for EXPRESSIONS in alphabetical order
@@ -4622,7 +4624,7 @@ static bool CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptF
          * we keep return type of the AsyncImpl methods as Object, so here we only check
          * AsyncFunc itself.
          */
-        const auto retType = containingFunc->ReturnTypeAnnotation()->GetType(checker);
+        const auto retType = checker::TypeResolver(checker).Resolve(containingFunc->ReturnTypeAnnotation());
         if (containingFunc->IsAsyncFunc()) {
             if (!retType->IsObjectType() || !checker->IsPromiseType(retType->AsObjectType())) {
                 checker->LogError(diagnostic::ASYNC_FUNCTION_RETURN_TYPE, {},
@@ -5038,7 +5040,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSArrayType *node)
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     checker->Analyzer().CheckNode(node->elementType_);
-    node->SetTsType(node->GetType(checker));
+    node->SetTsType(checker::TypeResolver(checker).Resolve(node));
 
     const auto *arrayType = node->TsType()->AsArrayType();
     checker->CreateBuiltinArraySignature(arrayType, arrayType->Rank());
@@ -5172,7 +5174,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr)
     }
 
     checker->CheckAnnotations(expr->TypeAnnotation());
-    auto *const targetType = expr->TypeAnnotation()->AsTypeNode()->GetType(checker);
+    auto *const targetType = checker::TypeResolver(checker).Resolve(expr->TypeAnnotation()->AsTypeNode());
     FORWARD_TYPE_ERROR(checker, targetType, expr);
 
     auto *castExpr = expr->Expr();
@@ -5287,7 +5289,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSNonNullExpression *expr)
 checker::Type *SemanticAnalyzer::Check(ir::TSThisType *node)
 {
     Checker *checker = GetChecker();
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 
 static varbinder::Variable *FindInReExports(checker::Checker *checker, ObjectType *baseType, util::StringView &searchName)
@@ -5531,14 +5533,14 @@ checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UnionType *node)
     for (auto *type : node->Types()) {
         checker->Analyzer().CheckNode(type);
     }
-    return node->GetType(checker);
+    return checker::TypeResolver(checker).Resolve(node);
 }
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
 checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Tuple *node)
 {
-    return node->GetType(GetChecker());
+    return checker::TypeResolver(GetChecker()).Resolve(node);
 }
 }  // namespace ark::es2panda::checker
 

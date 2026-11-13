@@ -18,8 +18,6 @@
 #include "ir/srcDump.h"
 #include "stringLiteralType.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 void StringLiteralType::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
@@ -41,12 +39,6 @@ void StringLiteralType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("\"" + value_.Mutf8() + "\"");
-}
-
-checker::Type *StringLiteralType::GetType([[maybe_unused]] checker::Checker *checker)
-{
-    SetTsType(checker->CreateStringLiteralType(value_));
-    return TsType();
 }
 
 StringLiteralType *StringLiteralType::Clone(ArenaAllocator *allocator, AstNode *parent)

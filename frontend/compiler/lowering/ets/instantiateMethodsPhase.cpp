@@ -19,6 +19,7 @@
   may fail when comparing methods with modified signatures to original ones.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/typeNode.h"
 #include "ir/astNode.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
@@ -58,7 +59,7 @@ void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unor
             return;
         }
 
-        auto typeNodeType = child->AsExpression()->AsTypeNode()->GetType(checker);
+        auto typeNodeType = checker::TypeResolver(checker).Resolve(child->AsExpression()->AsTypeNode());
         ES2PANDA_ASSERT(typeNodeType != nullptr);
         if (typeNodeType == nullptr) {
             return;

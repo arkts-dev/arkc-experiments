@@ -508,6 +508,7 @@ set(ES2PANDA_LIB_SRC
   public/public.cpp
   checker/declarationTypeContext.cpp
   checker/typeCheckRootContext.cpp
+  checker/typeResolver.cpp
   checker/typeContext.cpp
   checker/checker.cpp
   checker/checkerContext.cpp

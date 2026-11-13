@@ -18,8 +18,6 @@
 #include "ir/srcDump.h"
 #include "nullishTypes.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 void UndefinedType::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
@@ -40,12 +38,6 @@ void UndefinedType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("undefined");
-}
-
-checker::Type *UndefinedType::GetType([[maybe_unused]] checker::Checker *checker)
-{
-    SetTsType(checker->GlobalUndefinedType());
-    return TsType();
 }
 
 UndefinedType *UndefinedType::Clone(ArenaAllocator *allocator, AstNode *parent)
@@ -83,12 +75,6 @@ void NullType::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
     dumper->Add("null");
-}
-
-checker::Type *NullType::GetType([[maybe_unused]] checker::Checker *checker)
-{
-    SetTsType(checker->GlobalNullType());
-    return TsType();
 }
 
 NullType *NullType::Clone(ArenaAllocator *allocator, AstNode *parent)

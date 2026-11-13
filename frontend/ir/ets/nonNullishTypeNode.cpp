@@ -13,12 +13,10 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "checker/verifiedType.h"
 #include "nonNullishTypeNode.h"
 
 namespace ark::es2panda::ir {
@@ -46,11 +44,6 @@ void NonNullishTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add("NonNullable<");
     typeNode_->Dump(dumper);
     dumper->Add(">");
-}
-
-checker::Type *NonNullishTypeNode::GetType([[maybe_unused]] checker::Checker *checker)
-{
-    return TsType() != nullptr ? TsType() : checker->Analyzer().CheckNode(this);
 }
 
 NonNullishTypeNode *NonNullishTypeNode::Clone(ArenaAllocator *allocator, AstNode *parent)

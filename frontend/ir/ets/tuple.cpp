@@ -18,9 +18,6 @@
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "tuple.h"
-#include "checker/checker.h"
-
-#include "checker/types/ets/tupleType.h"
 
 namespace ark::es2panda::ir {
 
@@ -63,52 +60,6 @@ void Tuple::Dump(ir::SrcDumper *const dumper) const
         }
     }
     dumper->Add("]");
-}
-
-
-
-
-
-checker::Type *Tuple::GetHolderTypeForTuple(checker::Checker *const checker, ArenaVector<checker::Type *> &typeList)
-{
-    if (typeList.empty()) {
-        return checker->GlobalObjectType();
-    }
-
-    const bool allElementsAreSame = std::all_of(typeList.begin(), typeList.end(), [&checker, &typeList](auto *element) {
-        return checker->Relation()->IsIdenticalTo(typeList[0], element);
-    });
-    if (allElementsAreSame) {
-        return typeList[0];
-    }
-
-    /* NOTE(gogabr): if we compute a union type, we'll lose smaller numeric types, so just return Object */
-    return checker->GlobalAnyType();
-}
-
-checker::Type *Tuple::GetType(checker::Checker *const checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-    checker->CheckAnnotations(this);
-
-    std::vector<checker::Type *> typeList {};
-
-    bool isTypeError = false;
-    for (auto *const typeAnnotation : GetTupleTypeAnnotationsList()) {
-        auto checkedType = checker->Analyzer().CheckNode(typeAnnotation);
-        if (!isTypeError && checkedType->IsTypeError()) {
-            isTypeError = true;
-        }
-        typeList.emplace_back(checkedType);
-    }
-
-    if (isTypeError) {
-        return SetTsType(checker->GlobalTypeError());
-    }
-
-    return SetTsType(checker->CreateTupleType(std::move(typeList), IsReadonlyType()));
 }
 
 Tuple *Tuple::Clone(ArenaAllocator *const allocator, AstNode *const parent)

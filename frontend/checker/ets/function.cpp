@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/typeReference.h"
@@ -321,7 +322,7 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
     ArenaVector<Type *> instArgs {checker->Allocator()->Adapter()};
 
     for (size_t ix = 0; ix < params.size(); ++ix) {
-        instArgs.push_back(params[ix]->GetType(checker));
+        instArgs.push_back(checker::TypeResolver(checker).Resolve(params[ix]));
         if (ix < sigParams.size()) {
             checker->EmplaceSubstituted(&constraintsSubstitution, sigParams[ix]->AsTypeParameter(), instArgs[ix]);
         }
@@ -1560,7 +1561,7 @@ Signature *Checker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo *si
 Type *Checker::ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync)
 {
     if (typeAnnotation != nullptr) {
-        return typeAnnotation->GetType(this);
+        return checker::TypeResolver(this).Resolve(typeAnnotation);
     }
     return isAsync ? CreatePromiseOf(GlobalUndefinedType()) : GlobalUndefinedType();
 }
@@ -1581,7 +1582,7 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, i
 {
     auto variable = SetupSignatureParameter(param, [checker, param]() {
         if (param->TypeAnnotation() != nullptr) {
-            auto type = param->TypeAnnotation()->GetType(checker);
+            auto type = checker::TypeResolver(checker).Resolve(param->TypeAnnotation());
             return param->IsOptional() ? checker->CreateUnionType({type, checker->GlobalUndefinedType()}) : type;
         }
         if (param->Ident()->TsType() != nullptr) {
@@ -1654,7 +1655,7 @@ static Type *ResolveRestParameterType(Checker *checker, ir::ParameterExpression 
 {
     Type *paramType = nullptr;
     if (param->TypeAnnotation() != nullptr) {
-        paramType = param->RestParameter()->TypeAnnotation()->GetType(checker);
+        paramType = checker::TypeResolver(checker).Resolve(param->RestParameter()->TypeAnnotation());
     } else if (param->Ident()->TsType() != nullptr) {
         paramType = param->Ident()->TsType();
     }

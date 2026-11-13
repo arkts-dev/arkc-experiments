@@ -52,11 +52,6 @@ void OpaqueTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(TsType()->ToString());
 }
 
-checker::Type *OpaqueTypeNode::GetType([[maybe_unused]] checker::Checker *checker)
-{
-    return TsType();
-}
-
 void OpaqueTypeNode::CleanCheckInformation() {}
 
 void OpaqueTypeNode::CleanUp() {}

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/literals/booleanLiteral.h"
@@ -839,7 +840,7 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
     }
 
     Analyzer().CheckNode(aliasTypeNode);
-    Type *targetType = aliasTypeNode->TypeAnnotation()->GetType(this);
+    Type *targetType = checker::TypeResolver(this).Resolve(aliasTypeNode->TypeAnnotation());
     typeAliasType->AsTypeAliasType()->SetTargetType(targetType);
 
     return var->SetTsType(targetType);

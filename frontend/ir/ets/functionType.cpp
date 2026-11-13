@@ -13,14 +13,12 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/expression.h"
 #include "ir/srcDump.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
-#include "checker/verifiedType.h"
 #include "functionType.h"
 
 namespace ark::es2panda::ir {
@@ -87,11 +85,6 @@ void FunctionType::Dump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(")");
-}
-
-checker::Type *FunctionType::GetType(checker::Checker *checker)
-{
-    return checker->Analyzer().CheckNode(this);
 }
 
 FunctionType *FunctionType::Clone(ArenaAllocator *const allocator, AstNode *const parent)

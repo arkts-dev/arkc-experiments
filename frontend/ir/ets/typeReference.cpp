@@ -24,8 +24,6 @@
 #include "ir/ts/tsQualifiedName.h"
 #include "typeReference.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 
 void TypeReference::SetPart(TypeReferencePart *part)
@@ -107,51 +105,6 @@ void TypeReference::Dump(ir::SrcDumper *dumper) const
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(Part() != nullptr);
     Part()->Dump(dumper);
-}
-
-static checker::Type *HandleUnsafeVarianceModifier(checker::Checker *checker, checker::Type *baseType,
-                                                   const ir::AnnotationUsage *annotation)
-{
-    if (baseType->IsTypeParameter() &&
-        annotation->GetBaseName()->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE)) {
-        auto *const annotatedType =
-            baseType->Instantiate(checker->Allocator(), checker->Relation(), checker->GetGlobalTypesHolder())
-                ->AsTypeParameter();
-        annotatedType->SetAllowUnsafeVariance(true);
-        return annotatedType;
-    }
-
-    return baseType;
-}
-
-checker::Type *TypeReference::HandleTypeRefAnnotations(checker::Checker *checker, checker::Type *originalType)
-{
-    if (!HasAnnotations()) {
-        return originalType;
-    }
-
-    auto *annotatedType = originalType;
-
-    for (auto *anno : Annotations()) {
-        annotatedType = HandleUnsafeVarianceModifier(checker, originalType, anno);
-    }
-
-    return annotatedType;
-}
-
-checker::Type *TypeReference::GetType(checker::Checker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-    auto *type = Part()->GetType(checker);
-    if (IsReadonlyType()) {
-        type = checker->GetReadonlyType(type);
-    }
-
-    type = HandleTypeRefAnnotations(checker, type);
-
-    return SetTsType(type);
 }
 
 TypeReference *TypeReference::Clone(ArenaAllocator *const allocator, AstNode *const parent)

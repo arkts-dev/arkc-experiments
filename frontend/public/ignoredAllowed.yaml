@@ -43,6 +43,8 @@ ignored_list:
 
     # For classes listed below methods will not be generated
     call_class:
+      # Array syntax accessors are internal; its C API entries are retired.
+      - name: TSArrayType
       - name: Annotated
       - name: Parser
       - name: Checker

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/statements/tryStatement.h"
@@ -659,7 +660,7 @@ void Checker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::ArrowF
         }
     } else if (localTypeAnnotation->IsUnionType()) {
         // Lambda Type infer under union context will be performed in the ArrowExpression check.
-        init->SetPreferredType(localTypeAnnotation->GetType(this));
+        init->SetPreferredType(checker::TypeResolver(this).Resolve(localTypeAnnotation));
     }
 }
 
@@ -782,11 +783,11 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
         if (init->IsArrayExpression()) {
             annotationType = CheckArrayElements(init->AsArrayExpression());
         } else if (init->IsNewArrayInstanceExpression()) {
-            annotationType = init->AsNewArrayInstanceExpression()->TypeReference()->GetType(this);
+            annotationType = checker::TypeResolver(this).Resolve(init->AsNewArrayInstanceExpression()->TypeReference());
             annotationType = CreateResizableArrayType(annotationType);
         } else if (init->IsNewMultiDimArrayInstanceExpression()) {
             auto multiArray = init->AsNewMultiDimArrayInstanceExpression();
-            annotationType = multiArray->TypeReference()->GetType(this);
+            annotationType = checker::TypeResolver(this).Resolve(multiArray->TypeReference());
             annotationType = CreateMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());
         } else if (init->IsObjectExpression()) {
             LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {ident->Name()}, ident->Start());
@@ -952,7 +953,7 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
     // We have to process possible parser errors when variable was not created and bind:
     if (bindingVar != nullptr) {
         if (typeAnnotation != nullptr) {
-            annotationType = typeAnnotation->GetType(this);
+            annotationType = checker::TypeResolver(this).Resolve(typeAnnotation);
             bindingVar->SetTsType(annotationType);
         }
 
@@ -1673,7 +1674,7 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
             if (tse.HasTypeError()) {
                 paramType = GlobalTypeError();
             } else {
-                paramType = typeNode->GetType(this);
+                paramType = checker::TypeResolver(this).Resolve(typeNode);
             }
 
             EmplaceSubstituted(&substitution, typeAliasType->AsTypeParameter(), paramType);
@@ -2726,7 +2727,7 @@ util::StringView Checker::GetHashFromFunctionType(ir::FunctionType *type)
     std::stringstream ss;
     for (auto *p : type->Params()) {
         auto *const param = p->AsParameterExpression();
-        auto *paramType = param->TypeAnnotation()->GetType(this);
+        auto *paramType = checker::TypeResolver(this).Resolve(param->TypeAnnotation());
         ES2PANDA_ASSERT(paramType != nullptr);
         paramType->ToString(ss, true);
         ss << ";";
@@ -2736,13 +2737,13 @@ util::StringView Checker::GetHashFromFunctionType(ir::FunctionType *type)
         if (type->ReturnType()->IsTSThisType()) {
             type->Params()[0]->AsParameterExpression()->TypeAnnotation()->TsType()->ToString(ss, true);
         } else {
-            auto *returnType = type->ReturnType()->GetType(this);
+            auto *returnType = checker::TypeResolver(this).Resolve(type->ReturnType());
             ES2PANDA_ASSERT(returnType != nullptr);
             returnType->ToString(ss, true);
         }
         ss << "extensionFunction;";
     } else {
-        auto *returnType = type->ReturnType()->GetType(this);
+        auto *returnType = checker::TypeResolver(this).Resolve(type->ReturnType());
         ES2PANDA_ASSERT(returnType != nullptr);
         returnType->ToString(ss, true);
     }
@@ -2844,7 +2845,7 @@ void Checker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::FunctionType *
                                   Signature *maybeSubstitutedFunctionSig)
 {
     if (lambda->ReturnTypeAnnotation() == nullptr) {
-        Type *inferredReturnType = calleeType->ReturnType()->GetType(this);
+        Type *inferredReturnType = checker::TypeResolver(this).Resolve(calleeType->ReturnType());
         if (maybeSubstitutedFunctionSig != nullptr) {
             inferredReturnType = maybeSubstitutedFunctionSig->ReturnType();
         }

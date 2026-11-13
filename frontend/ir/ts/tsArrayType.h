@@ -30,6 +30,11 @@ public:
     {
     }
 
+    TypeNode *ElementType()
+    {
+        return elementType_;
+    }
+
     const TypeNode *ElementType() const
     {
         return elementType_;
@@ -42,7 +47,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    checker::Type *GetType([[maybe_unused]] checker::Checker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {

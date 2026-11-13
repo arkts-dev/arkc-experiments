@@ -19,10 +19,6 @@
 #include "ir/expression.h"
 #include "ir/annotationAllowed.h"
 
-namespace ark::es2panda::checker {
-class Type;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::ir {
 class TypeNode : public AnnotationAllowed<Expression> {
 public:
@@ -35,11 +31,6 @@ public:
     [[nodiscard]] bool IsTypeNode() const noexcept override
     {
         return true;
-    }
-
-    [[nodiscard]] virtual checker::Type *GetType([[maybe_unused]] checker::Checker *checker)
-    {
-        return nullptr;
     }
 
     [[nodiscard]] TypeNode *Clone(ArenaAllocator *allocator, AstNode *parent) override;

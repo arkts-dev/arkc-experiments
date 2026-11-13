@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/base/scriptFunction.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/literals/booleanLiteral.h"

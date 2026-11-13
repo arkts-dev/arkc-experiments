@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "typeRelationContext.h"
 
@@ -131,7 +132,7 @@ void InstantiationContext::InstantiateType(ObjectType *type, ir::TSTypeParameter
 
     if (typeArgs != nullptr) {
         for (auto *const it : typeArgs->Params()) {
-            auto *paramType = it->GetType(checker_);
+            auto *paramType = checker::TypeResolver(checker_).Resolve(it);
             ES2PANDA_ASSERT(paramType != nullptr);
             if (paramType->IsTypeError()) {
                 result_ = paramType;

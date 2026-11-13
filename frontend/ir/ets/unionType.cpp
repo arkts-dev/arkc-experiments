@@ -19,8 +19,6 @@
 #include "ir/typeNode.h"
 #include "unionType.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 void UnionType::TransformChildren(const NodeTransformer &cb)
 {
@@ -60,41 +58,6 @@ void UnionType::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add(")");
-}
-
-
-
-static bool CheckConstituentTypesValid(std::vector<checker::Type *> const &constituentTypes)
-{
-    for (auto &it : constituentTypes) {
-        if (it->IsTypeError()) {
-            return false;
-        }
-    }
-    return true;
-}
-
-checker::Type *UnionType::GetType(checker::Checker *checker)
-{
-    if (TsType() != nullptr) {
-        return TsType();
-    }
-    checker->CheckAnnotations(this);
-
-    std::vector<checker::Type *> types;
-
-    for (auto *it : Types()) {
-        types.push_back(it->GetType(checker));
-    }
-
-    checker->Relation()->SetNode(this);
-    if (!CheckConstituentTypesValid(types)) {
-        SetTsType(checker->GlobalTypeError());
-    } else {
-        SetTsType(checker->CreateUnionType(std::move(types)));
-    }
-    checker->Relation()->SetNode(nullptr);
-    return TsType();
 }
 
 UnionType *UnionType::Clone(ArenaAllocator *const allocator, AstNode *const parent)

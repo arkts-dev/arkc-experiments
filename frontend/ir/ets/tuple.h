@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_IR_TUPLE_H
 #define ES2PANDA_IR_TUPLE_H
 
-#include "checker/checker.h"
 #include "ir/typeNode.h"
 
 namespace ark::es2panda::ir {
@@ -63,15 +62,11 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    [[nodiscard]] checker::Type *GetType([[maybe_unused]] checker::Checker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
-
-    // NOTE(vpukhov): hide in TypeCreation
-    static checker::Type *GetHolderTypeForTuple(checker::Checker *checker, ArenaVector<checker::Type *> &typeList);
 
     [[nodiscard]] Tuple *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

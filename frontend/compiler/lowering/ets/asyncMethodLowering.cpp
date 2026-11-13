@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -70,7 +71,7 @@ static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Che
     auto *asyncFuncRetTypeAnn = asyncFunc->ReturnTypeAnnotation();
     auto *promiseType = [checker](ir::TypeNode *type) {
         if (type != nullptr) {
-            return type->GetType(checker)->AsObjectType();
+            return checker::TypeResolver(checker).Resolve(type)->AsObjectType();
         }
         return checker->GlobalBuiltinPromiseType()->AsObjectType();
     }(asyncFuncRetTypeAnn);

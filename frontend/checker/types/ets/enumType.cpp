@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ts/tsEnumMember.h"
@@ -34,7 +35,7 @@ void EnumType::SetEnumType(ir::TypeNode *typeNode, Checker *checker) noexcept
     ES2PANDA_ASSERT(checker != nullptr);
 
     checker->Analyzer().CheckNode(typeNode);
-    enumType_ = typeNode->GetType(checker);
+    enumType_ = checker::TypeResolver(checker).Resolve(typeNode);
 }
 
 Type *EnumType::Underlying() const

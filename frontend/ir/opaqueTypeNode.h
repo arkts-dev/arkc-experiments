@@ -36,7 +36,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    checker::Type *GetType([[maybe_unused]] checker::Checker *checker) override;
     void CleanCheckInformation() override;
     void CleanUp() override;
 

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/base/property.h"
 #include "ir/ets/module.h"
 #include "ir/astNode.h"
@@ -976,7 +977,7 @@ Type *Checker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *const 
 
     // Create partial type for super type
     for (auto *extend : interfaceDecl->Extends()) {
-        auto *t = extend->Expr()->AsTypeReference()->Part()->GetType(this);
+        auto *t = checker::TypeResolver(this).Resolve(extend->Expr()->AsTypeReference()->Part());
         if (t->IsTypeError()) {
             continue;
         }

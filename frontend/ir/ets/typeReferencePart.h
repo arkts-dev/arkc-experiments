@@ -73,7 +73,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    checker::Type *GetType([[maybe_unused]] checker::Checker *checker) override;
     ir::Identifier *GetIdent();
 
     void Accept(ASTVisitorT *v) override
@@ -84,7 +83,6 @@ public:
     [[nodiscard]] TypeReferencePart *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    checker::Type *HandleInternalTypes(checker::Checker *checker);
 
 
     EPtr<ir::Expression> name_;

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
 #include "ir/statements/expressionStatement.h"
@@ -263,7 +264,7 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
                 if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
                     return child;
                 }
-                auto typeNodeType = child->AsExpression()->AsTypeNode()->GetType(uctx->checker);
+                auto typeNodeType = checker::TypeResolver(uctx->checker).Resolve(child->AsExpression()->AsTypeNode());
                 if (typeNodeType == nullptr || typeNodeType->IsAnyType()) {
                     return child;
                 }

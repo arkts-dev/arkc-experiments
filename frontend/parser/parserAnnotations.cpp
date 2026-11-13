@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeParameter.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/functionType.h"

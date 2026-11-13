@@ -18,8 +18,6 @@
 #include "ir/srcDump.h"
 #include "primitiveType.h"
 
-#include "checker/checker.h"
-
 namespace ark::es2panda::ir {
 void PrimitiveType::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
 {
@@ -70,51 +68,6 @@ void PrimitiveType::Dump(ir::SrcDumper *dumper) const
             break;
         default:
             ES2PANDA_UNREACHABLE();
-    }
-}
-
-checker::Type *PrimitiveType::GetType([[maybe_unused]] checker::Checker *checker)
-{
-    switch (GetPrimitiveType()) {
-        case PrimitiveKind::BYTE: {
-            SetTsType(checker->GlobalByteBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::SHORT: {
-            SetTsType(checker->GlobalShortBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::INT: {
-            SetTsType(checker->GlobalIntBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::LONG: {
-            SetTsType(checker->GlobalLongBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::FLOAT: {
-            SetTsType(checker->GlobalFloatBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::DOUBLE: {
-            SetTsType(checker->GlobalDoubleBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::BOOLEAN: {
-            SetTsType(checker->GlobalBooleanBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::CHAR: {
-            SetTsType(checker->GlobalCharBuiltinType());
-            return TsType();
-        }
-        case PrimitiveKind::VOID: {
-            SetTsType(checker->GlobalUndefinedType());
-            return TsType();
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
     }
 }
 

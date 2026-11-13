@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/expressions/unaryExpression.h"
 #include "util/helpers.h"
 #include "ir/astNode.h"
@@ -1489,7 +1490,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     checker::Type *rightType = Analyzer().CheckNode(right);
 
     if (right->IsTypeNode()) {
-        rightType = right->AsTypeNode()->GetType(this);
+        rightType = checker::TypeResolver(this).Resolve(right->AsTypeNode());
     }
 
     if (operationType == lexer::TokenType::KEYW_INSTANCEOF) {

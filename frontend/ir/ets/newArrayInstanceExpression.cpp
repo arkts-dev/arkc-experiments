@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
@@ -130,8 +131,9 @@ void NewArrayInstanceExpression::SetPreferredTypeBasedOnFuncParam(checker::Check
 
     auto *elementType = param->AsArrayType()->ElementType();
 
-    auto assignCtx = checker::AssignmentContext(checker->Relation(), typeReference_, typeReference_->GetType(checker),
-                                                elementType, typeReference_->Start(), std::nullopt, flags);
+    auto assignCtx = checker::AssignmentContext(
+        checker->Relation(), typeReference_, checker::TypeResolver(checker).Resolve(typeReference_), elementType,
+        typeReference_->Start(), std::nullopt, flags);
     if (assignCtx.IsAssignable()) {
         SetPreferredType(param);
     }

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/base/property.h"
 #include "lexer/token/number.h"
 #include "ir/base/overloadDeclaration.h"
@@ -541,7 +542,7 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
         return false;
     }
 
-    auto *superType = classDef->Super()->AsTypeNode()->GetType(checker);
+    auto *superType = checker::TypeResolver(checker).Resolve(classDef->Super()->AsTypeNode());
     if (superType == nullptr) {
         return true;
     }
@@ -669,7 +670,8 @@ void Checker::GetInterfacesOfClass(ObjectType *type)
 
     std::unordered_set<Type *> extendsSet;
     for (auto *it : declNode->Implements()) {
-        ValidateImplementedInterface(type, it->Expr()->AsTypeNode()->GetType(this), &extendsSet, it->Start(), true);
+        ValidateImplementedInterface(type, checker::TypeResolver(this).Resolve(it->Expr()->AsTypeNode()), &extendsSet,
+                                     it->Start(), true);
     }
     type->AddObjectFlag(ObjectFlags::RESOLVED_INTERFACES);
 }
@@ -691,7 +693,8 @@ void Checker::GetInterfacesOfInterface(ObjectType *type)
 
     std::unordered_set<Type *> extendsSet;
     for (auto *it : declNode->Extends()) {
-        ValidateImplementedInterface(type, it->Expr()->AsTypeNode()->GetType(this), &extendsSet, it->Start(), false);
+        ValidateImplementedInterface(type, checker::TypeResolver(this).Resolve(it->Expr()->AsTypeNode()), &extendsSet,
+                                     it->Start(), false);
     }
     type->AddObjectFlag(ObjectFlags::RESOLVED_INTERFACES);
 }
@@ -749,7 +752,7 @@ bool Checker::ValidateTypeParameterConstraints(ir::TSTypeParameterDeclaration co
         CheckerStatus status = CheckerStatus::IN_INSTANCEOF_CONTEXT;
         status &= Analyzer().State().Status();
         Analyzer().State().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
-        auto *const constraintType = typeParam->Constraint()->GetType(this);
+        auto *const constraintType = checker::TypeResolver(this).Resolve(typeParam->Constraint());
         Analyzer().State().Status() |= status;
         // Validation should not leave partially resolved constraint types cached on the AST.
         // The real constraint setup runs later and must recompute types after dependency ordering
@@ -887,7 +890,7 @@ void Checker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
         CheckerStatus status = CheckerStatus::IN_INSTANCEOF_CONTEXT;
         status &= Analyzer().State().Status();
         Analyzer().State().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
-        auto *constraintType = param->Constraint()->GetType(this);
+        auto *constraintType = checker::TypeResolver(this).Resolve(param->Constraint());
         Analyzer().State().Status() |= status;
         if (constraintType == paramType) {
             LogError(diagnostic::TYPE_PARAM_CIRCULAR_CONSTRAINT, {param->Name()->Name().Utf8()},
@@ -902,7 +905,7 @@ void Checker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
     if (param->DefaultType() != nullptr) {
         SetUpDefaultTypeDependenciesIfNeeded(param, param->DefaultType(), paramScope, localTypeParams);
         // NOTE: #14993 ensure default matches constraint
-        paramType->SetDefaultType(param->DefaultType()->GetType(this));
+        paramType->SetDefaultType(checker::TypeResolver(this).Resolve(param->DefaultType()));
     }
 }
 

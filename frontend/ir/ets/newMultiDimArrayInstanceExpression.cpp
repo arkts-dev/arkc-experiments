@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeResolver.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
@@ -125,8 +126,9 @@ void NewMultiDimArrayInstanceExpression::SetPreferredTypeBasedOnFuncParam(checke
         }
         elementType = elementType->AsArrayType()->ElementType();
     }
-    auto assignCtx = checker::AssignmentContext(checker->Relation(), typeReference_, typeReference_->GetType(checker),
-                                                elementType, typeReference_->Start(), std::nullopt, flags);
+    auto assignCtx = checker::AssignmentContext(
+        checker->Relation(), typeReference_, checker::TypeResolver(checker).Resolve(typeReference_), elementType,
+        typeReference_->Start(), std::nullopt, flags);
     if (assignCtx.IsAssignable()) {
         SetPreferredType(param);
     }
