@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
@@ -481,7 +482,7 @@ static bool EnhanceSubstitutionForUnion(Checker *checker, const ArenaVector<Type
             }
         }
     }
-    auto *const newArg = checker->CreateUnionType(std::move(argWlist));
+    auto *const newArg = checker::CreateUnionType(checker, std::move(argWlist));
 
     for (auto *pc : paramWlist) {
         if (!EnhanceSubstitutionForType(checker, typeParams, pc, newArg, substitution)) {

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/expressions/unaryExpression.h"
 #include "util/helpers.h"
@@ -561,7 +562,7 @@ checker::Type *Checker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Exp
     if (leftType->IsEnumType() || rightType->IsEnumType()) {
         left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         right->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        return CreateUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
+        return checker::CreateUnionType(this, {MaybeBoxExpression(left), MaybeBoxExpression(right)});
     }
 
     if (right->IsNumberLiteral() && !left->IsNumberLiteral() && leftType->IsBuiltinNumeric()) {
@@ -575,7 +576,7 @@ checker::Type *Checker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Exp
         return GetNonConstantType(leftType);
     }
 
-    return CreateUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
+    return checker::CreateUnionType(this, {MaybeBoxExpression(left), MaybeBoxExpression(right)});
 }
 
 static bool ContainsNumbers(Checker *checker, Type *tp)
@@ -700,7 +701,7 @@ static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperand
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
     if ((typeR->IsNullType() && typeL->IsPrimitiveType()) || (typeL->IsNullType() && typeR->IsPrimitiveType())) {
-        return checker->CreateUnionType({typeL, typeR});
+        return checker::CreateUnionType(checker, {typeL, typeR});
     }
 
     if (typeL->IsReferenceType() && typeR->IsReferenceType()) {
@@ -709,7 +710,7 @@ static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperand
             LogOperatorCannotBeApplied(checker, ops);
             return typeL;
         }
-        return checker->CreateUnionType({typeL, typeR});
+        return checker::CreateUnionType(checker, {typeL, typeR});
     }
 
     if ((reducedL->IsReferenceType() || reducedR->IsReferenceType()) &&
@@ -724,8 +725,8 @@ static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperand
             return typeL;
         }
 
-        return checker->CreateUnionType(
-            {checker->MaybeBoxExpression(expr->Left()), checker->MaybeBoxExpression(expr->Right())});
+        return checker::CreateUnionType(
+            checker, {checker->MaybeBoxExpression(expr->Left()), checker->MaybeBoxExpression(expr->Right())});
     }
 
     return nullptr;
@@ -986,7 +987,8 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorLessGreater(ir::Expressio
     }
 
     if (leftType->IsUnionType() || rightType->IsUnionType()) {
-        return {GlobalBooleanBuiltinType(), CreateUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)})};
+        return {GlobalBooleanBuiltinType(),
+                checker::CreateUnionType(this, {MaybeBoxExpression(left), MaybeBoxExpression(right)})};
     }
 
     if (HasMismatchedBooleanComparands(promotedType, unboxedL, unboxedR)) {
@@ -1239,7 +1241,7 @@ Type *Checker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir::Ex
         return leftType;
     }
 
-    return CreateUnionType({leftType, rightType});
+    return checker::CreateUnionType(this, {leftType, rightType});
 }
 
 static std::optional<NumericOperatorKind> NumericOperatorKindForToken(lexer::TokenType token)

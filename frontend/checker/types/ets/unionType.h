@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_UNION_TYPE_H
 
 #include "checker/types/type.h"
+#include "checker/typeCreation.h"
 #include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
@@ -24,8 +25,9 @@ class GlobalTypesHolder;
 
 class UnionType final : public Type {
 public:
-    // constituentTypes must be normalized
-    explicit UnionType(Checker *checker, ArenaVector<Type *> &&constituentTypes, Type *normalizedType = nullptr);
+    // Structural term only; CreateUnionType prepares assembly metadata before returning it.
+    explicit UnionType(ArenaAllocator *allocator, ArenaVector<Type *> &&constituentTypes,
+                       Type *normalizedType = nullptr);
 
     [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const noexcept
     {
@@ -46,12 +48,7 @@ public:
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
-    static void LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types,
-                                           bool needSubtypeReduction);
-
     [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
-
-    static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types);
 
     const util::StringView &GetAssemblerType() const
     {
@@ -97,6 +94,7 @@ public:
     }
 
 private:
+    friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     static bool EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target);
     static bool TypeRelatedToSomeType(TypeRelation *relation, Type *source, UnionType *target);
 
@@ -108,15 +106,6 @@ private:
     [[nodiscard]] checker::Type *GetAssignableBuiltinType(
         checker::Checker *checker, checker::ObjectType *sourceType,
         std::map<std::uint32_t, checker::ObjectType *> &numericTypes) const;
-
-    void InitCanonicalAsmTypeCache(Checker *checker);
-    void CanonicalizedAssemblerType(Checker *checker);
-    void InitAssemblerTypeCache(Checker *checker);
-
-    const ArenaVector<Type *> &GetAssemblerTypes() const
-    {
-        return assemblerConstituentTypes_;
-    }
 
     ArenaVector<Type *> const constituentTypes_;
     ArenaVector<Type *> assemblerConstituentTypes_;

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_CHECKER_QUERY_SYSTEM_H
 #define ES2PANDA_CHECKER_QUERY_SYSTEM_H
 
+#include "checker/typeCreation.h"
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -55,6 +56,7 @@ public:
 
 private:
     friend class Checker;
+    friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     ObjectInstantiationMap objectInstantiationMap_;
     TypeInstantiationCacheMap<FunctionType> functionTypeInstantiationMap_;
     TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/checker.h"
 #include "checker/types/typeError.h"
@@ -89,7 +90,8 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, i
     auto variable = SetupSignatureParameter(param, [checker, param]() {
         if (param->TypeAnnotation() != nullptr) {
             auto type = checker::TypeResolver(checker).Resolve(param->TypeAnnotation());
-            return param->IsOptional() ? checker->CreateUnionType({type, checker->GlobalUndefinedType()}) : type;
+            return param->IsOptional() ? checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()})
+                                       : type;
         }
         if (param->Ident()->TsType() != nullptr) {
             return param->Ident()->TsType();

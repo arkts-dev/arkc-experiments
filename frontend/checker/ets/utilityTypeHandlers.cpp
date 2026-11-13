@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/property.h"
@@ -215,7 +216,7 @@ Type *Checker::UnwrapPromiseType(checker::Type *type)
             return t == promiseType || (t->IsObjectType() && (t->AsObjectType()->GetBaseType() == promiseType));
         });
     } while (it != ctypes.end());
-    return CreateUnionType(std::move(newCTypes));
+    return checker::CreateUnionType(this, std::move(newCTypes));
 }
 
 Type *Checker::HandleAwaitedUtilityType(Type *typeToBeAwaited)
@@ -243,7 +244,7 @@ Type *Checker::HandleAwaitedUtilityType(Type *typeToBeAwaited)
             }
             awaitedTypes.push_back(UnwrapPromiseType(unwrapped));
         }
-        return cacheType(CreateUnionType(Span<Type *const>(awaitedTypes)));
+        return cacheType(checker::CreateUnionType(this, Span<Type *const>(awaitedTypes)));
     }
 
     if (IsPromiseType(typeToBeAwaited)) {
@@ -297,7 +298,7 @@ Type *Checker::HandleReturnTypeUtilityType(Type *baseType)
             }
             returnTypes.push_back(constituentRetType);
         }
-        return cacheType(CreateUnionType(std::move(returnTypes)));
+        return cacheType(checker::CreateUnionType(this, std::move(returnTypes)));
     }
 
     if (Relation()->IsIdenticalTo(baseType, GlobalBuiltinFunctionType())) {
@@ -1259,7 +1260,7 @@ Type *Checker::GetReadonlyType(Type *type)
         for (auto *t : type->AsUnionType()->ConstituentTypes()) {
             unionTypes.emplace_back(t->IsObjectType() ? GetReadonlyType(t) : t->Clone(this));
         }
-        return cacheType(CreateUnionType(std::move(unionTypes)));
+        return cacheType(checker::CreateUnionType(this, std::move(unionTypes)));
     }
 
     return type;
@@ -1339,7 +1340,7 @@ Type *Checker::HandleRequiredType(Type *typeToBeRequired)
             unionTypes.emplace_back(type);
         }
 
-        return cacheType(CreateUnionType(std::move(unionTypes)));
+        return cacheType(checker::CreateUnionType(this, std::move(unionTypes)));
     }
 
     if (typeToBeRequired->IsObjectType()) {

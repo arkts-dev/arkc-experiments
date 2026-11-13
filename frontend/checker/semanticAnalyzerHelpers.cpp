@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -359,7 +360,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         if (scriptFunc->IsAsyncImplFunc()) {
             const auto oldReturnType = scriptFunc->Signature()->ReturnType();
             const auto newReturnType =
-                checker->CreateUnionType({checker->CreatePromiseOf(oldReturnType), oldReturnType});
+                checker::CreateUnionType(checker, {checker->CreatePromiseOf(oldReturnType), oldReturnType});
             scriptFunc->Signature()->SetReturnType(newReturnType);
         }
 

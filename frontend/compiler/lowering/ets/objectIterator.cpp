@@ -29,6 +29,7 @@
 //  }
 //
 
+#include "checker/typeCreation.h"
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/astNode.h"
@@ -170,7 +171,7 @@ static checker::Type *ResolveIteratorValueType(checker::Checker *checker, checke
     if (exprType->IsUnionType()) {
         auto iteratorTypes = CollectUnionIteratorTypes(checker, exprType->AsUnionType());
         ArenaVector<checker::Type *> types(iteratorTypes.begin(), iteratorTypes.end(), checker->Allocator()->Adapter());
-        return checker->CreateUnionType(Span<checker::Type *const>(types));
+        return checker::CreateUnionType(checker, Span<checker::Type *const>(types));
     }
     return nullptr;
 }

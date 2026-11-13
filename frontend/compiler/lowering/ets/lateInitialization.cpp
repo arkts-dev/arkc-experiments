@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "util/helpers.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/astNode.h"
@@ -39,7 +40,7 @@ static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir:
     auto checker = ctx->GetChecker();
     auto allocator = ctx->allocator;
 
-    auto annotationType = checker->CreateUnionType({property->TsType(), checker->GlobalUndefinedType()});
+    auto annotationType = checker::CreateUnionType(checker, {property->TsType(), checker->GlobalUndefinedType()});
     auto typeAnnotation = allocator->New<ir::OpaqueTypeNode>(annotationType, allocator);
     ES2PANDA_ASSERT(typeAnnotation);
     typeAnnotation->SetParent(property);

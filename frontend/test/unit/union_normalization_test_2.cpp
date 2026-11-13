@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include <gtest/gtest.h>
 #include <algorithm>
@@ -73,7 +74,7 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes1)
     unionConstituents1.emplace_back(baseType);
 
     // Create union type, which will be normalized inside creation function
-    auto *const un1 = checker->CreateUnionType(std::move(unionConstituents1));
+    auto *const un1 = checker::CreateUnionType(checker, std::move(unionConstituents1));
     ASSERT_TRUE(un1->IsUnionType());
     auto *const normalizedType1 = un1->AsUnionType()->NormalizedType();
     ASSERT_NE(normalizedType1, nullptr);
@@ -86,7 +87,7 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes1)
     unionConstituents2.emplace_back(derived2Type);
 
     // Create union type, which will be normalized inside creation function
-    auto *const un2 = checker->CreateUnionType(std::move(unionConstituents2));
+    auto *const un2 = checker::CreateUnionType(checker, std::move(unionConstituents2));
     ASSERT_TRUE(un2->IsUnionType());
     auto *const normalizedType2 = un2->AsUnionType()->NormalizedType();
     ASSERT_NE(normalizedType2, nullptr);
@@ -121,7 +122,7 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes2)
     unionConstituents3.emplace_back(derived1Type);
     unionConstituents3.emplace_back(derived2Type);
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType3 = checker->CreateUnionType(std::move(unionConstituents3));
+    auto *const normalizedType3 = checker::CreateUnionType(checker, std::move(unionConstituents3));
     ASSERT_NE(normalizedType3, nullptr);
     auto *const unionType = normalizedType3->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
@@ -135,7 +136,7 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes2)
     unionConstituents4.emplace_back(derived2Type);
 
     // Create union type, which will be normalized inside creation function
-    auto *const un4 = checker->CreateUnionType(std::move(unionConstituents4));
+    auto *const un4 = checker::CreateUnionType(checker, std::move(unionConstituents4));
     ASSERT_TRUE(un4->IsUnionType());
     auto *const normalizedType4 = un4->AsUnionType()->NormalizedType();
     ASSERT_NE(normalizedType4, nullptr);
@@ -216,7 +217,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents1.emplace_back(checker->CreateStringLiteralType("abc"));
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType1 = checker->CreateUnionType(std::move(unionConstituents1));
+    auto *const normalizedType1 = checker::CreateUnionType(checker, std::move(unionConstituents1));
     ASSERT_NE(normalizedType1, nullptr);
     ASSERT_TRUE(normalizedType1->IsObjectType());
     ASSERT_EQ(normalizedType1, checker->GlobalBuiltinStringType());
@@ -228,7 +229,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents2.emplace_back(checker->GlobalBuiltinStringType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType2 = checker->CreateUnionType(std::move(unionConstituents2));
+    auto *const normalizedType2 = checker::CreateUnionType(checker, std::move(unionConstituents2));
     ASSERT_NE(normalizedType2, nullptr);
     ASSERT_TRUE(normalizedType2->IsObjectType());
     ASSERT_EQ(normalizedType2, checker->GlobalBuiltinStringType());
@@ -241,7 +242,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents3.emplace_back(checker->CreateStringLiteralType("xy"));
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType3 = checker->CreateUnionType(std::move(unionConstituents3));
+    auto *const normalizedType3 = checker::CreateUnionType(checker, std::move(unionConstituents3));
     ASSERT_NE(normalizedType3, nullptr);
     ASSERT_TRUE(normalizedType3->IsUnionType());
     auto *const unionType = normalizedType3->AsUnionType();
@@ -256,7 +257,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents4.emplace_back(checker->CreateStringLiteralType("abcd"));
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType4 = checker->CreateUnionType(std::move(unionConstituents4));
+    auto *const normalizedType4 = checker::CreateUnionType(checker, std::move(unionConstituents4));
     ASSERT_NE(normalizedType4, nullptr);
     ASSERT_TRUE(normalizedType4->IsStringType());
     ASSERT_EQ(normalizedType4->AsStringType()->GetValue(), "abcd");
@@ -276,7 +277,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals2)
     unionConstituents1.emplace_back(checker->CreateStringLiteralType("cd3"));
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType1 = checker->CreateUnionType(std::move(unionConstituents1));
+    auto *const normalizedType1 = checker::CreateUnionType(checker, std::move(unionConstituents1));
     ASSERT_NE(normalizedType1, nullptr);
     ASSERT_TRUE(normalizedType1->IsUnionType());
     auto *const unionType1 = normalizedType1->AsUnionType();
@@ -295,7 +296,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals2)
     unionConstituents2.emplace_back(checker->CreateStringLiteralType("ab1"));
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType2 = checker->CreateUnionType(std::move(unionConstituents2));
+    auto *const normalizedType2 = checker::CreateUnionType(checker, std::move(unionConstituents2));
     ASSERT_NE(normalizedType2, nullptr);
     ASSERT_TRUE(normalizedType2->IsUnionType());
     auto *const unionType2 = normalizedType2->AsUnionType();
@@ -314,7 +315,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals2)
     unionConstituents3.emplace_back(checker->GlobalIntBuiltinType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType3 = checker->CreateUnionType(std::move(unionConstituents3));
+    auto *const normalizedType3 = checker::CreateUnionType(checker, std::move(unionConstituents3));
     ASSERT_NE(normalizedType3, nullptr);
     ASSERT_TRUE(normalizedType3->IsUnionType());
     auto *const unionType3 = normalizedType3->AsUnionType();
@@ -337,7 +338,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNever)
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
 
     // Create union type, which will be normalized inside creation function
-    auto *const normalizedType = checker->CreateUnionType(std::move(unionConstituents));
+    auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsObjectType());
     ASSERT_EQ(normalizedType, checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
@@ -175,7 +176,7 @@ static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker
         newTps.push_back(newE);
         anyChange |= (newE != e);
     }
-    return anyChange ? uctx->checker->CreateUnionType(std::move(newTps)) : t;
+    return anyChange ? checker::CreateUnionType(uctx->checker, std::move(newTps)) : t;
 }
 
 static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
@@ -1090,7 +1091,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             } else if (oldLeft->IsNumberLiteral() && !oldRight->IsNumberLiteral() && rightBoxed->IsBuiltinNumeric()) {
                 resType = rightBoxed;
             } else {
-                resType = uctx_->checker->MaybeUnboxType(uctx_->checker->CreateUnionType({leftBoxed, rightBoxed}));
+                resType =
+                    uctx_->checker->MaybeUnboxType(checker::CreateUnionType(uctx_->checker, {leftBoxed, rightBoxed}));
             }
 
             bexpr->SetLeft(AdjustType(uctx_, oldLeft, resType));
@@ -1128,8 +1130,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             bexpr->SetLeft(
                 AdjustType(uctx_, bexpr->Left(),
-                           uctx_->checker->CreateUnionType({bexpr->TsType(), uctx_->checker->GlobalNullType(),
-                                                            uctx_->checker->GlobalUndefinedType()})));
+                           checker::CreateUnionType(uctx_->checker, {bexpr->TsType(), uctx_->checker->GlobalNullType(),
+                                                                     uctx_->checker->GlobalUndefinedType()})));
             bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), bexpr->TsType()));
             return;
         }

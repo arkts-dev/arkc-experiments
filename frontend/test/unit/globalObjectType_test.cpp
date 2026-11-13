@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "checker/typeCreation.h"
 #include <gtest/gtest.h>
 #include <array>
 #include <thread>
@@ -505,7 +506,7 @@ TEST_F(GlobalObjectTypeTest, IncompleteAliasExpansionDoesNotPoisonAssignmentCach
     auto *checker = Checker();
     auto *source = checker->GlobalBuiltinStringType();
     auto *alias = checker->CreateTypeAliasType("ExpansionProbe", nullptr, true);
-    alias->SetTargetType(checker->CreateUnionType({source, checker->GlobalUndefinedType()}));
+    alias->SetTargetType(checker::CreateUnionType(checker, {source, checker->GlobalUndefinedType()}));
     auto *expansion = checker->ExpansionContext();
     {
         checker::TypeExpansionContext::Scope first {*expansion, alias};

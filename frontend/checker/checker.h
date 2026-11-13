@@ -221,6 +221,7 @@ public:
     }
 
     friend class ObjectType;
+    friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     friend struct public_lib::Context;
     friend class ScopeContext;
     friend class TypeStackElement;
@@ -461,17 +462,6 @@ public:
     ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
     ResizableArrayType *CreateResizableArrayType(Type *element);
     ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false);
-
-    Type *CreateUnionType(Span<Type *const> constituentTypes, bool needSubtypeReduction = false);
-    template <size_t N>
-    Type *CreateUnionType(Type *const (&arr)[N])  // NOLINT(modernize-avoid-c-arrays)
-    {
-        return CreateUnionType(Span(arr));
-    }
-    Type *CreateUnionType(std::vector<Type *> &&constituentTypes)
-    {
-        return CreateUnionType(Span<Type *const>(constituentTypes));
-    }
 
     TupleType *CreateTupleType(Span<Type *const> elements, bool readonly);
     TupleType *CreateTupleType(std::vector<Type *> &&elements, bool readonly)

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "util/helpers.h"
 #include <numeric>
 
@@ -59,112 +60,12 @@ void UnionType::ToDebugInfoType(std::stringstream &ss) const
     ss << "}";
 }
 
-static std::string GetAssemblerTypeString(Type *type)
-{
-    std::stringstream ss;
-    type->ToAssemblerTypeWithRank(ss);
-    return ss.str();
-}
-
-void UnionType::InitAssemblerTypeCache(Checker *checker)
-{
-    ES2PANDA_ASSERT(!assemblerConstituentTypes_.empty());
-    std::stringstream ss;
-    if (assemblerConstituentTypes_.size() == 1) {
-        assemblerConstituentTypes_[0]->ToAssemblerTypeWithRank(ss);
-    } else {
-        ss << "{U";
-        for (size_t idx = 0; idx < assemblerConstituentTypes_.size(); idx++) {
-            if (idx != 0) {
-                ss << ",";
-            }
-            if (assemblerConstituentTypes_[idx]->IsNullType()) {
-                ss << compiler::Signatures::NULL_ASSEMBLY_TYPE;
-                continue;
-            }
-            assemblerConstituentTypes_[idx]->ToAssemblerTypeWithRank(ss);
-        }
-        ss << "}";
-    }
-    assemblerTypeCache_ = util::UString(ss.str(), checker->Allocator()).View();
-}
-
-void UnionType::CanonicalizedAssemblerType(Checker *checker)
-{
-    auto *const apparent = checker->GetApparentType(this);
-    if (!apparent->IsUnionType()) {
-        assemblerConstituentTypes_.push_back(apparent);
-        return;
-    }
-    if (apparent != this) {
-        const auto &types = apparent->AsUnionType()->GetAssemblerTypes();
-        assemblerConstituentTypes_.insert(assemblerConstituentTypes_.begin(), types.begin(), types.end());
-        return;
-    }
-
-    ES2PANDA_ASSERT(constituentTypes_.size() > 1);
-    bool hasNull = false;
-    for (auto *type : constituentTypes_) {
-        ES2PANDA_ASSERT(!type->IsUnionType());
-        if (type->IsUndefinedType()) {
-            continue;
-        }
-        if (type->IsNullType() && !hasNull) {
-            hasNull = true;
-            assemblerConstituentTypes_.push_back(type);
-            continue;
-        }
-        if (type->IsTypeError()) {
-            assemblerConstituentTypes_.clear();
-            assemblerConstituentTypes_.push_back(checker->GlobalTypeError());
-            return;
-        }
-        auto found =
-            std::find_if(assemblerConstituentTypes_.begin(), assemblerConstituentTypes_.end(),
-                         [&type](Type *t) { return GetAssemblerTypeString(type) == GetAssemblerTypeString(t); });
-        if (found == assemblerConstituentTypes_.end()) {
-            assemblerConstituentTypes_.push_back(type);
-        }
-    }
-    if (assemblerConstituentTypes_.empty()) {
-        assemblerConstituentTypes_.push_back(checker->GlobalObjectType());
-        return;
-    }
-    if (assemblerConstituentTypes_.size() == 1) {
-        return;
-    }
-
-    std::sort(assemblerConstituentTypes_.begin(), assemblerConstituentTypes_.end(),
-              [](Type *a, Type *b) { return GetAssemblerTypeString(a) < GetAssemblerTypeString(b); });
-}
-
-UnionType::UnionType(Checker *checker, ArenaVector<Type *> &&constituentTypes, Type *normalizedType)
+UnionType::UnionType(ArenaAllocator *allocator, ArenaVector<Type *> &&constituentTypes, Type *normalizedType)
     : Type(TypeFlag::UNION),
       constituentTypes_(std::move(constituentTypes)),
-      assemblerConstituentTypes_(checker->Allocator()->Adapter()),
+      assemblerConstituentTypes_(allocator->Adapter()),
       normalizedType_(normalizedType == nullptr ? this : normalizedType)
 {
-    // Issue #1 all fields in UnionType should be const.
-    InitCanonicalAsmTypeCache(checker);
-}
-
-void UnionType::InitCanonicalAsmTypeCache(Checker *checker)
-{
-    ES2PANDA_ASSERT(constituentTypes_.size() > 1);
-    if (IsNormalizedUnion()) {
-        CanonicalizedAssemblerType(checker);
-        InitAssemblerTypeCache(checker);
-        return;
-    }
-
-    if (!normalizedType_->IsUnionType()) {
-        assemblerTypeCache_ = util::UString(normalizedType_->ToAssemblerType(), checker->Allocator()).View();
-        return;
-    }
-
-    assemblerConstituentTypes_.assign(normalizedType_->AsUnionType()->assemblerConstituentTypes_.begin(),
-                                      normalizedType_->AsUnionType()->assemblerConstituentTypes_.end());
-    InitAssemblerTypeCache(checker);
 }
 
 bool UnionType::EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target)
@@ -258,111 +159,6 @@ void UnionType::CastTarget(TypeRelation *relation, Type *source)
     RelationTarget(relation, source, relFn);
 }
 
-static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, Type *const t2)
-{
-    auto *const checker = relation->GetChecker();
-    auto *const never = checker->GetGlobalTypesHolder()->GlobalNeverType();
-
-    if (util::Helpers::TypeContainsParameterUnderInference(t1) ||
-        util::Helpers::TypeContainsParameterUnderInference(t2)) {
-        return std::nullopt;
-    }
-
-    // Merge the same type to one in the union.
-    if (relation->IsIdenticalTo(t1, t2)) {
-        return t1;
-    }
-
-    // Clear the non-readonly type or the never type in the union.
-    if (relation->IsReadonlyTypeOf(t1, t2) || t2 == never) {
-        return t1;
-    }
-
-    if (relation->IsReadonlyTypeOf(t2, t1) || t1 == never) {
-        return t2;
-    }
-
-    // Merge the string literal types to string type in the union.
-    if (!t1->IsStringType() || !t2->IsStringType()) {
-        return std::nullopt;
-    }
-
-    if (t1->IsConstantType() && t2->IsConstantType()) {
-        // type identical situation had been excluded before.
-        return std::nullopt;
-    }
-    return t1->IsConstantType() ? t2 : t1;
-}
-
-static std::optional<Type *> MergeSubTypes(TypeRelation *relation, Type *const t1, Type *const t2)
-{
-    if (util::Helpers::TypeContainsParameterUnderInference(t1) ||
-        util::Helpers::TypeContainsParameterUnderInference(t2)) {
-        return std::nullopt;
-    }
-
-    // Do Super-Sub type merge.
-    if (relation->IsSupertypeOf(t1, t2)) {
-        return t1;
-    }
-    if (relation->IsSupertypeOf(t2, t1)) {
-        return t2;
-    }
-    return std::nullopt;
-}
-
-template <typename MergeFn>
-static void MergeTypes(ArenaVector<Type *> &types, TypeRelation *relation, MergeFn &&tryMerge)
-{
-    for (auto cmpIt = types.begin(); cmpIt != types.end(); ++cmpIt) {
-        auto it = std::next(cmpIt);
-        while (it != types.end()) {
-            if (auto merged = tryMerge(relation, *cmpIt, *it); !merged) {
-                ++it;
-            } else if (*merged == *cmpIt) {
-                it = types.erase(it);
-            } else {
-                cmpIt = types.erase(cmpIt);
-                it = cmpIt != types.end() ? std::next(cmpIt) : cmpIt;
-            }
-        }
-    }
-}
-
-void UnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types,
-                                           bool needSubtypeReduction)
-{
-    std::size_t const initialSz = types.size();
-    for (std::size_t i = 0U; i < initialSz; ++i) {
-        auto ct = types[i];
-        ES2PANDA_ASSERT(ct != nullptr);
-        if (ct->IsUnionType()) {
-            auto const &otherTypes = ct->AsUnionType()->ConstituentTypes();
-            types.insert(types.end(), otherTypes.begin(), otherTypes.end());
-            types[i] = nullptr;
-        }
-    }
-
-    // Remove nullptrs
-    types.erase(std::remove_if(types.begin(), types.end(), [](Type *ct) { return ct == nullptr; }), types.end());
-
-    // Do normalization
-    if (!needSubtypeReduction) {
-        MergeTypes(types, relation, LightMerge);
-    } else {
-        MergeTypes(types, relation, MergeSubTypes);
-    }
-}
-
-void UnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types)
-{
-    if (types.size() == 1U) {
-        return;
-    }
-
-    LinearizeAndEraseIdentical(relation, types, true);
-}
-
 Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     auto *const checker = relation->GetChecker();
@@ -370,7 +166,7 @@ Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
     for (auto *it : constituentTypes_) {
         copiedConstituents.emplace_back(it->Instantiate(allocator, relation, globalTypes));
     }
-    return checker->CreateUnionType(std::move(copiedConstituents));
+    return checker::CreateUnionType(checker, std::move(copiedConstituents));
 }
 
 Type *UnionType::Substitute(TypeRelation *relation, const Substitution *substitution)
@@ -380,7 +176,7 @@ Type *UnionType::Substitute(TypeRelation *relation, const Substitution *substitu
     for (auto *ctype : constituentTypes_) {
         substitutedConstituents.emplace_back(ctype->Substitute(relation, substitution));
     }
-    return checker->CreateUnionType(std::move(substitutedConstituents));
+    return checker::CreateUnionType(checker, std::move(substitutedConstituents));
 }
 
 void UnionType::IsSupertypeOf(TypeRelation *relation, Type *source)
@@ -519,7 +315,8 @@ std::pair<Type *, Type *> UnionType::GetComplimentaryType(Checker *const checker
     auto last = std::unique(consTypes.begin(), consTypes.end());
     consTypes.erase(last, consTypes.end());
 
-    auto *consequentType = (consTypes.size() == 1U) ? consTypes[0U] : checker->CreateUnionType(std::move(consTypes));
+    auto *consequentType =
+        (consTypes.size() == 1U) ? consTypes[0U] : checker::CreateUnionType(checker, std::move(consTypes));
 
     checker::Type *alternateType;
     if (auto const size = altTypes.size(); size == 0U) {
@@ -527,7 +324,7 @@ std::pair<Type *, Type *> UnionType::GetComplimentaryType(Checker *const checker
     } else if (size == 1U) {
         alternateType = altTypes[0U];
     } else {
-        alternateType = checker->CreateUnionType(std::move(altTypes));
+        alternateType = checker::CreateUnionType(checker, std::move(altTypes));
     }
 
     return std::make_pair(consequentType, alternateType);

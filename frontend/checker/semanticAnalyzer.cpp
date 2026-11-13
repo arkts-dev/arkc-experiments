@@ -1,3 +1,4 @@
+#include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "ir/astNodeMapping.h"
 #include "checker/typeResolver.h"
@@ -1644,7 +1645,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
 
     // NOTE (smartin): optimize element access on constant array expressions (note is here, because the constant value
     // will be present on the type)
-    auto *un = checker->CreateUnionType(std::move(arrayExpressionElementTypes));
+    auto *un = checker::CreateUnionType(checker, std::move(arrayExpressionElementTypes));
     return checker->CreateResizableArrayType(
         checker->GetNonConstantType(un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un));
 }
@@ -2030,7 +2031,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
          * 15.7.2: If there are k return statements (where k is 2 or more) with expressions of types T1, ..., Tk, then R
          * is the union type of these types (T1 | ... | Tk), and its normalized version is the return type;
          */
-        inferredReturnType = checker->CreateUnionType(std::move(returnTypes));
+        inferredReturnType = checker::CreateUnionType(checker, std::move(returnTypes));
     }
 
     /*
@@ -2114,7 +2115,7 @@ Type *Checker::ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *ex
             }
         }
         if (!possibleReturnTypes.empty()) {
-            return CreateUnionType(std::move(possibleReturnTypes));
+            return checker::CreateUnionType(this, std::move(possibleReturnTypes));
         }
     }
 
@@ -3914,7 +3915,7 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             }
             expr->SetTsType(BiggerNumericType(GetChecker(), consequentTypeUnderly, alternateTypeUnderly));
         } else {
-            expr->SetTsType(checker->CreateUnionType({consequentType, alternateType}));
+            expr->SetTsType(checker::CreateUnionType(checker, {consequentType, alternateType}));
         }
     }
 
@@ -4887,7 +4888,7 @@ static checker::Type *ComputeTypeOfType(Checker *checker, checker::Type *argType
             checker::Type *elType = ComputeTypeOfType(checker, it);
             types.push_back(elType);
         }
-        ret = checker->CreateUnionType(std::move(types));
+        ret = checker::CreateUnionType(checker, std::move(types));
     } else {
         ret = GetTypeOfStringType(argType, checker);
     }
@@ -5508,7 +5509,7 @@ static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *stat
         }
     }
 
-    return checker->CreateUnionType(std::move(types));
+    return checker::CreateUnionType(checker, std::move(types));
 }
 
 static Type *CheckIteratorMethod(Checker *checker, ir::ForOfStatement *statement)
@@ -5790,8 +5791,8 @@ static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::Script
          * inside the async function body. T here is a subtype of Type Any.
          */
         if (funcReturnType->IsObjectType()) {
-            preferredType =
-                checker->CreateUnionType({funcReturnType, checker->PromiseTypeArg(funcReturnType->AsObjectType())});
+            preferredType = checker::CreateUnionType(
+                checker, {funcReturnType, checker->PromiseTypeArg(funcReturnType->AsObjectType())});
         } else {
             /**
              * NOTE(knazarov): Since PREFERRED return type can be union (Promise<T1> | Promise<T2> <: Promise<Any>), we
@@ -5807,7 +5808,7 @@ static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::Script
                 constituentTypes.push_back(ct);
                 constituentTypes.push_back(checker->PromiseTypeArg(ct->AsObjectType()));
             }
-            preferredType = checker->CreateUnionType(std::move(constituentTypes));
+            preferredType = checker::CreateUnionType(checker, std::move(constituentTypes));
         }
     }
 

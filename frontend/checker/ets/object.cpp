@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/base/property.h"
@@ -2902,7 +2903,7 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
     if (!differ) {
         return unionType->NormalizedType();
     }
-    auto *un = checker->CreateUnionType(std::move(newConstituent));
+    auto *un = checker::CreateUnionType(checker, std::move(newConstituent));
     return un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un;
 }
 

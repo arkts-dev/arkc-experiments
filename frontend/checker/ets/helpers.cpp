@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
@@ -549,10 +550,10 @@ void Checker::ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker
     // NOTE(knazarov): Already implemented as `... and the return type is assumed to be Promise<Awaited<T>>` here, need
     // to consult with the spec before merge;
     if (containingFunc->IsAsyncFunc()) {
-        funcReturnType =
-            CreatePromiseOf(CreateUnionType({UnwrapPromiseType(funcReturnType), UnwrapPromiseType(argumentType)}));
+        funcReturnType = CreatePromiseOf(
+            checker::CreateUnionType(this, {UnwrapPromiseType(funcReturnType), UnwrapPromiseType(argumentType)}));
     } else {
-        funcReturnType = CreateUnionType({funcReturnType, argumentType});
+        funcReturnType = checker::CreateUnionType(this, {funcReturnType, argumentType});
     }
 
     signature->SetReturnType(funcReturnType);
@@ -622,7 +623,7 @@ checker::Type *Checker::CheckArrayElements(ir::ArrayExpression *init)
                     [](ir::Expression *elementNode) { return elementNode->IsNumberLiteral(); });
     auto const elementType = allNumericLiterals
                                  ? GetElementTypeFromNumericLiterals(this, init->AsArrayExpression()->Elements())
-                                 : CreateUnionType(std::move(elementTypes));
+                                 : checker::CreateUnionType(this, std::move(elementTypes));
 
     return CreateResizableArrayType(elementType);
 }
@@ -724,8 +725,9 @@ checker::Type *Checker::FixOptionalVariableType(varbinder::Variable *const bindi
     if ((flags & ir::ModifierFlags::OPTIONAL) != 0) {
         ES2PANDA_ASSERT(bindingVar != nullptr);
         auto *variableType = bindingVar->TsType() != nullptr ? bindingVar->TsType() : GlobalTypeError();
-        bindingVar->SetTsType(!variableType->IsTypeError() ? CreateUnionType({GlobalUndefinedType(), variableType})
-                                                           : variableType);
+        bindingVar->SetTsType(!variableType->IsTypeError()
+                                  ? checker::CreateUnionType(this, {GlobalUndefinedType(), variableType})
+                                  : variableType);
     }
     return bindingVar->TsType();
 }
@@ -1352,7 +1354,7 @@ checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, check
         return type1 == never ? type2 : type1;
     }
 
-    return parent_->CreateUnionType({type1, type2});
+    return checker::CreateUnionType(parent_, {type1, type2});
 }
 
 static std::optional<checker::Type *> GetIntersectionOfTypeAndTypeSetIfExist(Checker *checker, checker::Type *type,
@@ -1411,7 +1413,7 @@ checker::Type *CheckerContext::GetIntersectionOfTypes(checker::Type *const type1
         }
     }
 
-    return checker->CreateUnionType(std::move(intersection));
+    return checker::CreateUnionType(checker, std::move(intersection));
 }
 
 static constexpr std::size_t const VARIABLE_POSITION = 0UL;
@@ -1601,13 +1603,13 @@ bool CheckerContext::CheckTestOrSmartCastCondition(SmartCastTuple const &types)
         }
 
         if (consequentTypeNew != nullptr && !parent_->Relation()->IsIdenticalTo(consequentTypeOld, consequentTypeNew)) {
-            it->second.first = parent_->CreateUnionType({consequentTypeOld, consequentTypeNew});
+            it->second.first = checker::CreateUnionType(parent_, {consequentTypeOld, consequentTypeNew});
         }
 
         if (auto *const alternateTypeOld = it->second.second; alternateTypeOld != nullptr) {
             if (alternateTypeNew != nullptr &&
                 !parent_->Relation()->IsIdenticalTo(alternateTypeOld, alternateTypeNew)) {
-                it->second.second = parent_->CreateUnionType({alternateTypeOld, alternateTypeNew});
+                it->second.second = checker::CreateUnionType(parent_, {alternateTypeOld, alternateTypeNew});
             }
         } else {
             it->second.second = alternateTypeNew;
@@ -2382,7 +2384,7 @@ Type *Checker::GetElementTypeOfSpreadType(Type *type)
         return elementTypes.front();
     }
 
-    auto *const unionType = CreateUnionType(std::move(elementTypes));
+    auto *const unionType = checker::CreateUnionType(this, std::move(elementTypes));
     return GetNonConstantType(unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType);
 }
 

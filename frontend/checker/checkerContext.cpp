@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/switchStatement.h"
@@ -151,7 +152,7 @@ checker::Type *CheckerContext::CombineTypes(checker::Type *const typeOne, checke
         return nullptr;
     }
 
-    return checker->CreateUnionType({typeOne, typeTwo});
+    return checker::CreateUnionType(checker, {typeOne, typeTwo});
 }
 
 void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
@@ -440,7 +441,7 @@ Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
             }
         }
 
-        return wildcardSubstituted ? parent_->CreateUnionType(std::move(unionTypes)) : unionType;
+        return wildcardSubstituted ? checker::CreateUnionType(parent_, std::move(unionTypes)) : unionType;
     };
 
     if (testedType->IsObjectType() && testedType->AsObjectType()->IsGeneric()) {

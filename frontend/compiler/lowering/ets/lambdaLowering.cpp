@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "util/helpers.h"
 #include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
@@ -421,7 +422,7 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
 
         if (newParam->IsOptional()) {
             newParam->SetOptional(false);
-            newParamType = checker->CreateUnionType({newParamType, checker->GlobalUndefinedType()});
+            newParamType = checker::CreateUnionType(checker, {newParamType, checker->GlobalUndefinedType()});
         }
 
         newParam->SetTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(newParamType, allocator));

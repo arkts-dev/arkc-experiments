@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "checker/declarations.h"
 #include "checker/types/ets/tupleType.h"
@@ -237,7 +238,7 @@ static Type *ResolveNode(Checker *checker, ir::UnionType *node)
     if (!CheckConstituentTypesValid(types)) {
         node->SetTsType(checker->GlobalTypeError());
     } else {
-        node->SetTsType(checker->CreateUnionType(std::move(types)));
+        node->SetTsType(checker::CreateUnionType(checker, std::move(types)));
     }
     checker->Relation()->SetNode(nullptr);
     return node->TsType();

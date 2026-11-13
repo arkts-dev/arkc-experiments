@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -75,7 +76,7 @@ static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Che
         }
         return checker->GlobalBuiltinPromiseType()->AsObjectType();
     }(asyncFuncRetTypeAnn);
-    auto *retType = checker->CreateUnionType({promiseType, promiseType->AsObjectType()->TypeArguments()[0]});
+    auto *retType = checker::CreateUnionType(checker, {promiseType, promiseType->AsObjectType()->TypeArguments()[0]});
     returnTypeAnn->SetTsType(retType);
     return returnTypeAnn;
 }

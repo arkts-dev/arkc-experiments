@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
@@ -115,7 +116,8 @@ Type *Checker::GetNonNullishType(Type *type)
         }
         copied.push_back(GetNonNullishType(t));
     }
-    return copied.empty() ? GetGlobalTypesHolder()->GlobalNeverType() : CreateUnionType(std::move(copied));
+    return copied.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
+                          : checker::CreateUnionType(this, std::move(copied));
 }
 
 Type *Checker::RemoveNullType(Type *const type)
@@ -142,7 +144,8 @@ Type *Checker::RemoveNullType(Type *const type)
         }
     }
 
-    return copiedTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType() : CreateUnionType(std::move(copiedTypes));
+    return copiedTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
+                               : checker::CreateUnionType(this, std::move(copiedTypes));
 }
 
 Type *Checker::RemoveUndefinedType(Type *const type)
@@ -169,7 +172,8 @@ Type *Checker::RemoveUndefinedType(Type *const type)
         }
     }
 
-    return copiedTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType() : CreateUnionType(std::move(copiedTypes));
+    return copiedTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
+                               : checker::CreateUnionType(this, std::move(copiedTypes));
 }
 
 std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
@@ -205,10 +209,10 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
         }
     }
 
-    Type *nullishType =
-        nullishTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType() : CreateUnionType(std::move(nullishTypes));
+    Type *nullishType = nullishTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
+                                             : checker::CreateUnionType(this, std::move(nullishTypes));
     Type *notNullishType = notNullishTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
-                                                   : CreateUnionType(std::move(notNullishTypes));
+                                                   : checker::CreateUnionType(this, std::move(notNullishTypes));
     return {nullishType, notNullishType};
 }
 
@@ -389,7 +393,7 @@ Type *Checker::GetNonConstantType(Type *type)
         for (auto *ct : type->AsUnionType()->ConstituentTypes()) {
             nonConstTypes.emplace_back(GetNonConstantType(ct));
         }
-        return CreateUnionType(std::move(nonConstTypes));
+        return checker::CreateUnionType(this, std::move(nonConstTypes));
     }
 
     if (!type->HasTypeFlag(TypeFlag::CONSTANT)) {
@@ -706,7 +710,7 @@ Type *Checker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExp
             apparentTypes.push_back(fieldType);
         }
     }
-    return CreateUnionType(std::move(apparentTypes));
+    return checker::CreateUnionType(this, std::move(apparentTypes));
 }
 
 bool Checker::CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typeParams,

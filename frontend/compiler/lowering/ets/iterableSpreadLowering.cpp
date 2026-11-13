@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "ir/statement.h"
 #include "iterableSpreadLowering.h"
 
@@ -286,7 +287,7 @@ private:
 
         checker::Type *elementType = elementTypes.front();
         if (elementTypes.size() > 1U) {
-            auto *const unionType = checker_->CreateUnionType(std::move(elementTypes));
+            auto *const unionType = checker::CreateUnionType(checker_, std::move(elementTypes));
             elementType = unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType;
         }
 

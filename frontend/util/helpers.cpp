@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeCreation.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReferencePart.h"
@@ -883,7 +884,7 @@ bool Helpers::IsArrayType(checker::Type *type)
 checker::Type *Helpers::CreateUnionOfTupleConstituentTypes(checker::Checker *checker, const checker::TupleType *type)
 {
     std::vector<checker::Type *> tupleTypes(type->GetTupleTypesList().begin(), type->GetTupleTypesList().end());
-    return checker->CreateUnionType(std::move(tupleTypes));
+    return checker::CreateUnionType(checker, std::move(tupleTypes));
 }
 
 }  // namespace ark::es2panda::util
