@@ -306,8 +306,8 @@ checker::FunctionType *BuildMethodType(Checker *checker, ir::ScriptFunction *fun
     ES2PANDA_ASSERT(!func->IsArrow());
     ES2PANDA_ASSERT(func != nullptr);
     auto *ident = func->Id();
-    FunctionType *funcType =
-        checker->CreateMethodType(ident->Name(), {{func->Signature()}, checker->Allocator()->Adapter()});
+    FunctionType *funcType = checker->Allocator()->New<FunctionType>(
+        ident->Name(), ArenaVector<Signature *> {{func->Signature()}, checker->Allocator()->Adapter()});
     funcType->SetVariable(ident->Variable());
     return funcType;
 }

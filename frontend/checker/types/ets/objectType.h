@@ -431,7 +431,6 @@ public:
     }
 
 protected:
-    virtual FunctionType *CreateMethodTypeForProp(Checker *checker, util::StringView name) const;
 
 private:
     template <size_t... IS>

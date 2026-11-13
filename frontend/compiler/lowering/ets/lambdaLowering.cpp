@@ -1499,7 +1499,8 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto &substitution = subst0;  // NOTE(gogabr): needed to capture in a lambda later.
 
     auto signature = fntype->ArrowSignature();
-    auto fnInterface = fntype->Substitute(checker->Relation(), &substitution)->ArrowToFunctionalInterface(checker);
+    auto fnInterface =
+        checker::ArrowToFunctionalInterface(checker, fntype->Substitute(checker->Relation(), &substitution));
     auto lambdaProviderClass =
         FunctionTypeToLambdaProviderType(checker, signature)->Substitute(checker->Relation(), &substitution);
 
@@ -1905,7 +1906,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     auto *oldType = checker->GetApparentType(oldCallee->TsType());
     ES2PANDA_ASSERT(oldType != nullptr);
     const size_t arity = call->Arguments().size();
-    auto *ifaceType = oldType->AsFunctionType()->ArrowToFunctionalInterfaceDesiredArity(checker, arity);
+    auto *ifaceType = checker::ArrowToFunctionalInterface(checker, oldType->AsFunctionType(), arity);
     ES2PANDA_ASSERT(ifaceType != nullptr);
 
     /* Pull out substituted call signature */
@@ -2094,7 +2095,7 @@ static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode 
 
     auto allocator = ctx->allocator;
     auto checker = ctx->GetChecker();
-    auto *functionalInterface = type->AsFunctionType()->ArrowToFunctionalInterface(checker);
+    auto *functionalInterface = checker::ArrowToFunctionalInterface(checker, type->AsFunctionType());
 
     SetLoweredTypeAnnotationOwnerType(node, functionalInterface);
     auto newTypeNode = allocator->New<ir::OpaqueTypeNode>(functionalInterface, allocator);

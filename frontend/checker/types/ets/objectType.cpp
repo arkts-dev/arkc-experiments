@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/base/overloadDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
@@ -395,7 +396,8 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     if (inheritedDecl != nullptr) {
         res->Reset(inheritedDecl->Declaration(), res->Flags());
     }
-    FunctionType *funcType = CreateMethodTypeForProp(checker, name);
+    ES2PANDA_ASSERT(checker != nullptr);
+    auto *funcType = Allocator()->New<FunctionType>(name, ArenaVector<Signature *> {Allocator()->Adapter()});
     ES2PANDA_ASSERT(funcType != nullptr);
     for (auto &s : signatures) {
         funcType->AddCallSignature(s);
@@ -409,12 +411,6 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     return res;
 }
 
-FunctionType *ObjectType::CreateMethodTypeForProp(Checker *checker, util::StringView name) const
-{
-    ES2PANDA_ASSERT(checker != nullptr);
-    return DeclarationChecker(checker)->CreateMethodType(name, {{}, Allocator()->Adapter()});
-}
-
 bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
                                             TypeRelation *relation) const
 {
@@ -423,12 +419,12 @@ bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatures
             continue;
         }
         if (relation->IsSupertypeOf(sigToInsert->Owner(), sigToReplace->Owner()) &&
-            relation->SignatureIsSupertypeOf(sigToInsert, sigToReplace)) {
+            checker::SignatureIsSupertypeOf(relation, sigToInsert, sigToReplace)) {
             // Already overridden by a subtype's signature
             return true;
         }
         if (relation->IsSupertypeOf(sigToReplace->Owner(), sigToInsert->Owner()) &&
-            relation->SignatureIsSupertypeOf(sigToReplace, sigToInsert)) {
+            checker::SignatureIsSupertypeOf(relation, sigToReplace, sigToInsert)) {
             sigToReplace = sigToInsert;
             return true;
         }

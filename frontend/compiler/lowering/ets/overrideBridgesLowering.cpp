@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/declarations.h"
 #include "ir/astNodeFlags.h"
 #include "ir/opaqueTypeNode.h"
@@ -162,11 +163,11 @@ bool IsNonIdenticalOverride(Locator const &locator, Signature const *super, Sign
         return false;
     }
     auto const savedContext = locator.SaveContextForOverrideRelation(super->Owner());
-    if (locator.Relation()->SignatureIsIdenticalTo(super, sub)) {
+    if (checker::SignatureIsIdenticalTo(locator.Relation(), super, sub)) {
         return false;
     }
 
-    return locator.Relation()->SignatureIsSupertypeOf(super, sub);
+    return checker::SignatureIsSupertypeOf(locator.Relation(), super, sub);
 }
 class SignatureOverrideAnalyzer final {
 public:
@@ -185,7 +186,7 @@ public:
             if (IsRequiresBridgeConversion(superSign)) {
                 auto const savedContext = locator_.SaveContextForOverrideRelation(superSign->Owner());
                 auto const pred = [this, superSign](Signature const *sign) {
-                    return locator_.Relation()->SignatureIsIdenticalTo(superSign, sign);
+                    return checker::SignatureIsIdenticalTo(locator_.Relation(), superSign, sign);
                 };
                 if (std::none_of(foundSignatures_.begin(), foundSignatures_.end(), pred)) {
                     foundInClass.push_back(superSign);

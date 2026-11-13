@@ -112,9 +112,6 @@ public:
         return sig;
     }
 
-    FunctionType *MethodToArrow(Checker *checker);
-    ObjectType *ArrowToFunctionalInterface(Checker *checker);
-    ObjectType *ArrowToFunctionalInterfaceDesiredArity(Checker *checker, size_t arity);
     [[nodiscard]] bool IsExtensionFunctionType() const
     {
         return hasExtensionSignatures_;

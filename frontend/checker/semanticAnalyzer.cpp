@@ -1,3 +1,4 @@
+#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "ir/astNodeMapping.h"
@@ -756,7 +757,7 @@ static bool IsSignatureUnreachable(Checker *checker, Signature *currSig, Signatu
                                    std::optional<lexer::SourcePosition> start_pos)
 {
     SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
-    if (checker->Relation()->SignatureIsCoveredBy(currSig, prevSig)) {
+    if (checker::SignatureIsCoveredBy(checker->Relation(), currSig, prevSig)) {
         auto start = start_pos.has_value() ? start_pos.value() : currSig->Function()->Id()->Start();
         checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING, {currSig->ToString(), prevSig->ToString()}, start);
         return true;
@@ -4051,7 +4052,7 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
         return checker->GlobalTypeError();
     }
 
-    auto *otherFuncType = functionType->MethodToArrow(checker);
+    auto *otherFuncType = checker::MethodToArrow(checker, functionType);
     return otherFuncType == nullptr ? checker->GlobalTypeError() : otherFuncType;
 }
 
@@ -4252,7 +4253,7 @@ static bool haveDifferentSignatures(checker::Checker *checker,
     const auto first = std::get<checker::Signature *>(typeSignatures[0].second);
     for (size_t i = 1; i < typeSignatures.size(); ++i) {
         const auto current = std::get<checker::Signature *>(typeSignatures[i].second);
-        if (!checker->Relation()->SignatureIsIdenticalTo(first, current)) {
+        if (!checker::SignatureIsIdenticalTo(checker->Relation(), first, current)) {
             return true;
         }
     }

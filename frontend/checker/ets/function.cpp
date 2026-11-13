@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/ets/newArrayInstanceExpression.h"
@@ -1575,8 +1576,8 @@ bool Checker::CheckIdenticalOverloads(FunctionType *func, FunctionType *overload
 
     auto *funcSig = func->CallSignatures()[0];
     auto *overloadSig = overload->CallSignatures()[0];
-    Relation()->SignatureIsIdenticalTo(funcSig, overloadSig);
-    if (Relation()->IsTrue() && funcSig->GetSignatureInfo()->restVar == overloadSig->GetSignatureInfo()->restVar) {
+    if (checker::SignatureIsIdenticalTo(Relation(), funcSig, overloadSig) &&
+        funcSig->GetSignatureInfo()->restVar == overloadSig->GetSignatureInfo()->restVar) {
         LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {overload->Name().Utf8()}, currentFunc->Start());
         return false;
     }
@@ -1631,7 +1632,7 @@ static bool IsMethodOverridesOther(Checker *checker, Signature *base, Signature 
     if (IsOverridableIn(base)) {
         SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK |
                                                                              TypeRelationFlag::OVERRIDING_CONTEXT);
-        if (checker->Relation()->SignatureIsSupertypeOf(base, derived)) {
+        if (checker::SignatureIsSupertypeOf(checker->Relation(), base, derived)) {
             if (derived->HasSignatureFlag(SignatureFlags::STATIC)) {
                 return false;
             }
@@ -1758,7 +1759,7 @@ static bool CheckOverride(Checker *checker, Signature *signature, ObjectType *si
 
     for (auto *it : target->TsType()->AsFunctionType()->CallSignatures()) {
         bool typeParamError = false;
-        if (!checker->Relation()->CheckTypeParameterConstraints(signature->TypeParams(), it->TypeParams())) {
+        if (!checker::CheckTypeParameterConstraints(checker->Relation(), signature->TypeParams(), it->TypeParams())) {
             typeParamError = true;
         }
 

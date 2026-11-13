@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/declarations.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/astNodeHelpers.h"
@@ -481,7 +482,7 @@ static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelati
                                   checker::Signature *existingSig, checker::Signature *newSig)
 {
     // Direct comparison first
-    if (relation->SignatureIsSupertypeOf(existingSig, newSig)) {
+    if (checker::SignatureIsSupertypeOf(relation, existingSig, newSig)) {
         return true;
     }
 
@@ -494,7 +495,7 @@ static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelati
         return false;
     }
 
-    if (!relation->CheckTypeParameterConstraints(existingTypeParams, newTypeParams)) {
+    if (!checker::CheckTypeParameterConstraints(relation, existingTypeParams, newTypeParams)) {
         return false;
     }
 
@@ -504,7 +505,7 @@ static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelati
     }
 
     checker::SavedTypeRelationFlagsContext savedFlagsCtx(relation, checker::TypeRelationFlag::OVERRIDING_CONTEXT);
-    return relation->SignatureIsSupertypeOf(substSig, existingSig);
+    return checker::SignatureIsSupertypeOf(relation, substSig, existingSig);
 }
 
 static void MethodsHaveBody(checker::TypeRelation *relation, ir::TSInterfaceDeclaration *interfaceDecl,
@@ -798,7 +799,7 @@ static bool HasMatchingObjectLiteralProperty(checker::TypeRelation *relation, ir
         checker::SavedTypeRelationFlagsContext ctx(relation, checker::TypeRelationFlag::OVERRIDING_CONTEXT);
         auto *valType = propExpr->AsProperty()->Value()->TsType();
         if (valType->IsArrowType() &&
-            relation->SignatureIsSupertypeOf(signature, valType->AsFunctionType()->ArrowSignature())) {
+            checker::SignatureIsSupertypeOf(relation, signature, valType->AsFunctionType()->ArrowSignature())) {
             return true;
         }
     }

@@ -1208,7 +1208,8 @@ ir::MethodDefinition *Checker::CreateNonStaticClassInitializer(varbinder::ClassS
                                                id->Clone(Allocator(), classScope->Node()), funcExpr,
                                                ir::ModifierFlags::NONE, Allocator(), false);
 
-    auto *const funcType = CreateMethodType(id->Name(), {{signature}, Allocator()->Adapter()});
+    auto *const funcType =
+        Allocator()->New<FunctionType>(id->Name(), ArenaVector<Signature *> {{signature}, Allocator()->Adapter()});
     ctor->SetTsType(funcType);
 
     return ctor;

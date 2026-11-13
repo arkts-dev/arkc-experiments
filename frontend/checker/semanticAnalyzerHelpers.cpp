@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/astNodeHelpers.h"
@@ -189,7 +190,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
     for (auto *funcSignature : funcType->CallSignatures()) {
         ES2PANDA_ASSERT(signature != nullptr);
         signature->SetReturnType(funcSignature->ReturnType());
-        if (!checker->Relation()->SignatureIsSupertypeOf(signature, funcSignature) &&
+        if (!checker::SignatureIsSupertypeOf(checker->Relation(), signature, funcSignature) &&
             !checker->HasSameAssemblySignature(signature, funcSignature)) {
             continue;
         }

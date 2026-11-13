@@ -473,7 +473,6 @@ public:
     TupleType *CreateTupleType(const ArenaVector<Type *> &typeList);
     TypeAliasType *CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive = false);
     FunctionType *CreateArrowType(Signature *signature);
-    FunctionType *CreateMethodType(util::StringView name, ArenaVector<Signature *> &&signatures);
     ExtensionFuncHelperType *CreateExtensionFuncHelperType(FunctionType *classMethodType,
                                                            FunctionType *extensionFunctionType);
     TypeParameter *CreateTypeParameter();

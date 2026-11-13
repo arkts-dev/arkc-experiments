@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
@@ -2468,8 +2469,7 @@ checker::FunctionType *Checker::FindFunctionInVectorGivenByName(util::StringView
 bool Checker::IsFunctionContainsSignature(checker::FunctionType *funcType, Signature *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
-        Relation()->SignatureIsSupertypeOf(it, signature);
-        if (Relation()->IsTrue()) {
+        if (checker::SignatureIsSupertypeOf(Relation(), it, signature)) {
             return true;
         }
     }
@@ -2480,8 +2480,8 @@ bool Checker::IsFunctionContainsSignature(checker::FunctionType *funcType, Signa
 bool Checker::CheckFunctionContainsClashingSignature(const checker::FunctionType *funcType, Signature *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
-        Relation()->SignatureIsSupertypeOf(it, signature);
-        if (Relation()->IsTrue() && it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
+        if (checker::SignatureIsSupertypeOf(Relation(), it, signature) &&
+            it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
             std::stringstream ss;
             it->ToString(ss, nullptr, true);
             auto sigStr1 = ss.str();
@@ -3659,7 +3659,7 @@ checker::FunctionType *Checker::IntersectSignatureSets(const checker::FunctionTy
         if ((leftSig->Flags() & mask) != (rightSig->Flags() & mask)) {
             return false;
         }
-        return relation->SignatureIsIdenticalTo(rightSig, leftSig);
+        return checker::SignatureIsIdenticalTo(relation, rightSig, leftSig);
     };
 
     if (left->CallSignatures().size() > right->CallSignatures().size()) {
@@ -3676,7 +3676,7 @@ checker::FunctionType *Checker::IntersectSignatureSets(const checker::FunctionTy
         }
     }
 
-    return CreateMethodType(left->Name(), std::move(intersection));
+    return Allocator()->New<FunctionType>(left->Name(), std::move(intersection));
 }
 
 }  // namespace ark::es2panda::checker

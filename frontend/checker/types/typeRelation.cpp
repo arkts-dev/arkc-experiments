@@ -99,27 +99,6 @@ RelationResult TypeRelation::CacheLookup(RelationHolder::RelationKey const &key,
     return entry == nullptr ? RelationResult::CACHE_MISS : entry->result;
 }
 
-bool TypeRelation::CheckTypeParameterConstraints(ArenaVector<Type *> const &typeParameters1,
-                                                 ArenaVector<Type *> const &typeParameters2)
-{
-    auto const paramNumber = typeParameters1.size();
-    if (paramNumber != typeParameters2.size()) {
-        return false;
-    }
-
-    if (paramNumber > 0U) {
-        PreventCaching();
-        for (std::size_t i = 0U; i < paramNumber; ++i) {
-            auto const *const c1 = typeParameters1[i]->AsTypeParameter()->GetConstraintType();
-            auto const *const c2 = typeParameters2[i]->AsTypeParameter()->GetConstraintType();
-            if (!IsSupertypeOf(c1, c2)) {  // contravariance check
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
 bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
 {
     CacheScope cacheScope(this);
@@ -153,43 +132,6 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
         identicalRelationStack_.pop_back();
     }
 
-    return IsTrue();
-}
-
-bool TypeRelation::SignatureIsIdenticalTo(Signature const *source, Signature const *target)
-{
-    if (source == target) {
-        return Result(true);
-    }
-
-    Result(false);
-    if (target->IsSubtypeOf(this, source), IsTrue()) {
-        if (source->IsSubtypeOf(this, target), IsTrue()) {
-            return Result(true);
-        }
-    }
-    return Result(false);
-}
-
-bool TypeRelation::SignatureIsSupertypeOf(Signature const *super, Signature const *sub)
-{
-    if (super == sub) {
-        return Result(true);
-    }
-
-    Result(false);
-    sub->IsSubtypeOf(this, super);
-    return IsTrue();
-}
-
-bool TypeRelation::SignatureIsCoveredBy(Signature *super, Signature *sub)
-{
-    if (super == sub) {
-        return Result(true);
-    }
-
-    Result(false);
-    sub->IsCoveredBy(this, super);
     return IsTrue();
 }
 

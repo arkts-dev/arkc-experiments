@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
@@ -1090,7 +1091,8 @@ void Checker::CreateFunctionTypesFromAbstracts(const std::vector<Signature *> &a
         if (found != nullptr) {
             found->AddCallSignature(it);
         } else {
-            target->push_back(CreateMethodType(name, {{it}, Allocator()->Adapter()}));
+            target->push_back(
+                Allocator()->New<FunctionType>(name, ArenaVector<Signature *> {{it}, Allocator()->Adapter()}));
         }
     }
 }
@@ -1204,7 +1206,7 @@ static bool AreOverrideCompatible(Checker *checker, Signature *const s1, Signatu
     }
 
     SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(), TypeRelationFlag::OVERRIDING_CONTEXT);
-    return checker->Relation()->SignatureIsSupertypeOf(s1, s2);
+    return checker::SignatureIsSupertypeOf(checker->Relation(), s1, s2);
 }
 
 void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature *sig, Signature *sigFunc)
@@ -1227,8 +1229,7 @@ void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature
         Relation()->Result(false);
         SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
-        Relation()->SignatureIsIdenticalTo(sig, sigFunc);
-        if ((Relation()->IsTrue() &&
+        if ((checker::SignatureIsIdenticalTo(Relation(), sig, sigFunc) &&
              (sig->GetSignatureInfo()->restVar == nullptr) == (sigFunc->GetSignatureInfo()->restVar == nullptr)) ||
             (HasSameAssemblySignature(sigFunc, sig))) {
             throwError = true;

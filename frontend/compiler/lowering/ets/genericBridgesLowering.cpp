@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "checker/declarations.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/astNode.h"
@@ -251,8 +252,8 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
             checker, checker->Analyzer().State().Status() | checker::CheckerStatus::IN_BRIDGE_TEST,
             classDefinition->TsType()->AsObjectType());
         checker::SavedTypeRelationFlagsContext const savedFlags(relation, checker::TypeRelationFlag::BRIDGE_CHECK);
-        return relation->SignatureIsSupertypeOf(const_cast<checker::Signature *>(target),
-                                                const_cast<checker::Signature *>(source));
+        return checker::SignatureIsSupertypeOf(relation, const_cast<checker::Signature *>(target),
+                                               const_cast<checker::Signature *>(source));
     };
 
     //  We are not interested in functions that either don't have type parameters at all

@@ -19,9 +19,8 @@
 #include "functionType.h"
 
 #include "checker/checker.h"
-#include "checker/types/typeError.h"
+#include "checker/typeCreation.h"
 #include "util/es2pandaMacros.h"
-#include "util/perfMetrics.h"
 
 namespace ark::es2panda::checker {
 
@@ -44,107 +43,6 @@ FunctionType::FunctionType(util::StringView name, ArenaVector<Signature *> &&sig
 FunctionType::FunctionType(ArenaAllocator *allocator, Signature *arrowSignature, util::StringView assemblerName)
     : Type(TypeFlag::FUNCTION), callSignatures_({{arrowSignature}, allocator->Adapter()}), nameOrAsmName_(assemblerName)
 {
-}
-
-// #22951: proper this type implementation
-static void HackThisParameterInExtensionFunctionInvoke(checker::Checker *checker, ObjectType *interface, std::string &invokeName)
-{
-    auto *property =
-        interface->AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(checker, util::StringView(invokeName));
-    ES2PANDA_ASSERT(property != nullptr);
-    auto *tsType = property->TsType();
-    ES2PANDA_ASSERT(tsType != nullptr);
-    auto &callSigsOfInvoke0 = tsType->AsFunctionType()->CallSignatures();
-    for (auto sig : callSigsOfInvoke0) {
-        sig->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
-    }
-}
-
-static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signature *signature, size_t arity)
-{
-    // #22951: remove flags that affect ObjectType::Substitute
-    bool isExtensionHack = signature->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION);
-
-    if (signature->RestVar() != nullptr) {
-        auto sigParamsSize = signature->Params().size();
-        auto nPosParams = arity < sigParamsSize ? arity : sigParamsSize;
-        auto *functionN = checker->GlobalBuiltinFunctionType(nPosParams, true);
-
-        if (nPosParams >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
-            return functionN;
-        }
-
-        auto substitution = Substitution {};
-        ES2PANDA_ASSERT(functionN != nullptr && nPosParams <= functionN->TypeArguments().size());
-        for (size_t i = 0; i < nPosParams; i++) {
-            substitution.emplace(functionN->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
-        }
-        auto *elementType = !signature->RestVar()->TsType()->IsTupleType()
-                                ? checker->GetElementTypeOfArray(signature->RestVar()->TsType())
-                                : checker->GlobalAnyType();
-        substitution.emplace(functionN->TypeArguments()[nPosParams]->AsTypeParameter(), elementType);
-        substitution.emplace(functionN->TypeArguments()[nPosParams + 1]->AsTypeParameter(), signature->ReturnType());
-        auto result = functionN->Substitute(checker->Relation(), &substitution, true, isExtensionHack);
-        result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
-        return result;
-    }
-
-    ES2PANDA_ASSERT(arity >= signature->MinArgCount() && arity <= signature->ArgCount());
-
-    auto *funcIface = checker->GlobalBuiltinFunctionType(arity, false);
-    if (arity >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
-        return funcIface;
-    }
-
-    auto substitution = Substitution {};
-    for (size_t i = 0; i < arity; i++) {
-        substitution.emplace(funcIface->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
-    }
-    substitution.emplace(funcIface->TypeArguments()[arity]->AsTypeParameter(), signature->ReturnType());
-    auto result = funcIface->Substitute(checker->Relation(), &substitution, true, isExtensionHack);
-
-    if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        auto invokeName = checker->FunctionalInterfaceInvokeName(arity, false);
-        HackThisParameterInExtensionFunctionInvoke(checker, result, invokeName);
-    }
-
-    result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
-    return result;
-}
-
-ObjectType *FunctionType::ArrowToFunctionalInterface(Checker *checker)
-{
-    auto &cached = checker->CurrentChecker()->GetArrowToFuncInterfaces();
-
-    auto found = cached.find(this);
-    if (LIKELY(found != cached.end())) {
-        return found->second;
-    }
-    return cached
-        .emplace(this,
-                 FunctionTypeToFunctionalInterfaceType(checker, ArrowSignature(), ArrowSignature()->MinArgCount()))
-        .first->second;
-}
-
-ObjectType *FunctionType::ArrowToFunctionalInterfaceDesiredArity(Checker *checker, size_t arity)
-{
-    if (LIKELY(arity == ArrowSignature()->MinArgCount())) {
-        return ArrowToFunctionalInterface(checker);
-    }
-    return FunctionTypeToFunctionalInterfaceType(checker, ArrowSignature(), arity);
-}
-
-FunctionType *FunctionType::MethodToArrow(Checker *checker)
-{
-    auto &cached = checker->CurrentChecker()->GetInvokeToArrowSignatures();
-
-    auto found = cached.find(this);
-    if (LIKELY(found != cached.end())) {
-        return found->second;
-    }
-
-    ERROR_SANITY_CHECK(checker, !IsArrowType() && CallSignatures().size() == 1, return nullptr);
-    return cached.emplace(this, checker->CreateArrowType(CallSignatures()[0])).first->second;
 }
 
 void FunctionType::AddCallSignature(Signature *signature)
@@ -261,7 +159,7 @@ static FunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
     }
     if (type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
         auto checker = relation->GetChecker();
-        return type->AsObjectType()->GetFunctionalInterfaceInvokeType(checker)->MethodToArrow(checker);
+        return MethodToArrow(checker, type->AsObjectType()->GetFunctionalInterfaceInvokeType(checker));
     }
     return nullptr;
 }
@@ -340,7 +238,7 @@ FunctionType *FunctionType::Substitute(TypeRelation *relation, const Substitutio
                 return checker->CreateArrowType(signatures[0]);
             }
             auto arenaSigs = ArenaVector<Signature *>(signatures.begin(), signatures.end(), allocator->Adapter());
-            return checker->CreateMethodType(Name(), std::move(arenaSigs));
+            return checker->Allocator()->New<FunctionType>(Name(), std::move(arenaSigs));
         }
     }
 
@@ -389,7 +287,7 @@ void FunctionType::IsSubtypeOf(TypeRelation *relation, Type *target)
         return;
     }
 
-    relation->IsSupertypeOf(target, ArrowToFunctionalInterface(checker));
+    relation->IsSupertypeOf(target, ArrowToFunctionalInterface(checker, this));
 }
 
 void FunctionType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const

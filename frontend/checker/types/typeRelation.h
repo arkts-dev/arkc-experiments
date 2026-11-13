@@ -212,9 +212,6 @@ public:
         return checker_;
     }
 
-    [[nodiscard]] bool CheckTypeParameterConstraints(ArenaVector<Type *> const &typeParameters1,
-                                                     ArenaVector<Type *> const &typeParameters2);
-
     //  NOTE: special overloading to be used mainly in AstCompiler where types and nodes are 'const'.
     //  Unfortunately now we cannot have only a single method with 'const Types *' because it affects
     //  a lot of non-const references... :(((
@@ -223,7 +220,6 @@ public:
         return IsIdenticalTo(const_cast<Type *>(source), const_cast<Type *>(target));
     }
     bool IsIdenticalTo(Type *source, Type *target);
-    bool SignatureIsIdenticalTo(Signature const *source, Signature const *target);
     bool IsAssignableTo(Type *source, Type *target);
     bool IsComparableTo(Type *source, Type *target);
     bool IsCastableTo(Type *const source, Type *const target);
@@ -233,8 +229,6 @@ public:
     }
     bool IsLegalBoxedPrimitiveConversion(Type *target, Type *source);
     bool IsSupertypeOf(Type *super, Type *sub);
-    bool SignatureIsSupertypeOf(Signature const *super, Signature const *sub);
-    bool SignatureIsCoveredBy(Signature *super, Signature *sub);
     bool CheckVarianceRecursively(Type *type, VarianceFlag varianceFlag);
     bool IsReadonlyTypeOf(Type *source, Type *target);
     VarianceFlag TransferVariant(VarianceFlag variance, VarianceFlag posVariance);
@@ -274,6 +268,7 @@ public:
     friend class SavedTypeRelationFlagsContext;
     friend class TypeRelationContext;
     friend class Type;
+    friend bool CheckTypeParameterConstraints(TypeRelation *, ArenaVector<Type *> const &, ArenaVector<Type *> const &);
 
 private:
     class CacheScope;

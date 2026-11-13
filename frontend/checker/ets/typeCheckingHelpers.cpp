@@ -439,8 +439,8 @@ Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
 {
     auto *overloadDeclaration = var->Declaration()->Node()->AsOverloadDeclaration();
     std::vector<Signature *> signatures;
-    FunctionType *syntheticFunctionType =
-        CreateMethodType(overloadDeclaration->Id()->Name(), {{}, Allocator()->Adapter()});
+    FunctionType *syntheticFunctionType = Allocator()->New<FunctionType>(
+        overloadDeclaration->Id()->Name(), ArenaVector<Signature *> {Allocator()->Adapter()});
 
     for (auto *overloadFunction : overloadDeclaration->OverloadedList()) {
         Type *functionType = Analyzer().CheckNode(overloadFunction);

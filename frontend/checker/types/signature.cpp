@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
 #include "signature.h"
 
 #include "checker/checker.h"
@@ -91,12 +90,8 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
         return this;
     }
 
-    return CreateSignatureForSubstitute(allocator, newSigInfo == nullptr ? &*signatureInfo_ : newSigInfo, newReturnType);
-}
-
-Signature *Signature::CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType)
-{
-    auto *result = allocator->New<Signature>(sigInfo, returnType, func_);
+    auto *result =
+        allocator->New<Signature>(newSigInfo == nullptr ? &*signatureInfo_ : newSigInfo, newReturnType, func_);
     ES2PANDA_ASSERT(result != nullptr);
     result->flags_ = flags_;
     result->internalName_ = internalName_;
@@ -213,171 +208,6 @@ std::string Signature::ToString() const
     std::stringstream ss;
     ToString(ss, nullptr);
     return ss.str();
-}
-
-// this function intentionally ignores relation->Result
-static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIdentical, Signature const *super,
-                                          Signature const *sub)
-{
-    if (sub->ArgCount() != super->ArgCount()) {
-        return false;
-    }
-
-    if (sub->HasRestParameter() != super->HasRestParameter()) {
-        return false;
-    }
-
-    auto const areCompatible = [relation, checkIdentical](Type const *superT, Type const *subT) -> bool {
-        return checkIdentical ? relation->IsIdenticalTo(superT, subT) : relation->IsSupertypeOf(superT, subT);
-    };
-    if (!relation->NoReturnTypeCheck() && !areCompatible(super->ReturnType(), sub->ReturnType())) {
-        return false;
-    }
-
-    for (size_t idx = 0; idx < sub->ArgCount(); ++idx) {
-        if (!areCompatible(sub->Params()[idx]->TsType(), super->Params()[idx]->TsType())) {
-            return false;
-        }
-    }
-
-    return !sub->HasRestParameter() || relation->IsIdenticalTo(sub->RestVar()->TsType(), super->RestVar()->TsType());
-}
-
-void Signature::IsSubtypeOf(TypeRelation *relation, Signature const *super) const
-{
-    auto sub = this;
-    if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
-        super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        relation->Result(false);
-        return;
-    }
-
-
-
-    relation->Result(MethodSignaturesAreCompatible(relation, !relation->IsOverridingCheck(), super, sub));
-}
-
-static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub)
-{
-    auto *checker = relation->GetChecker();
-    SavedTypeRelationFlagsContext trCtx(relation, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
-
-    auto const checkCompatibility = [relation](Type *subT, Type *superT) -> bool {
-        if (subT->IsTypeError() || superT->IsTypeError()) {
-            return false;
-        }
-
-        if (subT == superT) {
-            return true;
-        }
-
-        if (relation->IsAssignableTo(superT, subT)) {
-            return true;
-        }
-
-        return (relation->IsLegalBoxedPrimitiveConversion(subT, superT));
-    };
-
-    if (!relation->NoReturnTypeCheck()) {
-        if (!checkCompatibility(super->ReturnType(), sub->ReturnType())) {
-            return false;
-        }
-    }
-
-    size_t const argsToProcess =
-        std::max(sub->ArgCount(), super->ArgCount()) + (sub->HasRestParameter() || super->HasRestParameter());
-
-    for (size_t idx = 0; idx < argsToProcess; ++idx) {
-        Type *subParamType = nullptr;
-        Type *superParamType = nullptr;
-
-        if (idx < sub->ArgCount()) {
-            subParamType = sub->Params()[idx]->TsType();
-        } else if (sub->HasRestParameter() && util::Helpers::IsArrayType(sub->RestVar()->TsType())) {
-            subParamType = checker->GetElementTypeOfArray(sub->RestVar()->TsType());
-        } else {
-            return false;
-        }
-
-        if (idx < super->ArgCount()) {
-            superParamType = super->Params()[idx]->TsType();
-        } else if (super->HasRestParameter() && util::Helpers::IsArrayType(super->RestVar()->TsType())) {
-            superParamType = checker->GetElementTypeOfArray(super->RestVar()->TsType());
-        } else {
-            break;
-        }
-
-        if (!checkCompatibility(subParamType, superParamType)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-void Signature::IsCoveredBy(TypeRelation *relation, Signature *super)
-{
-    auto *sub = this;
-
-    if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
-        super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        relation->Result(false);
-        return;
-    }
-
-    if (sub->GetSignatureInfo()->typeParams.size() != super->GetSignatureInfo()->typeParams.size()) {
-        relation->Result(false);
-        return;
-    }
-
-    if (sub->MinArgCount() > super->MinArgCount()) {
-        relation->Result(false);
-        return;
-    }
-
-    if (super->HasRestParameter() && !sub->HasRestParameter()) {
-        relation->Result(false);
-        return;
-    }
-
-    relation->Result(IsCoveredByDetailedCheck(relation, super, sub));
-}
-
-// This function is not used by ets extension
-void Signature::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Signature *source)
-{
-    if (signatureInfo_->restVar == nullptr && source->MinArgCount() > signatureInfo_->params.size()) {
-        relation->Result(false);
-        return;
-    }
-
-    for (size_t i = 0; i < source->Params().size(); i++) {
-        if (signatureInfo_->restVar == nullptr && i >= Params().size()) {
-            break;
-        }
-
-        if (signatureInfo_->restVar != nullptr) {
-            relation->IsAssignableTo(source->Params()[i]->TsType(), signatureInfo_->restVar->TsType());
-
-            if (!relation->IsTrue()) {
-                return;
-            }
-
-            continue;
-        }
-
-        relation->IsAssignableTo(source->Params()[i]->TsType(), Params()[i]->TsType());
-
-        if (!relation->IsTrue()) {
-            return;
-        }
-    }
-
-    relation->IsAssignableTo(source->ReturnType(), returnType_);
-
-    if (relation->IsTrue() && signatureInfo_->restVar != nullptr && source->RestVar() != nullptr) {
-        relation->IsAssignableTo(source->RestVar()->TsType(), signatureInfo_->restVar->TsType());
-    }
 }
 
 Signature *Signature::ToArrowSignature(ArenaAllocator *allocator)

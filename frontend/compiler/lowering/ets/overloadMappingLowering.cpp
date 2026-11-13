@@ -32,7 +32,6 @@ std::string_view OverloadMappingLowering::Name() const
 
 static ir::CallExpression *MethodMapping(public_lib::Context *ctx, ir::CallExpression *callExpression)
 {
-    auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
 
     auto *signature = callExpression->Signature();
@@ -49,7 +48,8 @@ static ir::CallExpression *MethodMapping(public_lib::Context *ctx, ir::CallExpre
     varbinder::LocalVariable *syntheticVariable = allocator->New<varbinder::LocalVariable>(
         varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD);
     ident->SetVariable(syntheticVariable);
-    checker::FunctionType *funcType = checker->CreateMethodType(methodDef->Id()->Name(), {{}, allocator->Adapter()});
+    checker::FunctionType *funcType = allocator->New<checker::FunctionType>(
+        methodDef->Id()->Name(), ArenaVector<checker::Signature *> {allocator->Adapter()});
     funcType->AddCallSignature(signature);
     syntheticVariable->SetTsType(funcType);
 

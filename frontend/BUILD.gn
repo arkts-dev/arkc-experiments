@@ -76,6 +76,7 @@ libes2panda_sources = [
   "checker/checkerTypes.cpp",
   "ir/visitor/IterateAstVisitor.cpp",
   "checker/declarations.cpp",
+  "checker/signatureRelations.cpp",
   "checker/typeCheckRootContext.cpp",
   "checker/typeResolver.cpp",
   "checker/typeContext.cpp",

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/signatureRelations.h"
 #include "semanticAnalyzer.h"
 #include "semanticAnalyzerHelpers.h"
 #include "checker/checker.h"
@@ -642,11 +643,12 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
             continue;
         }
 
-        if (relation->CheckTypeParameterConstraints(sourceSignature->TypeParams(), targetSignature->TypeParams())) {
+        if (checker::CheckTypeParameterConstraints(relation, sourceSignature->TypeParams(),
+                                                   targetSignature->TypeParams())) {
             auto *const substSignature = checker->AdjustForTypeParameters(sourceSignature, targetSignature);
 
             SavedTypeRelationFlagsContext savedFlagsCtx(relation, TypeRelationFlag::OVERRIDING_CONTEXT);
-            if (relation->SignatureIsSupertypeOf(substSignature, sourceSignature)) {
+            if (checker::SignatureIsSupertypeOf(relation, substSignature, sourceSignature)) {
                 return true;
             }
         }
