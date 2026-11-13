@@ -14,6 +14,7 @@
  */
 
 #include "util/helpers.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
@@ -57,7 +58,7 @@ bool Scope::IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept
         if (subscope == this) {
             return true;
         }
-        subscope = ir::AstNode::EnclosingScope(subscope->Node()->Parent());
+        subscope = ir::EnclosingScope(subscope->Node()->Parent());
     }
     return false;
 }
@@ -919,7 +920,7 @@ Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Var
 
     if (auto node = newDecl->Node(); node->IsStatement() && (node->AsStatement()->IsMethodDefinition() ||
                                                              node->IsClassProperty() || node->IsClassStaticBlock())) {
-        if ((node->AsStatement()->AsClassElement()->Value() != nullptr) || node->IsDeclare()) {
+        if ((ir::AsClassElement(node->AsStatement())->Value() != nullptr) || node->IsDeclare()) {
             props.SetFlagsType(VariableFlags::INITIALIZED);
         }
 

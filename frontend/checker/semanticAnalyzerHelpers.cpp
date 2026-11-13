@@ -14,6 +14,7 @@
  */
 
 #include "ir/statements/forOfStatement.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
@@ -429,7 +430,7 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
     expr->SetCallee(memberExpr->Property());
     memberExpr->Property()->AsIdentifier()->SetParent(expr);
     expr->Arguments()[0]->SetParent(expr);
-    auto scopeCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), expr->EnclosingScope(expr));
+    auto scopeCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), ir::EnclosingScope(expr));
     checker->HandleUpdatedCallExpressionNode(expr);
     // Set TsType for new Callee(original member expression's Object)
     checker->Analyzer().CheckNode(expr->Callee());

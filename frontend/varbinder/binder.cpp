@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/property.h"
 #include "ir/ets/module.h"
 #include "ir/ets/typeReferencePart.h"
@@ -437,8 +438,8 @@ void Binder::BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
 void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
 {
     if (methodDef->BaseOverloadMethod() != nullptr &&
-        methodDef->GetTopStatement()->AsModule()->Program() != Program() &&
-        methodDef->BaseOverloadMethod()->GetTopStatement() != methodDef->GetTopStatement()) {
+        ir::TopStatement(methodDef)->AsModule()->Program() != Program() &&
+        ir::TopStatement(methodDef->BaseOverloadMethod()) != ir::TopStatement(methodDef)) {
         return;
     }
     ES2PANDA_ASSERT(methodDef->Function() != nullptr);
@@ -646,7 +647,7 @@ void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variab
 
     // Necessary because stdlib and escompat handled as same package, it can be removed after fixing package handling
     auto const getPackageName = [](Variable *var) {
-        return var->GetScope()->Node()->GetTopStatement()->AsModule()->Program()->ModuleName();
+        return ir::TopStatement(var->GetScope()->Node())->AsModule()->Program()->ModuleName();
     };
     if (isStdLib && (getPackageName(importedVar) != getPackageName(variable))) {
         return;

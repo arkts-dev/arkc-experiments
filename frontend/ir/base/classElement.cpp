@@ -14,6 +14,7 @@
  */
 
 #include "ir/expression.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ts/tsEnumMember.h"
 #include "classElement.h"
 
@@ -51,13 +52,13 @@ void ClassElement::SetValue(Expression *value) noexcept
 
 Identifier *ClassElement::Id() noexcept
 {
-    auto const key = AsMutable()->AsClassElement()->key_;
+    auto const key = ir::AsClassElement(AsMutable())->key_;
     return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 const Identifier *ClassElement::Id() const noexcept
 {
-    auto const key = AsMutable()->AsClassElement()->key_;
+    auto const key = ir::AsClassElement(AsMutable())->key_;
     return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
@@ -77,7 +78,7 @@ bool ClassElement::IsPrivateElement() const noexcept
         return false;
     }
 
-    auto const key = AsMutable()->AsClassElement()->key_;
+    auto const key = ir::AsClassElement(AsMutable())->key_;
     return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
 }
 

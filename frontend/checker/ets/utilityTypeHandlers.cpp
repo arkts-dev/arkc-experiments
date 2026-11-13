@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeResolver.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/property.h"
 #include "ir/ets/module.h"
 #include "ir/astNode.h"
@@ -353,7 +354,7 @@ static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassPro
     // CC-OFFNXT(G.FMT.06-CPP) project code style
     [[maybe_unused]] Checker *checker, ir::AstNode *typeNode)
 {
-    auto classDefProgram = typeNode->GetTopStatement()->AsModule()->Program();
+    auto classDefProgram = ir::TopStatement(typeNode)->AsModule()->Program();
     ES2PANDA_ASSERT(checker->Binder()->CheckRecordTablesConsistency(classDefProgram));
     return {classDefProgram, classDefProgram->GetRecordTable()};
 }

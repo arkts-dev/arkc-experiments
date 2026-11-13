@@ -14,6 +14,7 @@
  */
 
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/astNode.h"
@@ -166,7 +167,7 @@ bool ClassDefinition::HasPrivateMethod() const
 {
     auto const body = Body();
     return std::any_of(body.cbegin(), body.cend(), [](auto const *element) {
-        return element->IsMethodDefinition() && element->AsClassElement()->IsPrivateElement();
+        return element->IsMethodDefinition() && ir::AsClassElement(element)->IsPrivateElement();
     });
 }
 
@@ -182,8 +183,8 @@ bool ClassDefinition::HasComputedInstanceField() const
 {
     auto const body = Body();
     return std::any_of(body.cbegin(), body.cend(), [](auto *element) {
-        return element->IsClassProperty() && element->AsClassElement()->IsComputed() &&
-               !(element->AsClassElement()->Modifiers() & ir::ModifierFlags::STATIC);
+        return element->IsClassProperty() && ir::AsClassElement(element)->IsComputed() &&
+               !(ir::AsClassElement(element)->Modifiers() & ir::ModifierFlags::STATIC);
     });
 }
 
@@ -191,7 +192,7 @@ bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
 {
     auto const body = Body();
     return std::any_of(body.cbegin(), body.cend(), [&name](auto *element) {
-        return element->AsClassElement()->IsPrivateElement() && element->AsClassElement()->Id()->Name() == name;
+        return ir::AsClassElement(element)->IsPrivateElement() && ir::AsClassElement(element)->Id()->Name() == name;
     });
 }
 

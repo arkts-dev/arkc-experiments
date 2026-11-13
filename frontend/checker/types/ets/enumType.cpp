@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeResolver.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ts/tsEnumMember.h"
@@ -224,9 +225,9 @@ void EnumType::InitElementsShortcuts(ir::ClassDefinition *declNode)
     }
     for (auto name : membersNames) {
         for (auto elem : declNode->Body()) {
-            if (elem->AsClassElement()->Key()->AsIdentifier()->Name() == name) {
+            if (ir::AsClassElement(elem)->Key()->AsIdentifier()->Name() == name) {
                 membersValues_.push_back(
-                    elem->AsClassElement()->Value()->AsNewClassInstanceExpression()->GetArguments()[1]);
+                    ir::AsClassElement(elem)->Value()->AsNewClassInstanceExpression()->GetArguments()[1]);
                 break;
             }
         }

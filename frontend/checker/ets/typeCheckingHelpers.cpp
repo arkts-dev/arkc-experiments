@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeResolver.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/literals/booleanLiteral.h"
@@ -1939,7 +1940,7 @@ static void CheckOverloadDeclInheritance(Checker *checker, ir::OverloadDeclarati
     for (auto tp : transitivePropNames) {
         if (currOverloadDeclNames.find(tp) == currOverloadDeclNames.end()) {
             checker->LogError(diagnostic::OVERLOAD_NAME_NOT_LISTED,
-                              {tp, currOverloadDecl->AsClassElement()->Key()->AsIdentifier()->Name()},
+                              {tp, ir::AsClassElement(currOverloadDecl)->Key()->AsIdentifier()->Name()},
                               currOverloadDecl->Start());
         }
     }

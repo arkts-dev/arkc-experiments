@@ -14,6 +14,7 @@
  */
 
 #include "ir/base/classProperty.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
@@ -402,7 +403,7 @@ void MethodDefinition::ResetOverloads()
      * if this method and it's baseOverloadMethod are in two different files,
      * no need to move it to the body of baseOverloadMethod's contianing class in cleanup.
      */
-    if (GetTopStatement() != baseOverloadMethod->GetTopStatement()) {
+    if (ir::TopStatement(this) != ir::TopStatement(baseOverloadMethod)) {
         return;
     }
 

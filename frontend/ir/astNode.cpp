@@ -15,8 +15,6 @@
  */
 
 #include "ir/astNodeFlags.h"
-#include "ir/base/classElement.h"
-#include "ir/statements/blockStatement.h"
 #include "astNode.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -78,51 +76,9 @@ void AstNode::ClearScope() noexcept
     ES2PANDA_UNREACHABLE();
 }
 
-ir::ClassElement *AstNode::AsClassElement()
-{
-    ES2PANDA_ASSERT(IsMethodDefinition() || IsClassProperty() || IsClassStaticBlock() || IsOverloadDeclaration());
-    return reinterpret_cast<ir::ClassElement *>(this);
-}
-
-const ir::ClassElement *AstNode::AsClassElement() const
-{
-    ES2PANDA_ASSERT(IsMethodDefinition() || IsClassProperty() || IsClassStaticBlock() || IsOverloadDeclaration());
-    return reinterpret_cast<const ir::ClassElement *>(this);
-}
-
-template <typename R, typename T>
-static R GetTopStatementImpl(T *self)
-{
-    auto iter = self;
-
-    while (iter->Parent()) {
-        iter = iter->Parent();
-    }
-
-    return reinterpret_cast<R>(iter);
-}
-
-ir::BlockStatement *AstNode::GetTopStatement()
-{
-    return GetTopStatementImpl<ir::BlockStatement *>(this);
-}
-
-const ir::BlockStatement *AstNode::GetTopStatement() const
-{
-    return GetTopStatementImpl<const ir::BlockStatement *>(this);
-}
-
 AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[maybe_unused]] AstNode *const parent)
 {
     ES2PANDA_UNREACHABLE();
-}
-
-varbinder::Scope *AstNode::EnclosingScope(const ir::AstNode *expr) noexcept
-{
-    while (expr != nullptr && !expr->IsScopeBearer()) {
-        expr = expr->Parent();
-    }
-    return expr != nullptr ? expr->Scope() : nullptr;
 }
 
 std::string AstNode::DumpJSON() const

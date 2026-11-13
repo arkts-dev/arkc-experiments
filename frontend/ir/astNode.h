@@ -99,7 +99,6 @@ class AstDumper;
 class Expression;
 class SrcDumper;
 class Statement;
-class ClassElement;
 template <typename T>
 class Typed;
 
@@ -515,18 +514,10 @@ public:
 #undef DECLARE_BITFIELD_FLAG_OPERATIONS
 
 
-    ir::ClassElement *AsClassElement();
-    const ir::ClassElement *AsClassElement() const;
-
-    [[nodiscard]] static varbinder::Scope *EnclosingScope(const ir::AstNode *expr) noexcept;
-
     [[nodiscard]] virtual bool IsScopeBearer() const noexcept;
     [[nodiscard]] virtual varbinder::Scope *Scope() const noexcept;
 
     virtual void ClearScope() noexcept;
-
-    [[nodiscard]] ir::BlockStatement *GetTopStatement();
-    [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
 
     [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
 

@@ -1,4 +1,5 @@
 #include "checker/semanticAnalyzer.h"
+#include "ir/astNodeHelpers.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -175,7 +176,7 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
 {
     checker_->root_.scope_ = newScope;
     if (newScope != nullptr && newScope->Node() != nullptr) {
-        auto *topStatement = newScope->Node()->GetTopStatement();
+        auto *topStatement = ir::TopStatement(newScope->Node());
         if (topStatement->IsModule()) {
             checker_->SetProgram(topStatement->AsModule()->Program());
         }
