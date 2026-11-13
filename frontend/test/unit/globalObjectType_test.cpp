@@ -454,4 +454,42 @@ TEST_F(GlobalObjectTypeTest, ExtensionAccessorMapKeepsSecondReceiver)
     EXPECT_EQ(holder->FindExtensionGetterInMap(name, secondReceiver), nullptr);
 }
 
+TEST_F(GlobalObjectTypeTest, IncompleteAliasExpansionDoesNotPoisonAssignmentCache)
+{
+    InitializeChecker("_.ets", "");
+    auto *checker = Checker();
+    auto *source = checker->GlobalBuiltinStringType();
+    auto *alias = checker->CreateTypeAliasType("ExpansionProbe", nullptr, true);
+    alias->SetTargetType(checker->CreateUnionType({source, checker->GlobalUndefinedType()}));
+    auto *expansion = checker->ExpansionContext();
+    {
+        checker::TypeExpansionContext::Scope first {*expansion, alias};
+        checker::TypeExpansionContext::Scope second {*expansion, alias};
+        EXPECT_FALSE(checker->Relation()->IsAssignableTo(source, alias));
+        auto key = checker::RelationHolder::RelationKey {
+            checker::RelationHolder::MakeTypePair(source->Id(), alias->Id()), checker::TypeRelationFlag::NONE,
+            static_cast<uint32_t>(checker->Context().Status())};
+        EXPECT_EQ(checker->AssignableResults().Find(key), nullptr);
+    }
+    EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));
+    // Repeating the query must agree after the complete result is cached.
+    EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));
+}
+
+TEST_F(GlobalObjectTypeTest, ExpansionDepthBelongsToCheckingRoot)
+{
+    checker::GlobalTypeContext types(Allocator());
+    util::DiagnosticEngine diagnostics;
+    checker::Checker first(types, diagnostics);
+    checker::Checker second(types, diagnostics);
+    auto *type = first.GlobalIntType();
+    {
+        checker::TypeExpansionContext::Scope outer {*first.ExpansionContext(), type};
+        checker::TypeExpansionContext::Scope inner {*first.ExpansionContext(), type};
+        EXPECT_FALSE(first.ExpansionContext()->CanExpand(type));
+        EXPECT_TRUE(second.ExpansionContext()->CanExpand(type));
+    }
+    EXPECT_TRUE(first.ExpansionContext()->CanExpand(type));
+}
+
 }  // namespace ark::es2panda

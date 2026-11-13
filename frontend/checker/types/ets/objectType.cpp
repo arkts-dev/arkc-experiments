@@ -1291,11 +1291,12 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
     std::lock_guard guard {*checker->Mutex()};
     auto *const base = GetOriginalBaseType();
 
-    if (!relation->IsAtTypeDepthLimit(base)) {
+    if (!relation->GetChecker()->ExpansionContext()->CanExpand(base)) {
+        PreventRelationCaching(relation);
         return this;
     }
 
-    relation->IncreaseTypeRecursionCount(base);
+    TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
     auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
     copiedType->SetTypeContext(relation);
@@ -1336,8 +1337,6 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
         }
     }
     copiedType->effectiveSubstitution_ = effectiveSubstitution_;
-
-    relation->DecreaseTypeRecursionCount(base);
 
     return copiedType;
 }
@@ -1458,10 +1457,11 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
         }
     }
 
-    if (!relation->IsAtTypeDepthLimit(base)) {
+    if (!relation->GetChecker()->ExpansionContext()->CanExpand(base)) {
+        PreventRelationCaching(relation);
         return this;
     }
-    relation->IncreaseTypeRecursionCount(base);
+    TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
     auto const copiedType = checker->CreateObjectType(declNode_, flags_, {{Allocator(), relation}});
     SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
@@ -1482,8 +1482,6 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
         auto *newItf = itf->Substitute(relation, substitution)->AsObjectType();
         copiedType->AddInterface(newItf);
     }
-
-    relation->DecreaseTypeRecursionCount(base);
 
     return copiedType;
 }

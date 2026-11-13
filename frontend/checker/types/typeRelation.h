@@ -17,7 +17,6 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 
 #include <functional>
-#include <mutex>
 #include "libarkbase/utils/hash.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/enumbitops.h"
@@ -134,7 +133,6 @@ public:
     explicit TypeRelation(Checker *checker)
         : checker_(checker),
           result_(RelationResult::FALSE),
-          instantiationRecursionMap_(Allocator()->Adapter()),
           identicalRelationStack_(Allocator()->Adapter())
     {
     }
@@ -214,51 +212,6 @@ public:
         return checker_;
     }
 
-    void IncreaseTypeRecursionCount(Type *const type)
-    {
-        std::lock_guard<std::mutex> lock(mtx_);
-        if (const auto foundType = instantiationRecursionMap_.find(type);
-            foundType != instantiationRecursionMap_.end()) {
-            foundType->second += 1;
-            return;
-        }
-
-        instantiationRecursionMap_.insert({type, 1});
-    }
-
-    bool IsAtTypeDepthLimit(Type *const type)
-    {
-        // This limitation makes sure that no type can be instantiated in infinite recursion. When declaring generic
-        // classes with recursive types, so the generic class itself, we need to allow 2 depth of recursion, to make it
-        // possible to reference the correct types of it's members and methods. 2 is possibly enough, because if we
-        // chain expressions, every one of them will be rechecked separately, thus allowing another 2 recursion.
-        constexpr auto MAX_RECURSIVE_TYPE_INST = 2;
-        std::lock_guard<std::mutex> lock(mtx_);
-        const auto foundType = instantiationRecursionMap_.find(type);
-        bool const canExpand =
-            foundType == instantiationRecursionMap_.end() || foundType->second < MAX_RECURSIVE_TYPE_INST;
-        if (!canExpand) {
-            PreventCaching();
-        }
-        return canExpand;
-    }
-
-    void DecreaseTypeRecursionCount(Type *const type)
-    {
-        std::lock_guard<std::mutex> lock(mtx_);
-        const auto foundType = instantiationRecursionMap_.find(type);
-        if (foundType == instantiationRecursionMap_.end()) {
-            return;
-        }
-
-        if (foundType->second > 1) {
-            foundType->second -= 1;
-            return;
-        }
-
-        instantiationRecursionMap_.erase(type);
-    }
-
     [[nodiscard]] bool CheckTypeParameterConstraints(ArenaVector<Type *> const &typeParameters1,
                                                      ArenaVector<Type *> const &typeParameters2);
 
@@ -332,12 +285,10 @@ private:
     bool IsIdenticalRelationInProgress(uint64_t typePair) const;
 
     CacheScope *cacheScope_ {nullptr};
-    std::mutex mtx_;
     Checker *checker_;
     RelationResult result_ {};
     TypeRelationFlag flags_ {};
     ir::Expression *node_ {};
-    ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
     // Active identity obligations stay separate from completed, context-keyed cache entries.
     ArenaVector<uint64_t> identicalRelationStack_;
 };

@@ -20,6 +20,7 @@ namespace ark::es2panda::checker {
 TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *allocator)
     : context_(checker, CheckerStatus::NO_OPTS),
       relation_(allocator->New<TypeRelation>(checker)),
+      expansion_(allocator),
       identicalResults_(allocator),
       assignableResults_(allocator),
       comparableResults_(allocator),
@@ -32,6 +33,7 @@ void TypeCheckRootContext::ResetExecution(Checker *checker, ArenaAllocator *allo
 {
     context_ = CheckerContext(checker, CheckerStatus::NO_OPTS);
     relation_ = allocator->New<TypeRelation>(checker);
+    expansion_.Reset();
     identicalResults_.Clear();
     assignableResults_.Clear();
     comparableResults_.Clear();

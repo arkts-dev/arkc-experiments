@@ -23,6 +23,7 @@
 #include <unordered_set>
 #include <vector>
 #include "checker/checkerContext.h"
+#include "checker/typeExpansionContext.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
 
@@ -60,6 +61,7 @@ private:
 
     CheckerContext context_;
     TypeRelation *relation_ {};
+    TypeExpansionContext expansion_;
     parser::Program *program_ {};
     varbinder::Scope *scope_ {};
     RelationHolder identicalResults_;

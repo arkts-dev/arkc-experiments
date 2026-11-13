@@ -149,6 +149,11 @@ public:
         root_.context_.Status() |= status;
     }
 
+    [[nodiscard]] TypeExpansionContext *ExpansionContext() noexcept
+    {
+        return &root_.expansion_;
+    }
+
     [[nodiscard]] TypeRelation *Relation() const noexcept
     {
         return root_.relation_;

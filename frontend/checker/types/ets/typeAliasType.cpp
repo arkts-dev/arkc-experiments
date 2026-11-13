@@ -117,7 +117,11 @@ bool TypeAliasType::CanExpandRelation(TypeRelation *relation)
         PreventRelationCaching(relation);
         return false;
     }
-    return relation->IsAtTypeDepthLimit(GetBaseType());
+    if (!relation->GetChecker()->ExpansionContext()->CanExpand(GetBaseType())) {
+        PreventRelationCaching(relation);
+        return false;
+    }
+    return true;
 }
 
 Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
@@ -136,7 +140,7 @@ Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
         return nullptr;
     }
 
-    relation->IncreaseTypeRecursionCount(GetBaseType());
+    TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
     Substitution substitution;
     // Rebuild the substitution from the base parameters and this instance's arguments.
     auto const &baseTypeArguments = GetBaseType()->typeArguments_;
@@ -146,7 +150,6 @@ Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
         substitution.emplace(baseTypeArguments[index]->AsTypeParameter(), typeArguments_[index]);
     }
     auto *target = base_->targetType_ != nullptr ? base_->targetType_->Substitute(relation, &substitution) : nullptr;
-    relation->DecreaseTypeRecursionCount(GetBaseType());
     return target;
 }
 
@@ -171,9 +174,8 @@ void TypeAliasType::AssignmentTarget(TypeRelation *relation, Type *source)
     }
 
     if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        relation->IncreaseTypeRecursionCount(GetBaseType());
+        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
         relation->IsAssignableTo(source, targetType_);
-        relation->DecreaseTypeRecursionCount(GetBaseType());
     }
 }
 
@@ -184,9 +186,8 @@ bool TypeAliasType::AssignmentSource(TypeRelation *relation, Type *target)
     }
 
     if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        relation->IncreaseTypeRecursionCount(GetBaseType());
+        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
         relation->IsAssignableTo(targetType_, target);
-        relation->DecreaseTypeRecursionCount(GetBaseType());
     }
 
     return relation->IsTrue();
@@ -199,9 +200,8 @@ void TypeAliasType::Cast(TypeRelation *const relation, Type *const target)
     }
 
     if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        relation->IncreaseTypeRecursionCount(GetBaseType());
+        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
         targetType_->Cast(relation, target);
-        relation->DecreaseTypeRecursionCount(GetBaseType());
     }
 }
 
@@ -212,9 +212,8 @@ void TypeAliasType::CastTarget(TypeRelation *relation, Type *source)
     }
 
     if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        relation->IncreaseTypeRecursionCount(GetBaseType());
+        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
         targetType_->CastTarget(relation, source);
-        relation->DecreaseTypeRecursionCount(GetBaseType());
     }
 }
 
@@ -225,9 +224,8 @@ void TypeAliasType::IsSupertypeOf(TypeRelation *relation, Type *source)
     }
 
     if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        relation->IncreaseTypeRecursionCount(GetBaseType());
+        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
         relation->IsSupertypeOf(targetType_, source);
-        relation->DecreaseTypeRecursionCount(GetBaseType());
     }
 }
 
@@ -238,9 +236,8 @@ void TypeAliasType::IsSubtypeOf(TypeRelation *relation, Type *target)
     }
 
     if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        relation->IncreaseTypeRecursionCount(GetBaseType());
+        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
         relation->IsSupertypeOf(target, targetType_);
-        relation->DecreaseTypeRecursionCount(GetBaseType());
     }
 }
 
