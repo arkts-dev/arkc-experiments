@@ -1041,7 +1041,7 @@ ArenaVector<ir::ResolvedImportDeclaration *> Parser::ParseImportDeclarations()
             auto *const importDeclDefault =
                 ParseImportPathBuildImport(std::move(defaultSpecifiers), true, startLoc, importKind);
             ES2PANDA_ASSERT(importDeclDefault != nullptr);
-            if (!importDeclDefault->IsBrokenStatement()) {
+            if (!importDeclDefault->IsEmptyStatement()) {
                 util::Helpers::CheckDefaultImport(statements);
                 statements.push_back(importDeclDefault->AsResolvedImportDeclaration());
             }

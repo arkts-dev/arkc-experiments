@@ -224,7 +224,7 @@ ir::Statement *Parser::ParseLetStatement(StatementParsingFlags flags)
 
     auto *variableDecl = ParseVariableDeclaration(VariableParsingFlags::LET);
     ES2PANDA_ASSERT(variableDecl != nullptr);
-    if (variableDecl->IsBrokenStatement()) {  // Error processing.
+    if (variableDecl->IsEmptyStatement()) {  // Error processing.
         return variableDecl;
     }
 
@@ -243,7 +243,7 @@ ir::Statement *Parser::ParseConstStatement(StatementParsingFlags flags)
 
     auto *variableDecl = ParseVariableDeclaration(VariableParsingFlags::CONST | VariableParsingFlags::NO_SKIP_VAR_KIND);
     ES2PANDA_ASSERT(variableDecl != nullptr);
-    if (variableDecl->IsBrokenStatement()) {  // Error processing.
+    if (variableDecl->IsEmptyStatement()) {  // Error processing.
         return variableDecl;
     }
 
@@ -956,7 +956,7 @@ std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer()
 }
 bool Parser::GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode)
 {
-    bool statementIsCorrect = initNode != nullptr && !initNode->IsBrokenStatement();
+    bool statementIsCorrect = initNode != nullptr && !initNode->IsEmptyStatement();
     bool expressionIsCorrect = leftNode != nullptr && !leftNode->IsBrokenExpression();
     bool canBeForInOf = expressionIsCorrect || statementIsCorrect;
     if (statementIsCorrect) {

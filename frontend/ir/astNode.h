@@ -200,11 +200,6 @@ public:
         return reinterpret_cast<Typed<AstNode> const *>(this);
     }
 
-    bool IsBrokenStatement() const
-    {
-        return IsEmptyStatement();
-    }
-
 /* CC-OFFNXT(G.PRE.06) solid logic */
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_AS_CASTS(nodeType, className)                                                         \

@@ -261,7 +261,7 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
 
             util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
             ir::AstNode *property = ParseClassElement(properties, modifiers, flags);
-            if (property->IsBrokenStatement()) {  // Error processing.
+            if (property->IsEmptyStatement()) {  // Error processing.
                 continue;
             }
 

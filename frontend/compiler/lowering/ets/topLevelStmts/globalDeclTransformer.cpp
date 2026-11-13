@@ -42,7 +42,7 @@ namespace ark::es2panda::compiler {
 void GlobalDeclTransformer::FilterDeclarations(ArenaVector<ir::Statement *> &stmts)
 {
     const auto isDeclCb = [&](const ir::AstNode *node) {
-        if (node->IsBrokenStatement()) {
+        if (node->IsEmptyStatement()) {
             ES2PANDA_ASSERT(parser_->DiagnosticEngine().IsAnyError());
             return false;
         }

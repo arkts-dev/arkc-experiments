@@ -64,9 +64,6 @@ ir::MethodDefinition *CreateMethodFunctionDefinition(ir::DummyNode *node, public
     auto allocator = ctx->allocator;
 
     auto indexName = node->GetIndexName();
-    if (node->IsBrokenStatement()) {
-        return nullptr;
-    }
     if (indexName == ERROR_LITERAL) {
         indexName = "_";
     }
