@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReferencePart.h"
@@ -855,11 +856,12 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
                 });
             const bool hasAnnotatedReturn = (lambda->ReturnTypeAnnotation() != nullptr);
             if (allParamsAnnotated && hasAnnotatedReturn) {
-                auto *sigInfo = ComposeSignatureInfo(lambda->TypeParams(), lambda->Params());
+                auto *sigInfo = checker::ComposeSignatureInfo(this, lambda->TypeParams(), lambda->Params());
                 ES2PANDA_ASSERT(sigInfo != nullptr);
 
-                checker::Type *returnType = ComposeReturnType(lambda->ReturnTypeAnnotation(), lambda->HasAnyModifier(ir::ModifierFlags::ASYNC));
-                checker::Signature *sig = ComposeSignature(lambda, sigInfo, returnType, bindingVar);
+                checker::Type *returnType =
+                    checker::ComposeReturnType(this, lambda->ReturnTypeAnnotation(), lambda->HasAnyModifier(ir::ModifierFlags::ASYNC));
+                checker::Signature *sig = checker::ComposeSignature(this, lambda, sigInfo, returnType, bindingVar);
                 ES2PANDA_ASSERT(sig != nullptr);
 
                 annotationType = CreateArrowType(sig);
@@ -1803,7 +1805,7 @@ static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable
     }
 
     SavedCheckerContext scc(checker, checker->Analyzer().State().Status(), classDef->TsType()->AsObjectType());
-    auto funcType = checker->BuildMethodSignature(method);
+    auto funcType = checker::BuildMethodSignature(checker, method);
     funcType->SetVariable(var);
     var->SetTsType(funcType);
     method->SetTsType(funcType);

@@ -75,7 +75,7 @@ libes2panda_sources = [
   "checker/semanticAnalyzerHelpers.cpp",
   "checker/checkerTypes.cpp",
   "ir/visitor/IterateAstVisitor.cpp",
-  "checker/declarationTypeContext.cpp",
+  "checker/declarations.cpp",
   "checker/typeCheckRootContext.cpp",
   "checker/typeResolver.cpp",
   "checker/typeContext.cpp",

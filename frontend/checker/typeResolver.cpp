@@ -14,6 +14,8 @@
  */
 
 #include "checker/typeResolver.h"
+#include "checker/declarations.h"
+#include "checker/types/ets/tupleType.h"
 
 #include <vector>
 #include "checker/checker.h"
@@ -78,8 +80,7 @@ static checker::Type *HandlePartialType(checker::Checker *const checker, ir::Typ
         // we treat Partial<A<T,D>> class as a different copy from A<T,D> now,
         // but not a generic type param for Partial<>
         ArenaVector<checker::Type *> typeArgTypes(baseType->AsObjectType()->TypeArguments());
-        checker::InstantiationContext ctx(checker, baseType->AsObjectType(), std::move(typeArgTypes), ref->Start());
-        baseType = ctx.Result();
+        baseType = checker::InstantiateType(checker, baseType->AsObjectType(), std::move(typeArgTypes), ref->Start());
     }
     return baseType;
 }
@@ -276,8 +277,8 @@ static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
     ES2PANDA_ASSERT(baseType != nullptr);
 
     if (baseType->IsObjectType()) {
-        checker::InstantiationContext ctx(checker, baseType->AsObjectType(), node->TypeParams(), node->Start());
-        return node->SetTsType(ctx.Result());
+        return node->SetTsType(
+            checker::InstantiateType(checker, baseType->AsObjectType(), node->TypeParams(), node->Start()));
     }
 
     if (node->TypeParams() != nullptr) {

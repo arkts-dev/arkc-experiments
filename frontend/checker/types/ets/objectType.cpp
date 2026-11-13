@@ -19,7 +19,7 @@
 #include "objectType.h"
 
 #include "checker/checker.h"
-#include "checker/declarationTypeContext.h"
+#include "checker/declarations.h"
 #include "checker/types/ets/functionType.h"
 #include "checker/ets/conversion.h"
 
@@ -1503,8 +1503,7 @@ void ObjectType::EnsurePropertiesInstantiated(Checker *checker) const
         return;
     }
     ES2PANDA_ASSERT(checker != nullptr);
-    DeclarationTypeContext query(DeclarationChecker(checker)->Relation(), this);
-    query.ResolveMembers();
+    ResolveMembers(DeclarationChecker(checker), this);
 }
 
 std::string ObjectType::NameToDescriptor(util::StringView name)

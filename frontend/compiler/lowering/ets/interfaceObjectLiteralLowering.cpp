@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/declarations.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/astDump.h"
@@ -988,9 +989,8 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 
     if (!targetType->TypeArguments().empty()) {
         ArenaVector<checker::Type *> typeArgTypes(targetType->TypeArguments());
-        checker::InstantiationContext instantiationCtx(checker, resultType->AsObjectType(), std::move(typeArgTypes),
-                                                       objExpr->Start());
-        resultType = instantiationCtx.Result();
+        resultType =
+            checker::InstantiateType(checker, resultType->AsObjectType(), std::move(typeArgTypes), objExpr->Start());
     }
 
     if (const auto *const parent = objExpr->Parent();

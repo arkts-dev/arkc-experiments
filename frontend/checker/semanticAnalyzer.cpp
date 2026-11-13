@@ -1,3 +1,4 @@
+#include "checker/declarations.h"
 #include "ir/astNodeMapping.h"
 #include "checker/typeResolver.h"
 #include <type_traits>
@@ -676,12 +677,12 @@ checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
     }
 
     auto *func = st->Function();
-    checker->BuildFunctionSignature(func);
+    checker::BuildFunctionSignature(checker, func);
 
     if (func->Signature() == nullptr) {
         st->SetTsType(checker->GlobalTypeError());
     } else {
-        st->SetTsType(checker->BuildMethodType(func));
+        st->SetTsType(checker::BuildMethodType(checker, func));
     }
 
     if (!func->HasBody() || (func->IsExternal() && !func->IsExternalOverload())) {
@@ -825,7 +826,7 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
     }
 
     if (node->TsType() == nullptr) {
-        node->SetTsType(checker->BuildMethodSignature(node));
+        node->SetTsType(checker::BuildMethodSignature(checker, node));
     }
 
     if (IsInitializerBlockTransfer(scriptFunc->Id()->Name().Utf8())) {
@@ -1068,17 +1069,6 @@ checker::Type *NodeChecker::Check(ir::ClassLiteral *expr)
     checker->LogError(diagnostic::UNSUPPORTED_CLASS_LITERAL, {}, literal->Start());
     expr->SetTsType(checker->GlobalTypeError());
     return expr->TsType();
-
-    auto exprType = checker->Analyzer().CheckNode(literal);
-
-    ArenaVector<checker::Type *> typeArgTypes(checker->Allocator()->Adapter());
-    typeArgTypes.push_back(exprType);  // NOTE: Box it if it's a primitive type
-
-    checker::InstantiationContext ctx(checker, checker->GlobalBuiltinTypeType(), std::move(typeArgTypes),
-                                      expr->Range().start);
-    expr->SetTsType(ctx.Result());
-
-    return expr->TsType();
 }
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::IntrinsicNode *node)
@@ -1100,14 +1090,14 @@ checker::Type *NodeChecker::Check(ir::FunctionType *node)
     checker->CheckAnnotations(node);
     checker->CheckFunctionSignatureAnnotations(node->Params(), node->TypeParams(), node->ReturnType());
 
-    auto *signatureInfo = checker->ComposeSignatureInfo(node->TypeParams(), node->Params());
+    auto *signatureInfo = checker::ComposeSignatureInfo(checker, node->TypeParams(), node->Params());
     if (signatureInfo == nullptr) {
         ES2PANDA_ASSERT(GetChecker()->IsAnyError());
         return node->SetTsType(checker->GlobalTypeError());
     }
     auto *returnType = node->IsExtensionFunction() && node->ReturnType()->IsTSThisType()
                            ? signatureInfo->params.front()->TsType()
-                           : checker->ComposeReturnType(node->ReturnType(), node->IsAsync());
+                           : checker::ComposeReturnType(checker, node->ReturnType(), node->HasAnyModifier(ir::ModifierFlags::ASYNC));
 
     auto *const signature =
         checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction());
@@ -2179,7 +2169,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         ES2PANDA_ASSERT(preferredType->IsFunctionType());
         if (!preferredType->AsFunctionType()->CallSignaturesOfMethodOrArrow().empty()) {
             checker->TryInferTypeForLambdaTypeAlias(expr, preferredType->AsFunctionType());
-            checker->BuildFunctionSignature(expr->Function(), false);
+            checker::BuildFunctionSignature(checker, expr->Function(), false);
             CheckArrowFunctionAfterSignatureBuild(checker, expr);
             return true;
         }
@@ -2193,7 +2183,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         }
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
         checker->TryInferTypeForLambdaTypeAlias(expr, ct->AsFunctionType());
-        checker->BuildFunctionSignature(expr->Function(), false);
+        checker::BuildFunctionSignature(checker, expr->Function(), false);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             return true;
@@ -2202,7 +2192,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     }
 
     // Note: no matching preferred type, but the signature still need to be created.
-    checker->BuildFunctionSignature(expr->Function(), false);
+    checker::BuildFunctionSignature(checker, expr->Function(), false);
     return false;
 }
 
@@ -2250,7 +2240,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         (expr->PreferredType()->IsArrowType() || expr->PreferredType()->IsUnionType())) {
         bodyChecked = TryInferPreferredType(expr, expr->PreferredType(), checker);
     } else {
-        checker->BuildFunctionSignature(expr->Function(), false);
+        checker::BuildFunctionSignature(checker, expr->Function(), false);
     }
 
     if (expr->Function()->Signature() == nullptr || util::Helpers::IsErrorPlaceHolder(expr->Function()->Id())) {

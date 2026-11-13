@@ -506,7 +506,7 @@ set(ES2PANDA_LIB_SRC
   parser/program/program.cpp
   parser/statementParser.cpp
   public/public.cpp
-  checker/declarationTypeContext.cpp
+  checker/declarations.cpp
   checker/typeCheckRootContext.cpp
   checker/typeResolver.cpp
   checker/typeContext.cpp

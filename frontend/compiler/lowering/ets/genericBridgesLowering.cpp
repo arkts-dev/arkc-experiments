@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/declarations.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -223,10 +224,10 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     //  call to `BuildFunctionSignature(...)` breaks it!
     auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsFunctionType();
 
-    checker->BuildFunctionSignature(bridgeMethod->Function());
+    checker::BuildFunctionSignature(checker, bridgeMethod->Function());
     bridgeMethod->Function()->Signature()->AddSignatureFlag(checker::SignatureFlags::BRIDGE);
 
-    auto *const bridgeMethodType = checker->BuildMethodType(bridgeMethod->Function());
+    auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
     checker->CheckIdenticalOverloads(methodType, bridgeMethodType, bridgeMethod, false,
                                      checker::TypeRelationFlag::NONE);
     bridgeMethod->SetTsType(bridgeMethodType);

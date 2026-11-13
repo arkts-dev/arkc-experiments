@@ -20,7 +20,7 @@
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "checker/checker.h"
 #include "checker/ets/warningAnalyzer.h"
-#include "checker/declarationTypeContext.h"
+#include "checker/declarations.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/astCompiler.h"
 #include "compiler/core/emitter.h"
@@ -283,10 +283,7 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
     checker::ObjectType representation(Allocator(), source->Name(), source->AssemblerName(),
                                        source->GetDeclNode(), source->GetObjectFlags());
     ASSERT_FALSE(representation.IsPropertiesInstantiated());
-    {
-        checker::DeclarationTypeContext query(Checker()->Relation(), &representation);
-        query.ResolveMembers();
-    }
+    checker::ResolveMembers(Checker(), &representation);
     ASSERT_TRUE(representation.IsPropertiesInstantiated());
     auto *field = representation.GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(Checker(), util::StringView("value"));
     ASSERT_NE(field, nullptr);

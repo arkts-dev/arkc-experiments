@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/functionType.h"
@@ -481,7 +482,7 @@ SavedCheckerContext Checker::CreateSavedCheckerContext(varbinder::Variable *cons
             Type *containingClass {};
             if (classDef->TsType() == nullptr) {
                 containingClass = BuildBasicClassProperties(classDef);
-                ResolveDeclaredMembersOfObject(containingClass);
+                checker::ResolveDeclaredMembers(this, containingClass);
             } else {
                 containingClass = classDef->TsType()->AsObjectType();
             }

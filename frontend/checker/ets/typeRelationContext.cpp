@@ -13,15 +13,49 @@
  * limitations under the License.
  */
 
-#include "checker/typeResolver.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "typeRelationContext.h"
-
-#include <vector>
+#include "checker/checker.h"
+#include "ir/expression.h"
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
+
+TypeRelationContext::TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags)
+    : relation_(relation), flags_(relation->flags_), result_(relation->result_), node_(relation->node_)
+{
+    relation_->node_ = node;
+    relation_->flags_ = flags;
+    relation_->Result(false);
+}
+
+TypeRelationContext::~TypeRelationContext()
+{
+    relation_->node_ = node_;
+    relation_->flags_ = flags_;
+    relation_->result_ = result_;
+}
+
+static bool ReleaseConstraints(Checker *checker, bool &isHeld)
+{
+    ES2PANDA_ASSERT(isHeld);
+    isHeld = false;
+    return --checker->ConstraintCheckScopesCount() == 0;
+}
+
+ConstraintCheckScope::ConstraintCheckScope(Checker *checker) : checker_(checker), isheld_(true)
+{
+    size_t &counter = checker_->ConstraintCheckScopesCount();
+    ES2PANDA_ASSERT(counter != 0 || checker_->PendingConstraintCheckRecords().empty());
+    counter++;
+}
+
+ConstraintCheckScope::~ConstraintCheckScope()
+{
+    if (isheld_) {
+        ReleaseConstraints(checker_, isheld_);
+    }
+}
 
 // Both contexts share the conversion sequence; invocation additionally permits widening
 // after unboxing a reference source. These are conversions, not subtype facts.
@@ -78,93 +112,6 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
     }
 }
 
-bool InstantiationContext::ValidateTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
-                                                 const lexer::SourcePosition &pos)
-{
-    if (checker_->Analyzer().HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT)) {
-        if (typeArgs != nullptr) {
-            checker_->LogError(diagnostic::INSTANCEOF_ERASED, {type->Name()}, pos);
-        } else {
-            result_ = type;
-            return true;
-        }
-    }
-    if (!checker_->CheckNumberOfTypeArguments(type, typeArgs, pos)) {
-        result_ = checker_->GlobalTypeError();
-        return true;
-        // the return value 'true' of this function let Instantiationcontext constructor return immediately.
-    }
-    if (type->TypeArguments().empty()) {
-        result_ = type;
-        return true;
-    }
-    return false;
-}
-
-template <typename Container>
-static Substitution CreateInstantiationSubstitution(Checker *checker, ObjectType *type, Container &typeArgTypes)
-{
-    auto const &typeParams = type->TypeArguments();
-
-    while (typeArgTypes.size() < typeParams.size()) {
-        typeArgTypes.push_back(typeParams.at(typeArgTypes.size()));
-    }
-
-    auto substitution = Substitution {};
-    for (size_t idx = 0; idx < typeParams.size(); idx++) {
-        if (!substitution.empty()) {
-            typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker->Relation(), &substitution);
-        }
-        if (!typeParams[idx]->IsTypeParameter()) {
-            continue;
-        }
-        checker->EmplaceSubstituted(&substitution, typeParams[idx]->AsTypeParameter(), typeArgTypes[idx]);
-    }
-
-    return substitution;
-}
-
-// CC-OFFNXT(huge_depth[C++]) solid logic
-void InstantiationContext::InstantiateType(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs)
-{
-    std::vector<Type *> typeArgTypes;
-    typeArgTypes.reserve(type->TypeArguments().size());
-
-    if (typeArgs != nullptr) {
-        for (auto *const it : typeArgs->Params()) {
-            auto *paramType = checker::TypeResolver(checker_).Resolve(it);
-            ES2PANDA_ASSERT(paramType != nullptr);
-            if (paramType->IsTypeError()) {
-                result_ = paramType;
-                return;
-            }
-            ES2PANDA_ASSERT(!paramType->IsPrimitiveType());
-            typeArgTypes.push_back(paramType);
-        }
-    }
-
-    while (typeArgTypes.size() < type->TypeArguments().size()) {
-        Type *defaultType = nullptr;
-        if (type->TypeArguments().at(typeArgTypes.size())->IsTypeParameter()) {
-            defaultType = type->TypeArguments().at(typeArgTypes.size())->AsTypeParameter()->GetDefaultType();
-        } else {
-            defaultType = type->TypeArguments().at(typeArgTypes.size());
-        }
-
-        if (defaultType != nullptr && !defaultType->IsTypeError()) {
-            typeArgTypes.emplace_back(defaultType);
-        } else {
-            ES2PANDA_ASSERT(checker_->IsAnyError());
-            typeArgTypes.emplace_back(checker_->GlobalObjectType());
-        }
-    }
-
-    auto pos = (typeArgs == nullptr) ? type->Variable()->Declaration()->Node()->Range().start : typeArgs->Range().start;
-    InstantiateType(type, CreateInstantiationSubstitution(checker_, type, typeArgTypes), pos);
-    ES2PANDA_ASSERT(result_->IsObjectType());
-    result_->AsObjectType()->AddObjectFlag(ObjectFlags::NO_OPTS);
-}
-
 static void CheckInstantiationConstraints(Checker *checker, ArenaVector<Type *> const &typeParams,
                                           const Substitution *substitution, lexer::SourcePosition pos)
 {
@@ -189,31 +136,13 @@ static void CheckInstantiationConstraints(Checker *checker, ArenaVector<Type *> 
 
 void ConstraintCheckScope::TryCheckConstraints()
 {
-    if (Unlock()) {
+    if (ReleaseConstraints(checker_, isheld_)) {
         auto &records = checker_->PendingConstraintCheckRecords();
         for (auto const &[typeParams, substitution, pos] : records) {
             CheckInstantiationConstraints(checker_, *typeParams, &substitution, pos);
         }
         records.clear();
     }
-}
-
-void InstantiationContext::InstantiateType(ObjectType *type, ArenaVector<Type *> &&typeArgTypes,
-                                           const lexer::SourcePosition &pos)
-{
-    InstantiateType(type, CreateInstantiationSubstitution(checker_, type, typeArgTypes), pos);
-}
-
-void InstantiationContext::InstantiateType(ObjectType *type, Substitution &&substitution,
-                                           const lexer::SourcePosition &pos)
-{
-    auto const &typeParams = type->TypeArguments();
-    ConstraintCheckScope ctScope(checker_);
-    result_ = type->Substitute(checker_->Relation(), &substitution)->AsObjectType();
-    checker_->PendingConstraintCheckRecords().emplace_back(&typeParams, std::move(substitution), pos);
-
-    result_->AddTypeFlag(TypeFlag::GENERIC);
-    ctScope.TryCheckConstraints();
 }
 
 }  // namespace ark::es2panda::checker

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/base/property.h"
 #include "lexer/token/number.h"
@@ -1055,146 +1056,6 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     return classType;
 }
 
-static void ResolveDeclaredFieldsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
-{
-    for (auto &[_, it] : scope->InstanceFieldScope()->Bindings()) {
-        (void)_;
-        ES2PANDA_ASSERT(it->Declaration()->Node()->IsClassProperty());
-        auto *classProp = it->Declaration()->Node()->AsClassProperty();
-        it->AddFlag(checker->GetAccessFlagFromNode(classProp));
-        type->AddProperty<PropertyType::INSTANCE_FIELD>(it->AsLocalVariable());
-    }
-
-    for (auto &[_, it] : scope->StaticFieldScope()->Bindings()) {
-        (void)_;
-        ES2PANDA_ASSERT(it->Declaration()->Node()->IsClassProperty());
-        auto *classProp = it->Declaration()->Node()->AsClassProperty();
-        it->AddFlag(checker->GetAccessFlagFromNode(classProp));
-        type->AddProperty<PropertyType::STATIC_FIELD>(it->AsLocalVariable());
-    }
-}
-
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-static void ResolveDeclaredMethodsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
-{
-    for (auto &[_, it] : scope->InstanceMethodScope()->Bindings()) {
-        (void)_;
-        if (it->Declaration()->Node()->IsMethodDefinition()) {
-            auto *method = it->Declaration()->Node()->AsMethodDefinition();
-            auto *function = method->Function();
-            ES2PANDA_ASSERT(function != nullptr);
-            if (function->IsProxy()) {
-                continue;
-            }
-
-            it->AddFlag(checker->GetAccessFlagFromNode(method));
-            auto *funcType = checker->BuildMethodSignature(method);
-            if (!funcType->IsTypeError()) {
-                funcType->SetVariable(it);
-            }
-            it->SetTsType(funcType);
-            method->SetTsType(funcType);
-            type->AddProperty<PropertyType::INSTANCE_METHOD>(it->AsLocalVariable());
-        } else if (it->Declaration()->Node()->IsOverloadDeclaration()) {
-            type->AddProperty<PropertyType::INSTANCE_METHOD>(it->AsLocalVariable());
-        } else {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-
-    for (auto &[_, it] : scope->StaticMethodScope()->Bindings()) {
-        (void)_;
-        if (it->Declaration()->Node()->IsMethodDefinition()) {
-            auto *method = it->Declaration()->Node()->AsMethodDefinition();
-            auto *function = method->Function();
-            ES2PANDA_ASSERT(function != nullptr);
-            if (function->IsProxy()) {
-                continue;
-            }
-
-            it->AddFlag(checker->GetAccessFlagFromNode(method));
-            auto *funcType = checker->BuildMethodSignature(method);
-            if (!funcType->IsTypeError()) {
-                funcType->SetVariable(it);
-            }
-            it->SetTsType(funcType);
-            method->SetTsType(funcType);
-
-            if (method->IsConstructor() && funcType->IsFunctionType()) {
-                type->AddConstructSignature(funcType->AsFunctionType()->CallSignatures());
-                continue;
-            }
-
-            type->AddProperty<PropertyType::STATIC_METHOD>(it->AsLocalVariable());
-        } else if (it->Declaration()->Node()->IsOverloadDeclaration()) {
-            type->AddProperty<PropertyType::STATIC_METHOD>(it->AsLocalVariable());
-        } else {
-            continue;
-        }
-    }
-}
-
-static void ResolveDeclaredDeclsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
-{
-    for (auto &[_, it] : scope->InstanceDeclScope()->Bindings()) {
-        (void)_;
-        it->AddFlag(checker->GetAccessFlagFromNode(it->Declaration()->Node()));
-        type->AddProperty<PropertyType::INSTANCE_DECL>(it->AsLocalVariable());
-    }
-
-    for (auto &[_, it] : scope->StaticDeclScope()->Bindings()) {
-        (void)_;
-        it->AddFlag(checker->GetAccessFlagFromNode(it->Declaration()->Node()));
-        type->AddProperty<PropertyType::STATIC_DECL>(it->AsLocalVariable());
-    }
-    for (auto &[_, it] : scope->TypeAliasScope()->Bindings()) {
-        (void)_;
-        it->AddFlag(checker->GetAccessFlagFromNode(it->Declaration()->Node()));
-        type->AddProperty<PropertyType::STATIC_DECL>(it->AsLocalVariable());
-    }
-}
-
-void Checker::ResolveDeclaredMembersOfObject(const Type *type)
-{
-    if (!type->IsObjectType() || type->AsObjectType()->IsPropertiesInstantiated()) {
-        return;
-    }
-
-    auto *objectType = type->AsObjectType();
-    auto *declNode = objectType->GetDeclNode();
-
-    // Note: the DeclNode of StringLiteralType is totally the same as its super type: `ObjectType-String`.
-    if (objectType->IsStringLiteralType() || declNode == nullptr ||
-        !(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration())) {
-        return;
-    }
-
-    if (objectType->IsGeneric() && objectType != objectType->GetOriginalBaseType()) {
-        const auto *baseType = objectType->GetOriginalBaseType();
-        auto *baseDeclNode = baseType->GetDeclNode();
-        checker::CheckerStatus baseStatus = baseDeclNode->IsTSInterfaceDeclaration()
-                                                ? checker::CheckerStatus::IN_INTERFACE
-                                                : checker::CheckerStatus::IN_CLASS;
-        auto baseScope = baseDeclNode->IsTSInterfaceDeclaration() ? baseDeclNode->AsTSInterfaceDeclaration()->Scope()
-                                                                  : baseDeclNode->AsClassDefinition()->Scope();
-        auto savedContext = checker::SavedCheckerContext(this, baseStatus, baseType);
-        checker::ScopeContext scopeCtx(this, baseScope);
-        ResolveDeclaredMembersOfObject(baseType);
-        return;
-    }
-
-    checker::CheckerStatus status =
-        declNode->IsTSInterfaceDeclaration() ? checker::CheckerStatus::IN_INTERFACE : checker::CheckerStatus::IN_CLASS;
-    auto *scope = declNode->IsTSInterfaceDeclaration() ? declNode->AsTSInterfaceDeclaration()->Scope()
-                                                       : declNode->AsClassDefinition()->Scope();
-    auto savedContext = checker::SavedCheckerContext(this, status, objectType);
-    checker::ScopeContext scopeCtx(this, scope);
-
-    ResolveDeclaredDeclsOfObject(this, objectType, scope->AsClassScope());
-    ResolveDeclaredFieldsOfObject(this, objectType, scope->AsClassScope());
-    ResolveDeclaredMethodsOfObject(this, objectType, scope->AsClassScope());
-}
-
 std::vector<Signature *> Checker::CollectAbstractSignaturesFromObject(const ObjectType *objType)
 {
     std::vector<Signature *> abstracts;
@@ -1888,7 +1749,7 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     checker::ScopeContext scopeCtx(this, classDef->Scope());
     auto savedContext = SavedCheckerContext(this, newStatus, classType);
 
-    ResolveDeclaredMembersOfObject(classType);
+    checker::ResolveDeclaredMembers(this, classType);
 
     if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         Analyzer().AddStatus(checker::CheckerStatus::IN_ABSTRACT);

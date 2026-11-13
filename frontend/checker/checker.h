@@ -374,7 +374,6 @@ public:
     void GetInterfacesOfInterface(ObjectType *type);
     void ValidateImplementedInterface(ObjectType *type, Type *interface, std::unordered_set<Type *> *extendsSet,
                                       const lexer::SourcePosition &pos, bool isImplementsClause);
-    void ResolveDeclaredMembersOfObject(const Type *type);
     std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr);
     bool ValidateArrayIndex(ir::Expression *expr, bool relaxed = false);
     bool ValidateResizableArrayDimension(ir::Expression *expr, size_t dimensionIndex = 1U);
@@ -589,15 +588,7 @@ public:
                                     TypeRelationFlag validateFlags, std::string_view signatureKind = "call");
 
     Signature *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
-    Signature *ComposeSignature(ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
-                                varbinder::Variable *nameVar);
-    Type *ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync);
-    SignatureInfo *ComposeSignatureInfo(ir::TSTypeParameterDeclaration *typeParams,
-                                        ArenaVector<ir::Expression *> const &params);
     Type *ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr);
-    void BuildFunctionSignature(ir::ScriptFunction *func, bool isConstructSig = false);
-    FunctionType *BuildMethodType(ir::ScriptFunction *func);
-    Type *BuildMethodSignature(ir::MethodDefinition *method);
     static Signature *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
     bool CheckIdenticalOverloads(FunctionType *func, FunctionType *overload, const ir::MethodDefinition *currentFunc,
                                  bool omitSameAsm = false,

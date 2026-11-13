@@ -16,11 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_ETS_TYPE_RELATION_CONTEXT_H
 #define ES2PANDA_COMPILER_CHECKER_ETS_TYPE_RELATION_CONTEXT_H
 
-#include "checker/checker.h"
-#include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
-#include "checker/types/ets/tupleType.h"
-#include "ir/expression.h"
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -29,20 +25,8 @@ class Checker;
 // conversion effects on the expression itself deliberately survive this scope.
 class TypeRelationContext final {
 public:
-    TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags)
-        : relation_(relation), flags_(relation->flags_), result_(relation->result_), node_(relation->node_)
-    {
-        relation_->node_ = node;
-        relation_->flags_ = flags;
-        relation_->Result(false);
-    }
-
-    ~TypeRelationContext()
-    {
-        relation_->node_ = node_;
-        relation_->flags_ = flags_;
-        relation_->result_ = result_;
-    }
+    TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags);
+    ~TypeRelationContext();
 
     NO_COPY_SEMANTIC(TypeRelationContext);
     NO_MOVE_SEMANTIC(TypeRelationContext);
@@ -91,19 +75,8 @@ private:
 
 class ConstraintCheckScope {
 public:
-    explicit ConstraintCheckScope(Checker *checker) : checker_(checker), isheld_(true)
-    {
-        size_t &counter = checker_->ConstraintCheckScopesCount();
-        ES2PANDA_ASSERT(counter != 0 || checker_->PendingConstraintCheckRecords().empty());
-        counter++;
-    }
-
-    ~ConstraintCheckScope()
-    {
-        if (isheld_) {
-            Unlock();
-        }
-    }
+    explicit ConstraintCheckScope(Checker *checker);
+    ~ConstraintCheckScope();
 
     void TryCheckConstraints();
 
@@ -111,56 +84,8 @@ public:
     NO_MOVE_SEMANTIC(ConstraintCheckScope);
 
 private:
-    bool Unlock()
-    {
-        ES2PANDA_ASSERT(isheld_);
-        isheld_ = false;
-        return --checker_->ConstraintCheckScopesCount() == 0;
-    }
-
     Checker *checker_;
     bool isheld_ {};
-};
-
-class InstantiationContext {
-public:
-    InstantiationContext(Checker *checker, ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
-                         const lexer::SourcePosition &pos)
-        : checker_(checker)
-    {
-        if (ValidateTypeArguments(type, typeArgs, pos)) {
-            return;
-        }
-        InstantiateType(type, typeArgs);
-    }
-
-    InstantiationContext(Checker *checker, ObjectType *type, ArenaVector<Type *> &&typeArgs,
-                         const lexer::SourcePosition &pos)
-        : checker_(checker)
-    {
-        if (type->HasObjectFlag(ObjectFlags::ENUM)) {
-            return;
-        }
-        InstantiateType(type, std::move(typeArgs), pos);
-    }
-
-    Type *Result()
-    {
-        return result_;
-    }
-
-private:
-    bool ValidateTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
-                               const lexer::SourcePosition &pos);
-
-    void InstantiateType(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs);
-
-    void InstantiateType(ObjectType *type, ArenaVector<Type *> &&typeArgTypes, const lexer::SourcePosition &pos);
-    void InstantiateType(ObjectType *type, Substitution &&substitution, const lexer::SourcePosition &pos);
-    util::StringView GetHashFromTypeArguments(ArenaVector<Type *> &typeArgTypes);
-
-    Checker *checker_;
-    Type *result_ {};
 };
 
 }  // namespace ark::es2panda::checker

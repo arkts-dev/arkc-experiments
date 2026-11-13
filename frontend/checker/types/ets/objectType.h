@@ -26,7 +26,6 @@
 
 namespace ark::es2panda::checker {
 class Checker;
-class DeclarationTypeContext;
 class GlobalTypeContext;
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
 
@@ -456,7 +455,7 @@ private:
     {
     }
 
-    friend class DeclarationTypeContext;
+    friend void ResolveMembers(Checker *checker, ObjectType const *object);
     Checker *DeclarationChecker(Checker *request) const;
 
 

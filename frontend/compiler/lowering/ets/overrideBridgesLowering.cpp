@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/declarations.h"
 #include "ir/astNodeFlags.h"
 #include "ir/opaqueTypeNode.h"
 #include "overrideBridgesLowering.h"
@@ -568,10 +569,10 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
                                                        classDefinition->TsType()->AsObjectType());
     auto const scopeCtx = checker::ScopeContext(checker, scope);
 
-    checker->BuildFunctionSignature(bridgeMethod->Function());
+    checker::BuildFunctionSignature(checker, bridgeMethod->Function());
     bridgeMethod->Function()->Signature()->AddSignatureFlag(checker::SignatureFlags::BRIDGE);
 
-    auto *const bridgeMethodType = checker->BuildMethodType(bridgeMethod->Function());
+    auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
 
     // Get original method type
     auto *originalMethodType = const_cast<checker::FunctionType *>(originalMethod->TsType()->AsFunctionType());
