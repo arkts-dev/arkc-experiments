@@ -18,10 +18,6 @@
 
 #include "ir/statement.h"
 
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::compiler {
 class AstCompiler;
 }  // namespace ark::es2panda::compiler

@@ -19,9 +19,6 @@
 #include "varbinder/variable.h"
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-}  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
 class ObjectExpression final : public AnnotatedExpression {
@@ -43,7 +40,6 @@ public:
     explicit ObjectExpression(Tag tag, ObjectExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
 
     [[nodiscard]] const ArenaVector<Expression *> &Properties() const noexcept
     {

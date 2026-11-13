@@ -16,7 +16,6 @@
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "returnStatement.h"
-#include "checker/checker.h"
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
@@ -52,28 +51,6 @@ void ReturnStatement::Dump(ir::SrcDumper *dumper) const
         argument_->Dump(dumper);
     }
     dumper->Add(";");
-}
-
-void ReturnStatement::SetReturnType(checker::Checker *checker, checker::Type *type)
-{
-    returnType_ = type;
-    if (argument_ == nullptr) {
-        return;
-    }
-    checker::Type *argumentType = checker->Analyzer().CheckNode(argument_);
-    if (type->IsReferenceType() && !argumentType->IsReferenceType()) {
-        auto *const relation = checker->Relation();
-        relation->SetNode(argument_);
-        relation->SetFlags(checker::TypeRelationFlag::NONE);
-
-        argumentType = checker->MaybeBoxInRelation(argumentType);
-        if (argumentType == nullptr) {
-            checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument_->Start());
-            return;
-        }
-
-        relation->SetNode(nullptr);
-    }
 }
 
 void ReturnStatement::SetArgument(Expression *arg)

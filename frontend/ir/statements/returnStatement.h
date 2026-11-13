@@ -18,10 +18,6 @@
 
 #include "ir/statement.h"
 
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::compiler {
 class AstCompiler;
 }  // namespace ark::es2panda::compiler
@@ -64,7 +60,10 @@ public:
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
-    void SetReturnType(checker::Checker *checker, checker::Type *type) override;
+    void SetReturnType(checker::Type *type) noexcept
+    {
+        returnType_ = type;
+    }
     void SetArgument(Expression *arg);
 
     void Iterate(const NodeTraverser &cb) const override;

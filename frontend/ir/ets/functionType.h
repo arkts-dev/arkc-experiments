@@ -19,10 +19,6 @@
 #include "ir/typeNode.h"
 #include "ir/base/scriptFunctionSignature.h"
 
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::ir {
 class TSTypeParameterDeclaration;
 

@@ -20,7 +20,7 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 class Signature;
 }  // namespace ark::es2panda::checker
 
@@ -47,7 +47,7 @@ public:
     {
     }
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
     friend class compiler::AstCompiler;
 
     explicit NewClassInstanceExpression(NewClassInstanceExpression const &other, ArenaAllocator *allocator);

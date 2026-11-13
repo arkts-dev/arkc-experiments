@@ -19,7 +19,7 @@
 #include "ir/statement.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
@@ -34,7 +34,7 @@ public:
         return argument_;
     }
 
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;

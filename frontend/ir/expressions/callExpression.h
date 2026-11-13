@@ -22,7 +22,7 @@
 #include "ir/expressions/arrowFunctionExpression.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 class Signature;
 }  // namespace ark::es2panda::checker
 
@@ -56,7 +56,7 @@ public:
     explicit CallExpression(CallExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
     friend class compiler::AstCompiler;
 
     const Expression *Callee() const

@@ -22,7 +22,7 @@
 #include <memory>
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
@@ -65,7 +65,7 @@ public:
     }
 
     explicit TryStatement(TryStatement const &other, ArenaAllocator *allocator);
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
     friend class compiler::AstCompiler;
 
     BlockStatement *FinallyBlock() const

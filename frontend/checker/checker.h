@@ -53,6 +53,7 @@ class Variable;
 
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/types.h"
+#include "checker/resolveResult.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/visitor/AstVisitor.h"
@@ -136,11 +137,6 @@ public:
     [[nodiscard]] TypeRelation *Relation() const noexcept
     {
         return root_.relation_;
-    }
-
-    GlobalTypeContext &Types() noexcept
-    {
-        return types_;
     }
 
     void InitGlobalTypes()
@@ -432,10 +428,17 @@ public:
     void CreateFunctionTypesFromAbstracts(const std::vector<Signature *> &abstracts,
                                           std::vector<FunctionType *> *target);
     void CheckCyclicConstructorCall(Signature *signature);
+    void CheckAnnotationReference(const ir::MemberExpression *memberExpr, const varbinder::LocalVariable *prop);
+    std::vector<ResolveResult *> HandlePropertyResolution(varbinder::LocalVariable *const prop,
+                                                          ir::MemberExpression *const memberExpr,
+                                                          varbinder::Variable *const globalFunctionVar,
+                                                          PropertySearchFlags searchFlag);
+    std::vector<ResolveResult *> ResolveMemberReference(const ir::MemberExpression *memberExpr, ObjectType *target);
     varbinder::LocalVariable *ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
                                                        PropertySearchFlags searchFlags);
     void WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr);
 
+    varbinder::Variable *ResolveInstanceExtension(const ir::MemberExpression *memberExpr);
     void CheckImplicitSuper(ObjectType *classType, Signature *ctorSig);
     void CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature *ctorSig);
     void CheckExpressionsInConstructor(const ArenaVector<const ir::Expression *> &arguments);
@@ -457,6 +460,14 @@ public:
     Type *GetConstantBuiltinType(Type *type);
 
     // Type creation
+    ByteType *CreateByteType(int8_t value);
+    BooleanType *CreateBooleanType(bool value);
+    DoubleType *CreateDoubleType(double value);
+    FloatType *CreateFloatType(float value);
+    IntType *CreateIntType(int32_t value);
+    LongType *CreateLongType(int64_t value);
+    ShortType *CreateShortType(int16_t value);
+    CharType *CreateCharType(char16_t value);
     BigIntType *CreateBigIntLiteralType(util::StringView value);
     StringType *CreateStringLiteralType(util::StringView value);
     ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
@@ -491,8 +502,8 @@ public:
 
     ObjectType *CreateObjectType(
         ir::AstNode *declNode, ObjectFlags flags,
-        // Preserve allocation and declaration-storage selection for existing cached types.
-        std::optional<std::pair<ArenaAllocator *, GlobalTypeContext *>> storage = std::nullopt);
+        /* this parameter maintanis the behavior of the broken ast-cache logic, avoid it whenever possible */
+        std::optional<std::pair<ArenaAllocator *, TypeRelation *>> caches = std::nullopt);
     ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
     std::tuple<util::StringView, SignatureInfo *> CreateBuiltinArraySignatureInfo(const ArrayType *arrayType,
                                                                                   size_t dim);
@@ -761,6 +772,10 @@ public:
     void CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target);
     void CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target);
     void CheckValidGenericTypeParameter(Type *argType, const lexer::SourcePosition &pos);
+    void ValidateNamespaceProperty(varbinder::Variable *property, const ObjectType *target,
+                                   const ir::Identifier *ident);
+    void ValidateResolvedProperty(varbinder::LocalVariable **property, const ObjectType *target,
+                                  const ir::Identifier *ident, PropertySearchFlags flags);
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);
     ir::BlockStatement *FindFinalizerOfTryStatement(ir::AstNode *startFrom, const ir::AstNode *p);
@@ -936,6 +951,8 @@ public:
     using ClassInitializerBuilder =
         std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
 
+    const varbinder::Variable *GetTargetRef(const ir::MemberExpression *memberExpr);
+
     void LogUnresolvedReferenceError(ir::Identifier *ident);
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
     Type *CreateSyntheticTypeFromOverload(varbinder::Variable *const var);
@@ -980,7 +997,19 @@ private:
     void ValidateMemberIdentifier(ir::Identifier *const ident);
     void ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type);
     bool ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type);
+    FunctionType *ResolveAccessorTypeByFlag(ir::MemberExpression *const memberExpr, FunctionType *propType,
+                                            FunctionType *funcType, PropertySearchFlags searchFlag);
+    std::vector<ResolveResult *> ValidateAccessor(ir::MemberExpression *const memberExpr,
+                                                  varbinder::LocalVariable *const oAcc, varbinder::Variable *const eAcc,
+                                                  PropertySearchFlags searchFlag);
     void ValidateAccessorIdentifier(ir::Identifier *ident);
+    ir::ClassProperty *FindClassProperty(const ObjectType *objectType, const FunctionType *propType);
+    bool IsInitializedProperty(const ir::ClassDefinition *classDefinition, const ir::ClassProperty *prop);
+    bool FindPropertyInAssignment(const ir::AstNode *it, const std::string &targetName);
+    void ValidateReadonlyProperty(const ir::MemberExpression *memberExpr, const FunctionType *propType,
+                                  lexer::SourcePosition sourcePos);
+    PropertySearchFlags GetSearchFlags(const ir::MemberExpression *memberExpr, const varbinder::Variable *targetRef);
+    PropertySearchFlags GetInitialSearchFlags(const ir::Expression *memberExpr);
     Type *GetTypeOfSetterGetter([[maybe_unused]] varbinder::Variable *var);
     SavedCheckerContext CreateSavedCheckerContext(varbinder::Variable *const var);
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,

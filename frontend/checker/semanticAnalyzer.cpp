@@ -1,5 +1,5 @@
+#include "ir/astNodeMapping.h"
 #include "checker/typeResolver.h"
-#include "ir/astNodeHelpers.h"
 #include <type_traits>
 #include "ir/module/importDeclaration.h"
 #include "ir/statements/blockStatement.h"
@@ -33,6 +33,7 @@
 #include "util/helpers.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
@@ -131,6 +132,76 @@
 #include "ir/ets/destructuring.h"
 
 namespace ark::es2panda::checker {
+
+// Node dispatch borrows the analyzer's state for one visit. Its overloads and
+// AST-friend access are implementation details, not part of SemanticAnalyzer's API.
+class NodeChecker final {
+public:
+    NodeChecker(Checker *checker, std::vector<const varbinder::Variable *> &catchParams)
+        : checker_(checker), catchParamStack_(catchParams)
+    {
+    }
+    checker::Type *Check(ir::AstNode *node);
+
+private:
+    Checker *GetChecker() const
+    {
+        return checker_;
+    }
+
+// CC-OFFNXT(G.PRE.02,G.PRE.09) name part
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define DECLARE_CHECK_METHOD(_, nodeType) checker::Type *Check(ir::nodeType *node);
+    ACTIVE_AST_NODE_MAPPING(DECLARE_CHECK_METHOD)
+#undef DECLARE_CHECK_METHOD
+
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define DECLARE_CHECK_METHOD(_, __, nodeType, ___) \
+    checker::Type *Check(ir::nodeType *node);  // CC-OFF(G.PRE.02,G.PRE.09) name part
+    AST_NODE_REINTERPRET_MAPPING(DECLARE_CHECK_METHOD)
+#undef DECLARE_CHECK_METHOD
+
+    Checker *checker_;
+    std::vector<const varbinder::Variable *> &catchParamStack_;
+};
+
+// Invalid or already lowered nodes must never reach this stage.
+#define DEFINE_UNREACHABLE_CHECK(Node)                                        \
+    inline checker::Type *NodeChecker::Check([[maybe_unused]] ir::Node *node) \
+    {                                                                         \
+        ES2PANDA_UNREACHABLE();                                               \
+    }
+
+DEFINE_UNREACHABLE_CHECK(ScriptFunction)
+DEFINE_UNREACHABLE_CHECK(Module)
+DEFINE_UNREACHABLE_CHECK(ResolvedImportDeclaration)
+
+DEFINE_UNREACHABLE_CHECK(ChainExpression)
+
+DEFINE_UNREACHABLE_CHECK(FunctionExpression)
+DEFINE_UNREACHABLE_CHECK(OmittedExpression)
+DEFINE_UNREACHABLE_CHECK(YieldExpression)
+
+DEFINE_UNREACHABLE_CHECK(ExportNamedDeclaration)
+DEFINE_UNREACHABLE_CHECK(ExportSpecifier)
+DEFINE_UNREACHABLE_CHECK(ImportDefaultSpecifier)
+DEFINE_UNREACHABLE_CHECK(ImportSpecifier)
+DEFINE_UNREACHABLE_CHECK(FunctionDeclaration)
+DEFINE_UNREACHABLE_CHECK(SwitchCaseStatement)
+DEFINE_UNREACHABLE_CHECK(TSClassImplements)
+DEFINE_UNREACHABLE_CHECK(TSEnumMember)
+DEFINE_UNREACHABLE_CHECK(TSInterfaceBody)
+DEFINE_UNREACHABLE_CHECK(TSInterfaceHeritage)
+DEFINE_UNREACHABLE_CHECK(TSModuleBlock)
+DEFINE_UNREACHABLE_CHECK(TSModuleDeclaration)
+DEFINE_UNREACHABLE_CHECK(TSTypeAssertion)
+DEFINE_UNREACHABLE_CHECK(TSTypeParameter)
+DEFINE_UNREACHABLE_CHECK(TSTypeParameterDeclaration)
+DEFINE_UNREACHABLE_CHECK(TSTypeParameterInstantiation)
+DEFINE_UNREACHABLE_CHECK(DummyNode)
+DEFINE_UNREACHABLE_CHECK(NewArrayInstanceExpression)
+
+#undef DEFINE_UNREACHABLE_CHECK
 
 static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate);
 
@@ -281,7 +352,7 @@ static void CheckExportForTypeAlias(checker::Checker *checker, const ir::AstNode
 }
 
 //  from base folder
-checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st)
+checker::Type *NodeChecker::Check(ir::CatchClause *st)
 {
     Checker *checker = GetChecker();
     checker::Type *exceptionType = checker->GlobalTypeError();
@@ -321,7 +392,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st)
     return st->SetTsType(exceptionType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassDefinition *node)
+checker::Type *NodeChecker::Check(ir::ClassDefinition *node)
 {
     Checker *checker = GetChecker();
 
@@ -535,7 +606,7 @@ static void TypeAnnoCheckForExportedClassProp(checker::Checker *checker, ir::Cla
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st)
+checker::Type *NodeChecker::Check(ir::ClassProperty *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
@@ -594,7 +665,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st)
     return propertyType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassStaticBlock *st)
+checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
 {
     Checker *checker = GetChecker();
 
@@ -648,7 +719,7 @@ static void CheckAsyncFunctionReturnType(Checker *checker, ir::ScriptFunction *s
     }
 }
 
-//  Extracted from 'SemanticAnalyzer::Check(ir::MethodDefinition *node)' to reduce its size
+//  Extracted from 'NodeChecker::Check(ir::MethodDefinition *node)' to reduce its size
 static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDefinition *method) noexcept
 {
     auto *const methodType = method->TsType();
@@ -716,7 +787,7 @@ static Type *CheckUnreachableSignatureInFunctionType(
 
 static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node);
 
-checker::Type *SemanticAnalyzer::Check(ir::MethodDefinition *node)
+checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
 {
     Checker *checker = GetChecker();
     auto *scriptFunc = node->Function();
@@ -886,7 +957,7 @@ static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDecl
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::OverloadDeclaration *node)
+checker::Type *NodeChecker::Check(ir::OverloadDeclaration *node)
 {
     Checker *checker = GetChecker();
     ES2PANDA_ASSERT(node != nullptr);
@@ -915,7 +986,7 @@ checker::Type *SemanticAnalyzer::Check(ir::OverloadDeclaration *node)
     return CheckUnreachableSignatureInFunctionType(checker, type, node->Id()->Start());
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Property *expr)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::Property *expr)
 {
     Checker *checker = GetChecker();
     return checker->GlobalTypeError();
@@ -952,7 +1023,7 @@ static void SetResolvedSpread(Checker *checker, ir::SpreadElement *expr, Type *s
     expr->SetResolvedSpread(kind, sourceType, elementType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SpreadElement *expr)
+checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -982,14 +1053,14 @@ checker::Type *SemanticAnalyzer::Check(ir::SpreadElement *expr)
     return expr->SetTsType(exprType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TemplateElement *expr)
+checker::Type *NodeChecker::Check(ir::TemplateElement *expr)
 {
     Checker *checker = GetChecker();
     expr->SetTsType(checker->CreateStringLiteralType(expr->Raw()));
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassLiteral *expr)
+checker::Type *NodeChecker::Check(ir::ClassLiteral *expr)
 {
     Checker *checker = GetChecker();
     auto *const literal = expr->Expr();
@@ -1010,7 +1081,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassLiteral *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::IntrinsicNode *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::IntrinsicNode *node)
 {
     auto *checker = GetChecker();
     if (auto *info = ir::GetIntrinsicInfoFor(node); LIKELY(info != nullptr)) {
@@ -1020,7 +1091,7 @@ checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::IntrinsicNode *node)
     return node->SetTsType(checker->GlobalTypeError());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::FunctionType *node)
+checker::Type *NodeChecker::Check(ir::FunctionType *node)
 {
     if (node->TsType() != nullptr) {
         return node->TsType();
@@ -1036,7 +1107,7 @@ checker::Type *SemanticAnalyzer::Check(ir::FunctionType *node)
     }
     auto *returnType = node->IsExtensionFunction() && node->ReturnType()->IsTSThisType()
                            ? signatureInfo->params.front()->TsType()
-                           : checker->ComposeReturnType(node->ReturnType(), node->HasAnyModifier(ir::ModifierFlags::ASYNC));
+                           : checker->ComposeReturnType(node->ReturnType(), node->IsAsync());
 
     auto *const signature =
         checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction());
@@ -1267,7 +1338,7 @@ static void CheckObjectLiteralArguments(Checker *checker, Signature *signature,
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr)
+checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1327,7 +1398,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NewMultiDimArrayInstanceExpression *expr)
+checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1353,12 +1424,12 @@ checker::Type *SemanticAnalyzer::Check(ir::NewMultiDimArrayInstanceExpression *e
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PackageDeclaration *st)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::PackageDeclaration *st)
 {
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ParameterExpression *expr)
+checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -1378,13 +1449,13 @@ checker::Type *SemanticAnalyzer::Check(ir::ParameterExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PrimitiveType *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::PrimitiveType *node)
 {
     Checker *checker = GetChecker();
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::StructDeclaration *node)
+checker::Type *NodeChecker::Check(ir::StructDeclaration *node)
 {
     ES2PANDA_ASSERT(GetChecker()->IsAnyError());
     Checker *checker = GetChecker();
@@ -1392,20 +1463,20 @@ checker::Type *SemanticAnalyzer::Check(ir::StructDeclaration *node)
     return ReturnTypeForStatement(node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TypeReference *node)
+checker::Type *NodeChecker::Check(ir::TypeReference *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TypeReferencePart *node)
+checker::Type *NodeChecker::Check(ir::TypeReferencePart *node)
 {
     Checker *checker = GetChecker();
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NonNullishTypeNode *node)
+checker::Type *NodeChecker::Check(ir::NonNullishTypeNode *node)
 {
     if (node->TsType() != nullptr) {
         return node->TsType();
@@ -1414,28 +1485,28 @@ checker::Type *SemanticAnalyzer::Check(ir::NonNullishTypeNode *node)
     return node->SetTsType(checker->GetNonNullishType(checker->Analyzer().CheckNode(node->GetTypeNode())));
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::NullType *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::NullType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return node->SetTsType(checker->GlobalNullType());
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UndefinedType *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::UndefinedType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return node->SetTsType(checker->GlobalUndefinedType());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::StringLiteralType *node)
+checker::Type *NodeChecker::Check(ir::StringLiteralType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::KeyofType *node)
+checker::Type *NodeChecker::Check(ir::KeyofType *node)
 {
     Checker *checker = GetChecker();
     return checker::TypeResolver(checker).Resolve(node);
@@ -1852,7 +1923,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
     return preferredType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ArrayExpression *expr)
+checker::Type *NodeChecker::Check(ir::ArrayExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -2095,7 +2166,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
         Type *computedRetType = DoReturnTypeInference(checker, expr->Function());
         sig->SetReturnType(computedRetType);
         for (auto &returnStatement : expr->Function()->ReturnStatements()) {
-            returnStatement->SetReturnType(checker, computedRetType);
+            ApplyReturnType(checker, returnStatement, computedRetType);
         }
     }
 }
@@ -2135,7 +2206,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     return false;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ArrowFunctionExpression *expr)
+checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(expr);
@@ -2270,534 +2341,6 @@ static checker::Type *GetSmartTypeForAssignment(Checker *checker, ir::Assignment
     return smartType;
 }
 
-namespace {
-enum class ResolvedKind { PROPERTY, EXTENSION_FUNCTION, EXTENSION_ACCESSOR };
-
-struct MemberResolution {
-    varbinder::Variable *variable;
-    ResolvedKind kind;
-};
-}  // namespace
-
-static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *property, const ObjectType *target,
-                                      const ir::Identifier *ident)
-{
-    if (property->TsType() != nullptr && !property->TsType()->IsTypeError()) {
-        if (property->TsType()->IsMethodType()) {
-            auto funcType = property->TsType()->AsFunctionType();
-            property = !property->HasFlag(varbinder::VariableFlags::OVERLOAD)
-                           ? funcType->CallSignatures()[0]->OwnerVar()
-                           : property;
-            ES2PANDA_ASSERT(property != nullptr);
-        } else if (auto *parent = ident->Parent();
-                   parent->IsMemberExpression() && parent->AsMemberExpression()->Object()->IsSuperExpression()) {
-            checker->LogError(diagnostic::SUPER_NOT_ACCESSIBLE, {ident->Name()}, ident->Start());
-            const_cast<ir::AstNode *>(parent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
-            return;
-        }
-    }
-
-    if (property->Declaration() == nullptr) {
-        return;
-    }
-
-    auto node = property->Declaration()->Node();
-    if (node == nullptr) {
-        return;
-    }
-
-    ir::AstNode *parent = node->Parent();
-    if (node->IsClassDefinition()) {
-        parent = parent->Parent();
-    }
-
-    bool isExported = ir::IsExported(node) || ir::IsDefaultExported(node);
-    if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
-        !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
-        checker->LogError(diagnostic::NOT_EXPORTED, {ident->Name(), target->Name()}, ident->Start());
-        if (auto *identParent = ident->Parent(); identParent->IsMemberExpression()) {
-            const_cast<ir::AstNode *>(identParent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
-        }
-    }
-}
-
-static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariable *property);
-
-static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable **property,
-                                     const ObjectType *const target, const ir::Identifier *const ident,
-                                     const PropertySearchFlags flags)
-{
-    if (*property != nullptr) {
-        ValidateNamespaceProperty(checker, *property, target, ident);
-        return;
-    }
-
-    if (ident->Name().Is(ERROR_LITERAL)) {
-        return;
-    }
-
-    using Utype = std::underlying_type_t<PropertySearchFlags>;
-    static constexpr uint32_t CORRECT_PROPERTY_SEARCH_ORDER_INSTANCE = 7U;
-    static_assert(static_cast<Utype>(PropertySearchFlags::SEARCH_INSTANCE) == CORRECT_PROPERTY_SEARCH_ORDER_INSTANCE,
-                  "PropertySearchFlags order changed");
-    static constexpr uint32_t CORRECT_PROPERTY_SEARCH_ORDER_STATIC = 56U;
-    static_assert(static_cast<Utype>(PropertySearchFlags::SEARCH_STATIC) == CORRECT_PROPERTY_SEARCH_ORDER_STATIC,
-                  "PropertySearchFlags order changed");
-    const auto flagsNum = static_cast<Utype>(flags);
-    // This algorithm swaps the first 3 bits of a number with it's consecutive 3 bits, example: 0b110001 -> 0b001110
-    // Effectively it changes PropertySearchFlags to search for the appropriate declarations
-    const Utype x = (flagsNum ^ (flagsNum >> 3U)) & 7U;
-    const auto newFlags = PropertySearchFlags {flagsNum ^ (x | (x << 3U))};
-
-    auto *newProp = target->GetProperty(checker, ident->Name(), newFlags);
-    if (newProp == nullptr) {
-        if (ident->Name() == "setPrototypeOf") {
-            checker->LogError(diagnostic::ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE, {}, ident->Start());
-        } else {
-            checker->LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
-        }
-        return;
-    }
-
-    *property = newProp;  // trying to recover as much as possible; log the error but treat the property as legal
-
-    if (checker->IsVariableStatic(newProp)) {
-        const auto *declaringType =
-            newProp->IsLocalVariable() ? GetStaticPropertyDeclType(newProp->AsLocalVariable()) : nullptr;
-        checker->LogError(diagnostic::PROP_IS_STATIC,
-                          {ident->Name(), declaringType != nullptr ? declaringType : target}, ident->Start());
-        return;
-    }
-
-    checker->LogError(diagnostic::PROP_NOT_STATIC, {ident->Name(), target->Name()}, ident->Start());
-}
-
-static varbinder::Variable *ResolveInstanceExtension(Checker *checker, const ir::MemberExpression *const memberExpr)
-{
-    auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
-    auto *globalFunctionVar =
-        checker->Scope()->FindInGlobal(propertyName, varbinder::ResolveBindingOptions::STATIC_METHODS).variable;
-    if (globalFunctionVar == nullptr) {
-        return nullptr;
-    }
-
-    if (!checker->IsExtensionFunctionType(checker->GetTypeOfVariable(globalFunctionVar))) {
-        return nullptr;
-    }
-
-    return globalFunctionVar;
-}
-
-static bool ShouldRemoveStaticSearchFlag(const ir::MemberExpression *const memberExpr,
-                                         const varbinder::Variable *targetRef)
-{
-    if ((targetRef != nullptr && targetRef->Declaration() != nullptr && targetRef->Declaration()->IsLetOrConstDecl()) ||
-        !memberExpr->Object()->TsType()->IsEnumType()) {
-        auto object = memberExpr->Object();
-        if (object->IsMemberExpression()) {
-            object = object->AsMemberExpression()->Property();
-        }
-        if (object->IsTypeNode()) {
-            return false;
-        }
-        if (!object->IsIdentifier() || (object->AsIdentifier()->Variable() == nullptr) ||
-            object->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED) ||
-            !object->AsIdentifier()->Variable()->TsType()->IsObjectType()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static PropertySearchFlags GetSearchFlags(const ir::MemberExpression *const memberExpr,
-                                          const varbinder::Variable *targetRef)
-{
-    auto searchFlag = GetInitialSearchFlags(memberExpr);
-    searchFlag |= PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES;
-    if (targetRef != nullptr && targetRef->Declaration() != nullptr &&
-        targetRef->Declaration()->Node()->IsClassDefinition() &&
-        targetRef->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
-        return searchFlag;
-    }
-
-    if (targetRef != nullptr &&
-        (targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM) ||
-         //  NOTE (DZ):  need to investigate when and why `targetRef->TsType()->Variable()` can be `nullptr`
-         //              (see ast/parser/ets/union_static_method.ets)
-         (targetRef->HasFlag(varbinder::VariableFlags::TYPE_ALIAS) && targetRef->TsType()->Variable() != nullptr &&
-          targetRef->TsType()->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)))) {
-        searchFlag &= ~PropertySearchFlags::SEARCH_INSTANCE;
-    } else if (ShouldRemoveStaticSearchFlag(memberExpr, targetRef)) {
-        searchFlag &= ~PropertySearchFlags::SEARCH_STATIC;
-    }
-    return searchFlag;
-}
-
-static const varbinder::Variable *GetTargetRef(const ir::MemberExpression *const memberExpr)
-{
-    if (memberExpr->Object()->IsIdentifier()) {
-        return memberExpr->Object()->AsIdentifier()->Variable();
-    }
-    if (memberExpr->Object()->IsMemberExpression()) {
-        return memberExpr->Object()->AsMemberExpression()->PropVar();
-    }
-    if (memberExpr->Object()->IsTypeNode() && memberExpr->Object()->TsType()->IsObjectType()) {
-        return memberExpr->Object()->TsType()->Variable();
-    }
-    return nullptr;
-}
-
-static bool FindPropertyInAssignment(const ir::AstNode *it, const std::string &targetName)
-{
-    return it->AsClassProperty()->Value()->FindChild([&targetName](ir::AstNode *node) {
-        return node->IsIdentifier() && node->AsIdentifier()->Name().Is(targetName) && node->Parent() != nullptr &&
-               node->Parent()->IsMemberExpression();
-    }) != nullptr;
-}
-
-static bool IsInitializedProperty(const ir::ClassDefinition *classDefinition, const ir::ClassProperty *prop)
-{
-    std::string targetName = prop->Key()->AsIdentifier()->Name().Mutf8();
-
-    for (auto *it : classDefinition->Body()) {
-        if (it->IsClassProperty() && it->AsClassProperty()->Value() != nullptr) {
-            return FindPropertyInAssignment(it, targetName);
-        }
-    }
-
-    return false;
-}
-
-static ir::ClassProperty *FindClassProperty(const ObjectType *const objectType, const FunctionType *propType)
-{
-    auto propName = propType->Name();
-
-    ir::ClassProperty *classProp = nullptr;
-    if (objectType->GetDeclNode()->IsClassDefinition()) {
-        auto body = objectType->GetDeclNode()->AsClassDefinition()->Body();
-        auto foundValue = std::find_if(body.begin(), body.end(), [propName](ir::AstNode *node) {
-            return node->IsClassProperty() && node->AsClassProperty()->Key()->AsIdentifier()->Name() == propName;
-        });
-        if (foundValue != body.end()) {
-            classProp = (*foundValue)->AsClassProperty();
-        }
-    }
-
-    return classProp;
-}
-
-static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpression *const memberExpr,
-                                     const FunctionType *propType, const lexer::SourcePosition sourcePos)
-{
-    ir::ClassProperty *classProp = nullptr;
-    ObjectType *currentObj = memberExpr->ObjType();
-    bool foundInThis = false;
-    while (classProp == nullptr && currentObj != nullptr) {
-        classProp = FindClassProperty(currentObj, propType);
-        if (classProp != nullptr && currentObj == memberExpr->ObjType()) {
-            foundInThis = true;
-        }
-
-        currentObj = currentObj->SuperType();
-    }
-
-    if (classProp != nullptr && checker->Analyzer().State().ContainingSignature() != nullptr &&
-        classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-        if (!foundInThis || (!checker->Analyzer().State().ContainingSignature()->Function()->IsConstructor())) {
-            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
-            return;
-        }
-
-        if (IsInitializedProperty(memberExpr->ObjType()->GetDeclNode()->AsClassDefinition(), classProp)) {
-            checker->LogError(diagnostic::READONLY_FIELD_MULTIPLE_INIT, {}, sourcePos);
-        }
-    }
-}
-
-static FunctionType *ResolveAccessorTypeByFlag(Checker *checker, ir::MemberExpression *const memberExpr,
-                                               FunctionType *propType, FunctionType *funcType,
-                                               PropertySearchFlags searchFlag)
-{
-    FunctionType *finalRes = nullptr;
-    auto const &sourcePos = memberExpr->Property()->Start();
-    if ((searchFlag & PropertySearchFlags::IS_GETTER) != 0) {
-        if (propType != nullptr && propType->HasTypeFlag(TypeFlag::GETTER)) {
-            checker->ValidateSignatureAccessibility(memberExpr->ObjType(), propType->FindGetter(), sourcePos);
-            finalRes = propType;
-        }
-
-        if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
-
-            checker->FindRelativeExtensionGetter(memberExpr, funcType) != nullptr) {
-            finalRes = funcType;
-        }
-
-        if (finalRes == nullptr) {
-            checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, sourcePos);
-            return finalRes;
-        }
-    }
-
-    if ((searchFlag & PropertySearchFlags::IS_SETTER) != 0) {
-        finalRes = nullptr;
-        if (propType != nullptr) {
-            ValidateReadonlyProperty(checker, memberExpr, propType, sourcePos);
-            if (propType->FindSetter() != nullptr) {
-                checker->ValidateSignatureAccessibility(memberExpr->ObjType(), propType->FindSetter(), sourcePos);
-                finalRes = propType;
-            }
-        }
-
-        if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
-
-            checker->FindRelativeExtensionSetter(memberExpr, funcType) != nullptr) {
-            finalRes = funcType;
-        }
-
-        if (finalRes == nullptr) {
-            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
-        }
-    }
-
-    return finalRes;
-}
-
-// Note: Need to validate extension Accessor and original Accessor.
-static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::MemberExpression *const memberExpr,
-                                                     varbinder::LocalVariable *const oAcc,
-                                                     varbinder::Variable *const eAcc, PropertySearchFlags searchFlag)
-{
-    if ((eAcc != nullptr && !eAcc->TsType()->IsFunctionType()) ||
-        (oAcc != nullptr && !oAcc->TsType()->IsFunctionType())) {
-        memberExpr->SetTsType(checker->GlobalTypeError());
-        return {};
-    }
-    auto *funcType = eAcc != nullptr ? eAcc->TsType()->AsFunctionType() : nullptr;
-    auto *propType = oAcc != nullptr ? oAcc->TsType()->AsFunctionType() : nullptr;
-    searchFlag = memberExpr->Parent()->IsUpdateExpression() ? searchFlag | PropertySearchFlags::IS_SETTER : searchFlag;
-
-    FunctionType *finalRes = ResolveAccessorTypeByFlag(checker, memberExpr, propType, funcType, searchFlag);
-
-    if (oAcc != nullptr && oAcc->Declaration() != nullptr && oAcc->Declaration()->Node() != nullptr) {
-        auto node = oAcc->Declaration()->Node();
-        auto parent = node->Parent();
-        bool isExported = ir::IsExported(node) || ir::IsDefaultExported(node);
-        if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
-            !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
-            checker->LogError(diagnostic::NOT_EXPORTED,
-                              {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()->Name()},
-                              memberExpr->Property()->Start());
-            memberExpr->SetTsType(checker->GlobalTypeError());
-            return {};
-        }
-    }
-
-    std::vector<MemberResolution> resolveRes = {};
-    if (finalRes == nullptr) {
-        return resolveRes;
-    }
-
-    if (finalRes == propType) {
-        resolveRes.push_back({oAcc, ResolvedKind::PROPERTY});
-        return resolveRes;
-    }
-    resolveRes.push_back({eAcc, ResolvedKind::EXTENSION_ACCESSOR});
-    return resolveRes;
-}
-
-static bool IsExtensionAccessorCallUse(checker::Checker *checker, const ir::MemberExpression *const memberExpr,
-                                       ResolvedKind resolvedKind)
-{
-    return resolvedKind == ResolvedKind::EXTENSION_ACCESSOR &&
-           !checker->Analyzer().HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) &&
-           memberExpr->Parent()->IsCallExpression() && memberExpr->Parent()->AsCallExpression()->Callee() == memberExpr;
-}
-
-static ResolvedKind DecideResolvedKind(Type *typeOfGlobalFunctionVar)
-{
-    ES2PANDA_ASSERT(typeOfGlobalFunctionVar != nullptr);
-    ES2PANDA_ASSERT(typeOfGlobalFunctionVar->IsObjectType() || typeOfGlobalFunctionVar->IsFunctionType());
-    if (typeOfGlobalFunctionVar->IsObjectType()) {
-        return ResolvedKind::EXTENSION_FUNCTION;
-    }
-
-    if (typeOfGlobalFunctionVar->AsFunctionType()->IsExtensionAccessorType()) {
-        return ResolvedKind::EXTENSION_ACCESSOR;
-    }
-
-    return ResolvedKind::EXTENSION_FUNCTION;
-}
-
-static varbinder::LocalVariable *PreferPartialInheritedField(Checker *checker, ObjectType *target,
-                                                             util::StringView searchName,
-                                                             PropertySearchFlags searchFlag)
-{
-    auto *prop = target->GetProperty(checker, searchName, searchFlag);
-    if (prop == nullptr || !target->IsPartial() || !target->GetDeclNode()->IsClassDefinition() ||
-        !checker->IsVariableGetterSetter(prop) || (searchFlag & PropertySearchFlags::SEARCH_FIELD) == 0) {
-        return prop;
-    }
-
-    constexpr auto PARTIAL_FIELD_FLAGS =
-        PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | PropertySearchFlags::SEARCH_IN_BASE;
-    auto *fieldProp = target->GetProperty(checker, searchName, PARTIAL_FIELD_FLAGS);
-    if (fieldProp != nullptr && !checker->IsVariableGetterSetter(fieldProp)) {
-        return fieldProp;
-    }
-
-    return prop;
-}
-
-static void CheckAnnotationReference(Checker *checker, const ir::MemberExpression *memberExpr,
-                                     const varbinder::LocalVariable *prop)
-{
-    // Note: there might be a better way to handle annotations
-    if (prop != nullptr && prop->Declaration() != nullptr && prop->Declaration()->IsAnnotationDecl() &&
-        memberExpr->Parent()->IsCallExpression()) {
-        checker->LogError(diagnostic::ANNOTATION_INSTANTIATION, {prop->Declaration()->Name()}, memberExpr->Start());
-    }
-}
-
-static std::vector<MemberResolution> HandlePropertyResolution(Checker *checker, varbinder::LocalVariable *const prop,
-                                                             ir::MemberExpression *const memberExpr,
-                                                             varbinder::Variable *const globalFunctionVar,
-                                                             PropertySearchFlags searchFlag)
-{
-    std::vector<MemberResolution> resolveRes {};
-
-    if (prop != nullptr && checker->IsVariableGetterSetter(prop) &&
-        ((searchFlag & PropertySearchFlags::IS_GETTER) != 0 || (searchFlag & PropertySearchFlags::IS_SETTER) != 0)) {
-        return ValidateAccessor(checker, memberExpr, prop, globalFunctionVar, searchFlag);
-    }
-    if (prop != nullptr) {
-        resolveRes.push_back({prop, ResolvedKind::PROPERTY});
-    }
-    return resolveRes;
-}
-
-static bool IsClassStaticAccessTarget(const varbinder::Variable *targetRef)
-{
-    return targetRef != nullptr && (targetRef->HasFlag(varbinder::VariableFlags::CLASS) ||
-                                    (targetRef->HasFlag(varbinder::VariableFlags::TYPE_ALIAS) &&
-                                     targetRef->TsType() != nullptr && targetRef->TsType()->Variable() != nullptr &&
-                                     targetRef->TsType()->Variable()->HasFlag(varbinder::VariableFlags::CLASS)));
-}
-
-static bool IsStaticInvokeOrInstantiate(const ir::Identifier *ident)
-{
-    return ident->Name().Is(compiler::Signatures::STATIC_INVOKE_METHOD) ||
-           ident->Name().Is(compiler::Signatures::STATIC_INSTANTIATE_METHOD);
-}
-
-static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariable *property)
-{
-    if (!Checker::IsVariableStatic(property)) {
-        return nullptr;
-    }
-    if (property->TsType() != nullptr && property->TsType()->IsMethodType()) {
-        auto *funcType = property->TsType()->AsFunctionType();
-        if (funcType->CallSignatures().empty()) {
-            return nullptr;
-        }
-        auto *owner = funcType->CallSignatures()[0]->Owner();
-        if (owner == nullptr || owner->GetDeclNode() == nullptr || !owner->GetDeclNode()->IsClassDefinition()) {
-            return nullptr;
-        }
-        return owner;
-    }
-
-    if (property->Declaration() == nullptr || property->Declaration()->Node() == nullptr) {
-        return nullptr;
-    }
-    auto *owner = property->Declaration()->Node()->Parent();
-    if (owner == nullptr || !owner->IsClassDefinition() || owner->AsClassDefinition()->TsType() == nullptr) {
-        return nullptr;
-    }
-    auto *ownerTsType = owner->AsClassDefinition()->TsType();
-    if (ownerTsType == nullptr || !ownerTsType->IsObjectType()) {
-        return nullptr;
-    }
-    return ownerTsType->AsObjectType();
-}
-
-static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Variable *targetRef,
-                                           const ObjectType *target, const varbinder::LocalVariable *prop,
-                                           const ir::Identifier *ident)
-{
-    if (prop == nullptr || !IsClassStaticAccessTarget(targetRef) || !checker->IsVariableStatic(prop) ||
-        IsStaticInvokeOrInstantiate(ident)) {
-        return;
-    }
-
-    const auto *declaringType = GetStaticPropertyDeclType(prop);
-    if (declaringType == nullptr || declaringType->IsSameBasedGeneric(checker->Relation(), target)) {
-        return;
-    }
-
-    checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
-}
-
-// checker->NOLINTNEXTLINE(readability-function-size)
-static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
-                                                           const ir::MemberExpression *const memberExpr,
-                                                           ObjectType *const target)
-{
-    checker->ObjectTypeDeclNode(checker, target);
-
-    const auto *const targetRef = GetTargetRef(memberExpr);
-    auto searchFlag = GetSearchFlags(memberExpr, targetRef);
-    auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
-    auto *prop = PreferPartialInheritedField(checker, target, searchName, searchFlag);
-
-    CheckAnnotationReference(checker, memberExpr, prop);
-    CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
-
-    varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(checker, memberExpr);
-    if (targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
-        // Note: extension function only for instance.
-        ValidateResolvedProperty(checker, &prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
-
-        return HandlePropertyResolution(checker, prop, const_cast<ir::MemberExpression *>(memberExpr),
-                                        globalFunctionVar, searchFlag);
-    }
-
-    if (checker->Analyzer().HasStatus(CheckerStatus::IN_GETTER)) {
-        checker->WarnForEndlessLoopInGetterSetter(memberExpr);
-    }
-
-    const bool preferClassPropertyAccessor = prop != nullptr && checker->IsVariableGetterSetterClassProperty(prop);
-    // Note: validate originalAccessor and extensionAccessor.
-    if ((checker->IsVariableGetterSetter(prop) || checker->IsVariableExtensionAccessor(globalFunctionVar)) &&
-        ((searchFlag & PropertySearchFlags::IS_GETTER) != 0 || (searchFlag & PropertySearchFlags::IS_SETTER) != 0) &&
-        !preferClassPropertyAccessor) {
-        return ValidateAccessor(checker, const_cast<ir::MemberExpression *>(memberExpr), prop, globalFunctionVar,
-                                searchFlag);
-    }
-
-    std::vector<MemberResolution> resolveRes {};
-    if (globalFunctionVar != nullptr && !preferClassPropertyAccessor) {
-        ResolvedKind resolvedKind = DecideResolvedKind(globalFunctionVar->TsType());
-        if (IsExtensionAccessorCallUse(checker, memberExpr, resolvedKind)) {
-            checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, memberExpr->Start());
-            return resolveRes;
-        }
-        if (resolvedKind == ResolvedKind::EXTENSION_FUNCTION && !memberExpr->Parent()->IsCallExpression()) {
-            checker->LogError(diagnostic::PROPERTY_NONEXISTENT,
-                              {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()},
-                              memberExpr->Property()->Start());
-            return resolveRes;
-        }
-        resolveRes.push_back({globalFunctionVar, resolvedKind});
-    } else {
-        ValidateResolvedProperty(checker, &prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
-    }
-
-    if (prop != nullptr) {
-        resolveRes.push_back({prop, ResolvedKind::PROPERTY});
-    }
-    return resolveRes;
-}
-
 static checker::Type const *ResolveMethodDefinition(const ir::Expression *const expression, Checker *checker)
 {
     if (!expression->IsMemberExpression()) {
@@ -2815,9 +2358,9 @@ static checker::Type const *ResolveMethodDefinition(const ir::Expression *const 
         if (auto *objectType = const_cast<checker::Type *>(memberExpression->Object()->TsType());
             objectType != nullptr && objectType->IsObjectType()) {
             // Process possible case of the same name method with receiver defined
-            auto resolved = ResolveMemberReference(checker, memberExpression, objectType->AsObjectType());
-            if (resolved.size() == 2U && resolved[1].kind == ResolvedKind::PROPERTY) {
-                variable = resolved[1U].variable->AsLocalVariable();
+            auto resolved = checker->ResolveMemberReference(memberExpression, objectType->AsObjectType());
+            if (resolved.size() == 2U && resolved[1]->Kind() == checker::ResolvedKind::PROPERTY) {
+                variable = resolved[1U]->Variable()->AsLocalVariable();
             }
         }
     }
@@ -2973,7 +2516,7 @@ static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::Destructuring *const expr)
+checker::Type *NodeChecker::Check(ir::Destructuring *const expr)
 {
     Checker *checker = GetChecker();
 
@@ -3111,7 +2654,7 @@ struct AssignmentOperatorResult final {
 static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker, ir::AssignmentExpression *expr,
                                                                  Type *leftType);
 
-checker::Type *SemanticAnalyzer::Check(ir::AssignmentExpression *const expr)
+checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -3291,7 +2834,7 @@ static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker
     return {nullptr, relationNode, std::nullopt};
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AwaitExpression *expr)
+checker::Type *NodeChecker::Check(ir::AwaitExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -3313,7 +2856,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AwaitExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr)
+checker::Type *NodeChecker::Check(ir::BinaryExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -3354,7 +2897,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BlockExpression *st)
+checker::Type *NodeChecker::Check(ir::BlockExpression *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
@@ -3678,7 +3221,7 @@ static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::CallExpression *expr)
+checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -3779,7 +3322,7 @@ static void ApplyTestedSmartCasts(Checker *const checker, const SmartCastTypes &
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr)
+checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -4009,7 +3552,7 @@ static Type *TransformTypeForMethodReference(Checker *checker, ir::Expression *c
     return TransformMethodTypeToArrow(checker, use, type);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::Identifier *expr)
+checker::Type *NodeChecker::Check(ir::Identifier *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -4071,501 +3614,13 @@ std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *bas
     return ret;
 }
 
-static checker::Type *GetTypeOfTupleElement(checker::Checker *checker, ir::MemberExpression *expr,
-                                            checker::Type *baseType)
-{
-    ES2PANDA_ASSERT(baseType->IsTupleType());
-    auto const idxIfAny = checker->GetTupleElementAccessValue(expr->Property());
-    return idxIfAny.has_value() ? baseType->AsTupleType()->GetTypeAtIndex(*idxIfAny) : nullptr;
-}
-
-static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<MemberResolution> &resolveRes)
-{
-    for (auto const &res : resolveRes) {
-        auto *var = res.variable;
-        if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
-            continue;
-        }
-        auto *parentNode = var->Declaration()->Node()->Parent();
-        if (parentNode != nullptr && parentNode->IsClassDefinition()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(Checker *checker, ir::MemberExpression *expr)
-{
-    auto resolveRes = ResolveMemberReference(checker, expr, expr->ObjType());
-    if (expr->ObjType() != nullptr && expr->ObjType()->HasObjectFlag(checker::ObjectFlags::REQUIRED) &&
-        CheckRequiredCallError(checker, resolveRes)) {
-        checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
-        return {checker->GlobalTypeError(), nullptr};
-    }
-    switch (resolveRes.size()) {
-        case 0U: {
-            /* resolution failed, error already reported */
-            return {nullptr, nullptr};
-        }
-        case 1U: {
-            if (resolveRes[0].kind == ResolvedKind::PROPERTY) {
-                auto var = resolveRes[0].variable->AsLocalVariable();
-                checker->ValidatePropertyAccess(var, expr->ObjType(), expr->Property());
-                return {checker->GetTypeOfVariable(var), var};
-            }
-
-            if (resolveRes[0].kind == ResolvedKind::EXTENSION_ACCESSOR) {
-                auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
-                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
-                return {resolveRes[0].variable->TsType(), nullptr};
-            }
-
-            return {checker->GetTypeOfVariable(resolveRes[0].variable), nullptr};
-        }
-        case 2U: {
-            auto classMethodType = checker->GetTypeOfVariable(resolveRes[1].variable);
-            auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0].variable);
-            auto *resolvedType = extensionMethodType;
-            if (classMethodType->IsArrowType()) {
-                auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
-                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
-                return {resolveRes[0].variable->TsType(), nullptr};
-            }
-
-            if (classMethodType->IsFunctionType()) {
-                ES2PANDA_ASSERT(extensionMethodType->IsFunctionType());
-                resolvedType = checker->CreateExtensionFuncHelperType(classMethodType->AsFunctionType(),
-                                                                      extensionMethodType->AsFunctionType());
-            }
-            return {resolvedType, nullptr};
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
-static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr, checker::Type *memberType,
-                                              checker::Type *const type, checker::Type **commonPropType,
-                                              varbinder::LocalVariable *prop)
-{
-    if (memberType == nullptr) {
-        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-        *commonPropType = checker->GlobalTypeError();
-        return;
-    }
-    if (!memberType->IsMethodType()) {
-        expr->AddComponentTypeMemberAccessor(type, prop);
-        return;
-    }
-
-    const auto memberFunctionType = memberType->AsFunctionType();
-    if (expr->Parent()->IsCallExpression() && memberType->IsMethodType()) {
-        const auto parentCallExpression = expr->Parent()->AsCallExpression();
-        const auto memberTypeSignature =
-            checker->FirstMatchSignatures(memberFunctionType->CallSignatures(), parentCallExpression);
-        if (memberTypeSignature != nullptr) {
-            expr->AddComponentTypeMemberAccessor(type, memberTypeSignature);
-        } else {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            *commonPropType = checker->GlobalTypeError();
-        }
-        return;
-    }
-
-    if (memberFunctionType->HasTypeFlag(checker::TypeFlag::GETTER) ||
-        memberFunctionType->HasTypeFlag(checker::TypeFlag::SETTER)) {
-        ES2PANDA_ASSERT(memberFunctionType->CallSignatures().size() == 1);
-        expr->AddComponentTypeMemberAccessor(type, prop);
-    }
-}
-
-static bool haveDifferentSignatures(checker::Checker *checker,
-                                    const ir::MemberExpression::ComponentTypeMemberAccessors &typeSignatures)
-{
-    if (typeSignatures.size() < 2U || !std::holds_alternative<checker::Signature *>(typeSignatures[0].second)) {
-        return false;
-    }
-
-    const auto first = std::get<checker::Signature *>(typeSignatures[0].second);
-    for (size_t i = 1; i < typeSignatures.size(); ++i) {
-        const auto current = std::get<checker::Signature *>(typeSignatures[i].second);
-        if (!checker->Relation()->SignatureIsIdenticalTo(first, current)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression *expr, checker::UnionType *unionType,
-                                         std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
-{
-    checker::Type *commonPropType = nullptr;
-
-    auto const addPropType = [expr, checker, &commonPropType](checker::Type *memberType) {
-        if (memberType == nullptr) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        if (memberType->IsMethodType() && memberType->Variable()->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
-            checker->LogError(diagnostic::OVERLOADED_UNION_CALL, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        if (memberType->IsMethodType() && memberType->AsFunctionType()->CallSignatures().size() > 1U) {
-            if (!expr->Parent()->IsCallExpression() || expr->Parent()->AsCallExpression()->Callee() != expr) {
-                checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, expr->Start());
-                commonPropType = checker->GlobalTypeError();
-                return;
-            }
-        }
-
-        if (memberType->IsMethodType()) {
-            if (!expr->Parent()->IsCallExpression()) {
-                checker->LogError(diagnostic::UNION_MEMBER_METHOD_REFERENCE, {}, expr->Start());
-                commonPropType = checker->GlobalTypeError();
-                return;
-            }
-        }
-
-        if (commonPropType == nullptr) {
-            commonPropType = memberType;
-            return;
-        }
-
-        if (!commonPropType->IsMethodType() && !memberType->IsMethodType()) {
-            if (!checker->IsTypeIdenticalTo(commonPropType, memberType)) {
-                checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-                commonPropType = checker->GlobalTypeError();
-            }
-            return;
-        }
-
-        if (!commonPropType->IsFunctionType() || !memberType->IsFunctionType()) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        auto newType = checker->IntersectSignatureSets(commonPropType->AsFunctionType(), memberType->AsFunctionType());
-        if (newType->AsFunctionType()->CallSignatures().empty()) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        commonPropType = newType;
-    };
-
-    if (accessors) {
-        accessors->clear();
-    }
-    for (auto *const type : unionType->ConstituentTypes()) {
-        auto *const apparent = checker->GetApparentType(type);
-        ES2PANDA_ASSERT(apparent != nullptr);
-        if (apparent->IsObjectType()) {
-            expr->SetObjectType(apparent->AsObjectType());
-            auto resolvedMember = ResolveObjectMember(checker, expr);
-            auto *memberType = resolvedMember.first;
-            if (memberType != nullptr && memberType->IsTypeError()) {
-                return checker->GlobalTypeError();
-            }
-            addPropType(memberType);
-            CollectUnionSignatures(checker, expr, memberType, type, &commonPropType, resolvedMember.second);
-        } else if (type->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
-            addPropType(checker->GlobalIntBuiltinType());
-            expr->AddComponentTypeMemberAccessor(type, static_cast<varbinder::LocalVariable *>(nullptr));
-        } else {
-            checker->LogError(diagnostic::UNION_MEMBER_ILLEGAL_TYPE, {unionType}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-        }
-    }
-    if (haveDifferentSignatures(checker, expr->GetComponentTypeMemberAccessors())) {
-        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-        commonPropType = checker->GlobalTypeError();
-    }
-    return commonPropType;
-}
-
-static checker::Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType,
-                                      std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
-{
-    accessors =
-        ir::MemberExpression::ComponentTypeMemberAccessors {checker->Allocator()->Adapter()};
-    auto *const unionType = baseType->AsUnionType();
-    if (expr->Object()->Variable() != nullptr && expr->Object()->Variable()->Declaration() != nullptr &&
-        expr->Object()->Variable()->Declaration()->IsTypeAliasDecl()) {
-        checker->LogError(diagnostic::STATIC_UNION, {}, expr->Start());
-        return checker->GlobalTypeError();
-    }
-    auto *const commonPropType = TraverseUnionMember(checker, expr, unionType, accessors);
-    expr->SetObjectType(checker->GlobalObjectType());
-    return commonPropType;
-}
-
-static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type *objType)
-{
-    auto *recordKeyType = objType->AsObjectType()->TypeArguments()[0];
-    auto *recordValueType = objType->AsObjectType()->TypeArguments()[1];
-
-    auto const isStringLiteralOrConstantUnion = [](checker::Type *recordKey) {
-        if (recordKey->IsStringType() && recordKey->IsConstantType()) {
-            return true;
-        }
-        if (!recordKey->IsUnionType()) {
-            return false;
-        }
-        auto constituentTypes = recordKey->AsUnionType()->ConstituentTypes();
-        return std::all_of(constituentTypes.begin(), constituentTypes.end(),
-                           [](auto *it) { return it->IsStringType() && it->IsConstantType(); });
-    };
-    if (isStringLiteralOrConstantUnion(recordKeyType)) {
-        if (type->IsUnionType()) {
-            return recordValueType;
-        }
-
-        if (type->IsFunctionType() && !type->IsArrowType() &&
-            type->AsFunctionType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
-            type->AsFunctionType()->CallSignatures()[0]->SetReturnType(recordValueType);
-        }
-    }
-
-    return type;
-}
-
-static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *expr, checker::Type *type,
-                                      EPtr<checker::Type> &uncheckedType)
-{
-    auto *const objType = checker->GetApparentType(expr->Object()->TsType());
-    ES2PANDA_ASSERT(objType != nullptr);
-    if (type != nullptr && objType->IsObjectType() &&
-        objType->ToAssemblerName().str() == compiler::Signatures::BUILTIN_RECORD) {
-        type = AdjustRecordReturnType(type, objType);
-    }
-
-    if (expr->PropVar() != nullptr) {  // access erased property type
-        uncheckedType = checker->GuaranteedTypeForUncheckedPropertyAccess(expr->PropVar());
-    } else if (expr->IsComputed() && objType->IsArrayType()) {  // access erased array or tuple type
-        uncheckedType = checker->GuaranteedTypeForUncheckedCast(objType->AsArrayType()->ElementType(), type);
-    } else if (expr->IsComputed() && objType->IsTupleType()) {
-        if (!checker->ValidateTupleIndex(objType->AsTupleType(), expr, false)) {
-            // error recovery
-            return checker->InvalidateType(expr);
-        }
-        uncheckedType =
-            checker->GetApparentType(checker->MaybeBoxType(GetTypeOfTupleElement(checker, expr, objType)));
-    } else if (objType->IsUnionType()) {
-        uncheckedType = checker->GuaranteedTypeForUnionFieldAccess(expr, objType->AsUnionType());
-    } else if (checker->IsExtensionAccessorFunctionType(type)) {
-        expr->SetTsType(type);
-        checker::Type *accessorReturnType = checker->GetExtensionAccessorReturnType(expr);
-        expr->SetTsType(accessorReturnType == nullptr ? checker->GlobalTypeError() : accessorReturnType);
-        return expr->TsType();
-    }
-    expr->SetTsType(type == nullptr ? checker->GlobalTypeError() : type);
-    return expr->TsType();
-}
-
-static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *expr, checker::ObjectType *objectType,
-                                       EPtr<checker::Type> &uncheckedType)
-{
-    expr->SetObjectType(objectType);
-    auto [resType, resVar] = ResolveObjectMember(checker, expr);
-    if (resType == nullptr) {
-        return checker->InvalidateType(expr);
-    }
-    expr->SetPropVar(resVar);
-    return AdjustMemberType(checker, expr, resType, uncheckedType);
-}
-
-static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
-{
-    std::size_t index;
-
-    auto const &number = expr->Property()->AsNumberLiteral()->Number();
-
-    if (number.IsInteger()) {
-        auto const value = number.GetValueAndCastTo<int64_t>();
-        if (value < 0) {
-            checker->LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Property()->Start());
-            return false;
-        }
-        index = static_cast<std::size_t>(value);
-    } else {
-        ES2PANDA_ASSERT(number.IsReal());
-        auto value = number.GetValueAndCastTo<double>();
-        double fraction = std::modf(value, &value);
-        if (value < 0.0 || fraction >= std::numeric_limits<double>::epsilon()) {
-            checker->LogError(diagnostic::INDEX_NEGATIVE_OR_FRACTIONAL, {}, expr->Property()->Start());
-            return false;
-        }
-        index = static_cast<std::size_t>(value);
-    }
-
-    if (expr->Object()->IsArrayExpression() && expr->Object()->AsArrayExpression()->Elements().size() <= index) {
-        checker->LogError(diagnostic::INDEX_OOB, {}, expr->Property()->Start());
-        return false;
-    }
-
-    return true;
-}
-
-static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *expr, bool isSetter,
-                                                                ArenaVector<ir::Expression *> &arguments,
-                                                                ArenaVector<checker::Signature *> &signatures,
-                                                                std::string_view const methodName)
-{
-    auto flags = checker::TypeRelationFlag::NONE;
-    auto *exprForMatching = isSetter ? expr->Parent()->AsExpression()  // assignment expression
-                                     : expr;
-
-    checker::Signature *signature =
-        checker->MatchOrderSignatures(signatures, arguments, exprForMatching, flags, "indexing");
-    if (signature == nullptr) {
-        if (isSetter) {
-            expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
-        }
-        checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
-        return nullptr;
-    }
-    checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr->Start());
-
-    ES2PANDA_ASSERT(signature->Function() != nullptr);
-
-    if (isSetter) {
-        if (checker->IsClassStaticMethod(expr->ObjType(), signature)) {
-            checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()},
-                              expr->Property()->Start());
-        }
-        // Restore the right assignment node's parent to keep AST invariant valid.
-        expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
-        return signature->Params()[1]->TsType();
-    }
-
-    // #24301: requires enum refactoring
-    if (!signature->Owner()->IsEnumType() && checker->IsClassStaticMethod(expr->ObjType(), signature)) {
-        checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()}, expr->Property()->Start());
-        return nullptr;
-    }
-    return signature->ReturnType();
-}
-
-static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr)
-{
-    checker::PropertySearchFlags searchFlag = checker::PropertySearchFlags::SEARCH_METHOD;
-    searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
-    // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
-
-    if (expr->ObjType()->HasTypeFlag(checker::TypeFlag::GENERIC)) {
-        searchFlag |= checker::PropertySearchFlags::SEARCH_ALL;
-    }
-
-    bool const isSetter =
-        expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr;
-    std::string_view const methodName =
-        isSetter ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
-    auto *const method = expr->ObjType()->GetProperty(checker, methodName, searchFlag);
-    if (isSetter && expr->ObjType()->IsReadonlyArrayType()) {
-        checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {},
-                          expr->Parent()->AsAssignmentExpression()->Left()->Start());
-        return nullptr;
-    }
-
-    if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
-        checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
-        return nullptr;
-    }
-
-    if (expr->ObjType()->IsResizableArrayType() && expr->Property()->IsNumberLiteral()) {
-        CheckArrayIndexValue(checker, expr);
-    }
-
-    ArenaVector<ir::Expression *> arguments {checker->Allocator()->Adapter()};
-    arguments.emplace_back(expr->Property());
-    if (isSetter) {
-        // Legacy matching still inspects the argument parent. Keep this temporary override
-        // until MatchOrderSignatures accepts the assignment context explicitly.
-        //  Temporary change the parent of right assignment node to check if correct "$_set" function presents.
-        //  later on in lowering the entire assignment expression will be replace top the call to that method.
-        auto *value = expr->Parent()->AsAssignmentExpression()->Right();
-        value->SetParent(expr);
-        arguments.emplace_back(value);
-    }
-    auto &signatures = checker->GetTypeOfVariable(method)->AsFunctionType()->CallSignatures();
-
-    return ResolveIndexType(checker, expr, isSetter, arguments, signatures, methodName);
-}
-
-static void CastTupleElementFromClassMemberType(checker::Checker *checker, ir::MemberExpression *tupleElementAccessor,
-                                                checker::Type *baseType)
-{
-    auto *typeOfTuple = GetTypeOfTupleElement(checker, tupleElementAccessor, baseType);
-    auto *storedTupleType = checker->MaybeBoxType(typeOfTuple);
-
-    const checker::CastingContext tupleCast(
-        checker->Relation(), diagnostic::CAST_FAIL_UNREACHABLE, {},
-        checker::CastingContext::ConstructorData {tupleElementAccessor, storedTupleType, typeOfTuple,
-                                                  tupleElementAccessor->Start(), checker::TypeRelationFlag::NONE});
-}
-
-static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType)
-{
-    if (baseType->IsArrayType()) {
-        auto *dflt = baseType->AsArrayType()->ElementType();
-        if (!checker->ValidateArrayIndex(expr->Property())) {
-            // error already reported to log
-            return dflt;
-        }
-
-        // Check if the index value is inside array bounds if it is defined explicitly
-        if (expr->Property()->IsNumberLiteral() && !CheckArrayIndexValue(checker, expr)) {
-            // error reported to log
-            return dflt;
-        }
-
-        return dflt;
-    }
-
-    if (baseType->IsTupleType()) {
-        if (!checker->ValidateTupleIndex(baseType->AsTupleType(), expr)) {
-            // error reported to log
-            return baseType;
-        }
-
-        if (expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr) {
-            // NOTE (smartin): When an assignment to a tuple type happens, see it as the boxed (stored) type of the
-            // element. This can be removed, when generics without type erasure is possible
-            auto *typeOfTuple = GetTypeOfTupleElement(checker, expr, baseType);
-            auto *storedTupleType = checker->MaybeBoxType(typeOfTuple);
-            return storedTupleType;
-        }
-
-        CastTupleElementFromClassMemberType(checker, expr, baseType);
-
-        // NOTE: apply capture conversion on expr type
-        auto *res = GetTypeOfTupleElement(checker, expr, baseType);
-        return (res == nullptr) ? baseType : res;
-    }
-
-    if (baseType->IsObjectType()) {
-        expr->SetObjectType(baseType->AsObjectType());
-        return CheckIndexAccessMethod(checker, expr);
-    }
-
-    checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
-    return checker->GlobalTypeError();
-}
-
 static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type *baseType, checker::Checker *checker)
 {
     std::ignore = checker->TypeError(expr, diagnostic::PROPERTY_NONEXISTENT,
                                      {expr->Property()->AsIdentifier()->Name(), baseType}, expr->Object()->Start());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
+checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -4603,7 +3658,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
     }
 
     if (expr->IsComputed()) {
-        return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
+        return expr->AdjustType(checker, expr->CheckComputed(checker, baseType));
     }
 
     if (baseType->IsTupleType()) {
@@ -4621,23 +3676,23 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
 
     if (baseType->IsArrayType()) {
         if (expr->Property()->AsIdentifier()->Name().Is("length")) {
-            return AdjustMemberType(checker, expr, checker->GlobalIntBuiltinType(), expr->uncheckedType_);
+            return expr->AdjustType(checker, checker->GlobalIntBuiltinType());
         }
 
-        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
+        return expr->SetAndAdjustType(checker, checker->GlobalObjectType());
     }
 
     if (baseType->IsTupleType()) {
-        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
+        return expr->SetAndAdjustType(checker, checker->GlobalObjectType());
     }
 
     if (baseType->IsFunctionType()) {
-        return ResolveMemberType(checker, expr, checker->GlobalBuiltinFunctionType(), expr->uncheckedType_);
+        return expr->SetAndAdjustType(checker, checker->GlobalBuiltinFunctionType());
     }
 
     if (baseType->IsObjectType()) {
         checker->ObjectTypeDeclNode(checker, baseType->AsObjectType());
-        auto *memberType = ResolveMemberType(checker, expr, baseType->AsObjectType(), expr->uncheckedType_);
+        auto *memberType = expr->SetAndAdjustType(checker, baseType->AsObjectType());
         if (!checker->CheckSuperMemberBeforeCtorCall(expr)) {
             return checker->InvalidateType(expr);
         }
@@ -4646,26 +3701,24 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
     }
 
     if (baseType->IsUnionType()) {
-        return AdjustMemberType(checker, expr,
-                                CheckUnionMember(checker, expr, baseType, expr->componentTypeMemberAccessors_),
-                                expr->uncheckedType_);
+        return expr->AdjustType(checker, expr->CheckUnionMember(checker, baseType));
     }
 
     TypeErrorOnMissingProperty(expr, baseType, checker);
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::OpaqueTypeNode *expr)
+checker::Type *NodeChecker::Check(ir::OpaqueTypeNode *expr)
 {
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::BrokenTypeNode *expr)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::BrokenTypeNode *expr)
 {
     return GetChecker()->GlobalTypeError();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SequenceExpression *expr)
+checker::Type *NodeChecker::Check(ir::SequenceExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -4679,7 +3732,7 @@ checker::Type *SemanticAnalyzer::Check(ir::SequenceExpression *expr)
     return expr->SetTsType(expr->Sequence().back()->TsType());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SuperExpression *expr)
+checker::Type *NodeChecker::Check(ir::SuperExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -4690,7 +3743,7 @@ checker::Type *SemanticAnalyzer::Check(ir::SuperExpression *expr)
         checker->CheckThisOrSuperAccess(expr, checker->Analyzer().State().ContainingClass()->SuperType(), "super"));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TemplateLiteral *expr)
+checker::Type *NodeChecker::Check(ir::TemplateLiteral *expr)
 {
     Checker *checker = GetChecker();
 
@@ -4714,7 +3767,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TemplateLiteral *expr)
     return expr->SetTsType(checker->CreateStringLiteralType(expr->GetMultilineString()));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ThisExpression *expr)
+checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -4833,7 +3886,7 @@ static checker::Type *ComputeTypeOfType(Checker *checker, checker::Type *argType
     return ret;
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *expr)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::TypeofExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -4848,7 +3901,7 @@ checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *ex
     return expr->SetTsType(ComputeTypeOfType(checker, argType));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::UnaryExpression *expr)
+checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
 {
     Checker *checker = GetChecker();
 
@@ -4877,7 +3930,7 @@ checker::Type *SemanticAnalyzer::Check(ir::UnaryExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::UpdateExpression *expr)
+checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -4923,14 +3976,14 @@ checker::Type *SemanticAnalyzer::Check(ir::UpdateExpression *expr)
 }
 
 // compile methods for LITERAL EXPRESSIONS in alphabetical order
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::BigIntLiteral *expr)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::BigIntLiteral *expr)
 {
     Checker *checker = GetChecker();
     expr->SetTsType(checker->CreateBigIntLiteralType(expr->Str()));
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BooleanLiteral *expr)
+checker::Type *NodeChecker::Check(ir::BooleanLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -4939,7 +3992,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BooleanLiteral *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::CharLiteral *expr)
+checker::Type *NodeChecker::Check(ir::CharLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -4948,7 +4001,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CharLiteral *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NullLiteral *expr)
+checker::Type *NodeChecker::Check(ir::NullLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -4993,7 +4046,7 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
     return true;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NumberLiteral *expr)
+checker::Type *NodeChecker::Check(ir::NumberLiteral *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -5025,7 +4078,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NumberLiteral *expr)
     return expr->SetTsType(checker->GetConstantBuiltinType(type));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::StringLiteral *expr)
+checker::Type *NodeChecker::Check(ir::StringLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -5057,7 +4110,7 @@ static void ValidateImportTypeUsage(Checker *checker, ir::ImportDeclaration *st,
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ImportDeclaration *st)
+checker::Type *NodeChecker::Check(ir::ImportDeclaration *st)
 {
     Checker *checker = GetChecker();
     checker::Type *type = nullptr;
@@ -5071,7 +4124,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ImportDeclaration *st)
     return type;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ImportNamespaceSpecifier *st)
+checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
 {
     Checker *checker = GetChecker();
     if (st->Local()->Name().Empty()) {
@@ -5099,7 +4152,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ImportNamespaceSpecifier *st)
 }
 
 // compile methods for STATEMENTS in alphabetical order
-checker::Type *SemanticAnalyzer::Check(ir::BlockStatement *st)
+checker::Type *NodeChecker::Check(ir::BlockStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -5185,7 +4238,7 @@ static void CheckJumpStatement(ir::AstNode *st, Checker *checker)
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BreakStatement *st)
+checker::Type *NodeChecker::Check(ir::BreakStatement *st)
 {
     Checker *checker = GetChecker();
 
@@ -5204,14 +4257,14 @@ checker::Type *SemanticAnalyzer::Check(ir::BreakStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassDeclaration *st)
+checker::Type *NodeChecker::Check(ir::ClassDeclaration *st)
 {
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(st->Definition());
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AnnotationDeclaration *st)
+checker::Type *NodeChecker::Check(ir::AnnotationDeclaration *st)
 {
     if (st->Expr()->TsType() != nullptr) {
         return ReturnTypeForStatement(st);
@@ -5268,7 +4321,7 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st)
+checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
 {
     if (st->Expr()->TsType() != nullptr) {
         return ReturnTypeForStatement(st);
@@ -5324,7 +4377,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ContinueStatement *st)
+checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
 {
     Checker *checker = GetChecker();
 
@@ -5343,7 +4396,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ContinueStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::DoWhileStatement *st)
+checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -5359,12 +4412,12 @@ checker::Type *SemanticAnalyzer::Check(ir::DoWhileStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::EmptyStatement *st)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::EmptyStatement *st)
 {
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ExpressionStatement *st)
+checker::Type *NodeChecker::Check(ir::ExpressionStatement *st)
 {
     Checker *checker = GetChecker();
     return checker->Analyzer().CheckNode(st->GetExpression());
@@ -5428,7 +4481,43 @@ static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir:
     return true;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ForOfStatement *const st)
+static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *statement, checker::UnionType *exprType)
+{
+    std::vector<checker::Type *> types {};
+
+    for (auto *const it : exprType->ConstituentTypes()) {
+        if (it->IsStringType()) {
+            types.emplace_back(checker->GlobalBuiltinStringType());
+        } else if (it->IsObjectType()) {
+            types.emplace_back(checker->GetElementTypeOfIteratorMethod(it->AsObjectType(), statement->Right(), true));
+        } else if (it->IsArrayType()) {
+            types.emplace_back(it->AsArrayType()->ElementType()->Clone(checker));
+            types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
+        } else if (it->IsTupleType()) {
+            types.emplace_back(checker->GlobalAnyType());
+        } else {
+            return checker->GlobalTypeError();
+        }
+    }
+
+    return checker->CreateUnionType(std::move(types));
+}
+
+static Type *CheckIteratorMethod(Checker *checker, ir::ForOfStatement *statement)
+{
+    if (checker::Type *exprType = checker->Analyzer().CheckNode(statement->Right()); exprType != nullptr) {
+        if (exprType->IsObjectType()) {
+            return checker->GetElementTypeOfIteratorMethod(exprType->AsObjectType(), statement->Right(), true);
+        }
+
+        if (exprType->IsUnionType()) {
+            return CreateUnionIteratorTypes(checker, statement, exprType->AsUnionType());
+        }
+    }
+
+    return checker->GlobalTypeError();
+}
+checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -5450,7 +4539,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ForOfStatement *const st)
     } else if (exprType->IsArrayType() || exprType->IsResizableArrayType()) {
         elemType = checker->GetElementTypeOfArray(exprType);
     } else if (exprType->IsObjectType() || exprType->IsUnionType() || exprType->IsTypeParameter()) {
-        elemType = st->CheckIteratorMethod(checker);
+        elemType = CheckIteratorMethod(checker, st);
     } else if (exprType->IsTupleType()) {
         elemType = checker->GlobalAnyType();
     }
@@ -5485,7 +4574,7 @@ static bool HasMissingInitOrType(ir::VariableDeclaration *varDecl, Checker *chec
     return false;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ForUpdateStatement *st)
+checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -5522,7 +4611,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ForUpdateStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::IfStatement *st)
+checker::Type *NodeChecker::Check(ir::IfStatement *st)
 {
     Checker *const checker = GetChecker();
 
@@ -5567,7 +4656,7 @@ checker::Type *SemanticAnalyzer::Check(ir::IfStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::LabelledStatement *st)
+checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
 {
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(st->body_);
@@ -5762,7 +4851,7 @@ static checker::Type *GetFunctionReturnType(ir::ReturnStatement *st, ir::ScriptF
     return funcReturnType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st)
+checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
 {
     Checker *checker = GetChecker();
 
@@ -5795,7 +4884,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st)
 
     const auto functionRetType = GetFunctionReturnType(st, containingFunc, checker);
     if (!st->ReturnType() || !checker->Relation()->IsSupertypeOf(functionRetType, st->ReturnType())) {
-        st->SetReturnType(checker, functionRetType);
+        ApplyReturnType(checker, st, functionRetType);
     }
 
     if (containingFunc->ReturnTypeAnnotation() == nullptr) {
@@ -5805,7 +4894,47 @@ checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SwitchStatement *st)
+static void CheckSwitchCase(Checker *checker, ir::SwitchCaseStatement *statement, checker::Type *comparedExprType,
+                            ir::Expression *node, bool &isDefaultCase)
+{
+    auto *relation = checker->Relation();
+    if (statement->Test() != nullptr) {
+        checker::Type *caseType = checker->Analyzer().CheckNode(statement->Test());
+        bool validCaseType = true;
+
+        if (relation->IsSupertypeOf(checker->GlobalCharBuiltinType(), caseType)) {
+            // No easier way to check for integral types
+            validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
+        } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
+            validCaseType = checker->Relation()->IsIdenticalTo(caseType, comparedExprType);
+        } else {
+            const checker::AssignmentContext ctx {
+                checker->Relation(),
+                node,
+                caseType,
+                comparedExprType,
+                statement->Test()->Start(),
+                util::DiagnosticWithParams {diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType}}};
+            if (!ctx.IsAssignable()) {
+                return;
+            }
+        }
+
+        if (!validCaseType) {
+            checker->LogError(diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType},
+                              statement->Test()->Start());
+            return;
+        }
+    } else {
+        isDefaultCase = true;
+    }
+
+    for (auto *caseStmt : statement->Consequent()) {
+        checker->Analyzer().CheckNode(caseStmt);
+    }
+}
+
+checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -5817,7 +4946,7 @@ checker::Type *SemanticAnalyzer::Check(ir::SwitchStatement *st)
 
     for (auto &it : st->Cases()) {
         checker->Analyzer().State().EnterPath();
-        it->CheckAndTestCase(checker, comparedExprType, st->Discriminant(), hasDefaultCase);
+        CheckSwitchCase(checker, it, comparedExprType, st->Discriminant(), hasDefaultCase);
         bool const caseTerminated = checker->Analyzer().State().ExitPath();
 
         if (it != st->Cases().back()) {
@@ -5848,7 +4977,7 @@ checker::Type *SemanticAnalyzer::Check(ir::SwitchStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ThrowStatement *st)
+checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
 {
     Checker *checker = GetChecker();
     const auto *arg = st->argument_;
@@ -5870,7 +4999,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ThrowStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TryStatement *st)
+checker::Type *NodeChecker::Check(ir::TryStatement *st)
 {
     Checker *checker = GetChecker();
     std::vector<checker::ObjectType *> exceptions {};
@@ -5931,7 +5060,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TryStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-// Helper function extracted from 'SemanticAnalyzer::Check(ir::VariableDeclarator *st)' to reduce its size.
+// Helper function extracted from 'NodeChecker::Check(ir::VariableDeclarator *st)' to reduce its size.
 checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::Identifier *ident, ir::Expression *init)
 {
     TypeRelation *relation = checker->Relation();
@@ -5965,7 +5094,7 @@ checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::Identifi
     return smartType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st)
+checker::Type *NodeChecker::Check(ir::VariableDeclarator *st)
 {
     bool initChecked = st->Init() != nullptr ? st->Init()->TsType() != nullptr : true;
     if (st->TsType() != nullptr && initChecked) {
@@ -6019,7 +5148,7 @@ checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st)
     return st->SetTsType(smartType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::VariableDeclaration *st)
+checker::Type *NodeChecker::Check(ir::VariableDeclaration *st)
 {
     Checker *checker = GetChecker();
 
@@ -6032,7 +5161,7 @@ checker::Type *SemanticAnalyzer::Check(ir::VariableDeclaration *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::WhileStatement *st)
+checker::Type *NodeChecker::Check(ir::WhileStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -6054,7 +5183,7 @@ checker::Type *SemanticAnalyzer::Check(ir::WhileStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSArrayType *node)
+checker::Type *NodeChecker::Check(ir::TSArrayType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
@@ -6110,7 +5239,7 @@ static bool ValueFitsTargetType(ir::TSAsExpression *expr)
     return true;
 }
 
-//  Extracted from 'SemanticAnalyzer::Check(ir::TSAsExpression *expr)' function to reduce its size
+//  Extracted from 'NodeChecker::Check(ir::TSAsExpression *expr)' function to reduce its size
 static bool CheckTSAsExpressionInvalidCast(ir::TSAsExpression *expr, checker::Type *sourceType,
                                            checker::Type *targetType, Checker *checker)
 {
@@ -6145,7 +5274,7 @@ static bool CheckTSAsExpressionInvalidCast(ir::TSAsExpression *expr, checker::Ty
     return true;
 }
 
-//  Extracted from 'SemanticAnalyzer::Check(ir::TSAsExpression *expr)' function to reduce its size
+//  Extracted from 'NodeChecker::Check(ir::TSAsExpression *expr)' function to reduce its size
 static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression *castExpr, checker::Type *sourceType,
                                                                  checker::Type *targetType, Checker *checker)
 {
@@ -6184,7 +5313,7 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
     return ctx;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr)
+checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
 {
     Checker *checker = GetChecker();
 
@@ -6229,13 +5358,13 @@ checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr)
     return expr->SetTsType(targetType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSEnumDeclaration *st)
+checker::Type *NodeChecker::Check(ir::TSEnumDeclaration *st)
 {
     // Some invalid TSEnumDeclaration will not be transformed to class.
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSInterfaceDeclaration *st)
+checker::Type *NodeChecker::Check(ir::TSInterfaceDeclaration *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
@@ -6267,7 +5396,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSInterfaceDeclaration *st)
     return st->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSNonNullExpression *expr)
+checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -6305,7 +5434,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSNonNullExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSThisType *node)
+checker::Type *NodeChecker::Check(ir::TSThisType *node)
 {
     Checker *checker = GetChecker();
     return checker::TypeResolver(checker).Resolve(node);
@@ -6377,7 +5506,7 @@ static varbinder::Variable *FindNameForImportNamespace(Checker *checker, util::S
     return FindInReExports(checker, baseType, searchName);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr)
+checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -6402,7 +5531,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr)
             return checker->GlobalTypeError();
         }
 
-        ValidateNamespaceProperty(checker, prop, baseType->AsObjectType(), expr->Right());
+        checker->ValidateNamespaceProperty(prop, baseType->AsObjectType(), expr->Right());
         expr->Right()->SetVariable(prop);
         return checker->GetTypeOfVariable(prop);
     }
@@ -6411,7 +5540,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr)
     return checker->GlobalTypeError();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st)
+checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
 {
     Checker *checker = GetChecker();
     auto checkerContext = SavedCheckerContext(checker, CheckerStatus::NO_OPTS, checker->Analyzer().State().ContainingClass());
@@ -6452,7 +5581,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st)
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::GenericInstantiatedNode *expr)
+checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
 {
     ES2PANDA_ASSERT(expr->GetExpression()->IsIdentifier() || expr->GetExpression()->IsMemberExpression());
 
@@ -6505,7 +5634,7 @@ checker::Type *SemanticAnalyzer::Check(ir::GenericInstantiatedNode *expr)
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check(ir::ForInStatement *st)
+checker::Type *NodeChecker::Check(ir::ForInStatement *st)
 {
     ES2PANDA_ASSERT(GetChecker()->IsAnyError());
     return ReturnTypeForStatement(st);
@@ -6513,12 +5642,17 @@ checker::Type *SemanticAnalyzer::Check(ir::ForInStatement *st)
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
+Type *NodeChecker::Check(ir::ObjectExpression *node)
 {
-    return {node, Check(node)};
+    return CheckObjectExpression(GetChecker(), node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AstNode *node)
+VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
+{
+    return {node, NodeChecker(checker_, catchParamStack_).Check(node)};
+}
+
+checker::Type *NodeChecker::Check(ir::AstNode *node)
 {
     switch (node->Type()) {
 #define DISPATCH_NODE(Tag, Node)                                                 \
@@ -6546,7 +5680,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AstNode *node)
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UnionType *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::UnionType *node)
 {
     auto *checker = GetChecker();
     for (auto *type : node->Types()) {
@@ -6557,21 +5691,21 @@ checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UnionType *node)
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Tuple *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::Tuple *node)
 {
     return checker::TypeResolver(GetChecker()).Resolve(node);
 }
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::ReExportDeclaration *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::ReExportDeclaration *node)
 {
     return nullptr;
 }
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UndefinedLiteral *node)
+checker::Type *NodeChecker::Check([[maybe_unused]] ir::UndefinedLiteral *node)
 {
     return node->SetTsType(GetChecker()->GlobalUndefinedType());
 }

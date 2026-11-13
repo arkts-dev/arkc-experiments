@@ -20,7 +20,7 @@
 #include "ir/srcDump.h"
 #include "ir/expression.h"
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
@@ -40,7 +40,7 @@ public:
     {
     }
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
     friend class compiler::AstCompiler;
 
     [[nodiscard]] const Expression *Expr() const noexcept

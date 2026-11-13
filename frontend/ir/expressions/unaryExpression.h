@@ -25,7 +25,7 @@ class CodeGen;
 
 namespace ark::es2panda::checker {
 class Type;
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
@@ -42,7 +42,7 @@ public:
     {
     }
     // NOTE (somasimon): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
 
     [[nodiscard]] lexer::TokenType OperatorType() const noexcept
     {

@@ -19,7 +19,7 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::ir {
 class TSNonNullExpression final : public Expression {
@@ -27,7 +27,7 @@ public:
     explicit TSNonNullExpression(Expression *expr) : Expression(AstNodeType::TS_NON_NULL_EXPRESSION), expr_(expr) {}
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
 
     const Expression *Expr() const noexcept
     {

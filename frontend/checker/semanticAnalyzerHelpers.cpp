@@ -44,6 +44,27 @@
 
 namespace ark::es2panda::checker {
 
+void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type)
+{
+    statement->SetReturnType(type);
+    auto *argument = statement->Argument();
+    if (argument == nullptr) {
+        return;
+    }
+    Type *argumentType = checker->Analyzer().CheckNode(argument);
+    if (type->IsReferenceType() && !argumentType->IsReferenceType()) {
+        auto *relation = checker->Relation();
+        relation->SetNode(argument);
+        relation->SetFlags(TypeRelationFlag::NONE);
+        argumentType = checker->MaybeBoxInRelation(argumentType);
+        if (argumentType == nullptr) {
+            checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument->Start());
+            return;
+        }
+        relation->SetNode(nullptr);
+    }
+}
+
 // In assignment expression or object literal, we need the type of the setter instead of the type of the getter
 checker::Type *GetSetterType(varbinder::Variable *const var, Checker *checker)
 {
@@ -343,7 +364,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         }
 
         for (auto &returnStatement : scriptFunc->ReturnStatements()) {
-            returnStatement->SetReturnType(checker, scriptFunc->Signature()->ReturnType());
+            returnStatement->SetReturnType(scriptFunc->Signature()->ReturnType());
         }
     }
 

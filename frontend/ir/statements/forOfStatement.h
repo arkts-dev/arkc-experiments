@@ -16,18 +16,11 @@
 #ifndef ES2PANDA_IR_STATEMENT_FOR_OF_STATEMENT_H
 #define ES2PANDA_IR_STATEMENT_FOR_OF_STATEMENT_H
 
-#include "checker/types/signature.h"
 #include "ir/statements/loopStatement.h"
 
 namespace ark::es2panda::varbinder {
 class LoopScope;
 }  // namespace ark::es2panda::varbinder
-
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-class ObjectType;
-class UnionType;
-}  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
 class Expression;
@@ -39,8 +32,6 @@ inline constexpr char const ITERATOR_RESULT_NAME[] = "IteratorResult";
 // NOLINTEND(modernize-avoid-c-arrays)
 
 class ForOfStatement final : public LoopStatement {
-    friend class checker::SemanticAnalyzer;
-
 public:
     ForOfStatement() = delete;
     ~ForOfStatement() override = default;
@@ -128,14 +119,7 @@ public:
         v->Accept(this);
     }
 
-protected:
-    [[nodiscard]] checker::Type *CheckIteratorMethod(checker::Checker *checker);
-    [[nodiscard]] checker::Type *CheckIteratorMethodForObject(checker::Checker *checker,
-                                                              checker::ObjectType *sourceType);
-
 private:
-    checker::Type *CreateUnionIteratorTypes(checker::Checker *checker, checker::UnionType *exprType);
-
     AstNode *left_;
     Expression *right_;
     Statement *body_;

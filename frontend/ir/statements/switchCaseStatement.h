@@ -73,9 +73,6 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 
-    void CheckAndTestCase(checker::Checker *checker, checker::Type *comparedExprType, ir::Expression *node,
-                          bool &isDefaultCase);
-
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);

@@ -19,9 +19,7 @@
 #include "ir/statement.h"
 #include "ir/statements/switchStatement.h"
 #include "switchCaseStatement.h"
-#include "checker/checker.h"
 
-#include "checker/ets/typeRelationContext.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -81,46 +79,6 @@ void SwitchCaseStatement::Dump(ir::SrcDumper *dumper) const
         dumper->DecrIndent();
         dumper->Endl();
         dumper->Add("}");
-    }
-}
-
-// Auxilary function extracted from the 'Check' method for 'SwitchStatement' to reduce function's size.
-void SwitchCaseStatement::CheckAndTestCase(checker::Checker *checker, checker::Type *comparedExprType,
-                                           ir::Expression *node, bool &isDefaultCase)
-{
-    auto *relation = checker->Relation();
-    if (test_ != nullptr) {
-        checker::Type *caseType = checker->Analyzer().CheckNode(test_);
-        bool validCaseType = true;
-
-        if (relation->IsSupertypeOf(checker->GlobalCharBuiltinType(), caseType)) {
-            // No easier way to check for integral types
-            validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
-        } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
-            validCaseType = checker->Relation()->IsIdenticalTo(caseType, comparedExprType);
-        } else {
-            const checker::AssignmentContext ctx {
-                checker->Relation(),
-                node,
-                caseType,
-                comparedExprType,
-                test_->Start(),
-                util::DiagnosticWithParams {diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType}}};
-            if (!ctx.IsAssignable()) {
-                return;
-            }
-        }
-
-        if (!validCaseType) {
-            checker->LogError(diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType}, test_->Start());
-            return;
-        }
-    } else {
-        isDefaultCase = true;
-    }
-
-    for (auto *caseStmt : consequent_) {
-        checker->Analyzer().CheckNode(caseStmt);
     }
 }
 

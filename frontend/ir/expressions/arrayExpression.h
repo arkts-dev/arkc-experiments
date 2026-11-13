@@ -21,7 +21,7 @@
 #include "checker/types/ets/arrayType.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::compiler {
 class AstCompiler;
@@ -53,7 +53,7 @@ public:
     explicit ArrayExpression(Tag tag, ArrayExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
     friend class compiler::AstCompiler;
 
     [[nodiscard]] Expression *GetElementNodeAtIdx(const size_t idx) const noexcept

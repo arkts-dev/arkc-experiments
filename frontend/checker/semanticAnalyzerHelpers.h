@@ -27,7 +27,7 @@
 #include <optional>
 
 namespace ark::es2panda::checker {
-PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);
+Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
 checker::Type *GetSetterType(varbinder::Variable *var, Checker *checker);
 [[nodiscard]] checker::Type *ReturnTypeForStatement(const ir::Statement *st);
 void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
@@ -36,6 +36,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
 void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
                                       ir::ScriptFunction *extensionFunc, checker::Signature *signature);
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
+void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);
 void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,

@@ -47,6 +47,10 @@ ignored_list:
       - name: TSArrayType
       - name: AstDumper
       - name: SrcDumper
+      # Return-type assignment is internal; retain the existing argument APIs below.
+      - name: ReturnStatement
+      # Array syntax accessors are internal; its C API entries are retired.
+      - name: TSArrayType
       - name: Annotated
       - name: Parser
       - name: Checker
@@ -206,6 +210,9 @@ ignored_list:
 # Despite the ignored_list section, the following will be generated
 # Format: [{<class_name>: [<method_name_1, method_name_2, ...]>}, ...]
 allowed_list:
+  ReturnStatement:
+    - Argument
+    - SetArgument
   Parser:
     - BuildImportDeclaration
   template_types:

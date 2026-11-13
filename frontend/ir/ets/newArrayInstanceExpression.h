@@ -20,7 +20,6 @@
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
 class Signature;
 }  // namespace ark::es2panda::checker
 

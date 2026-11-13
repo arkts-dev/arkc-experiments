@@ -15,37 +15,11 @@
 
 #include "ir/astDump.h"
 #include "ir/astNode.h"
-#include "ir/ets/unionType.h"
+#include "ir/expression.h"
 #include "ir/srcDump.h"
 #include "forOfStatement.h"
-#include "checker/checker.h"
-
-#include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/unionType.h"
 
 namespace ark::es2panda::ir {
-
-checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::Checker *checker, checker::UnionType *exprType)
-{
-    std::vector<checker::Type *> types {};
-
-    for (auto *const it : exprType->ConstituentTypes()) {
-        if (it->IsStringType()) {
-            types.emplace_back(checker->GlobalBuiltinStringType());
-        } else if (it->IsObjectType()) {
-            types.emplace_back(this->CheckIteratorMethodForObject(checker, it->AsObjectType()));
-        } else if (it->IsArrayType()) {
-            types.emplace_back(it->AsArrayType()->ElementType()->Clone(checker));
-            types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
-        } else if (it->IsTupleType()) {
-            types.emplace_back(checker->GlobalAnyType());
-        } else {
-            return checker->GlobalTypeError();
-        }
-    }
-
-    return checker->CreateUnionType(std::move(types));
-}
 
 void ForOfStatement::TransformChildren(const NodeTransformer &cb)
 {
@@ -128,23 +102,4 @@ ForOfStatement *ForOfStatement::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::Checker *checker, checker::ObjectType *sourceType)
-{
-    return checker->GetElementTypeOfIteratorMethod(sourceType, right_, true);
-}
-
-checker::Type *ForOfStatement::CheckIteratorMethod(checker::Checker *const checker)
-{
-    if (checker::Type *exprType = checker->Analyzer().CheckNode(right_); exprType != nullptr) {
-        if (exprType->IsObjectType()) {
-            return CheckIteratorMethodForObject(checker, exprType->AsObjectType());
-        }
-
-        if (exprType->IsUnionType()) {
-            return this->CreateUnionIteratorTypes(checker, exprType->AsUnionType());
-        }
-    }
-
-    return checker->GlobalTypeError();
-}
 }  // namespace ark::es2panda::ir

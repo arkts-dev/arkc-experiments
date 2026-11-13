@@ -20,10 +20,6 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/annotationAllowed.h"
 
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::ir {
 enum class InitMode : uint8_t {
     NONE = 0U,

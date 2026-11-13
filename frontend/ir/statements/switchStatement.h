@@ -20,10 +20,6 @@
 #include "ir/expression.h"
 #include "ir/statement.h"
 
-namespace ark::es2panda::checker {
-class SemanticAnalyzer;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::ir {
 class Expression;
 class SwitchCaseStatement;

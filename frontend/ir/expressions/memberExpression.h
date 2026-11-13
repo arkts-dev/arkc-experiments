@@ -16,12 +16,10 @@
 #ifndef ES2PANDA_IR_EXPRESSION_MEMBER_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_MEMBER_EXPRESSION_H
 
+#include "checker/checkerContext.h"
+#include "checker/types/ets/objectType.h"
 #include "ir/expression.h"
-#include "varbinder/variable.h"
-
-#include <optional>
-#include <utility>
-#include <variant>
+#include "checker/resolveResult.h"
 
 namespace ark::es2panda::compiler {
 class AstCompiler;
@@ -29,12 +27,14 @@ class AstCompiler;
 
 namespace ark::es2panda::checker {
 class ObjectType;
-class Signature;
-class FunctionType;
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
+
+// NOLINTBEGIN(modernize-avoid-c-arrays)
+inline constexpr char const PREDEFINED_METHOD[] = "The special predefined method '";
+// NOLINTEND(modernize-avoid-c-arrays)
 
 using ENUMBITOPS_OPERATORS;
 
@@ -55,7 +55,7 @@ struct enumbitops::IsAllowedType<ark::es2panda::ir::MemberExpressionKind> final 
 namespace ark::es2panda::ir {
 
 class MemberExpression final : public MaybeOptionalExpression {
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
 
 private:
     struct Tag final {};
@@ -203,6 +203,8 @@ public:
     [[nodiscard]] bool IsPrivateReference() const noexcept;
 
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    std::optional<std::size_t> GetTupleIndexValue(const checker::Checker *checker) const;
+    checker::Type *GetTypeOfTupleElement(checker::Checker *checker, checker::Type *baseType);
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -239,6 +241,25 @@ protected:
     }
 
 private:
+    std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(checker::Checker *checker) const;
+    bool CheckRequiredCallError(checker::Checker *checker,
+                                const std::vector<checker::ResolveResult *> &resolveRes) const;
+    checker::Type *AdjustType(checker::Checker *checker, checker::Type *type);
+    checker::Type *SetAndAdjustType(checker::Checker *checker, checker::ObjectType *objectType);
+    checker::Type *CheckComputed(checker::Checker *checker, checker::Type *baseType);
+    checker::Type *CheckUnionMember(checker::Checker *checker, checker::Type *baseType);
+    checker::Type *TraverseUnionMember(checker::Checker *checker, checker::UnionType *unionType);
+
+    bool CheckArrayIndexValue(checker::Checker *checker) const;
+    checker::Type *CheckIndexAccessMethod(checker::Checker *checker);
+    checker::Type *ResolveReturnTypeFromSignature(checker::Checker *checker, bool isSetter,
+                                                  ArenaVector<ir::Expression *> &arguments,
+                                                  ArenaVector<checker::Signature *> &signatures,
+                                                  std::string_view const methodName);
+
+    void CollectUnionSignatures(checker::Checker *checker, checker::Type *memberType, checker::Type *const type,
+                                checker::Type **commonPropType, varbinder::LocalVariable *prop);
+
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
     MemberExpressionKind kind_;

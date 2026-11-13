@@ -19,7 +19,7 @@
 #include "ir/expression.h"
 #include "generated/tokenType.h"
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::ir {
 class AssignmentExpression final : public Expression {
@@ -48,7 +48,7 @@ public:
     explicit AssignmentExpression(Tag tag, AssignmentExpression const &other, Expression *left, Expression *right);
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
 
     [[nodiscard]] const Expression *Left() const noexcept
     {

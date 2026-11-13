@@ -21,7 +21,7 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
-class SemanticAnalyzer;
+class NodeChecker;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
@@ -43,7 +43,7 @@ public:
     }
 
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
-    friend class checker::SemanticAnalyzer;
+    friend class checker::NodeChecker;
 
     [[nodiscard]] const Expression *Left() const noexcept
     {

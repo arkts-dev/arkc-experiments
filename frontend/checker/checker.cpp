@@ -1,5 +1,4 @@
 #include "checker/semanticAnalyzer.h"
-#include "ir/astNodeHelpers.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");

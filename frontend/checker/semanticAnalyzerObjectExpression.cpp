@@ -516,9 +516,8 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
     return matchingObjectTypes.front();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ObjectExpression *expr)
+Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr)
 {
-    Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -622,7 +621,7 @@ static std::optional<util::StringView> GetNameForProperty(Checker *checker, ir::
     return std::nullopt;
 }
 
-//  Helper function extracted from 'SemanticAnalyzer::IsPropertyAssignable(...)' to reduce its size
+// Checks a method-valued property against its declared overloads.
 static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view const propertyName,
                                        Type const *const propertyType, ir::Expression *const value)
 {
