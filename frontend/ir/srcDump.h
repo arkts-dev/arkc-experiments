@@ -161,6 +161,7 @@ private:
 
 class SrcDumper final {
 public:
+    static std::string DumpEtsSrc(const AstNode *classInstance);
     explicit SrcDumper(Declgen *dg = nullptr);
 
     void Add(std::string_view str);

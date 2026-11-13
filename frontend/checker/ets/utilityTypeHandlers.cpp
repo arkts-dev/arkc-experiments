@@ -156,7 +156,7 @@ Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantia
 
     if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
         auto *returnType = HandleReturnTypeUtilityType(baseType);
-        ValidateReturnTypeUtilityType(returnType, typeParams);
+        ValidateReturnTypeUtilityType(returnType, baseType, typeParams);
         return returnType;
     }
 
@@ -307,11 +307,11 @@ Type *Checker::HandleReturnTypeUtilityType(Type *baseType)
     return GlobalTypeError();
 }
 
-void Checker::ValidateReturnTypeUtilityType(const Type *typeToValidate,
+void Checker::ValidateReturnTypeUtilityType(const Type *typeToValidate, const Type *baseType,
                                             const ir::TSTypeParameterInstantiation *const typeParams)
 {
     if (typeToValidate->IsTypeError()) {
-        LogError(diagnostic::RETURN_TYPE_UTILITY_INCORRECT_PARAM, {typeParams->DumpEtsSrc()}, typeParams->Start());
+        LogError(diagnostic::RETURN_TYPE_UTILITY_INCORRECT_PARAM, {baseType}, typeParams->Start());
     }
 }
 

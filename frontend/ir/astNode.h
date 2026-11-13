@@ -556,9 +556,6 @@ public:
         return IsAnyChild<NodePredicate>(cb);
     }
 
-    std::string DumpJSON() const;
-    std::string DumpEtsSrc() const;
-
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
 

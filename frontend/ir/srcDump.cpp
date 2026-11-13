@@ -30,6 +30,13 @@
 
 namespace ark::es2panda::ir {
 
+std::string SrcDumper::DumpEtsSrc(const AstNode *classInstance)
+{
+    SrcDumper dumper {};
+    classInstance->Dump(&dumper);
+    return dumper.Str();
+}
+
 SrcDumper::SrcDumper(Declgen *dg) : dg_(dg) {}
 void SrcDumper::IncrIndent()
 {
@@ -277,7 +284,7 @@ static std::string DumpImplicitImportsOfSpecifier(Declgen *dg, ImportSpecifier *
             res += ", ";
         }
         needComma = true;
-        res += node->DumpEtsSrc();
+        res += ir::SrcDumper::DumpEtsSrc(node);
         if (node->IsImportSpecifier()) {
             res += DumpImplicitImportsOfSpecifier(dg, node->AsImportSpecifier());
         }
@@ -294,7 +301,7 @@ void Declgen::DumpImports(std::string &res)
     if (!imports_.empty()) {
         res += '\n';
         for (auto const *import : imports_) {
-            res += import->DumpEtsSrc();  // Instead, 'DumpImport' should be called when it will be fixed.
+            res += ir::SrcDumper::DumpEtsSrc(import);  // Instead, 'DumpImport' should be called when it will be fixed.
         }
     }
 }

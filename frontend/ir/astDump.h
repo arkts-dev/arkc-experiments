@@ -26,6 +26,7 @@
 #include <variant>
 
 namespace ark::es2panda::ir {
+
 class AstDumper final {
 public:
     class Nullish final {

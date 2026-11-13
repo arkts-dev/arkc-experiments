@@ -33,12 +33,12 @@ function main(): void {
     let a: A|undefined = foo2(new A());
 }
 
-/* @@? 16:29 Error Semantic error ESE36530: Type '<string>' cannot be used as type parameter for ReturnType utility type */
-/* @@? 17:29 Error Semantic error ESE36530: Type '<((()=> double) | int)>' cannot be used as type parameter for ReturnType utility type */
+/* @@? 16:29 Error Semantic error ESE36530: Type 'String' cannot be used as type parameter for ReturnType utility type */
+/* @@? 17:29 Error Semantic error ESE36530: Type '((() => Double))|Int' cannot be used as type parameter for ReturnType utility type */
 /* @@? 18:30 Error Semantic error ESE0371: Cannot find type 'foo3'. */
-/* @@? 20:29 Error Semantic error ESE36530: Type '<null>' cannot be used as type parameter for ReturnType utility type */
-/* @@? 21:29 Error Semantic error ESE36530: Type '<Any>' cannot be used as type parameter for ReturnType utility type */
-/* @@? 22:29 Error Semantic error ESE36530: Type '<[(()=> double), (()=> int)]>' cannot be used as type parameter for ReturnType utility type */
-/* @@? 23:29 Error Semantic error ESE36530: Type '<Array<(()=> (double | (()=> int)))>>' cannot be used as type parameter for ReturnType utility type */
-/* @@? 26:32 Error Semantic error ESE36530: Type '<T>' cannot be used as type parameter for ReturnType utility type */
+/* @@? 20:29 Error Semantic error ESE36530: Type 'null' cannot be used as type parameter for ReturnType utility type */
+/* @@? 21:29 Error Semantic error ESE36530: Type 'Any' cannot be used as type parameter for ReturnType utility type */
+/* @@? 22:29 Error Semantic error ESE36530: Type '[(() => Double), (() => Int)]' cannot be used as type parameter for ReturnType utility type */
+/* @@? 23:29 Error Semantic error ESE36530: Type 'Array<(() => Double|((() => Int)))>' cannot be used as type parameter for ReturnType utility type */
+/* @@? 26:32 Error Semantic error ESE36530: Type 'T' cannot be used as type parameter for ReturnType utility type */
 /* @@? 33:26 Error Semantic error ESE0318: Type 'Function|undefined' cannot be assigned to type 'A|undefined' */

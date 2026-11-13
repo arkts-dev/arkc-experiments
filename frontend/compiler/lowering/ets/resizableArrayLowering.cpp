@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "ir/astNodeFlags.h"
 #include "ir/ts/tsArrayType.h"
 #include "ir/typeNode.h"
@@ -28,7 +29,7 @@ static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_li
 {
     std::stringstream typeAnnotationSrc;
     typeAnnotationSrc << (insideAnnotdecl ? "FixedArray" : (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) ? "ReadonlyArray" : "Array")) << "<"
-                      << node->ElementType()->DumpEtsSrc() << ">";
+                      << ir::SrcDumper::DumpEtsSrc(node->ElementType()) << ">";
 
     auto *parser = ctx->parser;
     ir::TypeNode *typeAnnotation = parser->CreateFormattedTypeAnnotation(typeAnnotationSrc.str());

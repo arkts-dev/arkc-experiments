@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CORE_AST_VERIFIER_INVARIANTBASE_H
 
 #include "generated/options.h"
+#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "util/ustring.h"
 #include "libarkbase/utils/json_builder.h"
@@ -90,7 +91,7 @@ public:
     {
         return [this](JsonObjectBuilder &body) {
             body.AddProperty("cause", cause_);
-            body.AddProperty("ast", node_->DumpJSON());
+            body.AddProperty("ast", ir::AstDumper {node_}.Str());
             body.AddProperty("line", node_->Start().line + 1);
         };
     }

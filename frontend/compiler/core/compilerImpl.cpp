@@ -90,7 +90,7 @@ static bool CheckOptionsBeforePhase(const public_lib::Context &context, const st
 
     if (options.GetDumpEtsSrcBeforePhases().count(name) > 0U) {
         std::cout << "Before phase " << name << " ets source:\n";
-        std::cout << context.parserProgram->Ast()->DumpEtsSrc() << std::endl;
+        std::cout << ir::SrcDumper::DumpEtsSrc(context.parserProgram->Ast()) << std::endl;
     }
 
     return options.GetExitBeforePhase() == name;
@@ -141,7 +141,7 @@ static bool CheckOptionsAfterPhase(const public_lib::Context &context, const std
 
     if (options.GetDumpEtsSrcAfterPhases().count(name) > 0U) {
         std::cout << "After phase " << name << " ets source:\n";
-        std::cout << context.parserProgram->Ast()->DumpEtsSrc() << std::endl;
+        std::cout << ir::SrcDumper::DumpEtsSrc(context.parserProgram->Ast()) << std::endl;
     }
 
     return options.GetExitAfterPhase() == name;

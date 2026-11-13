@@ -45,6 +45,8 @@ ignored_list:
     call_class:
       # Array syntax accessors are internal; its C API entries are retired.
       - name: TSArrayType
+      - name: AstDumper
+      - name: SrcDumper
       - name: Annotated
       - name: Parser
       - name: Checker

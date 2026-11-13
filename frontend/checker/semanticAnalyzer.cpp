@@ -2865,7 +2865,7 @@ static bool TryExtractNumberFromIdentifier(ir::Expression *expr, lexer::Number &
             return false;
         }
         outNum = literal->AsNumberLiteral()->Number();
-        outStr = literal->DumpEtsSrc();
+        outStr = literal->AsNumberLiteral()->ToString();
         return true;
     };
 
@@ -2887,7 +2887,7 @@ static bool TryExtractNumber(ir::Expression *expr, lexer::Number &outNum, std::s
 {
     if (expr->IsNumberLiteral()) {
         outNum = expr->AsNumberLiteral()->Number();
-        outStr = expr->DumpEtsSrc();
+        outStr = expr->AsNumberLiteral()->ToString();
         return true;
     }
     if (expr->IsIdentifier()) {
@@ -6136,7 +6136,7 @@ static bool CheckTSAsExpressionInvalidCast(ir::TSAsExpression *expr, checker::Ty
 
     if (!ValueFitsTargetType(expr)) {
         checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
-                          {expr->Expr()->AsNumberLiteral()->ToString(), expr->TypeAnnotation()->DumpEtsSrc()},
+                          {expr->Expr()->AsNumberLiteral()->ToString(), targetType},
                           expr->Expr()->Start());
         expr->SetTsType(targetType);
         return false;
@@ -6211,7 +6211,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr)
 
     if (castExpr->IsArrayExpression() && targetType->IsObjectType() && targetType->AsObjectType()->IsInterface() &&
         GetPreferredTypeFromArraySupertypes(checker, targetType) == nullptr) {
-        checker->LogError(diagnostic::NOT_A_SUPERINTERFACE_OF_ARRAY, {castExpr->DumpEtsSrc(), targetType, targetType},
+        checker->LogError(diagnostic::NOT_A_SUPERINTERFACE_OF_ARRAY, {sourceType, targetType, targetType},
                           expr->Start());
         return expr->SetTsType(targetType);
     }
@@ -6479,7 +6479,7 @@ checker::Type *SemanticAnalyzer::Check(ir::GenericInstantiatedNode *expr)
     auto *callSig = funcType->CallSignaturesOfMethodOrArrow().front();
 
     if (funcType->CallSignaturesOfMethodOrArrow().front()->TypeParams().empty()) {
-        checker->LogError(diagnostic::TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE, {callSig, expr->TypeParams()->DumpEtsSrc()},
+        checker->LogError(diagnostic::TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE, {callSig, std::to_string(expr->TypeParams()->Params().size())},
                           expr->Start());
         return checker->GlobalBuiltinErrorType();
     }

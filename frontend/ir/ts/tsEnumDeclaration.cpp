@@ -116,7 +116,7 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     Key()->Dump(dumper);
     if (typeAnnotation_ != nullptr) {
         dumper->Add(": ");
-        dumper->Add(typeAnnotation_->DumpEtsSrc());
+        dumper->Add(ir::SrcDumper::DumpEtsSrc(typeAnnotation_));
     }
     dumper->Add(" {");
     auto const members = Members();

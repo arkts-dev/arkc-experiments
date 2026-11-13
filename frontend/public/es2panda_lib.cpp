@@ -41,6 +41,7 @@
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "ir/astNode.h"
+#include "ir/srcDump.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -703,6 +704,14 @@ extern "C" bool AstNodeIsStaticConst([[maybe_unused]] es2panda_Context *context,
     auto *node = reinterpret_cast<const ir::AstNode *>(classInstance);
     return node->HasAnyModifier(ir::ModifierFlags::STATIC);
 }
+
+extern "C" char *AstNodeDumpEtsSrcConst(es2panda_Context *context, es2panda_AstNode *classInstance)
+{
+    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
+    auto *node = reinterpret_cast<const ir::AstNode *>(classInstance);
+    return StdStringToCString(allocator, ir::SrcDumper::DumpEtsSrc(node));
+}
+
 
 extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
 {

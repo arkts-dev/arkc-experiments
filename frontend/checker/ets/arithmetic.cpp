@@ -1101,7 +1101,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expr
             break;
         }
         case BinaryExpressionValidity::RHS_ERR: {
-            LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {right->DumpEtsSrc()}, right->Start());
+            LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {rightType}, right->Start());
             break;
         }
         default:

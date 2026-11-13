@@ -16,8 +16,6 @@
 
 #include "ir/astNodeFlags.h"
 #include "astNode.h"
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
 #include "ir/typed.h"
 
 namespace ark::es2panda::ir {
@@ -52,19 +50,6 @@ void AstNode::ClearScope() noexcept
 AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[maybe_unused]] AstNode *const parent)
 {
     ES2PANDA_UNREACHABLE();
-}
-
-std::string AstNode::DumpJSON() const
-{
-    ir::AstDumper dumper {this};
-    return dumper.Str();
-}
-
-std::string AstNode::DumpEtsSrc() const
-{
-    ir::SrcDumper dumper {};
-    Dump(&dumper);
-    return dumper.Str();
 }
 
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept

@@ -830,7 +830,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
                         checker::Type *annotationType, varbinder::Variable *const bindingVar)
 {
     if (init->IsTypeReference()) {
-        LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->DumpEtsSrc()}, init->Start());
+        LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->AsTypeReference()->BaseName()->Name()}, init->Start());
     }
     if (typeAnnotation == nullptr) {
         if (init->IsArrayExpression()) {

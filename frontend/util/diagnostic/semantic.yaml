@@ -1534,7 +1534,7 @@ semantic:
 
 - name: TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE
   id: 72257
-  message: "Signature '{}' is not generic, but type arguments '{}' were passed"
+  message: "Signature '{}' is not generic, but {} type argument(s) were passed"
 
 - name: TYPE_FROM_STRING_LITERAL_TYPE_UNSUPPORTED
   id: 287
