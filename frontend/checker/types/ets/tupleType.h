@@ -31,7 +31,8 @@ public:
     NO_COPY_SEMANTIC(TupleType);
     NO_MOVE_SEMANTIC(TupleType);
 
-    explicit TupleType(Checker *checker, ArenaVector<Type *> &&typeList);
+    // Generic wrapper substitution is performed before structural construction.
+    explicit TupleType(ArenaVector<Type *> &&typeList, ObjectType *wrapper);
 
     [[nodiscard]] TupleSizeType GetTupleSize() const noexcept
     {

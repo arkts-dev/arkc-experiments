@@ -25,7 +25,7 @@ class TypeAliasType final : public Type {
 public:
     using InstantiationMap = ArenaUnorderedMap<util::StringView, TypeAliasType *>;
 
-    explicit TypeAliasType(Checker *checker, util::StringView name, const ir::AstNode *declNode,
+    explicit TypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
                            bool isRecursive = false);
 
     util::StringView TypeName()

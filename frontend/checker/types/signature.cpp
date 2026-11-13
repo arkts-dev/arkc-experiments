@@ -380,9 +380,8 @@ void Signature::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[mayb
     }
 }
 
-Signature *Signature::ToArrowSignature(Checker *checker)
+Signature *Signature::ToArrowSignature(ArenaAllocator *allocator)
 {
-    auto *allocator = checker->Allocator();
     auto *sigInfo = allocator->New<SignatureInfo>(signatureInfo_, allocator);
     ES2PANDA_ASSERT(sigInfo != nullptr);
     Type *retType = returnType_;

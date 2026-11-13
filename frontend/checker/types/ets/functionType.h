@@ -24,11 +24,11 @@ namespace ark::es2panda::checker {
 
 class FunctionType final : public Type {
 public:
-    // create an "arrow" type
-    explicit FunctionType(Checker *checker, Signature *signature);
+    // Construct from a prepared arrow signature and its assembly name.
+    explicit FunctionType(ArenaAllocator *allocator, Signature *arrowSignature, util::StringView assemblerName);
 
     // create a "method" or "function" FunctionType
-    explicit FunctionType(Checker *checker, util::StringView name, ArenaVector<Signature *> &&signatures);
+    explicit FunctionType(util::StringView name, ArenaVector<Signature *> &&signatures);
 
     [[nodiscard]] ArenaVector<Signature *> &CallSignatures()
     {

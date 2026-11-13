@@ -25,8 +25,7 @@
 
 namespace ark::es2panda::checker {
 
-FunctionType::FunctionType([[maybe_unused]] Checker *checker, util::StringView name,
-                           ArenaVector<Signature *> &&signatures)
+FunctionType::FunctionType(util::StringView name, ArenaVector<Signature *> &&signatures)
     : Type(TypeFlag::FUNCTION | TypeFlag::METHOD), callSignatures_(std::move(signatures)), nameOrAsmName_(name)
 {
     auto flag = TypeFlag::NONE;
@@ -42,15 +41,8 @@ FunctionType::FunctionType([[maybe_unused]] Checker *checker, util::StringView n
     AddTypeFlag(flag);
 }
 
-FunctionType::FunctionType(Checker *checker, Signature *signature)
-    : Type(TypeFlag::FUNCTION),
-      callSignatures_({{signature->ToArrowSignature(checker)}, checker->Allocator()->Adapter()}),
-      nameOrAsmName_(checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter()) !=
-                             nullptr
-                         ? checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter())
-                               ->AsObjectType()
-                               ->AssemblerName()
-                         : "")
+FunctionType::FunctionType(ArenaAllocator *allocator, Signature *arrowSignature, util::StringView assemblerName)
+    : Type(TypeFlag::FUNCTION), callSignatures_({{arrowSignature}, allocator->Adapter()}), nameOrAsmName_(assemblerName)
 {
 }
 
@@ -326,7 +318,7 @@ Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relatio
     for (auto *const signature : callSignatures_) {
         signatures.emplace_back(signature->Copy(allocator, relation, globalTypes));
     }
-    return allocator->New<FunctionType>(checker, nameOrAsmName_, std::move(signatures));
+    return allocator->New<FunctionType>(nameOrAsmName_, std::move(signatures));
 }
 
 FunctionType *FunctionType::Substitute(TypeRelation *relation, const Substitution *substitution)

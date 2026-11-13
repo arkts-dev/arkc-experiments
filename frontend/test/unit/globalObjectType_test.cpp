@@ -36,6 +36,8 @@
 #include "varbinder/binder.h"
 #include "test/utils/panda_executable_path_getter.h"
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
 #include "test/utils/checker_test.h"
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
@@ -152,6 +154,40 @@ TEST_F(GlobalObjectTypeTest, TypeStorageOutlivesCheckingOperation)
     std::stringstream assembly;
     array->ToAssemblerTypeWithRank(assembly);
     EXPECT_EQ(assembly.str(), "i32[]");
+}
+
+TEST_F(GlobalObjectTypeTest, PreparedTypesNeedOnlySemanticValues)
+{
+    auto *allocator = Allocator();
+    checker::GlobalTypeContext types(allocator);
+    auto *element = types.GlobalTypes()->GlobalIntType();
+    auto *info = allocator->New<checker::SignatureInfo>(allocator);
+    auto *source = allocator->New<checker::Signature>(info, element);
+    source->AddSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
+    auto *signature = source->ToArrowSignature(allocator);
+    EXPECT_FALSE(signature->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
+    EXPECT_TRUE(source->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
+
+    checker::FunctionType function(allocator, signature, util::StringView("prepared.Function"));
+    EXPECT_EQ(function.ArrowSignature(), signature);
+    std::stringstream functionAssembly;
+    function.ToAssemblerType(functionAssembly);
+    EXPECT_EQ(functionAssembly.str(), "prepared.Function");
+
+    checker::ObjectType wrapper(allocator, util::StringView("Tuple"), util::StringView("prepared.Tuple"), nullptr,
+                                checker::ObjectFlags::NO_OPTS);
+    ArenaVector<checker::Type *> elements(allocator->Adapter());
+    elements.push_back(element);
+    checker::TupleType tuple(std::move(elements), &wrapper);
+    EXPECT_EQ(tuple.GetTypeAtIndex(0), element);
+    EXPECT_EQ(tuple.GetWrapperType(), &wrapper);
+    std::stringstream tupleAssembly;
+    tuple.ToAssemblerType(tupleAssembly);
+    EXPECT_EQ(tupleAssembly.str(), "prepared.Tuple");
+
+    checker::TypeAliasType alias(allocator, util::StringView("Alias"), nullptr);
+    alias.SetTargetType(element);
+    EXPECT_EQ(alias.GetTargetType(), element);
 }
 
 TEST_F(GlobalObjectTypeTest, TypeViewsKeepIndependentInterners)

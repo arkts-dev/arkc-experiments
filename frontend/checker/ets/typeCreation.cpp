@@ -138,6 +138,39 @@ Type *Checker::CreateUnionType(Span<Type *const> constituentTypes, bool needSubt
     return normalizedUnion;
 }
 
+static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> const &elements)
+{
+    auto typeSize = elements.size();
+    auto *type = checker->GlobalBuiltinTupleType(typeSize);
+
+    auto const &typeArguments = type->TypeArguments();
+    typeSize = typeArguments.size();  // We can have more actual parameters than type arguments!
+
+    Substitution substitution {};
+    for (std::size_t i = 0U; i < typeSize; ++i) {
+        ES2PANDA_ASSERT(typeArguments[i]->IsTypeParameter());
+        substitution.emplace(typeArguments[i]->AsTypeParameter(), elements[i]);
+    }
+
+    return type->Substitute(checker->Relation(), &substitution);
+}
+
+Type *TupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
+                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
+{
+    auto *const checker = relation->GetChecker();
+    ArenaVector<Type *> copiedElements(checker->Allocator()->Adapter());
+    copiedElements.reserve(GetTupleTypesList().size());
+    for (auto t : GetTupleTypesList()) {
+        copiedElements.push_back(t->Instantiate(allocator, relation, globalTypes));
+    }
+    auto *wrapper = PrepareTupleWrapper(checker, copiedElements);
+    auto *const tupleType = allocator->New<TupleType>(std::move(copiedElements), wrapper);
+    ES2PANDA_ASSERT(tupleType != nullptr);
+    tupleType->typeFlags_ = typeFlags_;
+    return tupleType;
+}
+
 TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
 {
     std::stringstream ss;
@@ -155,7 +188,8 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
     ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
     copiedTypes.assign(elements.begin(), elements.end());
 
-    auto type = Allocator()->New<TupleType>(this, std::move(copiedTypes));
+    auto *wrapper = PrepareTupleWrapper(this, copiedTypes);
+    auto type = Allocator()->New<TupleType>(std::move(copiedTypes), wrapper);
     if (readonly) {
         type->AddTypeFlag(TypeFlag::READONLY);
     }
@@ -165,7 +199,7 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
 
 TypeAliasType *Checker::CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive)
 {
-    return Allocator()->New<TypeAliasType>(this, name, declNode, isRecursive);
+    return Allocator()->New<TypeAliasType>(Allocator(), name, declNode, isRecursive);
 }
 
 // the "inference" routine of the generic type inference _mutates_ arrow function signature
@@ -224,14 +258,17 @@ FunctionType *Checker::CreateArrowType(Signature *signature)
     if (auto it = cache.find(hash); !noCaching && it != cache.end()) {
         return it->second;
     }
-    auto type = Allocator()->New<FunctionType>(this, signature);
+    auto *arrowSignature = signature->ToArrowSignature(Allocator());
+    auto *builtin = GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter());
+    auto assemblerName = builtin != nullptr ? builtin->AsObjectType()->AssemblerName() : util::StringView("");
+    auto type = Allocator()->New<FunctionType>(Allocator(), arrowSignature, assemblerName);
     cache.insert({hash, type});
     return type;
 }
 
 FunctionType *Checker::CreateMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
 {
-    return Allocator()->New<FunctionType>(this, name, std::move(signatures));
+    return Allocator()->New<FunctionType>(name, std::move(signatures));
 }
 
 static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir::ScriptFunctionFlags inFunctionFlags)

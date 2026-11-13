@@ -299,7 +299,7 @@ public:
     void IsSubtypeOf(TypeRelation *relation, Signature const *super) const;
     void IsCoveredBy(TypeRelation *relation, Signature *super);
     void AssignmentTarget(TypeRelation *relation, Signature *source);
-    [[nodiscard]] Signature *ToArrowSignature(Checker *checker);
+    [[nodiscard]] Signature *ToArrowSignature(ArenaAllocator *allocator);
     friend class ExtensionFuncHelperType;
 
 private:

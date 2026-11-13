@@ -23,13 +23,14 @@
 
 namespace ark::es2panda::checker {
 
-TypeAliasType::TypeAliasType(Checker *checker, util::StringView name, const ir::AstNode *declNode, bool isRecursive)
+TypeAliasType::TypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
+                             bool isRecursive)
     : Type(TypeFlag::TYPE_ALIAS),
       name_(name),
       declNode_(declNode),
       isRecursive_(isRecursive),
-      instantiationMap_(checker->Allocator()->Adapter()),
-      typeArguments_(checker->Allocator()->Adapter())
+      instantiationMap_(allocator->Adapter()),
+      typeArguments_(allocator->Adapter())
 {
 }
 

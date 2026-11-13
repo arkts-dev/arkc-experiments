@@ -19,24 +19,10 @@
 
 namespace ark::es2panda::checker {
 
-TupleType::TupleType(Checker *checker, ArenaVector<Type *> &&typeList)
-    : Type(checker::TypeFlag::TUPLE), typeList_(std::move(typeList))
+TupleType::TupleType(ArenaVector<Type *> &&typeList, ObjectType *wrapper)
+    : Type(checker::TypeFlag::TUPLE), typeList_(std::move(typeList)), wrapperType_(wrapper)
 {
     typeFlags_ |= TypeFlag::TUPLE;
-
-    auto typeSize = typeList_.size();
-    auto *type = checker->GlobalBuiltinTupleType(typeSize);
-
-    auto const &typeArguments = type->TypeArguments();
-    typeSize = typeArguments.size();  // We can have more actual parameters than type arguments!
-
-    Substitution substitution {};
-    for (std::size_t i = 0U; i < typeSize; ++i) {
-        ES2PANDA_ASSERT(typeArguments[i]->IsTypeParameter());
-        substitution.emplace(typeArguments[i]->AsTypeParameter(), typeList_[i]);
-    }
-
-    wrapperType_ = type->Substitute(checker->Relation(), &substitution);
 }
 
 void TupleType::ToString(std::stringstream &ss, bool precise) const
@@ -255,21 +241,6 @@ void TupleType::Cast(TypeRelation *const relation, Type *const target)
     }
 
     relation->Result(true);
-}
-
-Type *TupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    auto *const checker = relation->GetChecker();
-    ArenaVector<Type *> copiedElements(checker->Allocator()->Adapter());
-    copiedElements.reserve(GetTupleTypesList().size());
-    for (auto t : GetTupleTypesList()) {
-        copiedElements.push_back(t->Instantiate(allocator, relation, globalTypes));
-    }
-    auto *const tupleType = allocator->New<TupleType>(checker, std::move(copiedElements));
-    ES2PANDA_ASSERT(tupleType != nullptr);
-    tupleType->typeFlags_ = typeFlags_;
-    return tupleType;
 }
 
 void TupleType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
