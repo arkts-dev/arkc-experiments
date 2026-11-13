@@ -28,11 +28,6 @@
 #include "util/es2pandaMacros.h"
 #include "libarkbase/utils/bit_field.h"
 
-namespace ark::es2panda::public_lib {
-struct Context;
-}  // namespace ark::es2panda::public_lib
-
-
 namespace ark::es2panda::compiler {
 class CodeGen;
 }  // namespace ark::es2panda::compiler
@@ -108,7 +103,6 @@ inline std::string_view ToString(AstNodeType nodeType)
 class AstDumper;
 class Expression;
 class SrcDumper;
-class Declgen;
 class Statement;
 class ClassElement;
 template <typename T>
@@ -433,8 +427,6 @@ public:
 
     [[nodiscard]] bool IsDefaultExported() const noexcept;
 
-    [[nodiscard]] bool IsExportedType() const noexcept;
-
     [[nodiscard]] bool IsDeclare() const noexcept
     {
         return (Modifiers() & ModifierFlags::DECLARE) != 0;
@@ -664,7 +656,6 @@ public:
 
     std::string DumpJSON() const;
     std::string DumpEtsSrc() const;
-    std::string DumpDecl(public_lib::Context *context) const;
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;

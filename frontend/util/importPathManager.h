@@ -35,6 +35,10 @@ namespace ark::es2panda {
 class ArkTsConfig;
 }  // namespace ark::es2panda
 
+namespace ark::es2panda::public_lib {
+struct Context;
+}  // namespace ark::es2panda::public_lib
+
 namespace ark::es2panda::util {
 namespace gen::extension {
 enum Enum : size_t;

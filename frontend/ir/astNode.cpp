@@ -57,15 +57,6 @@ AstNode::AstNode(AstNode const &other)
     return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;
 }
 
-[[nodiscard]] bool AstNode::IsExportedType() const noexcept
-{
-    if (UNLIKELY(IsClassDefinition())) {
-        return AsMutable()->parent_->IsExportedType();
-    }
-
-    return (Modifiers() & ModifierFlags::EXPORT_TYPE) != 0;
-}
-
 [[nodiscard]] bool AstNode::HasExportAlias() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
@@ -147,16 +138,6 @@ std::string AstNode::DumpEtsSrc() const
 {
     ir::SrcDumper dumper {};
     Dump(&dumper);
-    return dumper.Str();
-}
-
-std::string AstNode::DumpDecl(public_lib::Context *context) const
-{
-    Declgen dg {context};
-
-    ir::SrcDumper dumper {&dg};
-    Dump(&dumper);
-    dumper.GetDeclgen()->Run();
     return dumper.Str();
 }
 

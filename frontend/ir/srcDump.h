@@ -18,6 +18,10 @@
 
 #include "ir/astNode.h"
 
+namespace ark::es2panda::public_lib {
+struct Context;
+}  // namespace ark::es2panda::public_lib
+
 namespace ark::es2panda::ir {
 
 // Forward declarations
