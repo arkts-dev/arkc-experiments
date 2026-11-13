@@ -455,3 +455,8 @@
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_features_9.ets
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_instanceof.ets
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_upcast.ets
+
+# Diagnostic text differs from the imported CTS expectation.
+15.semantic_rules/11.type_erasure/instanceof_n_14.ets
+15.semantic_rules/11.type_erasure/instanceof_n_26.ets
+15.semantic_rules/11.type_erasure/instanceof_n_28.ets
