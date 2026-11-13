@@ -776,7 +776,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
 
     ES2PANDA_ASSERT(expectedType != nullptr);
     expectedType = uctx->checker->GetApparentType(expectedType);
-    checker::Type *actualType = expr->Check(uctx->checker);
+    checker::Type *actualType = uctx->checker->Analyzer().CheckNode(expr);
 
     if (actualType->IsVoidType()) {
         return expr;
@@ -854,7 +854,7 @@ static void SetThisReturnCallType(UnboxContext *uctx, ir::CallExpression *call)
     if (callee->IsMemberExpression() && !isFuncRefCall) {
         auto *obj = callee->AsMemberExpression()->Object();
         if (obj->IsSuperExpression()) {
-            auto *derived = uctx->checker->Context().ContainingClass();
+            auto *derived = uctx->checker->Analyzer().State().ContainingClass();
             call->SetTsType(derived != nullptr ? static_cast<checker::Type *>(derived) : obj->TsType());
         } else {
             call->SetTsType(obj->TsType());

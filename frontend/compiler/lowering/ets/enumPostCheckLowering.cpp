@@ -181,7 +181,7 @@ static ir::CallExpression *CreateCallInstanceEnumExpression(public_lib::Context 
                                                    calleeClass->Definition()->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, nearestScope);
 
-    callExpr->Check(checker);
+    checker->Analyzer().CheckNode(callExpr);
     return callExpr;
 }
 
@@ -419,10 +419,10 @@ static void RecheckNode(ir::AstNode *node, checker::Checker *checker)
     if (node->IsExpression()) {
         node->AsExpression()->SetTsType(nullptr);  // force recheck
     }
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
                                               parentClass->AsClassDefinition()->TsType()->AsObjectType());
     node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
-    node->Check(checker);
+    checker->Analyzer().CheckNode(node);
 
     if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
         !node->AsExpression()->TsType()->IsNumericEnumType()) {

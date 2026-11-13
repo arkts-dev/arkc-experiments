@@ -79,7 +79,7 @@ ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
     newInstanceExpression->SetTsType(nullptr);
     ScopesInitPhase::RunExternalNode(blockExpression, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
-    blockExpression->Check(checker);
+    checker->Analyzer().CheckNode(blockExpression);
 
     return blockExpression;
 }
@@ -151,7 +151,7 @@ ir::Expression *ExpandBracketsPhase::CreateNewMultiDimArrayInstanceExpression(
     auto *checker = Context()->GetChecker();
     ScopesInitPhase::RunExternalNode(blockExpression, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
-    blockExpression->Check(checker);
+    checker->Analyzer().CheckNode(blockExpression);
 
     return blockExpression;
 }

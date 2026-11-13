@@ -302,7 +302,7 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
     // Run checks
     ScopesInitPhase::RunExternalNode(block, ctx->GetChecker()->Binder());
     checker->Binder()->ResolveReferencesForScope(block, NearestScope(block));
-    block->Check(checker);
+    checker->Analyzer().CheckNode(block);
 
     // Replace Object Expression with Block Expression
     return block;

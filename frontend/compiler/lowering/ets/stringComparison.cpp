@@ -108,9 +108,9 @@ static void ProcessBinaryExpression(ir::BinaryExpression *expr, public_lib::Cont
 
     if (parent->IsBinaryExpression() || parent->IsConditionalExpression()) {
         parent->AsExpression()->SetTsType(nullptr);
-        parent->Check(checker);
+        checker->Analyzer().CheckNode(parent);
     } else {
-        expr->Check(checker);
+        checker->Analyzer().CheckNode(expr);
     }
 }
 

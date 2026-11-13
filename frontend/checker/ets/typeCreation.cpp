@@ -533,7 +533,7 @@ static ObjectType *InitializeGlobalBuiltinObjectType(Checker *checker, GlobalTyp
 
 ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags)
 {
-    if (LIKELY(HasStatus(CheckerStatus::BUILTINS_INITIALIZED))) {
+    if (LIKELY(Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED))) {
         return CreateObjectType(declNode, flags);
     }
     // Note (zengran): should be determined whether is a builtin type through InternalName instead of DeclName.

@@ -13,15 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_CHECKER_SEMANTICANALYZER_H
-#define ES2PANDA_CHECKER_SEMANTICANALYZER_H
+#ifndef ES2PANDA_CHECKER_SEMANTIC_ANALYZER_H
+#define ES2PANDA_CHECKER_SEMANTIC_ANALYZER_H
 
 #include "ir/astNodeForwards.h"
+#include "checker/checkerContext.h"
 #include "libarkbase/macros.h"
 
-#include "checker/types/ets/objectTypeConstants.h"
-#include "util/ustring.h"
-#include <unordered_map>
 #include <vector>
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -34,24 +32,48 @@ class UnionType;
 namespace ark::es2panda::checker {
 class Checker;
 class Type;
+class VerifiedType;
 
+// Runs semantic checks for declarations and bodies within one checker generation,
+// owning the current lexical/flow state. Nested bodies retain the existing
+// SavedCheckerContext schedule; per-body contexts and the remaining Checker
+// services are separate migrations.
 class SemanticAnalyzer final {
 public:
-    checker::Type *Check(ir::AstNode *node) const;
+    // Owns semantic dispatch; AST nodes carry syntax and checked metadata only.
+    VerifiedType CheckNode(ir::AstNode *node);
+
+    CheckerContext &State() noexcept
+    {
+        return state_;
+    }
+
+    bool HasStatus(CheckerStatus status) const noexcept
+    {
+        return (state_.Status() & status) != 0;
+    }
+
+    void AddStatus(CheckerStatus status) noexcept
+    {
+        state_.Status() |= status;
+    }
+
+    void RemoveStatus(CheckerStatus status) noexcept
+    {
+        state_.Status() &= ~status;
+    }
+
+    void Reset()
+    {
+        state_ = CheckerContext(checker_, CheckerStatus::NO_OPTS);
+        catchParamStack_.clear();
+    }
 
 public:
-    explicit SemanticAnalyzer(Checker *checker)
-    {
-        checker_ = checker;
-    }
+    explicit SemanticAnalyzer(Checker *checker) : checker_(checker), state_(checker, CheckerStatus::NO_OPTS) {}
     ~SemanticAnalyzer() = default;
     NO_COPY_SEMANTIC(SemanticAnalyzer);
     NO_MOVE_SEMANTIC(SemanticAnalyzer);
-    /* CC-OFFNXT(G.PRE.02,G.PRE.09) name part*/
-    // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-
-    /* CC-OFFNXT(G.PRE.02,G.PRE.09) name part*/
-    // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 
 private:
     Checker *GetChecker() const
@@ -61,34 +83,35 @@ private:
 
 private:
     Checker *checker_;
-
-public:
-// CC-OFFNXT(G.PRE.02,G.PRE.09) name part
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_ANALYZER_CHECK_METHOD(_, nodeType) checker::Type *Check(ir::nodeType *node) const;
-    ACTIVE_AST_NODE_MAPPING(DECLARE_ANALYZER_CHECK_METHOD)
-#undef DECLARE_ANALYZER_CHECK_METHOD
-
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_ANALYZER_CHECK_METHOD(_, __, nodeType, ___) \
-    checker::Type *Check(ir::nodeType *node) const;  // CC-OFF(G.PRE.02,G.PRE.09) name part
-    AST_NODE_REINTERPRET_MAPPING(DECLARE_ANALYZER_CHECK_METHOD)
-#undef DECLARE_ANALYZER_CHECK_METHOD
-    checker::Type *GetPreferredType(ir::ArrayExpression *expr) const;
+    CheckerContext state_;
 
 private:
+    checker::Type *Check(ir::AstNode *node);
 
+// CC-OFFNXT(G.PRE.02,G.PRE.09) name part
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define DECLARE_CHECK_METHOD(_, nodeType) checker::Type *Check(ir::nodeType *node);
+    ACTIVE_AST_NODE_MAPPING(DECLARE_CHECK_METHOD)
+#undef DECLARE_CHECK_METHOD
+
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define DECLARE_CHECK_METHOD(_, __, nodeType, ___) \
+    checker::Type *Check(ir::nodeType *node);  // CC-OFF(G.PRE.02,G.PRE.09) name part
+    AST_NODE_REINTERPRET_MAPPING(DECLARE_CHECK_METHOD)
+#undef DECLARE_CHECK_METHOD
+
+private:
     checker::Type *ResolveMemberExpressionByBaseType(Checker *checker, checker::Type *baseType,
                                                      ir::MemberExpression *expr) const;
 
-    mutable std::vector<const varbinder::Variable *> catchParamStack_ {};
+    std::vector<const varbinder::Variable *> catchParamStack_ {};
 };
 
 // Invalid or already lowered nodes must never reach this stage.
-#define DEFINE_UNREACHABLE_CHECK(Node)                                                   \
-    inline checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Node *node) const \
-    {                                                                                    \
-        ES2PANDA_UNREACHABLE();                                                          \
+#define DEFINE_UNREACHABLE_CHECK(Node)                                                 \
+    inline checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Node *node) \
+    {                                                                                  \
+        ES2PANDA_UNREACHABLE();                                                        \
     }
 
 DEFINE_UNREACHABLE_CHECK(ScriptFunction)
@@ -123,4 +146,4 @@ DEFINE_UNREACHABLE_CHECK(NewArrayInstanceExpression)
 #undef DEFINE_UNREACHABLE_CHECK
 }  // namespace ark::es2panda::checker
 
-#endif  // ES2PANDA_CHECKER_SEMANTICANALYZER_H
+#endif  // ES2PANDA_CHECKER_SEMANTIC_ANALYZER_H

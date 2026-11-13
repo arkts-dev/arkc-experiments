@@ -114,7 +114,7 @@ static void ProcessVariableDeclarator(public_lib::Context *ctx, ir::VariableDecl
         auto *newDeclarator = ctx->AllocNode<ir::VariableDeclarator>(varDecl->Flag(), elem, newInit);
 
         newDeclarator->SetParent(varDecl->Parent());
-        newDeclarator->Check(checker);
+        checker->Analyzer().CheckNode(newDeclarator);
         varDeclarators->emplace_back(newDeclarator);
     }
 }

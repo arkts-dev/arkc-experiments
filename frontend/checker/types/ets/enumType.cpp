@@ -33,7 +33,7 @@ void EnumType::SetEnumType(ir::TypeNode *typeNode, Checker *checker) noexcept
     ES2PANDA_ASSERT(typeNode != nullptr);
     ES2PANDA_ASSERT(checker != nullptr);
 
-    typeNode->Check(checker);
+    checker->Analyzer().CheckNode(typeNode);
     enumType_ = typeNode->GetType(checker);
 }
 

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunctionSignature.h"
@@ -90,7 +91,7 @@ void FunctionType::Dump(ir::SrcDumper *dumper) const
 
 checker::Type *FunctionType::GetType(checker::Checker *checker)
 {
-    return Check(checker);
+    return checker->Analyzer().CheckNode(this);
 }
 
 FunctionType *FunctionType::Clone(ArenaAllocator *const allocator, AstNode *const parent)

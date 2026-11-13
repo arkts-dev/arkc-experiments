@@ -87,7 +87,7 @@ static ir::ClassDefinition *GetUnionAccessClass(public_lib::Context *ctx, varbin
     auto globalBlock = varbinder->Program()->Ast();
     classDecl->SetParent(globalBlock);
     globalBlock->AddStatement(classDecl);
-    classDecl->Check(checker);
+    checker->Analyzer().CheckNode(classDecl);
     return classDef;
 }
 

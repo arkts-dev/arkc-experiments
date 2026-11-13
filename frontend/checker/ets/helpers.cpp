@@ -280,7 +280,7 @@ void Checker::NotResolvedError(ir::Identifier *const ident, const varbinder::Var
         LogError(diagnostic::STATIC_PROP_INVALID_CTX,
                  {ident->Name(), declaringType != nullptr ? declaringType : classType}, ident->Start());
     } else {
-        if (HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
+        if (Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
             LogUnresolvedReferenceError(ident);
             return;
         }
@@ -302,7 +302,7 @@ std::pair<const ir::Identifier *, ir::TypeNode *> Checker::GetTargetIdentifierAn
 
 varbinder::Variable *Checker::ExtraCheckForResolvedError(ir::Identifier *const ident)
 {
-    const auto [class_var, class_type] = FindVariableInClassOrEnclosing(ident->Name(), Context().ContainingClass());
+    const auto [class_var, class_type] = FindVariableInClassOrEnclosing(ident->Name(), Analyzer().State().ContainingClass());
     auto *parentClass = FindAncestorGivenByType(ident, ir::AstNodeType::CLASS_DEFINITION);
     if (parentClass != nullptr && parentClass->AsClassDefinition()->IsLocal()) {
         if (parentClass != class_type->GetDeclNode()) {
@@ -319,24 +319,24 @@ void Checker::SaveCapturedVariable(varbinder::Variable *const var, ir::Identifie
 {
     const auto &pos = ident->Start();
 
-    if (!HasStatus(CheckerStatus::IN_LAMBDA)) {
+    if (!Analyzer().HasStatus(CheckerStatus::IN_LAMBDA)) {
         return;
     }
 
     if (var->HasFlag(varbinder::VariableFlags::PROPERTY)) {
-        Context().AddCapturedVar(var, pos);
+        Analyzer().State().AddCapturedVar(var, pos);
         return;
     }
 
     if ((!var->HasFlag(varbinder::VariableFlags::LOCAL) && !var->HasFlag(varbinder::VariableFlags::METHOD)) ||
-        Context().ContainingLambda()->IsVarFromSubscope(var)) {
+        Analyzer().State().ContainingLambda()->IsVarFromSubscope(var)) {
         return;
     }
 
     const auto *scopeIter = Scope();
     while (scopeIter != var->GetScope()) {
         if (scopeIter->IsFunctionScope()) {
-            Context().AddCapturedVar(var, pos);
+            Analyzer().State().AddCapturedVar(var, pos);
             return;
         }
         scopeIter = scopeIter->Parent();
@@ -398,7 +398,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     ValidateResolvedIdentifier(ident);
 
     ValidateAccessorIdentifier(ident);
-    ValidatePropertyAccess(resolved, Context().ContainingClass(), ident);
+    ValidatePropertyAccess(resolved, Analyzer().State().ContainingClass(), ident);
     SaveCapturedVariable(resolved, ident);
 
     return GetTypeOfVariable(resolved);
@@ -532,7 +532,7 @@ checker::Type *Checker::CheckArrayElements(ir::ArrayExpression *init)
 {
     std::vector<checker::Type *> elementTypes;
     for (auto *elementNode : init->AsArrayExpression()->Elements()) {
-        Type *elementType = elementNode->Check(this);
+        Type *elementType = Analyzer().CheckNode(elementNode);
         if (elementType->IsTypeError()) {
             return elementType;
         }
@@ -861,7 +861,7 @@ static void CheckRecordSpreadElement(ir::SpreadElement *spreadElement, ArenaVect
                                      Checker *checker, const lexer::SourcePosition &start)
 {
     auto spreadArg = spreadElement->Argument();
-    auto spreadType = spreadArg->Check(checker);
+    auto spreadType = checker->Analyzer().CheckNode(spreadArg);
     // Verify spread source is also a Record type
     if (!spreadType->IsObjectType()) {
         checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, start);
@@ -897,8 +897,8 @@ static void CheckRecordProperty(ir::Property *p, ArenaVector<checker::Type *> &t
     p->Key()->SetPreferredType(typeArguments[0]);
     p->Value()->SetPreferredType(typeArguments[1]);
 
-    checker::Type *keyType = p->Key()->Check(checker);
-    checker::Type *valueType = p->Value()->Check(checker);
+    checker::Type *keyType = checker->Analyzer().CheckNode(p->Key());
+    checker::Type *valueType = checker->Analyzer().CheckNode(p->Value());
 
     // Checking if the key type is a subtype of the type argument
     if (!checker->Relation()->IsSupertypeOf(typeArguments[0], keyType)) {
@@ -969,7 +969,7 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
         if (!CheckInit(ident, typeAnnotation, init, annotationType, bindingVar)) {
             init->SetTsType(GlobalTypeError());
         } else {
-            initType = init->Check(this);
+            initType = Analyzer().CheckNode(init);
         }
     } else {
         ES2PANDA_ASSERT(IsAnyError());
@@ -1525,9 +1525,9 @@ void Checker::ApplySmartCast(varbinder::Variable const *const variable, checker:
         auto *variableType = variable->TsType();
 
         if (Relation()->IsIdenticalTo(variableType, smartType)) {
-            Context().RemoveSmartCast(variable);
+            Analyzer().State().RemoveSmartCast(variable);
         } else {
-            Context().SetSmartCast(variable, smartType);
+            Analyzer().State().SetSmartCast(variable, smartType);
         }
     }
 }
@@ -1651,7 +1651,7 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
 
     if (typeParams != nullptr) {
         for (auto *const origTypeParam : typeParams->Params()) {
-            origTypeParam->Check(this);
+            Analyzer().CheckNode(origTypeParam);
         }
         if (CheckMinimumTypeArgsPresent(typeAliasNode, typeParams)) {
             return GlobalTypeError();
@@ -1748,7 +1748,7 @@ static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable
         checker->BuildBasicClassProperties(classDef);
     }
 
-    SavedCheckerContext scc(checker, checker->Context().Status(), classDef->TsType()->AsObjectType());
+    SavedCheckerContext scc(checker, checker->Analyzer().State().Status(), classDef->TsType()->AsObjectType());
     auto funcType = checker->BuildMethodSignature(method);
     funcType->SetVariable(var);
     var->SetTsType(funcType);
@@ -1819,16 +1819,16 @@ void Checker::SetPropertiesForModuleObject(checker::ObjectType *moduleObjType, c
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
         varbinder::RecordTableContext recordTableCtx(Binder(), program);
         // If external program import current program, the checker status should not contain external
-        checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
+        checker::SavedCheckerContext savedContext(this, Analyzer().State().Status(), Analyzer().State().ContainingClass());
         if (!Binder()->GetGlobalRecordTable()->IsExternal()) {
             // NOTE(dkofanov): Looks like dead code.
-            RemoveStatus(CheckerStatus::IN_EXTERNAL);
+            Analyzer().RemoveStatus(CheckerStatus::IN_EXTERNAL);
         }
         auto savedProgram = Program();
         auto topScopeCtx = varbinder::TopScopeContext(Binder(), program->GlobalScope());
         Binder()->SetProgram(program);
         program->SetASTChecked();
-        program->Ast()->Check(this);
+        Analyzer().CheckNode(program->Ast());
         Binder()->SetProgram(savedProgram);
     }
 
@@ -1867,15 +1867,15 @@ Type *Checker::GetReferencedTypeFromBase([[maybe_unused]] Type *baseType, [[mayb
 Type *Checker::GetReferencedTypeBase(ir::Expression *name)
 {
     if (name->IsTSQualifiedName()) {
-        return name->Check(this);
+        return Analyzer().CheckNode(name);
     }
 
     if (name->IsMemberExpression()) {
-        return name->Check(this);
+        return Analyzer().CheckNode(name);
     }
 
     if (name->IsLiteral()) {
-        return name->Check(this);
+        return Analyzer().CheckNode(name);
     }
 
     ES2PANDA_ASSERT(name->IsIdentifier());
@@ -1967,11 +1967,11 @@ static PropertySearchFlags BuildIteratorMethodSearchFlags(ObjectType *sourceType
 
 static bool IsSignatureVisibleFromCurrentContext(Checker *checker, Signature *signature)
 {
-    if ((checker->Context().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
+    if ((checker->Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
         return true;
     }
 
-    auto *const containingClass = checker->Context().ContainingClass();
+    auto *const containingClass = checker->Analyzer().State().ContainingClass();
     if (containingClass == nullptr) {
         return !signature->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::PROTECTED);
     }
@@ -2049,7 +2049,7 @@ static bool CheckReturnTypeOfIteratorMethod(Checker *checker, ObjectType *source
         for (auto *const it : signature->Function()->Body()->AsBlockStatement()->Statements()) {
             if (it->IsReturnStatement()) {
                 SavedCheckerContext savedContext(checker, CheckerStatus::IN_CLASS, sourceType);
-                it->AsReturnStatement()->Check(checker);
+                checker->Analyzer().CheckNode(it->AsReturnStatement());
                 break;
             }
         }
@@ -2520,7 +2520,7 @@ varbinder::VariableFlags Checker::GetAccessFlagFromNode(const ir::AstNode *node)
 
 Type *Checker::CheckSwitchDiscriminant(ir::Expression *discriminant)
 {
-    Type *discriminantType = discriminant->Check(this);
+    Type *discriminantType = Analyzer().CheckNode(discriminant);
     discriminantType = GetNonConstantType(discriminantType);
     ES2PANDA_ASSERT(discriminantType != nullptr);
 
@@ -2808,7 +2808,7 @@ bool Checker::ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, T
 
     for (uint32_t index = 0; index < node->Elements().size(); index++) {
         ir::Expression *currentArrayElem = node->Elements()[index];
-        Type *currentArrayElementType = currentArrayElem->Check(this);
+        Type *currentArrayElementType = Analyzer().CheckNode(currentArrayElem);
         if (currentArrayElem->IsSpreadElement() && currentArrayElementType->IsTupleType()) {
             currentArrayElementType =
                 util::Helpers::CreateUnionOfTupleConstituentTypes(this, currentArrayElementType->AsTupleType());
@@ -2873,7 +2873,7 @@ void Checker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::FunctionType *
             continue;
         }
 
-        Type *inferredType = calleeType->Params()[i]->AsParameterExpression()->TypeAnnotation()->Check(this);
+        Type *inferredType = Analyzer().CheckNode(calleeType->Params()[i]->AsParameterExpression()->TypeAnnotation());
         if (maybeSubstitutedFunctionSig != nullptr) {
             auto sigParamSize = maybeSubstitutedFunctionSig->Params().size();
             ES2PANDA_ASSERT(
@@ -3192,7 +3192,7 @@ ir::MethodDefinition *Checker::GenerateDefaultGetterSetter(ir::ClassProperty *co
     method->Function()->ClearFlag(ir::ScriptFunctionFlags::EXTERNAL);
 
     functionScope->BindName(classScope->Node()->AsClassDefinition()->InternalName());
-    method->Check(checker);
+    checker->Analyzer().CheckNode(method);
 
     return method;
 }
@@ -3303,7 +3303,7 @@ void Checker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalP
 
     getter->Function()->Id()->SetVariable(var);
 
-    SetupGetterSetterFlags(originalProp, classType, getter, setter, HasStatus(CheckerStatus::IN_EXTERNAL));
+    SetupGetterSetterFlags(originalProp, classType, getter, setter, Analyzer().HasStatus(CheckerStatus::IN_EXTERNAL));
 
     if (setter != nullptr && !setter->TsType()->IsTypeError()) {
         getter->Variable()->TsType()->AsFunctionType()->AddCallSignature(
@@ -3527,7 +3527,7 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
         return;
     }
 
-    Context().SetContainingClass(classDef->TsType()->AsObjectType());
+    Analyzer().State().SetContainingClass(classDef->TsType()->AsObjectType());
     auto checkVariance = [this](VarianceFlag varianceFlag, ir::Expression *expression, Type *type) {
         Relation()->Result(RelationResult::TRUE);
         Relation()->SetNode(expression);
@@ -3549,15 +3549,15 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
             continue;
         }
         // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), it->Check(this));
+        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), Analyzer().CheckNode(it));
     }
 
     if (classDef->Super() != nullptr) {
-        checkVariance(VarianceFlag::COVARIANT, classDef->Super(), classDef->Super()->Check(this));
+        checkVariance(VarianceFlag::COVARIANT, classDef->Super(), Analyzer().CheckNode(classDef->Super()));
     }
 
     for (auto *implement : classDef->Implements()) {
-        checkVariance(VarianceFlag::COVARIANT, implement, implement->Expr()->AsTypeNode()->Check(this));
+        checkVariance(VarianceFlag::COVARIANT, implement, Analyzer().CheckNode(implement->Expr()->AsTypeNode()));
     }
 }
 
@@ -3567,7 +3567,7 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
         return;
     }
 
-    Context().SetContainingClass(ifaceDecl->TsType()->AsObjectType());
+    Analyzer().State().SetContainingClass(ifaceDecl->TsType()->AsObjectType());
     auto checkVariance = [this](ir::Expression *expression, Type *type) {
         Relation()->Result(RelationResult::TRUE);
         Relation()->SetNode(expression);
@@ -3584,11 +3584,11 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
         ES2PANDA_ASSERT(it->IsMethodDefinition());
 
         // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(it->AsMethodDefinition()->Id(), it->Check(this));
+        checkVariance(it->AsMethodDefinition()->Id(), Analyzer().CheckNode(it));
     }
 
     for (auto *implement : ifaceDecl->Extends()) {
-        checkVariance(implement, implement->Expr()->AsTypeNode()->Check(this));
+        checkVariance(implement, Analyzer().CheckNode(implement->Expr()->AsTypeNode()));
     }
 }
 

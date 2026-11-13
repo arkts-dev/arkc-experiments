@@ -459,7 +459,7 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
             auto *id = node->AsIdentifier();
             if (auto ref = varMap.find(id->Variable()); ref != varMap.end()) {
                 id->SetVariable(ref->second);
-                id->Check(checker);
+                checker->Analyzer().CheckNode(id);
             }
         }
         if (substitution == nullptr) {
@@ -504,7 +504,7 @@ static ir::MethodDefinition *CheckCalleeMethodCtx(public_lib::Context *ctx, Lamb
     auto checkerStatus =
         info->calleeClass != nullptr ? checker::CheckerStatus::IN_CLASS : checker::CheckerStatus::IN_INTERFACE;
     auto checkerCtx = checker::SavedCheckerContext(ctx->GetChecker(), checkerStatus, objType);
-    method->Check(ctx->GetChecker());
+    ctx->GetChecker()->Analyzer().CheckNode(method);
     return method;
 }
 
@@ -1527,7 +1527,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
 
     ScopesInitPhase::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
-    classDeclaration->Check(checker);
+    checker->Analyzer().CheckNode(classDeclaration);
     CorrectTheTrueThisForExtensionLambda(ctx, classDeclaration, signature->MinArgCount(),
                                          signature->HasRestParameter());
     return classDeclaration;
@@ -1577,7 +1577,7 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     auto checkerCtx =
         checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, objectType->AsObjectType());
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
-    newExpr->Check(checker);
+    checker->Analyzer().CheckNode(newExpr);
 
     // NOTE: We need to set back the TsType, which is FunctionType, to ensure to insert correct invoke calls.
     ES2PANDA_ASSERT(lambdaOrFuncRef->TsType()->IsFunctionType());
@@ -1591,7 +1591,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
 
-    lambda->Check(checker);
+    checker->Analyzer().CheckNode(lambda);
     ES2PANDA_ASSERT(lambda->TsType()->IsFunctionType());
 
     LambdaInfo info;
@@ -1702,7 +1702,7 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
     auto checkerCtx =
         checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, tsType->AsObjectType());
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
-    lambda->Check(ctx->GetChecker());
+    ctx->GetChecker()->Analyzer().CheckNode(lambda);
 
     return lambda;
 }
@@ -1715,10 +1715,10 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
 
     if (method->Parent()->Parent()->IsClassDeclaration()) {
         info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
-        info.calleeClass->Check(ctx->GetChecker());
+        ctx->GetChecker()->Analyzer().CheckNode(info.calleeClass);
     } else if (method->Parent()->Parent()->IsTSInterfaceDeclaration()) {
         info.calleeInterface = method->Parent()->Parent()->AsTSInterfaceDeclaration();
-        info.calleeInterface->Check(ctx->GetChecker());
+        ctx->GetChecker()->Analyzer().CheckNode(info.calleeInterface);
     } else {
         ES2PANDA_UNREACHABLE();
     }

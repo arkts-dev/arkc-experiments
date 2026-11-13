@@ -129,26 +129,6 @@ public:
         return root_.scope_;
     }
 
-    [[nodiscard]] CheckerContext &Context() noexcept
-    {
-        return root_.context_;
-    }
-
-    [[nodiscard]] bool HasStatus(CheckerStatus status) noexcept
-    {
-        return (root_.context_.Status() & status) != 0;
-    }
-
-    void RemoveStatus(CheckerStatus status) noexcept
-    {
-        root_.context_.Status() &= ~status;
-    }
-
-    void AddStatus(CheckerStatus status) noexcept
-    {
-        root_.context_.Status() |= status;
-    }
-
     [[nodiscard]] TypeExpansionContext *ExpansionContext() noexcept
     {
         return &root_.expansion_;
@@ -231,8 +211,10 @@ public:
                             const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos);
     bool AreTypesComparable(Type *source, Type *target);
     bool IsTypeEqualityComparableTo(Type *source, Type *target);
-    void SetAnalyzer(SemanticAnalyzer *analyzer);
-    checker::SemanticAnalyzer *GetAnalyzer() const;
+    SemanticAnalyzer &Analyzer() noexcept
+    {
+        return root_.analyzer_;
+    }
 
     friend class ObjectType;
     friend struct public_lib::Context;
@@ -286,7 +268,6 @@ private:
     GlobalTypeContext &types_;
     ArenaAllocator *allocator_;
     TypeCheckRootContext root_;
-    SemanticAnalyzer *analyzer_ {};
     varbinder::Binder *varbinder_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
@@ -1209,13 +1190,13 @@ public:
 
     explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
                                  Signature *containingSignature)
-        : checker_(checker), prev_(std::move(checker->root_.context_))
+        : checker_(checker), prev_(std::move(checker->root_.analyzer_.State()))
     {
         const bool inExternal = (prev_.Status() & CheckerStatus::IN_EXTERNAL) != 0;
-        checker_->root_.context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
+        checker_->root_.analyzer_.State() = CheckerContext(checker, newStatus, containingClass, containingSignature);
         if (inExternal) {
             // handled here instead of at call sites to make things more foolproof
-            checker_->root_.context_.Status() |= CheckerStatus::IN_EXTERNAL;
+            checker_->root_.analyzer_.State().Status() |= CheckerStatus::IN_EXTERNAL;
         }
     }
 
@@ -1240,7 +1221,7 @@ public:
     ~SavedCheckerContext()
     {
         if (checker_ != nullptr) {
-            checker_->root_.context_ = std::move(prev_);
+            checker_->root_.analyzer_.State() = std::move(prev_);
         }
     }
 
@@ -1288,7 +1269,7 @@ public:
 
     bool IsOverloadDeclarationCall()
     {
-        return checker_->Context().ContainingOverloadDeclaration() != nullptr;
+        return checker_->Analyzer().State().ContainingOverloadDeclaration() != nullptr;
     }
 
     varbinder::LocalVariable *CreateSyntheticVar(ArenaAllocator *const allocator);

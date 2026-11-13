@@ -125,7 +125,7 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
     compiler::ScopesInitPhase::RunExternalNode(classDecl, varBinder);
     varBinder->ResolveReference(classDecl);
 
-    classDecl->Check(checker);
+    checker->Analyzer().CheckNode(classDecl);
 
     return classDecl;
 }
@@ -336,7 +336,7 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
     FillClassBody(ctx, classBody, ifaceNode->Body()->Body(), readonlyFields, interfaceType);
     for (auto *extendedIface : ifaceNode->TsType()->AsObjectType()->Interfaces()) {
         auto *const subInterfaceNode = extendedIface->GetDeclNode()->AsTSInterfaceDeclaration();
-        subInterfaceNode->Check(ctx->GetChecker());
+        ctx->GetChecker()->Analyzer().CheckNode(subInterfaceNode);
         FillAnonClassBody(ctx, classBody, subInterfaceNode, readonlyFields, extendedIface);
     }
 }
@@ -429,7 +429,7 @@ static checker::Type *GenerateAnonClassFromInterface(public_lib::Context *ctx, i
 
     auto const classBodyBuilder = [ctx, ifaceNode](ArenaVector<ir::AstNode *> &classBody) -> void {
         if (ifaceNode->TsType() == nullptr) {
-            ifaceNode->Check(ctx->GetChecker());
+            ctx->GetChecker()->Analyzer().CheckNode(ifaceNode);
         }
         ReadonlyFields readonlyFields {};
         FillAnonClassBody(ctx, classBody, ifaceNode, readonlyFields);
@@ -569,7 +569,7 @@ static bool CheckInterfaceShouldGenerateAnonClass(checker::Checker *checker, ir:
         }
     };
 
-    checker::Type const *const iType = interfaceDecl->Check(checker);
+    checker::Type const *const iType = checker->Analyzer().CheckNode(interfaceDecl);
     if (iType == nullptr || !iType->IsObjectType()) {
         return false;
     }
@@ -747,7 +747,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
 
     auto const classBodyBuilder = [=](ArenaVector<ir::AstNode *> &classBody) -> void {
         if (interfaceDecl->TsType() == nullptr) {
-            interfaceDecl->Check(checker);
+            checker->Analyzer().CheckNode(interfaceDecl);
         }
         ReadonlyFields readonlyFields {};
         FillAnonClassBody(ctx, classBody, interfaceDecl, readonlyFields);
@@ -760,7 +760,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
     auto *classDecl = GenerateAnonClass(ctx, anonClassName.View(), interfaceDecl, classBodyBuilder,
                                         objectExpr->AsObjectExpression()->TsType(), compiler::NearestScope(objectExpr));
 
-    checker::Type *const classType = classDecl->Definition()->Check(checker);
+    checker::Type *const classType = checker->Analyzer().CheckNode(classDecl->Definition());
     return classType->IsObjectType() ? classType : checker->GlobalTypeError();
 }
 
@@ -866,7 +866,7 @@ static bool CheckInterfaceCanGenerateAnonClass(checker::Checker *checker, ir::TS
         }
     };
 
-    checker::Type const *const iType = interfaceDecl->Check(checker);
+    checker::Type const *const iType = checker->Analyzer().CheckNode(interfaceDecl);
     if (iType == nullptr || !iType->IsObjectType()) {
         return false;
     }
@@ -898,7 +898,7 @@ static checker::Type *ProcessInterfaceWithMethods(public_lib::Context *ctx, ir::
             return helperClass->Definition()->TsType();
         }
         // because of lazy checker auxilary classes can be no created here
-        interfaceDecl->Check(checker);
+        checker->Analyzer().CheckNode(interfaceDecl);
         if (CheckInterfaceShouldGenerateAnonClass(checker, interfaceDecl)) {
             return GenerateAnonClassFromInterface(ctx, interfaceDecl, objectExpr);
         }
@@ -935,7 +935,7 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
         GenerateAnonClass(ctx, anonClassName.View(), abstractClassNode, classBodyBuilder,
                           abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(objectExpr));
 
-    checker::Type *const classType = classDecl->Definition()->Check(checker);
+    checker::Type *const classType = checker->Analyzer().CheckNode(classDecl->Definition());
     return classType->IsObjectType() ? classType : checker->GlobalTypeError();
 }
 

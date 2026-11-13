@@ -97,7 +97,7 @@ checker::Type *Tuple::GetType(checker::Checker *const checker)
 
     bool isTypeError = false;
     for (auto *const typeAnnotation : GetTupleTypeAnnotationsList()) {
-        auto checkedType = typeAnnotation->Check(checker);
+        auto checkedType = checker->Analyzer().CheckNode(typeAnnotation);
         if (!isTypeError && checkedType->IsTypeError()) {
             isTypeError = true;
         }

@@ -119,7 +119,7 @@ void TypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *rela
         return;
     }
 
-    auto const &classTypeParameters = relation->GetChecker()->Context().ContainingClass()->TypeArguments();
+    auto const &classTypeParameters = relation->GetChecker()->Analyzer().State().ContainingClass()->TypeArguments();
     if (std::all_of(classTypeParameters.begin(), classTypeParameters.end(), [this](Type *param) {
             return this->GetDeclNode()->Name()->Name() != param->AsTypeParameter()->Name();
         })) {

@@ -32,7 +32,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/expressions/identifier.h"
 #include "checker/checker.h"
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 #include "parser/program/program.h"
 #include "util/ustring.h"
 #include "varbinder/binder.h"
@@ -504,7 +504,6 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
     }
 
     auto newChecker = ctx->CreateChecker();
-    auto analyzer = ctx->allocator->New<checker::SemanticAnalyzer>(newChecker);
 
     RestoreGlobalTypesHolder(newChecker, program);
 
@@ -526,8 +525,6 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
 
     ClearHelper(program);
 
-    ctx->PushAnalyzer(analyzer);
-    newChecker->SetAnalyzer(analyzer);
     newChecker->Initialize(newVarbinder);
     ctx->PushChecker(newChecker);
 
@@ -575,13 +572,13 @@ bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
     auto *containingClass = ContainingClass(node);
     checker::CheckerStatus newStatus =
         (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+    if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
         newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
     }
     auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
-    node->Check(checker);
+    checker->Analyzer().CheckNode(node);
     return true;
 }
 
@@ -664,16 +661,16 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
         }
     }
 
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+    if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
         newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
     }
 
     auto checkerCtx = checker::SavedCheckerContext(
         checker, newStatus,
-        containingClass == nullptr ? checker->Context().ContainingClass() : containingClass->TsType()->AsObjectType());
+        containingClass == nullptr ? checker->Analyzer().State().ContainingClass() : containingClass->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
-    node->Check(checker);
+    checker->Analyzer().CheckNode(node);
 }
 
 bool IsAnonymousClassType(const checker::Type *type)

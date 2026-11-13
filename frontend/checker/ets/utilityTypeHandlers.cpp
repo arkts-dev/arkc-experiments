@@ -113,7 +113,7 @@ Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantia
         return GlobalTypeError();
     }
 
-    Type *baseType = possiblyTypeParam.value()->Check(this);
+    Type *baseType = Analyzer().CheckNode(possiblyTypeParam.value());
 
     if (baseType->IsTypeError()) {
         return baseType;
@@ -542,11 +542,11 @@ ir::ClassProperty *Checker::CreateNullishProperty(ir::ClassProperty *const prop,
     prop->SetValue(propSavedValue);
 
     propClone->SetValue(Allocator()->New<ir::UndefinedLiteral>());
-    propClone->AsClassProperty()->Value()->Check(this);
+    Analyzer().CheckNode(propClone->AsClassProperty()->Value());
 
     ir::TypeNode *propertyTypeAnnotation = propClone->TypeAnnotation();
     if (propertyTypeAnnotation == nullptr) {
-        propertyTypeAnnotation = Allocator()->New<ir::OpaqueTypeNode>(prop->Check(this), Allocator());
+        propertyTypeAnnotation = Allocator()->New<ir::OpaqueTypeNode>(Analyzer().CheckNode(prop), Allocator());
     }
 
     // Create new nullish type annotation
@@ -722,7 +722,7 @@ void Checker::CreatePartialClassDeclaration(ir::ClassDefinition *const newClassD
         }
 
         if (method->TsType() == nullptr) {
-            method->Parent()->Check(this);
+            Analyzer().CheckNode(method->Parent());
         }
 
         if (method->TsType() != nullptr && !method->TsType()->IsTypeError()) {
@@ -997,7 +997,7 @@ Type *Checker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *const 
 
     compiler::SetSourceRangesRecursively(partialInterface, interfaceDecl->Range());
 
-    auto *const partialType = partialInterface->Check(this)->AsObjectType();
+    auto *const partialType = Analyzer().CheckNode(partialInterface)->AsObjectType();
     partialType->SetBaseType(typeToBePartial);
 
     return partialType;
@@ -1083,7 +1083,7 @@ varbinder::Variable *Checker::SearchNamesInMultiplePrograms(const std::set<const
             }
 
             if (var->TsType() == nullptr) {
-                var->Declaration()->Node()->Check(this);
+                Analyzer().CheckNode(var->Declaration()->Node());
             }
 
             return var;
@@ -1102,7 +1102,7 @@ Type *Checker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialClass
     // Create partial type for super type
     if (typeToBePartial == GlobalObjectType()) {
         // Run checker
-        auto *const partialType = partialClassDef->Check(this)->AsObjectType();
+        auto *const partialType = Analyzer().CheckNode(partialClassDef)->AsObjectType();
 
         partialType->SetBaseType(typeToBePartial);
 
@@ -1120,7 +1120,7 @@ Type *Checker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialClass
     partialClassDef->SetSuper(Allocator()->New<ir::OpaqueTypeNode>(partialSuper, Allocator()));
 
     // Run checker
-    auto *const partialType = partialClassDef->Check(this)->AsObjectType();
+    auto *const partialType = Analyzer().CheckNode(partialClassDef)->AsObjectType();
     partialType->SetBaseType(typeToBePartial);
     auto *partialSuperType = partialSuper->AsObjectType();
     for (auto *interface : typeToBePartial->Interfaces()) {
@@ -1266,7 +1266,7 @@ Type *Checker::GetReadonlyType(Type *type)
 template <PropertyType PROP_TYPE>
 void Checker::MakePropertyReadonly(ObjectType *const classType, varbinder::LocalVariable *const prop)
 {
-    auto const propType = prop->Declaration()->Node()->Check(this);
+    auto const propType = Analyzer().CheckNode(prop->Declaration()->Node());
 
     auto *newDecl = Allocator()->New<varbinder::ReadonlyDecl>(prop->Name(), prop->Declaration()->Node());
     auto *const propCopy = prop->Copy(Allocator(), newDecl);

@@ -112,7 +112,7 @@ bool SetterLowering::PerformForProgram(parser::Program *program)
             ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
             checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
             checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
-            loweringResult->Check(checker);
+            checker->Analyzer().CheckNode(loweringResult);
 
             return loweringResult;
         });

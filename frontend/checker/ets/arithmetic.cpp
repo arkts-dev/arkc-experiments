@@ -75,8 +75,8 @@ enum class BinaryExpressionValidity {
 
 static BinaryArithmOperands GetBinaryOperands(Checker *checker, ir::BinaryExpression *expr)
 {
-    auto typeL = expr->Left()->Check(checker);
-    auto typeR = expr->Right()->Check(checker);
+    auto typeL = checker->Analyzer().CheckNode(expr->Left());
+    auto typeR = checker->Analyzer().CheckNode(expr->Right());
     auto unboxedL = checker->MaybeUnboxType(typeL);
     auto unboxedR = checker->MaybeUnboxType(typeR);
     return {expr, typeL, typeR, unboxedL, unboxedR};
@@ -1070,7 +1070,7 @@ static void ReportIfInstanceofTrivialKnown(Checker *checker, Type *lhs, Type *rh
         return;
     }
     SavedTypeRelationFlagsContext const erasedContext(checker->Relation(), TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
-    auto *intersectionType = checker->Context().GetIntersectionOfTypes(lhs, rhs);
+    auto *intersectionType = checker->Analyzer().State().GetIntersectionOfTypes(lhs, rhs);
 
     if (intersectionType != nullptr && checker->Relation()->IsIdenticalTo(lhs, intersectionType)) {
         checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
@@ -1107,7 +1107,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expr
             ES2PANDA_UNREACHABLE();
     }
 
-    RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
+    Analyzer().RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
 
     return {GlobalBooleanBuiltinType(),
             exprValidity == BinaryExpressionValidity::NO_ERR ? GlobalObjectType() : leftType};
@@ -1217,7 +1217,7 @@ Type *Checker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir::Ex
         LogDiagnostic(diagnostic::NULLISH_COALESCING_ALWAYS_RIGHT, pos);
     }
     leftType = GetNonNullishType(leftType);
-    if (leftType->IsTypeError() && HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
+    if (leftType->IsTypeError() && Analyzer().HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
         return GlobalTypeError();
     }
 
@@ -1472,28 +1472,28 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                                                         ir::Expression *expr, lexer::TokenType operationType,
                                                         lexer::SourcePosition pos, bool forcePromotion)
 {
-    checker::Type *leftType = left->Check(this);
+    checker::Type *leftType = Analyzer().CheckNode(left);
 
     if (leftType == nullptr) {
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());
-        auto rightType = right->Check(this);
+        auto rightType = Analyzer().CheckNode(right);
         return {rightType, rightType};
     }
 
     if (operationType == lexer::TokenType::KEYW_INSTANCEOF) {
-        AddStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
+        Analyzer().AddStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
     }
 
-    Context().CheckTestSmartCastCondition(operationType);
+    Analyzer().State().CheckTestSmartCastCondition(operationType);
 
-    checker::Type *rightType = right->Check(this);
+    checker::Type *rightType = Analyzer().CheckNode(right);
 
     if (right->IsTypeNode()) {
         rightType = right->AsTypeNode()->GetType(this);
     }
 
     if (operationType == lexer::TokenType::KEYW_INSTANCEOF) {
-        RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
+        Analyzer().RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
     }
 
     if (rightType == nullptr) {

@@ -30,7 +30,7 @@
 #include "public/public.h"
 #include "generated/signatures.h"
 #include "es2panda.h"
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/checker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
@@ -259,8 +259,6 @@ static void InitializeContext(Context *res)
     res->parser = new parser::Parser(res, parser::ParserStatus::NO_OPTS);
 
     res->PushChecker(res->CreateChecker());
-    res->PushAnalyzer(res->allocator->New<checker::SemanticAnalyzer>(res->GetChecker()));
-    res->GetChecker()->SetAnalyzer(res->GetAnalyzer());
 
     res->codeGenCb = CompileJob;
     res->emitter = new compiler::Emitter(res);
@@ -455,7 +453,6 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     ctx->sourceFile = nullptr;
     delete ctx->phaseManager;
     ctx->ClearCheckers();
-    ctx->ClearAnalyzers();
     delete ctx->allocator;
     ctx->allocator = nullptr;
     delete ctx->eheapScope;

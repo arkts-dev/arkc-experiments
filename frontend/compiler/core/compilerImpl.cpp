@@ -18,7 +18,7 @@
 
 #include "es2panda.h"
 #include "ast_verifier/ASTVerifier.h"
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/checker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
@@ -326,7 +326,6 @@ static void ClearContext(public_lib::Context *context)
     context->config = nullptr;
     context->parser = nullptr;
     context->ClearCheckers();
-    context->ClearAnalyzers();
     context->phaseManager = nullptr;
     context->parserProgram = nullptr;
     context->emitter = nullptr;
@@ -356,9 +355,6 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
 
     auto checker = checker::Checker(context->CreateTypeContext(), unit.diagnosticEngine);
     context->PushChecker(&checker);
-    auto analyzer = checker::SemanticAnalyzer(&checker);
-    checker.SetAnalyzer(&analyzer);
-    context->PushAnalyzer(checker.GetAnalyzer());
     context->codeGenCb = MakeCompileJob();
     context->diagnosticEngine = &unit.diagnosticEngine;
 

@@ -104,7 +104,7 @@ bool TupleType::CheckElementsIdentical(TypeRelation *relation, const TupleType *
 // CC-OFFNXT(G.FMT.14-CPP) project code style
 bool TupleType::IsBridgeContext(TypeRelation *relation) const
 {
-    auto status = relation->GetChecker()->Context().Status();
+    auto status = relation->GetChecker()->Analyzer().State().Status();
     return (status & CheckerStatus::IN_BRIDGE_TEST) != 0U;
 }
 

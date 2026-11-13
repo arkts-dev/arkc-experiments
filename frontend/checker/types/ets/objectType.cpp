@@ -1093,7 +1093,7 @@ void ObjectType::Cast(TypeRelation *const relation, Type *const target)
 
     //  #16485: Probably temporary solution for generic bridges realization. Allows casting of generic classes
     //          in the form C<T> as C<U> (where U extends T) or C<T> as D (where D extends C<U>)
-    if ((relation->GetChecker()->Context().Status() & CheckerStatus::IN_BRIDGE_TEST) != 0U) {
+    if ((relation->GetChecker()->Analyzer().State().Status() & CheckerStatus::IN_BRIDGE_TEST) != 0U) {
         SavedTypeRelationFlagsContext const savedFlags(relation, TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
         relation->IsSupertypeOf(this, target);
     } else if (target->IsObjectType()) {

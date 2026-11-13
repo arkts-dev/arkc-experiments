@@ -43,7 +43,7 @@ void TSThisType::Dump(ir::SrcDumper *dumper) const
 
 checker::Type *TSThisType::GetType([[maybe_unused]] checker::Checker *checker)
 {
-    auto *containingClass = checker->Context().ContainingClass();
+    auto *containingClass = checker->Analyzer().State().ContainingClass();
     if (containingClass == nullptr) {
         return checker->GlobalTypeError();
     }

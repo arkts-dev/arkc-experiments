@@ -23,7 +23,7 @@
 #include "compiler/core/astCompiler.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/codeGen.h"
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 #include "ir/astNode.h"
 #include "util/eheap.h"
 #include "util/options.h"
@@ -95,7 +95,7 @@ public:
         ASSERT(es2pandaPathPtr);
 
         InitializeChecker<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
-                          checker_alias::SemanticAnalyzer, compiler_alias::AstCompiler, compiler_alias::CodeGen,
+                          compiler_alias::AstCompiler, compiler_alias::CodeGen,
                           compiler_alias::RegSpiller, compiler_alias::FunctionEmitter, compiler_alias::Emitter>(
             &es2pandaPathPtr, fileName, src, &checker_);
     }
@@ -109,7 +109,7 @@ public:
 
         return std::unique_ptr<ark::pandasm::Program>(
             InitializeCheckerWithCustomFunc<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
-                                            checker_alias::SemanticAnalyzer, compiler_alias::AstCompiler,
+                                            compiler_alias::AstCompiler,
                                             compiler_alias::CodeGen, compiler_alias::RegSpiller,
                                             compiler_alias::FunctionEmitter, compiler_alias::Emitter, CustomFunc>(
                 &es2pandaPathPtr, fileName, src, &checker_, customFunc));
@@ -129,7 +129,7 @@ public:
         };
     }
 
-    template <typename Parser, typename Binder, typename Checker, typename Analyzer, typename AstCompiler,
+    template <typename Parser, typename Binder, typename Checker, typename AstCompiler,
               typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
     void InitializeChecker(char const *const *argv, std::string_view fileName, std::string_view src,
                            checker_alias::Checker *checker)
@@ -163,9 +163,6 @@ public:
         publicContext_->parser = &parser;
 
         publicContext_->PushChecker(checker);
-        auto analyzer = Analyzer(checker);
-        checker->SetAnalyzer(&analyzer);
-        publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
 
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;
@@ -179,7 +176,7 @@ public:
         }
     }
 
-    template <typename Parser, typename Binder, typename Checker, typename Analyzer, typename AstCompiler,
+    template <typename Parser, typename Binder, typename Checker, typename AstCompiler,
               typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename CustomFunc>
     ark::pandasm::Program *InitializeCheckerWithCustomFunc(char const *const *argv, std::string_view fileName,
                                                            std::string_view src, checker_alias::Checker *checker,
@@ -218,9 +215,6 @@ public:
         publicContext_->parser = &parser;
 
         publicContext_->PushChecker(checker);
-        auto analyzer = Analyzer(checker);
-        checker->SetAnalyzer(&analyzer);
-        publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
 
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;

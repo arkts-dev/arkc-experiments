@@ -49,7 +49,7 @@ static void DoCopyAnnotationProperties(public_lib::Context *ctx, ir::AnnotationU
         }
         auto *clone = field->Clone(ctx->Allocator(), st);
         st->AddProperty(clone);
-        clone->Check(checker);
+        checker->Analyzer().CheckNode(clone);
     }
 }
 

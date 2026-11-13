@@ -233,8 +233,7 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     methodType->AddCallSignature(bridgeMethod->Function()->Signature());
     methodDefinition->Id()->Variable()->SetTsType(methodType);
 
-    bridgeMethod->Function()->Body()->Check(
-        checker);  // avoid checking overriding, this may fail if only return type is different.
+    checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());  // avoid checking overriding, this may fail if only return type is different.
 }
 
 void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const classDefinition,
@@ -248,7 +247,7 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
     auto const overrides = [checker, relation, classDefinition](checker::Signature const *source,
                                                                 checker::Signature const *target) -> bool {
         checker::SavedCheckerContext const checkerCtx(
-            checker, checker->Context().Status() | checker::CheckerStatus::IN_BRIDGE_TEST,
+            checker, checker->Analyzer().State().Status() | checker::CheckerStatus::IN_BRIDGE_TEST,
             classDefinition->TsType()->AsObjectType());
         checker::SavedTypeRelationFlagsContext const savedFlags(relation, checker::TypeRelationFlag::BRIDGE_CHECK);
         return relation->SignatureIsSupertypeOf(const_cast<checker::Signature *>(target),

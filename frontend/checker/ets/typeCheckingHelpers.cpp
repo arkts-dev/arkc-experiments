@@ -68,7 +68,7 @@ namespace ark::es2panda::checker {
 
 void Checker::CheckTruthinessOfType(ir::Expression *expr)
 {
-    auto const testType = expr->Check(this);
+    auto const testType = Analyzer().CheckNode(expr);
     ES2PANDA_ASSERT(testType != nullptr);
     // For T_S compatibility
     if (testType->IsEnumType()) {
@@ -82,7 +82,7 @@ bool Checker::CheckNonNullish(ir::Expression const *expr)
         return true;
     }
 
-    if (HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
+    if (Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
         return false;
     }
 
@@ -436,7 +436,7 @@ Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
         CreateMethodType(overloadDeclaration->Id()->Name(), {{}, Allocator()->Adapter()});
 
     for (auto *overloadFunction : overloadDeclaration->OverloadedList()) {
-        Type *functionType = overloadFunction->Check(this);
+        Type *functionType = Analyzer().CheckNode(overloadFunction);
         if (functionType->IsTypeError()) {
             overloadDeclaration->SetTsType(GetGlobalTypesHolder()->GlobalTypeError());
             return GetGlobalTypesHolder()->GlobalTypeError();
@@ -527,7 +527,7 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
         var->SetTsType(checker->GlobalTypeError());
         return checker->GlobalTypeError();
     }
-    return var->SetTsType(declNode->Check(checker));
+    return var->SetTsType(checker->Analyzer().CheckNode(declNode));
 }
 
 Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
@@ -556,7 +556,7 @@ Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
         case varbinder::DeclType::FUNC:
             [[fallthrough]];
         case varbinder::DeclType::IMPORT:
-            variableType = var->Declaration()->Node()->Check(this);
+            variableType = Analyzer().CheckNode(var->Declaration()->Node());
             break;
 
         case varbinder::DeclType::TYPE_ALIAS:
@@ -838,7 +838,7 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
         }
     }
 
-    aliasTypeNode->Check(this);
+    Analyzer().CheckNode(aliasTypeNode);
     Type *targetType = aliasTypeNode->TypeAnnotation()->GetType(this);
     typeAliasType->AsTypeAliasType()->SetTargetType(targetType);
 
@@ -852,13 +852,13 @@ Type *Checker::GetTypeFromInterfaceReference(varbinder::Variable *var)
     }
 
     CheckerStatus status = CheckerStatus::IN_STATIC_CONTEXT;
-    status &= this->Context().Status();
-    this->Context().Status() &= ~CheckerStatus::IN_STATIC_CONTEXT;
+    status &= Analyzer().State().Status();
+    Analyzer().State().Status() &= ~CheckerStatus::IN_STATIC_CONTEXT;
 
     auto *interfaceType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     var->SetTsType(interfaceType);
 
-    this->Context().Status() |= status;
+    Analyzer().State().Status() |= status;
     return interfaceType;
 }
 
@@ -871,12 +871,12 @@ Type *Checker::GetTypeFromClassReference(varbinder::Variable *var)
     auto classDef = var->Declaration()->Node()->AsClassDefinition();
 
     CheckerStatus status = CheckerStatus::IN_STATIC_CONTEXT;
-    status &= this->Context().Status();
-    this->Context().Status() &= ~CheckerStatus::IN_STATIC_CONTEXT;
+    status &= Analyzer().State().Status();
+    Analyzer().State().Status() &= ~CheckerStatus::IN_STATIC_CONTEXT;
 
     auto *classType = BuildBasicClassProperties(classDef);
     var->SetTsType(classType);
-    this->Context().Status() |= status;
+    Analyzer().State().Status() |= status;
     return classType;
 }
 
@@ -885,7 +885,7 @@ Type *Checker::GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, 
     ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSTypeParameter());
     if ((var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsClassDefinition() ||
          var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsTSInterfaceDeclaration()) &&
-        HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
+        Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
         return TypeError(var, diagnostic::STATIC_REF_TO_NONSTATIC, {var->Name()}, pos);
     }
 
@@ -1001,7 +1001,7 @@ void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::An
         }
 
         auto *fieldDecl = fieldDeclIter->second;
-        fieldDecl->Check(this);
+        Analyzer().CheckNode(fieldDecl);
         if (!Relation()->IsIdenticalTo(field->TsType(), fieldDecl->TsType())) {
             LogError(diagnostic::AMBIENT_ANNOT_FIELD_TYPE_MISMATCH, {fieldName, annoDecl->GetBaseName()->Name()},
                      field->TypeAnnotation()->Start());
@@ -1110,7 +1110,7 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
 
     std::unordered_set<util::StringView> seenAnnotations;
     for (const auto &anno : annotations) {
-        anno->Check(this);
+        Analyzer().CheckNode(anno);
         CheckAnnotationRetention(anno);
         CheckAnnotationTarget(anno);
 
@@ -1128,7 +1128,7 @@ std::optional<ir::AnnotationTargets> Checker::GetFunctionTarget(ir::ScriptFuncti
         return std::nullopt;
     }
 
-    auto declNode = Context().ContainingClass()->GetDeclNode();
+    auto declNode = Analyzer().State().ContainingClass()->GetDeclNode();
     ES2PANDA_ASSERT(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration());
     if (declNode->IsTSInterfaceDeclaration()) {
         if (func->IsInterfaceProperty()) {
@@ -1285,7 +1285,7 @@ void Checker::CheckAnnotationTarget(ir::AnnotationUsage *anno)
         return;
     }
     auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    annoDecl->Check(this);
+    Analyzer().CheckNode(annoDecl);
 
     // Check if annotation targets match the parent node type
     const auto &targets = annoDecl->Targets();
@@ -1338,7 +1338,7 @@ void Checker::CheckAnnotationRetention(ir::AnnotationUsage *anno)
         return;
     }
     auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    annoDecl->Check(this);
+    Analyzer().CheckNode(annoDecl);
     if (IsValidSourceRetentionUsage(anno, annoDecl)) {
         LogError(diagnostic::ANNOTATION_ON_LAMBDA_LOCAL_TYPE, {}, anno->Start());
     }
@@ -1515,7 +1515,7 @@ static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProper
         value->SetPreferredType(declaredType);
     }
 
-    Type *valueType = value->Check(checker);
+    Type *valueType = checker->Analyzer().CheckNode(value);
     if (declaredType != nullptr && valueType != nullptr && !valueType->IsTypeError()) {
         AssignmentContext(checker->Relation(), value, valueType, declaredType, value->Start(),
                           {{diagnostic::INVALID_ASSIGNMNENT, {valueType, declaredType}}})
@@ -1948,7 +1948,7 @@ void Checker::CheckFunctionOverloadDeclaration(Checker *checker, ir::OverloadDec
 {
     for (auto *overloadedName : node->OverloadedList()) {
         if (overloadedName->IsMemberExpression()) {
-            overloadedName->Check(checker);
+            checker->Analyzer().CheckNode(overloadedName);
             auto *var = overloadedName->AsMemberExpression()->Property()->Variable();
             overloadedName->SetVariable(var);
             if (var != nullptr) {

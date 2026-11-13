@@ -465,7 +465,7 @@ void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const b
             return;
         }
 
-        Type *testedType = binaryExpression->Right()->Check(parent_);
+        Type *testedType = parent_->Analyzer().CheckNode(binaryExpression->Right());
         ES2PANDA_ASSERT(testedType != nullptr);
         if (testedType->IsTypeError()) {
             return;

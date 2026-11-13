@@ -245,7 +245,7 @@ void ArrayExpression::SetPreferredTypeOnFuncParam(checker::Checker *checker, che
         if (!elem->IsSpreadElement()) {
             elem->SetPreferredType(targetType);
         }
-        checker::Type *elemType = elem->Check(checker);
+        checker::Type *elemType = checker->Analyzer().CheckNode(elem);
         if (elem->IsSpreadElement()) {
             elemType = checker->GetElementTypeOfSpreadType(elemType);
         }

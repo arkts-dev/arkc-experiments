@@ -90,7 +90,7 @@ void SwitchCaseStatement::CheckAndTestCase(checker::Checker *checker, checker::T
 {
     auto *relation = checker->Relation();
     if (test_ != nullptr) {
-        checker::Type *caseType = test_->Check(checker);
+        checker::Type *caseType = checker->Analyzer().CheckNode(test_);
         bool validCaseType = true;
 
         if (relation->IsSupertypeOf(checker->GlobalCharBuiltinType(), caseType)) {
@@ -120,7 +120,7 @@ void SwitchCaseStatement::CheckAndTestCase(checker::Checker *checker, checker::T
     }
 
     for (auto *caseStmt : consequent_) {
-        caseStmt->Check(checker);
+        checker->Analyzer().CheckNode(caseStmt);
     }
 }
 

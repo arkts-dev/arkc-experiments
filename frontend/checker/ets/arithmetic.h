@@ -17,7 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_ARITHMETIC_H
 
 #include "checker/checker.h"
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {

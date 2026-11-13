@@ -186,7 +186,7 @@ static void ComposeAsyncImplMethod(checker::Checker *checker, ir::MethodDefiniti
     auto *classDef = checker->FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION)->AsClassDefinition();
     ir::MethodDefinition *implMethod = CreateAsyncProxy(checker, node, classDef);
 
-    implMethod->Check(checker);
+    checker->Analyzer().CheckNode(implMethod);
     node->SetAsyncPairMethod(implMethod);
     node->Function()->SetAsyncPairMethod(implMethod->Function());
 
@@ -223,7 +223,7 @@ static void HandleMethod(checker::Checker *checker, ir::MethodDefinition *node)
 
 static void UpdateClassDefintion(checker::Checker *checker, ir::ClassDefinition *classDef)
 {
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(), classDef->TsType()->AsObjectType());
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(), classDef->TsType()->AsObjectType());
     for (auto *it : classDef->Body()) {
         if (it->IsMethodDefinition()) {
             HandleMethod(checker, it->AsMethodDefinition());

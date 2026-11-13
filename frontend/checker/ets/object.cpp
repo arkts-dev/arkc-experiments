@@ -747,10 +747,10 @@ bool Checker::ValidateTypeParameterConstraints(ir::TSTypeParameterDeclaration co
         }
 
         CheckerStatus status = CheckerStatus::IN_INSTANCEOF_CONTEXT;
-        status &= this->Context().Status();
-        this->Context().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
+        status &= Analyzer().State().Status();
+        Analyzer().State().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
         auto *const constraintType = typeParam->Constraint()->GetType(this);
-        this->Context().Status() |= status;
+        Analyzer().State().Status() |= status;
         // Validation should not leave partially resolved constraint types cached on the AST.
         // The real constraint setup runs later and must recompute types after dependency ordering
         // has been established.
@@ -807,10 +807,10 @@ bool Checker::CheckDefaultTypeParameter(const ir::TSTypeParameter *param, TypeSe
         if (node->IsTypeReferencePart()) {
             ir::TypeReferencePart *defaultTypePart = node->AsTypeReferencePart();
             if (defaultTypePart->Name()->IsTSQualifiedName()) {
-                defaultTypePart->Name()->Check(this);
+                Analyzer().CheckNode(defaultTypePart->Name());
             }
             if (IsFixedArray(defaultTypePart) || IsValueArray(defaultTypePart)) {
-                defaultTypePart->Check(this);
+                Analyzer().CheckNode(defaultTypePart);
             }
             auto *const variable = defaultTypePart->GetIdent()->Variable();
             auto defaultType = variable == nullptr ? defaultTypePart->TsType() : variable->TsType();
@@ -885,10 +885,10 @@ void Checker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
     if (param->Constraint() != nullptr) {
         SetUpReferencedTypeParameterConstraints(param, param->Constraint(), paramScope, localTypeParams);
         CheckerStatus status = CheckerStatus::IN_INSTANCEOF_CONTEXT;
-        status &= this->Context().Status();
-        this->Context().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
+        status &= Analyzer().State().Status();
+        Analyzer().State().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
         auto *constraintType = param->Constraint()->GetType(this);
-        this->Context().Status() |= status;
+        Analyzer().State().Status() |= status;
         if (constraintType == paramType) {
             LogError(diagnostic::TYPE_PARAM_CIRCULAR_CONSTRAINT, {param->Name()->Name().Utf8()},
                      param->Constraint()->Start());
@@ -969,9 +969,9 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     // NOTE(vpukhov): #31391 node type is not set
 
     // Save before we mess with savedContext.
-    bool builtinsInitialized = HasStatus(CheckerStatus::BUILTINS_INITIALIZED);
+    bool builtinsInitialized = Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED);
 
-    auto *enclosingClass = Context().ContainingClass();
+    auto *enclosingClass = Analyzer().State().ContainingClass();
     interfaceType->SetEnclosingType(enclosingClass);
     CheckerStatus newStatus = CheckerStatus::IN_INTERFACE;
     auto savedContext = checker::SavedCheckerContext(this, newStatus, interfaceType);
@@ -1033,7 +1033,7 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
         CreateTypeForClassOrInterfaceTypeParameters(classType);
     }
 
-    auto *enclosingClass = Context().ContainingClass();
+    auto *enclosingClass = Analyzer().State().ContainingClass();
     classType->SetEnclosingType(enclosingClass);
     CheckerStatus newStatus = CheckerStatus::IN_CLASS;
 
@@ -1505,7 +1505,7 @@ void Checker::ValidateAbstractSignature(std::vector<FunctionType *>::iterator &i
         isGetSetExternal.isExternal = (*abstractSignature)->Function()->IsExternal();
         for (auto *const implemented : implementedSignatures) {
             if (implemented->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
-                implemented->OwnerVar()->Declaration()->Node()->Check(this);
+                Analyzer().CheckNode(implemented->OwnerVar()->Declaration()->Node());
             }
             Signature *substImplemented = AdjustForTypeParameters(*abstractSignature, implemented);
 
@@ -1861,7 +1861,7 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 
     auto *classType = classDef->TsType()->AsObjectType();
     if (classType->SuperType() != nullptr) {
-        classType->SuperType()->GetDeclNode()->Check(this);
+        Analyzer().CheckNode(classType->SuperType()->GetDeclNode());
     }
 
     if (classType->GetDeclNode() != classDef) {
@@ -1871,8 +1871,8 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     }
 
     auto newStatus = checker::CheckerStatus::IN_CLASS;
-    if (Context().ContainingClass() != classType) {
-        classType->SetEnclosingType(Context().ContainingClass());
+    if (Analyzer().State().ContainingClass() != classType) {
+        classType->SetEnclosingType(Analyzer().State().ContainingClass());
     }
 
     if (classDef->IsInner()) {
@@ -1889,12 +1889,12 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     ResolveDeclaredMembersOfObject(classType);
 
     if (classDef->IsAbstract()) {
-        AddStatus(checker::CheckerStatus::IN_ABSTRACT);
+        Analyzer().AddStatus(checker::CheckerStatus::IN_ABSTRACT);
         classType->AddObjectFlag(checker::ObjectFlags::ABSTRACT);
     }
 
-    if (classDef->IsStatic() && !Context().ContainingClass()->HasObjectFlag(ObjectFlags::GLOBAL)) {
-        AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
+    if (classDef->IsStatic() && !Analyzer().State().ContainingClass()->HasObjectFlag(ObjectFlags::GLOBAL)) {
+        Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
@@ -1932,7 +1932,7 @@ void Checker::CheckClassElement(ir::ClassDefinition *classDef)
                 continue;
             }
         }
-        it->Check(this);
+        Analyzer().CheckNode(it);
     }
 }
 
@@ -2241,7 +2241,7 @@ bool ReportIfInvalidIntegralDimensionLiteral(Checker *const checker, ir::Express
 
 bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 {
-    auto const expressionType = expr->Check(this);
+    auto const expressionType = Analyzer().CheckNode(expr);
     if (expressionType->IsTypeError()) {
         return false;
     }
@@ -2269,7 +2269,7 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 
 bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t const dimensionIndex)
 {
-    Type *expressionType = expr->Check(this);
+    Type *expressionType = Analyzer().CheckNode(expr);
     if (expressionType->IsTypeError()) {
         return false;
     }
@@ -2440,12 +2440,12 @@ static ir::Statement *FindContainingStatement(const ir::Expression *node, const 
 static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view msg, Checker *checker)
 {
     if (node->Parent()->IsCallExpression() && node->Parent()->AsCallExpression()->Callee() == node) {
-        if (checker->Context().ContainingSignature() == nullptr) {
+        if (checker->Analyzer().State().ContainingSignature() == nullptr) {
             checker->LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
             return false;
         }
 
-        auto *sig = checker->Context().ContainingSignature();
+        auto *sig = checker->Analyzer().State().ContainingSignature();
         ES2PANDA_ASSERT(sig->Function()->Body() && sig->Function()->Body()->IsBlockStatement());
 
         if (!sig->HasSignatureFlag(SignatureFlags::CONSTRUCT)) {
@@ -2465,7 +2465,7 @@ static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view 
 
 static bool CheckReferenceBeforeCtorCall(const ir::Expression *node, std::string_view msg, Checker *checker)
 {
-    auto *sig = checker->Context().ContainingSignature();
+    auto *sig = checker->Analyzer().State().ContainingSignature();
     if (sig == nullptr || !sig->HasSignatureFlag(SignatureFlags::CONSTRUCT) || sig->Function()->Body() == nullptr ||
         !sig->Function()->Body()->IsBlockStatement()) {
         return true;
@@ -2504,7 +2504,7 @@ static bool CheckThisBeforeCtorCall(ir::Expression *node, Checker *checker)
 
 Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classType, std::string_view msg)
 {
-    if ((Context().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
+    if ((Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
         return classType;
     }
 
@@ -2512,7 +2512,7 @@ Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classTyp
         return GlobalTypeError();
     }
 
-    if (HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
+    if (Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
         if (ir::AstNode *ancestor = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::OBJECT_EXPRESSION);
             ancestor != nullptr) {
             ES2PANDA_ASSERT(ancestor->AsObjectExpression()->PreferredType() != nullptr &&
@@ -2877,8 +2877,8 @@ void Checker::ValidateReadonlyProperty(const ir::MemberExpression *const memberE
         currentObj = currentObj->SuperType();
     }
 
-    if (classProp != nullptr && this->Context().ContainingSignature() != nullptr && classProp->IsReadonly()) {
-        if (!foundInThis || (!this->Context().ContainingSignature()->Function()->IsConstructor())) {
+    if (classProp != nullptr && Analyzer().State().ContainingSignature() != nullptr && classProp->IsReadonly()) {
+        if (!foundInThis || (!Analyzer().State().ContainingSignature()->Function()->IsConstructor())) {
             LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
             return;
         }
@@ -3022,7 +3022,7 @@ static bool IsExtensionAccessorCallUse(checker::Checker *checker, const ir::Memb
                                        ResolvedKind resolvedKind)
 {
     return resolvedKind == ResolvedKind::EXTENSION_ACCESSOR &&
-           !checker->HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) &&
+           !checker->Analyzer().HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) &&
            memberExpr->Parent()->IsCallExpression() && memberExpr->Parent()->AsCallExpression()->Callee() == memberExpr;
 }
 
@@ -3172,7 +3172,7 @@ std::vector<ResolveResult *> Checker::ResolveMemberReference(const ir::MemberExp
                                         searchFlag);
     }
 
-    if (HasStatus(CheckerStatus::IN_GETTER)) {
+    if (Analyzer().HasStatus(CheckerStatus::IN_GETTER)) {
         WarnForEndlessLoopInGetterSetter(memberExpr);
     }
 

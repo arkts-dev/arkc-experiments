@@ -114,7 +114,7 @@
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
-#include "SemanticAnalyzer.h"
+#include "semanticAnalyzer.h"
 #include "semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/tupleType.h"
@@ -279,7 +279,7 @@ static void CheckExportForTypeAlias(checker::Checker *checker, const ir::AstNode
 }
 
 //  from base folder
-checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st) const
+checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st)
 {
     Checker *checker = GetChecker();
     checker::Type *exceptionType = checker->GlobalTypeError();
@@ -309,7 +309,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st) const
         catchParamStack_.push_back(catchVar);
     }
 
-    st->Body()->Check(checker);
+    checker->Analyzer().CheckNode(st->Body());
 
     if (catchVar != nullptr) {
         catchParamStack_.pop_back();
@@ -318,7 +318,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CatchClause *st) const
     return st->SetTsType(exceptionType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassDefinition *node) const
+checker::Type *SemanticAnalyzer::Check(ir::ClassDefinition *node)
 {
     Checker *checker = GetChecker();
 
@@ -345,7 +345,7 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
                                     varbinder::LocalVariable *propVar, util::StringView superTypeName)
 {
     auto *propNode = propVar->Declaration()->Node();
-    propNode->Check(checker);
+    checker->Analyzer().CheckNode(propNode);
     if (propNode->IsPrivate()) {
         if (st->IsOverride()) {
             checker->LogError(diagnostic::OVERRIDE_NOT_PRIVATE, {propVar->Declaration()->Name(), superTypeName},
@@ -524,7 +524,7 @@ static void TypeAnnoCheckForExportedClassProp(checker::Checker *checker, ir::Cla
 {
     if (classProp->TypeAnnotation() == nullptr && !classProp->Parent()->IsAnnotationUsage() &&
         classProp->Id()->Name() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-        const std::string entityType = util::Helpers::IsGlobalClass(checker->Context().ContainingClass()->GetDeclNode())
+        const std::string entityType = util::Helpers::IsGlobalClass(checker->Analyzer().State().ContainingClass()->GetDeclNode())
                                            ? "variable"
                                            : "class property";
         checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {entityType, classProp->Id()->Name()},
@@ -532,7 +532,7 @@ static void TypeAnnoCheckForExportedClassProp(checker::Checker *checker, ir::Cla
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
@@ -561,15 +561,15 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st) const
 
     checker->CheckAnnotations(st);
     if (st->TypeAnnotation() != nullptr) {
-        st->TypeAnnotation()->Check(checker);
+        checker->Analyzer().CheckNode(st->TypeAnnotation());
     }
 
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass(),
-                                              checker->Context().ContainingSignature());
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
+                                              checker->Analyzer().State().ContainingClass(),
+                                              checker->Analyzer().State().ContainingSignature());
 
     if (st->IsStatic()) {
-        checker->AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
+        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
     checker::Type *propertyType =
@@ -591,11 +591,11 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassProperty *st) const
     return propertyType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassStaticBlock *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ClassStaticBlock *st)
 {
     Checker *checker = GetChecker();
 
-    if (checker->HasStatus(checker::CheckerStatus::INNER_CLASS)) {
+    if (checker->Analyzer().HasStatus(checker::CheckerStatus::INNER_CLASS)) {
         checker->LogError(diagnostic::STATIC_INIT_IN_NESTED_CLASS, {}, st->Start());
         st->SetTsType(checker->GlobalTypeError());
         return st->TsType();
@@ -615,10 +615,10 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassStaticBlock *st) const
     }
 
     checker::ScopeContext scopeCtx(checker, func->Scope());
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass());
-    checker->AddStatus(checker::CheckerStatus::IN_STATIC_BLOCK | checker::CheckerStatus::IN_STATIC_CONTEXT);
-    func->Body()->Check(checker);
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
+                                              checker->Analyzer().State().ContainingClass());
+    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_BLOCK | checker::CheckerStatus::IN_STATIC_CONTEXT);
+    checker->Analyzer().CheckNode(func->Body());
     return st->TsType();
 }
 
@@ -656,7 +656,7 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
     }
 
     for (auto *overload : method->Overloads()) {
-        overload->Check(checker);
+        checker->Analyzer().CheckNode(overload);
     }
 
     if (!method->IsPrivate() && method->Function() != nullptr && util::Helpers::IsExported(method) &&
@@ -713,7 +713,7 @@ static Type *CheckUnreachableSignatureInFunctionType(
 
 static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node);
 
-checker::Type *SemanticAnalyzer::Check(ir::MethodDefinition *node) const
+checker::Type *SemanticAnalyzer::Check(ir::MethodDefinition *node)
 {
     Checker *checker = GetChecker();
     auto *scriptFunc = node->Function();
@@ -735,12 +735,12 @@ checker::Type *SemanticAnalyzer::Check(ir::MethodDefinition *node) const
     ES2PANDA_ASSERT(!(scriptFunc->IsGetter() && scriptFunc->IsSetter()));
     if (scriptFunc->IsGetter() || scriptFunc->IsSetter()) {
         auto status = scriptFunc->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER;
-        checker->AddStatus(status);
+        checker->Analyzer().AddStatus(status);
     }
 
     // NOTE: aszilagyi. make it correctly check for open function not have body
     if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
-                                    checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
+                                    checker->Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::FUNCTION_WITHOUT_BODY, {}, scriptFunc->Start());
         return returnErrorType();
     }
@@ -755,7 +755,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MethodDefinition *node) const
     }
 
     if (IsInitializerBlockTransfer(scriptFunc->Id()->Name().Utf8())) {
-        checker->AddStatus(CheckerStatus::IN_STATIC_BLOCK);
+        checker->Analyzer().AddStatus(CheckerStatus::IN_STATIC_BLOCK);
     }
 
     if (node->TsType() != nullptr && node->TsType()->IsTypeError()) {
@@ -786,8 +786,8 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
     }
 
     if ((node->IsAbstract() || (!node->Function()->HasBody() && !node->IsNative() && !node->IsDeclare())) &&
-        !(checker->HasStatus(checker::CheckerStatus::IN_ABSTRACT) ||
-          checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
+        !(checker->Analyzer().HasStatus(checker::CheckerStatus::IN_ABSTRACT) ||
+          checker->Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
@@ -842,8 +842,8 @@ static void CheckDuplicationInOverloadDeclaration(Checker *const checker, ir::Ov
 static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDeclaration *const overloadDecl)
 {
     Type *objectType = overloadDecl->Parent()->IsClassDefinition()
-                           ? overloadDecl->Parent()->AsClassDefinition()->Check(checker)
-                           : overloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration()->Check(checker);
+                           ? checker->Analyzer().CheckNode(overloadDecl->Parent()->AsClassDefinition())
+                           : checker->Analyzer().CheckNode(overloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration());
     ES2PANDA_ASSERT(objectType->IsObjectType());
 
     if (!overloadDecl->IsClassMethodOverloadDeclaration() && !overloadDecl->IsFunctionOverloadDeclaration() &&
@@ -883,7 +883,7 @@ static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDecl
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::OverloadDeclaration *node) const
+checker::Type *SemanticAnalyzer::Check(ir::OverloadDeclaration *node)
 {
     Checker *checker = GetChecker();
     ES2PANDA_ASSERT(node != nullptr);
@@ -912,7 +912,7 @@ checker::Type *SemanticAnalyzer::Check(ir::OverloadDeclaration *node) const
     return CheckUnreachableSignatureInFunctionType(checker, type, node->Id()->Start());
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Property *expr) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Property *expr)
 {
     Checker *checker = GetChecker();
     return checker->GlobalTypeError();
@@ -949,7 +949,7 @@ static void SetResolvedSpread(Checker *checker, ir::SpreadElement *expr, Type *s
     expr->SetResolvedSpread(kind, sourceType, elementType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SpreadElement *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::SpreadElement *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -964,7 +964,7 @@ checker::Type *SemanticAnalyzer::Check(ir::SpreadElement *expr) const
         expr->Argument()->SetPreferredType(expr->PreferredType());
     }
 
-    auto const exprType = expr->Argument()->Check(checker);
+    auto const exprType = checker->Analyzer().CheckNode(expr->Argument());
     if (!checker->IsValidSpreadType(exprType)) {
         if (!exprType->IsTypeError()) {
             // Don't duplicate error messages for the same error
@@ -979,14 +979,14 @@ checker::Type *SemanticAnalyzer::Check(ir::SpreadElement *expr) const
     return expr->SetTsType(exprType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TemplateElement *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::TemplateElement *expr)
 {
     Checker *checker = GetChecker();
     expr->SetTsType(checker->CreateStringLiteralType(expr->Raw()));
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ClassLiteral *expr)
 {
     Checker *checker = GetChecker();
     auto *const literal = expr->Expr();
@@ -995,7 +995,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassLiteral *expr) const
     expr->SetTsType(checker->GlobalTypeError());
     return expr->TsType();
 
-    auto exprType = literal->Check(checker);
+    auto exprType = checker->Analyzer().CheckNode(literal);
 
     ArenaVector<checker::Type *> typeArgTypes(checker->Allocator()->Adapter());
     typeArgTypes.push_back(exprType);  // NOTE: Box it if it's a primitive type
@@ -1007,7 +1007,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ClassLiteral *expr) const
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::IntrinsicNode *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::IntrinsicNode *node)
 {
     auto *checker = GetChecker();
     if (auto *info = ir::GetIntrinsicInfoFor(node); LIKELY(info != nullptr)) {
@@ -1017,7 +1017,7 @@ checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::IntrinsicNode *node)
     return node->SetTsType(checker->GlobalTypeError());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::FunctionType *node) const
+checker::Type *SemanticAnalyzer::Check(ir::FunctionType *node)
 {
     if (node->TsType() != nullptr) {
         return node->TsType();
@@ -1042,7 +1042,7 @@ checker::Type *SemanticAnalyzer::Check(ir::FunctionType *node) const
         return node->SetTsType(checker->GlobalTypeError());
     }
 
-    signature->SetOwner(checker->Context().ContainingClass());
+    signature->SetOwner(checker->Analyzer().State().ContainingClass());
 
     return node->SetTsType(checker->CreateArrowType(signature));
 }
@@ -1204,7 +1204,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
 
 static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassInstanceExpression *expr)
 {
-    auto calleeType = expr->GetTypeRef()->Check(checker);
+    auto calleeType = checker->Analyzer().CheckNode(expr->GetTypeRef());
     FORWARD_TYPE_ERROR(checker, calleeType, expr->GetTypeRef());
 
     if (calleeType->IsUnionType()) {
@@ -1260,11 +1260,11 @@ static void CheckObjectLiteralArguments(Checker *checker, Signature *signature,
         }
 
         arguments[index]->SetPreferredType(tp);
-        arguments[index]->Check(checker);
+        checker->Analyzer().CheckNode(arguments[index]);
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1272,7 +1272,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr) con
 
     Checker *checker = GetChecker();
 
-    expr->GetTypeRef()->Check(checker);
+    checker->Analyzer().CheckNode(expr->GetTypeRef());
     auto *type = expr->GetTypeRef()->TsType();
 
     if (type != nullptr && type->IsArrayType()) {
@@ -1287,7 +1287,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr) con
             }
         }
         for (auto arg : expr->GetArguments()) {
-            arg->Check(checker);
+            checker->Analyzer().CheckNode(arg);
         }
         checker->ValidateArrayIndex(expr->GetArguments()[0], true);
         CheckArrayElementType(checker, expr->AsNewClassInstanceExpression(), type->AsArrayType()->ElementType());
@@ -1324,7 +1324,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NewClassInstanceExpression *expr) con
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NewMultiDimArrayInstanceExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::NewMultiDimArrayInstanceExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1350,12 +1350,12 @@ checker::Type *SemanticAnalyzer::Check(ir::NewMultiDimArrayInstanceExpression *e
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PackageDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PackageDeclaration *st)
 {
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ParameterExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ParameterExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -1366,73 +1366,73 @@ checker::Type *SemanticAnalyzer::Check(ir::ParameterExpression *expr) const
     if (expr->Ident()->TsType() != nullptr) {
         expr->SetTsType(expr->Ident()->TsType());
     } else if (expr->IsRestParameter()) {
-        expr->SetTsType(expr->RestParameter()->Check(checker));
+        expr->SetTsType(checker->Analyzer().CheckNode(expr->RestParameter()));
     } else {
-        expr->SetTsType(expr->Ident()->Check(checker));
+        expr->SetTsType(checker->Analyzer().CheckNode(expr->Ident()));
     }
     ES2PANDA_ASSERT(!expr->IsOptional() ||
                     checker->Relation()->IsSupertypeOf(expr->TsType(), checker->GlobalUndefinedType()));
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PrimitiveType *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::PrimitiveType *node)
 {
     Checker *checker = GetChecker();
     return node->GetType(checker);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::StructDeclaration *node) const
+checker::Type *SemanticAnalyzer::Check(ir::StructDeclaration *node)
 {
     ES2PANDA_ASSERT(GetChecker()->IsAnyError());
     Checker *checker = GetChecker();
-    node->Definition()->Check(checker);
+    checker->Analyzer().CheckNode(node->Definition());
     return ReturnTypeForStatement(node);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TypeReference *node) const
+checker::Type *SemanticAnalyzer::Check(ir::TypeReference *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return node->GetType(checker);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TypeReferencePart *node) const
+checker::Type *SemanticAnalyzer::Check(ir::TypeReferencePart *node)
 {
     Checker *checker = GetChecker();
     return node->GetType(checker);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NonNullishTypeNode *node) const
+checker::Type *SemanticAnalyzer::Check(ir::NonNullishTypeNode *node)
 {
     if (node->TsType() != nullptr) {
         return node->TsType();
     }
     Checker *checker = GetChecker();
-    return node->SetTsType(checker->GetNonNullishType(node->GetTypeNode()->Check(checker)));
+    return node->SetTsType(checker->GetNonNullishType(checker->Analyzer().CheckNode(node->GetTypeNode())));
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::NullType *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::NullType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return node->SetTsType(checker->GlobalNullType());
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UndefinedType *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UndefinedType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return node->SetTsType(checker->GlobalUndefinedType());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::StringLiteralType *node) const
+checker::Type *SemanticAnalyzer::Check(ir::StringLiteralType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
     return node->GetType(checker);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::KeyofType *node) const
+checker::Type *SemanticAnalyzer::Check(ir::KeyofType *node)
 {
     Checker *checker = GetChecker();
     return node->GetType(checker);
@@ -1443,7 +1443,7 @@ checker::Type *SemanticAnalyzer::Check(ir::KeyofType *node) const
 static void AddSpreadElementTypes(Checker *checker, ir::SpreadElement *const element,
                                   std::vector<std::pair<Type *, ir::Expression *>> &elementTypes)
 {
-    Type *const spreadType = element->Check(checker);
+    Type *const spreadType = checker->Analyzer().CheckNode(element);
 
     if (spreadType->IsTypeError()) {
         // error recovery
@@ -1499,7 +1499,7 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
         }
 
         element->SetPreferredType(elemPreferredType);
-        elementTypes.emplace_back(element->Check(checker), element);
+        elementTypes.emplace_back(checker->Analyzer().CheckNode(element), element);
     }
 
     return elementTypes;
@@ -1562,7 +1562,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
     std::vector<Type *> arrayExpressionElementTypes;
     for (auto *const element : arrayExpr->Elements()) {
         element->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        auto *elementType = *element->Check(checker);
+        auto *elementType = *checker->Analyzer().CheckNode(element);
         if (element->IsSpreadElement() && elementType->IsTupleType()) {
             for (auto *typeFromTuple : elementType->AsTupleType()->GetTupleTypesList()) {
                 arrayExpressionElementTypes.emplace_back(typeFromTuple);
@@ -1652,7 +1652,7 @@ static inline checker::Type *CheckElemUnder(checker::Checker *checker, ir::Expre
 {
     auto *oldPref = node->PreferredType();
     node->SetPreferredType(preferElem);
-    checker::Type *t = node->Check(checker);
+    checker::Type *t = checker->Analyzer().CheckNode(node);
     node->SetPreferredType(oldPref);
     return t;
 }
@@ -1679,7 +1679,7 @@ static bool CheckElementTypeAssignabilityToTuple(Checker *checker, TupleType *tu
     for (size_t i = 0; i < arrayExpr->Elements().size(); ++i) {
         ir::Expression *element = arrayExpr->Elements()[i];
         element->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        auto *elementType = *element->Check(checker);
+        auto *elementType = *checker->Analyzer().CheckNode(element);
         auto *targetType = tupleType->GetTypeAtIndex(i);
         if (const auto ctx = AssignmentContext(checker->Relation(), element, elementType, targetType,
                                                arrayExpr->Start(), std::nullopt, TypeRelationFlag::NONE);
@@ -1720,7 +1720,7 @@ static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression
 
     auto &alts = contextualType->ConstituentTypes();
     std::vector<Type *> matchedCandidates;
-    checker->AddStatus(checker::CheckerStatus::IN_TYPE_INFER);
+    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_TYPE_INFER);
     for (Type *candidate : alts) {
         if (!candidate->IsArrayType() && !candidate->IsResizableArrayType() && !candidate->IsTupleType()) {
             continue;
@@ -1730,7 +1730,7 @@ static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression
             matchedCandidates.emplace_back(select);
         }
     }
-    checker->RemoveStatus(checker::CheckerStatus::IN_TYPE_INFER);
+    checker->Analyzer().RemoveStatus(checker::CheckerStatus::IN_TYPE_INFER);
     if (matchedCandidates.empty()) {
         return nullptr;
     }
@@ -1849,7 +1849,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
     return preferredType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ArrayExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ArrayExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -1897,7 +1897,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
      * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules,
      * and the return type T is not Promise, then the return type is assumed to be Promise<T>;
      */
-    if (!func->HasReturnStatement() && func->HasThrowStatement() && checker->HasStatus(CheckerStatus::MEET_THROW)) {
+    if (!func->HasReturnStatement() && func->HasThrowStatement() && checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW)) {
         return isAsyncFunc ? checker->CreatePromiseOf(checker->GlobalNeverType()) : checker->GlobalNeverType();
     }
 
@@ -1936,7 +1936,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
         SavedTypeRelationFlagsContext trCtx(checker->Relation(), TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
         checker->Relation()->SetNode(ret->Argument());
 
-        const auto argType = ret->Argument()->Check(checker);
+        const auto argType = checker->Analyzer().CheckNode(ret->Argument());
         ES2PANDA_ASSERT(argType);
 
         if (expectedPrimitive != nullptr &&
@@ -1957,7 +1957,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
          * 15.7.2: If there is no return statement, or if all return statements have no expressions, then the return
          * type is void;
          */
-        ES2PANDA_ASSERT(!func->HasThrowStatement() || !checker->HasStatus(CheckerStatus::MEET_THROW));
+        ES2PANDA_ASSERT(!func->HasThrowStatement() || !checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW));
         inferredReturnType = checker->GlobalUndefinedType();
     } else {
         /*
@@ -2061,16 +2061,16 @@ Type *Checker::ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *ex
 static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir::ArrowFunctionExpression *expr)
 {
     if (expr->Function()->HasReceiver()) {
-        checker->AddStatus(checker::CheckerStatus::IN_EXTENSION_METHOD);
+        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_EXTENSION_METHOD);
         CheckExtensionMethod(checker, expr->Function(), expr);
     }
 
-    checker->Context().SetContainingSignature(expr->Function()->Signature());
+    checker->Analyzer().State().SetContainingSignature(expr->Function()->Signature());
 
     if (!expr->Function()->HasBody()) {
         return;
     }
-    expr->Function()->Body()->Check(checker);
+    checker->Analyzer().CheckNode(expr->Function()->Body());
 
     if (expr->Function()->ReturnTypeAnnotation() != nullptr || expr->Function()->Signature() == nullptr) {
         return;
@@ -2132,7 +2132,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     return false;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ArrowFunctionExpression *expr)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(expr);
@@ -2141,7 +2141,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
     }
     checker::ScopeContext scopeCtx(checker, expr->Function()->Scope());
 
-    if (checker->HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD) && !expr->Function()->HasReceiver()) {
+    if (checker->Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD) && !expr->Function()->HasReceiver()) {
         /*
         example code:
         ```
@@ -2156,20 +2156,20 @@ checker::Type *SemanticAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
         ```
         here the enclosing class of arrow function should be Class A
         */
-        checker->Context().SetContainingClass(
+        checker->Analyzer().State().SetContainingClass(
             checker->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->TsType()->AsObjectType());
     }
 
-    auto lambdaSavedSmartCasts = checker->Context().CloneSmartCasts();
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass());
+    auto lambdaSavedSmartCasts = checker->Analyzer().State().CloneSmartCasts();
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
+                                              checker->Analyzer().State().ContainingClass());
 
     if (expr->Parent()->IsCallExpression() && !expr->Function()->IsAsyncFunc()) {
-        checker->Context().RestoreSmartCasts(lambdaSavedSmartCasts);
+        checker->Analyzer().State().RestoreSmartCasts(lambdaSavedSmartCasts);
     }
 
-    checker->AddStatus(checker::CheckerStatus::IN_LAMBDA);
-    checker->Context().SetContainingLambda(expr);
+    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_LAMBDA);
+    checker->Analyzer().State().SetContainingLambda(expr);
 
     bool bodyChecked = false;
     if (expr->PreferredType() != nullptr &&
@@ -2188,7 +2188,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
     }
     CheckAsyncFunctionReturnType(checker, expr->Function());
     auto *funcType = checker->CreateArrowType(expr->Function()->Signature());
-    checker->Context().SetContainingSignature(nullptr);
+    checker->Analyzer().State().SetContainingSignature(nullptr);
     return expr->SetTsType(funcType);
 }
 
@@ -2232,10 +2232,10 @@ static checker::Type *GetSmartType(Checker *checker, ir::Identifier *ident, varb
                                      (variableScope->Parent() != nullptr && variableScope->Parent()->IsGlobalScope()));
     if (!topLevelVariable) {
         if (checker->Relation()->IsIdenticalTo(targetType, smartType)) {
-            checker->Context().RemoveSmartCast(variable);
+            checker->Analyzer().State().RemoveSmartCast(variable);
         } else {
             ident->SetTsType(smartType);
-            checker->Context().SetSmartCast(variable, smartType);
+            checker->Analyzer().State().SetSmartCast(variable, smartType);
         }
     }
 
@@ -2442,7 +2442,7 @@ static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::Destructuring *const expr) const
+checker::Type *SemanticAnalyzer::Check(ir::Destructuring *const expr)
 {
     Checker *checker = GetChecker();
 
@@ -2460,7 +2460,7 @@ checker::Type *SemanticAnalyzer::Check(ir::Destructuring *const expr) const
             checker->LogError(diagnostic::DEFAULT_UNSUPPORTED_IN_DESTRUCTURING, {}, elem->Start());
             continue;
         }
-        elem->Check(checker);
+        checker->Analyzer().CheckNode(elem);
         tupleTypeList.emplace_back(elem->TsType());
     }
 
@@ -2471,7 +2471,7 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
                                                            ir::Expression *initializer)
 {
     bool isVarDecl = dstrNode->Parent()->IsVariableDeclarator();
-    auto initType = initializer->Check(checker);
+    auto initType = checker->Analyzer().CheckNode(initializer);
     if (initType->IsAnyArrayOrTupleType()) {
         bool isTuple = initType->IsTupleType();
         auto *initArrayElementType = !isTuple ? GetArrayElementType(checker, initType) : nullptr;
@@ -2533,12 +2533,12 @@ checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring 
 
             if (dstrElement->IsOmittedExpression() || dstrElement->IsRestElement() ||
                 dstrElement->IsAssignmentPattern()) {
-                tupleTypeList.emplace_back(arrayElements.at(idx)->Check(checker));
+                tupleTypeList.emplace_back(checker->Analyzer().CheckNode(arrayElements.at(idx)));
                 continue;
             }
 
             if (isVarDecl) {
-                auto initElementType = arrayElement->Check(checker);
+                auto initElementType = checker->Analyzer().CheckNode(arrayElement);
                 dstrElement->SetTsType(initElementType);
                 tupleTypeList.emplace_back(initElementType);
                 continue;
@@ -2546,7 +2546,7 @@ checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring 
 
             auto dstrType = dstrElement->TsType();
             checker->SetPreferredTypeForExpression(arrayElement, nullptr, arrayElement, dstrType);
-            auto initElementType = arrayElement->Check(checker);
+            auto initElementType = checker->Analyzer().CheckNode(arrayElement);
             if (checker->Relation()->IsAssignableTo(initElementType, dstrType)) {
                 tupleTypeList.emplace_back(initElementType);
             } else {
@@ -2560,7 +2560,7 @@ checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring 
                               initializer->Start());
         } else {
             for (uint32_t idx = dstrNode->Size(); idx < arrayElements.size(); idx++) {
-                tupleTypeList.emplace_back(arrayElements.at(idx)->Check(checker));
+                tupleTypeList.emplace_back(checker->Analyzer().CheckNode(arrayElements.at(idx)));
             }
         }
 
@@ -2580,7 +2580,7 @@ struct AssignmentOperatorResult final {
 static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker, ir::AssignmentExpression *expr,
                                                                  Type *leftType);
 
-checker::Type *SemanticAnalyzer::Check(ir::AssignmentExpression *const expr) const
+checker::Type *SemanticAnalyzer::Check(ir::AssignmentExpression *const expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -2588,11 +2588,11 @@ checker::Type *SemanticAnalyzer::Check(ir::AssignmentExpression *const expr) con
 
     Checker *checker = GetChecker();
 
-    if (checker->HasStatus(CheckerStatus::IN_SETTER) && expr->Left()->IsMemberExpression()) {
+    if (checker->Analyzer().HasStatus(CheckerStatus::IN_SETTER) && expr->Left()->IsMemberExpression()) {
         checker->WarnForEndlessLoopInGetterSetter(expr->Left()->AsMemberExpression());
     }
 
-    checker::Type *leftType = expr->Left()->Check(checker);
+    checker::Type *leftType = checker->Analyzer().CheckNode(expr->Left());
 
     if (expr->Left()->IsDestructuring()) {
         return expr->SetTsType(CheckDestructuringExpression(checker, expr->Left()->AsDestructuring(), expr->Right()));
@@ -2726,7 +2726,7 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
         checker->SetPreferredTypeForExpression(expr->Left(), nullptr, expr->Right(), leftType);
     }
 
-    return expr->Right()->Check(checker);
+    return checker->Analyzer().CheckNode(expr->Right());
 }
 
 static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker, ir::AssignmentExpression *expr,
@@ -2760,7 +2760,7 @@ static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker
     return {nullptr, relationNode, std::nullopt};
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AwaitExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::AwaitExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -2778,11 +2778,11 @@ checker::Type *SemanticAnalyzer::Check(ir::AwaitExpression *expr) const
         checker->LogError(diagnostic::AWAIT_IN_NON_ASYNC_DEPRECATED, {}, expr->Argument()->Start());
     }
 
-    expr->SetTsType(checker->HandleAwaitedUtilityType(expr->argument_->Check(checker)));
+    expr->SetTsType(checker->HandleAwaitedUtilityType(checker->Analyzer().CheckNode(expr->argument_)));
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -2791,7 +2791,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr) const
     Checker *checker = GetChecker();
 
     bool inSmartExpr = false;
-    if (!checker->Context().IsInTestExpression()) {
+    if (!checker->Analyzer().State().IsInTestExpression()) {
         switch (expr->OperatorType()) {
             case lexer::TokenType::KEYW_INSTANCEOF:
             case lexer::TokenType::PUNCTUATOR_EQUAL:
@@ -2801,7 +2801,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr) const
             case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
             case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
                 inSmartExpr = true;
-                SmartCastArray smartCasts = checker->Context().EnterTestExpression();
+                SmartCastArray smartCasts = checker->Analyzer().State().EnterTestExpression();
                 break;
             }
             default:
@@ -2814,16 +2814,16 @@ checker::Type *SemanticAnalyzer::Check(ir::BinaryExpression *expr) const
     expr->SetTsType(newTsType);
     expr->SetOperationType(operationType);
 
-    checker->Context().CheckBinarySmartCastCondition(expr);
+    checker->Analyzer().State().CheckBinarySmartCastCondition(expr);
 
     if (inSmartExpr) {
-        checker->Context().ExitTestExpression();
+        checker->Analyzer().State().ExitTestExpression();
     }
 
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BlockExpression *st) const
+checker::Type *SemanticAnalyzer::Check(ir::BlockExpression *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
@@ -2834,7 +2834,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BlockExpression *st) const
 
     // NOLINTNEXTLINE(modernize-loop-convert)
     for (std::size_t idx = 0; idx < st->Statements().size(); idx++) {
-        st->Statements()[idx]->Check(checker);
+        checker->Analyzer().CheckNode(st->Statements()[idx]);
     }
 
     auto lastStmt = st->Statements().back();
@@ -2864,7 +2864,7 @@ static checker::Signature *ResolveSignature(Checker *checker, ir::CallExpression
     if (checker->IsExtensionFunctionType(calleeType) && !LambdaIsField(expr)) {
         auto *signature = ResolveCallExtensionFunction(calleeType, checker, expr);
         if (signature != nullptr && signature->IsExtensionAccessor() &&
-            !checker->HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
+            !checker->Analyzer().HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expr->Start());
             return nullptr;
         }
@@ -2887,14 +2887,14 @@ static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpre
         return callee->AsMemberExpression()->ObjType();
     }
     ES2PANDA_ASSERT(callee->IsIdentifier());
-    return checker->Context().ContainingClass();
+    return checker->Analyzer().State().ContainingClass();
 }
 
 static Type *ResolveThisTypeForThisReturnCall(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
     auto *callee = expr->Callee();
     if (callee->IsMemberExpression() && callee->AsMemberExpression()->Object()->IsSuperExpression()) {
-        return checker->Context().ContainingClass();
+        return checker->Analyzer().State().ContainingClass();
     }
     return GetCallExpressionCalleeObject(checker, expr, calleeType);
 }
@@ -3099,7 +3099,7 @@ static checker::Type *GetCallExpressionReturnType(Checker *checker, ir::CallExpr
         ES2PANDA_ASSERT(methodDef != nullptr);
     }
     ES2PANDA_ASSERT(methodDef->IsMethodDefinition());
-    methodDef->Check(checker);
+    checker->Analyzer().CheckNode(methodDef);
 
     if (!signature->Function()->HasBody()) {
         return signature->ReturnType();
@@ -3147,7 +3147,7 @@ static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::CallExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::CallExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -3156,7 +3156,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CallExpression *expr) const
     ES2PANDA_ASSERT(!expr->IsOptional());
 
     auto *oldCallee = expr->Callee();
-    checker::Type *calleeType = checker->GetApparentType(expr->Callee()->Check(checker));
+    checker::Type *calleeType = checker->GetApparentType(checker->Analyzer().CheckNode(expr->Callee()));
     if (calleeType->IsTypeError()) {
         return checker->InvalidateType(expr);
     }
@@ -3164,7 +3164,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CallExpression *expr) const
     if (expr->Callee() != oldCallee) {
         // If it is a static invoke, the callee will be transformed from an identifier to a member expression
         // Type check the callee again for member expression
-        calleeType = checker->GetApparentType(expr->Callee()->Check(checker));
+        calleeType = checker->GetApparentType(checker->Analyzer().CheckNode(expr->Callee()));
     }
 
     CheckCallee(checker, expr);
@@ -3248,7 +3248,7 @@ static void ApplyTestedSmartCasts(Checker *const checker, const SmartCastTypes &
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -3256,9 +3256,9 @@ checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr) const
 
     Checker *const checker = GetChecker();
 
-    SmartCastArray smartCasts = checker->Context().EnterTestExpression();
+    SmartCastArray smartCasts = checker->Analyzer().State().EnterTestExpression();
     checker->CheckTruthinessOfType(expr->Test());
-    SmartCastTypes testedTypes = checker->Context().ExitTestExpression();
+    SmartCastTypes testedTypes = checker->Analyzer().State().ExitTestExpression();
     auto const testValue = TryResolveConditionalTestValue(expr->Test());
     if (testValue.has_value()) {
         auto const checkBranch = [checker, &testedTypes](ir::Expression *branch, bool takeConsequentSmartCast,
@@ -3267,10 +3267,10 @@ checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr) const
             if (suppressDiagnostics) {
                 checker::InferMatchContext silentBranchCheckCtx(checker, util::DiagnosticType::SEMANTIC,
                                                                 branch->Range(), false);
-                Type *const branchType = branch->Check(checker);
+                Type *const branchType = checker->Analyzer().CheckNode(branch);
                 return branchType;
             }
-            Type *const branchType = branch->Check(checker);
+            Type *const branchType = checker->Analyzer().CheckNode(branch);
             return branchType;
         };
 
@@ -3278,31 +3278,31 @@ checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr) const
         auto *const deadBranch = testValue.value() ? expr->Alternate() : expr->Consequent();
         auto *const takenType = checkBranch(takenBranch, testValue.value(), false);
 
-        checker->Context().RestoreSmartCasts(smartCasts);
+        checker->Analyzer().State().RestoreSmartCasts(smartCasts);
         (void)checkBranch(deadBranch, !testValue.value(), true);
 
         expr->SetTsType(takenType);
 
         // Restore smart casts to initial state.
-        checker->Context().RestoreSmartCasts(smartCasts);
+        checker->Analyzer().State().RestoreSmartCasts(smartCasts);
         return expr->TsType();
     }
 
     ApplyTestedSmartCasts(checker, testedTypes, true);
 
     auto *consequent = expr->Consequent();
-    Type *consequentType = consequent->Check(checker);
+    Type *consequentType = checker->Analyzer().CheckNode(consequent);
 
-    SmartCastArray consequentSmartCasts = checker->Context().CloneSmartCasts();
-    checker->Context().RestoreSmartCasts(smartCasts);
+    SmartCastArray consequentSmartCasts = checker->Analyzer().State().CloneSmartCasts();
+    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
 
     ApplyTestedSmartCasts(checker, testedTypes, false);
 
     auto *alternate = expr->Alternate();
-    Type *alternateType = alternate->Check(checker);
+    Type *alternateType = checker->Analyzer().CheckNode(alternate);
 
     // Here we need to combine types from consequent and alternate if blocks.
-    checker->Context().CombineSmartCasts(consequentSmartCasts);
+    checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
 
     if (consequentType->IsNeverType()) {
         expr->SetTsType(alternateType);
@@ -3327,7 +3327,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ConditionalExpression *expr) const
     }
 
     // Restore smart casts to initial state.
-    checker->Context().RestoreSmartCasts(smartCasts);
+    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
 
     return expr->TsType();
 }
@@ -3478,7 +3478,7 @@ static Type *TransformTypeForMethodReference(Checker *checker, ir::Expression *c
     return TransformMethodTypeToArrow(checker, use, type);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::Identifier *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::Identifier *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -3496,7 +3496,7 @@ checker::Type *SemanticAnalyzer::Check(ir::Identifier *expr) const
     if (expr->Parent() != nullptr &&
         !(expr->Parent()->IsAssignmentExpression() && expr == expr->Parent()->AsAssignmentExpression()->Left()) &&
         !expr->Parent()->IsDestructuring()) {
-        auto *const smartType = checker->Context().GetSmartCast(expr->Variable());
+        auto *const smartType = checker->Analyzer().State().GetSmartCast(expr->Variable());
         if (smartType != nullptr) {
             identType = smartType;
         }
@@ -3507,7 +3507,7 @@ checker::Type *SemanticAnalyzer::Check(ir::Identifier *expr) const
     ES2PANDA_ASSERT(identType != nullptr);
     // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
     if (!identType->IsTypeError()) {
-        checker->Context().CheckIdentifierSmartCastCondition(expr);
+        checker->Analyzer().State().CheckIdentifierSmartCastCondition(expr);
     }
     return expr->TsType();
 }
@@ -3546,7 +3546,7 @@ static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type
                                      {expr->Property()->AsIdentifier()->Name(), baseType}, expr->Object()->Start());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -3556,7 +3556,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr) const
     if (expr->Object()->IsSuperExpression() && IsExpressionInClassPropertyInitializer(expr)) {
         checker->LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, expr->Object()->Start());
     }
-    auto *baseType = checker->GetNonConstantType(checker->GetApparentType(expr->Object()->Check(checker)));
+    auto *baseType = checker->GetNonConstantType(checker->GetApparentType(checker->Analyzer().CheckNode(expr->Object())));
     //  Note: don't use possible smart cast to null-like types.
     //        Such situation should be correctly resolved in the subsequent lowering.
     ES2PANDA_ASSERT(baseType != nullptr);
@@ -3577,7 +3577,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr) const
     }
 
     if (!checker->CheckNonNullish(expr->Object())) {
-        auto *invalidType = checker->HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)
+        auto *invalidType = checker->Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)
                                 ? checker->GlobalUnionUndefinedNull()
                                 : checker->InvalidateType(expr);
         return invalidType;
@@ -3634,17 +3634,17 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr) const
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::OpaqueTypeNode *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::OpaqueTypeNode *expr)
 {
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::BrokenTypeNode *expr) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::BrokenTypeNode *expr)
 {
     return GetChecker()->GlobalTypeError();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SequenceExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::SequenceExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -3652,13 +3652,13 @@ checker::Type *SemanticAnalyzer::Check(ir::SequenceExpression *expr) const
     }
 
     for (auto *it : expr->Sequence()) {
-        it->Check(checker);
+        checker->Analyzer().CheckNode(it);
     }
     ES2PANDA_ASSERT(!expr->Sequence().empty());
     return expr->SetTsType(expr->Sequence().back()->TsType());
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SuperExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::SuperExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -3666,15 +3666,15 @@ checker::Type *SemanticAnalyzer::Check(ir::SuperExpression *expr) const
     }
 
     return expr->SetTsType(
-        checker->CheckThisOrSuperAccess(expr, checker->Context().ContainingClass()->SuperType(), "super"));
+        checker->CheckThisOrSuperAccess(expr, checker->Analyzer().State().ContainingClass()->SuperType(), "super"));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TemplateLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::TemplateLiteral *expr)
 {
     Checker *checker = GetChecker();
 
     for (auto *it : expr->Expressions()) {
-        it->Check(checker);
+        checker->Analyzer().CheckNode(it);
     }
 
     if (expr->TsType() != nullptr) {
@@ -3687,13 +3687,13 @@ checker::Type *SemanticAnalyzer::Check(ir::TemplateLiteral *expr) const
     }
 
     for (auto *it : expr->Quasis()) {
-        it->Check(checker);
+        checker->Analyzer().CheckNode(it);
     }
 
     return expr->SetTsType(checker->CreateStringLiteralType(expr->GetMultilineString()));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ThisExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ThisExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -3722,11 +3722,11 @@ checker::Type *SemanticAnalyzer::Check(ir::ThisExpression *expr) const
     parameter(MANDATORY_PARAM_THIS), and capture the parameter's variable other than containing class's variable
     */
     auto *variable = checker->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable;
-    if (checker->HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD)) {
+    if (checker->Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD)) {
         ES2PANDA_ASSERT(variable != nullptr);
         expr->SetTsType(variable->TsType());
     } else {
-        auto *thisContextType = checker->Context().ContainingClass();
+        auto *thisContextType = checker->Analyzer().State().ContainingClass();
         if (auto *objectLiteralThisType = GetObjectLiteralMethodThisType(expr); objectLiteralThisType != nullptr) {
             // In object literal methods, ArkTS spec requires `this` to be the object literal type.
             thisContextType = objectLiteralThisType;
@@ -3812,14 +3812,14 @@ static checker::Type *ComputeTypeOfType(Checker *checker, checker::Type *argType
     return ret;
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *expr) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
 
-    auto argType = expr->Argument()->Check(checker);
+    auto argType = checker->Analyzer().CheckNode(expr->Argument());
     if (argType->IsTypeError()) {
         return expr->SetTsType(checker->GlobalTypeError());
     }
@@ -3827,7 +3827,7 @@ checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *ex
     return expr->SetTsType(ComputeTypeOfType(checker, argType));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::UnaryExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::UnaryExpression *expr)
 {
     Checker *checker = GetChecker();
 
@@ -3835,7 +3835,7 @@ checker::Type *SemanticAnalyzer::Check(ir::UnaryExpression *expr) const
         return expr->TsType();
     }
 
-    checker::Type *argType = expr->argument_->Check(checker);
+    checker::Type *argType = checker->Analyzer().CheckNode(expr->argument_);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
     checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(expr->argument_, argType, isCondExpr);
     if (argType != nullptr && argType->IsBigIntType()) {
@@ -3851,19 +3851,19 @@ checker::Type *SemanticAnalyzer::Check(ir::UnaryExpression *expr) const
 
     SetTsTypeForUnaryExpression(checker, expr, operandType);
 
-    checker->Context().CheckUnarySmartCastCondition(expr);
+    checker->Analyzer().State().CheckUnarySmartCastCondition(expr);
 
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::UpdateExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::UpdateExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
 
-    checker::Type *operandType = expr->argument_->Check(checker);
+    checker::Type *operandType = checker->Analyzer().CheckNode(expr->argument_);
     FORWARD_TYPE_ERROR(checker, operandType, expr);
 
     if (expr->Argument()->IsIdentifier()) {
@@ -3902,14 +3902,14 @@ checker::Type *SemanticAnalyzer::Check(ir::UpdateExpression *expr) const
 }
 
 // compile methods for LITERAL EXPRESSIONS in alphabetical order
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::BigIntLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::BigIntLiteral *expr)
 {
     Checker *checker = GetChecker();
     expr->SetTsType(checker->CreateBigIntLiteralType(expr->Str()));
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BooleanLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::BooleanLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -3918,7 +3918,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BooleanLiteral *expr) const
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::CharLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::CharLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -3927,7 +3927,7 @@ checker::Type *SemanticAnalyzer::Check(ir::CharLiteral *expr) const
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NullLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::NullLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -3972,7 +3972,7 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
     return true;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::NumberLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::NumberLiteral *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -4004,7 +4004,7 @@ checker::Type *SemanticAnalyzer::Check(ir::NumberLiteral *expr) const
     return expr->SetTsType(checker->GetConstantBuiltinType(type));
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::StringLiteral *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::StringLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
@@ -4036,21 +4036,21 @@ static void ValidateImportTypeUsage(Checker *checker, ir::ImportDeclaration *st,
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ImportDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ImportDeclaration *st)
 {
     Checker *checker = GetChecker();
     checker::Type *type = nullptr;
     for (auto *spec : st->Specifiers()) {
         ValidateImportTypeUsage(checker, st, spec);
         if (spec->IsImportNamespaceSpecifier()) {
-            type = spec->AsImportNamespaceSpecifier()->Check(checker);
+            type = checker->Analyzer().CheckNode(spec->AsImportNamespaceSpecifier());
         }
     }
 
     return type;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ImportNamespaceSpecifier *st)
 {
     Checker *checker = GetChecker();
     if (st->Local()->Name().Empty()) {
@@ -4078,7 +4078,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
 }
 
 // compile methods for STATEMENTS in alphabetical order
-checker::Type *SemanticAnalyzer::Check(ir::BlockStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::BlockStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
@@ -4089,7 +4089,7 @@ checker::Type *SemanticAnalyzer::Check(ir::BlockStatement *st) const
     for (std::size_t idx = 0; idx < st->Statements().size(); ++idx) {
         auto *stmt = st->Statements()[idx];
 
-        stmt->Check(checker);
+        checker->Analyzer().CheckNode(stmt);
 
         //  NOTE! Processing of trailing blocks was moved here so that smart casts could be applied correctly
         if (auto *const trailingBlock = st->SearchStatementInTrailingBlock(stmt); trailingBlock != nullptr) {
@@ -4097,14 +4097,14 @@ checker::Type *SemanticAnalyzer::Check(ir::BlockStatement *st) const
             // If there is, it is required to throw a CTE. However, it would be better to move the entire trailing
             // lambda handling into a lowering step, so this check could run as part of the regular return statement
             // validations.
-            bool isReturnAllowed = !checker->HasStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-            if (checker->Context().ContainingSignature() == nullptr && isReturnAllowed) {
-                checker->AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
+            bool isReturnAllowed = !checker->Analyzer().HasStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
+            if (checker->Analyzer().State().ContainingSignature() == nullptr && isReturnAllowed) {
+                checker->Analyzer().AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
             }
 
-            trailingBlock->Check(checker);
+            checker->Analyzer().CheckNode(trailingBlock);
             if (isReturnAllowed) {
-                checker->RemoveStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
+                checker->Analyzer().RemoveStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
             }
 
             st->AddStatement(idx, trailingBlock);
@@ -4120,19 +4120,19 @@ checker::Type *SemanticAnalyzer::Check(ir::BlockStatement *st) const
     //  Remove possible smart casts for variables declared in inner scope:
     if (scope->IsFunctionScope() && st->Parent()->Parent()->Parent()->IsMethodDefinition()) {
         // When exiting method definition, just clear all smart casts
-        checker->Context().ClearSmartCasts();
+        checker->Analyzer().State().ClearSmartCasts();
     } else if (!scope->IsGlobalScope()) {
         // otherwise only check inner declarations
         for (auto const *const decl : scope->Decls()) {
             if (decl->IsLetOrConstDecl() && decl->Node() != nullptr && decl->Node()->IsIdentifier()) {
-                checker->Context().RemoveSmartCast(decl->Node()->AsIdentifier()->Variable());
+                checker->Analyzer().State().RemoveSmartCast(decl->Node()->AsIdentifier()->Variable());
             }
         }
     }
 
     // Note: Guarantee all the const property need to be initialized in initializer block is initialized.
     if (st->IsModule() && st->AsModule()->Program()->Is<util::ModuleKind::PACKAGE>() &&
-        (checker->Context().Status() & checker::CheckerStatus::IN_EXTERNAL) == 0) {
+        (checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTERNAL) == 0) {
         CheckAllConstPropertyInitialized(checker, st->AsModule());
     }
     return ReturnTypeForStatement(st);
@@ -4164,7 +4164,7 @@ static void CheckJumpStatement(ir::AstNode *st, Checker *checker)
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::BreakStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::BreakStatement *st)
 {
     Checker *checker = GetChecker();
 
@@ -4179,36 +4179,36 @@ checker::Type *SemanticAnalyzer::Check(ir::BreakStatement *st) const
 
     CheckJumpStatement(st, checker);
 
-    checker->Context().OnBreakStatement(st);
+    checker->Analyzer().State().OnBreakStatement(st);
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ClassDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ClassDeclaration *st)
 {
     Checker *checker = GetChecker();
-    st->Definition()->Check(checker);
+    checker->Analyzer().CheckNode(st->Definition());
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AnnotationDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::AnnotationDeclaration *st)
 {
     if (st->Expr()->TsType() != nullptr) {
         return ReturnTypeForStatement(st);
     }
     Checker *checker = GetChecker();
-    st->Expr()->Check(checker);
+    checker->Analyzer().CheckNode(st->Expr());
 
     if (st->HasAnnotations()) {
         for (auto *anno : st->Annotations()) {
             checker->CheckStandardAnnotation(anno);
-            anno->Check(checker);
+            checker->Analyzer().CheckNode(anno);
         }
     }
 
     ScopeContext scopeCtx(checker, st->Scope());
     for (auto *it : st->Properties()) {
         auto *property = it->AsClassProperty();
-        if (checker::Type *propertyType = property->Check(checker); !propertyType->IsTypeError()) {
+        if (checker::Type *propertyType = checker->Analyzer().CheckNode(property); !propertyType->IsTypeError()) {
             checker->CheckAnnotationPropertyType(property);
         }
     }
@@ -4247,13 +4247,13 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
     }
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st) const
+checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st)
 {
     if (st->Expr()->TsType() != nullptr) {
         return ReturnTypeForStatement(st);
     }
     Checker *checker = GetChecker();
-    st->Expr()->Check(checker);
+    checker->Analyzer().CheckNode(st->Expr());
 
     auto *baseName = st->GetBaseName();
     if (baseName->Variable() == nullptr || !baseName->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
@@ -4270,7 +4270,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st) const
     }
 
     auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    annoDecl->Check(checker);
+    checker->Analyzer().CheckNode(annoDecl);
 
     auto *parentNode = st->Parent();
     if (parentNode != nullptr && (parentNode->IsExported() || parentNode->IsDefaultExported())) {
@@ -4303,7 +4303,7 @@ checker::Type *SemanticAnalyzer::Check(ir::AnnotationUsage *st) const
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ContinueStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ContinueStatement *st)
 {
     Checker *checker = GetChecker();
 
@@ -4318,35 +4318,35 @@ checker::Type *SemanticAnalyzer::Check(ir::ContinueStatement *st) const
 
     CheckJumpStatement(st, checker);
 
-    checker->AddStatus(CheckerStatus::MEET_CONTINUE);
+    checker->Analyzer().AddStatus(CheckerStatus::MEET_CONTINUE);
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::DoWhileStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::DoWhileStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
     SmartCastArray smartCasts;
-    const bool clearFlag = checker->Context().EnterLoop(*st, std::nullopt, &smartCasts);
+    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, std::nullopt, &smartCasts);
 
     checker->CheckTruthinessOfType(st->Test());
-    st->Body()->Check(checker);
+    checker->Analyzer().CheckNode(st->Body());
 
-    checker->Context().ExitLoop(smartCasts, clearFlag, st);
+    checker->Analyzer().State().ExitLoop(smartCasts, clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::EmptyStatement *st) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::EmptyStatement *st)
 {
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ExpressionStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ExpressionStatement *st)
 {
     Checker *checker = GetChecker();
-    return st->GetExpression()->Check(checker);
+    return checker->Analyzer().CheckNode(st->GetExpression());
 }
 
 static bool IsArrayOrStringIterableType(Type *type)
@@ -4401,22 +4401,22 @@ static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir:
     if (variable != nullptr) {
         // Set smart type for variable of 'for-of' statement
         const auto smartType = checker->ResolveSmartType(elemType, variable->TsType());
-        checker->Context().SetSmartCast(variable, smartType);
+        checker->Analyzer().State().SetSmartCast(variable, smartType);
     }
 
     return true;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ForOfStatement *const st) const
+checker::Type *SemanticAnalyzer::Check(ir::ForOfStatement *const st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
     SmartCastArray smartCasts;
-    const bool clearFlag = checker->Context().EnterLoop(*st, std::nullopt, &smartCasts);
+    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, std::nullopt, &smartCasts);
 
-    checker::Type *const exprType = st->Right()->Check(checker);
+    checker::Type *const exprType = checker->Analyzer().CheckNode(st->Right());
     if (IsUnsupportedMixedIterableUnion(exprType)) {
         checker->LogError(diagnostic::FOROF_UNSUPPORTED_MIXED_ITERABLE_UNION, {exprType}, st->Right()->Start());
         return checker->GlobalTypeError();
@@ -4439,15 +4439,15 @@ checker::Type *SemanticAnalyzer::Check(ir::ForOfStatement *const st) const
         return checker->GlobalTypeError();
     }
 
-    st->Left()->Check(checker);
+    checker->Analyzer().CheckNode(st->Left());
 
     if (!ValidateAndProcessIteratorType(checker, elemType, st)) {
         return checker->GlobalTypeError();
     };
 
-    st->Body()->Check(checker);
+    checker->Analyzer().CheckNode(st->Body());
 
-    checker->Context().ExitLoop(smartCasts, clearFlag, st);
+    checker->Analyzer().State().ExitLoop(smartCasts, clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
@@ -4464,17 +4464,17 @@ static bool HasMissingInitOrType(ir::VariableDeclaration *varDecl, Checker *chec
     return false;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ForUpdateStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ForUpdateStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
     SmartCastArray smartCasts;
-    const bool clearFlag = checker->Context().EnterLoop(*st, std::nullopt, &smartCasts);
+    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, std::nullopt, &smartCasts);
 
     if (st->Init() != nullptr) {
-        st->Init()->Check(checker);
+        checker->Analyzer().CheckNode(st->Init());
         if (st->Init()->IsVariableDeclaration()) {
             auto *varDecl = st->Init()->AsVariableDeclaration();
             if (HasMissingInitOrType(varDecl, checker)) {
@@ -4485,71 +4485,71 @@ checker::Type *SemanticAnalyzer::Check(ir::ForUpdateStatement *st) const
 
     // Invalidate smart casts once more after init: for-init can introduce fresh smart casts that should not be kept
     // in the loop header if they are invalidated by loop reassignment rules.
-    checker->Context().InvalidateSmartCastsForLoopHeader(*st, std::nullopt);
+    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st, std::nullopt);
 
     if (st->Test() != nullptr) {
         checker->CheckTruthinessOfType(st->Test());
     }
 
     if (st->Update() != nullptr) {
-        st->Update()->Check(checker);
+        checker->Analyzer().CheckNode(st->Update());
     }
 
-    st->Body()->Check(checker);
+    checker->Analyzer().CheckNode(st->Body());
 
-    checker->Context().ExitLoop(smartCasts, clearFlag, st);
+    checker->Analyzer().State().ExitLoop(smartCasts, clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::IfStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::IfStatement *st)
 {
     Checker *const checker = GetChecker();
 
-    SmartCastArray smartCasts = checker->Context().EnterTestExpression();
+    SmartCastArray smartCasts = checker->Analyzer().State().EnterTestExpression();
     checker->CheckTruthinessOfType(st->Test());
-    SmartCastTypes testedTypes = checker->Context().ExitTestExpression();
+    SmartCastTypes testedTypes = checker->Analyzer().State().ExitTestExpression();
     ApplyTestedSmartCasts(checker, testedTypes, true);
 
-    checker->Context().EnterPath();
-    st->Consequent()->Check(checker);
-    bool const consequentTerminated = checker->Context().ExitPath();
-    SmartCastArray consequentSmartCasts = checker->Context().CloneSmartCasts();
+    checker->Analyzer().State().EnterPath();
+    checker->Analyzer().CheckNode(st->Consequent());
+    bool const consequentTerminated = checker->Analyzer().State().ExitPath();
+    SmartCastArray consequentSmartCasts = checker->Analyzer().State().CloneSmartCasts();
 
     // Restore smart casts to initial state.
-    checker->Context().RestoreSmartCasts(smartCasts);
+    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
     //  Apply the alternate smart casts
     ApplyTestedSmartCasts(checker, testedTypes, false);
 
     if (st->Alternate() != nullptr) {
-        checker->Context().EnterPath();
-        st->Alternate()->Check(checker);
-        bool const alternateTerminated = checker->Context().ExitPath();
+        checker->Analyzer().State().EnterPath();
+        checker->Analyzer().CheckNode(st->Alternate());
+        bool const alternateTerminated = checker->Analyzer().State().ExitPath();
         if (alternateTerminated) {
             if (!consequentTerminated) {
                 // Here we need to restore types from consequent if block.
-                checker->Context().RestoreSmartCasts(consequentSmartCasts);
+                checker->Analyzer().State().RestoreSmartCasts(consequentSmartCasts);
             } else {
                 // Here we need to restore initial smart types.
-                checker->Context().RestoreSmartCasts(smartCasts);
+                checker->Analyzer().State().RestoreSmartCasts(smartCasts);
             }
         } else if (!consequentTerminated) {
             // Here we need to combine types from consequent and alternate if blocks.
-            checker->Context().CombineSmartCasts(consequentSmartCasts);
+            checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
         }
     } else {
         if (!consequentTerminated) {
             // Here we need to combine types from consequent if block and initial.
-            checker->Context().CombineSmartCasts(consequentSmartCasts);
+            checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
         }
     }
 
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::LabelledStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::LabelledStatement *st)
 {
     Checker *checker = GetChecker();
-    st->body_->Check(checker);
+    checker->Analyzer().CheckNode(st->body_);
     return ReturnTypeForStatement(st);
 }
 
@@ -4699,7 +4699,7 @@ static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::Script
         st->Argument()->SetPreferredType(preferredType);
     }
 
-    checker::Type *argumentType = st->Argument()->Check(checker);
+    checker::Type *argumentType = checker->Analyzer().CheckNode(st->Argument());
     auto *retAnn = containingFunc->ReturnTypeAnnotation();
     if (retAnn != nullptr && retAnn->IsTSThisType() && !containingFunc->HasReceiver()) {
         if (!ValidateThisReturnOperand(st->Argument(), st, checker)) {
@@ -4741,12 +4741,12 @@ static checker::Type *GetFunctionReturnType(ir::ReturnStatement *st, ir::ScriptF
     return funcReturnType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st)
 {
     Checker *checker = GetChecker();
 
-    if (checker->HasStatus(checker::CheckerStatus::RESTRICTED_RETURN_IN_BLOCK) &&
-        !checker->HasStatus(ark::es2panda::checker::CheckerStatus::IN_LAMBDA)) {
+    if (checker->Analyzer().HasStatus(checker::CheckerStatus::RESTRICTED_RETURN_IN_BLOCK) &&
+        !checker->Analyzer().HasStatus(ark::es2panda::checker::CheckerStatus::IN_LAMBDA)) {
         checker->LogError(diagnostic::RETURN_IN_FUN_BODY, {}, st->Start());
     }
 
@@ -4762,7 +4762,7 @@ checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st) const
         return ReturnTypeForStatement(st);
     }
 
-    checker->AddStatus(CheckerStatus::MEET_RETURN);
+    checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
 
     if (containingFunc->IsConstructor()) {
         if (st->Argument() != nullptr) {
@@ -4784,54 +4784,54 @@ checker::Type *SemanticAnalyzer::Check(ir::ReturnStatement *st) const
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::SwitchStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::SwitchStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     auto *comparedExprType = checker->CheckSwitchDiscriminant(st->Discriminant());
 
-    SmartCastArray smartCasts = checker->Context().CloneSmartCasts();
+    SmartCastArray smartCasts = checker->Analyzer().State().CloneSmartCasts();
     bool hasDefaultCase = false;
 
     for (auto &it : st->Cases()) {
-        checker->Context().EnterPath();
+        checker->Analyzer().State().EnterPath();
         it->CheckAndTestCase(checker, comparedExprType, st->Discriminant(), hasDefaultCase);
-        bool const caseTerminated = checker->Context().ExitPath();
+        bool const caseTerminated = checker->Analyzer().State().ExitPath();
 
         if (it != st->Cases().back()) {
             if (!caseTerminated) {
-                checker->Context().CombineSmartCasts(smartCasts);
+                checker->Analyzer().State().CombineSmartCasts(smartCasts);
             } else {
-                checker->Context().RestoreSmartCasts(smartCasts);
+                checker->Analyzer().State().RestoreSmartCasts(smartCasts);
             }
         } else {
             if (!caseTerminated) {
                 //  if the recent switch case isn't terminated in any way, copy actual smart casts to the array of
                 //  smart casts for the other case blocks so that it can be processed in unified way
-                checker->Context().AddBreakSmartCasts(st, checker->Context().CloneSmartCasts());
+                checker->Analyzer().State().AddBreakSmartCasts(st, checker->Analyzer().State().CloneSmartCasts());
             }
-            checker->Context().ClearSmartCasts();
+            checker->Analyzer().State().ClearSmartCasts();
         }
     }
 
     // If default case is absent initial smart casts should be also applied here
     if (!hasDefaultCase) {
-        checker->Context().AddBreakSmartCasts(st, std::move(smartCasts));
+        checker->Analyzer().State().AddBreakSmartCasts(st, std::move(smartCasts));
     }
 
     // Combine smart casts from all [non-terminated] case blocks with 'break'
-    checker->Context().CombineBreakSmartCasts(st);
+    checker->Analyzer().State().CombineBreakSmartCasts(st);
 
     checker->CheckForSameSwitchCases(st->Cases());
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ThrowStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ThrowStatement *st)
 {
     Checker *checker = GetChecker();
     const auto *arg = st->argument_;
-    checker::Type *argType = st->argument_->Check(checker);
+    checker::Type *argType = checker->Analyzer().CheckNode(st->argument_);
 
     bool isRethrow = false;
     if (arg->IsIdentifier() && !catchParamStack_.empty()) {
@@ -4845,22 +4845,22 @@ checker::Type *SemanticAnalyzer::Check(ir::ThrowStatement *st) const
         checker->CheckExceptionOrErrorType(argType, st->Start());
     }
 
-    checker->AddStatus(CheckerStatus::MEET_THROW);
+    checker->Analyzer().AddStatus(CheckerStatus::MEET_THROW);
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TryStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::TryStatement *st)
 {
     Checker *checker = GetChecker();
     std::vector<checker::ObjectType *> exceptions {};
 
     std::vector<SmartCastArray> casts {};
-    auto smartCasts = checker->Context().CheckTryBlock(*st->Block());
-    checker->Context().EnterPath();
-    st->Block()->Check(checker);
+    auto smartCasts = checker->Analyzer().State().CheckTryBlock(*st->Block());
+    checker->Analyzer().State().EnterPath();
+    checker->Analyzer().CheckNode(st->Block());
 
-    bool const tryWillThrow = checker->HasStatus(CheckerStatus::MEET_THROW);
-    [[maybe_unused]] bool const tryTerminated = checker->Context().ExitPath();
+    bool const tryWillThrow = checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW);
+    [[maybe_unused]] bool const tryTerminated = checker->Analyzer().State().ExitPath();
 
     bool defaultCatchFound = false;
     // Default to true: if no catch clauses, all catches "throw" (nothing handles the exception)
@@ -4873,38 +4873,38 @@ checker::Type *SemanticAnalyzer::Check(ir::TryStatement *st) const
             return checker->GlobalTypeError();
         }
 
-        checker->Context().RestoreSmartCasts(smartCasts);
+        checker->Analyzer().State().RestoreSmartCasts(smartCasts);
 
-        checker->Context().EnterPath();
-        if (auto const exceptionType = catchClause->Check(checker); !exceptionType->IsTypeError()) {
+        checker->Analyzer().State().EnterPath();
+        if (auto const exceptionType = checker->Analyzer().CheckNode(catchClause); !exceptionType->IsTypeError()) {
             auto *clauseType = exceptionType->AsObjectType();
             checker->CheckExceptionClauseType(exceptions, catchClause, clauseType);
             exceptions.emplace_back(clauseType);
         }
 
-        bool const catchMeetThrow = checker->HasStatus(CheckerStatus::MEET_THROW);
-        [[maybe_unused]] bool const catchTerminated = checker->Context().ExitPath();
+        bool const catchMeetThrow = checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW);
+        [[maybe_unused]] bool const catchTerminated = checker->Analyzer().State().ExitPath();
 
         allCatchClausesThrow = allCatchClausesThrow && catchMeetThrow;
 
         defaultCatchFound = catchClause->IsDefaultCatchClause();
 
-        casts.emplace_back(checker->Context().CloneSmartCasts());
+        casts.emplace_back(checker->Analyzer().State().CloneSmartCasts());
     }
 
-    checker->Context().RestoreSmartCasts(smartCasts);
+    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
     if (!casts.empty()) {
         for (auto const &cast : casts) {
-            checker->Context().CombineSmartCasts(cast);
+            checker->Analyzer().State().CombineSmartCasts(cast);
         }
     }
 
     if (tryWillThrow && allCatchClausesThrow) {
-        checker->AddStatus(CheckerStatus::MEET_THROW);
+        checker->Analyzer().AddStatus(CheckerStatus::MEET_THROW);
     }
 
     if (st->HasFinalizer()) {
-        st->FinallyBlock()->Check(checker);
+        checker->Analyzer().CheckNode(st->FinallyBlock());
     }
 
     return ReturnTypeForStatement(st);
@@ -4937,14 +4937,14 @@ checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::Identifi
         //  Top-level and captured variables are not processed here!
         if (!relation->IsIdenticalTo(variableType, smartType)) {
             ident->SetTsType(smartType);
-            checker->Context().SetSmartCast(ident->Variable(), smartType);
+            checker->Analyzer().State().SetSmartCast(ident->Variable(), smartType);
         }
     }
 
     return smartType;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st) const
+checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st)
 {
     bool initChecked = st->Init() != nullptr ? st->Init()->TsType() != nullptr : true;
     if (st->TsType() != nullptr && initChecked) {
@@ -4972,7 +4972,7 @@ checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st) const
 
     // Processing possible parser errors
     if (ident->Variable() == nullptr) {
-        ident->Check(checker);
+        checker->Analyzer().CheckNode(ident);
     }
 
     auto *init = st->Init();
@@ -4998,46 +4998,46 @@ checker::Type *SemanticAnalyzer::Check(ir::VariableDeclarator *st) const
     return st->SetTsType(smartType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::VariableDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::VariableDeclaration *st)
 {
     Checker *checker = GetChecker();
 
     checker->CheckAnnotations(st);
 
     for (auto *it : st->Declarators()) {
-        it->Check(checker);
+        checker->Analyzer().CheckNode(it);
     }
 
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::WhileStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::WhileStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
     // Invalidate smart cast for variables in the test condition, that will be reassigned in the loop body
-    const auto reassignedVars = checker->Context().GetReassignedVariablesInNode(st->Body());
+    const auto reassignedVars = checker->Analyzer().State().GetReassignedVariablesInNode(st->Body());
     for (const auto &[var, _] : reassignedVars) {
-        checker->Context().RemoveSmartCast(var);
+        checker->Analyzer().State().RemoveSmartCast(var);
     }
 
-    SmartCastArray savedSmartCasts = checker->Context().EnterTestExpression();
+    SmartCastArray savedSmartCasts = checker->Analyzer().State().EnterTestExpression();
     checker->CheckTruthinessOfType(st->Test());
-    SmartCastTypes testedTypes = checker->Context().ExitTestExpression();
+    SmartCastTypes testedTypes = checker->Analyzer().State().ExitTestExpression();
     ApplyTestedSmartCasts(checker, testedTypes, true);
 
-    const bool clearFlag = checker->Context().EnterLoop(*st, testedTypes);
-    st->Body()->Check(checker);
-    checker->Context().ExitLoop(savedSmartCasts, clearFlag, st);
+    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, testedTypes);
+    checker->Analyzer().CheckNode(st->Body());
+    checker->Analyzer().State().ExitLoop(savedSmartCasts, clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSArrayType *node) const
+checker::Type *SemanticAnalyzer::Check(ir::TSArrayType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
-    node->elementType_->Check(checker);
+    checker->Analyzer().CheckNode(node->elementType_);
     node->SetTsType(node->GetType(checker));
 
     const auto *arrayType = node->TsType()->AsArrayType();
@@ -5163,7 +5163,7 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
     return ctx;
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr)
 {
     Checker *checker = GetChecker();
 
@@ -5178,8 +5178,8 @@ checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr) const
     auto *castExpr = expr->Expr();
     castExpr->SetPreferredType(targetType);
 
-    auto const sourceType = castExpr->Check(checker);
-    if (sourceType->IsTypeError() && checker->HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
+    auto const sourceType = checker->Analyzer().CheckNode(castExpr);
+    if (sourceType->IsTypeError() && checker->Analyzer().HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
         return expr->SetTsType(checker->GlobalTypeError());
     }
     FORWARD_TYPE_ERROR(checker, sourceType, expr);
@@ -5208,13 +5208,13 @@ checker::Type *SemanticAnalyzer::Check(ir::TSAsExpression *expr) const
     return expr->SetTsType(targetType);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSEnumDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::TSEnumDeclaration *st)
 {
     // Some invalid TSEnumDeclaration will not be transformed to class.
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::TSInterfaceDeclaration *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
@@ -5238,7 +5238,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_INTERFACE, interfaceType);
 
     for (auto *it : st->Body()->Body()) {
-        it->Check(checker);
+        checker->Analyzer().CheckNode(it);
     }
 
     checker->CheckTypeParameterVariance(st);
@@ -5246,14 +5246,14 @@ checker::Type *SemanticAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     return st->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSNonNullExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::TSNonNullExpression *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
 
     Checker *checker = GetChecker();
-    auto exprType = expr->expr_->Check(checker);
+    auto exprType = checker->Analyzer().CheckNode(expr->expr_);
 
     checker::Type *currentType = exprType;
     while (currentType->IsTypeParameter()) {
@@ -5284,7 +5284,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSNonNullExpression *expr) const
     return expr->TsType();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSThisType *node) const
+checker::Type *SemanticAnalyzer::Check(ir::TSThisType *node)
 {
     Checker *checker = GetChecker();
     return node->GetType(checker);
@@ -5356,14 +5356,14 @@ static varbinder::Variable *FindNameForImportNamespace(Checker *checker, util::S
     return FindInReExports(checker, baseType, searchName);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr)
 {
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
 
     Checker *checker = GetChecker();
-    checker::Type *baseType = expr->Left()->Check(checker);
+    checker::Type *baseType = checker->Analyzer().CheckNode(expr->Left());
     if (baseType->IsObjectType()) {
         auto searchName = expr->Right()->Name();
         // NOTE (oeotvos) This should be done differently in the follow-up patch.
@@ -5390,16 +5390,16 @@ checker::Type *SemanticAnalyzer::Check(ir::TSQualifiedName *expr) const
     return checker->GlobalTypeError();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st) const
+checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st)
 {
     Checker *checker = GetChecker();
-    auto checkerContext = SavedCheckerContext(checker, CheckerStatus::NO_OPTS, checker->Context().ContainingClass());
+    auto checkerContext = SavedCheckerContext(checker, CheckerStatus::NO_OPTS, checker->Analyzer().State().ContainingClass());
 
     checker->CheckAnnotations(st);
 
     if (st->TypeParams() == nullptr) {
         if (st->TypeAnnotation()->TsType() == nullptr) {
-            st->TypeAnnotation()->Check(checker);
+            checker->Analyzer().CheckNode(st->TypeAnnotation());
         }
         if ((st->IsExported() || st->IsDefaultExported()) && st->TypeAnnotation()->TsType() != nullptr) {
             CheckExport(checker, st->TypeAnnotation()->TsType());
@@ -5422,7 +5422,7 @@ checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st) const
     }
 
     if (st->TypeAnnotation()->TsType() == nullptr) {
-        st->TypeAnnotation()->Check(checker);
+        checker->Analyzer().CheckNode(st->TypeAnnotation());
     }
     if ((st->IsExported() || st->IsDefaultExported()) && st->TypeAnnotation()->TsType() != nullptr) {
         CheckExport(checker, st->TypeAnnotation()->TsType());
@@ -5431,13 +5431,13 @@ checker::Type *SemanticAnalyzer::Check(ir::TSTypeAliasDeclaration *st) const
     return ReturnTypeForStatement(st);
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::GenericInstantiatedNode *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::GenericInstantiatedNode *expr)
 {
     ES2PANDA_ASSERT(expr->GetExpression()->IsIdentifier() || expr->GetExpression()->IsMemberExpression());
 
     Checker *checker = GetChecker();
 
-    auto exprType = expr->GetExpression()->Check(checker);
+    auto exprType = checker->Analyzer().CheckNode(expr->GetExpression());
     if (exprType->IsTypeError()) {
         expr->SetTsType(exprType);
     }
@@ -5484,7 +5484,7 @@ checker::Type *SemanticAnalyzer::Check(ir::GenericInstantiatedNode *expr) const
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check(ir::ForInStatement *st) const
+checker::Type *SemanticAnalyzer::Check(ir::ForInStatement *st)
 {
     ES2PANDA_ASSERT(GetChecker()->IsAnyError());
     return ReturnTypeForStatement(st);
@@ -5492,7 +5492,12 @@ checker::Type *SemanticAnalyzer::Check(ir::ForInStatement *st) const
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check(ir::AstNode *node) const
+VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
+{
+    return {node, Check(node)};
+}
+
+checker::Type *SemanticAnalyzer::Check(ir::AstNode *node)
 {
     switch (node->Type()) {
 #define DISPATCH_NODE(Tag, Node)                                                 \
@@ -5520,32 +5525,32 @@ checker::Type *SemanticAnalyzer::Check(ir::AstNode *node) const
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UnionType *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UnionType *node)
 {
     auto *checker = GetChecker();
     for (auto *type : node->Types()) {
-        type->Check(checker);
+        checker->Analyzer().CheckNode(type);
     }
     return node->GetType(checker);
 }
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Tuple *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::Tuple *node)
 {
     return node->GetType(GetChecker());
 }
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::ReExportDeclaration *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::ReExportDeclaration *node)
 {
     return nullptr;
 }
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UndefinedLiteral *node) const
+checker::Type *SemanticAnalyzer::Check([[maybe_unused]] ir::UndefinedLiteral *node)
 {
     return node->SetTsType(GetChecker()->GlobalUndefinedType());
 }

@@ -1,4 +1,4 @@
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -165,16 +165,6 @@ bool Checker::IsCheckingPhase() const
     return phaseManager->CurrentPhase()->Name() == compiler::CheckerPhase::NAME;
 }
 
-void Checker::SetAnalyzer(SemanticAnalyzer *analyzer)
-{
-    analyzer_ = analyzer;
-}
-
-checker::SemanticAnalyzer *Checker::GetAnalyzer() const
-{
-    return analyzer_;
-}
-
 bool Checker::IsAnyError()
 {
     return DiagnosticEngine().IsAnyError();
@@ -271,10 +261,10 @@ SignatureCollectContext::SignatureCollectContext(Checker *checker, varbinder::Lo
                                                  bool isCreateSyntheticVar)
     : checker_(checker), isCreateSyntheticVar_(isCreateSyntheticVar)
 {
-    preOverloadDeclaration_ = checker_->Context().ContainingOverloadDeclaration() != nullptr
-                                  ? checker_->Context().ContainingOverloadDeclaration()->AsLocalVariable()
+    preOverloadDeclaration_ = checker_->Analyzer().State().ContainingOverloadDeclaration() != nullptr
+                                  ? checker_->Analyzer().State().ContainingOverloadDeclaration()->AsLocalVariable()
                                   : nullptr;
-    checker_->Context().SetContainingOverloadDeclaration(overloadDeclaration);
+    checker_->Analyzer().State().SetContainingOverloadDeclaration(overloadDeclaration);
 }
 
 varbinder::LocalVariable *SignatureCollectContext::CreateSyntheticVar(ArenaAllocator *const allocator)
@@ -290,9 +280,9 @@ varbinder::LocalVariable *SignatureCollectContext::CreateSyntheticVar(ArenaAlloc
 SignatureCollectContext::~SignatureCollectContext()
 {
     if (isCreateSyntheticVar_ && syntheticVar_ != nullptr) {
-        syntheticVar_->Reset(checker_->Context().ContainingOverloadDeclaration()->Declaration(),
+        syntheticVar_->Reset(checker_->Analyzer().State().ContainingOverloadDeclaration()->Declaration(),
                              syntheticVar_->Flags());
-        checker_->Context().SetContainingOverloadDeclaration(preOverloadDeclaration_);
+        checker_->Analyzer().State().SetContainingOverloadDeclaration(preOverloadDeclaration_);
     }
 }
 

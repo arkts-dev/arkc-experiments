@@ -102,7 +102,7 @@ void DeclarationTypeContext::InstantiateMembers()
     }
 
     ES2PANDA_ASSERT(!object_->propertiesInstantiated_);
-    object_->declNode_->Check(checker);
+    checker->Analyzer().CheckNode(object_->declNode_);
 
     auto subst = object_->effectiveSubstitution_ == nullptr
                      ? Substitution {}

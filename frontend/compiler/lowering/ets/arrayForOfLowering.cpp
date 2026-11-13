@@ -291,7 +291,7 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfS
 
     checker::SavedCheckerContext savedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
     checker::ScopeContext scopeContext(checker, NearestScope(loweringResult));
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
 
     if (loweringResult->Parent()->IsLabelledStatement()) {
         loweringResult->Parent()->AsLabelledStatement()->Ident()->Variable()->GetScope()->BindNode(loweringResult);

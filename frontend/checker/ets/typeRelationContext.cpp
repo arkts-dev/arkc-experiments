@@ -80,7 +80,7 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
 bool InstantiationContext::ValidateTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                                  const lexer::SourcePosition &pos)
 {
-    if (checker_->HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT)) {
+    if (checker_->Analyzer().HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT)) {
         if (typeArgs != nullptr) {
             checker_->LogError(diagnostic::INSTANCEOF_ERASED, {type->Name()}, pos);
         } else {

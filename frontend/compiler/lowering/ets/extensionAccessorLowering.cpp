@@ -66,7 +66,7 @@ static void SwitchType(ir::MemberExpression *expr)
 
 static void TryHandleExtensionAccessor(checker::Checker *checker, ir::MemberExpression *expr)
 {
-    checker::SavedCheckerContextStatus ccStatusHelper(&checker->Context(),
+    checker::SavedCheckerContextStatus ccStatusHelper(&checker->Analyzer().State(),
                                                       checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
     SwitchType(expr);
     auto oldParent = expr->Parent();

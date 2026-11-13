@@ -104,7 +104,7 @@ public:
     {
         return std::pair<SavedCheckerContext, SavedTypeRelationFlagsContext>(
             std::piecewise_construct,
-            std::forward_as_tuple(ctx_->GetChecker(), ctx_->GetChecker()->Context().Status(), classType),
+            std::forward_as_tuple(ctx_->GetChecker(), ctx_->GetChecker()->Analyzer().State().Status(), classType),
             std::forward_as_tuple(Relation(), TypeRelationFlag::OVERRIDING_CONTEXT));
     }
 
@@ -563,7 +563,7 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
     varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto const savedCtx = checker::SavedCheckerContext(checker,
-                                                       checker->Context().Status() | checker::CheckerStatus::IN_CLASS |
+                                                       checker->Analyzer().State().Status() | checker::CheckerStatus::IN_CLASS |
                                                            checker::CheckerStatus::IN_BRIDGE_TEST,
                                                        classDefinition->TsType()->AsObjectType());
     auto const scopeCtx = checker::ScopeContext(checker, scope);
@@ -582,7 +582,7 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
 
     bridgeMethod->SetTsType(bridgeMethodType);
 
-    bridgeMethod->Function()->Body()->Check(checker);
+    checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
 
     // Add bridge signature to original method's type
     originalMethodType->AddCallSignature(bridgeMethod->Function()->Signature());

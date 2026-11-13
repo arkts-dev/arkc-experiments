@@ -398,7 +398,7 @@ static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentE
                                       util::Helpers::GetContainingObjectType(assignment)};
     checker::ScopeContext sc {checker, scope};
 
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
     return loweringResult;
 }
 
@@ -522,7 +522,7 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
     ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
 
     checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, NearestScope(loweringResult));
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
     return loweringResult;
 }
 

@@ -64,9 +64,5 @@ checker::Checker *Context::GetChecker() const
     return checkers_[CurrentGeneration()];
 }
 
-checker::SemanticAnalyzer *Context::GetAnalyzer() const
-{
-    return analyzers_[CurrentGeneration()];
-}
 
 }  // namespace ark::es2panda::public_lib

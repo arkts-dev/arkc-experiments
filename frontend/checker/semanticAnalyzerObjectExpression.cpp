@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "SemanticAnalyzer.h"
+#include "semanticAnalyzer.h"
 #include "semanticAnalyzerHelpers.h"
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
@@ -73,7 +73,7 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
         ir::Expression *recordPropertyExpr = nullptr;
         if (recordProperty->IsProperty()) {
             recordProperty->AsProperty()->Key()->SetPreferredType(typeArguments[0]);
-            recordProperty->AsProperty()->Key()->Check(checker);
+            checker->Analyzer().CheckNode(recordProperty->AsProperty()->Key());
             recordPropertyExpr = recordProperty->AsProperty()->Value();
         } else if (recordProperty->IsSpreadElement()) {
             recordPropertyExpr = recordProperty->AsSpreadElement()->Argument();
@@ -85,7 +85,7 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
         }
 
         recordPropertyExpr->SetPreferredType(valueType);
-        recordPropertyExpr->Check(checker);
+        checker->Analyzer().CheckNode(recordPropertyExpr);
     }
 }
 
@@ -516,7 +516,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
     return matchingObjectTypes.front();
 }
 
-checker::Type *SemanticAnalyzer::Check(ir::ObjectExpression *expr) const
+checker::Type *SemanticAnalyzer::Check(ir::ObjectExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -751,7 +751,7 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
         return false;
     }
 
-    Type *const valueType = value->Check(checker);
+    Type *const valueType = checker->Analyzer().CheckNode(value);
     bool assignable;
     if (!propType->IsMethodType()) {
         assignable = checker::AssignmentContext(checker->Relation(), value, valueType, propType, value->Start(),

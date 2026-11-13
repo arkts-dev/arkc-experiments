@@ -53,7 +53,7 @@ protected:
                 expectedType = checker->MaybeBoxType(expectedType);
             }
             arg->SetPreferredType(expectedType);
-            hasError |= arg->Check(checker)->IsTypeError();
+            hasError |= checker->Analyzer().CheckNode(arg)->IsTypeError();
         }
         return !hasError;
     }

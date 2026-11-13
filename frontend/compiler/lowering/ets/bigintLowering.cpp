@@ -69,7 +69,7 @@ static ir::Expression *CreateBigInt(public_lib::Context *ctx, ir::BigIntLiteral 
     loweringResult->SetParent(literal->Parent());
     ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
     return loweringResult;
 }
 
@@ -84,7 +84,7 @@ static ir::Expression *CovertBigIntToNumber(public_lib::Context *ctx, ir::Expres
     loweringResult->SetParent(expr->Parent());
     ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
     return loweringResult;
 }
 
@@ -100,7 +100,7 @@ static ir::Expression *CreateBigIntFromNumericExpression(public_lib::Context *ct
     loweringResult->SetParent(expr->Parent());
     ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
     return loweringResult;
 }
 
@@ -186,7 +186,7 @@ bool BigIntLowering::PerformForProgram(parser::Program *const program)
                 if (doCheck) {
                     // Clear the type to force recalculation of the correct result type
                     expr->SetTsType(nullptr);
-                    expr->Check(ctx->GetChecker());
+                    ctx->GetChecker()->Analyzer().CheckNode(expr);
                 }
             }
 

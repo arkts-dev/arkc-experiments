@@ -135,7 +135,7 @@ checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::Checker *ch
 
 checker::Type *ForOfStatement::CheckIteratorMethod(checker::Checker *const checker)
 {
-    if (checker::Type *exprType = right_->Check(checker); exprType != nullptr) {
+    if (checker::Type *exprType = checker->Analyzer().CheckNode(right_); exprType != nullptr) {
         if (exprType->IsObjectType()) {
             return CheckIteratorMethodForObject(checker, exprType->AsObjectType());
         }

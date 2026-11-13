@@ -43,9 +43,9 @@ namespace ark::es2panda::checker {
 
 void Checker::ReputCheckerDataProgram(Checker *eChecker)
 {
-    if (!HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
+    if (!Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
         SetGlobalTypesHolder(eChecker->GetGlobalTypesHolder());
-        AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
+        Analyzer().AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
     }
 
     if (auto it = readdedChecker_.find(eChecker); it != readdedChecker_.end()) {
@@ -279,7 +279,7 @@ static void IntializeFunctionInterfaces(GlobalTypesHolder *typeHolder)
 
 void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
 {
-    if (HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
+    if (Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
         return;
     }
 
@@ -315,7 +315,7 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
         }
     }
 
-    AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
+    Analyzer().AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
 }
 
 void Checker::InitializeBuiltin(varbinder::Variable *var, const util::StringView &name)
@@ -366,8 +366,8 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         varbinder::RecordTableContext recordTableCtx(Binder(), extProg);
         Binder()->SetProgram(extProg);
         Binder()->ResetTopScope(extProg->GlobalScope());
-        checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
-        AddStatus(checker::CheckerStatus::IN_EXTERNAL);
+        checker::SavedCheckerContext savedContext(this, Analyzer().State().Status(), Analyzer().State().ContainingClass());
+        Analyzer().AddStatus(checker::CheckerStatus::IN_EXTERNAL);
 
         CheckProgram(extProg, Binder()->IsGenStdLib() || extProg->IsBuiltSimultaneously() ||
                                   extProg->template Is<util::ModuleKind::METADATA_DECL>());
@@ -379,13 +379,13 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
     if (runAnalysis) {
-        Program()->Ast()->Check(this);
+        Analyzer().CheckNode(Program()->Ast());
         if (!IsAnyError()) {
             AliveAnalyzer aliveAnalyzer(Program()->Ast(), this);
             AssignAnalyzer(this).Analyze(Program()->Ast());
         }
     } else if (!Binder()->GetContext()->lazyCheck) {
-        Program()->Ast()->Check(this);
+        Analyzer().CheckNode(Program()->Ast());
     }
 
     ES2PANDA_ASSERT(Binder()->CheckRecordTablesConsistency(program));
@@ -404,7 +404,7 @@ void Checker::CheckWarnings(parser::Program *program, const util::Options &optio
 Type *Checker::CheckTypeCached(ir::Expression *expr)
 {
     if (expr->TsType() == nullptr) {
-        expr->SetTsType(expr->Check(this));
+        expr->SetTsType(Analyzer().CheckNode(expr));
     }
 
     return expr->TsType();
@@ -804,7 +804,7 @@ std::string Checker::FunctionalInterfaceInvokeName(size_t arity, bool hasRest)
 
 bool Checker::IsInGeneratedSetterForReadonlyProperty()
 {
-    auto *sig = Context().ContainingSignature();
+    auto *sig = Analyzer().State().ContainingSignature();
     if (sig == nullptr || !sig->HasFunction()) {
         return false;
     }

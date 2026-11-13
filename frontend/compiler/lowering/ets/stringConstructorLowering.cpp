@@ -108,7 +108,7 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
         literal->SetParent(newClassInstExpr->Parent());
 
         // Run checker
-        literal->Check(checker);
+        checker->Analyzer().CheckNode(literal);
         return literal;
     }
 
@@ -143,7 +143,7 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
     checker->Binder()->ResolveReferencesForScope(blockExpr, NearestScope(blockExpr));
 
     // Run checker
-    blockExpr->Check(checker);
+    checker->Analyzer().CheckNode(blockExpr);
     return blockExpr;
 }
 
@@ -164,7 +164,7 @@ static ir::Expression *ReplaceConstructorFixedArray(public_lib::Context *const c
     auto exprCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
     ScopesInitPhase::RunExternalNode(newExpr, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(newExpr, NearestScope(newExpr));
-    newExpr->Check(checker);
+    checker->Analyzer().CheckNode(newExpr);
     return newExpr;
 }
 

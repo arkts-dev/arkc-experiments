@@ -259,7 +259,7 @@ checker::Type *TypeReferencePart::GetType(checker::Checker *checker)
         for (auto *param : TypeParams()->Params()) {
             checker->CheckAnnotations(param);
             if (param->IsTypeReference()) {
-                param->Check(checker);
+                checker->Analyzer().CheckNode(param);
             }
         }
     }

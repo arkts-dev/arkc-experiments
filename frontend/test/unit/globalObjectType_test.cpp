@@ -16,7 +16,8 @@
 #include <array>
 #include <thread>
 
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
+#include "ir/expressions/literals/booleanLiteral.h"
 #include "checker/checker.h"
 #include "checker/ets/warningAnalyzer.h"
 #include "checker/declarationTypeContext.h"
@@ -202,15 +203,15 @@ TEST_F(GlobalObjectTypeTest, SharedTypeViewHasIndependentCheckingRoots)
     EXPECT_NE(first.Relation(), second.Relation());
     first.Relation()->Result(checker::RelationResult::TRUE);
     EXPECT_FALSE(second.Relation()->IsTrue());
-    first.AddStatus(checker::CheckerStatus::IN_CLASS);
-    EXPECT_FALSE(second.HasStatus(checker::CheckerStatus::IN_CLASS));
+    first.Analyzer().AddStatus(checker::CheckerStatus::IN_CLASS);
+    EXPECT_FALSE(second.Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
     {
         checker::SavedCheckerContext nested(&first, checker::CheckerStatus::IN_INTERFACE);
-        EXPECT_TRUE(first.HasStatus(checker::CheckerStatus::IN_INTERFACE));
-        EXPECT_FALSE(second.HasStatus(checker::CheckerStatus::IN_INTERFACE));
+        EXPECT_TRUE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
+        EXPECT_FALSE(second.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
     }
-    EXPECT_TRUE(first.HasStatus(checker::CheckerStatus::IN_CLASS));
-    EXPECT_FALSE(first.HasStatus(checker::CheckerStatus::IN_INTERFACE));
+    EXPECT_TRUE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
+    EXPECT_FALSE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
     first.TypeStack().emplace(&first, first.GlobalIntType());
     EXPECT_TRUE(second.TypeStack().empty());
     first.ConstraintCheckScopesCount() = 1;
@@ -454,6 +455,21 @@ TEST_F(GlobalObjectTypeTest, ExtensionAccessorMapKeepsSecondReceiver)
     EXPECT_EQ(holder->FindExtensionGetterInMap(name, secondReceiver), nullptr);
 }
 
+TEST_F(GlobalObjectTypeTest, AnalyzerSurvivesDriverStackAndKeepsRootState)
+{
+    InitializeChecker("_.ets", "");
+    auto *checker = Checker();
+    auto &analyzer = checker->Analyzer();
+    analyzer.AddStatus(checker::CheckerStatus::IN_CLASS);
+    auto *literal = Allocator()->New<ir::BooleanLiteral>(true);
+    auto type = analyzer.CheckNode(literal);
+    ASSERT_NE(*type, nullptr);
+    EXPECT_TRUE(checker->Relation()->IsAssignableTo(*type, checker->GlobalBooleanBuiltinType()));
+    EXPECT_EQ(literal->TsType(), *type);
+    EXPECT_TRUE(analyzer.HasStatus(checker::CheckerStatus::IN_CLASS));
+    analyzer.RemoveStatus(checker::CheckerStatus::IN_CLASS);
+}
+
 TEST_F(GlobalObjectTypeTest, IncompleteAliasExpansionDoesNotPoisonAssignmentCache)
 {
     InitializeChecker("_.ets", "");
@@ -468,7 +484,7 @@ TEST_F(GlobalObjectTypeTest, IncompleteAliasExpansionDoesNotPoisonAssignmentCach
         EXPECT_FALSE(checker->Relation()->IsAssignableTo(source, alias));
         auto key = checker::RelationHolder::RelationKey {
             checker::RelationHolder::MakeTypePair(source->Id(), alias->Id()), checker::TypeRelationFlag::NONE,
-            static_cast<uint32_t>(checker->Context().Status())};
+            static_cast<uint32_t>(checker->Analyzer().State().Status())};
         EXPECT_EQ(checker->AssignableResults().Find(key), nullptr);
     }
     EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));

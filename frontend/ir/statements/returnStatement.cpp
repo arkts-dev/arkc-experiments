@@ -60,7 +60,7 @@ void ReturnStatement::SetReturnType(checker::Checker *checker, checker::Type *ty
     if (argument_ == nullptr) {
         return;
     }
-    checker::Type *argumentType = argument_->Check(checker);
+    checker::Type *argumentType = checker->Analyzer().CheckNode(argument_);
     if (type->IsReferenceType() && !argumentType->IsReferenceType()) {
         auto *const relation = checker->Relation();
         relation->SetNode(argument_);

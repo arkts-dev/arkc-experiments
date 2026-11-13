@@ -18,7 +18,7 @@
 #include <algorithm>
 #include <array>
 
-#include "checker/SemanticAnalyzer.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/checker.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/astCompiler.h"

@@ -35,7 +35,6 @@ class CodeGen;
 namespace ark::es2panda::checker {
 class Checker;
 class Type;
-class VerifiedType;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::varbinder {
@@ -660,7 +659,6 @@ public:
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
     void Compile(compiler::CodeGen *etsg) const;
-    checker::VerifiedType Check(checker::Checker *checker);
 
     void SetTransformedNode(AstNode *transformedNode);
 

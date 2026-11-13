@@ -35,7 +35,7 @@
 namespace ark::es2panda::checker {
 void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, ir::Expression const *expr)
 {
-    if ((Context().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
+    if ((Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
         return;
     }
 
@@ -48,8 +48,8 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
         ES2PANDA_ASSERT(var->Declaration()->Node()->Parent()->IsClassDefinition());
         auto *propDeclaringObjType =
             var->Declaration()->Node()->Parent()->AsClassDefinition()->TsType()->AsObjectType();
-        if ((Relation()->IsIdenticalTo(Context().ContainingClass(), propDeclaringObjType) ||
-             Relation()->IsIdenticalTo(Context().ContainingClass()->GetOriginalBaseType(),
+        if ((Relation()->IsIdenticalTo(Analyzer().State().ContainingClass(), propDeclaringObjType) ||
+             Relation()->IsIdenticalTo(Analyzer().State().ContainingClass()->GetOriginalBaseType(),
                                        propDeclaringObjType->GetOriginalBaseType())) &&
             (propDeclaringObjType->IsPropertyInherited(this, var) || obj->IsPropertyInherited(this, var))) {
             return;
@@ -58,7 +58,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
         SavedTypeRelationFlagsContext savedCtx(Relation(), Relation()->GetTypeRelationFlags() |
                                                                checker::TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
         if (var->HasFlag(varbinder::VariableFlags::PROTECTED) &&
-            Relation()->IsSupertypeOf(propDeclaringObjType, Context().ContainingClass()) &&
+            Relation()->IsSupertypeOf(propDeclaringObjType, Analyzer().State().ContainingClass()) &&
             obj->IsPropertyInherited(this, var)) {
             return;
         }
@@ -237,7 +237,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
         LogError(diagnostic::ANNOT_WITHOUT_AT, {}, ident->Start());
     }
 
-    auto *smartType = Context().GetSmartCast(resolved);
+    auto *smartType = Analyzer().State().GetSmartCast(resolved);
 
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
     bool isValidResolved =
@@ -288,7 +288,7 @@ void Checker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Ex
         variable->Declaration()->IsReadonlyDecl() || variable->HasFlag(varbinder::VariableFlags::READONLY);
     if (isConstVariable || isReadonlyVariable) {
         std::string_view fieldType = isConstVariable ? "constant" : "readonly";
-        const bool inCtorOrStaticBlock = HasStatus(CheckerStatus::IN_CONSTRUCTOR | CheckerStatus::IN_STATIC_BLOCK);
+        const bool inCtorOrStaticBlock = Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR | CheckerStatus::IN_STATIC_BLOCK);
         // Definite-assignment / interface-accessor backing fields may be written again in ctor or static block.
         const bool fieldAllowsExtraWriteInCtorOrStatic =
             variable->HasFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED) ||
@@ -300,12 +300,12 @@ void Checker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Ex
                                     variable->Declaration()->Node()->Start());
             return;
         }
-        if (HasStatus(CheckerStatus::IN_CONSTRUCTOR)) {
+        if (Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR)) {
             if (variable->HasFlag(varbinder::VariableFlags::STATIC) && isReadonlyVariable) {
                 std::ignore =
                     TypeError(variable, diagnostic::FIELD_ASSIGN_TO_READONLY, {variable->Name()}, expr->Start());
             }
-        } else if (!HasStatus(CheckerStatus::IN_STATIC_BLOCK)) {
+        } else if (!Analyzer().HasStatus(CheckerStatus::IN_STATIC_BLOCK)) {
             const auto &diagKind =
                 isConstVariable ? diagnostic::FIELD_ASSIGN_TO_CONST : diagnostic::FIELD_ASSIGN_TO_READONLY;
             std::ignore = TypeError(variable, diagKind, {variable->Name()}, expr->Start());
@@ -375,7 +375,7 @@ void Checker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *
         });
 
     if (checkTypealias) {
-        clonedNode->Check(this);
+        Analyzer().CheckNode(clonedNode);
     }
 }
 
@@ -385,7 +385,7 @@ bool Checker::IsArrayExprSizeValidForTuple(const ir::ArrayExpression *const arra
 
     for (ir::Expression *const element : arrayExpr->Elements()) {
         if (element->IsSpreadElement()) {
-            const Type *const argType = element->AsSpreadElement()->Argument()->Check(this);
+            const Type *const argType = Analyzer().CheckNode(element->AsSpreadElement()->Argument());
             if (argType->IsTupleType()) {
                 size += argType->AsTupleType()->GetTupleSize();
                 continue;

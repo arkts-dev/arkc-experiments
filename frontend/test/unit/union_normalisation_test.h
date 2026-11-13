@@ -56,7 +56,7 @@ public:
 
     void InitializeChecker(std::string_view fileName, std::string_view src)
     {
-        InitializeChecker<parser::Parser, varbinder::Binder, checker::Checker, checker::SemanticAnalyzer,
+        InitializeChecker<parser::Parser, varbinder::Binder, checker::Checker,
                           compiler::AstCompiler, compiler::CodeGen, compiler::RegSpiller, compiler::FunctionEmitter,
                           compiler::Emitter>(Span(test::utils::PandaExecutablePathGetter::Get()), fileName, src,
                                              &checker_);
@@ -75,7 +75,7 @@ public:
         };
     }
 
-    template <typename Parser, typename Binder, typename Checker, typename Analyzer, typename AstCompiler,
+    template <typename Parser, typename Binder, typename Checker, typename AstCompiler,
               typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
     void InitializeChecker(Span<const char *const> args, std::string_view fileName, std::string_view src,
                            checker::Checker *checker)
@@ -107,9 +107,6 @@ public:
         phaseManager_ = std::make_unique<compiler::PhaseManager>(publicContext_.get(), allocator_.get());
         publicContext_->phaseManager = phaseManager_.get();
         publicContext_->PushChecker(checker);
-        auto analyzer = Analyzer(checker);
-        checker->SetAnalyzer(&analyzer);
-        publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
 
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;

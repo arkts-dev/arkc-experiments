@@ -96,19 +96,6 @@ struct Context final {
     // must not be used afterward; their input-view storage is released here.
     void ClearCheckers();
 
-    checker::SemanticAnalyzer *GetAnalyzer() const;
-
-    void PushAnalyzer(checker::SemanticAnalyzer *analyzer)
-    {
-        return analyzers_.push_back(analyzer);
-    }
-
-    // NOTE(zhelyapov): It's calling side responsibility to release resources
-    void ClearAnalyzers()
-    {
-        analyzers_.clear();
-    }
-
     // Retain imported buffers independently of the driver/configuration lifetime.
     std::shared_ptr<parser::ImportCaches> importCaches = std::make_shared<parser::ImportCaches>();
     ConfigImpl *config = nullptr;
@@ -153,7 +140,6 @@ private:
     // Destroy execution roots before the type views they borrow.
     std::vector<std::unique_ptr<checker::Checker>> ownedCheckers_;
     std::vector<checker::Checker *> checkers_;
-    std::vector<checker::SemanticAnalyzer *> analyzers_;
 };
 
 }  // namespace ark::es2panda::public_lib

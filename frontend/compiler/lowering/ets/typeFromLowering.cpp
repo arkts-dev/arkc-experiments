@@ -170,7 +170,7 @@ static ir::Expression *ReplaceTypeFrom(public_lib::Context *ctx, ir::CallExpress
 
     ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
     checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
     return loweringResult;
 }
 

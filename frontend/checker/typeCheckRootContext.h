@@ -23,6 +23,7 @@
 #include <unordered_set>
 #include <vector>
 #include "checker/checkerContext.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/typeExpansionContext.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
@@ -59,7 +60,7 @@ private:
     void ResetExecution(Checker *checker, ArenaAllocator *allocator);
     enum UtilityType : std::uint_fast8_t { PARTIAL = 0U, READONLY, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
 
-    CheckerContext context_;
+    SemanticAnalyzer analyzer_;
     TypeRelation *relation_ {};
     TypeExpansionContext expansion_;
     parser::Program *program_ {};

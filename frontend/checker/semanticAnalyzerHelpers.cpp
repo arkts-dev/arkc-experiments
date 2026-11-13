@@ -248,7 +248,7 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
         if (!thisType->IsArrayType() && !thisType->IsTypeParameter() &&
             thisType->Variable()->Declaration()->Node()->IsClassDefinition() &&
             !thisType->Variable()->Declaration()->Node()->AsClassDefinition()->IsClassDefinitionChecked()) {
-            thisType->Variable()->Declaration()->Node()->Check(checker);
+            checker->Analyzer().CheckNode(thisType->Variable()->Declaration()->Node());
         }
         // NOTE(gogabr): should be done in a lowering
         ReplaceThisInExtensionMethod(checker, extensionFunc);
@@ -309,24 +309,24 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     }
 
     checker::ScopeContext scopeCtx(checker, scriptFunc->Scope());
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass());
-    checker->Context().SetContainingSignature(checker->GetSignatureFromMethodDefinition(node));
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
+                                              checker->Analyzer().State().ContainingClass());
+    checker->Analyzer().State().SetContainingSignature(checker->GetSignatureFromMethodDefinition(node));
 
     if (node->IsStatic() && !node->IsConstructor() &&
-        !checker->Context().ContainingClass()->HasObjectFlag(checker::ObjectFlags::GLOBAL)) {
-        checker->AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
+        !checker->Analyzer().State().ContainingClass()->HasObjectFlag(checker::ObjectFlags::GLOBAL)) {
+        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
     if (node->IsConstructor()) {
-        checker->AddStatus(checker::CheckerStatus::IN_CONSTRUCTOR);
+        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_CONSTRUCTOR);
     }
 
     if (node->IsExtensionMethod() && scriptFunc->Signature() != nullptr) {
         CheckExtensionMethod(checker, scriptFunc, node);
     }
 
-    scriptFunc->Body()->Check(checker);
+    checker->Analyzer().CheckNode(scriptFunc->Body());
     scriptFunc->SetWasChecked();
 
     if (scriptFunc->ReturnTypeAnnotation() == nullptr) {
@@ -346,7 +346,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         }
     }
 
-    checker->Context().SetContainingSignature(nullptr);
+    checker->Analyzer().State().SetContainingSignature(nullptr);
 }
 
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc)
@@ -432,7 +432,7 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
     auto scopeCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), expr->EnclosingScope(expr));
     checker->HandleUpdatedCallExpressionNode(expr);
     // Set TsType for new Callee(original member expression's Object)
-    expr->Callee()->Check(checker);
+    checker->Analyzer().CheckNode(expr->Callee());
 }
 
 checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
@@ -556,7 +556,7 @@ checker::Signature *ResolveCallForExtensionFuncHelperType(checker::ExtensionFunc
     // 2.`a.foo` is extension function of `A`(function with receiver `A`)
     // 3.`a.foo` is public method call of class A;
     Signature *signature = nullptr;
-    if (checker->IsTypeIdenticalTo(checker->Context().ContainingClass(), calleeObj->TsType()) || isCalleeObjGlobal) {
+    if (checker->IsTypeIdenticalTo(checker->Analyzer().State().ContainingClass(), calleeObj->TsType()) || isCalleeObjGlobal) {
         // When called `a.foo` in `a.anotherFunc`, we should find signature through private or protected method firstly.
         signature = ResolveCallForClassMethod(type, checker, expr);
         if (signature != nullptr) {
@@ -791,7 +791,7 @@ checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingF
 
     //  First (or single) return statement in the function:
     const auto baseFuncReturnType =
-        stArgument ? checker->GetNormalizedType(checker->GetNonConstantType(stArgument->Check(checker)))
+        stArgument ? checker->GetNormalizedType(checker->GetNonConstantType(checker->Analyzer().CheckNode(stArgument)))
                    : checker->GlobalUndefinedType();
     /**
      * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules, and
@@ -868,7 +868,7 @@ checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *con
             checker->SetArrayPreferredTypeForNestedMemberExpressions(stArgument->AsMemberExpression(), funcReturnType);
         }
 
-        argumentType = checker->GetNonConstantType(stArgument->Check(checker));
+        argumentType = checker->GetNonConstantType(checker->Analyzer().CheckNode(stArgument));
     }
 
     CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);

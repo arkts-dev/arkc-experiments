@@ -310,7 +310,7 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
     AllowRequiredTypeInstantiation(loweringResult);
 
     checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
-    loweringResult->Check(checker);
+    checker->Analyzer().CheckNode(loweringResult);
 
     return loweringResult;
 }

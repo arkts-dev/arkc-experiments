@@ -1,5 +1,4 @@
 #include "checker/checker.h"
-#include "checker/SemanticAnalyzer.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/astCompiler.h"
 /**
@@ -252,10 +251,6 @@ void AstNode::CleanCheckInformation()
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::ir {
-checker::VerifiedType AstNode::Check(checker::Checker *checker)
-{
-    return {this, checker->GetAnalyzer()->Check(this)};
-}
 void AstNode::Compile(compiler::CodeGen *codegen) const
 {
     codegen->GetAstCompiler()->Compile(this);

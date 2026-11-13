@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
@@ -49,7 +50,7 @@ void NonNullishTypeNode::Dump(ir::SrcDumper *dumper) const
 
 checker::Type *NonNullishTypeNode::GetType([[maybe_unused]] checker::Checker *checker)
 {
-    return TsType() != nullptr ? TsType() : Check(checker);
+    return TsType() != nullptr ? TsType() : checker->Analyzer().CheckNode(this);
 }
 
 NonNullishTypeNode *NonNullishTypeNode::Clone(ArenaAllocator *allocator, AstNode *parent)

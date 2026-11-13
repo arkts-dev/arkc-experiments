@@ -66,14 +66,14 @@ static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction 
         ownerType->GetDeclNode()->AsClassDefinition()->IsAbstract()) {
         newStatus = checker::CheckerStatus::IN_ABSTRACT;
     }
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+    if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
         newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
     }
 
     auto *scope = NearestScope(stmt);
     auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, ownerType->AsObjectType(), func->Signature());
     auto scopeCtx = checker::ScopeContext(checker, scope);
-    stmt->Check(checker);
+    checker->Analyzer().CheckNode(stmt);
 }
 
 static void InsertImplicitSuperCall(public_lib::Context *ctx, ir::ScriptFunction *func,

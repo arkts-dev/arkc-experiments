@@ -90,7 +90,7 @@ RelationHolder::RelationKey TypeRelation::CacheKey(Type const *source, Type cons
     ES2PANDA_ASSERT(source != nullptr);
     ES2PANDA_ASSERT(target != nullptr);
     return {RelationHolder::MakeTypePair(source->Id(), target->Id()), flags,
-            helpers::ToUnderlying(checker_->Context().Status())};
+            helpers::ToUnderlying(checker_->Analyzer().State().Status())};
 }
 
 RelationResult TypeRelation::CacheLookup(RelationHolder::RelationKey const &key, RelationHolder const &holder)

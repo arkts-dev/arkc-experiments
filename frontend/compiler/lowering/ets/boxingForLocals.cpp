@@ -191,7 +191,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
     auto scopeContext = checker::ScopeContext(checker, scope);
 
-    newDeclaration->Check(checker);
+    checker->Analyzer().CheckNode(newDeclaration);
 
     varsMap->emplace(oldVar, newVar);
 }
@@ -291,7 +291,7 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
     auto scopeContext = checker::ScopeContext(checker, scope);
 
-    newDeclarator->Check(checker);
+    checker->Analyzer().CheckNode(newDeclarator);
     varsMap->emplace(oldVar, newVar);
 
     return newDeclarator;
@@ -344,7 +344,7 @@ static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id
 
     // NOTE(gogabr) -- The `get` property remains without variable; this is OK for the current checker, but may need
     // adjustment later.
-    res->Check(checker);
+    checker->Analyzer().CheckNode(res);
 
     ES2PANDA_ASSERT(res->TsType() == id->TsType());
 
@@ -392,7 +392,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     varBinder->ResolveReferencesForScopeWithContext(res, scope);
-    res->Check(checker);
+    checker->Analyzer().CheckNode(res);
 
     ES2PANDA_ASSERT(resultType->IsNeverType() || res->TsType() == ass->TsType());
 
