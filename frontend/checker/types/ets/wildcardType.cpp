@@ -23,9 +23,9 @@ void WildcardType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise
     ss << "*";
 }
 
-void WildcardType::Identical(TypeRelation *relation, [[maybe_unused]] Type *other)
+bool WildcardType::Identical([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other)
 {
-    relation->Result(false);
+    return false;
 }
 
 bool WildcardType::AssignmentSource(TypeRelation *relation, Type *target)

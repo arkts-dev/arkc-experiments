@@ -27,18 +27,14 @@ void TypeParameter::ToString(std::stringstream &ss, bool precise) const
     ss << declNode_->Name()->Name();
 }
 
-void TypeParameter::Identical(TypeRelation *relation, Type *other)
+bool TypeParameter::Identical(TypeRelation *relation, Type *other)
 {
     PreventRelationCaching(relation);
     if (UnderInference() && !(other->IsTypeParameter() && other->AsTypeParameter()->UnderInference())) {
-        // We are optimistically assuming the needed relation
-        relation->Result(true);
-        return;
+        // Preserve the existing optimistic inference compatibility rule.
+        return true;
     }
-    relation->Result(false);
-    if (other->IsTypeParameter() && other->AsTypeParameter()->GetOriginal() == GetOriginal()) {
-        relation->Result(true);
-    }
+    return other->IsTypeParameter() && other->AsTypeParameter()->GetOriginal() == GetOriginal();
 }
 
 bool TypeParameter::AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target)

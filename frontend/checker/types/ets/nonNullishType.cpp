@@ -34,11 +34,10 @@ Type *NonNullishType::GetConstraintOrUnderlying() const
     return underlying_;
 }
 
-void NonNullishType::Identical(TypeRelation *relation, Type *other)
+bool NonNullishType::Identical(TypeRelation *relation, Type *other)
 {
-    if (other->IsNonNullishType()) {
-        relation->IsIdenticalTo(GetUnderlying(), other->AsNonNullishType()->GetUnderlying());
-    }
+    return other->IsNonNullishType() &&
+           relation->IsIdenticalTo(GetUnderlying(), other->AsNonNullishType()->GetUnderlying());
 }
 
 bool NonNullishType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)

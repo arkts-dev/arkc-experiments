@@ -25,11 +25,10 @@ void ReturnTypeUtilityType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-void ReturnTypeUtilityType::Identical(TypeRelation *relation, Type *other)
+bool ReturnTypeUtilityType::Identical(TypeRelation *relation, Type *other)
 {
-    if (other->IsReturnTypeUtilityType()) {
-        relation->IsIdenticalTo(GetUnderlying(), other->AsReturnTypeUtilityType()->GetUnderlying());
-    }
+    return other->IsReturnTypeUtilityType() &&
+           relation->IsIdenticalTo(GetUnderlying(), other->AsReturnTypeUtilityType()->GetUnderlying());
 }
 
 bool ReturnTypeUtilityType::AssignmentSource(TypeRelation *relation, Type *target)

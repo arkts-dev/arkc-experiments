@@ -266,18 +266,17 @@ static FunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
     return nullptr;
 }
 
-void FunctionType::Identical(TypeRelation *relation, Type *other)
+bool FunctionType::Identical(TypeRelation *relation, Type *other)
 {
     AssertNoMethodsInFunctionRelation(this, other);
 
     FunctionType *const otherFnType = CoerceToArrowType(relation, other);
     if (otherFnType == nullptr) {
-        relation->Result(false);
-        return;
+        return false;
     }
 
-    relation->Result(SignatureIsSupertypeOf(relation, this->ArrowSignature(), otherFnType->ArrowSignature()) &&
-                     SignatureIsSupertypeOf(relation, otherFnType->ArrowSignature(), this->ArrowSignature()));
+    return SignatureIsSupertypeOf(relation, this->ArrowSignature(), otherFnType->ArrowSignature()) &&
+           SignatureIsSupertypeOf(relation, otherFnType->ArrowSignature(), this->ArrowSignature());
 }
 
 bool FunctionType::AssignmentSource(TypeRelation *relation, Type *target)

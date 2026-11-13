@@ -49,7 +49,7 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
 
     uint32_t Rank() const override;
-    void Identical(TypeRelation *relation, Type *other) override;
+    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     void Cast(TypeRelation *relation, Type *target) override;
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;

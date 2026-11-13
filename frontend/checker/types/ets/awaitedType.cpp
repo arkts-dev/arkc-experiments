@@ -25,11 +25,9 @@ void AwaitedType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-void AwaitedType::Identical(TypeRelation *relation, Type *other)
+bool AwaitedType::Identical(TypeRelation *relation, Type *other)
 {
-    if (other->IsAwaitedType()) {
-        relation->IsIdenticalTo(GetUnderlying(), other->AsAwaitedType()->GetUnderlying());
-    }
+    return other->IsAwaitedType() && relation->IsIdenticalTo(GetUnderlying(), other->AsAwaitedType()->GetUnderlying());
 }
 
 bool AwaitedType::AssignmentSource(TypeRelation *relation, Type *target)

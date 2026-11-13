@@ -286,7 +286,8 @@ public:
 
     [[nodiscard]] bool TypeExpressionContains(TypePredicate const &pred) const;
 
-    virtual void Identical(TypeRelation *relation, Type *other);
+    // Return the identity judgment explicitly. Recursive checks may still use relation execution state.
+    [[nodiscard]] virtual bool Identical(TypeRelation *relation, Type *other);
     virtual void AssignmentTarget(TypeRelation *relation, Type *source) = 0;
     virtual bool AssignmentSource(TypeRelation *relation, Type *target);
     virtual void Compare(TypeRelation *relation, Type *other);

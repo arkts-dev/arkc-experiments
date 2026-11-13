@@ -791,11 +791,10 @@ void ObjectType::SubstitutePartialTypes(TypeRelation *relation, Type *other)
     relation->Result(false);  // this function spoils the relation
 }
 
-void ObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
+bool ObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
 {
-    relation->Result(false);
     if (!other->IsObjectType() || !CheckIdenticalFlags(other->AsObjectType())) {
-        return;
+        return false;
     }
 
     if (IsPartial()) {
@@ -805,51 +804,48 @@ void ObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
     // NOTE: (DZ) only both Partial types can be compatible.
     if (static_cast<bool>(static_cast<std::byte>(IsPartial()) ^
                           static_cast<std::byte>(other->AsObjectType()->IsPartial()))) {
-        return;
+        return false;
     }
 
     auto *thisBase = GetOriginalBaseType();
     auto *otherBase = other->AsObjectType()->GetOriginalBaseType();
     if (thisBase->Variable()->Declaration()->Node() != otherBase->Variable()->Declaration()->Node()) {
-        return;
+        return false;
     }
 
     if ((relation->IgnoreTypeParameters() && !HasObjectFlag(ObjectFlags::FUNCTIONAL)) || (this == other)) {
-        relation->Result(true);
-        return;
+        return true;
     }
 
     auto const sourceTypeArguments = other->AsObjectType()->TypeArguments();
     if (typeArguments_.empty() != sourceTypeArguments.empty()) {
-        return;
+        return false;
     }
 
-    relation->Result(true);
+    return true;
 }
 
-void ObjectType::Identical(TypeRelation *relation, Type *other)
+bool ObjectType::Identical(TypeRelation *relation, Type *other)
 {
-    IdenticalUptoTypeArguments(relation, other);
+    auto const sameBase = IdenticalUptoTypeArguments(relation, other);
 
-    if (!relation->IsTrue() || !HasTypeFlag(TypeFlag::GENERIC) || !other->IsObjectType()) {
-        return;
+    if (!sameBase || !HasTypeFlag(TypeFlag::GENERIC) || !other->IsObjectType()) {
+        return sameBase;
     }
 
     if (HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
-        relation->Result(false);
-        return;
+        return false;
     }
 
     if (relation->IgnoreTypeParameters()) {
-        return;
+        return true;
     }
 
     auto const otherTypeArguments = other->AsObjectType()->TypeArguments();
 
     auto const argsNumber = typeArguments_.size();
     if (argsNumber != otherTypeArguments.size()) {
-        relation->Result(false);
-        return;
+        return false;
     }
 
     for (size_t idx = 0U; idx < argsNumber; ++idx) {
@@ -858,11 +854,11 @@ void ObjectType::Identical(TypeRelation *relation, Type *other)
             continue;
         }
         if (!relation->IsIdenticalTo(typeArguments_[idx], otherTypeArguments[idx])) {
-            return;
+            return false;
         }
     }
 
-    relation->Result(true);
+    return true;
 }
 
 bool ObjectType::CheckIdenticalFlags(ObjectType *other) const
@@ -1061,7 +1057,7 @@ void ObjectType::Cast(TypeRelation *const relation, Type *const target)
             SavedTypeRelationFlagsContext const savedFlags(relation, TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
             //   Don't use relation->IsIdenticalTo(this, target) because possible caching doesn't
             //   take into account 'TypeRelationFlag::IGNORE_TYPE_PARAMETERS' flag usage.
-            Identical(relation, objectType);
+            relation->Result(Identical(relation, objectType));
         }
 
         if (!relation->IsTrue()) {
@@ -1126,7 +1122,7 @@ void ObjectType::IsSupertypeOf(TypeRelation *relation, Type *source)
         return;
     }
     if (sourceObj->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE)) {
-        IdenticalUptoTypeArguments(relation, sourceObj);
+        relation->Result(IdenticalUptoTypeArguments(relation, sourceObj));
         if (relation->IsTrue() && HasTypeFlag(TypeFlag::GENERIC) && !relation->IgnoreTypeParameters()) {
             IsGenericSupertypeOf(relation, sourceObj);
         }
@@ -1634,7 +1630,7 @@ ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const
 
 bool ObjectType::IsSameBasedGeneric(TypeRelation *relation, Type const *other) const
 {
-    const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(relation, const_cast<Type *>(other));
+    relation->Result(const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(relation, const_cast<Type *>(other)));
     return relation->IsTrue();
 }
 

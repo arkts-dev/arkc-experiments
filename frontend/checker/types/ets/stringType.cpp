@@ -27,14 +27,10 @@ bool AreStringTypesAssignable(Type *source, Type *target)
     return true;
 }
 
-void StringType::Identical(TypeRelation *relation, Type *other)
+bool StringType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (!other->IsStringType() || (IsConstantType() != other->IsConstantType())) {
-        return;
-    }
-    if (!IsConstantType() || (IsConstantType() && value_ == other->AsStringType()->value_)) {
-        relation->Result(true);
-    }
+    return other->IsStringType() && IsConstantType() == other->IsConstantType() &&
+           (!IsConstantType() || value_ == other->AsStringType()->value_);
 }
 
 bool StringType::AssignmentSource(TypeRelation *relation, Type *target)
@@ -57,7 +53,7 @@ Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
 void StringType::IsSupertypeOf(TypeRelation *relation, Type *source)
 {
     if (IsConstantType()) {
-        Identical(relation, source);
+        relation->Result(Identical(relation, source));
         return;
     }
     auto *const checker = relation->GetChecker();
@@ -67,7 +63,7 @@ void StringType::IsSupertypeOf(TypeRelation *relation, Type *source)
 void StringType::IsSubtypeOf(TypeRelation *relation, Type *source)
 {
     if (source->IsConstantType()) {
-        Identical(relation, source);
+        relation->Result(Identical(relation, source));
         return;
     }
     auto *const checker = relation->GetChecker();

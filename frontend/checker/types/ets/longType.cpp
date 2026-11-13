@@ -19,11 +19,9 @@
 #include "checker/ets/wideningConverter.h"
 
 namespace ark::es2panda::checker {
-void LongType::Identical(TypeRelation *relation, Type *other)
+bool LongType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (other->IsLongType()) {
-        relation->Result(true);
-    }
+    return other->IsLongType();
 }
 
 void LongType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)

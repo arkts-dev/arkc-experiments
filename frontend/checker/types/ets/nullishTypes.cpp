@@ -22,14 +22,14 @@
 
 namespace ark::es2panda::checker {
 
-void NullType::Identical(TypeRelation *relation, Type *other)
+bool NullType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    relation->Result(other->IsNullType());
+    return other->IsNullType();
 }
 
 void NullType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    Identical(relation, source);
+    relation->Result(Identical(relation, source));
 }
 
 bool NullType::AssignmentSource(TypeRelation *relation, Type *target)
@@ -44,7 +44,7 @@ void NullType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
 
 void NullType::Cast(TypeRelation *relation, Type *target)
 {
-    Identical(relation, target);
+    relation->Result(Identical(relation, target));
 }
 
 void NullType::CastTarget(TypeRelation *relation, Type *source)
@@ -73,14 +73,14 @@ Type *NullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
     return allocator->New<NullType>();
 }
 
-void UndefinedType::Identical(TypeRelation *relation, Type *other)
+bool UndefinedType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    relation->Result(other->IsUndefinedType() || other->IsVoidType());
+    return other->IsUndefinedType() || other->IsVoidType();
 }
 
 void UndefinedType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    Identical(relation, source);
+    relation->Result(Identical(relation, source));
 }
 
 bool UndefinedType::AssignmentSource(TypeRelation *relation, Type *target)
@@ -95,7 +95,7 @@ void UndefinedType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unu
 
 void UndefinedType::Cast(TypeRelation *relation, Type *target)
 {
-    Identical(relation, target);
+    relation->Result(Identical(relation, target));
 }
 
 void UndefinedType::CastTarget(TypeRelation *relation, Type *source)

@@ -20,14 +20,14 @@
 #include "typeParameter.h"
 
 namespace ark::es2panda::checker {
-void NeverType::Identical(TypeRelation *relation, Type *other)
+bool NeverType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    relation->Result(other->IsNeverType());
+    return other->IsNeverType();
 }
 
 void NeverType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    Identical(relation, source);
+    relation->Result(Identical(relation, source));
 }
 
 bool NeverType::AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target)
@@ -43,7 +43,7 @@ void NeverType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]
 
 void NeverType::Cast(TypeRelation *relation, Type *target)
 {
-    Identical(relation, target);
+    relation->Result(Identical(relation, target));
 }
 
 void NeverType::CastTarget(TypeRelation *relation, Type *source)
@@ -58,7 +58,7 @@ void NeverType::IsSubtypeOf(TypeRelation *relation, [[maybe_unused]] Type *targe
 
 void NeverType::IsSupertypeOf(TypeRelation *relation, Type *source)
 {
-    Identical(relation, source);
+    relation->Result(Identical(relation, source));
 }
 
 void NeverType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const

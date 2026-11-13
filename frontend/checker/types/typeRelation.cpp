@@ -143,9 +143,9 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
     if (result_ == RelationResult::CACHE_MISS) {
         identicalRelationStack_.push_back(key.typeIds);
         result_ = RelationResult::FALSE;
-        target->Identical(this, source);
+        Result(target->Identical(this, source));
         if (!IsTrue() && source->IsTypeAliasType() && source->AsTypeAliasType()->IsRecursive()) {
-            source->Identical(this, target);
+            Result(source->Identical(this, target));
         }
         if (IsTrue() || (!IsUnresolvedRecursiveAlias(source) && !IsUnresolvedRecursiveAlias(target))) {
             cacheScope.Publish(checker_->IdenticalResults(), key, result_);

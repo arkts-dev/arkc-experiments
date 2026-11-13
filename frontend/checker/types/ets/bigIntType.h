@@ -40,7 +40,7 @@ public:
         variable_ = super->Variable();
     }
 
-    void Identical(TypeRelation *relation, Type *other) override;
+    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 

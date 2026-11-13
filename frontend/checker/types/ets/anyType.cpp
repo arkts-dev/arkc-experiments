@@ -19,9 +19,9 @@
 #include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
-void AnyType::Identical(TypeRelation *relation, Type *other)
+bool AnyType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    relation->Result(other->IsAnyType());
+    return other->IsAnyType();
 }
 
 void AnyType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
@@ -31,7 +31,7 @@ void AnyType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *so
 
 bool AnyType::AssignmentSource(TypeRelation *relation, Type *target)
 {
-    Identical(relation, target);
+    relation->Result(Identical(relation, target));
     return relation->IsTrue();
 }
 
@@ -43,7 +43,7 @@ void AnyType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] 
 void AnyType::Cast(TypeRelation *relation, Type *target)
 {
     if (!relation->InCastingContext()) {
-        Identical(relation, target);
+        relation->Result(Identical(relation, target));
         return;
     }
 
@@ -57,7 +57,7 @@ void AnyType::CastTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
 
 void AnyType::IsSubtypeOf(TypeRelation *relation, Type *target)
 {
-    Identical(relation, target);
+    relation->Result(Identical(relation, target));
 }
 
 void AnyType::IsSupertypeOf(TypeRelation *relation, Type *source)

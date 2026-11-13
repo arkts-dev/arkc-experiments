@@ -179,17 +179,10 @@ bool UnionType::TypeRelatedToSomeType(TypeRelation *relation, Type *source, Unio
                        [relation, source](auto *t) { return relation->IsIdenticalTo(source, t); });
 }
 
-void UnionType::Identical(TypeRelation *relation, Type *other)
+bool UnionType::Identical(TypeRelation *relation, Type *other)
 {
-    if (other->IsUnionType()) {
-        if (EachTypeRelatedToSomeType(relation, this, other->AsUnionType()) &&
-            EachTypeRelatedToSomeType(relation, other->AsUnionType(), this)) {
-            relation->Result(true);
-            return;
-        }
-    }
-
-    relation->Result(false);
+    return other->IsUnionType() && EachTypeRelatedToSomeType(relation, this, other->AsUnionType()) &&
+           EachTypeRelatedToSomeType(relation, other->AsUnionType(), this);
 }
 
 static void AmbiguousUnionOperation(TypeRelation *relation)

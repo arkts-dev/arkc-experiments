@@ -68,17 +68,13 @@ uint32_t ArrayType::Rank() const
     return rank;
 }
 
-void ArrayType::Identical(TypeRelation *relation, Type *other)
+bool ArrayType::Identical(TypeRelation *relation, Type *other)
 {
-    relation->Result(false);
-    if (other->IsArrayType()) {
-        if (IsValueArray() != other->AsArrayType()->IsValueArray() ||
-            HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
-            relation->Result(false);
-            return;
-        }
-        relation->IsIdenticalTo(element_, other->AsArrayType()->ElementType());
+    if (!other->IsArrayType() || IsValueArray() != other->AsArrayType()->IsValueArray() ||
+        HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
+        return false;
     }
+    return relation->IsIdenticalTo(element_, other->AsArrayType()->ElementType());
 }
 
 void ArrayType::AssignmentTarget(TypeRelation *relation, Type *source)

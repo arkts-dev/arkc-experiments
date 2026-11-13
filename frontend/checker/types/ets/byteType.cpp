@@ -20,11 +20,9 @@
 #include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
-void ByteType::Identical(TypeRelation *relation, Type *other)
+bool ByteType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (other->IsByteType()) {
-        relation->Result(true);
-    }
+    return other->IsByteType();
 }
 
 void ByteType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source) {}

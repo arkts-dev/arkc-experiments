@@ -19,11 +19,9 @@
 #include "checker/ets/wideningConverter.h"
 
 namespace ark::es2panda::checker {
-void DoubleType::Identical(TypeRelation *relation, Type *other)
+bool DoubleType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (other->IsDoubleType()) {
-        relation->Result(true);
-    }
+    return other->IsDoubleType();
 }
 
 void DoubleType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)

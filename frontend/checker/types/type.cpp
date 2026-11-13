@@ -94,9 +94,9 @@ std::string Type::ToStringPrecise() const
     return ss.str();
 }
 
-void Type::Identical(TypeRelation *relation, Type *other)
+bool Type::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    relation->Result(typeFlags_ == other->TypeFlags());
+    return typeFlags_ == other->TypeFlags();
 }
 
 bool Type::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)

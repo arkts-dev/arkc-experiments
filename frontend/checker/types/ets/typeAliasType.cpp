@@ -154,18 +154,19 @@ Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
     return target;
 }
 
-void TypeAliasType::Identical(TypeRelation *relation, Type *other)
+bool TypeAliasType::Identical(TypeRelation *relation, Type *other)
 {
     if (other->IsTypeAliasType() && other->AsTypeAliasType()->IsRecursive() && isRecursive_) {
         if (other->AsTypeAliasType()->GetDeclNode() == this->declNode_) {
-            relation->Result(IsArgumentsIdentical(relation, other));
-            return;
+            return IsArgumentsIdentical(relation, other);
         }
     }
 
     if (auto *targetType = GetIdenticalTarget(relation); targetType != nullptr) {
-        relation->IsIdenticalTo(other, targetType);
+        return relation->IsIdenticalTo(other, targetType);
     }
+    // Preserve legacy alias-expansion effects while substitution still uses relation state.
+    return relation->IsTrue();
 }
 
 void TypeAliasType::AssignmentTarget(TypeRelation *relation, Type *source)

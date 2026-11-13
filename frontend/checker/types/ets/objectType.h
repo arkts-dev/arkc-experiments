@@ -382,7 +382,7 @@ public:
     bool CheckIdenticalFlags(ObjectType *other) const;
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
-    void Identical(TypeRelation *relation, Type *other) override;
+    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool IsBoxedPrimitive() const;
@@ -492,7 +492,7 @@ private:
     }
 
     bool CastWidening(TypeRelation *relation, Type *target, TypeFlag unboxFlags, TypeFlag wideningFlags);
-    void IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
+    bool IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
     void IsGenericSupertypeOf(TypeRelation *relation, ObjectType *source);
 

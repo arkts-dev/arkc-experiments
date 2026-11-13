@@ -105,16 +105,11 @@ bool TupleType::CheckElementsCovariant(TypeRelation *relation, const TupleType *
     return true;
 }
 
-void TupleType::Identical(TypeRelation *const relation, Type *const other)
+bool TupleType::Identical(TypeRelation *const relation, Type *const other)
 {
-    relation->Result(false);
-
-    if (other->IsTupleType() && HasTypeFlag(TypeFlag::READONLY) == other->HasTypeFlag(TypeFlag::READONLY)) {
-        auto *tupleType = other->AsTupleType();
-        if (GetTupleSize() == tupleType->GetTupleSize() && CheckElementsIdentical(relation, tupleType)) {
-            relation->Result(true);
-        }
-    }
+    return other->IsTupleType() && HasTypeFlag(TypeFlag::READONLY) == other->HasTypeFlag(TypeFlag::READONLY) &&
+           GetTupleSize() == other->AsTupleType()->GetTupleSize() &&
+           CheckElementsIdentical(relation, other->AsTupleType());
 }
 
 bool TupleType::AssignmentSource(TypeRelation *const relation, Type *const target)

@@ -28,12 +28,10 @@ void ReadonlyType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-void ReadonlyType::Identical(TypeRelation *relation, Type *other)
+bool ReadonlyType::Identical(TypeRelation *relation, Type *other)
 {
-    relation->Result(false);
-    if (other->IsReadonlyType()) {
-        relation->IsIdenticalTo(GetUnderlying(), other->AsReadonlyType()->GetUnderlying());
-    }
+    return other->IsReadonlyType() &&
+           relation->IsIdenticalTo(GetUnderlying(), other->AsReadonlyType()->GetUnderlying());
 }
 
 bool ReadonlyType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)

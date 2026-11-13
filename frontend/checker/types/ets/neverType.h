@@ -23,7 +23,7 @@ class NeverType final : public Type {
 public:
     NeverType() : Type(TypeFlag::NEVER) {}
 
-    void Identical(TypeRelation *relation, Type *other) override;
+    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
     void Compare(TypeRelation *relation, Type *other) override;

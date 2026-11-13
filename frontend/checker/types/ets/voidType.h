@@ -23,7 +23,7 @@ class VoidType final : public Type {
 public:
     VoidType() : Type(TypeFlag::VOID) {}
 
-    void Identical(TypeRelation *relation, Type *other) override;
+    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;

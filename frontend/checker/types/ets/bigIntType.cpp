@@ -16,14 +16,9 @@
 #include "bigIntType.h"
 
 namespace ark::es2panda::checker {
-void BigIntType::Identical(TypeRelation *relation, Type *other)
+bool BigIntType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (other->IsBigIntType()) {
-        relation->Result(true);
-        return;
-    }
-
-    relation->Result(false);
+    return other->IsBigIntType();
 }
 
 void BigIntType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)

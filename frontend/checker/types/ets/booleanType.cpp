@@ -19,11 +19,9 @@
 #include "checker/ets/conversion.h"
 
 namespace ark::es2panda::checker {
-void BooleanType::Identical(TypeRelation *relation, Type *other)
+bool BooleanType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (other->IsBooleanType()) {
-        relation->Result(true);
-    }
+    return other->IsBooleanType();
 }
 
 void BooleanType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source) {}

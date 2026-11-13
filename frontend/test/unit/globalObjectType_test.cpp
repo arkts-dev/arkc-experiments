@@ -540,4 +540,45 @@ TEST_F(GlobalObjectTypeTest, ExpansionDepthBelongsToCheckingRoot)
     EXPECT_TRUE(first.ExpansionContext()->CanExpand(type));
 }
 
+TEST_F(GlobalObjectTypeTest, PrimitiveIdentityReturnsItsJudgment)
+{
+    InitializeChecker("identity_result.ets", "");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *integer = checker->GlobalIntType();
+    auto *boolean = checker->GlobalBooleanType();
+
+    relation->Result(false);
+    EXPECT_TRUE(integer->Identical(relation, integer));
+    EXPECT_FALSE(relation->IsTrue());
+    relation->Result(true);
+    EXPECT_FALSE(integer->Identical(relation, boolean));
+    EXPECT_TRUE(relation->IsTrue());
+
+    // The query boundary publishes the returned judgment for legacy conversion callers.
+    EXPECT_FALSE(relation->IsIdenticalTo(integer, boolean));
+    EXPECT_FALSE(relation->IsTrue());
+}
+
+TEST_F(GlobalObjectTypeTest, NestedIdentityPublishesTheReturnedJudgment)
+{
+    InitializeChecker("nested_identity_result.ets", "");
+    auto *checker = Checker();
+    auto *integer = checker->GlobalIntType();
+    auto *boolean = checker->GlobalBooleanType();
+    auto *left = Allocator()->New<checker::ArrayType>(integer, false, integer);
+    auto *same = Allocator()->New<checker::ArrayType>(integer, false, integer);
+    auto *different = Allocator()->New<checker::ArrayType>(boolean, false, boolean);
+    auto *relation = checker->Relation();
+
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        relation->Result(false);
+        EXPECT_TRUE(relation->IsIdenticalTo(left, same));
+        EXPECT_TRUE(relation->IsTrue());
+        relation->Result(true);
+        EXPECT_FALSE(relation->IsIdenticalTo(left, different));
+        EXPECT_FALSE(relation->IsTrue());
+    }
+}
+
 }  // namespace ark::es2panda

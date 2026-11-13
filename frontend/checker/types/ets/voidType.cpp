@@ -16,9 +16,9 @@
 #include "voidType.h"
 
 namespace ark::es2panda::checker {
-void VoidType::Identical(TypeRelation *relation, Type *other)
+bool VoidType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    relation->Result(other->IsVoidType() || other->IsUndefinedType());
+    return other->IsVoidType() || other->IsUndefinedType();
 }
 
 void VoidType::IsSupertypeOf(TypeRelation *const relation, Type *source)
@@ -28,13 +28,13 @@ void VoidType::IsSupertypeOf(TypeRelation *const relation, Type *source)
 
 bool VoidType::AssignmentSource(TypeRelation *relation, Type *target)
 {
-    Identical(relation, target);
+    relation->Result(Identical(relation, target));
     return relation->IsTrue();
 }
 
 void VoidType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    Identical(relation, source);
+    relation->Result(Identical(relation, source));
 }
 
 Type *VoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

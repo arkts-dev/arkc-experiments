@@ -19,11 +19,9 @@
 #include "checker/ets/wideningConverter.h"
 
 namespace ark::es2panda::checker {
-void ShortType::Identical(TypeRelation *relation, Type *other)
+bool ShortType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
-    if (other->IsShortType()) {
-        relation->Result(true);
-    }
+    return other->IsShortType();
 }
 
 void ShortType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
