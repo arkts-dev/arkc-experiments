@@ -101,9 +101,6 @@ private:
 #undef DECLARE_CHECK_METHOD
 
 private:
-    checker::Type *ResolveMemberExpressionByBaseType(Checker *checker, checker::Type *baseType,
-                                                     ir::MemberExpression *expr) const;
-
     std::vector<const varbinder::Variable *> catchParamStack_ {};
 };
 

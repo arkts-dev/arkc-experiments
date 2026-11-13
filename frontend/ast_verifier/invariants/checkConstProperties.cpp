@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/base/classDefinition.h"
 #include "checkConstProperties.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"

@@ -3542,6 +3542,494 @@ std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *bas
     return ret;
 }
 
+static checker::Type *GetTypeOfTupleElement(checker::Checker *checker, ir::MemberExpression *expr,
+                                            checker::Type *baseType)
+{
+    ES2PANDA_ASSERT(baseType->IsTupleType());
+    auto const idxIfAny = checker->GetTupleElementAccessValue(expr->Property());
+    return idxIfAny.has_value() ? baseType->AsTupleType()->GetTypeAtIndex(*idxIfAny) : nullptr;
+}
+
+static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<checker::ResolveResult *> &resolveRes)
+{
+    for (auto *res : resolveRes) {
+        auto *var = res->Variable();
+        if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
+            continue;
+        }
+        auto *parentNode = var->Declaration()->Node()->Parent();
+        if (parentNode != nullptr && parentNode->IsClassDefinition()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(Checker *checker, ir::MemberExpression *expr)
+{
+    auto resolveRes = checker->ResolveMemberReference(expr, expr->ObjType());
+    if (expr->ObjType() != nullptr && expr->ObjType()->HasObjectFlag(checker::ObjectFlags::REQUIRED) &&
+        CheckRequiredCallError(checker, resolveRes)) {
+        checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
+        return {checker->GlobalTypeError(), nullptr};
+    }
+    switch (resolveRes.size()) {
+        case 0U: {
+            /* resolution failed, error already reported */
+            return {nullptr, nullptr};
+        }
+        case 1U: {
+            if (resolveRes[0]->Kind() == checker::ResolvedKind::PROPERTY) {
+                auto var = resolveRes[0]->Variable()->AsLocalVariable();
+                checker->ValidatePropertyAccess(var, expr->ObjType(), expr->Property());
+                return {checker->GetTypeOfVariable(var), var};
+            }
+
+            if (resolveRes[0]->Kind() == checker::ResolvedKind::EXTENSION_ACCESSOR) {
+                auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
+                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
+                return {resolveRes[0]->Variable()->TsType(), nullptr};
+            }
+
+            return {checker->GetTypeOfVariable(resolveRes[0]->Variable()), nullptr};
+        }
+        case 2U: {
+            auto classMethodType = checker->GetTypeOfVariable(resolveRes[1]->Variable());
+            auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0]->Variable());
+            auto *resolvedType = extensionMethodType;
+            if (classMethodType->IsArrowType()) {
+                auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
+                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
+                return {resolveRes[0]->Variable()->TsType(), nullptr};
+            }
+
+            if (classMethodType->IsFunctionType()) {
+                ES2PANDA_ASSERT(extensionMethodType->IsFunctionType());
+                resolvedType = checker->CreateExtensionFuncHelperType(classMethodType->AsFunctionType(),
+                                                                      extensionMethodType->AsFunctionType());
+            }
+            return {resolvedType, nullptr};
+        }
+        default: {
+            ES2PANDA_UNREACHABLE();
+        }
+    }
+}
+
+static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr, checker::Type *memberType,
+                                              checker::Type *const type, checker::Type **commonPropType,
+                                              varbinder::LocalVariable *prop)
+{
+    if (memberType == nullptr) {
+        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+        *commonPropType = checker->GlobalTypeError();
+        return;
+    }
+    if (!memberType->IsMethodType()) {
+        expr->AddComponentTypeMemberAccessor(type, prop);
+        return;
+    }
+
+    const auto memberFunctionType = memberType->AsFunctionType();
+    if (expr->Parent()->IsCallExpression() && memberType->IsMethodType()) {
+        const auto parentCallExpression = expr->Parent()->AsCallExpression();
+        const auto memberTypeSignature =
+            checker->FirstMatchSignatures(memberFunctionType->CallSignatures(), parentCallExpression);
+        if (memberTypeSignature != nullptr) {
+            expr->AddComponentTypeMemberAccessor(type, memberTypeSignature);
+        } else {
+            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+            *commonPropType = checker->GlobalTypeError();
+        }
+        return;
+    }
+
+    if (memberFunctionType->HasTypeFlag(checker::TypeFlag::GETTER) ||
+        memberFunctionType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+        ES2PANDA_ASSERT(memberFunctionType->CallSignatures().size() == 1);
+        expr->AddComponentTypeMemberAccessor(type, prop);
+    }
+}
+
+static bool haveDifferentSignatures(checker::Checker *checker,
+                                    const ir::MemberExpression::ComponentTypeMemberAccessors &typeSignatures)
+{
+    if (typeSignatures.size() < 2U || !std::holds_alternative<checker::Signature *>(typeSignatures[0].second)) {
+        return false;
+    }
+
+    const auto first = std::get<checker::Signature *>(typeSignatures[0].second);
+    for (size_t i = 1; i < typeSignatures.size(); ++i) {
+        const auto current = std::get<checker::Signature *>(typeSignatures[i].second);
+        if (!checker->Relation()->SignatureIsIdenticalTo(first, current)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression *expr, checker::UnionType *unionType,
+                                         std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
+{
+    checker::Type *commonPropType = nullptr;
+
+    auto const addPropType = [expr, checker, &commonPropType](checker::Type *memberType) {
+        if (memberType == nullptr) {
+            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+            commonPropType = checker->GlobalTypeError();
+            return;
+        }
+
+        if (memberType->IsMethodType() && memberType->Variable()->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
+            checker->LogError(diagnostic::OVERLOADED_UNION_CALL, {}, expr->Start());
+            commonPropType = checker->GlobalTypeError();
+            return;
+        }
+
+        if (memberType->IsMethodType() && memberType->AsFunctionType()->CallSignatures().size() > 1U) {
+            if (!expr->Parent()->IsCallExpression() || expr->Parent()->AsCallExpression()->Callee() != expr) {
+                checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, expr->Start());
+                commonPropType = checker->GlobalTypeError();
+                return;
+            }
+        }
+
+        if (memberType->IsMethodType()) {
+            if (!expr->Parent()->IsCallExpression()) {
+                checker->LogError(diagnostic::UNION_MEMBER_METHOD_REFERENCE, {}, expr->Start());
+                commonPropType = checker->GlobalTypeError();
+                return;
+            }
+        }
+
+        if (commonPropType == nullptr) {
+            commonPropType = memberType;
+            return;
+        }
+
+        if (!commonPropType->IsMethodType() && !memberType->IsMethodType()) {
+            if (!checker->IsTypeIdenticalTo(commonPropType, memberType)) {
+                checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+                commonPropType = checker->GlobalTypeError();
+            }
+            return;
+        }
+
+        if (!commonPropType->IsFunctionType() || !memberType->IsFunctionType()) {
+            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+            commonPropType = checker->GlobalTypeError();
+            return;
+        }
+
+        auto newType = checker->IntersectSignatureSets(commonPropType->AsFunctionType(), memberType->AsFunctionType());
+        if (newType->AsFunctionType()->CallSignatures().empty()) {
+            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+            commonPropType = checker->GlobalTypeError();
+            return;
+        }
+
+        commonPropType = newType;
+    };
+
+    if (accessors) {
+        accessors->clear();
+    }
+    for (auto *const type : unionType->ConstituentTypes()) {
+        auto *const apparent = checker->GetApparentType(type);
+        ES2PANDA_ASSERT(apparent != nullptr);
+        if (apparent->IsObjectType()) {
+            expr->SetObjectType(apparent->AsObjectType());
+            auto resolvedMember = ResolveObjectMember(checker, expr);
+            auto *memberType = resolvedMember.first;
+            if (memberType != nullptr && memberType->IsTypeError()) {
+                return checker->GlobalTypeError();
+            }
+            addPropType(memberType);
+            CollectUnionSignatures(checker, expr, memberType, type, &commonPropType, resolvedMember.second);
+        } else if (type->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
+            addPropType(checker->GlobalIntBuiltinType());
+            expr->AddComponentTypeMemberAccessor(type, static_cast<varbinder::LocalVariable *>(nullptr));
+        } else {
+            checker->LogError(diagnostic::UNION_MEMBER_ILLEGAL_TYPE, {unionType}, expr->Start());
+            commonPropType = checker->GlobalTypeError();
+        }
+    }
+    if (haveDifferentSignatures(checker, expr->GetComponentTypeMemberAccessors())) {
+        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+        commonPropType = checker->GlobalTypeError();
+    }
+    return commonPropType;
+}
+
+static checker::Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType,
+                                      std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
+{
+    accessors =
+        ir::MemberExpression::ComponentTypeMemberAccessors {checker->Allocator()->Adapter()};
+    auto *const unionType = baseType->AsUnionType();
+    if (expr->Object()->Variable() != nullptr && expr->Object()->Variable()->Declaration() != nullptr &&
+        expr->Object()->Variable()->Declaration()->IsTypeAliasDecl()) {
+        checker->LogError(diagnostic::STATIC_UNION, {}, expr->Start());
+        return checker->GlobalTypeError();
+    }
+    auto *const commonPropType = TraverseUnionMember(checker, expr, unionType, accessors);
+    expr->SetObjectType(checker->GlobalObjectType());
+    return commonPropType;
+}
+
+static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type *objType)
+{
+    auto *recordKeyType = objType->AsObjectType()->TypeArguments()[0];
+    auto *recordValueType = objType->AsObjectType()->TypeArguments()[1];
+
+    auto const isStringLiteralOrConstantUnion = [](checker::Type *recordKey) {
+        if (recordKey->IsStringType() && recordKey->IsConstantType()) {
+            return true;
+        }
+        if (!recordKey->IsUnionType()) {
+            return false;
+        }
+        auto constituentTypes = recordKey->AsUnionType()->ConstituentTypes();
+        return std::all_of(constituentTypes.begin(), constituentTypes.end(),
+                           [](auto *it) { return it->IsStringType() && it->IsConstantType(); });
+    };
+    if (isStringLiteralOrConstantUnion(recordKeyType)) {
+        if (type->IsUnionType()) {
+            return recordValueType;
+        }
+
+        if (type->IsFunctionType() && !type->IsArrowType() &&
+            type->AsFunctionType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
+            type->AsFunctionType()->CallSignatures()[0]->SetReturnType(recordValueType);
+        }
+    }
+
+    return type;
+}
+
+static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *expr, checker::Type *type,
+                                      EPtr<checker::Type> &uncheckedType)
+{
+    auto *const objType = checker->GetApparentType(expr->Object()->TsType());
+    ES2PANDA_ASSERT(objType != nullptr);
+    if (type != nullptr && objType->IsObjectType() &&
+        objType->ToAssemblerName().str() == compiler::Signatures::BUILTIN_RECORD) {
+        type = AdjustRecordReturnType(type, objType);
+    }
+
+    if (expr->PropVar() != nullptr) {  // access erased property type
+        uncheckedType = checker->GuaranteedTypeForUncheckedPropertyAccess(expr->PropVar());
+    } else if (expr->IsComputed() && objType->IsArrayType()) {  // access erased array or tuple type
+        uncheckedType = checker->GuaranteedTypeForUncheckedCast(objType->AsArrayType()->ElementType(), type);
+    } else if (expr->IsComputed() && objType->IsTupleType()) {
+        if (!checker->ValidateTupleIndex(objType->AsTupleType(), expr, false)) {
+            // error recovery
+            return checker->InvalidateType(expr);
+        }
+        uncheckedType =
+            checker->GetApparentType(checker->MaybeBoxType(GetTypeOfTupleElement(checker, expr, objType)));
+    } else if (objType->IsUnionType()) {
+        uncheckedType = checker->GuaranteedTypeForUnionFieldAccess(expr, objType->AsUnionType());
+    } else if (checker->IsExtensionAccessorFunctionType(type)) {
+        expr->SetTsType(type);
+        checker::Type *accessorReturnType = checker->GetExtensionAccessorReturnType(expr);
+        expr->SetTsType(accessorReturnType == nullptr ? checker->GlobalTypeError() : accessorReturnType);
+        return expr->TsType();
+    }
+    expr->SetTsType(type == nullptr ? checker->GlobalTypeError() : type);
+    return expr->TsType();
+}
+
+static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *expr, checker::ObjectType *objectType,
+                                       EPtr<checker::Type> &uncheckedType)
+{
+    expr->SetObjectType(objectType);
+    auto [resType, resVar] = ResolveObjectMember(checker, expr);
+    if (resType == nullptr) {
+        return checker->InvalidateType(expr);
+    }
+    expr->SetPropVar(resVar);
+    return AdjustMemberType(checker, expr, resType, uncheckedType);
+}
+
+static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
+{
+    std::size_t index;
+
+    auto const &number = expr->Property()->AsNumberLiteral()->Number();
+
+    if (number.IsInteger()) {
+        auto const value = number.GetValueAndCastTo<int64_t>();
+        if (value < 0) {
+            checker->LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Property()->Start());
+            return false;
+        }
+        index = static_cast<std::size_t>(value);
+    } else {
+        ES2PANDA_ASSERT(number.IsReal());
+        auto value = number.GetValueAndCastTo<double>();
+        double fraction = std::modf(value, &value);
+        if (value < 0.0 || fraction >= std::numeric_limits<double>::epsilon()) {
+            checker->LogError(diagnostic::INDEX_NEGATIVE_OR_FRACTIONAL, {}, expr->Property()->Start());
+            return false;
+        }
+        index = static_cast<std::size_t>(value);
+    }
+
+    if (expr->Object()->IsArrayExpression() && expr->Object()->AsArrayExpression()->Elements().size() <= index) {
+        checker->LogError(diagnostic::INDEX_OOB, {}, expr->Property()->Start());
+        return false;
+    }
+
+    return true;
+}
+
+static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *expr, bool isSetter,
+                                                                ArenaVector<ir::Expression *> &arguments,
+                                                                ArenaVector<checker::Signature *> &signatures,
+                                                                std::string_view const methodName)
+{
+    auto flags = checker::TypeRelationFlag::NONE;
+    auto *exprForMatching = isSetter ? expr->Parent()->AsExpression()  // assignment expression
+                                     : expr;
+
+    checker::Signature *signature =
+        checker->MatchOrderSignatures(signatures, arguments, exprForMatching, flags, "indexing");
+    if (signature == nullptr) {
+        if (isSetter) {
+            expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
+        }
+        checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
+        return nullptr;
+    }
+    checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr->Start());
+
+    ES2PANDA_ASSERT(signature->Function() != nullptr);
+
+    if (isSetter) {
+        if (checker->IsClassStaticMethod(expr->ObjType(), signature)) {
+            checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()},
+                              expr->Property()->Start());
+        }
+        // Restore the right assignment node's parent to keep AST invariant valid.
+        expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
+        return signature->Params()[1]->TsType();
+    }
+
+    // #24301: requires enum refactoring
+    if (!signature->Owner()->IsEnumType() && checker->IsClassStaticMethod(expr->ObjType(), signature)) {
+        checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()}, expr->Property()->Start());
+        return nullptr;
+    }
+    return signature->ReturnType();
+}
+
+static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr)
+{
+    checker::PropertySearchFlags searchFlag = checker::PropertySearchFlags::SEARCH_METHOD;
+    searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
+    // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
+
+    if (expr->ObjType()->HasTypeFlag(checker::TypeFlag::GENERIC)) {
+        searchFlag |= checker::PropertySearchFlags::SEARCH_ALL;
+    }
+
+    bool const isSetter =
+        expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr;
+    std::string_view const methodName =
+        isSetter ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
+    auto *const method = expr->ObjType()->GetProperty(checker, methodName, searchFlag);
+    if (isSetter && expr->ObjType()->IsReadonlyArrayType()) {
+        checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {},
+                          expr->Parent()->AsAssignmentExpression()->Left()->Start());
+        return nullptr;
+    }
+
+    if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
+        checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
+        return nullptr;
+    }
+
+    if (expr->ObjType()->IsResizableArrayType() && expr->Property()->IsNumberLiteral()) {
+        CheckArrayIndexValue(checker, expr);
+    }
+
+    ArenaVector<ir::Expression *> arguments {checker->Allocator()->Adapter()};
+    arguments.emplace_back(expr->Property());
+    if (isSetter) {
+        // Legacy matching still inspects the argument parent. Keep this temporary override
+        // until MatchOrderSignatures accepts the assignment context explicitly.
+        //  Temporary change the parent of right assignment node to check if correct "$_set" function presents.
+        //  later on in lowering the entire assignment expression will be replace top the call to that method.
+        auto *value = expr->Parent()->AsAssignmentExpression()->Right();
+        value->SetParent(expr);
+        arguments.emplace_back(value);
+    }
+    auto &signatures = checker->GetTypeOfVariable(method)->AsFunctionType()->CallSignatures();
+
+    return ResolveIndexType(checker, expr, isSetter, arguments, signatures, methodName);
+}
+
+static void CastTupleElementFromClassMemberType(checker::Checker *checker, ir::MemberExpression *tupleElementAccessor,
+                                                checker::Type *baseType)
+{
+    auto *typeOfTuple = GetTypeOfTupleElement(checker, tupleElementAccessor, baseType);
+    auto *storedTupleType = checker->MaybeBoxType(typeOfTuple);
+
+    const checker::CastingContext tupleCast(
+        checker->Relation(), diagnostic::CAST_FAIL_UNREACHABLE, {},
+        checker::CastingContext::ConstructorData {tupleElementAccessor, storedTupleType, typeOfTuple,
+                                                  tupleElementAccessor->Start(), checker::TypeRelationFlag::NONE});
+}
+
+static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType)
+{
+    if (baseType->IsArrayType()) {
+        auto *dflt = baseType->AsArrayType()->ElementType();
+        if (!checker->ValidateArrayIndex(expr->Property())) {
+            // error already reported to log
+            return dflt;
+        }
+
+        // Check if the index value is inside array bounds if it is defined explicitly
+        if (expr->Property()->IsNumberLiteral() && !CheckArrayIndexValue(checker, expr)) {
+            // error reported to log
+            return dflt;
+        }
+
+        return dflt;
+    }
+
+    if (baseType->IsTupleType()) {
+        if (!checker->ValidateTupleIndex(baseType->AsTupleType(), expr)) {
+            // error reported to log
+            return baseType;
+        }
+
+        if (expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr) {
+            // NOTE (smartin): When an assignment to a tuple type happens, see it as the boxed (stored) type of the
+            // element. This can be removed, when generics without type erasure is possible
+            auto *typeOfTuple = GetTypeOfTupleElement(checker, expr, baseType);
+            auto *storedTupleType = checker->MaybeBoxType(typeOfTuple);
+            return storedTupleType;
+        }
+
+        CastTupleElementFromClassMemberType(checker, expr, baseType);
+
+        // NOTE: apply capture conversion on expr type
+        auto *res = GetTypeOfTupleElement(checker, expr, baseType);
+        return (res == nullptr) ? baseType : res;
+    }
+
+    if (baseType->IsObjectType()) {
+        expr->SetObjectType(baseType->AsObjectType());
+        return CheckIndexAccessMethod(checker, expr);
+    }
+
+    checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
+    return checker->GlobalTypeError();
+}
+
 static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type *baseType, checker::Checker *checker)
 {
     std::ignore = checker->TypeError(expr, diagnostic::PROPERTY_NONEXISTENT,
@@ -3586,7 +4074,7 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
     }
 
     if (expr->IsComputed()) {
-        return expr->AdjustType(checker, expr->CheckComputed(checker, baseType));
+        return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
     }
 
     if (baseType->IsTupleType()) {
@@ -3604,23 +4092,23 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
 
     if (baseType->IsArrayType()) {
         if (expr->Property()->AsIdentifier()->Name().Is("length")) {
-            return expr->AdjustType(checker, checker->GlobalIntBuiltinType());
+            return AdjustMemberType(checker, expr, checker->GlobalIntBuiltinType(), expr->uncheckedType_);
         }
 
-        return expr->SetAndAdjustType(checker, checker->GlobalObjectType());
+        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
     }
 
     if (baseType->IsTupleType()) {
-        return expr->SetAndAdjustType(checker, checker->GlobalObjectType());
+        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
     }
 
     if (baseType->IsFunctionType()) {
-        return expr->SetAndAdjustType(checker, checker->GlobalBuiltinFunctionType());
+        return ResolveMemberType(checker, expr, checker->GlobalBuiltinFunctionType(), expr->uncheckedType_);
     }
 
     if (baseType->IsObjectType()) {
         checker->ObjectTypeDeclNode(checker, baseType->AsObjectType());
-        auto *memberType = expr->SetAndAdjustType(checker, baseType->AsObjectType());
+        auto *memberType = ResolveMemberType(checker, expr, baseType->AsObjectType(), expr->uncheckedType_);
         if (!checker->CheckSuperMemberBeforeCtorCall(expr)) {
             return checker->InvalidateType(expr);
         }
@@ -3629,7 +4117,9 @@ checker::Type *SemanticAnalyzer::Check(ir::MemberExpression *expr)
     }
 
     if (baseType->IsUnionType()) {
-        return expr->AdjustType(checker, expr->CheckUnionMember(checker, baseType));
+        return AdjustMemberType(checker, expr,
+                                CheckUnionMember(checker, expr, baseType, expr->componentTypeMemberAccessors_),
+                                expr->uncheckedType_);
     }
 
     TypeErrorOnMissingProperty(expr, baseType, checker);

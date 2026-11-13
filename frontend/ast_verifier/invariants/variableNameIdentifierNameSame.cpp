@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "varbinder/declaration.h"
 #include "variableNameIdentifierNameSame.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"

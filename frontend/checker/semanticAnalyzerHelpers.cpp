@@ -361,7 +361,7 @@ void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scrip
     bool isUndefined = scriptFunc->Signature()->ReturnType()->IsUndefinedType();
 
     auto const &name = scriptFunc->Id()->Name();
-    auto const methodName = std::string {ir::PREDEFINED_METHOD} + std::string {name.Utf8()};
+    auto const methodName = std::string {"The special predefined method '"} + std::string {name.Utf8()};
 
     if (name.Is(compiler::Signatures::GET_INDEX_METHOD)) {
         if (isUndefined) {
