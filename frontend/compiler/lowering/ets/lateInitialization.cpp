@@ -19,16 +19,14 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
-#include "ir/expressions/blockExpression.h"
+#include "ir/ets/intrinsicNode.h"
+#include "ir/ts/tsAsExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "lateInitialization.h"
 
-#include <sstream>
-
 #include "checker/checker.h"
-#include "compiler/lowering/util.h"
 #include "ir/ets/unionType.h"
 
 namespace ark::es2panda::compiler {
@@ -55,8 +53,6 @@ static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir:
 static ir::AstNode *TransformerMemberExpression(ir::MemberExpression *memberExpr, public_lib::Context *ctx)
 {
     auto checker = ctx->GetChecker();
-    auto parser = ctx->parser;
-    auto varbinder = ctx->GetChecker()->Binder();
     auto allocator = ctx->Allocator();
     auto originalType = memberExpr->TsType();
 
@@ -68,19 +64,21 @@ static ir::AstNode *TransformerMemberExpression(ir::MemberExpression *memberExpr
         return memberExpr;
     }
 
-    ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    std::stringstream ss;
-    auto name = GenName(ctx);
+    // The field stores undefined until initialized. Preserve its checked read type
+    // with a cast after the runtime guard, without rebinding or rechecking the source expression.
+    auto *storageType = checker::CreateUnionType(checker, {originalType, checker->GlobalUndefinedType()});
+    memberExpr->SetTsType(storageType);
+    ArenaVector<ir::Expression *> arguments {allocator->Adapter()};
+    arguments.push_back(memberExpr);
+    auto *checked = util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(
+        allocator, "checkdefined", std::move(arguments));
+    checked->SetTsType(storageType);
+    checked->SetRange(memberExpr->Range());
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(originalType, allocator);
-
-    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = @@E2", name, memberExpr));
-    ss << "if (@@I1 === undefined) { throw new NullPointerError(); }";
-    blockStatements.push_back(parser->CreateFormattedStatement(ss.str(), name));
-    blockStatements.push_back(parser->CreateFormattedStatement("@@I1 as @@T2", name, typeNode));
-    auto *res = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
-    ES2PANDA_ASSERT(res);
+    auto *res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(allocator, checked, typeNode, false);
+    res->SetTsType(originalType);
+    res->SetRange(memberExpr->Range());
     res->SetParent(parent);
-    Recheck(ctx->phaseManager, varbinder, checker, res);
 
     return res;
 }

@@ -142,6 +142,37 @@ public:
     }
 };
 
+// Generated field reads retain their storage type until the surrounding cast.
+class IntrinsicCheckDefined final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "checkdefined";
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        if (intrin->Arguments().size() != 1U || !CheckParams(checker, intrin) ||
+            !intrin->Arguments()[0]->TsType()->IsReferenceType()) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        return intrin->SetTsType(intrin->Arguments()[0]->TsType());
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
+    {
+        compiler::RegScope scope(etsg);
+        etsg->Compile(intrin->Arguments()[0]);
+        auto value = etsg->AllocReg();
+        etsg->StoreAccumulator(intrin, value);
+        auto *defined = etsg->AllocLabel();
+        etsg->BranchIfNotUndefined(intrin, defined);
+        etsg->EmitNullishException(intrin);
+        etsg->SetLabel(intrin, defined);
+        etsg->LoadAccumulator(intrin, value);
+    }
+};
+
 class IntrinsicCreateRawFixedArray final : public IntrinsicInfo {
 public:
     util::StringView Name() const override
@@ -320,6 +351,7 @@ IntrinsicInfo::InfosMap IntrinsicInfo::InitIntrinsicInfos()
     };
 
     registerIntrin(std::make_unique<IntrinsicTypeReference>());
+    registerIntrin(std::make_unique<IntrinsicCheckDefined>());
     registerIntrin(std::make_unique<IntrinsicCreateRawFixedArray>());
     registerIntrin(std::make_unique<IntrinsicCreateRawResizableArray>());
     registerIntrin(std::make_unique<IntrinsicAsyncDispatch>());
