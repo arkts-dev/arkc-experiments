@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_LOWERING_ITERABLE_SPREAD_LOWERING_H
 
 #include "compiler/lowering/phase.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::checker {
 class Type;
@@ -29,13 +30,9 @@ class SpreadElement;
 
 namespace ark::es2panda::compiler {
 
-ir::Expression *CloneSpreadArgumentWithSmartType(public_lib::Context *ctx, ir::SpreadElement *spreadElement);
-
-void AppendIterableSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
-                                 ir::Identifier *targetArrayIdent, checker::Type *targetElementType,
-                                 ArenaVector<ir::Statement *> &statements);
 void AppendSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement, ir::Identifier *targetArrayIdent,
-                         checker::Type *elementType, ArenaVector<ir::Statement *> &statements);
+                         checker::Type *elementType, ArenaVector<ir::Statement *> &statements,
+                         CheckedInitializers &initializers);
 
 ir::Identifier *CreateSpreadTempResizableArray(public_lib::Context *ctx, checker::Type *elementType,
                                                ArenaVector<ir::Statement *> &statements);

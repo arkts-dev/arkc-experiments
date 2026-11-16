@@ -20,7 +20,6 @@
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
@@ -43,18 +42,21 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
     }
 
     auto blockStmt = ArenaVector<ir::Statement *>(allocator->Adapter());
-    ir::Expression *rhsArrayExp = nullptr;
+    ir::Identifier *rhsArrayExp = nullptr;
+    ir::VariableDeclarator *temporary = nullptr;
     if (assignmentExpr->Right()->IsIdentifier()) {
-        rhsArrayExp = assignmentExpr->Right();
+        rhsArrayExp = assignmentExpr->Right()->AsIdentifier();
     } else {
         rhsArrayExp = Gensym(ctx);
-        auto rhsType = util::NodeAllocator::ForceSetParent<ir::OpaqueTypeNode>(
-            allocator, assignmentExpr->Right()->TsType(), allocator);
-        blockStmt.push_back(parser->CreateFormattedStatement(
-            "let @@I1:@@T2 = @@E3;", rhsArrayExp->Clone(allocator, nullptr), rhsType, assignmentExpr->Right()));
+        temporary = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET,
+                                                          rhsArrayExp->Clone(allocator, nullptr));
+        ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
+        declarators.push_back(temporary);
+        blockStmt.push_back(ctx->AllocNode<ir::VariableDeclaration>(
+            ir::VariableDeclaration::VariableDeclarationKind::LET, allocator, std::move(declarators)));
     }
 
-    ArenaVector<ir::Expression *> elements = assignmentExpr->Left()->AsDestructuring()->Elements();
+    const auto &elements = assignmentExpr->Left()->AsDestructuring()->Elements();
     size_t i = 0;
     for (auto e : elements) {
         ES2PANDA_ASSERT(!e->IsRestElement() && !e->IsAssignmentPattern());
@@ -71,7 +73,13 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
     auto *blockExpr = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStmt));
     blockExpr->SetParent(assignmentExpr->Parent());
 
-    Recheck(ctx->phaseManager, varBinder, checker, blockExpr);
+    // Keep the checked source initializer outside the binding traversal.
+    auto bindingScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, NearestScope(blockExpr->Parent()));
+    CheckedInitializers initializers;
+    if (temporary != nullptr) {
+        initializers.emplace_back(temporary, assignmentExpr->Right());
+    }
+    CheckLoweredNode(varBinder, checker, blockExpr, initializers);
 
     return blockExpr;
 }
@@ -89,15 +97,14 @@ static void ProcessVariableDeclarator(public_lib::Context *ctx, ir::VariableDecl
     auto checker = ctx->GetChecker();
 
     auto *tmpVar = Gensym(ctx);
-    auto *tmpTypeAnnotation = ctx->AllocNode<ir::OpaqueTypeNode>(init->TsType(), allocator);
-    tmpVar->SetTypeAnnotation(tmpTypeAnnotation);
-    tmpTypeAnnotation->SetParent(tmpVar);
-    auto *tmpDeclarator = ctx->AllocNode<ir::VariableDeclarator>(varDecl->Flag(), tmpVar, init);
+    auto *tmpDeclarator = ctx->AllocNode<ir::VariableDeclarator>(varDecl->Flag(), tmpVar);
 
     tmpDeclarator->SetParent(varDecl->Parent());
     varDeclarators->emplace_back(tmpDeclarator);
     auto varBinder = checker->Binder();
-    Recheck(ctx->phaseManager, varBinder, checker, tmpDeclarator);
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, NearestScope(tmpDeclarator));
+    // Bind only the new declaration; the initializer already owns checked scopes and types.
+    BindLoweredNode(varBinder, tmpDeclarator, {{tmpDeclarator, init}});
 
     uint32_t i = 0U;
     for (auto *elem : dstr->AsDestructuring()->Elements()) {
@@ -108,7 +115,6 @@ static void ProcessVariableDeclarator(public_lib::Context *ctx, ir::VariableDecl
 
         auto *number = allocator->New<ir::NumberLiteral>(lexer::Number(i++));
         auto *clone = tmpVar->Clone(allocator, nullptr);
-        clone->SetTypeAnnotation(nullptr);
         ir::Expression *newInit =
             ctx->AllocNode<ir::MemberExpression>(clone, number, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
         auto *newDeclarator = ctx->AllocNode<ir::VariableDeclarator>(varDecl->Flag(), elem, newInit);

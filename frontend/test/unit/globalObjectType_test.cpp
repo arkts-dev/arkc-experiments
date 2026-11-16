@@ -13,6 +13,12 @@
  * limitations under the License.
  */
 #include "checker/typeCreation.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "compiler/lowering/ets/destructuringPhase.h"
+#include "compiler/lowering/ets/spreadLowering.h"
+#include "compiler/lowering/ets/restArgsLowering.h"
 #include <gtest/gtest.h>
 #include <array>
 #include <thread>
@@ -46,6 +52,290 @@
 using GlobalObjectTypeTest = test::utils::CheckerTest;
 
 namespace ark::es2panda {
+static void ExpectValidParents(ir::AstNode *root)
+{
+    root->IterateRecursively([](ir::AstNode *parent) {
+        parent->Iterate([parent](ir::AstNode *child) { EXPECT_EQ(child->Parent(), parent); });
+    });
+}
+
+TEST_F(GlobalObjectTypeTest, DestructuringKeepsCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function main() {
+            let [callback] = [() => 42];
+            callback();
+        }
+    )", [&](public_lib::Context *context) {
+        auto *node = context->parserProgram->Ast()->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsVariableDeclarator() && candidate->AsVariableDeclarator()->Id()->IsDestructuring();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsVariableDeclarator()->Init();
+        auto *type = initializer->TsType();
+        auto *functionNode = initializer->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsScriptFunction();
+        });
+        ASSERT_NE(functionNode, nullptr);
+        auto *function = functionNode->AsScriptFunction();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::DestructuringPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        auto *temporary = initializer->Parent()->AsVariableDeclarator();
+        EXPECT_EQ(temporary->Init(), initializer);
+        EXPECT_EQ(temporary->TsType(), type);
+        EXPECT_EQ(temporary->Id()->AsIdentifier()->Variable()->TsType(), type);
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, DestructuringAssignmentKeepsCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function main() {
+            let callback = () => 0;
+            [callback] = [() => 42];
+            callback();
+        }
+    )", [&](public_lib::Context *context) {
+        auto *node = context->parserProgram->Ast()->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsAssignmentExpression() && candidate->AsAssignmentExpression()->Left()->IsDestructuring();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsAssignmentExpression()->Right();
+        auto *type = initializer->TsType();
+        auto *functionNode = initializer->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsScriptFunction();
+        });
+        ASSERT_NE(functionNode, nullptr);
+        auto *function = functionNode->AsScriptFunction();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::DestructuringPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        auto *temporary = initializer->Parent()->AsVariableDeclarator();
+        EXPECT_EQ(temporary->Init(), initializer);
+        EXPECT_EQ(temporary->TsType(), type);
+        EXPECT_EQ(temporary->Id()->AsIdentifier()->Variable()->TsType(), type);
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, TupleSpreadKeepsCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function main() {
+            let tail: [int] = [1];
+            let tuple: [() => int, int] = [() => 42, ...tail];
+            tuple[0]();
+        }
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto *node = root->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsArrowFunctionExpression();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsArrowFunctionExpression();
+        auto *function = initializer->Function();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        auto *type = initializer->TsType();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::SpreadConstructionPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(root->FindChild([&](ir::AstNode *candidate) { return candidate == initializer; }), initializer);
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        EXPECT_TRUE(initializer->Parent()->IsVariableDeclarator());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, ArraySpreadKeepsCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function main() {
+            let tail = new Array<() => int>();
+            let tuple: Array<() => int> = [() => 42, ...tail];
+            tuple[0]();
+        }
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto *node = root->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsArrowFunctionExpression();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsArrowFunctionExpression();
+        auto *function = initializer->Function();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        auto *type = initializer->TsType();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::SpreadConstructionPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(root->FindChild([&](ir::AstNode *candidate) { return candidate == initializer; }), initializer);
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        EXPECT_TRUE(initializer->Parent()->IsVariableDeclarator());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, IterableSpreadKeepsCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function tail(): Iterable<() => int> { return new Array<() => int>(); }
+        function main() {
+            let tuple: Array<() => int> = [() => 42, ...tail()];
+            tuple[0]();
+        }
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto *node = root->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsArrowFunctionExpression();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsArrowFunctionExpression();
+        auto *function = initializer->Function();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        auto *type = initializer->TsType();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::SpreadConstructionPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(root->FindChild([&](ir::AstNode *candidate) { return candidate == initializer; }), initializer);
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        EXPECT_TRUE(initializer->Parent()->IsVariableDeclarator());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, RestArgumentsKeepCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function tail(): Iterable<() => int> { return new Array<() => int>(); }
+        function accept(...items: Array<() => int>): void {}
+        function main() { accept(() => 42, ...tail()); }
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto *node = root->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsArrowFunctionExpression();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsArrowFunctionExpression();
+        auto *function = initializer->Function();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        auto *type = initializer->TsType();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::RestArgsLowering phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(root->FindChild([&](ir::AstNode *candidate) { return candidate == initializer; }), initializer);
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        EXPECT_TRUE(initializer->Parent()->IsVariableDeclarator());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, ConstructorRestArgumentsKeepCheckedInitializer)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function tail(): Iterable<() => int> { return new Array<() => int>(); }
+        class Receiver { constructor(...items: Array<() => int>) {} }
+        function main() { new Receiver(() => 42, ...tail()); }
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto *node = root->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsArrowFunctionExpression();
+        });
+        ASSERT_NE(node, nullptr);
+        auto *initializer = node->AsArrowFunctionExpression();
+        auto *function = initializer->Function();
+        auto *scope = function->Scope();
+        auto *signature = function->Signature();
+        auto *type = initializer->TsType();
+        ASSERT_NE(scope, nullptr);
+        ASSERT_NE(signature, nullptr);
+        compiler::RestArgsLowering phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(root->FindChild([&](ir::AstNode *candidate) { return candidate == initializer; }), initializer);
+        EXPECT_EQ(initializer->TsType(), type);
+        EXPECT_EQ(function->Scope(), scope);
+        EXPECT_EQ(function->Signature(), signature);
+        EXPECT_TRUE(initializer->Parent()->IsVariableDeclarator());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, SpreadGeneratedLoopUsesBindingType)
+{
+    bool lowered = false;
+    InitializeChecker("_.ets", R"(
+        function source(flag: boolean): FixedArray<string> | FixedArray<number> {
+            let words: FixedArray<string> = ["a"];
+            let numbers: FixedArray<number> = [1.0];
+            return flag ? words : numbers;
+        }
+        function main() { let values: (string | number)[] = [...source(true)]; }
+    )", [&](public_lib::Context *context) {
+        compiler::SpreadConstructionPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
 TEST_F(GlobalObjectTypeTest, TypeDeclNodeTest)
 {
     // The DeclNode of GlobalObjectType will be modified accidentally

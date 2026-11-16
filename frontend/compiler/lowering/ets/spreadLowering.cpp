@@ -19,6 +19,7 @@
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "spreadLowering.h"
 #include <algorithm>
 #include <sstream>
@@ -70,19 +71,17 @@ static void SetPossibleTupleType(public_lib::Context *ctx, ir::Identifier *arrId
 
 static void CreateSpreadArrayDeclareStatements(public_lib::Context *ctx, ir::ArrayExpression *array,
                                                std::vector<ir::Identifier *> &spreadArrayIds,
-                                               ArenaVector<ir::Statement *> &statements)
+                                               ArenaVector<ir::Statement *> &statements,
+                                               CheckedInitializers &initializers)
 {
-    auto *const parser = ctx->parser;
     for (auto *element : array->Elements()) {
         if (!element->IsSpreadElement()) {
             continue;
         }
-        ir::Identifier *const arrIdent = Gensym(ctx);
         auto *const spreadElement = element->AsSpreadElement();
-        auto *const initExpr = CloneSpreadArgumentWithSmartType(ctx, spreadElement);
+        auto *arrIdent = CaptureLoweredInput(ctx, spreadElement->Argument(), statements, initializers);
         SetPossibleTupleType(ctx, arrIdent, spreadElement);
         spreadArrayIds.emplace_back(arrIdent);
-        statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = (@@E2);", arrIdent, initExpr));
     }
 }
 
@@ -142,68 +141,35 @@ static ir::Identifier *CreatePreSizedNewArrayDeclareStatement(public_lib::Contex
     return newArrayId;
 }
 
-static void AppendTupleResultElement(public_lib::Context *ctx, ir::Expression *element,
-                                     ArenaVector<ir::Statement *> &statements,
-                                     std::vector<ir::AstNode *> &tupleElementNodes, std::string &tupleInitList)
-{
-    auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser;
-    auto *const elementIdent = Gensym(ctx);
-    elementIdent->SetTsType(element->TsType());
-    statements.emplace_back(
-        parser->CreateFormattedStatement("let @@I1 = @@E2;", elementIdent, element->Clone(allocator, nullptr)));
-    tupleInitList += "@@I" + std::to_string(tupleElementNodes.size() + 1) + ", ";
-    tupleElementNodes.emplace_back(elementIdent->CloneReference(allocator, nullptr));
-}
-
-static void AppendTupleResultSpread(public_lib::Context *ctx, ir::Expression *spreadArgument,
-                                    ArenaVector<ir::Statement *> &statements,
-                                    std::vector<ir::AstNode *> &tupleElementNodes, std::string &tupleInitList)
-{
-    auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser;
-    auto *const tupleType = ctx->GetChecker()->NormalizeSpreadType(spreadArgument->TsType())->AsTupleType();
-    auto *const tupleIdent = Gensym(ctx);
-    tupleIdent->SetTsType(tupleType);
-    statements.emplace_back(
-        parser->CreateFormattedStatement("let @@I1 = @@E2;", tupleIdent, spreadArgument->Clone(allocator, nullptr)));
-
-    for (std::size_t idx = 0; idx < tupleType->GetTupleSize(); idx++) {
-        tupleInitList += "@@I" + std::to_string(tupleElementNodes.size() + 1) + "[" + std::to_string(idx) + "], ";
-        tupleElementNodes.emplace_back(tupleIdent->CloneReference(allocator, nullptr));
-    }
-}
-
 static ir::Expression *GenerateTupleInitExpr(public_lib::Context *ctx, ir::ArrayExpression *array,
-                                             ArenaVector<ir::Statement *> &statements)
+                                             ArenaVector<ir::Statement *> &statements,
+                                             CheckedInitializers &initializers)
 {
-    auto *const parser = ctx->parser;
-
-    std::vector<ir::AstNode *> tupleElementNodes {};
-    std::string tupleInitList {};
-
+    auto *allocator = ctx->allocator;
+    std::vector<ir::AstNode *> nodes;
+    std::string elements;
     for (auto *element : array->Elements()) {
+        auto *input = element->IsSpreadElement() ? element->AsSpreadElement()->Argument() : element;
+        auto *id = CaptureLoweredInput(ctx, input, statements, initializers);
         if (!element->IsSpreadElement()) {
-            AppendTupleResultElement(ctx, element, statements, tupleElementNodes, tupleInitList);
+            elements += "@@I" + std::to_string(nodes.size() + 1) + ", ";
+            nodes.push_back(id->CloneReference(allocator, nullptr));
             continue;
         }
-
-        auto *const spreadArgument = element->AsSpreadElement()->Argument();
-        ES2PANDA_ASSERT(ctx->GetChecker()->NormalizeSpreadType(spreadArgument->TsType())->IsTupleType());
-        AppendTupleResultSpread(ctx, spreadArgument, statements, tupleElementNodes, tupleInitList);
+        auto *type = ctx->GetChecker()->NormalizeSpreadType(input->TsType());
+        ES2PANDA_ASSERT(type->IsTupleType());
+        for (size_t idx = 0; idx < type->AsTupleType()->GetTupleSize(); ++idx) {
+            elements += "@@I" + std::to_string(nodes.size() + 1) + "[" + std::to_string(idx) + "], ";
+            nodes.push_back(id->CloneReference(allocator, nullptr));
+        }
     }
-
-    RemoveTrailingSeparator(tupleInitList);
-    std::stringstream newTupleExpr;
-    newTupleExpr << "[";
-    newTupleExpr << tupleInitList;
-    newTupleExpr << "];";
-
-    return parser->CreateFormattedExpression(newTupleExpr.str(), tupleElementNodes);
+    RemoveTrailingSeparator(elements);
+    return ctx->parser->CreateFormattedExpression("[" + elements + "];", nodes);
 }
 
 static ir::Identifier *CreateNewTupleDeclareStatement(public_lib::Context *ctx, ir::ArrayExpression *array,
-                                                      ArenaVector<ir::Statement *> &statements)
+                                                      ArenaVector<ir::Statement *> &statements,
+                                                      CheckedInitializers &initializers)
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
@@ -214,7 +180,7 @@ static ir::Identifier *CreateNewTupleDeclareStatement(public_lib::Context *ctx, 
     std::stringstream newArrayDeclareStr;
     newArrayDeclareStr << "let @@I1: (@@T2) = (@@E3);" << std::endl;
 
-    ir::Expression *tupleCreationExpr = GenerateTupleInitExpr(ctx, array, statements);
+    ir::Expression *tupleCreationExpr = GenerateTupleInitExpr(ctx, array, statements, initializers);
 
     ir::Statement *newTupleInitStmt =
         parser->CreateFormattedStatement(newArrayDeclareStr.str(), newTupleId->Clone(allocator, nullptr),
@@ -324,7 +290,8 @@ static std::vector<ir::Statement *> CreateElementsAssignForTupleElements(public_
 static void CreateIndexedNewArrayElementsAssignStatement(public_lib::Context *ctx, ir::ArrayExpression *array,
                                                          std::vector<ir::Identifier *> &spArrIds,
                                                          ArenaVector<ir::Statement *> &statements,
-                                                         std::vector<ir::AstNode *> &newArrayAndIndex)
+                                                         std::vector<ir::AstNode *> &newArrayAndIndex,
+                                                         CheckedInitializers &initializers)
 {
     auto *const allocator = ctx->allocator;
     size_t spArrIdx = 0;
@@ -342,21 +309,23 @@ static void CreateIndexedNewArrayElementsAssignStatement(public_lib::Context *ct
                                                                                  newArrayAndIndex, spreadArrIterator));
             }
         } else {
-            statements.emplace_back(CreateElementsAssignStatementBySingle(ctx, element, newArrayAndIndex));
+            auto *input = CaptureLoweredInput(ctx, element, statements, initializers);
+            statements.emplace_back(CreateElementsAssignStatementBySingle(ctx, input, newArrayAndIndex));
         }
     }
 
     statements.emplace_back(CreateReturnStatement(ctx, newArrayAndIndex[0]->Clone(allocator, nullptr), array));
 }
 
-static ir::BlockExpression *CreateIndexedLoweredExpressionForArray(public_lib::Context *ctx, ir::ArrayExpression *array)
+static ir::BlockExpression *CreateIndexedLoweredExpressionForArray(public_lib::Context *ctx, ir::ArrayExpression *array,
+                                                                  CheckedInitializers &initializers)
 {
     auto *const parser = ctx->parser;
     auto *const allocator = ctx->allocator;
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     std::vector<ir::Identifier *> spreadArrayIds = {};
 
-    CreateSpreadArrayDeclareStatements(ctx, array, spreadArrayIds, statements);
+    CreateSpreadArrayDeclareStatements(ctx, array, spreadArrayIds, statements, initializers);
     ir::Identifier *newArrayLengthId = CreateNewArrayLengthStatement(ctx, array, spreadArrayIds, statements);
     ir::Identifier *newArrayId = CreatePreSizedNewArrayDeclareStatement(ctx, array, statements, newArrayLengthId);
     ES2PANDA_ASSERT(newArrayId != nullptr);
@@ -367,12 +336,13 @@ static ir::BlockExpression *CreateIndexedLoweredExpressionForArray(public_lib::C
     std::vector<ir::AstNode *> newArrayAndIndex {newArrayId->Clone(allocator, nullptr),
                                                  newArrayIndexId->Clone(allocator, nullptr)};
 
-    CreateIndexedNewArrayElementsAssignStatement(ctx, array, spreadArrayIds, statements, newArrayAndIndex);
+    CreateIndexedNewArrayElementsAssignStatement(ctx, array, spreadArrayIds, statements, newArrayAndIndex, initializers);
     return ctx->AllocNode<ir::BlockExpression>(std::move(statements));
 }
 
 static ir::BlockExpression *CreateMaterializedLoweredExpressionForArray(public_lib::Context *ctx,
-                                                                        ir::ArrayExpression *array)
+                                                                        ir::ArrayExpression *array,
+                                                                        CheckedInitializers &initializers)
 {
     auto *const checker = ctx->GetChecker();
     auto *const allocator = ctx->allocator;
@@ -382,11 +352,12 @@ static ir::BlockExpression *CreateMaterializedLoweredExpressionForArray(public_l
 
     for (auto *element : array->Elements()) {
         if (element->IsSpreadElement()) {
-            AppendSpreadToArray(ctx, element->AsSpreadElement(), tempArrayIdent, elementType, statements);
+            AppendSpreadToArray(ctx, element->AsSpreadElement(), tempArrayIdent, elementType, statements, initializers);
             continue;
         }
 
-        AppendSingleElementPush(ctx, element, tempArrayIdent, elementType, statements);
+        auto *input = CaptureLoweredInput(ctx, element, statements, initializers);
+        AppendSingleElementPush(ctx, input, tempArrayIdent, elementType, statements);
     }
 
     auto *const resultArrayIdent = FinalizeSpreadTempArray(ctx, array->TsType(), tempArrayIdent, statements);
@@ -398,14 +369,15 @@ static ir::BlockExpression *CreateMaterializedLoweredExpressionForArray(public_l
  * NOTE: Expand the SpreadExpr to BlockExpr, the rules as follows :
  * let newTuple: typeOfNewTuple = new std.core.TupleN(normalExpr1, ..., normalExprN);
  */
-static ir::BlockExpression *CreateLoweredExpressionForTuple(public_lib::Context *ctx, ir::ArrayExpression *array)
+static ir::BlockExpression *CreateLoweredExpressionForTuple(public_lib::Context *ctx, ir::ArrayExpression *array,
+                                                           CheckedInitializers &initializers)
 {
     auto *const checker = ctx->GetChecker();
     auto *const parser = ctx->parser;
     auto *const allocator = ctx->allocator;
 
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    ir::Identifier *newTupleId = CreateNewTupleDeclareStatement(ctx, array, statements);
+    ir::Identifier *newTupleId = CreateNewTupleDeclareStatement(ctx, array, statements, initializers);
     ES2PANDA_ASSERT(newTupleId != nullptr);
     statements.emplace_back(parser->CreateFormattedStatement("@@I1;", newTupleId->CloneReference(allocator, nullptr)));
     return checker->AllocNode<ir::BlockExpression>(std::move(statements));
@@ -422,14 +394,16 @@ bool SpreadConstructionPhase::PerformForProgram(parser::Program *program)
                             [](const auto *param) { return param->Type() == ir::AstNodeType::SPREAD_ELEMENT; })) {
                 auto scopeCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), NearestScope(node));
 
-                const auto *const arrayExprType = node->AsArrayExpression()->TsType();
+                auto *array = node->AsArrayExpression();
+                const auto *const arrayExprType = array->TsType();
                 ir::BlockExpression *blockExpression = nullptr;
+                CheckedInitializers initializers;
                 if (arrayExprType->IsArrayType() || arrayExprType->IsResizableArrayType()) {
-                    blockExpression = HasMaterializedSpreadElement(node->AsArrayExpression())
-                                          ? CreateMaterializedLoweredExpressionForArray(ctx, node->AsArrayExpression())
-                                          : CreateIndexedLoweredExpressionForArray(ctx, node->AsArrayExpression());
+                    blockExpression = HasMaterializedSpreadElement(array)
+                                          ? CreateMaterializedLoweredExpressionForArray(ctx, array, initializers)
+                                          : CreateIndexedLoweredExpressionForArray(ctx, array, initializers);
                 } else {
-                    blockExpression = CreateLoweredExpressionForTuple(ctx, node->AsArrayExpression());
+                    blockExpression = CreateLoweredExpressionForTuple(ctx, array, initializers);
                 }
                 blockExpression->SetParent(node->Parent());
 
@@ -437,7 +411,7 @@ bool SpreadConstructionPhase::PerformForProgram(parser::Program *program)
                 //       so, its source range should be same as the original code([element1, element2, ...spreadExpr])
                 blockExpression->SetRange(node->Range());
 
-                Recheck(ctx->phaseManager, checker->Binder(), checker, blockExpression);
+                CheckLoweredNode(checker->Binder(), checker, blockExpression, initializers);
                 for (auto st : blockExpression->Statements()) {
                     SetSourceRangesRecursively(st, node->Range());
                 }

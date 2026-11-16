@@ -51,11 +51,19 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node);
 std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node);
 // NOTE: used to get the license string from the input root node.
 
+// Checked initializers are attached only after binding the generated declarations.
+using CheckedInitializers = std::vector<std::pair<ir::VariableDeclarator *, ir::Expression *>>;
+
+ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,
+                                     ArenaVector<ir::Statement *> &statements, CheckedInitializers &initializers);
+
 // Note: run varbinder on the new node generated in lowering phases
-void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node);
+void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node,
+                     const CheckedInitializers &initializers = {});
 
 // Note: run varbinder and checker on the new node generated in lowering phases
-void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node);
+void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node,
+                      const CheckedInitializers &initializers = {});
 
 bool IsAnonymousClassType(const checker::Type *type);
 bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node);

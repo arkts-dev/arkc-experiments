@@ -633,22 +633,43 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
     return decl->Node();
 }
 
+ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,
+                                    ArenaVector<ir::Statement *> &statements, CheckedInitializers &initializers)
+{
+    auto *allocator = ctx->allocator;
+    auto *id = Gensym(ctx);
+    id->SetTsType(input->TsType());
+    auto *declaration = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, id);
+    ArenaVector<ir::VariableDeclarator *> declarations(allocator->Adapter());
+    declarations.push_back(declaration);
+    statements.push_back(ctx->AllocNode<ir::VariableDeclaration>(
+        ir::VariableDeclaration::VariableDeclarationKind::LET, allocator, std::move(declarations)));
+    initializers.emplace_back(declaration, input);
+    return id;
+}
+
 // Note: run varbinder on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
-void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node)
+void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node, const CheckedInitializers &initializers)
 {
     RefineSourceRanges(node);
     ScopesInitPhase::RunExternalNode(node, varBinder);
     auto *scope = NearestScope(node);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
+    for (auto [declaration, initializer] : initializers) {
+        ES2PANDA_ASSERT(declaration->Init() == nullptr && initializer != nullptr && initializer->TsType() != nullptr);
+        auto *id = declaration->Id()->AsIdentifier();
+        id->SetTsType(id->Variable()->SetTsType(initializer->TsType()));
+        declaration->SetTsType(initializer->TsType());
+        declaration->SetInit(initializer);
+    }
 }
 
 // Note: run varbinder and checker on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
-void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node)
+void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node,
+                      const CheckedInitializers &initializers)
 {
-    RefineSourceRanges(node);
-    ScopesInitPhase::RunExternalNode(node, varBinder);
+    BindLoweredNode(varBinder, node, initializers);
     auto *scope = NearestScope(node);
-    varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
     checker::CheckerStatus newStatus = checker::CheckerStatus::NO_OPTS;
     auto *containingClass = util::Helpers::GetContainingClassDefinition(node);

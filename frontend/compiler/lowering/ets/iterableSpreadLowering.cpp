@@ -30,7 +30,6 @@
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
-#include "ir/ts/tsAsExpression.h"
 
 namespace ark::es2panda::compiler {
 
@@ -95,15 +94,6 @@ ir::Identifier *FinalizeSpreadTempArray(public_lib::Context *ctx, checker::Type 
     return fixedArrayIdent;
 }
 
-static checker::Type *GetVariableType(ir::Expression *expression)
-{
-    if (!expression->IsIdentifier() || expression->AsIdentifier()->Variable() == nullptr) {
-        return nullptr;
-    }
-
-    return expression->AsIdentifier()->Variable()->TsType();
-}
-
 static checker::Type *GetSpreadType(ir::SpreadElement *spreadElement)
 {
     if (spreadElement->GetResolvedSpreadSourceType() != nullptr) {
@@ -111,22 +101,6 @@ static checker::Type *GetSpreadType(ir::SpreadElement *spreadElement)
     }
 
     return spreadElement->TsType() != nullptr ? spreadElement->TsType() : spreadElement->Argument()->TsType();
-}
-
-ir::Expression *CloneSpreadArgumentWithSmartType(public_lib::Context *ctx, ir::SpreadElement *spreadElement)
-{
-    auto *const allocator = ctx->allocator;
-    auto *const spreadArgument = spreadElement->Argument();
-    auto *const initExpr = spreadArgument->Clone(allocator, nullptr)->AsExpression();
-    auto *const smartType = GetSpreadType(spreadElement);
-    if (smartType == nullptr || !spreadArgument->IsIdentifier() ||
-        spreadArgument->AsIdentifier()->Variable() == nullptr ||
-        spreadArgument->AsIdentifier()->Variable()->TsType() == smartType) {
-        return initExpr;
-    }
-
-    auto *const typeNode = ctx->AllocNode<ir::OpaqueTypeNode>(smartType, allocator);
-    return ctx->AllocNode<ir::TSAsExpression>(initExpr, typeNode, false);
 }
 
 class IterableSpreadAppendBuilder final {
@@ -195,10 +169,6 @@ private:
     {
         ss_ << "let " << AddIdentDeclaration(spreadArgIdent_) << ": " << AddType(spreadType_) << " = "
             << AddExpr(spreadArgument_);
-        auto *const variableType = GetVariableType(spreadArgument_);
-        if (variableType != nullptr && variableType != spreadType_) {
-            ss_ << " as " << AddType(spreadType_);
-        }
         ss_ << ";";
     }
 
@@ -241,7 +211,6 @@ private:
         auto *const sourceIdent = Gensym(checker_->Binder()->GetContext());
         auto *const indexIdent = Gensym(checker_->Binder()->GetContext());
         sourceIdent->SetTsType(arrayType);
-        indexIdent->SetTsType(checker_->GlobalIntType());
 
         ss_ << "let " << AddIdentDeclaration(sourceIdent) << ": " << AddType(arrayType) << " = "
             << AddIdentReference(spreadArgIdent_) << " as " << AddType(arrayType) << ";";
@@ -389,13 +358,6 @@ private:
     std::stringstream ss_;
 };
 
-void AppendIterableSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
-                                 ir::Identifier *targetArrayIdent, checker::Type *targetElementType,
-                                 ArenaVector<ir::Statement *> &statements)
-{
-    IterableSpreadAppendBuilder(ctx, spreadElement, targetArrayIdent, targetElementType).AppendTo(statements);
-}
-
 static void AppendTupleSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
                                      ir::Identifier *targetArrayIdent, checker::Type *elementType,
                                      ArenaVector<ir::Statement *> &statements)
@@ -406,7 +368,7 @@ static void AppendTupleSpreadToArray(public_lib::Context *ctx, ir::SpreadElement
     auto *const tupleType = ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement))->AsTupleType();
     tupleIdent->SetTsType(tupleType);
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", tupleIdent,
-                                                             CloneSpreadArgumentWithSmartType(ctx, spreadElement)));
+                                                             spreadElement->Argument()->Clone(allocator, nullptr)));
     for (size_t index = 0; index < tupleType->GetTupleSize(); ++index) {
         statements.emplace_back(parser->CreateFormattedStatement(
             "@@I1.push(@@I2[" + std::to_string(index) + "] as @@T3);",
@@ -425,7 +387,7 @@ static void AppendIndexableSpreadToArray(public_lib::Context *ctx, ir::SpreadEle
     auto *const arrayIndexIdent = Gensym(ctx);
     arrayIdent->SetTsType(ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement)));
     statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", arrayIdent,
-                                                             CloneSpreadArgumentWithSmartType(ctx, spreadElement)));
+                                                             spreadElement->Argument()->Clone(allocator, nullptr)));
     statements.emplace_back(parser->CreateFormattedStatement(
         "for (let @@I1: int = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1) {"
         "@@I6.push(@@I7[@@I8] as @@T9);"
@@ -438,11 +400,19 @@ static void AppendIndexableSpreadToArray(public_lib::Context *ctx, ir::SpreadEle
 }
 
 void AppendSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement, ir::Identifier *targetArrayIdent,
-                         checker::Type *elementType, ArenaVector<ir::Statement *> &statements)
+                         checker::Type *elementType, ArenaVector<ir::Statement *> &statements,
+                         CheckedInitializers &initializers)
 {
+    auto *input = CaptureLoweredInput(ctx, spreadElement->Argument(), statements, initializers);
+    auto *copy = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, ctx->allocator,
+                                                   input->CloneReference(ctx->allocator, nullptr));
+    copy->SetTsType(spreadElement->TsType());
+    copy->SetResolvedSpread(spreadElement->GetResolvedSpreadKind(), spreadElement->GetResolvedSpreadSourceType(),
+                            spreadElement->GetResolvedSpreadElementType());
+    spreadElement = copy;
     switch (spreadElement->GetResolvedSpreadKind()) {
         case ir::SpreadElement::ResolvedSpreadKind::ITERABLE: {
-            AppendIterableSpreadToArray(ctx, spreadElement, targetArrayIdent, elementType, statements);
+            IterableSpreadAppendBuilder(ctx, spreadElement, targetArrayIdent, elementType).AppendTo(statements);
             return;
         }
         case ir::SpreadElement::ResolvedSpreadKind::TUPLE: {

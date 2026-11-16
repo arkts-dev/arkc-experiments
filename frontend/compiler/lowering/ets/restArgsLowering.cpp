@@ -75,18 +75,6 @@ static ir::OpaqueTypeNode *CreateOpaqueTypeNode(public_lib::Context *context, ch
     return context->AllocNode<ir::OpaqueTypeNode>(type, context->allocator);
 }
 
-static checker::Type *CreateResultArrayType(checker::Checker *checker, checker::Type *constraintType,
-                                            checker::Type *arrayType, bool useConstraintType)
-{
-    if (!useConstraintType) {
-        return arrayType;
-    }
-
-    ES2PANDA_ASSERT(constraintType != nullptr);
-    bool isValueArray = arrayType->IsArrayType() && arrayType->AsArrayType()->IsValueArray();
-    return checker->CreateArrayType(constraintType, isValueArray);
-}
-
 static ir::Statement *FillArrayWithSpreadElement(public_lib::Context *context, ir::Expression *argument,
                                                  ir::Identifier *arraySymbolWithoutTypeAnnotation,
                                                  ir::Identifier *argumentSymbol,
@@ -242,8 +230,7 @@ static void AppendLegacyResultArrayDeclaration(public_lib::Context *context,
 
 static ir::BlockExpression *CreateLegacyRestArgsBlockExpression(public_lib::Context *context,
                                                                 ArenaVector<ir::Expression *> &arguments,
-                                                                checker::Type *constraintType, checker::Type *arrayType,
-                                                                bool useConstraintType)
+                                                                checker::Type *constraintType, checker::Type *arrayType)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser;
@@ -267,8 +254,7 @@ static ir::BlockExpression *CreateLegacyRestArgsBlockExpression(public_lib::Cont
                                              data.arrayLength->CloneReference(allocator, nullptr)));
     }
 
-    AppendLegacyResultArrayDeclaration(context, blockStatements, data, useConstraintType ? constraintType : nullptr,
-                                       arrayType);
+    AppendLegacyResultArrayDeclaration(context, blockStatements, data, constraintType, arrayType);
     auto *arraySymbolWithoutTypeAnnotation = FillArrayWithArguments(context, blockStatements, arguments, data);
     blockStatements.push_back(
         parser->CreateFormattedStatement("@@I1", arraySymbolWithoutTypeAnnotation->CloneReference(allocator, nullptr)));
@@ -287,7 +273,8 @@ static void AppendArgumentPush(public_lib::Context *context, ArenaVector<ir::Sta
 
 static ir::BlockExpression *CreateOrderedRestArgsBlockExpression(public_lib::Context *context,
                                                                  ArenaVector<ir::Expression *> &arguments,
-                                                                 checker::Type *arrayType)
+                                                                 checker::Type *arrayType,
+                                                                 CheckedInitializers &initializers)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser;
@@ -298,26 +285,19 @@ static ir::BlockExpression *CreateOrderedRestArgsBlockExpression(public_lib::Con
 
     for (auto *argument : arguments) {
         if (argument->IsSpreadElement()) {
-            AppendSpreadToArray(context, argument->AsSpreadElement(), tempArrayIdent, elementType, blockStatements);
+            AppendSpreadToArray(context, argument->AsSpreadElement(), tempArrayIdent, elementType, blockStatements,
+                                initializers);
             continue;
         }
 
-        AppendArgumentPush(context, blockStatements, tempArrayIdent, argument, elementType);
+        auto *input = CaptureLoweredInput(context, argument, blockStatements, initializers);
+        AppendArgumentPush(context, blockStatements, tempArrayIdent, input, elementType);
     }
 
     auto *resultArrayIdent = FinalizeSpreadTempArray(context, arrayType, tempArrayIdent, blockStatements);
     blockStatements.push_back(
         parser->CreateFormattedStatement("@@I1", resultArrayIdent->CloneReference(allocator, nullptr)));
     return util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
-}
-
-static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *context,
-                                                          ArenaVector<ir::Expression *> &arguments,
-                                                          checker::Type *constraintType, checker::Type *arrayType,
-                                                          bool useConstraintType)
-{
-    auto *resultArrayType = CreateResultArrayType(context->GetChecker(), constraintType, arrayType, useConstraintType);
-    return CreateOrderedRestArgsBlockExpression(context, arguments, resultArrayType);
 }
 
 static bool HasMaterializedSpreadArgument(const ArenaVector<ir::Expression *> &arguments)
@@ -330,60 +310,23 @@ static bool HasMaterializedSpreadArgument(const ArenaVector<ir::Expression *> &a
 
 bool ShouldSkipParamCheck(checker::Signature *signature, const ArenaVector<ir::Expression *> &args)
 {
-    if (signature == nullptr) {
+    if (signature == nullptr || signature->Params().empty() || !signature->HasRestParameter() ||
+        signature->RestVar() == nullptr) {
         return false;
     }
 
-    if (signature->Params().empty()) {
-        return false;
-    }
-
-    const auto &params = signature->Params();
-
-    if (params.empty()) {
-        return false;
-    }
-
-    if (!signature->HasRestParameter()) {
-        return false;
-    }
-
-    auto *restVar = signature->RestVar();
-    if (restVar == nullptr) {
-        return false;
-    }
-
-    size_t nMandatory = 0;
-    size_t nOptional = 0;
-
-    for (auto *param : params) {
-        if (param == nullptr) {
+    bool hasOptional = false;
+    for (auto *param : signature->Params()) {
+        if (param == nullptr || param->Declaration() == nullptr) {
             return false;
         }
-
-        auto *decl = param->Declaration();
-        if (decl == nullptr) {
-            return false;
-        }
-
-        auto *node = decl->Node();
+        auto *node = param->Declaration()->Node();
         if (node == nullptr || !node->IsParameterExpression()) {
             return false;
         }
-
-        auto *etsParam = node->AsParameterExpression();
-        if (etsParam == nullptr) {
-            return false;
-        }
-
-        if (etsParam->IsOptional()) {
-            ++nOptional;
-        } else {
-            ++nMandatory;
-        }
+        hasOptional |= node->AsParameterExpression()->IsOptional();
     }
-
-    return args.size() < (nOptional + nMandatory) && nOptional > 0;
+    return args.size() < signature->Params().size() && hasOptional;
 }
 
 static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
@@ -457,18 +400,6 @@ static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *con
     return loweringResult;
 }
 
-static checker::Type *GetRestArgsConstraintType(checker::Checker *checker, bool isArrowType,
-                                                checker::Type *restParamType)
-{
-    if (isArrowType) {
-        // The arrow function will be lowered in LambdaLowering, so the corresponding rest parameter type is
-        // FixedArray<Any>.
-        // But we still should return FixedArray<RestElemType> to properly check signature in the CheckLoweredNode.
-        return checker->GetElementTypeOfArray(restParamType);
-    }
-    return nullptr;
-}
-
 // desc: Spec 1.2.1: 'Spread expression always copies values from original arrays.
 // A callee changes elements of its own copy, but not elements of arrays used in the call'.
 // To do so we have to complete lowering for call expressions with spread argument.
@@ -487,18 +418,19 @@ static bool CanSkipRestArgsLowering(checker::Type *restParamType, bool isArrowTy
 static ir::BlockExpression *CreateSpreadRestArgsArray(public_lib::Context *context,
                                                       ArenaVector<ir::Expression *> &copiedArguments,
                                                       checker::Type *restParamType, bool isArrowType,
-                                                      bool hasMaterializedSpread)
+                                                      bool hasMaterializedSpread, CheckedInitializers &initializers)
 {
     auto *checker = context->GetChecker();
-    auto *constraintType = GetRestArgsConstraintType(checker, isArrowType, restParamType);
-    bool needsConstraintType = constraintType != nullptr;
-    auto *blockExpression = hasMaterializedSpread
-                                ? CreateRestArgsBlockExpression(context, copiedArguments, constraintType, restParamType,
-                                                                needsConstraintType)
-                                : CreateLegacyRestArgsBlockExpression(context, copiedArguments, constraintType,
-                                                                      restParamType, needsConstraintType);
-    ES2PANDA_ASSERT(blockExpression != nullptr);
-    return blockExpression;
+    auto *constraintType = isArrowType ? checker->GetElementTypeOfArray(restParamType) : nullptr;
+    if (!hasMaterializedSpread) {
+        return CreateLegacyRestArgsBlockExpression(context, copiedArguments, constraintType, restParamType);
+    }
+    // Lambda lowering expects a fixed array for arrow rest parameters.
+    auto *arrayType = constraintType == nullptr
+                          ? restParamType
+                          : checker->CreateArrayType(constraintType, restParamType->IsArrayType() &&
+                                                                         restParamType->AsArrayType()->IsValueArray());
+    return CreateOrderedRestArgsBlockExpression(context, copiedArguments, arrayType, initializers);
 }
 
 static void PreserveRestArgSmartTypes(public_lib::Context *context, ArenaVector<ir::Expression *> &copiedArguments)
@@ -512,7 +444,8 @@ static void PreserveRestArgSmartTypes(public_lib::Context *context, ArenaVector<
     }
 }
 
-static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Expression *expr, bool isArrowType = false)
+static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Expression *expr,
+                                            CheckedInitializers &initializers, bool isArrowType = false)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser;
@@ -540,13 +473,11 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
     if (hasSpreadArg) {
         bool hasMaterializedSpread = HasMaterializedSpreadArgument(copiedArguments);
         auto *blockExpression =
-            CreateSpreadRestArgsArray(context, copiedArguments, restParamType, isArrowType, hasMaterializedSpread);
+            CreateSpreadRestArgsArray(context, copiedArguments, restParamType, isArrowType, hasMaterializedSpread,
+                                     initializers);
         const lexer::SourceRange range = {copiedArguments.front()->Start(), copiedArguments.back()->End()};
         blockExpression->SetParent(arguments.back()->Parent());
         blockExpression->SetRange(range);
-        if (hasMaterializedSpread) {
-            Recheck(context->phaseManager, checker->Binder(), checker, blockExpression);
-        }
         return blockExpression;
     }
 
@@ -557,7 +488,8 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
 }
 
 static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, ir::CallExpression *originalCall,
-                                                 checker::Signature *signature, ir::Expression *restArgsArray)
+                                                 checker::Signature *signature, ir::Expression *restArgsArray,
+                                                 const CheckedInitializers &initializers)
 
 {
     auto *allocator = context->allocator;
@@ -596,14 +528,15 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
 
     auto *scope = NearestScope(newCall->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
-    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), newCall);
+    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), newCall, initializers);
     return newCall;
 }
 
 static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_lib::Context *context,
                                                                          ir::NewClassInstanceExpression *originalCall,
                                                                          checker::Signature *signature,
-                                                                         ir::Expression *restArgsArray)
+                                                                         ir::Expression *restArgsArray,
+                                                                         const CheckedInitializers &initializers = {})
 {
     auto *allocator = context->allocator;
     ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
@@ -624,7 +557,7 @@ static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_
 
     auto *scope = NearestScope(newCall->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(context->GetChecker()->Binder(), scope);
-    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), newCall);
+    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), newCall, initializers);
     return newCall;
 }
 
@@ -641,14 +574,15 @@ static ir::NewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::Ne
         return expr;
     }
 
-    auto *restArgsArray = CreateRestArgsArray(context, expr);
+    CheckedInitializers initializers;
+    auto *restArgsArray = CreateRestArgsArray(context, expr, initializers);
     if (restArgsArray == nullptr) {
         return expr;
     }
 
     auto arg =
         context->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, context->allocator, restArgsArray);
-    return RebuildNewClassInstanceExpression(context, expr, signature, arg);
+    return RebuildNewClassInstanceExpression(context, expr, signature, arg, initializers);
 }
 
 static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpression *callExpr,
@@ -675,14 +609,15 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
-    auto *restArgsArray = CreateRestArgsArray(context, callExpr, calleeType->IsArrowType());
+    CheckedInitializers initializers;
+    auto *restArgsArray = CreateRestArgsArray(context, callExpr, initializers, calleeType->IsArrowType());
     if (restArgsArray == nullptr) {
         return callExpr;
     }
     auto arg =
         context->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, context->allocator, restArgsArray);
     arg->SetRange(restArgsArray->Range());
-    return RebuildCallExpression(context, callExpr, signature, arg);
+    return RebuildCallExpression(context, callExpr, signature, arg, initializers);
 }
 
 static bool IsInsideSyntheticFunction(ir::AstNode *node)
