@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 #define ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 
+#include <unordered_set>
+
 #include "es2panda.h"
 #include "generated/tokenType.h"
 #include "lexer/token/sourceLocation.h"
@@ -95,10 +97,7 @@ using SmartCastTuple = std::tuple<varbinder::Variable const *, checker::Type *, 
 using SmartCastTestArray = std::vector<SmartCastTuple>;
 using PreservedSmartCastsMap = ArenaMultiMap<ir::AstNode const *, SmartCastArray>;
 
-// ReassignedVariableMap
-//  - key: a variable that is on the left side of an assignment
-//  - value: a boolean that marks, if the variable was accessed after it has been reassigned
-using ReassignedVariableMap = std::unordered_map<varbinder::Variable const *, bool>;
+using AssignedVariables = std::unordered_set<varbinder::Variable const *>;
 
 struct SmartCastCondition final {
     SmartCastCondition() = default;
@@ -268,7 +267,7 @@ public:
     checker::Type *GetUnionOfTypes(checker::Type *type1, checker::Type *type2) const noexcept;
     void MergeSmartTypesForLogicalAnd(SmartCastTuple &newSmartCastTypes);
     void InvalidateNecessarySmartCastsInLogicalAnd(std::optional<SmartCastTuple> &newSmartCastTypes);
-    ReassignedVariableMap GetReassignedVariablesInNode(const ir::AstNode *node) const;
+    AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
     void CheckTestSmartCastCondition(lexer::TokenType operatorType);
     void CheckIdentifierSmartCastCondition(ir::Identifier const *identifier) noexcept;
     void CheckUnarySmartCastCondition(ir::UnaryExpression const *unaryExpression) noexcept;
@@ -303,7 +302,6 @@ private:
     void ClearTestSmartCasts() noexcept;
     [[nodiscard]] std::optional<SmartCastTuple> ResolveSmartCastTypes();
     [[nodiscard]] bool CheckTestOrSmartCastCondition(SmartCastTuple const &types);
-    void CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const noexcept;
     [[nodiscard]] Type *CreateWildcardSubstitutedType(Type *testedType) const;
 };
 

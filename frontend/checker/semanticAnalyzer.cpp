@@ -6190,7 +6190,7 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
 
     // Invalidate smart cast for variables in the test condition, that will be reassigned in the loop body
     const auto reassignedVars = checker->Analyzer().State().GetReassignedVariablesInNode(st->Body());
-    for (const auto &[var, _] : reassignedVars) {
+    for (auto *var : reassignedVars) {
         checker->Analyzer().State().RemoveSmartCast(var);
     }
 

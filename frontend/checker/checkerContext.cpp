@@ -34,6 +34,30 @@
 
 namespace ark::es2panda::checker {
 
+// Increment and decrement preserve the operand type; only assignments can replace
+// a narrowed value with a different type before the next loop iteration.
+static void CollectAssignments(const ir::AstNode *node, AssignedVariables &variables)
+{
+    if (node == nullptr) {
+        return;
+    }
+    const ir::Expression *target = nullptr;
+    if (node->IsAssignmentExpression()) {
+        target = node->AsAssignmentExpression()->Left();
+    }
+    if (target != nullptr && target->IsIdentifier() && target->Variable() != nullptr) {
+        variables.insert(target->Variable());
+    }
+    node->Iterate([&variables](ir::AstNode *child) { CollectAssignments(child, variables); });
+}
+
+AssignedVariables CheckerContext::GetReassignedVariablesInNode(const ir::AstNode *node) const
+{
+    AssignedVariables variables;
+    CollectAssignments(node, variables);
+    return variables;
+}
+
 CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ObjectType const *containingClass,
                                Signature *containingSignature)
     : parent_(checker),
@@ -199,17 +223,17 @@ bool CheckerContext::EnterLoop(const ir::LoopStatement &loop, const SmartCastTyp
 void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop,
                                                        const SmartCastTypes &loopConditionSmartCasts) noexcept
 {
-    ReassignedVariableMap changedVariables {};
+    AssignedVariables changedVariables {};
     if (loop.IsWhileStatement()) {
         // In 'while' loops, we only invalidate smart casts for reassigned variables in the body. If a variable is
         // being reassigned in the test condition, it'll have that type until it's reassigned in the body
         loop.AsWhileStatement()->Body()->Iterate(
-            [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+            [&changedVariables](ir::AstNode *childNode) { CollectAssignments(childNode, changedVariables); });
     } else {
         // Handling 'for' and 'do-while' loops is a bit different, as the above statement on 'while' loops doesn't hold
         // here. Later we'll need to implement these checks too.
         loop.Iterate(
-            [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+            [&changedVariables](ir::AstNode *childNode) { CollectAssignments(childNode, changedVariables); });
     }
 
     const auto variableIsConstrainedInPrecondition = [&loopConditionSmartCasts](const varbinder::Variable *var) {
@@ -222,16 +246,11 @@ void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &
                loopConditionSmartCasts->end();
     };
 
-    if (!changedVariables.empty()) {
-        for (const auto &[variable, isAccessedAfterReassign] : changedVariables) {
-            // Two cases to invalidate a smart cast:
-            //   - when a variable is used in the body after reassignment
-            //   - when a variable is reassigned, and the precondition of the loop does not restrict its type
-            // Currently it allows us to keep the smart types in some cases. It's good enough for now, as a
-            // complete solution would require CFG/DFG, and smart casts will be rewritten with those in the future.
-            if (isAccessedAfterReassign || !(variableIsConstrainedInPrecondition(variable))) {
-                smartCasts_.erase(variable);
-            }
+    for (auto *variable : changedVariables) {
+        // The loop condition establishes these facts at body entry. Assignments in the
+        // body update them at their own program point, not retroactively at the header.
+        if (!variableIsConstrainedInPrecondition(variable)) {
+            smartCasts_.erase(variable);
         }
     }
 }
@@ -261,52 +280,11 @@ void CheckerContext::ExitLoop(SmartCastArray &prevSmartCasts, bool const clearFl
     CombineSmartCasts(prevSmartCasts);
 }
 
-void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const noexcept
-{
-    if (node == nullptr) {  //  Just in case!
-        return;
-    }
-
-    if (!node->IsAssignmentExpression()) {
-        // If the node is an identifier, check if it was reassigned before
-        if (node->IsIdentifier() && changedVariables.count(node->AsIdentifier()->Variable()) != 0) {
-            changedVariables[node->AsIdentifier()->Variable()] = true;
-        }
-
-        node->Iterate(
-            [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
-        return;
-    }
-
-    auto const *assignment = node->AsAssignmentExpression();
-    if (assignment->Left()->IsIdentifier()) {
-        auto const *const ident = assignment->Left()->AsIdentifier();
-
-        auto const *variable = ident->Variable();
-        if (variable == nullptr) {
-            //  NOTE: we're interesting in the local variables ONLY!
-            variable = parent_->FindVariableInFunctionScope(ident->Name());
-        }
-
-        if (variable != nullptr) {
-            changedVariables.insert({variable, false});
-        }
-    }
-
-    auto const *right = assignment->Right();
-    if (right->IsAssignmentExpression()) {
-        CheckAssignments(right, changedVariables);
-    } else {
-        right->Iterate(
-            [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
-    }
-}
-
 SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept
 {
-    ReassignedVariableMap changedVariables {};
+    AssignedVariables changedVariables {};
     tryBlock.Iterate(
-        [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
+        [&changedVariables](ir::AstNode *childNode) { CollectAssignments(childNode, changedVariables); });
 
     SmartCastArray smartCasts {};
     if (!smartCasts_.empty()) {

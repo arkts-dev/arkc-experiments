@@ -649,4 +649,35 @@ TEST_F(GlobalObjectTypeTest, CaptureWritesUseResolvedShadowedBindings)
     EXPECT_TRUE(checked);
 }
 
+TEST_F(GlobalObjectTypeTest, LoopConditionNarrowsBeforeBodyAssignment)
+{
+    bool checked = false;
+    InitializeChecker("_.ets", R"(
+        class Link { next: Link | undefined = undefined; }
+        function f(head: Link | undefined): void {
+            while (head != undefined) {
+                let current = head;
+                head = head.next;
+                current.next = undefined;
+            }
+        }
+    )", [&](public_lib::Context *) { checked = true; });
+    EXPECT_TRUE(checked);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, LoopAssignmentInvalidatesConditionNarrowing)
+{
+    InitializeChecker("_.ets", R"(
+        class Link { next: Link | undefined = undefined; }
+        function f(head: Link | undefined): void {
+            while (head != undefined) {
+                head = undefined;
+                head.next = undefined;
+            }
+        }
+    )");
+    EXPECT_TRUE(Checker()->IsAnyError());
+}
+
 }  // namespace ark::es2panda
