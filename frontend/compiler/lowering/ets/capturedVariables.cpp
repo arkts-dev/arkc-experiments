@@ -41,24 +41,12 @@ static void AddScopes(ir::AstNode *node, std::set<varbinder::Scope *> &scopes) n
     scopes.emplace(node->Scope());
 }
 
-static varbinder::Variable *FindVariable(ir::Identifier *ident, std::set<varbinder::Scope *> const &scopes) noexcept
+static varbinder::Variable *CapturedVariable(ir::Identifier *ident, std::set<varbinder::Scope *> const &scopes) noexcept
 {
     if (ident->IsErrorPlaceHolder()) {
         return nullptr;
     }
     auto *var = ident->Variable();
-    //  NOTE! For some unknown reasons :) variables exist in scope collections but are not set to identifiers after
-    //        'varbinder->IdentifierAnalysis()' pass. Probably need to be investigated and fixed sometimes...
-    if (var == nullptr) {
-        //  We start from the innermost scope!
-        for (auto it = scopes.crbegin(); it != scopes.crend(); ++it) {
-            auto res = (*it)->Find(ident->Name(), varbinder::ResolveBindingOptions::VARIABLES);
-            if (res.variable != nullptr) {
-                var = res.variable;
-                break;
-            }
-        }
-    }
 
     if (var != nullptr) {
         auto *scope = var->GetScope();
@@ -89,7 +77,6 @@ static void FindModifiedCaptured(ir::ScriptFunction const *const scriptFunction,
 
             inLambda = savedWL;
             std::swap(scopes, savedScopes);
-            savedScopes.clear();
 
             return;
         }
@@ -97,7 +84,7 @@ static void FindModifiedCaptured(ir::ScriptFunction const *const scriptFunction,
         if (inLambda && node->IsScopeBearer()) {
             AddScopes(node, scopes);
         } else if (inLambda && node->IsIdentifier() && OnLeftSideOfAssignment(node->AsIdentifier())) {
-            if (auto *var = FindVariable(node->AsIdentifier(), scopes); var != nullptr) {
+            if (auto *var = CapturedVariable(node->AsIdentifier(), scopes); var != nullptr) {
                 variables.insert(var);
             }
         }
@@ -117,7 +104,6 @@ static void HandleScriptFunction(ir::ScriptFunction const *const scriptFunction)
         variable->AddFlag(varbinder::VariableFlags::CAPTURED_MODIFIED);
     }
 
-    variables.clear();
 }
 
 bool CapturedVariables::PerformForProgram(parser::Program *program)

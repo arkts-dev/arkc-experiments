@@ -19,6 +19,7 @@
 
 #include "checker/semanticAnalyzer.h"
 #include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/statements/variableDeclarator.h"
 #include "checker/checker.h"
 #include "checker/ets/warningAnalyzer.h"
 #include "checker/declarations.h"
@@ -613,6 +614,39 @@ TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
     });
     EXPECT_TRUE(exercised);
     ASSERT_NE(output, nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, CaptureWritesUseResolvedShadowedBindings)
+{
+    bool checked = false;
+    InitializeChecker("_.ets", R"(
+        function f(): void {
+            let x: int | undefined = undefined;
+            let outer = (): void => {
+                let x: int | undefined = undefined;
+                let inner = (): void => { x = 1; };
+                inner();
+            };
+            outer();
+        }
+    )", [&](public_lib::Context *context) {
+        std::vector<varbinder::Variable *> locals;
+        context->parserProgram->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier()) {
+                auto *id = node->AsVariableDeclarator()->Id()->AsIdentifier();
+                if (id->Name() == "x") {
+                    locals.push_back(id->Variable());
+                }
+            }
+        });
+        ASSERT_EQ(locals.size(), 2U);
+        ASSERT_NE(locals[0], nullptr);
+        ASSERT_NE(locals[1], nullptr);
+        EXPECT_FALSE(locals[0]->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED));
+        EXPECT_TRUE(locals[1]->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED));
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
 }
 
 }  // namespace ark::es2panda

@@ -327,6 +327,15 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
         !res.variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK)) {
         ThrowTDZ(ident->Start(), name);
     }
+
+    if (ident->IsReference() && ident->Variable() == nullptr) {
+        const auto options = ResolveBindingOptions::ALL_VARIABLES | ResolveBindingOptions::ALL_METHOD |
+                             ResolveBindingOptions::ALL_DECLARATION;
+        auto *local = GetScope()->FindInFunctionScope(name, options).variable;
+        if (local != nullptr && local->HasFlag(VariableFlags::LOCAL)) {
+            ident->SetVariable(local);
+        }
+    }
 }
 
 void Binder::BuildClassProperty(const ir::ClassProperty *prop)

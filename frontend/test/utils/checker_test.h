@@ -89,15 +89,17 @@ public:
 
     checker_alias::Type *FindTypeAlias(checker_alias::Checker *checker, std::string_view aliasName);
 
-    void InitializeChecker(std::string_view fileName, std::string_view src)
+    void InitializeChecker(std::string_view fileName, std::string_view src,
+                           const std::function<void(plib_alias::Context *)> &afterCheck = {},
+                           const std::function<void(plib_alias::Context *)> &beforeCheck = {})
     {
         auto es2pandaPathPtr = es2pandaPath_.c_str();
         ASSERT(es2pandaPathPtr);
 
         InitializeChecker<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
-                          compiler_alias::AstCompiler, compiler_alias::CodeGen,
-                          compiler_alias::RegSpiller, compiler_alias::FunctionEmitter, compiler_alias::Emitter>(
-            &es2pandaPathPtr, fileName, src, &checker_);
+                          compiler_alias::AstCompiler, compiler_alias::CodeGen, compiler_alias::RegSpiller,
+                          compiler_alias::FunctionEmitter, compiler_alias::Emitter>(&es2pandaPathPtr, fileName, src,
+                                                                                    &checker_, afterCheck, beforeCheck);
     }
 
     template <typename CustomFunc>
@@ -129,10 +131,12 @@ public:
         };
     }
 
-    template <typename Parser, typename Binder, typename Checker, typename AstCompiler,
-              typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
+    template <typename Parser, typename Binder, typename Checker, typename AstCompiler, typename CodeGen,
+              typename RegSpiller, typename FunctionEmitter, typename Emitter>
     void InitializeChecker(char const *const *argv, std::string_view fileName, std::string_view src,
-                           checker_alias::Checker *checker)
+                           checker_alias::Checker *checker,
+                           const std::function<void(plib_alias::Context *)> &afterCheck,
+                           const std::function<void(plib_alias::Context *)> &beforeCheck)
     {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
         auto options = std::make_unique<util_alias::Options>(argv[0], diagnosticEngine_);
@@ -170,8 +174,14 @@ public:
 
         parser.ParseGlobal();
         while (auto phase = publicContext_->phaseManager->NextPhase()) {
+            if (beforeCheck && phase->Name() == "CheckerPhase") {
+                beforeCheck(publicContext_.get());
+            }
             if (!phase->Apply(publicContext_.get())) {
                 return;
+            }
+            if (afterCheck && phase->Name() == "CheckerPhase") {
+                afterCheck(publicContext_.get());
             }
         }
     }
