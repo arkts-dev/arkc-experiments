@@ -1671,28 +1671,39 @@ bool Checker::CheckUnboxedTypeWidenable(Type *target, Type *source)
     return conversion::CanWidenPrimitive(source, unboxedTarget);
 }
 
-bool Checker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target)
+AssignmentResult Checker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target)
 {
     auto *unboxedSource = MaybeUnboxInRelation(source);
     auto *unboxedTarget = MaybeUnboxInRelation(target);
-    return unboxedSource != nullptr && unboxedTarget != nullptr &&
-           relation->IsAssignableTo(unboxedSource, unboxedTarget);
+    return unboxedSource != nullptr && unboxedTarget != nullptr ? relation->Assign(unboxedSource, unboxedTarget)
+                                                                : AssignmentKind::REJECTED;
 }
 
-bool Checker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
+AssignmentResult Checker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
 {
-    ES2PANDA_ASSERT(relation != nullptr);
-    ES2PANDA_ASSERT(target != nullptr);
     auto *boxedSource = MaybeBoxInRelation(source);
-    return boxedSource != nullptr && (relation->IsAssignableTo(boxedSource, target) ||
-                                     CheckUnboxedTypeWidenable(target, source));
+    if (boxedSource == nullptr) {
+        return AssignmentKind::REJECTED;
+    }
+    auto result = relation->Assign(boxedSource, target);
+    if (result.kind != AssignmentKind::REJECTED) {
+        return result;
+    }
+    return CheckUnboxedTypeWidenable(target, source) ? AssignmentKind::ACCEPTED : AssignmentKind::REJECTED;
 }
 
-bool Checker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target)
+AssignmentResult Checker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source,
+                                                                       Type *target)
 {
     auto *unboxedSource = MaybeUnboxInRelation(source);
-    return unboxedSource != nullptr && (relation->IsAssignableTo(unboxedSource, target) ||
-                                       CheckUnboxedTypeWidenable(target, unboxedSource));
+    if (unboxedSource == nullptr) {
+        return AssignmentKind::REJECTED;
+    }
+    auto result = relation->Assign(unboxedSource, target);
+    if (result.kind != AssignmentKind::REJECTED) {
+        return result;
+    }
+    return CheckUnboxedTypeWidenable(target, unboxedSource) ? AssignmentKind::ACCEPTED : AssignmentKind::REJECTED;
 }
 
 // #22951 requires complete refactoring

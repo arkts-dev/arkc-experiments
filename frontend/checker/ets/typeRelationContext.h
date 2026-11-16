@@ -21,11 +21,10 @@
 namespace ark::es2panda::checker {
 class Checker;
 
-// A conversion context owns its result. Nested checks restore the caller's query state;
-// conversion effects on the expression itself deliberately survive this scope.
+// Scope relation policy without giving type judgments an expression to mutate.
 class TypeRelationContext final {
 public:
-    TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags);
+    TypeRelationContext(TypeRelation *relation, TypeRelationFlag flags);
     ~TypeRelationContext();
 
     NO_COPY_SEMANTIC(TypeRelationContext);
@@ -34,7 +33,6 @@ public:
 private:
     TypeRelation *relation_;
     TypeRelationFlag flags_;
-    ir::Expression *node_;
 };
 
 class AssignmentContext final {

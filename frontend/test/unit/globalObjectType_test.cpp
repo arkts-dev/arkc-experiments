@@ -369,12 +369,10 @@ TEST_F(GlobalObjectTypeTest, VarianceValidationKeepsCallerContext)
             ASSERT_NE(owner, nullptr);
             ASSERT_NE(iface, nullptr);
             auto *relation = checker->Relation();
-            auto *marker = context->AllocNode<ir::BooleanLiteral>(true);
             checker::SavedCheckerContext scope(checker, checker::CheckerStatus::NO_OPTS, checker->GlobalObjectType());
-            checker::TypeRelationContext conversionContext(relation, marker, relation->GetTypeRelationFlags());
+            checker::TypeRelationContext conversionContext(relation, relation->GetTypeRelationFlags());
             checker->CheckTypeParameterVariance(owner->AsClassDefinition());
             checker->CheckTypeParameterVariance(iface->AsTSInterfaceDeclaration());
-            EXPECT_EQ(relation->GetNode(), marker);
             EXPECT_EQ(checker->Analyzer().State().ContainingClass(), checker->GlobalObjectType());
             validated = true;
         });
@@ -387,27 +385,24 @@ TEST_F(GlobalObjectTypeTest, StructuralQueriesPreserveConversionContext)
     InitializeChecker("conversion_context.ets", "");
     auto *checker = Checker();
     auto *relation = checker->Relation();
-    auto *marker = Allocator()->New<ir::BooleanLiteral>(true);
     const auto flags = checker::TypeRelationFlag::IN_ASSIGNMENT_CONTEXT;
     {
-        checker::TypeRelationContext context(relation, marker, flags);
+        checker::TypeRelationContext context(relation, flags);
         ArenaVector<ir::TypeNode *> members(Allocator()->Adapter());
         members.push_back(Allocator()->New<ir::OpaqueTypeNode>(checker->GlobalBuiltinStringType(), Allocator()));
         members.push_back(Allocator()->New<ir::OpaqueTypeNode>(checker->GlobalBooleanBuiltinType(), Allocator()));
         auto *typeNode = Allocator()->New<ir::UnionType>(std::move(members), Allocator());
         ASSERT_TRUE(checker::TypeResolver(checker).Resolve(typeNode)->IsUnionType());
-        EXPECT_EQ(relation->GetNode(), marker);
         EXPECT_EQ(relation->GetTypeRelationFlags(), flags);
     }
     {
-        checker::TypeRelationContext context(relation, marker, flags);
+        checker::TypeRelationContext context(relation, flags);
         auto *argument = Allocator()->New<ir::BooleanLiteral>(false);
         argument->SetTsType(checker->GlobalBooleanType());
         auto *statement = Allocator()->New<ir::ReturnStatement>(argument);
         argument->SetParent(statement);
         checker::ApplyReturnType(checker, statement, checker->GlobalBooleanBuiltinType());
         EXPECT_EQ(statement->ReturnType(), checker->GlobalBooleanBuiltinType());
-        EXPECT_EQ(relation->GetNode(), marker);
         EXPECT_EQ(relation->GetTypeRelationFlags(), flags);
     }
     EXPECT_FALSE(checker->IsAnyError());
@@ -427,10 +422,9 @@ TEST_F(GlobalObjectTypeTest, ReturnInferencePreservesConversionFlags)
             auto *relation = checker->Relation();
             const auto flags = checker::TypeRelationFlag::IN_ASSIGNMENT_CONTEXT |
                                checker::TypeRelationFlag::NO_RETURN_TYPE_CHECK;
-            checker::TypeRelationContext conversionContext(relation, statement->Argument(), flags);
+            checker::TypeRelationContext conversionContext(relation, flags);
             EXPECT_TRUE(checker::ProcessReturnStatements(checker, function, statement, statement->Argument())->IsUnionType());
             EXPECT_EQ(relation->GetTypeRelationFlags(), flags);
-            EXPECT_EQ(relation->GetNode(), statement->Argument());
         });
     EXPECT_FALSE(Checker()->IsAnyError());
 }
@@ -445,12 +439,24 @@ TEST_F(GlobalObjectTypeTest, ConversionHelpersReturnTheirOwnAnswer)
     auto *boolean = checker->GlobalBooleanType();
     checker::SavedTypeRelationFlagsContext flags(relation, checker::TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
     for (int attempt = 0; attempt < 2; ++attempt) {
-        EXPECT_FALSE(checker->CheckUnboxedTypesAssignable(relation, object, integer));
-        EXPECT_FALSE(checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, object, integer));
-        EXPECT_FALSE(checker->CheckBoxedSourceTypeAssignable(relation, object, checker->GlobalBooleanBuiltinType()));
+        EXPECT_EQ(checker->CheckUnboxedTypesAssignable(relation, object, integer).kind,
+                  checker::AssignmentKind::REJECTED);
+        EXPECT_EQ(checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, object, integer).kind,
+                  checker::AssignmentKind::REJECTED);
+        EXPECT_EQ(checker->CheckBoxedSourceTypeAssignable(relation, object, checker->GlobalBooleanBuiltinType()).kind,
+                  checker::AssignmentKind::REJECTED);
         EXPECT_FALSE(checker->CheckUnboxedTypeWidenable(integer, boolean));
         EXPECT_TRUE(checker->CheckUnboxedTypeWidenable(checker->GlobalLongType(), integer));
-        EXPECT_TRUE(checker->CheckUnboxedTypesAssignable(relation, checker->GlobalIntBuiltinType(), integer));
+        auto *target =
+            checker::CreateUnionType(checker, {checker->GlobalLongBuiltinType(), checker->GlobalDoubleBuiltinType()});
+        EXPECT_EQ(relation->CheckBoxedPrimitiveConversion(target, checker->GlobalIntBuiltinType()).kind,
+                  checker::AssignmentKind::AMBIGUOUS);
+        EXPECT_EQ(
+            checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, checker->GlobalIntBuiltinType(), target)
+                .kind,
+            checker::AssignmentKind::AMBIGUOUS);
+        EXPECT_EQ(checker->CheckUnboxedTypesAssignable(relation, checker->GlobalIntBuiltinType(), integer).kind,
+                  checker::AssignmentKind::ACCEPTED);
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -462,7 +468,6 @@ TEST_F(GlobalObjectTypeTest, BoxingLookupsDoNotRunRelations)
     auto *relation = checker->Relation();
     auto *boolean = checker->GlobalBooleanType();
     auto *boxed = checker->GlobalBooleanBuiltinType();
-    auto *node = relation->GetNode();
     checker::SavedTypeRelationFlagsContext flags(relation, checker::TypeRelationFlag::NONE);
     checker->AssignableResults().Clear();
     checker::RelationHolder::RelationKey key {{boxed, checker->GlobalIntBuiltinType()},
@@ -477,7 +482,6 @@ TEST_F(GlobalObjectTypeTest, BoxingLookupsDoNotRunRelations)
         EXPECT_EQ(checker->MaybeUnboxInRelation(checker->GlobalObjectType()), nullptr);
         EXPECT_EQ(checker->MaybeBoxInRelation(nullptr), nullptr);
         EXPECT_EQ(checker->MaybeUnboxInRelation(nullptr), nullptr);
-        EXPECT_EQ(relation->GetNode(), node);
         EXPECT_EQ(relation->GetTypeRelationFlags(), checker::TypeRelationFlag::NONE);
         EXPECT_EQ(checker->AssignableResults().Find(key), nullptr);
     }
@@ -505,7 +509,7 @@ TEST_F(GlobalObjectTypeTest, PrimitiveWideningAndBoxedCasts)
                 EXPECT_EQ(checker->CheckUnboxedTypeWidenable(types[target], types[source]), widens);
                 EXPECT_EQ(relation->IsCastableTo(boxed, types[target]), casts);
                 for (auto mode : {checker::TypeRelationFlag::NONE, checker::TypeRelationFlag::IN_ASSIGNMENT_CONTEXT}) {
-                    checker::TypeRelationContext flags(relation, relation->GetNode(), mode);
+                    checker::TypeRelationContext flags(relation, mode);
                     EXPECT_EQ(relation->IsAssignableTo(types[source], types[target]), source == target || widens);
                 }
             }
@@ -552,11 +556,10 @@ TEST_F(GlobalObjectTypeTest, CastJudgmentKeepsOutputsLocal)
     auto *integer = checker->GlobalIntBuiltinType();
     for (auto flags : {checker::TypeRelationFlag::NONE, checker::TypeRelationFlag::UNCHECKED_CAST}) {
         for (int attempt = 0; attempt < 2; ++attempt) {
-            checker::TypeRelationContext conversionContext(relation, node, flags);
+            checker::TypeRelationContext conversionContext(relation, flags);
             EXPECT_TRUE(relation->IsCastableTo(object, integer));
             EXPECT_FALSE(relation->IsCastableTo(checker->GlobalBooleanType(), checker->GlobalIntType()));
             EXPECT_EQ(relation->GetTypeRelationFlags(), flags);
-            EXPECT_EQ(relation->GetNode(), node);
             checker::CastingContext unchecked(
                 relation, diagnostic::INVALID_CAST, {},
                 {node, checker->GlobalAnyType(), integer, node->Start()});
@@ -567,7 +570,6 @@ TEST_F(GlobalObjectTypeTest, CastJudgmentKeepsOutputsLocal)
             EXPECT_TRUE(checked.IsCastable());
             EXPECT_FALSE(checked.UncheckedCast());
             EXPECT_EQ(relation->GetTypeRelationFlags(), flags);
-            EXPECT_EQ(relation->GetNode(), node);
         }
     }
     EXPECT_FALSE(checker->IsAnyError());
@@ -585,9 +587,9 @@ TEST_F(GlobalObjectTypeTest, EnumCastProbesRejectValueConversionsWithoutDiagnost
     auto *string = FindClassType(checker->Binder(), "StringCastProbe");
     ASSERT_TRUE(numeric->IsNumericEnumType());
     ASSERT_TRUE(string->IsStringEnumType());
-    checker::TypeRelationContext conversionContext(relation, nullptr, relation->GetTypeRelationFlags());
+    checker::TypeRelationContext conversionContext(relation, relation->GetTypeRelationFlags());
     for (auto mode : {checker::TypeRelationFlag::NONE, checker::TypeRelationFlag::IN_CASTING_CONTEXT}) {
-        checker::TypeRelationContext flags(relation, relation->GetNode(), mode);
+        checker::TypeRelationContext flags(relation, mode);
         for (int attempt = 0; attempt < 2; ++attempt) {
             EXPECT_TRUE(relation->IsCastableTo(numeric, numeric));
             EXPECT_TRUE(relation->IsCastableTo(string, string));
@@ -597,6 +599,45 @@ TEST_F(GlobalObjectTypeTest, EnumCastProbesRejectValueConversionsWithoutDiagnost
             EXPECT_FALSE(relation->IsCastableTo(checker->GlobalIntBuiltinType(), numeric));
             EXPECT_FALSE(relation->IsCastableTo(string, checker->GlobalBuiltinStringType()));
             EXPECT_FALSE(relation->IsCastableTo(checker->GlobalBuiltinStringType(), string));
+            EXPECT_FALSE(checker->IsAnyError());
+        }
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, AssignmentPlansDiscardRejectedEnumConversions)
+{
+    InitializeChecker("enum_assignment_plan.ets", "enum PlannedEnum { A }");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *source = FindClassType(checker->Binder(), "PlannedEnum");
+    auto *target = checker->GlobalIntBuiltinType();
+    auto *mixed = checker::CreateUnionType(checker, {source, checker->GlobalBooleanBuiltinType()});
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto accepted = relation->Assign(source, target);
+        EXPECT_EQ(accepted.kind, checker::AssignmentKind::ACCEPTED);
+        ASSERT_EQ(accepted.enumValues.size(), 1U);
+        EXPECT_TRUE(relation->IsIdenticalTo(accepted.enumValues[0], source));
+        auto rejected = relation->Assign(mixed, target);
+        EXPECT_EQ(rejected.kind, checker::AssignmentKind::REJECTED);
+        EXPECT_TRUE(rejected.enumValues.empty());
+        EXPECT_TRUE(relation->Assign(source, checker->GlobalObjectType()).enumValues.empty());
+        EXPECT_FALSE(checker->IsAnyError());
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, AmbiguousAssignmentHasNoDiagnosticSideEffects)
+{
+    InitializeChecker("ambiguous_assignment.ets", "");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *target =
+        checker::CreateUnionType(checker, {checker->GlobalIntBuiltinType(), checker->GlobalLongBuiltinType()});
+    for (auto flags : {checker::TypeRelationFlag::NONE, checker::TypeRelationFlag::IN_ASSIGNMENT_CONTEXT}) {
+        checker::TypeRelationContext context(relation, flags);
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            EXPECT_EQ(relation->Assign(checker->GlobalShortType(), target).kind, checker::AssignmentKind::AMBIGUOUS);
+            EXPECT_FALSE(relation->IsAssignableTo(checker->GlobalShortType(), target));
+            EXPECT_EQ(relation->Assign(checker->GlobalIntType(), target).kind, checker::AssignmentKind::ACCEPTED);
             EXPECT_FALSE(checker->IsAnyError());
         }
     }
@@ -922,7 +963,7 @@ TEST_F(GlobalObjectTypeTest, ConversionCacheUsesExplicitCheckingOperation)
     EXPECT_DEATH(checker::MethodToArrow(Checker(), &method), "different storage domains");
 }
 
-TEST_F(GlobalObjectTypeTest, SignatureCoverageDoesNotConvertExpressions) {
+TEST_F(GlobalObjectTypeTest, SignatureCoveragePreservesRelationFlags) {
   InitializeChecker(
       "_.ets", R"(
         enum CoverageColor { Red, Green }
@@ -944,15 +985,13 @@ TEST_F(GlobalObjectTypeTest, SignatureCoverageDoesNotConvertExpressions) {
                           ->TsType()
                           ->AsFunctionType()
                           ->CallSignatures()[0];
-        auto *expression = Allocator()->New<ir::BooleanLiteral>(true);
-        expression->SetTsType(checker->GlobalBooleanType());
         auto *relation = checker->Relation();
-        checker::TypeRelationContext conversionContext(relation, expression, relation->GetTypeRelationFlags());
+        const auto flags = relation->GetTypeRelationFlags();
+        checker::TypeRelationContext conversionContext(relation, flags);
         EXPECT_FALSE(checker::SignatureIsCoveredBy(relation, number, color));
         EXPECT_TRUE(checker::SignatureIsCoveredBy(relation, color, number));
-        EXPECT_FALSE(
-            expression->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF));
-        EXPECT_EQ(relation->GetNode(), expression);
+        EXPECT_FALSE(checker->IsAnyError());
+        EXPECT_EQ(relation->GetTypeRelationFlags(), flags);
       });
 }
 

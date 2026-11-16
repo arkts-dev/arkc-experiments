@@ -14,23 +14,24 @@
  */
 
 #include "typeRelationContext.h"
+
+#include <algorithm>
 #include "checker/checker.h"
 #include "ir/expression.h"
+#include "ir/expressions/conditionalExpression.h"
 
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
 
-TypeRelationContext::TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags)
-    : relation_(relation), flags_(relation->flags_), node_(relation->node_)
+TypeRelationContext::TypeRelationContext(TypeRelation *relation, TypeRelationFlag flags)
+    : relation_(relation), flags_(relation->flags_)
 {
-    relation_->node_ = node;
     relation_->flags_ = flags;
 }
 
 TypeRelationContext::~TypeRelationContext()
 {
-    relation_->node_ = node_;
     relation_->flags_ = flags_;
 }
 
@@ -57,17 +58,39 @@ ConstraintCheckScope::~ConstraintCheckScope()
 
 // Both contexts share the conversion sequence; invocation additionally permits widening
 // after unboxing a reference source. These are conversions, not subtype facts.
-static bool CheckConversion(TypeRelation *relation, Type *source, Type *target, bool isInvocation)
+static AssignmentResult CheckConversion(TypeRelation *relation, Type *source, Type *target, bool isInvocation)
 {
-    if (relation->IsAssignableTo(source, target) || relation->IsLegalBoxedPrimitiveConversion(target, source)) {
-        return true;
+    auto result = relation->Assign(source, target);
+    if (result.kind != AssignmentKind::REJECTED) {
+        return result;
+    }
+    result = relation->CheckBoxedPrimitiveConversion(target, source);
+    if (result.kind != AssignmentKind::REJECTED) {
+        return result;
     }
     auto *checker = relation->GetChecker();
     if (source->IsObjectType() && !target->IsObjectType()) {
         return isInvocation ? checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target)
                             : checker->CheckUnboxedTypesAssignable(relation, source, target);
     }
-    return target->IsObjectType() && checker->CheckBoxedSourceTypeAssignable(relation, source, target);
+    return target->IsObjectType() ? checker->CheckBoxedSourceTypeAssignable(relation, source, target)
+                                  : AssignmentKind::REJECTED;
+}
+
+static void ApplyEnumConversions(TypeRelation *relation, ir::Expression *node, const AssignmentResult &result)
+{
+    if (node == nullptr || result.enumValues.empty()) {
+        return;
+    }
+    if (std::any_of(result.enumValues.begin(), result.enumValues.end(),
+                    [&](auto *type) { return relation->IsIdenticalTo(type, node->TsType()); })) {
+        node->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        return;
+    }
+    if (node->IsConditionalExpression()) {
+        ApplyEnumConversions(relation, node->AsConditionalExpression()->Consequent(), result);
+        ApplyEnumConversions(relation, node->AsConditionalExpression()->Alternate(), result);
+    }
 }
 
 AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
@@ -77,16 +100,23 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
     ES2PANDA_ASSERT(target != nullptr);
     ES2PANDA_ASSERT(node != nullptr);
     ES2PANDA_ASSERT(source != nullptr);
-    TypeRelationContext const context(relation, node, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | flags);
+    TypeRelationContext const context(relation, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | flags);
     auto *checker = relation->GetChecker();
     if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
         assignable_ = checker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
         return;
     }
 
-    assignable_ = CheckConversion(relation, source, target, false);
-    if (!assignable_ && diag.has_value()) {
-        relation->RaiseError(diag->kind, diag->params, pos);
+    auto result = CheckConversion(relation, source, target, false);
+    assignable_ = result.kind == AssignmentKind::ACCEPTED;
+    if (assignable_) {
+        ApplyEnumConversions(relation, node, result);
+    } else if (diag.has_value()) {
+        if (result.kind == AssignmentKind::AMBIGUOUS) {
+            relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
+        } else {
+            relation->RaiseError(diag->kind, diag->params, pos);
+        }
     }
 }
 
@@ -95,10 +125,17 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
                                      const std::optional<util::DiagnosticWithParams> &diag,
                                      TypeRelationFlag initialFlags)
 {
-    TypeRelationContext const context(relation, node, initialFlags);
-    invocable_ = CheckConversion(relation, source, target, true);
-    if (!invocable_ && diag.has_value()) {
-        relation->RaiseError(diag->kind, diag->params, pos);
+    TypeRelationContext const context(relation, initialFlags);
+    auto result = CheckConversion(relation, source, target, true);
+    invocable_ = result.kind == AssignmentKind::ACCEPTED;
+    if (invocable_) {
+        ApplyEnumConversions(relation, node, result);
+    } else if (diag.has_value()) {
+        if (result.kind == AssignmentKind::AMBIGUOUS) {
+            relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
+        } else {
+            relation->RaiseError(diag->kind, diag->params, pos);
+        }
     }
 }
 

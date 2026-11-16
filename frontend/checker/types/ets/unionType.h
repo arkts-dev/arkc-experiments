@@ -88,7 +88,6 @@ public:
 
 private:
     friend class TypeRelation;
-    [[nodiscard]] bool AssignFrom(TypeRelation *relation, Type *source);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     static bool EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target);
     static bool TypeRelatedToSomeType(TypeRelation *relation, Type *source, UnionType *target);

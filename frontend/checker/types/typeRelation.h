@@ -18,6 +18,7 @@
 
 #include <functional>
 #include <utility>
+#include <vector>
 #include "libarkbase/utils/hash.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/enumbitops.h"
@@ -122,13 +123,19 @@ private:
     ArenaUnorderedMap<RelationKey, bool, RelationKeyHash> cached_;
 };
 
+enum class AssignmentKind { REJECTED, ACCEPTED, AMBIGUOUS };
+
+struct AssignmentResult {
+    AssignmentResult(AssignmentKind value) : kind(value) {}
+
+    AssignmentKind kind;
+    // Enum source types whose values are required by this accepted conversion.
+    std::vector<Type *> enumValues;
+};
+
 class TypeRelation final {
 public:
-    explicit TypeRelation(Checker *checker)
-        : checker_(checker),
-          identicalRelationStack_(Allocator()->Adapter())
-    {
-    }
+    explicit TypeRelation(Checker *checker) : checker_(checker), identicalRelationStack_(Allocator()->Adapter()) {}
 
     bool NoReturnTypeCheck() const
     {
@@ -170,11 +177,6 @@ public:
         return checker_;
     }
 
-    ir::Expression *GetNode() const
-    {
-        return node_;
-    }
-
     Checker *GetChecker()
     {
         return checker_;
@@ -188,13 +190,17 @@ public:
         return IsIdenticalTo(const_cast<Type *>(source), const_cast<Type *>(target));
     }
     bool IsIdenticalTo(Type *source, Type *target);
-    bool IsAssignableTo(Type *source, Type *target);
+    AssignmentResult Assign(Type *source, Type *target);
+    bool IsAssignableTo(Type *source, Type *target)
+    {
+        return Assign(source, target).kind == AssignmentKind::ACCEPTED;
+    }
     bool IsCastableTo(Type *const source, Type *const target);
     bool IsSupertypeOf(Type const *super, Type const *sub)
     {
         return IsSupertypeOf(const_cast<Type *>(super), const_cast<Type *>(sub));
     }
-    bool IsLegalBoxedPrimitiveConversion(Type *target, Type *source);
+    AssignmentResult CheckBoxedPrimitiveConversion(Type *target, Type *source);
     bool IsSupertypeOf(Type *super, Type *sub);
     bool IsReadonlyTypeOf(Type *source, Type *target);
 
@@ -221,7 +227,7 @@ private:
     CastResult CheckCast(Type *source, Type *target, bool explicitCast);
     CastResult CheckObjectCast(ObjectType *source, Type *target, bool explicitCast);
     CastResult CheckUnionCast(Type *source, UnionType *target, bool explicitCast);
-    bool CheckAssignment(Type *source, Type *target);
+    AssignmentResult CheckAssignment(Type *source, Type *target);
     bool CheckSubtype(Type *super, Type *sub);
     bool CheckObjectSubtype(Type *super, ObjectType *sub);
     class CacheScope;
@@ -234,7 +240,6 @@ private:
     CacheScope *cacheScope_ {nullptr};
     Checker *checker_;
     TypeRelationFlag flags_ {};
-    ir::Expression *node_ {};
     // Active identity obligations stay separate from completed, context-keyed cache entries.
     ArenaVector<RelationHolder::TypePair> identicalRelationStack_;
 };

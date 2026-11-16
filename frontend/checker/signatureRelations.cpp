@@ -139,7 +139,7 @@ static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, S
 {
     auto *checker = relation->GetChecker();
     // Signature coverage compares types; it must not convert the caller's expression.
-    TypeRelationContext context(relation, nullptr,
+    TypeRelationContext context(relation,
                                 relation->GetTypeRelationFlags() | TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
 
     auto const checkCompatibility = [relation](Type *subT, Type *superT) -> bool {
@@ -155,7 +155,7 @@ static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, S
             return true;
         }
 
-        return (relation->IsLegalBoxedPrimitiveConversion(subT, superT));
+        return relation->CheckBoxedPrimitiveConversion(subT, superT).kind == AssignmentKind::ACCEPTED;
     };
 
     if (!relation->NoReturnTypeCheck()) {

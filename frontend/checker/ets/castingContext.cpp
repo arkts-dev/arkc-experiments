@@ -40,7 +40,7 @@ CastingContext::CastingContext(TypeRelation *relation, const diagnostic::Diagnos
                                const util::DiagnosticMessageParams &list, ConstructorData &&data)
 {
     TypeRelationContext const context(
-        relation, data.node, relation->GetTypeRelationFlags() | TypeRelationFlag::IN_CASTING_CONTEXT | data.extraFlags);
+        relation, relation->GetTypeRelationFlags() | TypeRelationFlag::IN_CASTING_CONTEXT | data.extraFlags);
 
     castable_ = relation->IsSupertypeOf(data.target, data.source);
     if (!castable_) {

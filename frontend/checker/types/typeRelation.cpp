@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/astNodeFlags.h"
 #include "typeRelation.h"
 
 #include <algorithm>
@@ -21,14 +20,12 @@
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
 #include "checker/ets/conversion.h"
-#include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/types.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
-#include "ir/expressions/conditionalExpression.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/signature.h"
@@ -137,29 +134,6 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
     return identical;
 }
 
-static void RecordEnumValueConversion(TypeRelation *relation)
-{
-    if (relation->GetNode() == nullptr) {
-        return;
-    }
-
-    if (!relation->GetNode()->TsType()->IsUnionType()) {
-        relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        return;
-    }
-
-    if (relation->GetNode()->IsConditionalExpression()) {
-        auto consequent = relation->GetNode()->AsConditionalExpression()->Consequent();
-        auto alternate = relation->GetNode()->AsConditionalExpression()->Alternate();
-        if (consequent->TsType()->IsEnumType()) {
-            consequent->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        }
-        if (alternate->TsType()->IsEnumType()) {
-            alternate->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        }
-    }
-}
-
 enum class EnumAssignment { REJECT, REFERENCE, VALUE };
 
 static EnumAssignment CheckEnumAssignment(TypeRelation *relation, EnumType *source, Type *target)
@@ -181,120 +155,178 @@ static EnumAssignment CheckEnumAssignment(TypeRelation *relation, EnumType *sour
                        checker->CheckUnboxedTypeWidenable(target, checker->MaybeUnboxType(element));
         }
     } else if (target->HasTypeFlag(TypeFlag::NUMERIC)) {
-        converts = relation->IsLegalBoxedPrimitiveConversion(checker->MaybeBoxType(target), source);
+        converts = relation->CheckBoxedPrimitiveConversion(checker->MaybeBoxType(target), source).kind ==
+                   AssignmentKind::ACCEPTED;
     }
     return converts ? EnumAssignment::VALUE : EnumAssignment::REJECT;
 }
 
-bool TypeRelation::CheckAssignment(Type *source, Type *target)
+static AssignmentResult Assignment(bool accepted)
+{
+    return accepted ? AssignmentKind::ACCEPTED : AssignmentKind::REJECTED;
+}
+
+static AssignmentResult AssignUnion(TypeRelation *relation, Type *source, UnionType *target)
+{
+    auto *checker = relation->GetChecker();
+    auto *boxed = checker->MaybeBoxType(source);
+    if (target->AnyOfConstituentTypes([&](auto *type) { return relation->IsIdenticalTo(boxed, type); })) {
+        return AssignmentKind::ACCEPTED;
+    }
+    AssignmentKind result = AssignmentKind::REJECTED;
+    for (auto *type : target->ConstituentTypes()) {
+        auto candidate = relation->Assign(boxed, type);
+        if (candidate.kind == AssignmentKind::ACCEPTED) {
+            return candidate;
+        }
+        if (candidate.kind == AssignmentKind::AMBIGUOUS) {
+            result = candidate.kind;
+        }
+    }
+    if (boxed == source) {
+        return relation->IsSupertypeOf(target, source) ? AssignmentKind::ACCEPTED : result;
+    }
+    bool related = false;
+    for (auto *type : target->ConstituentTypes()) {
+        auto candidate = relation->Assign(source, checker->MaybeUnboxType(type));
+        if (candidate.kind != AssignmentKind::ACCEPTED) {
+            if (candidate.kind == AssignmentKind::AMBIGUOUS) {
+                result = candidate.kind;
+            }
+            continue;
+        }
+        if (related) {
+            return AssignmentKind::AMBIGUOUS;
+        }
+        related = true;
+    }
+    return related ? AssignmentKind::ACCEPTED : result;
+}
+
+AssignmentResult TypeRelation::CheckAssignment(Type *source, Type *target)
 {
     auto *relation = this;
     auto *checker = relation->GetChecker();
     // Preserve error recovery; candidate validity must not be inferred from this acceptance.
     if (source->IsTypeError() || target->IsTypeError() || source->IsNeverType() || target->IsAnyType()) {
-        return true;
+        return AssignmentKind::ACCEPTED;
     }
     if (source->IsTypeAliasType()) {
         auto *alias = source->AsTypeAliasType();
         if (!alias->CanExpandRelation(relation)) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
         TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), alias->GetBaseType()};
-        return relation->IsAssignableTo(alias->GetTargetType(), target);
+        return relation->Assign(alias->GetTargetType(), target);
     }
     if (target->IsTypeAliasType()) {
         auto *alias = target->AsTypeAliasType();
         if (!alias->CanExpandRelation(relation)) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
         TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), alias->GetBaseType()};
-        return relation->IsAssignableTo(source, alias->GetTargetType());
+        return relation->Assign(source, alias->GetTargetType());
     }
     if (source->IsUnionType()) {
-        return !target->IsPrimitiveType() && source->AsUnionType()->AllOfConstituentTypes(
-                   [&](auto *type) { return relation->IsAssignableTo(type, target); });
+        if (target->IsPrimitiveType()) {
+            return AssignmentKind::REJECTED;
+        }
+        AssignmentResult result {AssignmentKind::ACCEPTED};
+        for (auto *type : source->AsUnionType()->ConstituentTypes()) {
+            auto constituent = relation->Assign(type, target);
+            if (constituent.kind != AssignmentKind::ACCEPTED) {
+                return constituent;
+            }
+            result.enumValues.insert(result.enumValues.end(), constituent.enumValues.begin(),
+                                     constituent.enumValues.end());
+        }
+        return result;
     }
     if (target->IsUnionType()) {
-        return target->AsUnionType()->AssignFrom(relation, source);
+        return AssignUnion(relation, source, target->AsUnionType());
     }
     if (target->IsReadonlyType()) {
-        return source->IsTypeParameter() &&
-               source->AsTypeParameter()->GetOriginal() == target->AsReadonlyType()->GetUnderlying();
+        return Assignment(source->IsTypeParameter() &&
+                          source->AsTypeParameter()->GetOriginal() == target->AsReadonlyType()->GetUnderlying());
     }
     if (target->IsNonNullishType() && !target->AsNonNullishType()->GetUnderlying()->IsTypeParameter()) {
-        return !Type::PossiblyETSNullishInRelation(source, relation) &&
-               relation->IsAssignableTo(source, target->AsNonNullishType()->GetUnderlying());
+        return Type::PossiblyETSNullishInRelation(source, relation)
+                   ? AssignmentKind::REJECTED
+                   : relation->Assign(source, target->AsNonNullishType()->GetUnderlying());
     }
     if (source->IsReadonlyType()) {
         // A readonly projection can be erased to Object, but not to its mutable underlying parameter.
-        return target->IsObjectType() && target->AsObjectType()->IsGlobalObjectType();
+        return Assignment(target->IsObjectType() && target->AsObjectType()->IsGlobalObjectType());
     }
     if (source->IsTypeParameter() || source->IsWildcardType()) {
         relation->PreventCaching();
-        auto *parameter = source->IsTypeParameter() ? source->AsTypeParameter() : source->AsWildcardType()->GetUnderlying();
-        return relation->IsSupertypeOf(target, parameter->GetConstraintType());
+        auto *parameter =
+            source->IsTypeParameter() ? source->AsTypeParameter() : source->AsWildcardType()->GetUnderlying();
+        return Assignment(relation->IsSupertypeOf(target, parameter->GetConstraintType()));
     }
     if (target->IsTypeParameter()) {
         relation->PreventCaching();
-        return relation->IsSupertypeOf(target, source);
+        return Assignment(relation->IsSupertypeOf(target, source));
     }
     if (target->IsExtensionFuncHelperType()) {
         auto *helper = target->AsExtensionFuncHelperType();
-        return source->IsFunctionType() && (relation->IsAssignableTo(source, helper->ClassMethodType()) ||
-                                            relation->IsAssignableTo(source, helper->ExtensionMethodType()));
+        return Assignment(source->IsFunctionType() &&
+                          (relation->IsAssignableTo(source, helper->ClassMethodType()) ||
+                           relation->IsAssignableTo(source, helper->ExtensionMethodType())));
     }
     if (target->IsEnumType()) {
-        return false;  // Enum identity was checked before entering this operation.
+        return AssignmentKind::REJECTED;  // Enum identity was checked before entering this operation.
     }
     if (source->IsEnumType()) {
-        auto result = CheckEnumAssignment(relation, source->AsEnumType(), target);
-        if (result == EnumAssignment::VALUE) {
-            PreventCaching();
-            RecordEnumValueConversion(relation);
+        auto conversion = CheckEnumAssignment(relation, source->AsEnumType(), target);
+        auto result = Assignment(conversion != EnumAssignment::REJECT);
+        if (conversion == EnumAssignment::VALUE) {
+            result.enumValues.push_back(source);
         }
-        return result != EnumAssignment::REJECT;
+        return result;
     }
     if (source->IsPrimitiveType()) {
         if (target->IsPrimitiveType()) {
-            return conversion::CanWidenPrimitive(source, target);
+            return Assignment(conversion::CanWidenPrimitive(source, target));
         }
         if (!target->IsObjectType() || source->IsVoidType()) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
         if (!source->IsBooleanType() && relation->InAssignmentContext() &&
             !checker->CheckUnboxedTypeWidenable(target, source)) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
         return checker->CheckBoxedSourceTypeAssignable(relation, source, target);
     }
     if (target->IsPrimitiveType() || target->IsWildcardType() || target->IsNeverType()) {
-        return false;
+        return AssignmentKind::REJECTED;
     }
     if (source->IsStringType() && target->IsStringType()) {
-        return !target->IsConstantType() ||
-               (source->IsConstantType() && source->AsStringType()->GetValue() == target->AsStringType()->GetValue());
+        return Assignment(
+            !target->IsConstantType() ||
+            (source->IsConstantType() && source->AsStringType()->GetValue() == target->AsStringType()->GetValue()));
     }
     if (target->IsBigIntType()) {
-        return source->IsBigIntType();
+        return Assignment(source->IsBigIntType());
     }
-    return relation->IsSupertypeOf(target, source);
+    return Assignment(relation->IsSupertypeOf(target, source));
 }
 
-bool TypeRelation::IsAssignableTo(Type *source, Type *target)
+AssignmentResult TypeRelation::Assign(Type *source, Type *target)
 {
     checker_->Types().CheckType(source);
     checker_->Types().CheckType(target);
     CacheScope cacheScope(this);
     if (source == target) {
-        return true;
+        return AssignmentKind::ACCEPTED;
     }
     ES2PANDA_ASSERT(source != nullptr);
     ES2PANDA_ASSERT(target != nullptr);
     auto const key = CacheKey(source, target, flags_);
-    // Enum conversions must still run for the current expression.
+    // Boolean cache entries do not carry conversion plans.
     bool const cacheable = key.flags == TypeRelationFlag::NONE && !source->IsEnumType();
     if (auto *cached = cacheable ? checker_->AssignableResults().Find(key) : nullptr; cached != nullptr) {
-        return *cached;
+        return Assignment(*cached);
     }
 
     bool const dropsReadonly = source->HasTypeFlag(TypeFlag::READONLY) && !target->HasTypeFlag(TypeFlag::READONLY);
@@ -302,13 +334,16 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
         if (cacheable) {
             cacheScope.Publish(checker_->AssignableResults(), key, true);
         }
-        return true;
+        return AssignmentKind::ACCEPTED;
     }
-    bool const assignable = CheckAssignment(source, target);
-    if (cacheable) {
-        cacheScope.Publish(checker_->AssignableResults(), key, assignable);
+    auto result = CheckAssignment(source, target);
+    if (result.kind == AssignmentKind::AMBIGUOUS || !result.enumValues.empty()) {
+        // Boolean cache entries cannot preserve diagnostic or conversion outcomes.
+        PreventCaching();
+    } else if (cacheable) {
+        cacheScope.Publish(checker_->AssignableResults(), key, result.kind == AssignmentKind::ACCEPTED);
     }
-    return assignable;
+    return result;
 }
 
 static bool CanCastPrimitive(TypeRelation *relation, Type *source, Type *target)
@@ -551,7 +586,6 @@ TypeRelation::CastResult TypeRelation::CheckCast(Type *source, Type *target, boo
 
 bool TypeRelation::IsCastableTo(Type *source, Type *target)
 {
-    TypeRelationContext context(this, node_, flags_);
     return CastAccepted(CheckCast(source, target, InCastingContext()));
 }
 
@@ -572,34 +606,34 @@ static Type *GetNumericEnumBaseType(Checker *checker, EnumType *enumType)
     return enumSuperType->TypeArguments()[0];
 }
 
-bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
+AssignmentResult TypeRelation::CheckBoxedPrimitiveConversion(Type *target, Type *source)
 {
     Checker *checker = this->GetChecker();
 
     if (target == nullptr || source == nullptr) {
-        return false;
+        return AssignmentKind::REJECTED;
     }
 
     if (target->IsUnionType() && source->IsObjectType()) {
         Type *sourceUnboxedType = checker->MaybeUnboxType(source);
         if (sourceUnboxedType == nullptr || !sourceUnboxedType->IsPrimitiveType()) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
         if (!target->AsUnionType()->AnyOfConstituentTypes([checker](Type *const constituent) {
                 auto *targetUnboxedType = checker->MaybeUnboxType(constituent);
                 return targetUnboxedType != nullptr && targetUnboxedType->IsPrimitiveType();
             })) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
-        return IsAssignableTo(sourceUnboxedType, target);
+        return Assign(sourceUnboxedType, target);
     }
 
     if (!target->IsObjectType() || !source->IsObjectType()) {
-        return false;
+        return AssignmentKind::REJECTED;
     }
 
     if (!target->AsObjectType()->IsBoxedPrimitive() && !source->AsObjectType()->IsBoxedPrimitive()) {
-        return false;
+        return AssignmentKind::REJECTED;
     }
 
     Type *targetUnboxedType = checker->MaybeUnboxType(target);
@@ -608,19 +642,19 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
     if (source->IsNumericEnumType()) {
         auto *enumBaseType = GetNumericEnumBaseType(checker, source->AsEnumType());
         if (enumBaseType == nullptr) {
-            return false;
+            return AssignmentKind::REJECTED;
         }
         sourceUnboxedType = checker->MaybeUnboxType(enumBaseType);
     }
 
     if (targetUnboxedType == nullptr || sourceUnboxedType == nullptr) {
-        return false;
+        return AssignmentKind::REJECTED;
     }
     if (!targetUnboxedType->IsPrimitiveType() || !sourceUnboxedType->IsPrimitiveType()) {
-        return false;
+        return AssignmentKind::REJECTED;
     }
 
-    return IsAssignableTo(sourceUnboxedType, targetUnboxedType);
+    return Assign(sourceUnboxedType, targetUnboxedType);
 }
 
 bool TypeRelation::CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)

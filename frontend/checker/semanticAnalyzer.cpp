@@ -2017,7 +2017,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
         auto *expectedPrimitive = GetAppropriatePreferredType(
             ret->ReturnType(), [&](Type *tp) { return IsReturnTypeBoxedPrimitive(checker, tp, isAsyncFunc); });
 
-        // NOTE(gogabr): `IsLegalBoxedPrimitiveConversion` does not work when these flags are not set;
+        // NOTE(gogabr): `CheckBoxedPrimitiveConversion` does not work when these flags are not set;
         // Subject to further refactoring;
         SavedTypeRelationFlagsContext trCtx(checker->Relation(), TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
 
@@ -2025,7 +2025,8 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
         ES2PANDA_ASSERT(argType);
 
         if (expectedPrimitive != nullptr &&
-            checker->Relation()->IsLegalBoxedPrimitiveConversion(expectedPrimitive, argType)) {
+            checker->Relation()->CheckBoxedPrimitiveConversion(expectedPrimitive, argType).kind ==
+                AssignmentKind::ACCEPTED) {
             returnTypes.push_back(expectedPrimitive);
         } else {
             const auto argTypeNonConst = checker->GetNonConstantType(argType);

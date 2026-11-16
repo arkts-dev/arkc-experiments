@@ -70,6 +70,7 @@ class Checker;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
 class SavedCheckerContext;
+struct AssignmentResult;
 
 using StringLiteralPool = std::unordered_map<util::StringView, Type *>;
 using NumberLiteralPool = std::unordered_map<double, Type *>;
@@ -697,9 +698,10 @@ public:
     bool IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare);
     void SaveCapturedVariable(varbinder::Variable *var, ir::Identifier *ident);
     [[nodiscard]] bool CheckUnboxedTypeWidenable(Type *target, Type *source);
-    [[nodiscard]] bool CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target);
-    [[nodiscard]] bool CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target);
-    [[nodiscard]] bool CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target);
+    [[nodiscard]] AssignmentResult CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target);
+    [[nodiscard]] AssignmentResult CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target);
+    [[nodiscard]] AssignmentResult CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source,
+                                                                                Type *target);
     void CheckValidGenericTypeParameter(Type *argType, const lexer::SourcePosition &pos);
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);

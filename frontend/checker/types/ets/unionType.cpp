@@ -14,8 +14,8 @@
  */
 
 #include "checker/typeCreation.h"
-#include "util/helpers.h"
-#include <numeric>
+#include <algorithm>
+#include <iterator>
 
 #include "unionType.h"
 #include "checker/checker.h"
@@ -88,40 +88,6 @@ bool UnionType::Identical(TypeRelation *relation, Type *other)
 {
     return other->IsUnionType() && EachTypeRelatedToSomeType(relation, this, other->AsUnionType()) &&
            EachTypeRelatedToSomeType(relation, other->AsUnionType(), this);
-}
-
-static void AmbiguousUnionOperation(TypeRelation *relation)
-{
-    relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
-}
-
-bool UnionType::AssignFrom(TypeRelation *relation, Type *source)
-{
-    auto *checker = relation->GetChecker();
-    auto *boxed = checker->MaybeBoxType(source);
-    // Preserve the representation when the union already contains this type.
-    // A conversion accepted by an earlier constituent must not hide that match.
-    if (AnyOfConstituentTypes([&](auto *type) { return relation->IsIdenticalTo(boxed, type); })) {
-        return true;
-    }
-    if (AnyOfConstituentTypes([&](auto *type) { return relation->IsAssignableTo(boxed, type); })) {
-        return true;
-    }
-    if (boxed == source) {
-        return relation->IsSupertypeOf(this, source);
-    }
-    bool related = false;
-    for (auto *type : ConstituentTypes()) {
-        if (!relation->IsAssignableTo(source, checker->MaybeUnboxType(type))) {
-            continue;
-        }
-        if (related) {
-            AmbiguousUnionOperation(relation);
-            return false;
-        }
-        related = true;
-    }
-    return related;
 }
 
 Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
