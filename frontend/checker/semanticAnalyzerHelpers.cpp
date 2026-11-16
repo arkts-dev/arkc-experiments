@@ -34,7 +34,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/thisExpression.h"
 #include "ir/expressions/unaryExpression.h"
-#include "ir/statements/annotationUsage.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include <algorithm>
@@ -86,59 +85,6 @@ checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *cons
     return nullptr;
 }
 
-
-static bool IsInterfaceObjLiteralAnnotation(ir::AnnotationUsage *annotation)
-{
-    if (annotation == nullptr || annotation->Expr() == nullptr) {
-        return false;
-    }
-    ir::Expression *expr = annotation->Expr();
-    if (expr->IsCallExpression()) {
-        expr = expr->AsCallExpression()->Callee();
-    }
-    if (expr == nullptr || !expr->IsIdentifier()) {
-        return false;
-    }
-    util::StringView const name = expr->AsIdentifier()->Name();
-    return name == compiler::Signatures::INTERFACE_OBJ_LITERAL ||
-           name == compiler::Signatures::ARKRUNTIME_ANNOTATION_INTERFACE_OBJECT_LITERAL;
-}
-
-static constexpr std::string_view OBJECT_LITERAL_SUFFIX = "$ObjectLiteral";
-
-static bool IsIfaceMethodLiteralSyntheticClass(ObjectType *ty)
-{
-    if (ty == nullptr || ty->GetDeclNode() == nullptr || !ty->GetDeclNode()->IsClassDefinition() ||
-        !ty->GetDeclNode()->AsClassDefinition()->HasAnnotations()) {
-        return false;
-    }
-    auto *classDef = ty->GetDeclNode()->AsClassDefinition();
-    for (auto *annotation : classDef->Annotations()) {
-        if (IsInterfaceObjLiteralAnnotation(annotation)) {
-            return true;
-        }
-    }
-    std::string_view const mangled = ty->Name().Utf8();
-    return mangled.find(OBJECT_LITERAL_SUFFIX) != std::string_view::npos;
-}
-
-static bool SyntheticIfaceLiteralImplementsReturnInterface(Checker *checker, ObjectType *literalClass,
-                                                           ObjectType *returnIface)
-{
-    if (returnIface == nullptr || !returnIface->HasObjectFlag(ObjectFlags::INTERFACE)) {
-        return false;
-    }
-    ir::AstNode *const returnDecl = returnIface->GetDeclNode();
-    for (auto *impl : checker->GetInterfaces(literalClass)) {
-        if (impl->GetDeclNode() == returnDecl) {
-            return true;
-        }
-        if (checker->Relation()->IsIdenticalTo(impl, returnIface)) {
-            return true;
-        }
-    }
-    return false;
-}
 
 static bool IsValidReceiverParameter(Type *const thisType)
 {
@@ -726,27 +672,9 @@ void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker
 static bool CheckReturnTypeAssignability(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
                                          ir::Expression *stArgument)
 {
-    if (checker::AssignmentContext(checker->Relation(), stArgument, argumentType, funcReturnType, stArgument->Start(),
-                                   std::nullopt)
-            // CC-OFFNXT(G.FMT.02) project code style
-            .IsAssignable()) {
-        return true;
-    }
-
-    // InterfaceMethodObjectLiteralLowering replaces the literal TsType with a synthetic class before lambda
-    // conversion; assignability still uses a relation that rejects that class vs the interface even
-    // though the class implements it. Accept when the synthetic class is known to implement the declared return
-    // interface.
-    if (argumentType->IsObjectType() && funcReturnType->IsObjectType()) {
-        auto *argObj = argumentType->AsObjectType();
-        auto *retObj = funcReturnType->AsObjectType();
-        if (IsIfaceMethodLiteralSyntheticClass(argObj) &&
-            SyntheticIfaceLiteralImplementsReturnInterface(checker, argObj, retObj)) {
-            return true;
-        }
-    }
-
-    return false;
+    return checker::AssignmentContext(checker->Relation(), stArgument, argumentType, funcReturnType, stArgument->Start(),
+                                      std::nullopt)
+        .IsAssignable();
 }
 
 bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
