@@ -198,7 +198,7 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
     }
 }
 
-static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebug, varbinder::Variable *var,
+static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebug, varbinder::Variable *var, VReg reg,
                                  std::tuple<uint32_t, uint32_t, uint32_t> info, uint32_t spillOffset)
 {
     const auto [start, varsLength, totalRegsNum] = info;
@@ -213,7 +213,7 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
         variableDebug.signatureType = ss.str();  // NOTE: Handle typeParams, either class or interface
     }
 
-    uint32_t idx = var->AsLocalVariable()->Vreg().GetIndex();
+    uint32_t idx = reg.GetIndex();
     if (spillOffset != 0) {
         ES2PANDA_ASSERT(idx >= spillOffset);
         idx -= spillOffset;
@@ -224,14 +224,10 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
     variableDebug.length = static_cast<uint32_t>(varsLength);
 }
 
-static bool IsVariableFirstDefByInsn(const IRNode *ins, const varbinder::Variable *var, uint32_t spillOffset)
+static bool IsVariableFirstDefByInsn(const IRNode *ins, VReg reg, uint32_t spillOffset)
 {
     ES2PANDA_ASSERT(ins != nullptr);
-    if (var == nullptr || !var->IsLocalVariable()) {
-        return false;
-    }
-
-    const uint32_t varReg = var->AsLocalVariable()->Vreg().GetIndex() - spillOffset;
+    const uint32_t varReg = reg.GetIndex() - spillOffset;
     std::array<const VReg *, IRNode::MAX_REG_OPERAND> regs {};
     const size_t regCnt = ins->Registers(&regs);
 
@@ -257,8 +253,8 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
     if (scope->IsFunctionScope()) {
         for (auto *param : scope->AsFunctionScope()->ParamScope()->Params()) {
             auto &variableDebug = func->localVariableDebug.emplace_back();
-            GenLocalVariableInfo(variableDebug, param, std::make_tuple(scopeStart, varsLength, cg_->TotalRegsNum()),
-                                 0U);
+            GenLocalVariableInfo(variableDebug, param, cg_->RegisterFor(param),
+                                 std::make_tuple(scopeStart, varsLength, cg_->TotalRegsNum()), 0U);
         }
     }
     const auto &unsortedBindings = scope->Bindings();
@@ -285,8 +281,8 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
         }
 
         auto &variableDebug = func->localVariableDebug.emplace_back();
-        GenLocalVariableInfo(variableDebug, variable, std::make_tuple(localStart, localLength, cg_->TotalRegsNum()),
-                             cg_->GetSpillDebugOffset());
+        GenLocalVariableInfo(variableDebug, variable, cg_->RegisterFor(variable->AsLocalVariable()),
+                             std::make_tuple(localStart, localLength, cg_->TotalRegsNum()), cg_->GetSpillDebugOffset());
     }
 }
 
@@ -330,7 +326,8 @@ void FunctionEmitter::GenScopeVariableInfo(pandasm::Function *func, const varbin
             // Start local variable range from the first instruction that writes to the variable's vreg.
             // This avoids marking temporary argument-preparation instructions as variable-visible.
             int spillOffset = cg_->GetSpillDebugOffset();
-            if (!IsVariableFirstDefByInsn(*iter, var, spillOffset)) {
+            if (var == nullptr || !var->IsLocalVariable() || var->LexicalBound() ||
+                !IsVariableFirstDefByInsn(*iter, cg_->RegisterFor(var->AsLocalVariable()), spillOffset)) {
                 continue;
             }
         } else if (parent->IsCatchClause()) {

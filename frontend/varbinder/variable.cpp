@@ -42,7 +42,7 @@ LocalVariable *LocalVariable::Copy(ArenaAllocator *allocator, Decl *decl) const
 {
     auto *var = allocator->New<LocalVariable>(decl, flags_);
     ES2PANDA_ASSERT(var != nullptr);
-    var->vreg_ = vreg_;
+    var->lexIdx_ = lexIdx_;
     return var;
 }
 

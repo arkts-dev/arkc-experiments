@@ -98,6 +98,13 @@ VReg CodeGen::AllocRegWithType(const checker::Type *const type)
     return vreg;
 }
 
+VReg CodeGen::RegisterFor(const varbinder::LocalVariable *variable) const
+{
+    auto found = localRegs_.find(variable);
+    ES2PANDA_ASSERT(found != localRegs_.end());
+    return found->second;
+}
+
 void CodeGen::SetVRegType(const VReg vreg, const checker::Type *const type)
 {
     typeMap_.insert_or_assign(vreg, type);

@@ -60,7 +60,7 @@ LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg
     for (const auto &[_, var] : scope->CodegenOrderedBindings()) {
         (void)_;
         if (!var->LexicalBound() && var->IsLocalVariable()) {
-            var->AsLocalVariable()->BindVReg(cg_->AllocReg());
+            cg_->localRegs_.insert_or_assign(var->AsLocalVariable(), cg_->AllocReg());
         }
     }
 
@@ -91,17 +91,13 @@ LocalRegScope::~LocalRegScope()
 
 FunctionRegScope::FunctionRegScope(CodeGen *cg) : RegScope(cg)
 {
-    InitializeParams([](varbinder::LocalVariable *const param, const VReg paramReg) { param->BindVReg(paramReg); });
-}
-
-void FunctionRegScope::InitializeParams(const StoreParamCb &cb)
-{
     const auto *funcScope = cg_->Scope()->AsFunctionVariableScope();
 
     VReg paramReg = VReg(VReg::PARAM_START);
     for (auto *param : funcScope->ParamScope()->Params()) {
+        ES2PANDA_ASSERT(!param->LexicalBound());
         cg_->SetVRegType(paramReg, cg_->TypeForVar(param));
-        cb(param, paramReg);
+        cg_->localRegs_.insert_or_assign(param, paramReg);
         paramReg++;
     }
 
@@ -113,7 +109,7 @@ void FunctionRegScope::InitializeParams(const StoreParamCb &cb)
 
         if (!var->LexicalBound() && var->IsLocalVariable()) {
             const auto vreg = cg_->AllocReg();
-            var->AsLocalVariable()->BindVReg(vreg);
+            cg_->localRegs_.insert_or_assign(var->AsLocalVariable(), vreg);
         }
     }
 

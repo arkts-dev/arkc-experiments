@@ -202,6 +202,7 @@ private:
     SArenaList<IRNode *> insns_;
     SArenaVector<CatchTable *> catchList_;
     TypeMap typeMap_;
+    SArenaUnorderedMap<const varbinder::LocalVariable *, VReg> localRegs_;
     ProgramElement *programElement_ {};
     ControlFlowContext *controlFlowContext_ {};
     SArenaUnorderedMap<varbinder::Scope const *, std::pair<const compiler::IRNode *, const compiler::IRNode *>>
@@ -253,6 +254,8 @@ public:
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs);
     [[nodiscard]] IRNode *AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, OperandType type);
     void MoveVreg(const ir::AstNode *node, VReg vd, VReg vs);
+
+    [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
     [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept;
 

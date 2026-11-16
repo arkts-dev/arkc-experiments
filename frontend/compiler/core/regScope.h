@@ -70,9 +70,6 @@ public:
     void *operator new(size_t) = delete;
     void *operator new[](size_t) = delete;
 
-private:
-    using StoreParamCb = std::function<void(varbinder::LocalVariable *, VReg)>;
-    void InitializeParams(const StoreParamCb &cb);
 };
 }  // namespace ark::es2panda::compiler
 

@@ -108,6 +108,7 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
       insns_(allocator_->Adapter()),
       catchList_(allocator_->Adapter()),
       typeMap_(allocator_->Adapter()),
+      localRegs_(allocator_->Adapter()),
       programElement_(std::get<ProgramElement *>(toCompile)),
       scopeInsnRanges_(allocator->Adapter()),
       sa_(this),
@@ -382,8 +383,8 @@ void CodeGen::LoadVar(const ir::Identifier *node, varbinder::Variable const *con
             break;
         }
         case ReferenceKind::LOCAL: {
-            LoadAccumulator(node, local->Vreg());
-            SetAccumulatorType(GetVRegType(local->Vreg()));
+            LoadAccumulator(node, RegisterFor(local));
+            SetAccumulatorType(GetVRegType(RegisterFor(local)));
             break;
         }
         default: {
@@ -407,8 +408,8 @@ void CodeGen::StoreVar(const ir::Identifier *node, const varbinder::ConstScopeFi
             break;
         }
         case ReferenceKind::LOCAL: {
-            StoreAccumulator(node, local->Vreg());
-            SetVRegType(local->Vreg(), GetAccumulatorType());
+            StoreAccumulator(node, RegisterFor(local));
+            SetVRegType(RegisterFor(local), GetAccumulatorType());
             break;
         }
         default: {
@@ -626,7 +627,7 @@ void CodeGen::EmitEtsAsyncReject([[maybe_unused]] const ir::AstNode *node, [[may
 VReg CodeGen::GetThisReg() const
 {
     const auto res = Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS);
-    return res.variable->AsLocalVariable()->Vreg();
+    return RegisterFor(res.variable->AsLocalVariable());
 }
 
 const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const checker::Type *type)

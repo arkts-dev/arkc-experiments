@@ -27,6 +27,7 @@
 #include "compiler/core/emitter.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
+#include "compiler/core/programElement.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
 #include "es2panda.h"
@@ -577,6 +578,41 @@ TEST_F(GlobalObjectTypeTest, NestedIdentityPublishesTheReturnedJudgment)
         EXPECT_FALSE(relation->IsIdenticalTo(left, different));
         EXPECT_FALSE(relation->IsTrue());
     }
+}
+
+TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
+{
+    bool exercised = false;
+    auto output = RunCheckerWithCustomFunc("_.ets", "function f(x: int): int { return x + 1; }\n",
+                                           [&](ir::AstNode *node) {
+        if (!node->IsScriptFunction() || node->AsScriptFunction()->Id() == nullptr ||
+            node->AsScriptFunction()->Id()->Name() != "f") {
+            return;
+        }
+        auto *scope = node->AsScriptFunction()->Scope();
+        auto *context = Program()->Binder()->GetContext();
+        auto firstArena = ScopedAllocatorsManager::CreateAllocator();
+        auto secondArena = ScopedAllocatorsManager::CreateAllocator();
+        compiler::RegSpiller firstSpiller;
+        compiler::RegSpiller secondSpiller;
+        compiler::AstCompiler firstCompiler;
+        compiler::AstCompiler secondCompiler;
+        compiler::ProgramElement firstElement;
+        compiler::ProgramElement secondElement;
+        compiler::CodeGen first(&firstArena, &firstSpiller, context,
+                                std::make_tuple(scope, &firstElement, &firstCompiler));
+        compiler::CodeGen second(&secondArena, &secondSpiller, context,
+                                 std::make_tuple(scope, &secondElement, &secondCompiler));
+        ASSERT_FALSE(scope->ParamScope()->Params().empty());
+        auto *parameter = scope->ParamScope()->Params().front();
+        auto original = second.RegisterFor(parameter);
+        compiler::LocalRegScope newRegisters(&first, scope->ParamScope());
+        EXPECT_NE(first.RegisterFor(parameter).GetIndex(), original.GetIndex());
+        EXPECT_EQ(second.RegisterFor(parameter).GetIndex(), original.GetIndex());
+        exercised = true;
+    });
+    EXPECT_TRUE(exercised);
+    ASSERT_NE(output, nullptr);
 }
 
 }  // namespace ark::es2panda

@@ -160,40 +160,24 @@ public:
         return VariableType::LOCAL;
     }
 
-    void BindVReg(compiler::VReg vreg)
-    {
-        ES2PANDA_ASSERT(!LexicalBound());
-        vreg_ = vreg;
-    }
-
     void BindLexEnvSlot(uint32_t slot)
     {
         ES2PANDA_ASSERT(!LexicalBound());
         AddFlag(VariableFlags::LEXICAL_BOUND);
-        vreg_.SetIndex(slot);
-    }
-
-    compiler::VReg Vreg() const
-    {
-        return vreg_;
-    }
-
-    compiler::VReg &Vreg()
-    {
-        return vreg_;
+        lexIdx_ = slot;
     }
 
     uint32_t LexIdx() const
     {
         ES2PANDA_ASSERT(LexicalBound());
-        return vreg_.GetIndex();
+        return lexIdx_;
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
     LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
 
 private:
-    compiler::VReg vreg_ {};
+    uint32_t lexIdx_ {};
 };
 
 class GlobalVariable final : public Variable {
@@ -217,16 +201,6 @@ public:
         return VariableType::MODULE;
     }
 
-    compiler::VReg &ModuleReg()
-    {
-        return moduleReg_;
-    }
-
-    compiler::VReg ModuleReg() const
-    {
-        return moduleReg_;
-    }
-
     const util::StringView &ExoticName() const
     {
         return exoticName_;
@@ -240,7 +214,6 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
 
 private:
-    compiler::VReg moduleReg_ {};
     util::StringView exoticName_ {};
 };
 
