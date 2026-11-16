@@ -41,11 +41,11 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 
 | Method | When to use | Steps (summary) |
 |--------|-------------|----------------|
-| **CheckLoweredNode(varBinder, checker, node)** | **Brand-new subtree** (no existing type/binding); full bind + check | RefineSourceRanges → RunExternalNode → ResolveReferencesForScopeWithContext → set SavedCheckerContext/ScopeContext → node->Check(checker). No ClearTypesVariablesAndScopes. |
-| **BindLoweredNode(varBinder, node)** | Binding only, no type check | RefineSourceRanges → RunExternalNode → ResolveReferencesForScopeWithContext. |
+| **CheckLoweredNode(varBinder, checker, node)** | **Brand-new subtree** (no existing type/binding); full bind + check | RefineSourceRanges → RunExternalNode → ResolveReferencesForScopeWithContext → set SavedCheckerContext/ScopeContext → node->Check(checker). No ClearTypesVariablesAndScopes. Optional CheckedInitializers attach existing checked expressions after binding. |
+| **BindLoweredNode(varBinder, node)** | Binding only, no type check | RefineSourceRanges → RunExternalNode → ResolveReferencesForScopeWithContext; optional CheckedInitializers then publish temporary types and attach checked source inputs. |
 | **Manual**: scope + RunExternalNode + ResolveReferences + Check | Custom checker state or scope entry | LexicalScope::Enter; RunExternalNode; ResolveReferencesForScope or WithContext; set SavedCheckerContext/ScopeContext; node->Check(checker). See objectLiteralLowering, lambdaLowering. |
 | **Rebind(phaseManager, varBinder, node)** | **Existing node**: clear then re-bind (for Program: CleanUp + RebindPhases) | Program: clear externals, ClearHelper, varBinder->CleanUp, RebindPhases. Else: ClearTypesVariablesAndScopes → RunExternalNode → ResolveReferencesForScopeWithContext. Returns scope. |
-| **Recheck(phaseManager, varBinder, checker, node)** | **Existing node**: full re-bind + re-check (subtree rewritten) | RefineSourceRanges; if Program then RecheckProgram; else Rebind then set checker context and node->Check(checker). See declGenPhase, spreadLowering, lateInitialization, destructuringPhase. |
+| **Recheck(phaseManager, varBinder, checker, node)** | **Existing node**: full re-bind + re-check (subtree rewritten) | RefineSourceRanges; if Program then RecheckProgram; else Rebind then set checker context and node->Check(checker). Reserved for public AST edits; compiler lowerings use explicit generated-node binding. |
 
 **RunExternalNode** builds scope for a new subtree; **ResolveReferencesForScope(WithContext)** resolves identifiers in that subtree; before **Check**, set correct Scope and CheckerStatus (e.g. IN_CLASS) via SavedCheckerContext/ScopeContext.
 

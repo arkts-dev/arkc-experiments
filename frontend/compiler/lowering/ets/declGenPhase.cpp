@@ -45,19 +45,13 @@ using UAlloc = util::NodeAllocator;
 static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *globalClass, const std::string &decls)
 {
     auto *checker = ctx->GetChecker();
-    auto *phaseManager = ctx->phaseManager;
     auto *allocator = ctx->Allocator();
-
-    // Arena cause we want declaration be life until codegen happens
-    auto *declaration = allocator->New<ArenaString>(decls, allocator->Adapter());
-    ES2PANDA_ASSERT(declaration != nullptr);
 
     auto *const annoUsageIdent = checker->AllocNode<ir::Identifier>(
         util::UString(std::string(ARKRUNTIME_IMPORT_ALIAS_PREFIX) + "annotation", allocator).View(), allocator);
     annoUsageIdent->SetAnnotationUsage();
 
     auto *const annoName = checker->AllocNode<ir::Identifier>(MODULE_DECLARATION_NAME, allocator);
-    annoUsageIdent->SetAnnotationUsage();
 
     auto defaultQualifiedAnnoName =
         UAlloc::ForceSetParent<ir::TSQualifiedName>(allocator, annoUsageIdent, annoName, allocator);
@@ -69,7 +63,7 @@ static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *gl
     auto flags = ir::ModifierFlags::ANNOTATION_USAGE;
     ArenaVector<ir::AstNode *> properties(checker->Allocator()->Adapter());
     auto *valueParamName = checker->AllocNode<ir::Identifier>(DECLARATION_STRING, checker->Allocator());
-    auto *declarationLiteral = checker->AllocNode<ir::StringLiteral>(declaration->c_str());
+    auto *declarationLiteral = checker->AllocNode<ir::StringLiteral>(util::UString(decls, allocator).View());
     auto *valueProp = checker->AllocNode<ir::ClassProperty>(valueParamName, declarationLiteral, nullptr, flags,
                                                             checker->Allocator(), false);
     properties.push_back(valueProp);
@@ -79,7 +73,7 @@ static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *gl
     annotationUsage->SetParent(globalClass);
 
     globalClass->EmplaceAnnotation(annotationUsage);
-    Recheck(phaseManager, checker->Binder(), checker, annotationUsage);
+    CheckLoweredNode(checker->Binder(), checker, annotationUsage);
 }
 
 static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
@@ -121,7 +115,10 @@ bool DeclGenPhase::Perform()
     }
 
     auto program = Context()->parserProgram;
-    CallDeclgen(Context(), program);
+    // The simultaneous root coordinates source modules; it has no declarations of its own.
+    if (!program->Is<util::ModuleKind::SIMULT_MAIN>()) {
+        CallDeclgen(Context(), program);
+    }
 
     program->GetExternalDecls()->Visit<true, false, util::ModuleKind::MODULE>(
         [ctx = Context()](auto *extProg) { CallDeclgen(ctx, extProg); });
