@@ -20,7 +20,6 @@
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
-#include "ir/statements/variableDeclarator.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunctionSignature.h"
@@ -143,7 +142,6 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
             arg->CleanCheckInformation();
             return {nullptr, true};
         }
-        checker->Relation()->SetNode(arg);
         return {argType, false};
     }
 
@@ -493,100 +491,6 @@ static bool EnhanceSubstitutionForUnion(Checker *checker, const ArenaVector<Type
     return true;
 }
 
-static bool ProcessUntypedParameter(Checker *checker, size_t paramIndex, Signature *paramSig, Signature *argSig,
-                                    Substitution *substitution)
-{
-    auto declNode = argSig->Params()[paramIndex]->Declaration()->Node();
-    if (!declNode->IsParameterExpression() || !checker->Analyzer().HasStatus(CheckerStatus::IN_TYPE_INFER)) {
-        return false;
-    }
-
-    auto *paramExpr = declNode->AsParameterExpression();
-    if (paramExpr->Ident()->TypeAnnotation() != nullptr) {
-        return false;
-    }
-
-    Type *paramType = paramSig->Params()[paramIndex]->TsType();
-    Type *inferredType = paramType->Substitute(checker->Relation(), substitution);
-
-    varbinder::Variable *argParam = argSig->Params()[paramIndex];
-    argParam->SetTsType(inferredType);
-    paramExpr->Ident()->SetTsType(inferredType);
-    paramExpr->Ident()->Variable()->SetTsType(inferredType);
-
-    return true;
-}
-
-static void RemoveInvalidTypeMarkers(ir::AstNode *node) noexcept
-{
-    std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *nn) {
-        if (nn->IsTyped() && !(nn->IsExpression() && nn->AsExpression()->IsTypeNode()) &&
-            nn->AsTyped()->TsType() != nullptr && nn->AsTyped()->TsType()->IsTypeError()) {
-            nn->AsTyped()->SetTsType(nullptr);
-        }
-        if (nn->IsIdentifier() && nn->AsIdentifier()->TsType() != nullptr &&
-            nn->AsIdentifier()->TsType()->IsTypeError()) {
-            nn->AsIdentifier()->SetVariable(nullptr);
-        }
-        if (!nn->IsTypeReference()) {
-            nn->Iterate([&](ir::AstNode *child) { doNode(child); });
-        }
-    };
-
-    doNode(node);
-}
-
-static void ResetInferredTypeInArrowBody(ir::AstNode *body, Checker *checker,
-                                         std::unordered_set<varbinder::Variable *> &inferredVarSet)
-{
-    checker::ScopeContext scopeCtx(checker, body->Parent()->Scope());
-    std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *node) {
-        if (node->IsIdentifier()) {
-            auto *id = node->AsIdentifier();
-            if (inferredVarSet.count(id->Variable()) == 0U) {
-                return;
-            }
-
-            ir::AstNode *checkNode = id;
-            while (checkNode->Parent()->IsTyped() && checkNode->Parent()->AsTyped()->TsType() == nullptr &&
-                   checkNode->Parent() != body) {
-                checkNode = checkNode->Parent();
-            }
-            checker->Analyzer().CheckNode(checkNode);
-        }
-        if (node->IsVariableDeclarator()) {
-            auto *id = node->AsVariableDeclarator()->Id();
-            inferredVarSet.emplace(id->Variable());
-            checker->Analyzer().CheckNode(node);
-        }
-    };
-    body->IterateRecursively(doNode);
-}
-
-static void ResetInferredNode(Checker *checker, std::unordered_set<varbinder::Variable *> &inferredVarSet)
-{
-    auto relation = checker->Relation();
-    auto resetFuncState = [](ir::ArrowFunctionExpression *expr) {
-        auto *func = expr->Function();
-        func->SetSignature(nullptr);
-        func->ClearReturnStatements();
-        expr->SetTsType(nullptr);
-    };
-
-    const bool hasValidNode = relation->GetNode() != nullptr && relation->GetNode()->IsArrowFunctionExpression();
-    if (!checker->Analyzer().HasStatus(CheckerStatus::IN_TYPE_INFER) || !hasValidNode) {
-        return;
-    }
-
-    auto *arrowFunc = relation->GetNode()->AsArrowFunctionExpression();
-    relation->SetNode(nullptr);
-
-    RemoveInvalidTypeMarkers(arrowFunc);
-    ResetInferredTypeInArrowBody(arrowFunc->Function()->Body(), checker, inferredVarSet);
-    resetFuncState(arrowFunc);
-    checker->Analyzer().CheckNode(arrowFunc);
-}
-
 static bool EnhanceSubstitutionForNonNullish(Checker *checker, const ArenaVector<Type *> &typeParams,
                                              NonNullishType *paramType, Type *argumentType, Substitution *substitution)
 {
@@ -634,9 +538,6 @@ static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<T
 
     auto *paramSig = paramType->ArrowSignature();
     auto *argSig = argumentType->AsFunctionType()->ArrowSignature();
-    auto *const argFunction = argSig->HasFunction() && argSig->Function()->Signature() == argSig
-                                  ? argSig->Function()
-                                  : nullptr;
 
     if (paramSig->MinArgCount() < argSig->MinArgCount()) {
         return false;
@@ -645,22 +546,8 @@ static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<T
     bool res = true;
     const size_t commonArity = std::min(argSig->ArgCount(), paramSig->ArgCount());
 
-    std::unordered_set<varbinder::Variable *> inferredVarSet;
     for (size_t idx = 0; idx < commonArity; idx++) {
-        auto *declNode = argSig->Params()[idx]->Declaration()->Node();
-        if (ProcessUntypedParameter(checker, idx, paramSig, argSig, substitution)) {
-            inferredVarSet.emplace(declNode->AsParameterExpression()->Ident()->Variable());
-            continue;
-        }
         res &= enhance(paramSig->Params()[idx]->TsType(), argSig->Params()[idx]->TsType());
-    }
-
-    ResetInferredNode(checker, inferredVarSet);
-    if (argFunction != nullptr) {
-        argSig = argFunction->Signature();
-        if (argSig == nullptr) {
-            return false;
-        }
     }
 
     if (argSig->HasRestParameter() && paramSig->HasRestParameter()) {

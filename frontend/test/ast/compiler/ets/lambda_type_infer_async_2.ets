@@ -22,7 +22,6 @@ async function foo() {
     });
 }
 
-/* @@? 19:26 Error Semantic error ESE0127: No matching call signature for then(((p1: null) => PromiseLike<String>|String)) */
 /* @@@ label Warning Warning W0014: Operand of the optional-chaining expression is 'null' or 'undefined'. */
 /* @@@ label Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
 /* @@@ label Warning Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value. */
