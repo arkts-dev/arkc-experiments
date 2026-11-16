@@ -40,6 +40,7 @@
 #include <algorithm>
 
 #include "semanticAnalyzerHelpers.h"
+#include "util/helpers.h"
 #include "ir/statement.h"
 #include "checker/types/typeError.h"
 #include "util/diagnostic.h"
@@ -54,16 +55,9 @@ void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *typ
         return;
     }
     Type *argumentType = checker->Analyzer().CheckNode(argument);
-    if (type->IsReferenceType() && !argumentType->IsReferenceType()) {
-        auto *relation = checker->Relation();
-        relation->SetNode(argument);
-        relation->SetFlags(TypeRelationFlag::NONE);
-        argumentType = checker->MaybeBoxInRelation(argumentType);
-        if (argumentType == nullptr) {
-            checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument->Start());
-            return;
-        }
-        relation->SetNode(nullptr);
+    if (type->IsReferenceType() && !argumentType->IsReferenceType() &&
+        checker->MaybeBoxInRelation(argumentType) == nullptr) {
+        checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument->Start());
     }
 }
 
@@ -268,20 +262,14 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
 
     // "Extension Functions" are only allowed for classes, interfaces, arrays and type parameters extends from object.
     if (IsValidReceiverParameter(thisType)) {
-        // Skip for arrays (array does not contain a class definition) and checked class definition.
-        if (!thisType->IsArrayType() && !thisType->IsTypeParameter() &&
-            thisType->Variable()->Declaration()->Node()->IsClassDefinition() &&
-            !thisType->Variable()->Declaration()->Node()->AsClassDefinition()->IsClassDefinitionChecked()) {
-            checker->Analyzer().CheckNode(thisType->Variable()->Declaration()->Node());
-        }
         // NOTE(gogabr): should be done in a lowering
         ReplaceThisInExtensionMethod(checker, extensionFunc);
         if (extensionFunc->IsArrow()) {
             return;
         }
 
-        checker::SignatureInfo *originalExtensionSigInfo = checker->Allocator()->New<checker::SignatureInfo>(
-            extensionFunc->Signature()->GetSignatureInfo(), checker->Allocator());
+        checker::SignatureInfo *originalExtensionSigInfo =
+            checker->Allocator()->New<checker::SignatureInfo>(extensionFunc->Signature()->GetSignatureInfo());
         ES2PANDA_ASSERT(originalExtensionSigInfo != nullptr);
         originalExtensionSigInfo->minArgCount -= 1U;
         originalExtensionSigInfo->params.erase(originalExtensionSigInfo->params.begin());
@@ -328,14 +316,27 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     }
 
     if (scriptFunc->WasChecked() || !scriptFunc->HasBody() ||
-        (scriptFunc->IsExternal() && !scriptFunc->IsExternalOverload())) {
+        (scriptFunc->IsExternal() && !scriptFunc->IsExternalOverload() &&
+         !scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE))) {
         return;
     }
 
+    checker::TypeStackElement body {checker, scriptFunc,
+                                   {{diagnostic::CIRCULAR_DEPENDENCY, {scriptFunc->Id()->Name()}}},
+                                   scriptFunc->Id()->Start()};
+    if (body.HasTypeError()) {
+        scriptFunc->Signature()->SetReturnType(checker->GlobalTypeError());
+        scriptFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
+        return;
+    }
+
+    if (scriptFunc->IsExternal()) {
+        checker->Binder()->ResolveReferencesForScopeWithContext(scriptFunc->Body(), scriptFunc->Scope());
+    }
     checker::ScopeContext scopeCtx(checker, scriptFunc->Scope());
     checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
                                               checker->Analyzer().State().ContainingClass());
-    checker->Analyzer().State().SetContainingSignature(checker->GetSignatureFromMethodDefinition(node));
+    checker->Analyzer().State().SetContainingSignature(scriptFunc->Signature());
 
     if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && !node->IsConstructor() &&
         !checker->Analyzer().State().ContainingClass()->HasObjectFlag(checker::ObjectFlags::GLOBAL)) {
@@ -353,7 +354,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     checker->Analyzer().CheckNode(scriptFunc->Body());
     scriptFunc->SetWasChecked();
 
-    if (scriptFunc->ReturnTypeAnnotation() == nullptr) {
+    if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsConstructor()) {
         /*
          * NOTE(knazarov): To not break compatibility with existing behaviour,
          * we keep return type of the AsyncImpl methods as Object.
@@ -365,9 +366,11 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
             scriptFunc->Signature()->SetReturnType(newReturnType);
         }
 
-        for (auto &returnStatement : scriptFunc->ReturnStatements()) {
-            returnStatement->SetReturnType(scriptFunc->Signature()->ReturnType());
-        }
+        scriptFunc->Body()->IterateRecursively([scriptFunc](ir::AstNode *child) {
+            if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == scriptFunc) {
+                child->AsReturnStatement()->SetReturnType(scriptFunc->Signature()->ReturnType());
+            }
+        });
     }
 
     checker->Analyzer().State().SetContainingSignature(nullptr);
@@ -584,7 +587,6 @@ checker::Signature *ResolveCallForExtensionFuncHelperType(checker::ExtensionFunc
         // When called `a.foo` in `a.anotherFunc`, we should find signature through private or protected method firstly.
         signature = ResolveCallForClassMethod(type, checker, expr);
         if (signature != nullptr) {
-            UpdateDeclarationFromSignature(checker, expr, signature);
             return signature;
         }
     }
@@ -595,7 +597,6 @@ checker::Signature *ResolveCallForExtensionFuncHelperType(checker::ExtensionFunc
                                       expr->Start(), "call");
     }
 
-    UpdateDeclarationFromSignature(checker, expr, signature);
     return signature;
 }
 
@@ -726,14 +727,14 @@ static bool CheckReturnTypeAssignability(Checker *checker, checker::Type *funcRe
                                          ir::Expression *stArgument)
 {
     if (checker::AssignmentContext(checker->Relation(), stArgument, argumentType, funcReturnType, stArgument->Start(),
-                                   std::nullopt, checker::TypeRelationFlag::DIRECT_RETURN)
+                                   std::nullopt)
             // CC-OFFNXT(G.FMT.02) project code style
             .IsAssignable()) {
         return true;
     }
 
     // InterfaceMethodObjectLiteralLowering replaces the literal TsType with a synthetic class before lambda
-    // conversion; DIRECT_RETURN assignability still uses a relation that rejects that class vs the interface even
+    // conversion; assignability still uses a relation that rejects that class vs the interface even
     // though the class implements it. Accept when the synthetic class is known to implement the declared return
     // interface.
     if (argumentType->IsObjectType() && funcReturnType->IsObjectType()) {
@@ -911,10 +912,8 @@ checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *con
          * If at least one of return statements has no expression, then type undefined is added to the return type
          * union;
          */
-        checker->ResolveReturnStatement(containingFunc, argumentType, st);
+        checker->ResolveReturnStatement(containingFunc, argumentType);
     }
-
-    relation->SetFlags(checker::TypeRelationFlag::NONE);
 
     return containingFunc->Signature()->ReturnType();
 }
@@ -1162,41 +1161,5 @@ std::optional<bool> TryResolveConditionalTestValue(const ir::Expression *const t
     return TryResolveNullishEqualityTestValue(test);
 }
 
-void UpdateDeclarationFromSignature(Checker *checker, ir::CallExpression *expr, checker::Signature *signature)
-{
-    if (signature == nullptr) {
-        return;
-    }
-
-    ir::AstNode *callIdentifier = expr->Callee();
-    while (callIdentifier != nullptr && callIdentifier->IsMemberExpression()) {
-        callIdentifier = callIdentifier->AsMemberExpression()->Property();
-    }
-    if (callIdentifier == nullptr || !callIdentifier->IsIdentifier()) {
-        return;
-    }
-
-    auto signatureVar = callIdentifier->Variable();
-    if (signatureVar == nullptr || !signatureVar->HasFlag(varbinder::VariableFlags::METHOD) ||
-        !signature->HasFunction()) {
-        return;
-    }
-
-    auto sigName = signature->Function()->Id()->Name();
-    if (callIdentifier->AsIdentifier()->Name() != sigName) {
-        return;
-    }
-
-    ir::AstNode *declNode = signature->Function();
-    while (!declNode->IsMethodDefinition()) {
-        declNode = declNode->Parent();
-    }
-    auto allocator = checker->Allocator();
-    auto newDecl = allocator->New<varbinder::FunctionDecl>(allocator, sigName, declNode);
-    auto newVar = allocator->New<varbinder::LocalVariable>(newDecl, varbinder::VariableFlags::METHOD |
-                                                                        varbinder::VariableFlags::SYNTHETIC);
-    newVar->SetTsType(declNode->AsMethodDefinition()->TsType()->Clone(checker));
-    callIdentifier->SetVariable(newVar);
-}
 
 }  // namespace ark::es2panda::checker

@@ -62,8 +62,7 @@ checker/
 | `arithmetic.*` | Arithmetic expressions and operation types |
 | `assignAnalyzer.*` | Assignment semantics and liveness |
 | `aliveAnalyzer.*` | Liveness / reachability |
-| `boxingConverter.*`, `unboxingConverter.*`, `wideningConverter.*` | Boxing, unboxing, widening |
-| `typeConverter.*`, `conversion.*`, `typeCreation.*` | Type conversion and creation |
+| `conversion.*`, `typeCreation.*` | Type conversion and creation |
 | `castingContext.*`, `typeRelationContext.*` | Cast and type-relation context |
 | `object.cpp` | Object type / literal checking |
 | `etsWarningAnalyzer.*` | ETS warning analysis |

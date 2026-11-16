@@ -20,6 +20,11 @@
 
 namespace ark::es2panda::checker {
 
+void Type::CheckDomain(const Type *type) const
+{
+    domain_.CheckType(type);
+}
+
 bool Type::IsResizableArrayType() const
 {
     return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_ARRAY);
@@ -99,36 +104,9 @@ bool Type::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
     return typeFlags_ == other->TypeFlags();
 }
 
-bool Type::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    return false;
-}
-
 TypeFacts Type::GetTypeFacts() const
 {
     return TypeFacts::NONE;
-}
-
-void Type::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other) {}
-
-void Type::Cast(TypeRelation *const relation, [[maybe_unused]] Type *target)
-{
-    relation->Result(false);
-}
-
-void Type::CastTarget(TypeRelation *const relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(false);
-}
-
-void Type::IsSupertypeOf(TypeRelation *const relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(false);
-}
-
-void Type::IsSubtypeOf(TypeRelation *const relation, [[maybe_unused]] Type *target)
-{
-    relation->Result(false);
 }
 
 Type *Type::AsSuper([[maybe_unused]] Checker *checker, [[maybe_unused]] varbinder::Variable *sourceVar)

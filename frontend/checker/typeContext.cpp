@@ -16,6 +16,7 @@
 #include "checker/typeContext.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/objectType.h"
 
 #include <unordered_map>
 
@@ -33,29 +34,58 @@ public:
 
 GlobalTypeContext::GlobalTypeContext(ArenaAllocator *allocator)
     : allocator_(allocator),
-      globalTypes_(allocator->New<GlobalTypesHolder>(allocator)),
+      globalTypes_(allocator->New<GlobalTypesHolder>(*this)),
       interners_(std::make_unique<TypeInterners>())
 {
 }
 
 GlobalTypeContext::~GlobalTypeContext() = default;
 
-void GlobalTypeContext::ResetGlobalTypes()
+void GlobalTypeContext::CheckDomain(const GlobalTypeContext &types) const
 {
-    globalTypes_ = allocator_->New<GlobalTypesHolder>(allocator_);
+    if (&types != this) {
+        LOG(FATAL, ES2PANDA) << "Types belong to different storage domains";
+    }
+}
+
+void GlobalTypeContext::CheckType(const Type *type) const
+{
+    if (type != nullptr) {
+        CheckDomain(type->Domain());
+    }
 }
 
 std::pair<ArrayType *, bool> GlobalTypeContext::InternArray(Type *element, bool isValueArray, Type *assemblyElement)
 {
+    CheckType(element);
+    CheckType(assemblyElement);
     auto key = std::make_pair(element, isValueArray);
     auto found = interners_->arrays.find(key);
     if (found != interners_->arrays.end()) {
         return {found->second, false};
     }
-    auto *array = allocator_->New<ArrayType>(element, isValueArray, assemblyElement);
+    auto *array = allocator_->New<ArrayType>(*this, element, isValueArray, assemblyElement);
     ES2PANDA_ASSERT(array != nullptr);
     interners_->arrays.emplace(key, array);
     return {array, true};
+}
+
+ObjectType *GlobalTypeContext::FindObjectInstantiation(ObjectType *source, const std::string &key) const
+{
+    CheckType(source);
+    auto found = queries_.objectInstantiationMap_.find(source);
+    if (found == queries_.objectInstantiationMap_.end()) {
+        return nullptr;
+    }
+    auto instance = found->second.find(key);
+    return instance == found->second.end() ? nullptr : instance->second;
+}
+
+void GlobalTypeContext::CacheObjectInstantiation(ObjectType *source, const std::string &key, ObjectType *value)
+{
+    CheckType(source);
+    CheckType(value);
+    queries_.objectInstantiationMap_[source].emplace(key, value);
 }
 
 void GlobalTypeContext::ClearArrayInterning()

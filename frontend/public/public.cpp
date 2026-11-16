@@ -14,54 +14,29 @@
  */
 
 #include "public/public.h"
-#include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::public_lib {
-
-checker::GlobalTypeContext &Context::CreateTypeContext()
-{
-    typeContexts_.push_back(std::make_unique<checker::GlobalTypeContext>(allocator));
-    return *typeContexts_.back();
-}
 
 checker::Checker *Context::CreateChecker()
 {
     ES2PANDA_ASSERT(diagnosticEngine != nullptr);
-    ownedCheckers_.push_back(std::make_unique<checker::Checker>(CreateTypeContext(), *diagnosticEngine));
-    return ownedCheckers_.back().get();
+    ES2PANDA_ASSERT(ownedChecker_ == nullptr);
+    types_ = std::make_unique<checker::GlobalTypeContext>(allocator);
+    ownedChecker_ = std::make_unique<checker::Checker>(*types_, *diagnosticEngine);
+    return ownedChecker_.get();
 }
 
-checker::Checker *Context::FindCheckerForTypes(checker::GlobalTypeContext *types) const
+void Context::ClearChecker()
 {
-    for (auto *checker : checkers_) {
-        if (&checker->types_ == types) {
-            return checker;
-        }
-    }
-    for (auto const &checker : ownedCheckers_) {
-        if (&checker->types_ == types) {
-            return checker.get();
-        }
-    }
-    return nullptr;
-}
-
-void Context::ClearCheckers()
-{
-    checkers_.clear();
-    ownedCheckers_.clear();
-    typeContexts_.clear();
-}
-
-int32_t Context::CurrentGeneration() const
-{
-    ES2PANDA_ASSERT(phaseManager != nullptr && phaseManager->IsInitialized());
-    return phaseManager->GetCurrentMajor();
+    checker_ = nullptr;
+    ownedChecker_.reset();
+    types_.reset();
 }
 
 checker::Checker *Context::GetChecker() const
 {
-    return checkers_[CurrentGeneration()];
+    ES2PANDA_ASSERT(checker_ != nullptr);
+    return checker_;
 }
 
 

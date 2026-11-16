@@ -23,9 +23,9 @@
 
 namespace ark::es2panda::checker {
 
-TypeAliasType::TypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
-                             bool isRecursive)
-    : Type(TypeFlag::TYPE_ALIAS),
+TypeAliasType::TypeAliasType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                             const ir::AstNode *declNode, bool isRecursive)
+    : Type(types, TypeFlag::TYPE_ALIAS),
       name_(name),
       declNode_(declNode),
       isRecursive_(isRecursive),
@@ -165,82 +165,7 @@ bool TypeAliasType::Identical(TypeRelation *relation, Type *other)
     if (auto *targetType = GetIdenticalTarget(relation); targetType != nullptr) {
         return relation->IsIdenticalTo(other, targetType);
     }
-    // Preserve legacy alias-expansion effects while substitution still uses relation state.
-    return relation->IsTrue();
-}
-
-void TypeAliasType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    if (source->IsTypeAliasType()) {
-        relation->IsIdenticalTo(this, source);
-    }
-
-    if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-        relation->IsAssignableTo(source, targetType_);
-    }
-}
-
-bool TypeAliasType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    if (target->IsTypeAliasType()) {
-        relation->IsIdenticalTo(target, this);
-    }
-
-    if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-        relation->IsAssignableTo(targetType_, target);
-    }
-
-    return relation->IsTrue();
-}
-
-void TypeAliasType::Cast(TypeRelation *const relation, Type *const target)
-{
-    if (target->IsTypeAliasType()) {
-        relation->IsIdenticalTo(this, target);
-    }
-
-    if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-        targetType_->Cast(relation, target);
-    }
-}
-
-void TypeAliasType::CastTarget(TypeRelation *relation, Type *source)
-{
-    if (source->IsTypeAliasType()) {
-        relation->IsIdenticalTo(this, source);
-    }
-
-    if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-        targetType_->CastTarget(relation, source);
-    }
-}
-
-void TypeAliasType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    if (source->IsTypeAliasType()) {
-        relation->IsIdenticalTo(this, source);
-    }
-
-    if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-        relation->IsSupertypeOf(targetType_, source);
-    }
-}
-
-void TypeAliasType::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    if (target->IsTypeAliasType()) {
-        relation->IsIdenticalTo(this, target);
-    }
-
-    if (!relation->IsTrue() && CanExpandRelation(relation)) {
-        TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-        relation->IsSupertypeOf(target, targetType_);
-    }
+    return false;
 }
 
 uint32_t TypeAliasType::Rank() const
@@ -294,6 +219,9 @@ bool TypeAliasType::SubstituteTypeArgs(TypeRelation *const relation, std::vector
 
 void TypeAliasType::SetTypeArguments(ArenaVector<Type *> typeArguments)
 {
+    for (auto *type : typeArguments) {
+        CheckDomain(type);
+    }
     typeArguments_ = std::move(typeArguments);
 }
 

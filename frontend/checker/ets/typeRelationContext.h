@@ -34,7 +34,6 @@ public:
 private:
     TypeRelation *relation_;
     TypeRelationFlag flags_;
-    RelationResult result_;
     ir::Expression *node_;
 };
 

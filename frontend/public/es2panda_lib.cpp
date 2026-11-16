@@ -254,12 +254,12 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
 static void InitializeContext(Context *res)
 {
     res->importCaches = res->config->importCaches;
-    res->phaseManager = new compiler::PhaseManager(res, res->allocator);
+    res->phaseManager = new compiler::PhaseManager(res);
     res->queue = new compiler::CompileQueue(res->config->options->GetThread());
 
     res->parser = new parser::Parser(res, parser::ParserStatus::NO_OPTS);
 
-    res->PushChecker(res->CreateChecker());
+    res->SetChecker(res->CreateChecker());
 
     res->codeGenCb = CompileJob;
     res->emitter = new compiler::Emitter(res);
@@ -388,7 +388,6 @@ __attribute__((unused)) static Context *Parse(Context *ctx)
     ES2PANDA_ASSERT(ctx->parserProgram != nullptr);
 
     ctx->state = ES2PANDA_STATE_PARSED;
-    ctx->phaseManager->SetCurrentPhaseIdToAfterParse();
     return ctx;
 }
 
@@ -436,7 +435,6 @@ __attribute__((unused)) static Context *Check(Context *ctx)
             return ctx;
         }
     }
-    ctx->phaseManager->SetCurrentPhaseIdToAfterCheck();
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
     return ctx;
 }
@@ -453,7 +451,7 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     delete ctx->sourceFile;
     ctx->sourceFile = nullptr;
     delete ctx->phaseManager;
-    ctx->ClearCheckers();
+    ctx->ClearChecker();
     delete ctx->allocator;
     ctx->allocator = nullptr;
     delete ctx->eheapScope;

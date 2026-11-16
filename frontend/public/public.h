@@ -81,20 +81,17 @@ struct Context final {
         return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
-    checker::GlobalTypeContext &CreateTypeContext();
     checker::Checker *CreateChecker();
-    checker::Checker *FindCheckerForTypes(checker::GlobalTypeContext *types) const;
-    int32_t CurrentGeneration() const;
     checker::Checker *GetChecker() const;
 
-    void PushChecker(checker::Checker *checker)
+    void SetChecker(checker::Checker *checker)
     {
-        checkers_.push_back(checker);
+        checker_ = checker;
     }
 
     // Call only after all checking/codegen users have finished. Borrowed checkers
     // must not be used afterward; their input-view storage is released here.
-    void ClearCheckers();
+    void ClearChecker();
 
     // Retain imported buffers independently of the driver/configuration lifetime.
     std::shared_ptr<parser::ImportCaches> importCaches = std::make_shared<parser::ImportCaches>();
@@ -136,10 +133,10 @@ struct Context final {
 
 private:
     util::GeneratedNames names_;
-    std::vector<std::unique_ptr<checker::GlobalTypeContext>> typeContexts_;
+    std::unique_ptr<checker::GlobalTypeContext> types_;
     // Destroy execution roots before the type views they borrow.
-    std::vector<std::unique_ptr<checker::Checker>> ownedCheckers_;
-    std::vector<checker::Checker *> checkers_;
+    std::unique_ptr<checker::Checker> ownedChecker_;
+    checker::Checker *checker_ {};
 };
 
 }  // namespace ark::es2panda::public_lib

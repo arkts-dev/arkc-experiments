@@ -21,9 +21,14 @@
 namespace ark::es2panda::checker {
 class ArrayType final : public Type {
 public:
-    explicit ArrayType(Type *elementType, bool isValueArray, Type *assemblyElement)
-        : Type(TypeFlag::ARRAY), element_(elementType), assemblyElement_(assemblyElement), isValueArray_(isValueArray)
+    explicit ArrayType(const GlobalTypeContext &types, Type *elementType, bool isValueArray, Type *assemblyElement)
+        : Type(types, TypeFlag::ARRAY),
+          element_(elementType),
+          assemblyElement_(assemblyElement),
+          isValueArray_(isValueArray)
     {
+        CheckDomain(elementType);
+        CheckDomain(assemblyElement);
     }
 
     Type *ElementType()
@@ -50,11 +55,6 @@ public:
 
     uint32_t Rank() const override;
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 

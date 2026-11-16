@@ -32,7 +32,7 @@ public:
     NO_MOVE_SEMANTIC(TupleType);
 
     // Generic wrapper substitution is performed before structural construction.
-    explicit TupleType(ArenaVector<Type *> &&typeList, ObjectType *wrapper);
+    explicit TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper);
 
     [[nodiscard]] TupleSizeType GetTupleSize() const noexcept
     {
@@ -55,23 +55,15 @@ public:
     void ToString(std::stringstream &ss, bool precise) const override;
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
 
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
 
 private:
     bool CheckElementsIdentical(TypeRelation *relation, const TupleType *other) const;
-    bool IsBridgeContext(TypeRelation *relation) const;
-    bool CheckElementsCovariant(TypeRelation *relation, const TupleType *source) const;
 
     const ArenaVector<Type *> typeList_;
     ObjectType *wrapperType_;

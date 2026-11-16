@@ -31,52 +31,12 @@ bool ReturnTypeUtilityType::Identical(TypeRelation *relation, Type *other)
            relation->IsIdenticalTo(GetUnderlying(), other->AsReturnTypeUtilityType()->GetUnderlying());
 }
 
-bool ReturnTypeUtilityType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    return relation->IsSupertypeOf(target, this);
-}
-
-void ReturnTypeUtilityType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    relation->IsSupertypeOf(this, source);
-}
-
-void ReturnTypeUtilityType::Cast(TypeRelation *relation, Type *target)
-{
-    if (relation->IsSupertypeOf(target, this)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    relation->Result(relation->InCastingContext());
-}
-
-void ReturnTypeUtilityType::CastTarget(TypeRelation *relation, Type *source)
-{
-    if (relation->IsSupertypeOf(this, source)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    relation->Result(relation->InCastingContext());
-}
-
-void ReturnTypeUtilityType::IsSupertypeOf(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(false);
-}
-
-void ReturnTypeUtilityType::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    relation->Result(false);
-    if (target->IsReturnTypeUtilityType()) {
-        relation->IsSupertypeOf(target->AsReturnTypeUtilityType()->GetUnderlying(), GetUnderlying());
-    }
-}
 ReturnTypeUtilityType *ReturnTypeUtilityType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                                           [[maybe_unused]] TypeRelation *relation,
                                                           [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return allocator->New<ReturnTypeUtilityType>(
-        GetUnderlying()->Instantiate(allocator, relation, globalTypes)->AsTypeParameter());
+        Domain(), GetUnderlying()->Instantiate(allocator, relation, globalTypes)->AsTypeParameter());
 }
 
 Type *ReturnTypeUtilityType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
@@ -96,12 +56,6 @@ void ReturnTypeUtilityType::ToAssemblerType(std::stringstream &ss) const
     // know the return type, so emit Object, to be able to handle all types.
     ES2PANDA_ASSERT(GetUnderlying() != nullptr);
     ss << compiler::Signatures::BUILTIN_OBJECT;
-}
-
-void ReturnTypeUtilityType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    relation->CheckVarianceRecursively(GetUnderlying(),
-                                       relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
 }
 
 void ReturnTypeUtilityType::Iterate(const TypeTraverser &func) const

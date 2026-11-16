@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_DECLARATIONS_H
 
 #include "ir/astNodeForwards.h"
+#include "ir/astNodeFlags.h"
 #include "util/eheap.h"
 #include "lexer/token/sourceLocation.h"
 
@@ -44,7 +45,9 @@ SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclara
 void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, bool isConstructSig = false);
 FunctionType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
 Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
+void ResolveInferredReturnType(Checker *checker, Signature *signature);
 void ResolveDeclaredMembers(Checker *checker, const Type *type);
+void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags);
 
 void ResolveMembers(Checker *checker, ObjectType const *object);
 

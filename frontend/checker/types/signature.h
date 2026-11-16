@@ -16,42 +16,25 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
-#include "ir/ets/parameterExpression.h"
 #include "type.h"
 
-#include "varbinder/declaration.h"
-#include "varbinder/variable.h"
-
-namespace ark::es2panda::public_lib {
-struct Context;
-}  // namespace ark::es2panda::public_lib
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
+namespace ark::es2panda::ir {
+class ScriptFunction;
+}
 
 namespace ark::es2panda::checker {
 
 class SignatureInfo final {
 public:
-    explicit SignatureInfo(ArenaAllocator *allocator) : typeParams {allocator->Adapter()}, params {allocator->Adapter()}
+    explicit SignatureInfo(const GlobalTypeContext &types);
+    explicit SignatureInfo(const SignatureInfo *other);
+
+    const GlobalTypeContext &Domain() const
     {
-    }
-
-    SignatureInfo(const SignatureInfo *other, ArenaAllocator *allocator)
-        : typeParams(allocator->Adapter()), params(allocator->Adapter())
-    {
-        for (auto *it : other->typeParams) {
-            typeParams.push_back(it);
-        }
-        for (auto *it : other->params) {
-            params.push_back(it->Copy(allocator, it->Declaration()));
-            params.back()->SetTsType(it->TsType());
-        }
-
-        minArgCount = other->minArgCount;
-
-        if (other->restVar != nullptr) {
-            restVar = other->restVar->Copy(allocator, other->restVar->Declaration());
-            ES2PANDA_ASSERT(restVar != nullptr);
-            restVar->SetTsType(other->restVar->TsType());
-        }
+        return domain_;
     }
 
     SignatureInfo() = delete;
@@ -65,6 +48,9 @@ public:
     EPtr<varbinder::LocalVariable> restVar {};
     ArenaVector<varbinder::LocalVariable *> params;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+private:
+    const GlobalTypeContext &domain_;
 };
 
 using ENUMBITOPS_OPERATORS;
@@ -105,10 +91,13 @@ namespace ark::es2panda::checker {
 
 class Signature final {
 public:
-    Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func = nullptr)
-        : signatureInfo_(signatureInfo), returnType_(returnType), func_(func)
+    Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func = nullptr);
+
+    const GlobalTypeContext &Domain() const
     {
+        return signatureInfo_->Domain();
     }
+    void CheckDomain(const GlobalTypeContext &types) const;
 
     Signature() = delete;
     ~Signature() = default;
@@ -165,15 +154,9 @@ public:
         return signatureInfo_->params.size();
     }
 
-    void SetReturnType(Type *type) noexcept
-    {
-        returnType_ = type;
-    }
+    void SetReturnType(Type *type) noexcept;
 
-    void SetOwner(ObjectType *owner) noexcept
-    {
-        ownerObj_ = owner;
-    }
+    void SetOwner(ObjectType *owner) noexcept;
 
     void SetOwnerVar(varbinder::Variable *owner) noexcept
     {
@@ -265,10 +248,7 @@ public:
         return signatureInfo_->restVar != nullptr;
     }
 
-    void SetRestVar(varbinder::LocalVariable *restVar)
-    {
-        signatureInfo_->restVar = restVar;
-    }
+    void SetRestVar(varbinder::LocalVariable *restVar);
 
     [[nodiscard]] bool IsFinal() const noexcept
     {
@@ -296,7 +276,7 @@ public:
     void ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod = false,
                   bool precise = false) const;
     std::string ToString() const;
-    [[nodiscard]] Signature *ToArrowSignature(ArenaAllocator *allocator);
+    [[nodiscard]] Signature *ToArrowSignature();
     friend class ExtensionFuncHelperType;
 
 private:

@@ -23,7 +23,11 @@ namespace ark::es2panda::checker {
 
 class NonNullishType final : public Type {
 public:
-    explicit NonNullishType(Type *underlying) : Type(TypeFlag::NONNULLISH), underlying_(underlying) {}
+    explicit NonNullishType(const GlobalTypeContext &types, Type *underlying)
+        : Type(types, TypeFlag::NONNULLISH), underlying_(underlying)
+    {
+        CheckDomain(underlying);
+    }
 
     Type *GetUnderlying() const
     {
@@ -33,13 +37,6 @@ public:
     Type *GetConstraintOrUnderlying() const;
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
     void Iterate(const TypeTraverser &func) const override;

@@ -25,10 +25,11 @@ namespace ark::es2panda::checker {
 class FunctionType final : public Type {
 public:
     // Construct from a prepared arrow signature and its assembly name.
-    explicit FunctionType(ArenaAllocator *allocator, Signature *arrowSignature, util::StringView assemblerName);
+    explicit FunctionType(const GlobalTypeContext &types, ArenaAllocator *allocator, Signature *arrowSignature,
+                          util::StringView assemblerName);
 
     // create a "method" or "function" FunctionType
-    explicit FunctionType(util::StringView name, ArenaVector<Signature *> &&signatures);
+    explicit FunctionType(const GlobalTypeContext &types, util::StringView name, ArenaVector<Signature *> &&signatures);
 
     [[nodiscard]] ArenaVector<Signature *> &CallSignatures()
     {
@@ -128,15 +129,8 @@ public:
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     FunctionType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
 
 private:
     ArenaVector<Signature *> callSignatures_;

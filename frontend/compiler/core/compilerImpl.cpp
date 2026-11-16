@@ -325,7 +325,7 @@ static void ClearContext(public_lib::Context *context)
 
     context->config = nullptr;
     context->parser = nullptr;
-    context->ClearCheckers();
+    context->ClearChecker();
     context->phaseManager = nullptr;
     context->parserProgram = nullptr;
     context->emitter = nullptr;
@@ -340,7 +340,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->config = &config;
     context->config->options = &unit.options;
 
-    auto phaseManager = compiler::PhaseManager(context, context->allocator);
+    auto phaseManager = compiler::PhaseManager(context);
     context->phaseManager = &phaseManager;
 
     context->queue = compilerImpl->Queue();
@@ -353,10 +353,9 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     auto parser = parser::Parser(context, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;
 
-    auto checker = checker::Checker(context->CreateTypeContext(), unit.diagnosticEngine);
-    context->PushChecker(&checker);
-    context->codeGenCb = MakeCompileJob();
     context->diagnosticEngine = &unit.diagnosticEngine;
+    context->SetChecker(context->CreateChecker());
+    context->codeGenCb = MakeCompileJob();
 
     auto emitter = compiler::Emitter(context);
     context->emitter = &emitter;

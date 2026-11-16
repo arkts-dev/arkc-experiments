@@ -15,49 +15,10 @@
 
 #include "floatType.h"
 
-#include "checker/ets/conversion.h"
-#include "checker/ets/wideningConverter.h"
-
 namespace ark::es2panda::checker {
 bool FloatType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsFloatType();
-}
-
-void FloatType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    WideningConverter(relation->GetChecker(), relation, this, source);
-}
-
-bool FloatType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    if (relation->InAssignmentContext()) {
-        relation->GetChecker()->CheckUnboxedTypeWidenable(relation, target, this);
-        if (!relation->IsTrue()) {
-            return false;
-        }
-    }
-
-    if (target->IsObjectType()) {
-        relation->GetChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
-    }
-
-    return relation->IsTrue();
-}
-
-void FloatType::Cast(TypeRelation *const relation, Type *const target)
-{
-    if (target->HasTypeFlag(TypeFlag::FLOAT)) {
-        conversion::Identity(relation, this, target);
-        return;
-    }
-
-    if (target->HasTypeFlag(TypeFlag::OBJECT) && target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_FLOAT)) {
-        conversion::Boxing(relation, this);
-        return;
-    }
-
-    conversion::Forbidden(relation);
 }
 
 Type *FloatType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

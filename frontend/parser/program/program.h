@@ -44,13 +44,6 @@ class Binder;
 class FunctionScope;
 }  // namespace ark::es2panda::varbinder
 
-namespace ark::es2panda::compiler {
-}  // namespace ark::es2panda::compiler
-
-namespace ark::es2panda::checker {
-class Checker;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::parser {
 
 #ifndef NDEBUG
@@ -223,16 +216,11 @@ public:
         return allocator_;
     }
 
-    void PushVarBinder(varbinder::Binder *varbinder);
+    void SetBinder(varbinder::Binder *varbinder);
 
     const varbinder::Binder *Binder() const;
 
     varbinder::Binder *Binder();
-
-    checker::Checker *Checker();
-    const checker::Checker *Checker() const;
-
-    void PushChecker(checker::Checker *checker);
 
     const util::ImportInfo &GetImportInfo() const
     {
@@ -452,11 +440,6 @@ public:
 #endif
     }
 
-    ArenaMap<int32_t, varbinder::Binder *> &VarBinders()
-    {
-        return varbinders_;
-    }
-
     void Clear();
 
 private:
@@ -500,8 +483,7 @@ private:
     ExternalDecls externalDecls_;
 
 private:
-    ArenaMap<int32_t, varbinder::Binder *> varbinders_;
-    ArenaVector<checker::Checker *> checkers_;
+    varbinder::Binder *binder_ {};
 #ifndef NDEBUG
     uint32_t poisonValue_ {POISON_VALUE};
 #endif

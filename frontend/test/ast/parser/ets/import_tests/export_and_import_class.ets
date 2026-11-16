@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+/*---
+    files: [./import_type_error_in_class.ets]
+---*/
+
 import {InImport} from "./import_type_error_in_class"
 
 export class InExport {
@@ -21,5 +25,5 @@ export class InExport {
 
 let y = new InImport().y
 
-// ignored because used only in import
-/* @@? import_type_error_in_class.ets:21:28 Error Semantic error ESE0318: Type '"InImport"' cannot be assigned to type 'Int' */
+// The imported annotation supplies the field type. Its defining module checks
+// the initializer; importing the declaration must not check that initializer.

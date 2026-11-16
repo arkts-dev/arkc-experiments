@@ -15,33 +15,11 @@
 
 #include "stringType.h"
 
-#include "checker/checker.h"
-#include "varbinder/binder.h"
-
 namespace ark::es2panda::checker {
-bool AreStringTypesAssignable(Type *source, Type *target)
-{
-    if (target->IsConstantType()) {
-        return source->IsConstantType() && source->AsStringType()->GetValue() == target->AsStringType()->GetValue();
-    }
-    return true;
-}
-
 bool StringType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsStringType() && IsConstantType() == other->IsConstantType() &&
            (!IsConstantType() || value_ == other->AsStringType()->value_);
-}
-
-bool StringType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    relation->Result(target->IsStringType() && AreStringTypesAssignable(this, target));
-    return relation->IsTrue();
-}
-
-void StringType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    relation->Result(source->IsStringType() && AreStringTypesAssignable(source, this));
 }
 
 Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
@@ -50,23 +28,4 @@ Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
     return this;
 }
 
-void StringType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    if (IsConstantType()) {
-        relation->Result(Identical(relation, source));
-        return;
-    }
-    auto *const checker = relation->GetChecker();
-    relation->IsSupertypeOf(checker->GlobalBuiltinStringType(), source);
-}
-
-void StringType::IsSubtypeOf(TypeRelation *relation, Type *source)
-{
-    if (source->IsConstantType()) {
-        relation->Result(Identical(relation, source));
-        return;
-    }
-    auto *const checker = relation->GetChecker();
-    relation->IsSupertypeOf(source, checker->GlobalBuiltinStringType());
-}
 }  // namespace ark::es2panda::checker

@@ -27,6 +27,7 @@ class Variable;
 
 namespace ark::es2panda::checker {
 class GlobalTypesHolder;
+class GlobalTypeContext;
 class Checker;
 class TypeParameter;
 class EnumType;
@@ -45,15 +46,13 @@ using ArenaSubstitution = ArenaMap<TypeParameter *, Type *>;
 using TypeTraverser = std::function<void(Type const *)>;
 using TypePredicate = std::function<bool(Type const *)>;
 
-extern void TypeStatsHook(Type *t);
-
 class Type {
 public:
-    explicit Type(TypeFlag flag) : typeFlags_(flag)
+    explicit Type(const GlobalTypeContext &types, TypeFlag flag) : typeFlags_(flag), domain_(types) {}
+
+    const GlobalTypeContext &Domain() const
     {
-        static std::atomic<uint32_t> typeId = 0;
-        id_ = ++typeId;
-        ES2PANDA_ASSERT(id_ != std::numeric_limits<uint32_t>::max());
+        return domain_;
     }
 
     NO_COPY_SEMANTIC(Type);
@@ -181,11 +180,6 @@ public:
         typeFlags_ &= ~typeFlag;
     }
 
-    uint32_t Id() const
-    {
-        return id_;
-    }
-
     void SetVariable(varbinder::Variable *variable)
     {
         variable_ = variable;
@@ -288,24 +282,13 @@ public:
 
     // Return the identity judgment explicitly. Recursive checks may still use relation execution state.
     [[nodiscard]] virtual bool Identical(TypeRelation *relation, Type *other);
-    virtual void AssignmentTarget(TypeRelation *relation, Type *source) = 0;
-    virtual bool AssignmentSource(TypeRelation *relation, Type *target);
-    virtual void Compare(TypeRelation *relation, Type *other);
-    virtual void Cast(TypeRelation *relation, Type *target);
-    virtual void CastTarget(TypeRelation *relation, Type *source);
-    virtual void IsSupertypeOf(TypeRelation *relation, Type *source);
-    virtual void IsSubtypeOf(TypeRelation *relation, Type *target);
     virtual Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar);
-    virtual void CheckVarianceRecursively([[maybe_unused]] TypeRelation *relation,
-                                          [[maybe_unused]] VarianceFlag varianceFlag)
-    {
-    }
-
     virtual Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
 protected:
+    void CheckDomain(const Type *type) const;
     friend class TypeRelation;
     static bool PossiblyETSUndefinedInRelation(Type const *type, TypeRelation *relation);
     static bool PossiblyETSNullishInRelation(Type const *type, TypeRelation *relation);
@@ -317,8 +300,8 @@ protected:
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;
+    const GlobalTypeContext &domain_;
     EPtr<varbinder::Variable> variable_ {};  // Variable associated with the type if any
-    uint32_t id_;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 

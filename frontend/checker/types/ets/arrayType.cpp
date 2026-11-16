@@ -16,7 +16,6 @@
 #include "arrayType.h"
 
 #include "checker/checker.h"
-#include "checker/ets/conversion.h"
 
 namespace ark::es2panda::checker {
 void ArrayType::ToString(std::stringstream &ss, bool precise) const
@@ -77,65 +76,6 @@ bool ArrayType::Identical(TypeRelation *relation, Type *other)
     return relation->IsIdenticalTo(element_, other->AsArrayType()->ElementType());
 }
 
-void ArrayType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    IsSupertypeOf(relation, source);
-}
-
-void ArrayType::Cast(TypeRelation *const relation, Type *const target)
-{
-    if (relation->IsSupertypeOf(this, target)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-
-    if (target->HasTypeFlag(TypeFlag::ARRAY)) {
-        conversion::NarrowingReference(relation, this, target->AsArrayType());
-        if (relation->IsTrue()) {
-            return;
-        }
-
-        if (ElementType()->IsTypeParameter()) {
-            // unchecked cast!
-            relation->Result(true);
-            return;
-        }
-        relation->Result(relation->InCastingContext());
-        return;
-    }
-
-    relation->Result(relation->InCastingContext());
-}
-
-void ArrayType::IsSupertypeOf(TypeRelation *const relation, Type *source)
-{
-    relation->Result(false);
-    if (source->HasTypeFlag(TypeFlag::READONLY) && !HasTypeFlag(TypeFlag::READONLY)) {
-        return;
-    }
-    if (source->IsArrayType()) {
-        auto *sourceArray = source->AsArrayType();
-        if (IsValueArray() != sourceArray->IsValueArray()) {
-            relation->Result(false);
-            return;
-        }
-        if (IsValueArray()) {
-            relation->IsIdenticalTo(this->AsArrayType()->ElementType(), sourceArray->ElementType());
-        } else {
-            relation->IsSupertypeOf(this->AsArrayType()->ElementType(), sourceArray->ElementType());
-        }
-    }
-}
-
-void ArrayType::IsSubtypeOf(TypeRelation *const relation, Type *target)
-{
-    relation->Result(false);
-    if (target->IsObjectType() && target->AsObjectType()->IsGlobalObjectType()) {
-        relation->Result(true);
-        return;
-    }
-}
-
 ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
 {
     auto *source = this;
@@ -146,7 +86,8 @@ ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
     }
 
     // The factory interns by element and representation. Qualifying a copy must not mutate that entry.
-    auto *copy = checker->Allocator()->New<ArrayType>(element, source->IsValueArray(), canonical->AssemblyElementType());
+    auto *copy = checker->Allocator()->New<ArrayType>(checker->Types(), element, source->IsValueArray(),
+                                                      canonical->AssemblyElementType());
     copy->AddTypeFlag(source->TypeFlags());
     return copy;
 }
@@ -172,12 +113,6 @@ Type *ArrayType::Substitute(TypeRelation *relation, const Substitution *substitu
 
     // NOTE(vpukhov): ValueArrays should not be generic
     return RebindElement(resultElt, relation);
-}
-
-void ArrayType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    // The type of array should be Invariant
-    relation->CheckVarianceRecursively(element_, relation->TransferVariant(varianceFlag, VarianceFlag::INVARIANT));
 }
 
 void ArrayType::Iterate(const TypeTraverser &func) const

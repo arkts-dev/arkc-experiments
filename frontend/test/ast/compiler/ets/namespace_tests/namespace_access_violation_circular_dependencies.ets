@@ -22,6 +22,7 @@ namespace NS2 {
     export let constant = NS1.value; // Error: Circular dependency
 }
 
-/* @@? 18:16 Error Semantic error ESE0308: Circular dependency detected for identifier: value */
+// The cycle is diagnosed at the declaration whose type query is repeated.
+/* @@? 22:16 Error Semantic error ESE0308: Circular dependency detected for identifier: constant */
 /* @@? 18:16 Error Semantic error ESE71336: Exported class property 'value' requires type annotation. */
 /* @@? 22:16 Error Semantic error ESE71336: Exported class property 'constant' requires type annotation. */

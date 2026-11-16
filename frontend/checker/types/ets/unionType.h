@@ -26,8 +26,8 @@ class GlobalTypesHolder;
 class UnionType final : public Type {
 public:
     // Structural term only; CreateUnionType prepares assembly metadata before returning it.
-    explicit UnionType(ArenaAllocator *allocator, ArenaVector<Type *> &&constituentTypes,
-                       Type *normalizedType = nullptr);
+    explicit UnionType(const GlobalTypeContext &types, ArenaAllocator *allocator,
+                       ArenaVector<Type *> &&constituentTypes, Type *normalizedType = nullptr);
 
     [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const noexcept
     {
@@ -39,15 +39,8 @@ public:
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
     [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
 
     const util::StringView &GetAssemblerType() const
@@ -94,12 +87,12 @@ public:
     }
 
 private:
+    friend class TypeRelation;
+    [[nodiscard]] bool AssignFrom(TypeRelation *relation, Type *source);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     static bool EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target);
     static bool TypeRelatedToSomeType(TypeRelation *relation, Type *source, UnionType *target);
 
-    template <typename RelFN>
-    void RelationTarget(TypeRelation *relation, Type *source, RelFN const &relFn);
     static void ExtractTypes(TypeRelation *relation, Type *testedType, std::vector<Type *> &consTypes,
                              std::vector<Type *> &altTypes) noexcept;
 

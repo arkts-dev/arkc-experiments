@@ -14,12 +14,77 @@
  */
 
 #include "signature.h"
+#include "varbinder/variable.h"
+#include "varbinder/declaration.h"
+#include "ir/base/scriptFunction.h"
 
 #include "checker/checker.h"
 #include "ets/objectType.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::checker {
+
+SignatureInfo::SignatureInfo(const GlobalTypeContext &types)
+    : typeParams(types.Allocator()->Adapter()), params(types.Allocator()->Adapter()), domain_(types)
+{
+}
+
+SignatureInfo::SignatureInfo(const SignatureInfo *other) : SignatureInfo(other->Domain())
+{
+    auto *allocator = domain_.Allocator();
+    typeParams = other->typeParams;
+    minArgCount = other->minArgCount;
+    for (auto *parameter : other->params) {
+        params.push_back(parameter->Copy(allocator, parameter->Declaration()));
+        params.back()->SetTsType(parameter->TsType());
+    }
+    if (other->restVar != nullptr) {
+        restVar = other->restVar->Copy(allocator, other->restVar->Declaration());
+        restVar->SetTsType(other->restVar->TsType());
+    }
+}
+
+Signature::Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func)
+    : signatureInfo_(signatureInfo), returnType_(returnType), func_(func)
+{
+    CheckDomain(Domain());
+}
+
+void Signature::CheckDomain(const GlobalTypeContext &types) const
+{
+    types.CheckDomain(Domain());
+    types.CheckType(returnType_);
+    types.CheckType(ownerObj_);
+    for (auto *parameter : TypeParams()) {
+        types.CheckType(parameter);
+    }
+    for (auto *parameter : Params()) {
+        types.CheckType(parameter->TsType());
+    }
+    if (RestVar() != nullptr) {
+        types.CheckType(RestVar()->TsType());
+    }
+}
+
+void Signature::SetReturnType(Type *type) noexcept
+{
+    Domain().CheckType(type);
+    returnType_ = type;
+}
+
+void Signature::SetOwner(ObjectType *owner) noexcept
+{
+    Domain().CheckType(owner);
+    ownerObj_ = owner;
+}
+
+void Signature::SetRestVar(varbinder::LocalVariable *restVar)
+{
+    if (restVar != nullptr) {
+        Domain().CheckType(restVar->TsType());
+    }
+    signatureInfo_->restVar = restVar;
+}
 
 util::StringView Signature::InternalName() const
 {
@@ -28,6 +93,7 @@ util::StringView Signature::InternalName() const
 
 Signature *Signature::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
+    CheckDomain(relation->GetChecker()->Types());
     if (substitution == nullptr || substitution->empty()) {
         return this;
     }
@@ -40,7 +106,7 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
         if (newSigInfo != nullptr) {
             return;
         }
-        newSigInfo = allocator->New<SignatureInfo>(allocator);
+        newSigInfo = allocator->New<SignatureInfo>(checker->Types());
         ES2PANDA_ASSERT(newSigInfo != nullptr);
         newSigInfo->minArgCount = signatureInfo_->minArgCount;
         newSigInfo->typeParams.insert(newSigInfo->typeParams.end(), signatureInfo_->typeParams.begin(),
@@ -120,7 +186,8 @@ void Signature::ToAssemblerType(std::stringstream &ss) const
 
 Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) const
 {
-    SignatureInfo *copiedInfo = allocator->New<SignatureInfo>(signatureInfo_, allocator);
+    CheckDomain(relation->GetChecker()->Types());
+    SignatureInfo *copiedInfo = allocator->New<SignatureInfo>(signatureInfo_);
     ES2PANDA_ASSERT(copiedInfo != nullptr);
     for (size_t idx = 0U; idx < signatureInfo_->params.size(); ++idx) {
         auto *const paramType = signatureInfo_->params[idx]->TsType();
@@ -210,9 +277,10 @@ std::string Signature::ToString() const
     return ss.str();
 }
 
-Signature *Signature::ToArrowSignature(ArenaAllocator *allocator)
+Signature *Signature::ToArrowSignature()
 {
-    auto *sigInfo = allocator->New<SignatureInfo>(signatureInfo_, allocator);
+    auto *allocator = Domain().Allocator();
+    auto *sigInfo = allocator->New<SignatureInfo>(signatureInfo_);
     ES2PANDA_ASSERT(sigInfo != nullptr);
     Type *retType = returnType_;
 

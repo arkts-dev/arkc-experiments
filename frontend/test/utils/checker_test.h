@@ -160,13 +160,13 @@ public:
         publicContext_->sourceFile = &unit.input;
         publicContext_->allocator = allocator_.get();
 
-        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get(), allocator_.get());
+        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get());
         publicContext_->phaseManager = phaseManager_.get();
 
         auto parser = Parser(publicContext_.get(), static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
         publicContext_->parser = &parser;
 
-        publicContext_->PushChecker(checker);
+        publicContext_->SetChecker(checker);
 
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;
@@ -218,13 +218,13 @@ public:
         publicContext_->sourceFile = &unit.input;
         publicContext_->allocator = allocator_.get();
 
-        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get(), allocator_.get());
+        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get());
         publicContext_->phaseManager = phaseManager_.get();
 
         auto parser = Parser(publicContext_.get(), static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
         publicContext_->parser = &parser;
 
-        publicContext_->PushChecker(checker);
+        publicContext_->SetChecker(checker);
 
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;

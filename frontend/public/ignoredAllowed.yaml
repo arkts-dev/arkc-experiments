@@ -43,10 +43,14 @@ ignored_list:
 
     # For classes listed below methods will not be generated
     call_class:
+      # Builtin storage is internal; its C API entries are retired.
+      - name: GlobalTypesHolder
       # Array syntax accessors are internal; its C API entries are retired.
       - name: TSArrayType
       - name: AstDumper
       - name: SrcDumper
+      # Program execution dependencies are internal; export only supported queries below.
+      - name: Program
       # Return-type assignment is internal; retain the existing argument APIs below.
       - name: ReturnStatement
       # Array syntax accessors are internal; its C API entries are retired.
@@ -58,6 +62,7 @@ ignored_list:
 
   # Method will not be generated if return type is one of the following
   return_type:
+    - name: GlobalTypeContext
     - name: Checker
     - name: ArenaAllocator
     - name: Allocator
@@ -119,6 +124,8 @@ ignored_list:
 
   # Methods and constructors with arguments listed below will not be generated
   args:
+  - type:
+      name: GlobalTypeContext
   - type:
       name: Tag
   - type:
@@ -210,6 +217,12 @@ ignored_list:
 # Despite the ignored_list section, the following will be generated
 # Format: [{<class_name>: [<method_name_1, method_name_2, ...]>}, ...]
 allowed_list:
+  Program:
+    - AbsoluteName
+    - RelativeFilePath
+    - Ast
+    - ModuleName
+    - IsBuiltSimultaneously
   ReturnStatement:
     - Argument
     - SetArgument

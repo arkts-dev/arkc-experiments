@@ -23,8 +23,11 @@ class ByteType final : public Type {
 public:
     using UType = int8_t;
 
-    ByteType() : Type(TypeFlag::BYTE) {}
-    explicit ByteType(UType value) : Type(TypeFlag::BYTE | TypeFlag::CONSTANT), value_(value) {}
+    ByteType(const GlobalTypeContext &types) : Type(types, TypeFlag::BYTE) {}
+    explicit ByteType(const GlobalTypeContext &types, UType value)
+        : Type(types, TypeFlag::BYTE | TypeFlag::CONSTANT), value_(value)
+    {
+    }
 
     UType GetValue() const
     {
@@ -32,9 +35,6 @@ public:
     }
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override

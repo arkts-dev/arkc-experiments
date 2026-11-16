@@ -22,7 +22,7 @@ namespace ark::es2panda::checker {
 void TypeParameter::ToString(std::stringstream &ss, bool precise) const
 {
     if (precise) {
-        ss << std::to_string(id_) << ".";
+        ss << static_cast<const void *>(this) << ".";
     }
     ss << declNode_->Name()->Name();
 }
@@ -37,112 +37,6 @@ bool TypeParameter::Identical(TypeRelation *relation, Type *other)
     return other->IsTypeParameter() && other->AsTypeParameter()->GetOriginal() == GetOriginal();
 }
 
-bool TypeParameter::AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    PreventRelationCaching(relation);
-    return relation->IsSupertypeOf(target, this->GetConstraintType());
-}
-
-void TypeParameter::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    PreventRelationCaching(relation);
-    if (source->IsTypeParameter() && source->AsTypeParameter()->GetOriginal() == GetOriginal()) {
-        relation->Result(true);
-        return;
-    }
-
-    relation->IsSupertypeOf(this, source);
-}
-
-void TypeParameter::Cast(TypeRelation *relation, Type *target)
-{
-    if (relation->IsSupertypeOf(target, this)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-
-    // NOTE(vpukhov): adjust UNCHECKED_CAST flags
-    if (target->IsReferenceType()) {
-        relation->Result(relation->InCastingContext());
-    }
-}
-
-void TypeParameter::CastTarget(TypeRelation *relation, Type *source)
-{
-    if (relation->IsSupertypeOf(this, source)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-
-    relation->Result(relation->InCastingContext());
-}
-
-void TypeParameter::IsSupertypeOf(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    PreventRelationCaching(relation);
-    if (UnderInference() && !(source->IsTypeParameter() && source->AsTypeParameter()->UnderInference())) {
-        // We are optimistically assuming the needed relation
-        relation->Result(true);
-        return;
-    }
-
-    relation->Result(false);
-}
-
-void TypeParameter::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    PreventRelationCaching(relation);
-    if (UnderInference() && !(target->IsTypeParameter() && target->AsTypeParameter()->UnderInference())) {
-        // We are optimistically assuming the needed relation
-        relation->Result(true);
-        return;
-    }
-
-    if (relation->IsSupertypeOf(target, GetConstraintType())) {
-        return;
-    }
-
-    relation->Result(false);
-}
-
-void TypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    if (!declNode_->HasAnyModifier(ir::ModifierFlags::IN) && !declNode_->HasAnyModifier(ir::ModifierFlags::OUT)) {
-        return;
-    }
-
-    if (DoAllowUnsafeVariance()) {
-        return;
-    }
-
-    auto const &classTypeParameters = relation->GetChecker()->Analyzer().State().ContainingClass()->TypeArguments();
-    if (std::all_of(classTypeParameters.begin(), classTypeParameters.end(), [this](Type *param) {
-            return this->GetDeclNode()->Name()->Name() != param->AsTypeParameter()->Name();
-        })) {
-        return;
-    }
-
-    if (varianceFlag == VarianceFlag::INVARIANT) {
-        relation->GetChecker()->LogError(diagnostic::VARIANT_PARAM_INVARIAN_USE,
-                                         {declNode_->Name()->Name(), declNode_->HasAnyModifier(ir::ModifierFlags::OUT) ? " 'out'" : " 'in'"},
-                                         relation->GetNode()->Start());
-        relation->Result(false);
-        return;
-    }
-
-    if (varianceFlag == VarianceFlag::COVARIANT && !declNode_->HasAnyModifier(ir::ModifierFlags::OUT)) {
-        relation->GetChecker()->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declNode_->Name()->Name()},
-                                         relation->GetNode()->Start());
-        relation->Result(false);
-    }
-
-    if (varianceFlag == VarianceFlag::CONTRAVARIANT && !declNode_->HasAnyModifier(ir::ModifierFlags::IN)) {
-        relation->GetChecker()->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declNode_->Name()->Name()},
-                                         relation->GetNode()->Start());
-        relation->Result(false);
-    }
-}
-
 Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
@@ -150,6 +44,7 @@ Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[m
 
     auto *const copiedType = checker->CreateTypeParameter();
     ES2PANDA_ASSERT(copiedType != nullptr);
+    copiedType->original_ = GetOriginal();
     copiedType->AddTypeFlag(TypeFlag::GENERIC);
     copiedType->SetDeclNode(GetDeclNode());
     copiedType->SetDefaultType(GetDefaultType());
@@ -165,11 +60,6 @@ Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const S
         return this;
     }
 
-    auto *type = GetDeclNode()->Name()->Variable()->TsType();
-    if (type->IsTypeError()) {
-        return this;
-    }
-
     if (auto repl = substitution->find(GetOriginal()); repl != substitution->end()) {
         ES2PANDA_ASSERT(repl->second->IsReferenceType());
         return repl->second;
@@ -180,16 +70,6 @@ Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const S
 void TypeParameter::ToAssemblerType(std::stringstream &ss) const
 {
     GetConstraintType()->ToAssemblerTypeWithRank(ss);
-}
-
-[[nodiscard]] TypeParameter *TypeParameter::GetOriginal() const
-{
-    if (underInference_) {
-        return const_cast<TypeParameter *>(this);
-    }
-
-    // This is needed in order to identify re-created trype parameters with original ones during rechack.
-    return GetDeclNode()->Name()->Variable()->TsType()->AsTypeParameter();
 }
 
 void TypeParameter::ToDebugInfoType(std::stringstream &ss) const

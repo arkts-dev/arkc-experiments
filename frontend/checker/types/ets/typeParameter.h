@@ -22,10 +22,12 @@
 namespace ark::es2panda::checker {
 class TypeParameter final : public Type {
 public:
-    explicit TypeParameter() : Type(TypeFlag::TYPE_PARAMETER) {}
-    explicit TypeParameter(Type *defaultType, Type *constraintType)
-        : Type(TypeFlag::TYPE_PARAMETER), default_(defaultType), constraint_(constraintType)
+    explicit TypeParameter(const GlobalTypeContext &types) : Type(types, TypeFlag::TYPE_PARAMETER) {}
+    explicit TypeParameter(const GlobalTypeContext &types, Type *defaultType, Type *constraintType)
+        : Type(types, TypeFlag::TYPE_PARAMETER), default_(defaultType), constraint_(constraintType)
     {
+        CheckDomain(defaultType);
+        CheckDomain(constraintType);
     }
 
     void SetDeclNode(ir::TSTypeParameter *decl) noexcept
@@ -38,12 +40,16 @@ public:
         return declNode_;
     }
 
-    [[nodiscard]] TypeParameter *GetOriginal() const;
+    [[nodiscard]] TypeParameter *GetOriginal() const
+    {
+        return underInference_ || original_ == nullptr ? const_cast<TypeParameter *>(this) : original_;
+    }
 
     [[nodiscard]] util::StringView const &Name() const noexcept;
 
     void SetDefaultType(Type *type) noexcept
     {
+        CheckDomain(type);
         default_ = type;
     }
 
@@ -54,6 +60,7 @@ public:
 
     void SetConstraintType(Type *type) noexcept
     {
+        CheckDomain(type);
         constraint_ = type;
     }
 
@@ -86,13 +93,6 @@ public:
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
@@ -100,6 +100,7 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
 
 private:
+    TypeParameter *original_ {};
     ir::TSTypeParameter *declNode_ {};
     Type *default_ {};
     Type *constraint_ {};

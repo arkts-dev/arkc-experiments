@@ -1092,7 +1092,7 @@ void Checker::CreateFunctionTypesFromAbstracts(const std::vector<Signature *> &a
             found->AddCallSignature(it);
         } else {
             target->push_back(
-                Allocator()->New<FunctionType>(name, ArenaVector<Signature *> {{it}, Allocator()->Adapter()}));
+                Allocator()->New<FunctionType>(Types(), name, ArenaVector<Signature *> {{it}, Allocator()->Adapter()}));
         }
     }
 }
@@ -1226,7 +1226,6 @@ void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature
         }
         throwError = true;
     } else if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) == sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        Relation()->Result(false);
         SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
         if ((checker::SignatureIsIdenticalTo(Relation(), sig, sigFunc) &&
@@ -2911,8 +2910,8 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
 // This function computes effective runtime view of type
 Type *Checker::GetApparentType(Type *type)
 {
-    auto currChecker = CurrentChecker();
-    auto &apparentTypes = currChecker->Queries().apparentTypes_;
+    Types().CheckType(type);
+    auto &apparentTypes = Queries().apparentTypes_;
 
     if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {
         return it->second;

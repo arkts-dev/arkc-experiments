@@ -105,44 +105,11 @@ void ScriptFunction::SetValueParams(Expression *params, size_t index)
     return newNode->irSignature_.Params();
 }
 
-void ScriptFunction::EmplaceReturnStatements(ReturnStatement *returnStatements)
-{
-    auto newNode = this->AsMutable<ScriptFunction>();
-    newNode->returnStatements_.emplace_back(returnStatements);
-}
-
-void ScriptFunction::ClearReturnStatements()
-{
-    auto newNode = this->AsMutable<ScriptFunction>();
-    newNode->returnStatements_.clear();
-}
-
-void ScriptFunction::SetValueReturnStatements(ReturnStatement *returnStatements, size_t index)
-{
-    auto newNode = this->AsMutable<ScriptFunction>();
-    auto &arenaVector = newNode->returnStatements_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = returnStatements;
-}
-
-[[nodiscard]] const ArenaVector<ReturnStatement *> &ScriptFunction::ReturnStatements()
-{
-    auto newNode = this->AsMutable<ScriptFunction>();
-    return newNode->returnStatements_;
-}
-
-[[nodiscard]] ArenaVector<ReturnStatement *> &ScriptFunction::ReturnStatementsForUpdate()
-{
-    auto newNode = this->AsMutable<ScriptFunction>();
-    return newNode->returnStatements_;
-}
-
 ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data)
     : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
       irSignature_(std::move(data.signature)),
       body_(data.body),
       funcFlags_(data.funcFlags),
-      returnStatements_(allocator->Adapter()),
       asyncPairFunction_(nullptr)
 {
     for (auto *param : irSignature_.Params()) {

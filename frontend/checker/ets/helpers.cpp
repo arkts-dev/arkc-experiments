@@ -81,7 +81,6 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/ets/typeConverter.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -425,8 +424,8 @@ void Checker::ValidateAccessorIdentifier(ir::Identifier *ident)
 
 Type *Checker::ResolveIdentifier(ir::Identifier *ident)
 {
-    if (ident->Variable() != nullptr) {
-        auto *const resolved = ident->Variable();
+    auto *resolved = ident->Variable();
+    if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
         SaveCapturedVariable(resolved, ident);
         return GetTypeOfVariable(resolved);
     }
@@ -434,7 +433,9 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     const auto options = varbinder::ResolveBindingOptions::ALL_VARIABLES |
                          varbinder::ResolveBindingOptions::ALL_METHOD |
                          varbinder::ResolveBindingOptions::ALL_DECLARATION;
-    auto *resolved = FindVariableInFunctionScope(ident->Name(), options);
+    if (resolved == nullptr) {
+        resolved = FindVariableInFunctionScope(ident->Name(), options);
+    }
     if (resolved == nullptr) {
         // If the reference is not found already in the current class, then it is not bound to the class, so we have to
         // find the reference in the global class first, then in the global scope
@@ -514,8 +515,7 @@ Type *Checker::ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, con
     return type;
 }
 
-void Checker::ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType,
-                                     ir::ReturnStatement *st)
+void Checker::ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType)
 {
     auto *const signature = containingFunc->Signature();
     ES2PANDA_ASSERT(signature);
@@ -524,32 +524,9 @@ void Checker::ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker
     auto *funcReturnType = signature->ReturnType();
     ES2PANDA_ASSERT(!Relation()->IsIdenticalTo(funcReturnType, argumentType));
 
-    if (funcReturnType->IsEnumType() && argumentType->IsEnumType()) {
-        // function return type is of enum type:
-        Relation()->SetFlags(checker::TypeRelationFlag::DIRECT_RETURN |
-                             checker::TypeRelationFlag::IN_ASSIGNMENT_CONTEXT |
-                             checker::TypeRelationFlag::ASSIGNMENT_CONTEXT);
-        if (Relation()->IsAssignableTo(funcReturnType, argumentType)) {
-            signature->SetReturnType(argumentType);
-            st->Argument()->SetTsType(argumentType);
-        } else if (!Relation()->IsAssignableTo(argumentType, funcReturnType)) {
-            LogError(diagnostic::RETURN_DIFFERENT_PRIM, {funcReturnType, argumentType}, st->Argument()->Start());
-        }
-        return;
-    }
     ES2PANDA_ASSERT(funcReturnType->IsReferenceType() || argumentType->IsReferenceType());
 
-    // function return type should be of reference (object) type
-    Relation()->SetFlags(checker::TypeRelationFlag::NONE);
-
-    /*
-     * 15.7.2: If there are k return statements (where k is 2 or more) with expressions of types T1, ..., Tk, then R is
-     * the union type of these types (T1 | ... | Tk), and its normalized version is the return type;
-     * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules, and
-     * if the return type T is not Promise, then the return type is assumed to be Promise<T>;
-     */
-    // NOTE(knazarov): Already implemented as `... and the return type is assumed to be Promise<Awaited<T>>` here, need
-    // to consult with the spec before merge;
+    // Join return types, unwrapping async results before constructing the promise.
     if (containingFunc->IsAsyncFunc()) {
         funcReturnType = CreatePromiseOf(
             checker::CreateUnionType(this, {UnwrapPromiseType(funcReturnType), UnwrapPromiseType(argumentType)}));
@@ -902,20 +879,6 @@ static bool NeedWidening(ir::Expression *e)
     return e->IsConditionalExpression() || e->IsLiteral() || isConstInit || e->IsTemplateLiteral();
 }
 
-static void CheckAssignForDeclare(ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags const flags,
-                                  Checker *check)
-{
-    const bool isDeclare = (flags & ir::ModifierFlags::DECLARE) != 0;
-    const bool isAbstract = (flags & ir::ModifierFlags::ABSTRACT) != 0;
-    if (!isDeclare || isAbstract) {
-        return;
-    }
-    if (init != nullptr && !init->IsUndefinedLiteral()) {
-        check->LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS, {ident->Name()}, init->Start());
-        return;
-    }
-}
-
 static void CheckRecordSpreadElement(ir::SpreadElement *spreadElement, ArenaVector<checker::Type *> &typeArguments,
                                      Checker *checker, const lexer::SourcePosition &start)
 {
@@ -1018,7 +981,9 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
         if (init == nullptr) {
             return FixOptionalVariableType(bindingVar, flags);
         }
-        CheckAssignForDeclare(ident, init, flags, this);
+        if (!ident->Parent()->IsClassProperty()) {
+            CheckAmbientInitializer(this, ident, init, flags);
+        }
     } else {
         ES2PANDA_ASSERT(IsAnyError());
     }
@@ -2772,37 +2737,6 @@ void Checker::EmplaceSubstituted(ArenaSubstitution *substitution, TypeParameter 
     substitution->emplace(tparam, typeArg);
 }
 
-util::StringView Checker::GetHashFromFunctionType(ir::FunctionType *type)
-{
-    std::stringstream ss;
-    for (auto *p : type->Params()) {
-        auto *const param = p->AsParameterExpression();
-        auto *paramType = checker::TypeResolver(this).Resolve(param->TypeAnnotation());
-        ES2PANDA_ASSERT(paramType != nullptr);
-        paramType->ToString(ss, true);
-        ss << ";";
-    }
-
-    if (type->IsExtensionFunction()) {
-        if (type->ReturnType()->IsTSThisType()) {
-            type->Params()[0]->AsParameterExpression()->TypeAnnotation()->TsType()->ToString(ss, true);
-        } else {
-            auto *returnType = checker::TypeResolver(this).Resolve(type->ReturnType());
-            ES2PANDA_ASSERT(returnType != nullptr);
-            returnType->ToString(ss, true);
-        }
-        ss << "extensionFunction;";
-    } else {
-        auto *returnType = checker::TypeResolver(this).Resolve(type->ReturnType());
-        ES2PANDA_ASSERT(returnType != nullptr);
-        returnType->ToString(ss, true);
-    }
-
-    ss << ";";
-
-    return util::UString(ss.str(), Allocator()).View();
-}
-
 ObjectType *Checker::GetOriginalBaseType(Type *const object)
 {
     if (object == nullptr || !object->IsObjectType()) {
@@ -3514,8 +3448,8 @@ Type *Checker::GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *impor
                                             Allocator())
                                   .View();
 
-    auto *moduleObjectType = Allocator()->New<ObjectType>(
-        Allocator(), moduleName, internalName, std::make_tuple(ident, checker::ObjectFlags::CLASS, &Types()));
+    auto *moduleObjectType = Allocator()->New<ObjectType>(Types(), Allocator(), moduleName, internalName, ident,
+                                                          checker::ObjectFlags::CLASS);
     moduleObjectType->SetSuperType(GlobalObjectType());
 
     auto *rootDecl = Allocator()->New<varbinder::ClassDecl>(moduleName);
@@ -3543,18 +3477,6 @@ Checker::NamedAccessMeta Checker::FormNamedAccessMetadata(varbinder::Variable co
     return {owner->TsType()->AsObjectType(), field->TsType(), fieldId->Name()};
 }
 
-void Checker::ObjectTypeDeclNode(Checker *checker, ObjectType *const objectType)
-{
-    auto *declNode = objectType->GetDeclNode();
-    if (declNode == nullptr) {
-        return;
-    }
-
-    if (declNode->IsClassDefinition() && !declNode->AsClassDefinition()->IsClassDefinitionChecked()) {
-        checker->CheckClassDefinition(declNode->AsClassDefinition());
-    }
-}
-
 ir::CallExpression *Checker::CreateExtensionAccessorCall(Checker *checker, ir::MemberExpression *expr,
                                                          ArenaVector<ir::Expression *> &&args)
 {
@@ -3572,18 +3494,154 @@ ir::CallExpression *Checker::CreateExtensionAccessorCall(Checker *checker, ir::M
     return callExpr->AsCallExpression();
 }
 
+static VarianceFlag ComposeVariance(VarianceFlag outer, VarianceFlag inner)
+{
+    if (outer == VarianceFlag::INVARIANT || inner == VarianceFlag::INVARIANT) {
+        return VarianceFlag::INVARIANT;
+    }
+    if (inner == VarianceFlag::COVARIANT) {
+        return outer;
+    }
+    return outer == VarianceFlag::COVARIANT ? VarianceFlag::CONTRAVARIANT : VarianceFlag::COVARIANT;
+}
+
+static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypeParameter *parameter, VarianceFlag variance,
+                                   const ir::Expression *source)
+{
+    auto *declaration = parameter->GetDeclNode();
+    if (!declaration->HasAnyModifier(ir::ModifierFlags::IN | ir::ModifierFlags::OUT) ||
+        parameter->DoAllowUnsafeVariance()) {
+        return true;
+    }
+    const auto &parameters = owner->TypeArguments();
+    if (std::none_of(parameters.begin(), parameters.end(), [parameter](Type *candidate) {
+            return candidate->AsTypeParameter()->GetOriginal()->GetDeclNode() ==
+                   parameter->GetOriginal()->GetDeclNode();
+        })) {
+        return true;
+    }
+    if (variance == VarianceFlag::INVARIANT) {
+        checker->LogError(
+            diagnostic::VARIANT_PARAM_INVARIAN_USE,
+            {declaration->Name()->Name(), declaration->HasAnyModifier(ir::ModifierFlags::OUT) ? " 'out'" : " 'in'"},
+            source->Start());
+        return false;
+    }
+    if (variance == VarianceFlag::COVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::OUT)) {
+        checker->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declaration->Name()->Name()}, source->Start());
+        return false;
+    }
+    if (variance == VarianceFlag::CONTRAVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::IN)) {
+        checker->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declaration->Name()->Name()}, source->Start());
+        return false;
+    }
+    return true;
+}
+
+static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, VarianceFlag variance,
+                          const ir::Expression *source);
+
+static bool CheckSignatureVariance(Checker *checker, ObjectType *owner, Signature *signature, VarianceFlag variance,
+                                   const ir::Expression *source)
+{
+    bool valid = true;
+    auto *function = signature->HasFunction() ? signature->Function() : nullptr;
+    if (signature->HasSignatureFlag(SignatureFlags::SETTER)) {
+        ES2PANDA_ASSERT(function != nullptr);
+        auto *original = function->OriginalNode();
+        if (original != nullptr && original->IsClassProperty() &&
+            original->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+            return true;
+        }
+    }
+    auto *returnSource =
+        function != nullptr && function->ReturnTypeAnnotation() != nullptr ? function->ReturnTypeAnnotation() : source;
+    valid &= CheckVariance(checker, owner, signature->ReturnType(), variance, returnSource);
+    if (signature->HasRestParameter()) {
+        auto *restSource = function != nullptr ? function->Params().at(signature->Params().size()) : source;
+        // TODO: rest inputs currently follow the legacy covariant rule; review their mutability contract.
+        valid &= CheckVariance(checker, owner, signature->RestVar()->TsType(), variance, restSource);
+    }
+    for (auto *parameter : signature->Params()) {
+        auto *parameterSource = source;
+        if (function != nullptr) {
+            auto *node = parameter->Declaration()->AsParameterDecl()->Node()->AsParameterExpression();
+            parameterSource = node;
+            if (node->TypeAnnotation() != nullptr) {
+                parameterSource = node->TypeAnnotation();
+            }
+        }
+        valid &= CheckVariance(checker, owner, parameter->TsType(),
+                               ComposeVariance(variance, VarianceFlag::CONTRAVARIANT), parameterSource);
+    }
+    return valid;
+}
+
+static bool CheckFunctionVariance(Checker *checker, ObjectType *owner, FunctionType *type, VarianceFlag variance,
+                                  const ir::Expression *source)
+{
+    if (type->IsArrowType()) {
+        return CheckSignatureVariance(checker, owner, type->ArrowSignature(), variance, source);
+    }
+    bool valid = true;
+    for (auto *signature : type->CallSignatures()) {
+        valid &= CheckSignatureVariance(checker, owner, signature, variance, source);
+    }
+    return valid;
+}
+
+static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, VarianceFlag variance,
+                          const ir::Expression *source)
+{
+    checker->Types().CheckType(type);
+    if (type->IsTypeParameter()) {
+        return CheckParameterVariance(checker, owner, type->AsTypeParameter(), variance, source);
+    }
+    if (type->IsFunctionType()) {
+        return CheckFunctionVariance(checker, owner, type->AsFunctionType(), variance, source);
+    }
+    bool valid = true;
+    if (type->IsObjectType()) {
+        auto *object = type->AsObjectType();
+        if (object->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
+            return CheckVariance(checker, owner, object->GetFunctionalInterfaceInvokeType(checker), variance, source);
+        }
+        auto *declaration = object->GetDeclNode();
+        auto *parameters = declaration != nullptr && declaration->IsClassDefinition()
+                               ? declaration->AsClassDefinition()->TypeParams()
+                           : declaration != nullptr && declaration->IsTSInterfaceDeclaration()
+                               ? declaration->AsTSInterfaceDeclaration()->TypeParams()
+                               : nullptr;
+        if (parameters == nullptr) {
+            return true;
+        }
+        const auto &arguments = object->TypeArguments();
+        for (size_t i = 0; i < arguments.size(); ++i) {
+            auto *parameter = parameters->Params().at(i);
+            auto position = parameter->HasAnyModifier(ir::ModifierFlags::IN)    ? VarianceFlag::CONTRAVARIANT
+                            : parameter->HasAnyModifier(ir::ModifierFlags::OUT) ? VarianceFlag::COVARIANT
+                                                                                : VarianceFlag::INVARIANT;
+            valid &= CheckVariance(checker, owner, arguments[i], ComposeVariance(variance, position), source);
+        }
+    } else if (type->IsArrayType() || type->IsTupleType() || type->IsUnionType() || type->IsNonNullishType() ||
+               type->IsReadonlyType() || type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
+        auto nested = type->IsArrayType() || type->IsTupleType() ? VarianceFlag::INVARIANT : variance;
+        type->Iterate([&](const Type *child) {
+            valid &= CheckVariance(checker, owner, const_cast<Type *>(child), nested, source);
+        });
+    }
+    return valid;
+}
+
 void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
 {
     if (classDef->TypeParams() == nullptr) {
         return;
     }
 
-    Analyzer().State().SetContainingClass(classDef->TsType()->AsObjectType());
-    auto checkVariance = [this](VarianceFlag varianceFlag, ir::Expression *expression, Type *type) {
-        Relation()->Result(RelationResult::TRUE);
-        Relation()->SetNode(expression);
-        Relation()->CheckVarianceRecursively(type, varianceFlag);
-        Relation()->SetNode(nullptr);
+    auto *owner = classDef->TsType()->AsObjectType();
+    auto checkVariance = [this, owner](VarianceFlag varianceFlag, ir::Expression *expression, Type *type) {
+        return CheckVariance(this, owner, type, varianceFlag, expression);
     };
 
     for (auto *it : classDef->Body()) {
@@ -3591,7 +3649,8 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
             continue;
         }
         // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
-        checkVariance(it->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY) ? VarianceFlag::COVARIANT : VarianceFlag::INVARIANT,
+        checkVariance(it->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY) ? VarianceFlag::COVARIANT
+                                                                                         : VarianceFlag::INVARIANT,
                       it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());
     }
 
@@ -3600,15 +3659,15 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
             continue;
         }
         // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), Analyzer().CheckNode(it));
+        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), it->AsMethodDefinition()->TsType());
     }
 
     if (classDef->Super() != nullptr) {
-        checkVariance(VarianceFlag::COVARIANT, classDef->Super(), Analyzer().CheckNode(classDef->Super()));
+        checkVariance(VarianceFlag::COVARIANT, classDef->Super(), classDef->Super()->TsType());
     }
 
     for (auto *implement : classDef->Implements()) {
-        checkVariance(VarianceFlag::COVARIANT, implement, Analyzer().CheckNode(implement->Expr()->AsTypeNode()));
+        checkVariance(VarianceFlag::COVARIANT, implement, implement->Expr()->TsType());
     }
 }
 
@@ -3618,12 +3677,9 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
         return;
     }
 
-    Analyzer().State().SetContainingClass(ifaceDecl->TsType()->AsObjectType());
-    auto checkVariance = [this](ir::Expression *expression, Type *type) {
-        Relation()->Result(RelationResult::TRUE);
-        Relation()->SetNode(expression);
-        Relation()->CheckVarianceRecursively(type, VarianceFlag::COVARIANT);
-        Relation()->SetNode(nullptr);
+    auto *owner = ifaceDecl->TsType()->AsObjectType();
+    auto checkVariance = [this, owner](ir::Expression *expression, Type *type) {
+        return CheckVariance(this, owner, type, VarianceFlag::COVARIANT, expression);
     };
 
     for (auto *it : ifaceDecl->Body()->Body()) {
@@ -3635,11 +3691,11 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
         ES2PANDA_ASSERT(it->IsMethodDefinition());
 
         // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(it->AsMethodDefinition()->Id(), Analyzer().CheckNode(it));
+        checkVariance(it->AsMethodDefinition()->Id(), it->AsMethodDefinition()->TsType());
     }
 
     for (auto *implement : ifaceDecl->Extends()) {
-        checkVariance(implement, Analyzer().CheckNode(implement->Expr()->AsTypeNode()));
+        checkVariance(implement, implement->Expr()->TsType());
     }
 }
 
@@ -3669,7 +3725,7 @@ checker::FunctionType *Checker::IntersectSignatureSets(const checker::FunctionTy
         }
     }
 
-    return Allocator()->New<FunctionType>(left->Name(), std::move(intersection));
+    return Allocator()->New<FunctionType>(Types(), left->Name(), std::move(intersection));
 }
 
 }  // namespace ark::es2panda::checker

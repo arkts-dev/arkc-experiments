@@ -41,9 +41,9 @@ class TSTypeAliasDeclaration;
 namespace ark::es2panda::checker {
 using ConstraintCheckRecord = std::tuple<const ArenaVector<Type *> *, const Substitution, lexer::SourcePosition>;
 
-// Owns the mutable execution state of one checking root. The existing root is
-// a checker generation: deferred constraints can span its declarations. This
-// extraction preserves that schedule; it does not introduce per-body solving.
+// Owns the current checking execution. Deferred constraints still span
+// declarations; per-body inference roots are not implemented yet. Recheck
+// discards this execution state without retaining earlier checkers.
 // Shared type/query storage is owned separately by GlobalTypeContext.
 class TypeCheckRootContext final {
 public:
@@ -60,6 +60,7 @@ private:
     void ResetExecution(Checker *checker, ArenaAllocator *allocator);
     enum UtilityType : std::uint_fast8_t { PARTIAL = 0U, READONLY, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
 
+    bool checkingSource_ {false};
     SemanticAnalyzer analyzer_;
     TypeRelation *relation_ {};
     TypeExpansionContext expansion_;
@@ -67,8 +68,6 @@ private:
     varbinder::Scope *scope_ {};
     RelationHolder identicalResults_;
     RelationHolder assignableResults_;
-    RelationHolder comparableResults_;
-    RelationHolder uncheckedCastableResults_;
     RelationHolder supertypeResults_;
     std::unordered_map<const void *, Type *> typeStack_;
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};

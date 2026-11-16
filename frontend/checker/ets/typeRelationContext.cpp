@@ -22,18 +22,16 @@
 namespace ark::es2panda::checker {
 
 TypeRelationContext::TypeRelationContext(TypeRelation *relation, ir::Expression *node, TypeRelationFlag flags)
-    : relation_(relation), flags_(relation->flags_), result_(relation->result_), node_(relation->node_)
+    : relation_(relation), flags_(relation->flags_), node_(relation->node_)
 {
     relation_->node_ = node;
     relation_->flags_ = flags;
-    relation_->Result(false);
 }
 
 TypeRelationContext::~TypeRelationContext()
 {
     relation_->node_ = node_;
     relation_->flags_ = flags_;
-    relation_->result_ = result_;
 }
 
 static bool ReleaseConstraints(Checker *checker, bool &isHeld)
@@ -61,23 +59,15 @@ ConstraintCheckScope::~ConstraintCheckScope()
 // after unboxing a reference source. These are conversions, not subtype facts.
 static bool CheckConversion(TypeRelation *relation, Type *source, Type *target, bool isInvocation)
 {
-    auto *checker = relation->GetChecker();
-    if (!relation->IsAssignableTo(source, target)) {
-        if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
-            relation->Result(true);
-        }
-        if (!relation->IsTrue() && source->IsObjectType() && !target->IsObjectType()) {
-            if (isInvocation) {
-                checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
-            } else {
-                checker->CheckUnboxedTypesAssignable(relation, source, target);
-            }
-        }
-        if (target->IsObjectType() && !relation->IsTrue()) {
-            checker->CheckBoxedSourceTypeAssignable(relation, source, target);
-        }
+    if (relation->IsAssignableTo(source, target) || relation->IsLegalBoxedPrimitiveConversion(target, source)) {
+        return true;
     }
-    return relation->IsTrue();
+    auto *checker = relation->GetChecker();
+    if (source->IsObjectType() && !target->IsObjectType()) {
+        return isInvocation ? checker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target)
+                            : checker->CheckUnboxedTypesAssignable(relation, source, target);
+    }
+    return target->IsObjectType() && checker->CheckBoxedSourceTypeAssignable(relation, source, target);
 }
 
 AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,

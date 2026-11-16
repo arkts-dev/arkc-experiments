@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 
 #include <functional>
+#include <utility>
 #include "libarkbase/utils/hash.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/enumbitops.h"
@@ -30,6 +31,8 @@ namespace ark::es2panda::checker {
 class Signature;
 class Type;
 class Checker;
+class ObjectType;
+class UnionType;
 
 using ENUMBITOPS_OPERATORS;
 
@@ -44,7 +47,7 @@ enum class TypeRelationFlag : uint32_t {
     DIRECT_RETURN = 1U << 7U,
     IN_ASSIGNMENT_CONTEXT = 1U << 8U,
     IN_CASTING_CONTEXT = 1U << 9U,
-    UNCHECKED_CAST = 1U << 10U,
+    UNCHECKED_CAST = 1U << 10U,  // Retained plugin enum value; cast outcomes no longer use this flag.
     IGNORE_TYPE_PARAMETERS = 1U << 11U,
     CHECK_PROXY = 1U << 12U,
     NO_CHECK_TRAILING_LAMBDA = 1U << 13U,
@@ -59,8 +62,7 @@ enum class TypeRelationFlag : uint32_t {
     CASTING_CONTEXT = UNCHECKED_CAST,
 };
 
-enum class RelationResult : uint8_t { TRUE, FALSE, UNKNOWN, MAYBE, CACHE_MISS, ERROR };
-
+// Retained for the published plugin enum; relation execution uses boolean answers.
 enum class VarianceFlag { COVARIANT, CONTRAVARIANT, INVARIANT };
 
 }  // namespace ark::es2panda::checker
@@ -72,14 +74,16 @@ namespace ark::es2panda::checker {
 
 class RelationHolder final {
 public:
+    using TypePair = std::pair<const Type *, const Type *>;
+
     struct RelationKey {
-        uint64_t typeIds;
+        TypePair types;
         TypeRelationFlag flags;
         uint32_t checkerStatus;
 
         bool operator==(RelationKey const &other) const
         {
-            return typeIds == other.typeIds && flags == other.flags && checkerStatus == other.checkerStatus;
+            return types == other.types && flags == other.flags && checkerStatus == other.checkerStatus;
         }
     };
 
@@ -87,23 +91,15 @@ public:
         size_t operator()(RelationKey const &key) const
         {
             auto const modeHash = ark::MergeHashes(static_cast<uint32_t>(key.flags), key.checkerStatus);
-            return ark::MergeHashes(std::hash<uint64_t> {}(key.typeIds), static_cast<size_t>(modeHash));
+            auto const typeHash = ark::MergeHashes(std::hash<const Type *> {}(key.types.first),
+                                                   std::hash<const Type *> {}(key.types.second));
+            return ark::MergeHashes(typeHash, static_cast<size_t>(modeHash));
         }
-    };
-
-    struct RelationEntry final {
-        RelationResult result;
     };
 
     explicit RelationHolder(ArenaAllocator *allocator) : cached_(allocator->Adapter()) {}
 
-    static uint64_t MakeTypePair(uint32_t sourceId, uint32_t targetId)
-    {
-        constexpr size_t U32_NR_BITS = 32;  // CC-OFF(G.NAM.03-CPP) project code style
-        return (static_cast<uint64_t>(sourceId) << U32_NR_BITS) | targetId;
-    }
-
-    const RelationEntry *Find(RelationKey key) const
+    const bool *Find(RelationKey key) const
     {
         auto it = cached_.find(key);
         if (it == cached_.cend()) {
@@ -112,11 +108,9 @@ public:
         return &it->second;
     }
 
-    void Insert(RelationKey key, RelationEntry entry)
+    void Insert(RelationKey key, bool result)
     {
-        if (entry.result == RelationResult::TRUE || entry.result == RelationResult::FALSE) {
-            cached_.insert({key, entry});
-        }
+        cached_.insert({key, result});
     }
 
     void Clear()
@@ -125,36 +119,20 @@ public:
     }
 
 private:
-    ArenaUnorderedMap<RelationKey, RelationEntry, RelationKeyHash> cached_;
+    ArenaUnorderedMap<RelationKey, bool, RelationKeyHash> cached_;
 };
 
 class TypeRelation final {
 public:
     explicit TypeRelation(Checker *checker)
         : checker_(checker),
-          result_(RelationResult::FALSE),
           identicalRelationStack_(Allocator()->Adapter())
     {
-    }
-
-    bool IsTrue() const
-    {
-        return result_ == RelationResult::TRUE;
-    }
-
-    bool IsError() const
-    {
-        return result_ == RelationResult::ERROR;
     }
 
     bool NoReturnTypeCheck() const
     {
         return (flags_ & TypeRelationFlag::NO_RETURN_TYPE_CHECK) != 0;
-    }
-
-    bool DirectReturn() const
-    {
-        return (flags_ & TypeRelationFlag::DIRECT_RETURN) != 0;
     }
 
     bool InAssignmentContext() const
@@ -170,11 +148,6 @@ public:
     [[nodiscard]] bool InCastingContext() const noexcept
     {
         return (flags_ & TypeRelationFlag::IN_CASTING_CONTEXT) != 0;
-    }
-
-    [[nodiscard]] bool UncheckedCast() const noexcept
-    {
-        return (flags_ & TypeRelationFlag::UNCHECKED_CAST) != 0;
     }
 
     [[nodiscard]] bool IsOverridingCheck() const noexcept
@@ -197,11 +170,6 @@ public:
         return checker_;
     }
 
-    void SetChecker(Checker *checker)
-    {
-        checker_ = checker;
-    }
-
     ir::Expression *GetNode() const
     {
         return node_;
@@ -221,7 +189,6 @@ public:
     }
     bool IsIdenticalTo(Type *source, Type *target);
     bool IsAssignableTo(Type *source, Type *target);
-    bool IsComparableTo(Type *source, Type *target);
     bool IsCastableTo(Type *const source, Type *const target);
     bool IsSupertypeOf(Type const *super, Type const *sub)
     {
@@ -229,63 +196,47 @@ public:
     }
     bool IsLegalBoxedPrimitiveConversion(Type *target, Type *source);
     bool IsSupertypeOf(Type *super, Type *sub);
-    bool CheckVarianceRecursively(Type *type, VarianceFlag varianceFlag);
     bool IsReadonlyTypeOf(Type *source, Type *target);
-    VarianceFlag TransferVariant(VarianceFlag variance, VarianceFlag posVariance);
 
     void RaiseError(const diagnostic::DiagnosticKind &kind, const lexer::SourcePosition &loc) const;
     void RaiseError(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &list,
                     const lexer::SourcePosition &loc) const;
 
-    bool Result(bool res)
-    {
-        result_ = res ? RelationResult::TRUE : RelationResult::FALSE;
-        return res;
-    }
-
-    void Result(RelationResult res)
-    {
-        result_ = res;
-    }
-
-    void SetNode(ir::Expression *node)
-    {
-        node_ = node;
-    }
-
-    void SetFlags(TypeRelationFlag flags)
-    {
-        flags_ = flags;
-    }
-
-    void RemoveFlags(TypeRelationFlag flags)
-    {
-        flags_ &= ~flags;
-    }
-
     ArenaAllocator *Allocator();
 
     friend class SavedTypeRelationFlagsContext;
     friend class TypeRelationContext;
+    friend class CastingContext;
     friend class Type;
     friend bool CheckTypeParameterConstraints(TypeRelation *, ArenaVector<Type *> const &, ArenaVector<Type *> const &);
 
 private:
+    enum class CastResult { INVALID, AMBIGUOUS, CHECKED, UNCHECKED };
+
+    static bool CastAccepted(CastResult result)
+    {
+        return result == CastResult::CHECKED || result == CastResult::UNCHECKED;
+    }
+
+    CastResult CheckCast(Type *source, Type *target, bool explicitCast);
+    CastResult CheckObjectCast(ObjectType *source, Type *target, bool explicitCast);
+    CastResult CheckUnionCast(Type *source, UnionType *target, bool explicitCast);
+    bool CheckAssignment(Type *source, Type *target);
+    bool CheckSubtype(Type *super, Type *sub);
+    bool CheckObjectSubtype(Type *super, ObjectType *sub);
     class CacheScope;
     void PreventCaching() const;
     bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub);
 
     RelationHolder::RelationKey CacheKey(Type const *source, Type const *target, TypeRelationFlag flags) const;
-    static RelationResult CacheLookup(RelationHolder::RelationKey const &key, RelationHolder const &holder);
-    bool IsIdenticalRelationInProgress(uint64_t typePair) const;
+    bool IsIdenticalRelationInProgress(RelationHolder::TypePair types) const;
 
     CacheScope *cacheScope_ {nullptr};
     Checker *checker_;
-    RelationResult result_ {};
     TypeRelationFlag flags_ {};
     ir::Expression *node_ {};
     // Active identity obligations stay separate from completed, context-keyed cache entries.
-    ArenaVector<uint64_t> identicalRelationStack_;
+    ArenaVector<RelationHolder::TypePair> identicalRelationStack_;
 };
 class SavedTypeRelationFlagsContext final {
 public:

@@ -34,57 +34,6 @@ bool ReadonlyType::Identical(TypeRelation *relation, Type *other)
            relation->IsIdenticalTo(GetUnderlying(), other->AsReadonlyType()->GetUnderlying());
 }
 
-bool ReadonlyType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    return relation->Result(false);
-}
-
-void ReadonlyType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    if (source->IsTypeParameter() && source->AsTypeParameter()->GetOriginal() == GetUnderlying()) {
-        relation->Result(true);
-        return;
-    }
-    relation->Result(false);
-}
-
-void ReadonlyType::Cast(TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    if (relation->IsSupertypeOf(target, this)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    if (target->IsObjectType() && target->HasTypeFlag(TypeFlag::READONLY)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-    }
-    relation->Result(relation->InCastingContext());
-}
-
-void ReadonlyType::CastTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    this->AssignmentTarget(relation, source);
-    if (relation->IsTrue()) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-
-    relation->Result(relation->InCastingContext());
-}
-
-void ReadonlyType::IsSupertypeOf([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(false);
-}
-
-void ReadonlyType::IsSubtypeOf([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    if (relation->IsSupertypeOf(target, GetUnderlying())) {
-        return;
-    }
-
-    relation->Result(false);
-}
-
 Type *ReadonlyType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
     auto *substituted = GetUnderlying()->Substitute(relation, substitution);
@@ -107,13 +56,7 @@ void ReadonlyType::ToDebugInfoType(std::stringstream &ss) const
 Type *ReadonlyType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                 [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<ReadonlyType>(GetUnderlying());
-}
-
-void ReadonlyType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    relation->CheckVarianceRecursively(GetUnderlying(),
-                                       relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
+    return allocator->New<ReadonlyType>(Domain(), GetUnderlying());
 }
 
 void ReadonlyType::Iterate(const TypeTraverser &func) const

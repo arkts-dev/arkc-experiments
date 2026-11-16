@@ -21,12 +21,9 @@
 namespace ark::es2panda::checker {
 class VoidType final : public Type {
 public:
-    VoidType() : Type(TypeFlag::VOID) {}
+    VoidType(const GlobalTypeContext &types) : Type(types, TypeFlag::VOID) {}
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override

@@ -40,70 +40,6 @@ bool NonNullishType::Identical(TypeRelation *relation, Type *other)
            relation->IsIdenticalTo(GetUnderlying(), other->AsNonNullishType()->GetUnderlying());
 }
 
-bool NonNullishType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    return relation->IsSupertypeOf(target, this);
-}
-
-void NonNullishType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    if (!GetUnderlying()->IsTypeParameter()) {
-        if (PossiblyETSNullishInRelation(source, relation)) {
-            relation->Result(false);
-            return;
-        }
-        GetUnderlying()->AssignmentTarget(relation, source);
-        return;
-    }
-    relation->IsSupertypeOf(this, source);
-}
-
-void NonNullishType::Cast(TypeRelation *relation, Type *target)
-{
-    if (relation->IsSupertypeOf(target, this)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    if (relation->IsIdenticalTo(GetUnderlying(), target)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-
-    if (target->IsReferenceType()) {
-        relation->Result(relation->InCastingContext());
-    }
-}
-
-void NonNullishType::CastTarget(TypeRelation *relation, Type *source)
-{
-    if (relation->IsSupertypeOf(this, source)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    if (relation->IsIdenticalTo(source, GetUnderlying())) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-    }
-    relation->Result(relation->InCastingContext());
-}
-
-void NonNullishType::IsSupertypeOf([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    if (GetUnderlying()->IsTypeParameter() || PossiblyETSNullishInRelation(source, relation)) {
-        relation->Result(false);
-        return;
-    }
-    GetUnderlying()->IsSupertypeOf(relation, source);
-}
-
-void NonNullishType::IsSubtypeOf([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    if (relation->IsSupertypeOf(target, GetUnderlying())) {
-        return;
-    }
-
-    relation->Result(false);
-}
-
 Type *NonNullishType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
     auto *substituted = GetUnderlying()->Substitute(relation, substitution);
@@ -126,13 +62,7 @@ void NonNullishType::ToDebugInfoType(std::stringstream &ss) const
 Type *NonNullishType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                   [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<NonNullishType>(GetUnderlying());
-}
-
-void NonNullishType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    relation->CheckVarianceRecursively(GetUnderlying(),
-                                       relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
+    return allocator->New<NonNullishType>(Domain(), GetUnderlying());
 }
 
 void NonNullishType::Iterate(const TypeTraverser &func) const

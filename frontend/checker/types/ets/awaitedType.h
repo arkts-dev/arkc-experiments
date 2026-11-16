@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_AWAITED_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_AWAITED_TYPE_H
 
-#include "checker/types/type.h"
+#include "checker/types/ets/typeParameter.h"
 
 namespace ark::es2panda::checker {
 class AwaitedType final : public Type {
@@ -27,7 +27,11 @@ public:
     NO_COPY_SEMANTIC(AwaitedType);
     NO_MOVE_SEMANTIC(AwaitedType);
 
-    explicit AwaitedType(TypeParameter *tparam) : Type(TypeFlag::AWAITED), tparam_(tparam) {}
+    explicit AwaitedType(const GlobalTypeContext &types, TypeParameter *tparam)
+        : Type(types, TypeFlag::AWAITED), tparam_(tparam)
+    {
+        CheckDomain(tparam);
+    }
 
     TypeParameter *GetUnderlying() const
     {
@@ -40,14 +44,7 @@ public:
                              GlobalTypesHolder *globalTypes) override;
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
 
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
 
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;

@@ -14,7 +14,6 @@
  */
 
 #include "anyType.h"
-#include "checker/types/typeRelation.h"
 #include "checker/types/ets/objectType.h"
 #include "generated/signatures.h"
 
@@ -22,47 +21,6 @@ namespace ark::es2panda::checker {
 bool AnyType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsAnyType();
-}
-
-void AnyType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(true);
-}
-
-bool AnyType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    relation->Result(Identical(relation, target));
-    return relation->IsTrue();
-}
-
-void AnyType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void AnyType::Cast(TypeRelation *relation, Type *target)
-{
-    if (!relation->InCastingContext()) {
-        relation->Result(Identical(relation, target));
-        return;
-    }
-
-    relation->Result(true);
-}
-
-void AnyType::CastTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    AssignmentTarget(relation, source);
-}
-
-void AnyType::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    relation->Result(Identical(relation, target));
-}
-
-void AnyType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    relation->Result(!source->IsPrimitiveType());
 }
 
 void AnyType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -88,6 +46,6 @@ void AnyType::ToDebugInfoType(std::stringstream &ss) const
 Type *AnyType::Instantiate(ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<AnyType>();
+    return allocator->New<AnyType>(Domain());
 }
 }  // namespace ark::es2panda::checker

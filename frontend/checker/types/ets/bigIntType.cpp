@@ -21,16 +21,6 @@ bool BigIntType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
     return other->IsBigIntType();
 }
 
-void BigIntType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    if (source->IsBigIntType()) {
-        relation->Result(true);
-        return;
-    }
-
-    relation->Result(false);
-}
-
 Type *BigIntType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                               [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

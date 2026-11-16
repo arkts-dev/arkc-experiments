@@ -34,7 +34,7 @@
 #include "ir/typeNode.h"
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
-#include "checker/ets/wideningConverter.h"
+#include "checker/ets/conversion.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
@@ -63,8 +63,6 @@
 #include "varbinder/declaration.h"
 #include "varbinder/binder.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/ets/boxingConverter.h"
-#include "checker/ets/unboxingConverter.h"
 #include "util/helpers.h"
 #include "generated/diagnostic.h"
 
@@ -100,10 +98,10 @@ Type *Checker::GetNonNullishType(Type *type)
         return type;
     }
     if (type->IsAnyType()) {
-        return Allocator()->New<NonNullishType>(type);
+        return Allocator()->New<NonNullishType>(Types(), type);
     }
     if (type->IsTypeParameter()) {
-        return Allocator()->New<NonNullishType>(type->AsTypeParameter());
+        return Allocator()->New<NonNullishType>(Types(), type->AsTypeParameter());
     }
     if (type->IsNullType() || type->IsUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalNeverType();
@@ -188,7 +186,7 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
 
     if (type->IsTypeParameter()) {
         return {GetGlobalTypesHolder()->GlobalUnionUndefinedNull(),
-                Allocator()->New<NonNullishType>(type->AsTypeParameter())};
+                Allocator()->New<NonNullishType>(Types(), type->AsTypeParameter())};
     }
 
     if (type->IsUndefinedType() || type->IsNullType()) {
@@ -203,9 +201,10 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
         if (constituentType->IsUndefinedType() || constituentType->IsNullType()) {
             nullishTypes.push_back(constituentType);
         } else {
-            notNullishTypes.push_back(!constituentType->IsTypeParameter()
-                                          ? constituentType
-                                          : Allocator()->New<NonNullishType>(constituentType->AsTypeParameter()));
+            notNullishTypes.push_back(
+                !constituentType->IsTypeParameter()
+                    ? constituentType
+                    : Allocator()->New<NonNullishType>(Types(), constituentType->AsTypeParameter()));
         }
     }
 
@@ -424,6 +423,7 @@ Type *Checker::GetTypeOfSetterGetter(varbinder::Variable *const var)
     if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
         auto *getter = propType->FindGetter();
         ES2PANDA_ASSERT(getter != nullptr);
+        ResolveInferredReturnType(this, getter);
         return getter->ReturnType();
     }
 
@@ -440,7 +440,7 @@ Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
     auto *overloadDeclaration = var->Declaration()->Node()->AsOverloadDeclaration();
     std::vector<Signature *> signatures;
     FunctionType *syntheticFunctionType = Allocator()->New<FunctionType>(
-        overloadDeclaration->Id()->Name(), ArenaVector<Signature *> {Allocator()->Adapter()});
+        Types(), overloadDeclaration->Id()->Name(), ArenaVector<Signature *> {Allocator()->Adapter()});
 
     for (auto *overloadFunction : overloadDeclaration->OverloadedList()) {
         Type *functionType = Analyzer().CheckNode(overloadFunction);
@@ -534,6 +534,11 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
         var->SetTsType(checker->GlobalTypeError());
         return checker->GlobalTypeError();
     }
+    if (declNode->IsClassProperty() && declNode->AsClassProperty()->TypeAnnotation() != nullptr) {
+        auto *field = declNode->AsClassProperty();
+        var->SetTsType(TypeResolver(checker).Resolve(field->TypeAnnotation()));
+        return checker->FixOptionalVariableType(var, field->Modifiers());
+    }
     return var->SetTsType(checker->Analyzer().CheckNode(declNode));
 }
 
@@ -560,8 +565,14 @@ Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             break;
         }
 
-        case varbinder::DeclType::FUNC:
-            [[fallthrough]];
+        case varbinder::DeclType::FUNC: {
+            auto *node = var->Declaration()->Node();
+            variableType = node->IsMethodDefinition()
+                               ? node->AsMethodDefinition()->SetTsType(
+                                     checker::BuildMethodSignature(this, node->AsMethodDefinition()))
+                               : Analyzer().CheckNode(node);
+            break;
+        }
         case varbinder::DeclType::IMPORT:
             variableType = Analyzer().CheckNode(var->Declaration()->Node());
             break;
@@ -1567,76 +1578,78 @@ void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::S
 
 Type *Checker::MaybeUnboxInRelation(Type *type)
 {
-    if (type == nullptr) {
-        return nullptr;
-    }
-
-    if (type->IsPrimitiveType()) {
-        return type;
-    }
-
-    if (!type->IsUnboxableObject()) {
-        return nullptr;
-    }
-
-    auto savedResult = Relation()->IsTrue();
-    Relation()->Result(false);
-
-    UnboxingConverter converter = UnboxingConverter(this, Relation(), type, type);
-    Relation()->Result(savedResult);
-    return converter.Result();
+    return type != nullptr && (type->IsPrimitiveType() || type->IsUnboxableObject()) ? MaybeUnboxType(type) : nullptr;
 }
 
-Type *Checker::MaybeUnboxConditionalInRelation(Type *const objectType)
+Type *Checker::MaybeUnboxConditionalInRelation(Type *type)
 {
-    if (objectType != nullptr && objectType->IsTypeError()) {
-        return objectType;
-    }
-
-    if (objectType == nullptr) {
-        return nullptr;
-    }
-
-    if (auto *unboxed = MaybeUnboxInRelation(objectType); unboxed != nullptr) {
-        return unboxed;
-    }
-
-    return objectType;
+    return type == nullptr ? nullptr : MaybeUnboxType(type);
 }
 
-Type *Checker::MaybeBoxInRelation(Type *objectType)
+Type *Checker::MaybeBoxInRelation(Type *type)
 {
-    if (objectType == nullptr) {
-        return nullptr;
-    }
-
-    if (objectType->IsUnboxableObject()) {
-        return objectType;
-    }
-
-    if (!objectType->IsPrimitiveType()) {
-        return nullptr;
-    }
-
-    auto savedResult = Relation()->IsTrue();
-    Relation()->Result(false);
-
-    BoxingConverter converter = BoxingConverter(this, Relation(), objectType,
-                                                Checker::GetGlobalTypesHolder()->GlobalIntegerBuiltinType());
-    Relation()->Result(savedResult);
-    return converter.Result();
+    return type != nullptr && (type->IsPrimitiveType() || type->IsUnboxableObject()) ? MaybeBoxType(type) : nullptr;
 }
 
 Type *Checker::MaybeBoxType(Type *type) const
 {
     ES2PANDA_ASSERT(type != nullptr);
-    return type->IsPrimitiveType() ? BoxingConverter::Convert(this, type) : type;
+    if (!type->IsPrimitiveType()) {
+        return type;
+    }
+    switch (TypeKind(type)) {
+        case TypeFlag::BOOLEAN:
+            return GlobalBooleanBuiltinType();
+        case TypeFlag::BYTE:
+            return GlobalByteBuiltinType();
+        case TypeFlag::SHORT:
+            return GlobalShortBuiltinType();
+        case TypeFlag::CHAR:
+            return GlobalCharBuiltinType();
+        case TypeFlag::INT:
+            return GlobalIntBuiltinType();
+        case TypeFlag::LONG:
+            return GlobalLongBuiltinType();
+        case TypeFlag::FLOAT:
+            return GlobalFloatBuiltinType();
+        case TypeFlag::DOUBLE:
+            return GlobalDoubleBuiltinType();
+        case TypeFlag::VOID:
+            return GlobalUndefinedType();
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
 }
 
 Type *Checker::MaybeUnboxType(Type *type) const
 {
     ES2PANDA_ASSERT(type != nullptr);
-    return type->IsUnboxableObject() ? UnboxingConverter::Convert(this, type) : type;
+    if (!type->IsUnboxableObject()) {
+        return type;
+    }
+    if (type->IsUndefinedType()) {
+        return GlobalUndefinedType();
+    }
+    switch (type->AsObjectType()->UnboxableKind()) {
+        case ObjectFlags::BUILTIN_BOOLEAN:
+            return GlobalBooleanType();
+        case ObjectFlags::BUILTIN_BYTE:
+            return GlobalByteType();
+        case ObjectFlags::BUILTIN_SHORT:
+            return GlobalShortType();
+        case ObjectFlags::BUILTIN_CHAR:
+            return GlobalCharType();
+        case ObjectFlags::BUILTIN_INT:
+            return GlobalIntType();
+        case ObjectFlags::BUILTIN_LONG:
+            return GlobalLongType();
+        case ObjectFlags::BUILTIN_FLOAT:
+            return GlobalFloatType();
+        case ObjectFlags::BUILTIN_DOUBLE:
+            return GlobalDoubleType();
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
 }
 
 Type const *Checker::MaybeBoxType(Type const *type) const
@@ -1649,55 +1662,37 @@ Type const *Checker::MaybeUnboxType(Type const *type) const
     return MaybeUnboxType(const_cast<Type *>(type));
 }
 
-void Checker::CheckUnboxedTypeWidenable(TypeRelation *relation, Type *target, Type *self)
+bool Checker::CheckUnboxedTypeWidenable(Type *target, Type *source)
 {
-    // NOTE: vpukhov. handle union type
-    auto unboxedType = MaybeUnboxInRelation(target);
-    if (unboxedType == nullptr) {
-        return;
+    auto *unboxedTarget = MaybeUnboxInRelation(target);
+    if (unboxedTarget == nullptr) {
+        return false;
     }
-    WideningConverter(this, relation, unboxedType, self);
+    return conversion::CanWidenPrimitive(source, unboxedTarget);
 }
 
-void Checker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target)
+bool Checker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target)
 {
-    auto *unboxedSourceType = relation->GetChecker()->MaybeUnboxInRelation(source);
-    auto *unboxedTargetType = relation->GetChecker()->MaybeUnboxInRelation(target);
-    if (unboxedSourceType == nullptr || unboxedTargetType == nullptr) {
-        return;
-    }
-    relation->IsAssignableTo(unboxedSourceType, unboxedTargetType);
+    auto *unboxedSource = MaybeUnboxInRelation(source);
+    auto *unboxedTarget = MaybeUnboxInRelation(target);
+    return unboxedSource != nullptr && unboxedTarget != nullptr &&
+           relation->IsAssignableTo(unboxedSource, unboxedTarget);
 }
 
-void Checker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
+bool Checker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
 {
     ES2PANDA_ASSERT(relation != nullptr);
-
-    auto *boxedSourceType = relation->GetChecker()->MaybeBoxInRelation(source);
-    if (boxedSourceType == nullptr) {
-        return;
-    }
     ES2PANDA_ASSERT(target != nullptr);
-    relation->IsAssignableTo(boxedSourceType, target);
-    if (!relation->IsTrue()) {
-        auto unboxedTargetType = MaybeUnboxInRelation(target);
-        if (unboxedTargetType == nullptr) {
-            return;
-        }
-        WideningConverter(this, relation, unboxedTargetType, source);
-    }
+    auto *boxedSource = MaybeBoxInRelation(source);
+    return boxedSource != nullptr && (relation->IsAssignableTo(boxedSource, target) ||
+                                     CheckUnboxedTypeWidenable(target, source));
 }
 
-void Checker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target)
+bool Checker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target)
 {
-    auto *unboxedSourceType = relation->GetChecker()->MaybeUnboxInRelation(source);
-    if (unboxedSourceType == nullptr) {
-        return;
-    }
-    relation->IsAssignableTo(unboxedSourceType, target);
-    if (!relation->IsTrue()) {
-        relation->GetChecker()->CheckUnboxedTypeWidenable(relation, target, unboxedSourceType);
-    }
+    auto *unboxedSource = MaybeUnboxInRelation(source);
+    return unboxedSource != nullptr && (relation->IsAssignableTo(unboxedSource, target) ||
+                                       CheckUnboxedTypeWidenable(target, unboxedSource));
 }
 
 // #22951 requires complete refactoring
@@ -1737,8 +1732,7 @@ void Checker::CheckExceptionClauseType(const std::vector<checker::ObjectType *> 
                                        ir::CatchClause *catchClause, checker::Type *clauseType)
 {
     for (auto *exception : exceptions) {
-        this->Relation()->IsIdenticalTo(clauseType, exception);
-        if (this->Relation()->IsTrue()) {
+        if (Relation()->IsIdenticalTo(clauseType, exception)) {
             LogError(diagnostic::EXCEPTION_REDECLARATION, {}, catchClause->Start());
         }
     }
@@ -1934,7 +1928,7 @@ static void CheckOverloadDeclInheritance(Checker *checker, ir::OverloadDeclarati
     if (currOverloadDecl->Parent()->IsClassDefinition()) {
         objType = currOverloadDecl->Parent()->AsClassDefinition()->TsType()->AsObjectType();
     } else if (currOverloadDecl->Parent()->Parent()->IsTSInterfaceDeclaration()) {
-        objType = currOverloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration()->TsType()->AsObjectType();
+        objType = currOverloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration()->Id()->Variable()->TsType()->AsObjectType();
     } else {
         ES2PANDA_UNREACHABLE();
     }
@@ -2033,7 +2027,7 @@ void Checker::CheckInterfaceMethodOverloadDeclaration(Checker *checker, ir::Over
         }
         ir::Identifier *ident = overloadedName->AsIdentifier();
 
-        Type *interfaceType = node->Parent()->Parent()->AsTSInterfaceDeclaration()->TsType();
+        Type *interfaceType = node->Parent()->Parent()->AsTSInterfaceDeclaration()->Id()->Variable()->TsType();
         ES2PANDA_ASSERT(interfaceType->IsObjectType());
         auto *variable =
             checker->ResolveOverloadReference(ident->AsIdentifier(), interfaceType->AsObjectType(), searchFlags);

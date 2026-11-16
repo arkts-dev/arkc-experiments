@@ -14,6 +14,7 @@
  */
 
 #include "globalTypesHolder.h"
+#include "checker/typeContext.h"
 
 #include "checker/types/typeError.h"
 #include "checker/types/ets/byteType.h"
@@ -83,23 +84,23 @@ void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
     builtinNameMappings_.emplace("TupleN", GlobalTypeId::TUPLEN_CLASS);
 }
 
-void GlobalTypesHolder::AddEtsSpecificTypes(ArenaAllocator *allocator)
+void GlobalTypesHolder::AddEtsSpecificTypes(const GlobalTypeContext &types, ArenaAllocator *allocator)
 {
     //  specific types
-    globalTypes_[static_cast<size_t>(GlobalTypeId::BYTE)] = allocator->New<ByteType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::SHORT)] = allocator->New<ShortType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::INT)] = allocator->New<IntType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::LONG)] = allocator->New<LongType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::FLOAT)] = allocator->New<FloatType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::DOUBLE)] = allocator->New<DoubleType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::CHAR)] = allocator->New<CharType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::BOOLEAN)] = allocator->New<BooleanType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::VOID)] = allocator->New<VoidType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NULL_TYPE)] = allocator->New<NullType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::UNDEFINED)] = allocator->New<UndefinedType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::TYPE_ERROR)] = allocator->New<TypeError>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::ANY)] = allocator->New<AnyType>();
-    globalTypes_[static_cast<size_t>(GlobalTypeId::NEVER)] = allocator->New<NeverType>();
+    globalTypes_[static_cast<size_t>(GlobalTypeId::BYTE)] = allocator->New<ByteType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::SHORT)] = allocator->New<ShortType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::INT)] = allocator->New<IntType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::LONG)] = allocator->New<LongType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::FLOAT)] = allocator->New<FloatType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::DOUBLE)] = allocator->New<DoubleType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::CHAR)] = allocator->New<CharType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::BOOLEAN)] = allocator->New<BooleanType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::VOID)] = allocator->New<VoidType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::NULL_TYPE)] = allocator->New<NullType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::UNDEFINED)] = allocator->New<UndefinedType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::TYPE_ERROR)] = allocator->New<TypeError>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::ANY)] = allocator->New<AnyType>(types);
+    globalTypes_[static_cast<size_t>(GlobalTypeId::NEVER)] = allocator->New<NeverType>(types);
 }
 
 void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
@@ -149,14 +150,12 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace("DoubleBox", GlobalTypeId::DOUBLE_BOX_BUILTIN);
 }
 
-GlobalTypesHolder::GlobalTypesHolder(ArenaAllocator *allocator)
-    : allocator_(allocator),
-      builtinNameMappings_(allocator->Adapter()),
-      extensionGetterMaps_(allocator->Adapter()),
-      extensionSetterMaps_(allocator->Adapter())
+GlobalTypesHolder::GlobalTypesHolder(const GlobalTypeContext &types)
+    : types_(types), builtinNameMappings_(types.Allocator()->Adapter())
 {
+    auto *allocator = types.Allocator();
     //  specific types
-    AddEtsSpecificTypes(allocator);
+    AddEtsSpecificTypes(types, allocator);
 
     AddEtsSpecificBuiltinTypes();
 
@@ -558,8 +557,19 @@ Type *GlobalTypesHolder::GlobalTypeError()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TYPE_ERROR));
 }
 
+Type *GlobalTypesHolder::SetIfAbsent(GlobalTypeId id, Type *type)
+{
+    types_.CheckType(type);
+    auto &slot = globalTypes_.at(static_cast<size_t>(id));
+    if (slot == nullptr) {
+        slot = type;
+    }
+    return slot;
+}
+
 void GlobalTypesHolder::InitializeBuiltin(const util::StringView name, Type *type)
 {
+    types_.CheckType(type);
     const auto typeId = builtinNameMappings_.find(name);
     if (typeId == builtinNameMappings_.end()) {
         LOG(DEBUG, ES2PANDA) << "Did not find '" << name << "' builtin in GlobalTypesHolder, it should be added.";
@@ -568,33 +578,4 @@ void GlobalTypesHolder::InitializeBuiltin(const util::StringView name, Type *typ
     globalTypes_.at(static_cast<size_t>(typeId->second)) = type;
 }
 
-Signature *GlobalTypesHolder::FindExtensionAccessorInMap(util::StringView name, ObjectType *type,
-                                                         ExtensionAccessorMap &maps) const
-{
-    auto it = maps.find(name);
-    if (it == maps.end()) {
-        return nullptr;
-    }
-
-    auto targetSig = it->second.find(type);
-    if (targetSig != it->second.end()) {
-        return targetSig->second;
-    }
-
-    return nullptr;
-}
-
-void GlobalTypesHolder::InsertExtensionAccessorToMap(util::StringView name, ObjectType *type, Signature *sig,
-                                                     ExtensionAccessorMap &maps)
-{
-    auto it = maps.find(name);
-    if (it == maps.end()) {
-        ArenaUnorderedMap<ObjectType *, Signature *> newSigMap(allocator_->Adapter());
-        newSigMap.emplace(type, sig);
-        maps.emplace(name, newSigMap);
-        return;
-    }
-
-    it->second.emplace(type, sig);
-}
 }  // namespace ark::es2panda::checker

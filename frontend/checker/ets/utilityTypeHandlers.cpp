@@ -232,7 +232,7 @@ Type *Checker::HandleAwaitedUtilityType(Type *typeToBeAwaited)
     };
 
     if (typeToBeAwaited->IsTypeParameter()) {
-        return cacheType(Allocator()->New<AwaitedType>(typeToBeAwaited->AsTypeParameter()));
+        return cacheType(Allocator()->New<AwaitedType>(Types(), typeToBeAwaited->AsTypeParameter()));
     }
 
     if (typeToBeAwaited->IsUnionType()) {
@@ -286,7 +286,7 @@ Type *Checker::HandleReturnTypeUtilityType(Type *baseType)
             return GlobalTypeError();
         }
 
-        return cacheType(Allocator()->New<ReturnTypeUtilityType>(baseType->AsTypeParameter()));
+        return cacheType(Allocator()->New<ReturnTypeUtilityType>(Types(), baseType->AsTypeParameter()));
     }
 
     if (baseType->IsUnionType()) {
@@ -1208,8 +1208,8 @@ ir::MethodDefinition *Checker::CreateNonStaticClassInitializer(varbinder::ClassS
                                                id->Clone(Allocator(), classScope->Node()), funcExpr,
                                                ir::ModifierFlags::NONE, Allocator(), false);
 
-    auto *const funcType =
-        Allocator()->New<FunctionType>(id->Name(), ArenaVector<Signature *> {{signature}, Allocator()->Adapter()});
+    auto *const funcType = Allocator()->New<FunctionType>(
+        Types(), id->Name(), ArenaVector<Signature *> {{signature}, Allocator()->Adapter()});
     ctor->SetTsType(funcType);
 
     return ctor;
@@ -1218,6 +1218,35 @@ ir::MethodDefinition *Checker::CreateNonStaticClassInitializer(varbinder::ClassS
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 // Readonly utility type
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+static varbinder::LocalVariable *CopyReadonlyField(ArenaAllocator *allocator, varbinder::LocalVariable *field)
+{
+    ES2PANDA_ASSERT(field->TsType() != nullptr);
+    auto *decl = allocator->New<varbinder::ReadonlyDecl>(field->Name(), field->Declaration()->Node());
+    auto *copy = field->Copy(allocator, decl);
+    copy->AddFlag(varbinder::VariableFlags::READONLY);
+    copy->SetTsType(field->TsType());
+    return copy;
+}
+
+static void MakePropertiesReadonly(Checker *checker, ObjectType *classType)
+{
+    classType->AddTypeFlag(TypeFlag::READONLY);
+    for (auto &[name, field] : classType->InstanceFields(checker)) {
+        field = CopyReadonlyField(checker->Allocator(), field);
+    }
+    for (auto &[name, field] : classType->StaticFields(checker)) {
+        field = CopyReadonlyField(checker->Allocator(), field);
+    }
+    if (classType->SuperType() != nullptr) {
+        auto *super = classType->SuperType()->Clone(checker)->AsObjectType();
+        MakePropertiesReadonly(checker, super);
+        if (classType->SuperType() == checker->GlobalObjectType()) {
+            super->SetSuperType(checker->GlobalObjectType());
+        }
+        classType->SetSuperType(super);
+    }
+}
+
 Type *Checker::GetReadonlyType(Type *type)
 {
     auto &typeCache = CachedUtilityTypes<static_cast<std::size_t>(UtilityType::READONLY)>();
@@ -1233,8 +1262,8 @@ Type *Checker::GetReadonlyType(Type *type)
     ES2PANDA_ASSERT(type != nullptr);
     if (type->IsArrayType()) {
         auto *arrType = type->AsArrayType();
-        ArrayType *const clonedArrayType = Allocator()->New<ArrayType>(arrType->ElementType(), arrType->IsValueArray(),
-                                                                        arrType->AssemblyElementType());
+        ArrayType *const clonedArrayType = Allocator()->New<ArrayType>(
+            Types(), arrType->ElementType(), arrType->IsValueArray(), arrType->AssemblyElementType());
         ES2PANDA_ASSERT(clonedArrayType != nullptr);
         clonedArrayType->AddTypeFlag(TypeFlag::READONLY);
         return cacheType(clonedArrayType);
@@ -1246,14 +1275,13 @@ Type *Checker::GetReadonlyType(Type *type)
     }
 
     if (type->IsObjectType()) {
-        type->AsObjectType()->InstanceFields(this);
         auto *clonedType = type->Clone(this)->AsObjectType();
-        MakePropertiesReadonly(clonedType);
+        MakePropertiesReadonly(this, clonedType);
         return cacheType(clonedType);
     }
 
     if (type->IsTypeParameter()) {
-        return cacheType(Allocator()->New<ReadonlyType>(type->AsTypeParameter()));
+        return cacheType(Allocator()->New<ReadonlyType>(Types(), type->AsTypeParameter()));
     }
 
     if (type->IsUnionType()) {
@@ -1267,46 +1295,36 @@ Type *Checker::GetReadonlyType(Type *type)
     return type;
 }
 
-template <PropertyType PROP_TYPE>
-void Checker::MakePropertyReadonly(ObjectType *const classType, varbinder::LocalVariable *const prop)
-{
-    auto const propType = Analyzer().CheckNode(prop->Declaration()->Node());
-
-    auto *newDecl = Allocator()->New<varbinder::ReadonlyDecl>(prop->Name(), prop->Declaration()->Node());
-    auto *const propCopy = prop->Copy(Allocator(), newDecl);
-    propCopy->AddFlag(varbinder::VariableFlags::READONLY);
-    propCopy->SetTsType(propType);
-
-    classType->RemoveProperty<PROP_TYPE>(prop);
-    classType->AddProperty<PROP_TYPE>(propCopy);
-}
-
-void Checker::MakePropertiesReadonly(ObjectType *const classType)
-{
-    classType->AddTypeFlag(TypeFlag::READONLY);
-
-    for (auto const &prop : classType->InstanceFields(this)) {
-        MakePropertyReadonly<PropertyType::INSTANCE_FIELD>(classType, prop.second);
-    }
-
-    for (auto const &prop : classType->StaticFields(this)) {
-        MakePropertyReadonly<PropertyType::STATIC_FIELD>(classType, prop.second);
-    }
-
-    if (classType->SuperType() != nullptr) {
-        auto *const superProp = classType->SuperType()->Clone(this)->AsObjectType();
-        MakePropertiesReadonly(superProp);
-        if (classType->SuperType() == GlobalObjectType()) {
-            superProp->SetSuperType(GlobalObjectType());
-        }
-
-        classType->SetSuperType(superProp);
-    }
-}
-
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 // Required utility type
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+static varbinder::LocalVariable *CopyRequiredField(Checker *checker, varbinder::LocalVariable *field)
+{
+    auto *copy = field->Copy(checker->Allocator(), field->Declaration());
+    ES2PANDA_ASSERT(copy != nullptr);
+    copy->SetTsType(checker->GetNonNullishType(field->TsType()));
+    return copy;
+}
+
+static void MakePropertiesNonNullish(Checker *checker, ObjectType *classType)
+{
+    classType->AddObjectFlag(ObjectFlags::REQUIRED);
+    for (auto &[name, field] : classType->InstanceFields(checker)) {
+        field = CopyRequiredField(checker, field);
+    }
+    for (auto &[name, field] : classType->StaticFields(checker)) {
+        field = CopyRequiredField(checker, field);
+    }
+    if (classType->SuperType() != nullptr) {
+        auto *super = classType->SuperType()->Clone(checker)->AsObjectType();
+        MakePropertiesNonNullish(checker, super);
+        if (classType->SuperType() == checker->GlobalObjectType()) {
+            super->SetSuperType(checker->GlobalObjectType());
+        }
+        classType->SetSuperType(super);
+    }
+}
+
 Type *Checker::HandleRequiredType(Type *typeToBeRequired)
 {
     auto &typeCache = CachedUtilityTypes<static_cast<std::size_t>(UtilityType::REQUIRED)>();
@@ -1331,7 +1349,7 @@ Type *Checker::HandleRequiredType(Type *typeToBeRequired)
             if (type->IsObjectType()) {
                 type = type->Clone(this);
                 ES2PANDA_ASSERT(type != nullptr);
-                MakePropertiesNonNullish(type->AsObjectType());
+                MakePropertiesNonNullish(this, type->AsObjectType());
             }
 
             if (type->IsNullType() || type->IsUndefinedType()) {
@@ -1344,52 +1362,11 @@ Type *Checker::HandleRequiredType(Type *typeToBeRequired)
         return cacheType(checker::CreateUnionType(this, std::move(unionTypes)));
     }
 
-    if (typeToBeRequired->IsObjectType()) {
-        typeToBeRequired->AsObjectType()->InstanceFields(this);  // call to instantiate properties
-    }
-
     typeToBeRequired = typeToBeRequired->Clone(this);
 
-    MakePropertiesNonNullish(typeToBeRequired->AsObjectType());
+    MakePropertiesNonNullish(this, typeToBeRequired->AsObjectType());
 
     return cacheType(typeToBeRequired);
-}
-
-void Checker::MakePropertiesNonNullish(ObjectType *const classType)
-{
-    classType->AddObjectFlag(ObjectFlags::REQUIRED);
-    classType->InstanceFields(this);
-
-    for (const auto &[_, propVar] : classType->InstanceFields(this)) {
-        MakePropertyNonNullish<PropertyType::INSTANCE_FIELD>(classType, propVar);
-    }
-
-    for (const auto &[_, propVar] : classType->StaticFields(this)) {
-        MakePropertyNonNullish<PropertyType::STATIC_FIELD>(classType, propVar);
-    }
-
-    if (classType->SuperType() != nullptr) {
-        auto *const superRequired = classType->SuperType()->Clone(this)->AsObjectType();
-        MakePropertiesNonNullish(superRequired);
-        if (classType->SuperType() == GlobalObjectType()) {
-            superRequired->SetSuperType(GlobalObjectType());
-        }
-
-        classType->SetSuperType(superRequired);
-    }
-}
-
-template <PropertyType PROP_TYPE>
-void Checker::MakePropertyNonNullish(ObjectType *const classType, varbinder::LocalVariable *const prop)
-{
-    auto *const propType = prop->TsType();
-    auto *const nonNullishPropType = GetNonNullishType(propType);
-
-    auto *const propCopy = prop->Copy(Allocator(), prop->Declaration());
-    ES2PANDA_ASSERT(propCopy != nullptr);
-    propCopy->SetTsType(nonNullishPropType);
-    classType->RemoveProperty<PROP_TYPE>(prop);
-    classType->AddProperty<PROP_TYPE>(propCopy);
 }
 
 static bool StringEqualsPropertyName(const util::StringView pname1, const ir::Expression *const prop2Key)

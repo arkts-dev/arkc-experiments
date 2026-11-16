@@ -28,25 +28,6 @@ bool WildcardType::Identical([[maybe_unused]] TypeRelation *relation, [[maybe_un
     return false;
 }
 
-bool WildcardType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    PreventRelationCaching(relation);
-    relation->Result(false);
-    return relation->IsSupertypeOf(target, GetUnderlying()->GetConstraintType());
-}
-
-void WildcardType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(false);
-}
-
-void WildcardType::Cast(TypeRelation *relation, Type *target)
-{
-    PreventRelationCaching(relation);
-    relation->Result(false);
-    relation->IsCastableTo(GetUnderlying()->GetConstraintType(), target);
-}
-
 Type *WildcardType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                 [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

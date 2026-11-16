@@ -17,11 +17,18 @@
 #include "checker/typeResolver.h"
 #include "checker/declarations.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/wildcardType.h"
+#include "checker/types/ets/readonlyType.h"
+#include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/returnTypeUtilityType.h"
+#include "ir/ts/tsTypeParameter.h"
 
 #include <vector>
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "ir/expressions/identifier.h"
+#include "ir/base/classDefinition.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -216,9 +223,148 @@ static Type *ApplyTypeAnnotations(Checker *checker, ir::TypeReference *node, Typ
     return annotatedType;
 }
 
-static Type *ResolveNode([[maybe_unused]] Checker *checker, ir::OpaqueTypeNode *node)
+// Opaque annotations are semantic inputs supplied by lowerings and plugins. A
+// rebind discards their cached result, just as it does for source type syntax.
+// Resolve nominal identities again instead of copying old members/signatures.
+static Type *ImportOpaqueType(Checker *checker, Type *input)
 {
-    return node->TsType();
+    if (input->IsTypeParameter()) {
+        auto *parameter = input->AsTypeParameter();
+        auto *decl = parameter->GetDeclNode();
+        if (decl == nullptr) {
+            return input;
+        }
+        auto *current = checker->SetUpParameterType(decl);
+        if (current == parameter->GetOriginal()) {
+            return input;
+        }
+        if (current->DoAllowUnsafeVariance() != parameter->DoAllowUnsafeVariance()) {
+            current = current->Clone(checker)->AsTypeParameter();
+            current->SetAllowUnsafeVariance(parameter->DoAllowUnsafeVariance());
+        }
+        return input->HasTypeFlag(TypeFlag::REQUIRED_TYPE_PARAMETER) ? checker->HandleRequiredType(current) : current;
+    }
+    if (input->IsNonNullishType()) {
+        return checker->GetNonNullishType(ImportOpaqueType(checker, input->AsNonNullishType()->GetUnderlying()));
+    }
+    if (input->IsReadonlyType()) {
+        return checker->GetReadonlyType(ImportOpaqueType(checker, input->AsReadonlyType()->GetUnderlying()));
+    }
+    if (input->IsAwaitedType()) {
+        auto *parameter = ImportOpaqueType(checker, input->AsAwaitedType()->GetUnderlying())->AsTypeParameter();
+        return checker->Allocator()->New<AwaitedType>(checker->Types(), parameter);
+    }
+    if (input->IsReturnTypeUtilityType()) {
+        return checker->HandleReturnTypeUtilityType(
+            ImportOpaqueType(checker, input->AsReturnTypeUtilityType()->GetUnderlying()));
+    }
+    if (input->IsWildcardType()) {
+        auto *parameter = ImportOpaqueType(checker, input->AsWildcardType()->GetUnderlying())->AsTypeParameter();
+        return checker->Allocator()->New<WildcardType>(checker->Types(), parameter);
+    }
+    if (input->IsArrowType()) {
+        auto *signature = input->AsFunctionType()->ArrowSignature();
+        auto *info = checker->Allocator()->New<SignatureInfo>(signature->GetSignatureInfo());
+        bool changed = false;
+        auto import = [&](Type *type) {
+            auto *result = ImportOpaqueType(checker, type);
+            changed = changed || result != type;
+            return result;
+        };
+        for (auto *&parameter : info->typeParams) {
+            parameter = import(parameter);
+        }
+        for (auto *parameter : info->params) {
+            parameter->SetTsType(import(parameter->TsType()));
+        }
+        if (info->restVar != nullptr) {
+            info->restVar->SetTsType(import(info->restVar->TsType()));
+        }
+        auto *returnType = import(signature->ReturnType());
+        if (!changed) {
+            return input;
+        }
+        auto *result = checker->Allocator()->New<Signature>(info, returnType);
+        result->AddSignatureFlag(signature->Flags());
+        return checker->CreateArrowType(result);
+    }
+    if (input->IsArrayType()) {
+        auto *array = input->AsArrayType();
+        auto *element = ImportOpaqueType(checker, array->ElementType());
+        if (element == array->ElementType()) {
+            return input;
+        }
+        auto *result = checker->CreateArrayType(element, array->IsValueArray());
+        return input->HasTypeFlag(TypeFlag::READONLY) ? checker->GetReadonlyType(result) : result;
+    }
+    if (input->IsUnionType()) {
+        std::vector<Type *> types;
+        bool changed = false;
+        for (auto *type : input->AsUnionType()->ConstituentTypes()) {
+            types.push_back(ImportOpaqueType(checker, type));
+            changed = changed || types.back() != type;
+        }
+        return changed ? CreateUnionType(checker, std::move(types)) : input;
+    }
+    if (input->IsTupleType()) {
+        std::vector<Type *> types;
+        bool changed = false;
+        for (auto *type : input->AsTupleType()->GetTupleTypesList()) {
+            types.push_back(ImportOpaqueType(checker, type));
+            changed = changed || types.back() != type;
+        }
+        return changed ? checker->CreateTupleType(std::move(types), input->HasTypeFlag(TypeFlag::READONLY)) : input;
+    }
+    if (!input->IsObjectType()) {
+        return input;
+    }
+
+    auto *object = input->AsObjectType();
+    auto *decl = object->GetDeclNode();
+    varbinder::Variable *binding = nullptr;
+    if (decl != nullptr && decl->IsClassDefinition()) {
+        binding = decl->AsClassDefinition()->Ident()->Variable();
+    } else if (decl != nullptr && decl->IsTSInterfaceDeclaration()) {
+        binding = decl->AsTSInterfaceDeclaration()->Id()->Variable();
+    }
+    if (binding == nullptr) {
+        return input;
+    }
+    auto *current = checker->GetTypeOfVariable(binding);
+    if (current->IsTypeError()) {
+        return current;
+    }
+    ES2PANDA_ASSERT(current->IsObjectType());
+    bool changed = current != object->GetOriginalBaseType();
+    ArenaVector<Type *> arguments {checker->Allocator()->Adapter()};
+    for (auto *argument : object->TypeArguments()) {
+        auto *imported = ImportOpaqueType(checker, argument);
+        changed = changed || imported != argument;
+        arguments.push_back(imported);
+    }
+    if (!changed) {
+        return input;
+    }
+    if (current->AsObjectType()->TypeArguments().size() != arguments.size()) {
+        checker->LogError(diagnostic::GENERIC_TYPE_PARAM_COUNT_MISMATCH,
+                          {current, current->AsObjectType()->TypeArguments().size(), arguments.size()}, decl->Start());
+        return checker->GlobalTypeError();
+    }
+    auto *result =
+        arguments.empty() ? current : current->AsObjectType()->SubstituteArguments(checker->Relation(), arguments);
+    if (object->HasObjectFlag(ObjectFlags::REQUIRED)) {
+        result = checker->HandleRequiredType(result);
+    }
+    if (input->HasTypeFlag(TypeFlag::READONLY)) {
+        result = checker->GetReadonlyType(result);
+    }
+    return result;
+}
+
+static Type *ResolveNode(Checker *checker, ir::OpaqueTypeNode *node, Type *input)
+{
+    checker->Types().CheckType(node->TsType() != nullptr ? node->TsType() : input);
+    return node->TsType() != nullptr ? node->TsType() : node->SetTsType(ImportOpaqueType(checker, input));
 }
 
 static Type *ResolveNode(Checker *checker, ir::UnionType *node)
@@ -234,13 +380,11 @@ static Type *ResolveNode(Checker *checker, ir::UnionType *node)
         types.push_back(TypeResolver(checker).Resolve(it));
     }
 
-    checker->Relation()->SetNode(node);
     if (!CheckConstituentTypesValid(types)) {
         node->SetTsType(checker->GlobalTypeError());
     } else {
         node->SetTsType(checker::CreateUnionType(checker, std::move(types)));
     }
-    checker->Relation()->SetNode(nullptr);
     return node->TsType();
 }
 
@@ -455,7 +599,7 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
     auto *checker = checker_;
     switch (node->Type()) {
         case ir::AstNodeType::OPAQUE_TYPE_NODE:
-            return ResolveNode(checker, node->AsOpaqueTypeNode());
+            return ResolveNode(checker, node->AsOpaqueTypeNode(), node->AsOpaqueTypeNode()->InputType());
         case ir::AstNodeType::UNION_TYPE:
             return ResolveNode(checker, node->AsUnionType());
         case ir::AstNodeType::FUNCTION_TYPE:

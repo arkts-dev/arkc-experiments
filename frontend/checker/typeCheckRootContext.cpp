@@ -23,8 +23,6 @@ TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *all
       expansion_(allocator),
       identicalResults_(allocator),
       assignableResults_(allocator),
-      comparableResults_(allocator),
-      uncheckedCastableResults_(allocator),
       supertypeResults_(allocator)
 {
 }
@@ -36,8 +34,6 @@ void TypeCheckRootContext::ResetExecution(Checker *checker, ArenaAllocator *allo
     expansion_.Reset();
     identicalResults_.Clear();
     assignableResults_.Clear();
-    comparableResults_.Clear();
-    uncheckedCastableResults_.Clear();
     supertypeResults_.Clear();
     typeStack_.clear();
     for (auto &typeCache : cachedUtilityTypes_) {

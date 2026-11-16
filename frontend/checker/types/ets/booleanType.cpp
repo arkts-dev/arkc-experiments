@@ -15,49 +15,10 @@
 
 #include "booleanType.h"
 
-#include "checker/checker.h"
-#include "checker/ets/conversion.h"
-
 namespace ark::es2panda::checker {
 bool BooleanType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsBooleanType();
-}
-
-void BooleanType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source) {}
-
-bool BooleanType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    if (target->IsObjectType()) {
-        relation->GetChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
-    }
-
-    return relation->IsTrue();
-}
-
-void BooleanType::Cast(TypeRelation *const relation, Type *const target)
-{
-    if (target->HasTypeFlag(TypeFlag::BOOLEAN)) {
-        conversion::Identity(relation, this, target);
-        return;
-    }
-
-    if (target->HasTypeFlag(TypeFlag::OBJECT)) {
-        if (target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_BOOLEAN)) {
-            conversion::Boxing(relation, this);
-            return;
-        }
-
-        if (target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_TYPE)) {
-            conversion::Forbidden(relation);
-            return;
-        }
-
-        conversion::BoxingWideningReference(relation, this, target->AsObjectType());
-        return;
-    }
-
-    conversion::Forbidden(relation);
 }
 
 Type *BooleanType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

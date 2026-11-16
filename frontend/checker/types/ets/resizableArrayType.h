@@ -23,9 +23,9 @@ namespace ark::es2panda::checker {
 
 class ResizableArrayType final : public ObjectType {
 public:
-    explicit ResizableArrayType(ArenaAllocator *allocator, ObjectType *super)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_ARRAY, nullptr,
-                        ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER)
+    explicit ResizableArrayType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super)
+        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_ARRAY, nullptr,
+                     ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER)
     {
         SetSuperType(super);
         if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
@@ -33,9 +33,9 @@ public:
         }
     }
 
-    explicit ResizableArrayType(ArenaAllocator *allocator, util::StringView name,
-                                   std::tuple<ir::AstNode *, ObjectFlags, GlobalTypeContext *> info)
-        : ObjectType(allocator, name, compiler::Signatures::BUILTIN_ARRAY, info)
+    explicit ResizableArrayType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                                ir::AstNode *declNode, ObjectFlags flags)
+        : ObjectType(types, allocator, name, compiler::Signatures::BUILTIN_ARRAY, declNode, flags)
     {
         if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
             AddTypeFlag(TypeFlag::READONLY);

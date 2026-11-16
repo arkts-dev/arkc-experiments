@@ -49,11 +49,17 @@ void OpaqueTypeNode::Dump(ir::AstDumper *dumper) const
 void OpaqueTypeNode::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
-    dumper->Add(TsType()->ToString());
+    dumper->Add((TsType() != nullptr ? TsType() : InputType())->ToString());
 }
 
 void OpaqueTypeNode::CleanCheckInformation() {}
 
-void OpaqueTypeNode::CleanUp() {}
+void OpaqueTypeNode::CleanUp()
+{
+    if (TsType() != nullptr) {
+        inputType_ = TsType();
+    }
+    AstNode::CleanUp();
+}
 
 }  // namespace ark::es2panda::ir

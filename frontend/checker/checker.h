@@ -143,19 +143,9 @@ public:
         return types_;
     }
 
-    void InitGlobalTypes()
-    {
-        types_.ResetGlobalTypes();
-    }
-
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
     {
         return types_.GlobalTypes();
-    }
-
-    void SetGlobalTypesHolder(GlobalTypesHolder *globalTypes)
-    {
-        types_.AdoptGlobalTypes(globalTypes);
     }
 
     [[nodiscard]] RelationHolder &IdenticalResults() noexcept
@@ -166,16 +156,6 @@ public:
     [[nodiscard]] RelationHolder &AssignableResults() noexcept
     {
         return root_.assignableResults_;
-    }
-
-    [[nodiscard]] RelationHolder &ComparableResults() noexcept
-    {
-        return root_.comparableResults_;
-    }
-
-    [[nodiscard]] RelationHolder &UncheckedCastableResult() noexcept
-    {
-        return root_.uncheckedCastableResults_;
     }
 
     [[nodiscard]] RelationHolder &SupertypeResults() noexcept
@@ -203,24 +183,14 @@ public:
     }
 
     bool IsTypeIdenticalTo(Type *source, Type *target);
-    bool IsTypeIdenticalTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                           const util::DiagnosticMessageParams &diagParams, const lexer::SourcePosition &errPos);
-    bool IsTypeIdenticalTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                           const lexer::SourcePosition &errPos);
-    bool IsTypeAssignableTo(Type *source, Type *target);
-    bool IsTypeAssignableTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                            const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos);
-    bool IsTypeComparableTo(Type *source, Type *target);
-    bool IsTypeComparableTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                            const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos);
-    bool AreTypesComparable(Type *source, Type *target);
-    bool IsTypeEqualityComparableTo(Type *source, Type *target);
     SemanticAnalyzer &Analyzer() noexcept
     {
         return root_.analyzer_;
     }
 
     friend class ObjectType;
+    friend FunctionType *MethodToArrow(Checker *, FunctionType *);
+    friend ObjectType *ArrowToFunctionalInterface(Checker *, FunctionType *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     friend struct public_lib::Context;
     friend class ScopeContext;
@@ -229,8 +199,10 @@ public:
 
     varbinder::Binder *Binder() const;
 
-    Checker *CurrentChecker();
-    bool IsCheckingPhase() const;
+    bool IsCheckingSource() const
+    {
+        return root_.checkingSource_;
+    }
 
     util::DiagnosticEngine &DiagnosticEngine()
     {
@@ -261,8 +233,6 @@ private:
     }
 
 private:
-    Checker *ForTypeContext(GlobalTypeContext *types);
-
     QuerySystem &Queries() const noexcept
     {
         return types_.queries_;
@@ -313,7 +283,6 @@ public:
     ObjectType *GlobalBuiltinResizableArrayType() const;
     ObjectType *GlobalBuiltinStringType() const;
     ObjectType *GlobalBuiltinBigIntType() const;
-    ObjectType *GlobalBuiltinTypeType() const;
     ObjectType *GlobalBuiltinErrorType() const;
     ObjectType *GlobalStringBuilderBuiltinType() const;
     ObjectType *GlobalBuiltinPromiseType() const;
@@ -356,14 +325,12 @@ public:
     void InitializeBuiltins(varbinder::Binder *varbinder);
     void InitializeBuiltin(varbinder::Variable *var, const util::StringView &name);
     bool StartChecker([[maybe_unused]] varbinder::Binder *varbinder, const util::Options &options);
-    Type *CheckTypeCached(ir::Expression *expr);
     Type *GetTypeFromVariableDeclaration(varbinder::Variable *const var);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type *substituted);
     Type *GuaranteedTypeForUncheckedCallReturn(Signature *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
     Type *GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExpression, UnionType *etsUnionType);
-    void ReputCheckerData();
 
     // Object
     void CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &properties);
@@ -477,10 +444,7 @@ public:
                                                            FunctionType *extensionFunctionType);
     TypeParameter *CreateTypeParameter();
 
-    ObjectType *CreateObjectType(
-        ir::AstNode *declNode, ObjectFlags flags,
-        // Preserve allocation and declaration-storage selection for existing cached types.
-        std::optional<std::pair<ArenaAllocator *, GlobalTypeContext *>> storage = std::nullopt);
+    ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags);
     ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
     std::tuple<util::StringView, SignatureInfo *> CreateBuiltinArraySignatureInfo(const ArrayType *arrayType,
                                                                                   size_t dim);
@@ -523,9 +487,6 @@ public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     checker::Type *CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right, checker::Type *leftType,
                                               checker::Type *rightType, Type *unboxedL, Type *unboxedR);
-    std::tuple<Type *, Type *> CheckBinaryOperatorStrictEqual(ir::Expression *left, lexer::TokenType operationType,
-                                                              lexer::SourcePosition pos, checker::Type *leftType,
-                                                              checker::Type *rightType);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     std::tuple<Type *, Type *> CheckBinaryOperatorLessGreater(ir::Expression *left, ir::Expression *right,
                                                               lexer::TokenType operationType, lexer::SourcePosition pos,
@@ -586,7 +547,6 @@ public:
                                          bool returnTypeCheck = true) noexcept;
     static bool HasSameAssemblySignatures(FunctionType const *const func1, FunctionType const *const func2,
                                           bool returnTypeCheck) noexcept;
-    bool HasParameterlessConstructor(checker::Type *type);
     Signature *AdjustForTypeParameters(Signature *source, Signature *target);
     void CheckOverride(Signature *signature);
     [[nodiscard]] bool IsReturnTypeSubstitutable(Signature *s1, Signature *s2);
@@ -736,10 +696,10 @@ public:
     bool IsOverloadDeclaration(ir::Expression *expr);
     bool IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare);
     void SaveCapturedVariable(varbinder::Variable *var, ir::Identifier *ident);
-    void CheckUnboxedTypeWidenable(TypeRelation *relation, Type *target, Type *self);
-    void CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target);
-    void CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target);
-    void CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target);
+    [[nodiscard]] bool CheckUnboxedTypeWidenable(Type *target, Type *source);
+    [[nodiscard]] bool CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target);
+    [[nodiscard]] bool CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target);
+    [[nodiscard]] bool CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source, Type *target);
     void CheckValidGenericTypeParameter(Type *argType, const lexer::SourcePosition &pos);
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);
@@ -754,7 +714,6 @@ public:
     void CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType *objectType);
 
     ObjectType *GetRelevantArgumentedTypeFromChild(ObjectType *child, ObjectType *target);
-    util::StringView GetHashFromFunctionType(ir::FunctionType *type);
     static ObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
     bool IsExtensionFunctionType(const checker::Type *type);
@@ -779,7 +738,6 @@ public:
                                                   checker::ObjectType *lastObjectType, ir::Identifier *ident,
                                                   std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
     bool CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType);
-    void ObjectTypeDeclNode(Checker *checker, ObjectType *const objectType);
     ir::CallExpression *CreateExtensionAccessorCall(Checker *checker, ir::MemberExpression *expr,
                                                     ArenaVector<ir::Expression *> &&args);
     Signature *FindRelativeExtensionGetter(ir::MemberExpression *const expr, FunctionType *funcType);
@@ -830,7 +788,6 @@ public:
                                        checker::Type *annotationType);
     // Readonly
     Type *GetReadonlyType(Type *type);
-    void MakePropertiesReadonly(ObjectType *classType);
     // Awaited<T>
     Type *HandleAwaitedUtilityType(Type *typeToBeAwaited);
     Type *UnwrapPromiseType(checker::Type *type);
@@ -838,9 +795,6 @@ public:
     Type *PromiseTypeArg(checker::ObjectType *type);
     // Required
     Type *HandleRequiredType(Type *typeToBeRequired);
-    void MakePropertiesNonNullish(ObjectType *classType);
-    template <PropertyType PROP_TYPE>
-    void MakePropertyNonNullish(ObjectType *classType, varbinder::LocalVariable *prop);
     void ValidateObjectLiteralForRequiredType(const ObjectType *requiredType, const ir::ObjectExpression *initObjExpr);
     // ReturnType
     Type *HandleReturnTypeUtilityType(Type *baseType);
@@ -871,10 +825,6 @@ public:
 
     // Extension function
     void HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr);
-    Signature *FindExtensionSetterInMap(util::StringView name, ObjectType *type);
-    Signature *FindExtensionGetterInMap(util::StringView name, ObjectType *type);
-    void InsertExtensionSetterToMap(util::StringView name, ObjectType *type, Signature *sig);
-    void InsertExtensionGetterToMap(util::StringView name, ObjectType *type, Signature *sig);
 
     // Static invoke
     void CheckInvokeMethodsLegitimacy(ObjectType *classType);
@@ -885,8 +835,7 @@ public:
     void CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl);
 
     checker::Type *CheckArrayElements(ir::ArrayExpression *init);
-    void ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType,
-                                ir::ReturnStatement *st);
+    void ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType);
 
     std::recursive_mutex *Mutex()
     {
@@ -908,9 +857,6 @@ public:
     std::vector<ConstraintCheckRecord> &PendingConstraintCheckRecords();
     size_t &ConstraintCheckScopesCount();
 
-    ObjectType *GetCachedFunctionalInterface(ir::FunctionType *type);
-    void CacheFunctionalInterface(ir::FunctionType *type, ObjectType *ifaceType);
-    void CollectReturnStatements(ir::AstNode *parent);
 
     using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> &)>;
     using ClassInitializerBuilder =
@@ -920,26 +866,11 @@ public:
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
     Type *CreateSyntheticTypeFromOverload(varbinder::Variable *const var);
 
-    ObjectInstantiationMap &GetObjectInstantiationMap()
-    {
-        return Queries().objectInstantiationMap_;
-    }
-
-    FunctionSignatureMap &GetInvokeToArrowSignatures()
-    {
-        return Queries().invokeToArrowSignatures_;
-    }
-
-    FunctionInterfaceMap &GetArrowToFuncInterfaces()
-    {
-        return Queries().arrowToFuncInterfaces_;
-    }
-
     void ClearApparentTypes() noexcept
     {
         Queries().apparentTypes_.clear();
     }
-    void CleanUp();
+    void ResetForRecheck();
 
     // This helper finds the intersection of two callSignatures sets
     // The result is stored in callSignatures of newly created
@@ -968,7 +899,6 @@ private:
     void CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> const &cases);
 
     void CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations);
-    void ReputCheckerDataProgram(Checker *eChecker);
 
     template <typename EnumType>
     EnumType *CreateEnumTypeFromEnumDeclaration(ir::TSEnumDeclaration const *const enumDecl);
@@ -1004,10 +934,6 @@ private:
     void CreateConstructorForPartialType(ir::ClassDefinition *partialClassDef, checker::ObjectType *partialType,
                                          varbinder::RecordTable *recordTable);
 
-    // Readonly
-    template <PropertyType PROP_TYPE>
-    void MakePropertyReadonly(ObjectType *const classType, varbinder::LocalVariable *const prop);
-
     // Check type alias for recursive cases
     bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
                                      std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
@@ -1020,7 +946,6 @@ private:
 
     bool IsExceptionOrErrorType(checker::Type *type);
 
-    std::unordered_set<Checker *> readdedChecker_;
     std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;};
 
 class TypeStackElement final {

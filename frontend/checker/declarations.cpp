@@ -15,6 +15,8 @@
 
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "util/helpers.h"
 #include "checker/checker.h"
 #include "checker/types/typeError.h"
 #include "ir/typeNode.h"
@@ -307,7 +309,8 @@ checker::FunctionType *BuildMethodType(Checker *checker, ir::ScriptFunction *fun
     ES2PANDA_ASSERT(func != nullptr);
     auto *ident = func->Id();
     FunctionType *funcType = checker->Allocator()->New<FunctionType>(
-        ident->Name(), ArenaVector<Signature *> {{func->Signature()}, checker->Allocator()->Adapter()});
+        checker->Types(), ident->Name(),
+        ArenaVector<Signature *> {{func->Signature()}, checker->Allocator()->Adapter()});
     funcType->SetVariable(ident->Variable());
     return funcType;
 }
@@ -315,8 +318,6 @@ checker::FunctionType *BuildMethodType(Checker *checker, ir::ScriptFunction *fun
 // Note: checker function is extracted to reduce the size of `BuildMethodSignature`
 static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *method, FunctionType *funcType)
 {
-    std::vector<FunctionType *> overloads {};
-
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
         currentFunc->Function()->Id()->SetVariable(currentFunc->Id()->Variable());
         BuildFunctionSignature(checker, currentFunc->Function(), method->IsConstructor());
@@ -336,7 +337,6 @@ static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *met
 
         auto overloadSig = currentFunc->Function()->Signature();
         funcType->AddCallSignature(overloadSig);
-        overloads.push_back(overloadType);
     }
     return true;
 }
@@ -360,12 +360,21 @@ checker::Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *meth
     return methodId->Variable()->SetTsType(funcType);
 }
 
+void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags)
+{
+    if ((flags & ir::ModifierFlags::DECLARE) != 0 && (flags & ir::ModifierFlags::ABSTRACT) == 0 &&
+        init != nullptr && !init->IsUndefinedLiteral()) {
+        checker->LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS, {ident->Name()}, init->Start());
+    }
+}
+
 static void ResolveDeclaredFieldsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
 {
     for (auto &[_, it] : scope->InstanceFieldScope()->Bindings()) {
         (void)_;
         ES2PANDA_ASSERT(it->Declaration()->Node()->IsClassProperty());
         auto *classProp = it->Declaration()->Node()->AsClassProperty();
+        CheckAmbientInitializer(checker, classProp->Id(), classProp->Value(), classProp->Modifiers());
         it->AddFlag(checker->GetAccessFlagFromNode(classProp));
         type->AddProperty<PropertyType::INSTANCE_FIELD>(it->AsLocalVariable());
     }
@@ -374,6 +383,7 @@ static void ResolveDeclaredFieldsOfObject(Checker *checker, const ObjectType *ty
         (void)_;
         ES2PANDA_ASSERT(it->Declaration()->Node()->IsClassProperty());
         auto *classProp = it->Declaration()->Node()->AsClassProperty();
+        CheckAmbientInitializer(checker, classProp->Id(), classProp->Value(), classProp->Modifiers());
         it->AddFlag(checker->GetAccessFlagFromNode(classProp));
         type->AddProperty<PropertyType::STATIC_FIELD>(it->AsLocalVariable());
     }
@@ -498,6 +508,17 @@ void ResolveDeclaredMembers(Checker *checker, const Type *type)
     ResolveDeclaredDeclsOfObject(checker, objectType, scope->AsClassScope());
     ResolveDeclaredFieldsOfObject(checker, objectType, scope->AsClassScope());
     ResolveDeclaredMethodsOfObject(checker, objectType, scope->AsClassScope());
+    if (!declNode->IsClassDefinition() || !declNode->AsClassDefinition()->IsFromExternal()) {
+        return;
+    }
+    // Imported records may emit fields that are not directly referenced by a source expression.
+    auto *classScope = scope->AsClassScope();
+    for (auto *fields : {classScope->InstanceFieldScope(), classScope->StaticFieldScope()}) {
+        for (auto const &[name, field] : fields->Bindings()) {
+            (void)name;
+            checker->Analyzer().CheckNode(field->Declaration()->Node());
+        }
+    }
 }
 
 static Type *SubstituteVariableType(TypeRelation *relation, const Substitution *substitution, Type *const varType)
@@ -511,18 +532,61 @@ static Type *SubstituteVariableType(TypeRelation *relation, const Substitution *
     return substitutedType;
 }
 
+// Restore CheckerContext of the owner class if we want to perform checking
+static checker::SavedCheckerContext ReconstructOwnerClassContext(Checker *checker, ObjectType const *owner)
+{
+    if (owner == nullptr) {
+        return SavedCheckerContext(checker, CheckerStatus::NO_OPTS, nullptr);
+    }
+    ES2PANDA_ASSERT(!owner->HasObjectFlag(ObjectFlags::ENUM));
+    CheckerStatus const status =
+        (owner->HasObjectFlag(ObjectFlags::CLASS) ? CheckerStatus::IN_CLASS : CheckerStatus::IN_INTERFACE) |
+        (owner->HasObjectFlag(ObjectFlags::ABSTRACT) ? CheckerStatus::IN_ABSTRACT : CheckerStatus::NO_OPTS) |
+        (owner->HasObjectFlag(ObjectFlags::INNER) ? CheckerStatus::INNER_CLASS : CheckerStatus::NO_OPTS) |
+        (owner->GetDeclNode()->IsClassDefinition() && owner->GetDeclNode()->AsClassDefinition()->IsLocal()
+             ? CheckerStatus::IN_LOCAL_CLASS
+             : CheckerStatus::NO_OPTS);
+
+    return SavedCheckerContext(checker, status, owner);
+}
+
+void ResolveInferredReturnType(Checker *checker, Signature *signature)
+{
+    if (!signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) || !signature->HasFunction()) {
+        return;
+    }
+    auto *owner = util::Helpers::GetContainingObjectType(signature->Function());
+    SavedCheckerContext savedCtx(ReconstructOwnerClassContext(checker, owner));
+
+    ir::AstNode *methodDef = signature->Function();
+    while (!methodDef->IsMethodDefinition()) {
+        methodDef = methodDef->Parent();
+        ES2PANDA_ASSERT(methodDef != nullptr);
+    }
+    ES2PANDA_ASSERT(methodDef->IsMethodDefinition());
+    auto *function = signature->Function();
+    if (function->IsGetter() || function->IsSetter()) {
+        checker->Analyzer().AddStatus(function->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER);
+    }
+    DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
+    if (signature->Function()->Signature()->ReturnType()->IsTypeError()) {
+        signature->SetReturnType(checker->GlobalTypeError());
+        signature->RemoveSignatureFlag(SignatureFlags::NEED_RETURN_TYPE);
+    }
+}
+
 static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalVariable *prop, TypeRelation *relation,
                                                                const Substitution *substitution)
 {
     auto *const checker = relation->GetChecker();
     auto *const varType = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
+    if (varType->IsMethodType()) {
+        for (auto *signature : varType->AsFunctionType()->CallSignatures()) {
+            ResolveInferredReturnType(checker, signature);
+        }
+    }
     auto *const copiedPropType = SubstituteVariableType(relation, substitution, varType);
     auto *const copiedProp = prop->Copy(checker->Allocator(), prop->Declaration());
-    // NOTE: some situation copiedPropType we get here are types cached in Checker,
-    // uncontrolled SetVariable will pollute the cache.
-    if (copiedPropType->Variable() == prop || copiedPropType->Variable() == nullptr) {
-        copiedPropType->SetVariable(copiedProp);
-    }
     ES2PANDA_ASSERT(copiedProp != nullptr);
     copiedProp->SetTsType(copiedPropType);
     return copiedProp;
@@ -556,7 +620,6 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
             return;
         }
         ES2PANDA_ASSERT(!object->propertiesInstantiated_);
-        checker->Analyzer().CheckNode(object->declNode_);
         auto subst = object->effectiveSubstitution_ == nullptr
                          ? Substitution {}
                          : Checker::ArenaSubstitutionToSubstitution(object->effectiveSubstitution_);

@@ -26,13 +26,12 @@
 
 namespace ark::es2panda::compiler {
 
-static void InstantiateTypeHierarchyMembers(checker::Checker *checker, std::unordered_set<uint64_t> *alreadySeen, checker::ObjectType const *objTp)
+static void InstantiateTypeHierarchyMembers(checker::Checker *checker, std::unordered_set<const checker::ObjectType *> *alreadySeen, checker::ObjectType const *objTp)
 {
     // Avoid cycles: if we've already normalized this type's hierarchy, skip it
-    if (alreadySeen->find(objTp->Id()) != alreadySeen->end()) {
+    if (!alreadySeen->insert(objTp).second) {
         return;
     }
-    alreadySeen->insert(objTp->Id());
 
     // First, recursively instantiate superclass members
     if (auto const *superType = objTp->SuperType(); superType != nullptr) {
@@ -48,7 +47,7 @@ static void InstantiateTypeHierarchyMembers(checker::Checker *checker, std::unor
     (void)objTp->InstanceMethods(checker);
 }
 
-void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<uint64_t> *alreadySeen,
+void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<const checker::ObjectType *> *alreadySeen,
                                             ir::AstNode *child)
 {
     if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
@@ -87,7 +86,7 @@ void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unor
 // This ensures that we don't run afoul of the overriding checks.
 static void InstantiateAllProperties(checker::Checker *checker, ir::AstNode *ast)
 {
-    std::unordered_set<uint64_t> alreadySeen;
+    std::unordered_set<const checker::ObjectType *> alreadySeen;
     ast->IterateRecursively([checker, &alreadySeen](ir::AstNode *child) {
         InstantiatePropertiesReferredFromChild(checker, &alreadySeen, child);
     });

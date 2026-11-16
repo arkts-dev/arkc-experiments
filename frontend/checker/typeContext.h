@@ -24,10 +24,11 @@
 namespace ark::es2panda::checker {
 class Type;
 class ArrayType;
+class ObjectType;
 class GlobalTypesHolder;
 
-// Storage for one checker input view. Rechecking creates a new owner; older
-// views remain alive while unchanged declarations can still refer to them.
+// Compilation-owned semantic storage, shared by checking and lowering.
+// Rechecking resets execution and invalidates semantic caches without replacing storage.
 // This owner contains no active checker, relation, scope, or diagnostic state.
 class GlobalTypeContext final {
 public:
@@ -44,16 +45,17 @@ public:
     {
         return globalTypes_;
     }
-    void ResetGlobalTypes();
-    void AdoptGlobalTypes(GlobalTypesHolder *types)
-    {
-        globalTypes_ = types;
-    }
+
+    void CheckDomain(const GlobalTypeContext &types) const;
+    void CheckType(const Type *type) const;
 
     // Structural construction only. The caller supplies the assembly element;
     // unboxing and builtin signature checking are separate semantic operations.
     std::pair<ArrayType *, bool> InternArray(Type *element, bool isValueArray, Type *assemblyElement);
     void ClearArrayInterning();
+
+    ObjectType *FindObjectInstantiation(ObjectType *source, const std::string &key) const;
+    void CacheObjectInstantiation(ObjectType *source, const std::string &key, ObjectType *value);
 
 private:
     friend class Checker;

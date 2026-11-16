@@ -40,14 +40,12 @@ using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
 using GlobalArraySignatureMap = std::unordered_map<const ArrayType *, Signature *>;
 using FunctionSignatureMap = std::unordered_map<FunctionType *, FunctionType *>;
 using FunctionInterfaceMap = std::unordered_map<FunctionType *, ObjectType *>;
-using FunctionalInterfaceMap = std::unordered_map<util::StringView, ObjectType *>;
 using TypeMapping = std::unordered_map<Type const *, Type *>;
 
-// Query storage for one input view. Existing checker query implementations are
-// the producers; no cross-revision reuse or concurrent query execution is added.
-// Keys, invalidation, and adoption from unchanged declarations remain explicit
-// at those query sites. Relation-attempt and constraint worklists are not stored
-// here, and cache ownership does not imply that mutable Type values are frozen.
+// Compilation-owned semantic caches and backend registrations. Recheck clears
+// semantic answers; backend registrations for unchanged lowered types survive.
+// Dependency-tracked queries and concurrent publication are not implemented yet.
+// Relation attempts and constraint worklists belong to checking execution.
 class QuerySystem final {
 public:
     QuerySystem() = default;
@@ -56,9 +54,11 @@ public:
 
 private:
     friend class Checker;
+    friend class GlobalTypeContext;
+    friend FunctionType *MethodToArrow(Checker *, FunctionType *);
+    friend ObjectType *ArrowToFunctionalInterface(Checker *, FunctionType *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     ObjectInstantiationMap objectInstantiationMap_;
-    TypeInstantiationCacheMap<FunctionType> functionTypeInstantiationMap_;
     TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;
     TypeInstantiationCacheMap<Type> unionInstantiationCacheMap_;
     FunctionSignatureMap invokeToArrowSignatures_;
@@ -67,7 +67,6 @@ private:
     std::unordered_set<util::StringView> unionAssemblerTypes_;
     ComputedAbstracts cachedComputedAbstracts_;
     std::unordered_map<Type *, Type *> constantBuiltinTypesCache_;
-    FunctionalInterfaceMap functionalInterfaceCache_;
     TypeMapping apparentTypes_;
 };
 }  // namespace ark::es2panda::checker

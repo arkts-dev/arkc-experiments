@@ -120,13 +120,13 @@ static bool IsInAnnotationContext(ir::AstNode *node)
 
 }  // namespace
 
-using TypeIdStorage = std::vector<std::uint64_t>;  // Long recursion chains are unlikely, use vector
-static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen = nullptr);
+using SeenTypes = std::vector<checker::Type *>;  // Long recursion chains are unlikely, use vector
+static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen = nullptr);
 static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t,
-                                                         TypeIdStorage *alreadySeen);
+                                                         SeenTypes *alreadySeen);
 
 static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Type *t,
-                                                TypeIdStorage *alreadySeen = nullptr)
+                                                SeenTypes *alreadySeen = nullptr)
 {
     if (TypeIsBoxedPrimitive(t)) {
         return uctx->checker->MaybeUnboxType(t);
@@ -135,13 +135,13 @@ static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Typ
 }
 
 static checker::Type *MaybeRecursivelyUnboxTypeParameter(UnboxContext *uctx, checker::Type *t,
-                                                         TypeIdStorage *alreadySeen)
+                                                         SeenTypes *alreadySeen)
 {
     /* Any recursion involves type parameters */
-    if (std::find(alreadySeen->begin(), alreadySeen->end(), t->Id()) != alreadySeen->end()) {
+    if (std::find(alreadySeen->begin(), alreadySeen->end(), t) != alreadySeen->end()) {
         return t;
     }
-    alreadySeen->push_back(t->Id());
+    alreadySeen->push_back(t);
 
     auto typeParameter = t->AsTypeParameter();
     auto constraintType = typeParameter->GetConstraintType();
@@ -149,7 +149,7 @@ static checker::Type *MaybeRecursivelyUnboxTypeParameter(UnboxContext *uctx, che
     return t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
+static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen)
 {
     bool anyChange = false;
     auto *srcTup = t->AsTupleType();
@@ -166,7 +166,7 @@ static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker
                : t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
+static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen)
 {
     bool anyChange = false;
     auto *srcUnion = t->AsUnionType();
@@ -179,7 +179,7 @@ static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker
     return anyChange ? checker::CreateUnionType(uctx->checker, std::move(newTps)) : t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t, TypeIdStorage *alreadySeen)
+static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen)
 {
     bool anyChange = false;
 
@@ -194,7 +194,7 @@ static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checke
 }
 
 static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t,
-                                                         TypeIdStorage *alreadySeen)
+                                                         SeenTypes *alreadySeen)
 {
     if (t == nullptr) {
         return t;
@@ -240,10 +240,10 @@ static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, che
 }
 
 // We should never see an array of boxed primitives, even as a component of some bigger type construction
-static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *tp, TypeIdStorage *alreadySeen)
+static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *tp, SeenTypes *alreadySeen)
 {
     if (alreadySeen == nullptr) {
-        TypeIdStorage newAlreadySeen {};
+        SeenTypes newAlreadySeen {};
         return MaybeRecursivelyUnboxReferenceType(uctx, tp, &newAlreadySeen);
     }
 
@@ -348,10 +348,10 @@ static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
         return;
     }
     if (IsUnboxingApplicable(propType) && prop->Key()->IsIdentifier()) {
-        auto *unboxedType = MaybeRecursivelyUnboxType(uctx, propType);
-        prop->SetTsType(unboxedType);
-        prop->Key()->Variable()->SetTsType(unboxedType);
+        propType = MaybeRecursivelyUnboxType(uctx, propType);
+        prop->Key()->Variable()->SetTsType(propType);
     }
+    prop->SetTsType(propType);
 }
 
 static void HandleVariableDeclarator(UnboxContext *uctx, ir::VariableDeclarator *vdecl)
@@ -1164,7 +1164,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         ES2PANDA_ASSERT(mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS);
 
-        auto *propDeclNode = mexpr->Property()->Variable()->Declaration()->Node();
+        auto *propDeclNode = DeclarationFromIdentifier(mexpr->Property()->AsIdentifier());
+        ES2PANDA_ASSERT(propDeclNode != nullptr);
         if (propDeclNode->IsMethodDefinition()) {
             return propDeclNode->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::STATIC);
         }

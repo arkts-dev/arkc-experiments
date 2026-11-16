@@ -15,50 +15,12 @@
 
 #include "neverType.h"
 
-#include "checker/checker.h"
-#include "checker/ets/conversion.h"
-#include "typeParameter.h"
+#include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
 bool NeverType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsNeverType();
-}
-
-void NeverType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    relation->Result(Identical(relation, source));
-}
-
-bool NeverType::AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    relation->Result(true);
-    return true;
-}
-
-void NeverType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void NeverType::Cast(TypeRelation *relation, Type *target)
-{
-    relation->Result(Identical(relation, target));
-}
-
-void NeverType::CastTarget(TypeRelation *relation, Type *source)
-{
-    relation->IsSupertypeOf(source, this);
-}
-
-void NeverType::IsSubtypeOf(TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    relation->Result(true);
-}
-
-void NeverType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    relation->Result(Identical(relation, source));
 }
 
 void NeverType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -84,6 +46,6 @@ void NeverType::ToDebugInfoType(std::stringstream &ss) const
 Type *NeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                              [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<NeverType>();
+    return allocator->New<NeverType>(Domain());
 }
 }  // namespace ark::es2panda::checker

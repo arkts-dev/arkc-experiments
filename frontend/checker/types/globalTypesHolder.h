@@ -193,20 +193,12 @@ enum class GlobalTypeId : std::size_t {
     COUNT,
 };
 
-using ExtensionAccessorMap = ArenaUnorderedMap<util::StringView, ArenaUnorderedMap<checker::ObjectType *, Signature *>>;
-
 class GlobalTypesHolder final {
 public:
-    explicit GlobalTypesHolder(ArenaAllocator *allocator);
+    explicit GlobalTypesHolder(const GlobalTypeContext &types);
     ~GlobalTypesHolder() = default;
     NO_COPY_SEMANTIC(GlobalTypesHolder);
     NO_MOVE_SEMANTIC(GlobalTypesHolder);
-
-    void AddEscompatLayer();
-    void AddEtsSpecificTypes(ArenaAllocator *allocator);
-    void AddEtsSpecificBuiltinTypes();
-    void AddFunctionTypes(ArenaAllocator *allocator);
-    void AddTupleTypes(ArenaAllocator *allocator);
 
     //  specific types
     Type *GlobalByteType();
@@ -296,10 +288,7 @@ public:
 
     using Holder = std::array<Type *, static_cast<size_t>(GlobalTypeId::COUNT)>;
 
-    Holder &GlobalTypes()
-    {
-        return globalTypes_;
-    }
+    Type *SetIfAbsent(GlobalTypeId id, Type *type);
 
     const Holder &GlobalTypes() const
     {
@@ -314,36 +303,16 @@ public:
         return std::nullopt;
     }
 
-    Signature *FindExtensionSetterInMap(util::StringView name, ObjectType *type)
-    {
-        return FindExtensionAccessorInMap(name, type, extensionSetterMaps_);
-    }
-
-    Signature *FindExtensionGetterInMap(util::StringView name, ObjectType *type)
-    {
-        return FindExtensionAccessorInMap(name, type, extensionGetterMaps_);
-    }
-
-    void InsertExtensionSetterToMap(util::StringView name, ObjectType *type, Signature *sig)
-    {
-        InsertExtensionAccessorToMap(name, type, sig, extensionSetterMaps_);
-    }
-
-    void InsertExtensionGetterToMap(util::StringView name, ObjectType *type, Signature *sig)
-    {
-        InsertExtensionAccessorToMap(name, type, sig, extensionGetterMaps_);
-    }
-
 private:
-    Signature *FindExtensionAccessorInMap(util::StringView name, ObjectType *type, ExtensionAccessorMap &maps) const;
-    void InsertExtensionAccessorToMap(util::StringView name, ObjectType *type, Signature *sig,
-                                      ExtensionAccessorMap &maps);
+    void AddEscompatLayer();
+    void AddEtsSpecificTypes(const GlobalTypeContext &types, ArenaAllocator *allocator);
+    void AddEtsSpecificBuiltinTypes();
+    void AddFunctionTypes(ArenaAllocator *allocator);
+    void AddTupleTypes(ArenaAllocator *allocator);
 
     Holder globalTypes_ {};
-    ArenaAllocator *allocator_;
+    const GlobalTypeContext &types_;
     ArenaMap<util::StringView, GlobalTypeId> builtinNameMappings_;
-    ExtensionAccessorMap extensionGetterMaps_;
-    ExtensionAccessorMap extensionSetterMaps_;
 };
 }  // namespace ark::es2panda::checker
 

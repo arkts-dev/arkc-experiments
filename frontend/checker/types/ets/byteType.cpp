@@ -15,47 +15,10 @@
 
 #include "byteType.h"
 
-#include "checker/checker.h"
-#include "checker/ets/conversion.h"
-#include "checker/types/ets/objectType.h"
-
 namespace ark::es2panda::checker {
 bool ByteType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsByteType();
-}
-
-void ByteType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source) {}
-
-bool ByteType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
-{
-    if (relation->InAssignmentContext()) {
-        relation->GetChecker()->CheckUnboxedTypeWidenable(relation, target, this);
-        if (!relation->IsTrue()) {
-            return false;
-        }
-    }
-
-    if (target->IsObjectType()) {
-        relation->GetChecker()->CheckBoxedSourceTypeAssignable(relation, this, target);
-    }
-
-    return relation->IsTrue();
-}
-
-void ByteType::Cast(TypeRelation *const relation, Type *const target)
-{
-    if (target->HasTypeFlag(TypeFlag::BYTE)) {
-        conversion::Identity(relation, this, target);
-        return;
-    }
-
-    if (target->HasTypeFlag(TypeFlag::OBJECT) && target->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_BYTE)) {
-        conversion::Boxing(relation, this);
-        return;
-    }
-
-    conversion::Forbidden(relation);
 }
 
 Type *ByteType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

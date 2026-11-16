@@ -20,16 +20,9 @@
 namespace ark::es2panda::checker {
 class AnyType final : public Type {
 public:
-    AnyType() : Type(TypeFlag::ANY) {}
+    AnyType(const GlobalTypeContext &types) : Type(types, TypeFlag::ANY) {}
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Compare(TypeRelation *relation, Type *other) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;

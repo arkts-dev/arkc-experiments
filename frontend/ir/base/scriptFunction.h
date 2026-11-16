@@ -81,14 +81,6 @@ public:
 
     [[nodiscard]] const ArenaVector<ir::Expression *> &Params();
 
-    const ArenaVector<ReturnStatement *> &ReturnStatements() const
-    {
-        return AsMutable<ScriptFunction>()->returnStatements_;
-    }
-
-    [[nodiscard]] const ArenaVector<ReturnStatement *> &ReturnStatements();
-    [[nodiscard]] ArenaVector<ReturnStatement *> &ReturnStatementsForUpdate();
-
     [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const noexcept
     {
         return AsMutable<ScriptFunction>()->irSignature_.TypeParams();
@@ -109,11 +101,6 @@ public:
     [[nodiscard]] AstNode *Body() noexcept
     {
         return AsMutable<ScriptFunction>()->body_;
-    }
-
-    void AddReturnStatement(ReturnStatement *returnStatement)
-    {
-        EmplaceReturnStatements(returnStatement);
     }
 
     void SetBody(AstNode *body);
@@ -396,9 +383,6 @@ public:
         wasChecked_ = wasChecked;
     }
 
-    void EmplaceReturnStatements(ReturnStatement *returnStatements);
-    void ClearReturnStatements();
-    void SetValueReturnStatements(ReturnStatement *returnStatements, size_t index);
 
     void EmplaceParams(Expression *params);
     void SetParams(ArenaVector<Expression *> &&paramsList);
@@ -416,7 +400,6 @@ private:
     ir::ScriptFunctionFlags funcFlags_;
     EPtr<checker::Signature> signature_ {};
     EPtr<checker::Type> preferredReturnType_ {};
-    ArenaVector<ReturnStatement *> returnStatements_;
     EPtr<ScriptFunction> asyncPairFunction_;
 
     bool wasChecked_ {false};

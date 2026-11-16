@@ -197,15 +197,6 @@ void DestroyPhaseList(std::vector<Phase *> &list)
     }
 }
 
-void PhaseManager::Reset()
-{
-    prev_ = {0, INVALID_PHASE_ID};
-    curr_ = {0, PARSER_PHASE_ID};
-    next_ = PARSER_PHASE_ID + 1;
-    ES2PANDA_ASSERT(next_ == 0);
-
-}
-
 bool Phase::Apply(public_lib::Context *ctx)
 {
     ctx_ = ctx;
@@ -213,7 +204,6 @@ bool Phase::Apply(public_lib::Context *ctx)
         return false;
     }
     Setup();
-    ctx_->phaseManager->SetCurrentPhaseId(id_);
 
 #ifndef NDEBUG
     if (!Precondition()) {
@@ -241,38 +231,15 @@ PhaseManager::~PhaseManager()
     DestroyPhaseList(phases_);
 }
 
-void PhaseManager::InitializePhases()
-{
-    phases_ = GetPhaseList();
-
-    int id = 0;
-    for (auto phase : phases_) {
-        // js side UI plugin needs an extra phaseID, which is different from c++ side plugin phase
-        if (phase->Name() == std::string(g_pluginsAfterParse)) {
-            jsPluginAfterParse_ = id++;
-        }
-        if (phase->Name() == std::string(g_pluginsAfterBind)) {
-            jsPluginAfterBind_ = id++;
-        }
-        if (phase->Name() == std::string(g_pluginsAfterCheck)) {
-            jsPluginAfterCheck_ = id++;
-        }
-        if (phase->Name() == std::string(g_pluginsAfterLowering)) {
-            jsPluginAfterLower_ = id++;
-        }
-        phase->id_ = id++;
-    }
-}
+PhaseManager::PhaseManager(public_lib::Context *context) : context_(context), phases_(GetPhaseList()) {}
 
 std::vector<Phase *> PhaseManager::AllPhases()
 {
-    ES2PANDA_ASSERT(IsInitialized());
     return phases_;
 }
 
 std::vector<Phase *> PhaseManager::RebindPhases()
 {
-    ES2PANDA_ASSERT(IsInitialized());
     return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME});
 }
 
@@ -291,18 +258,7 @@ std::vector<Phase *> PhaseManager::GetSubPhases(const std::vector<std::string_vi
 
 std::vector<Phase *> PhaseManager::RecheckPhases()
 {
-    ES2PANDA_ASSERT(IsInitialized());
     return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, "CapturedVariables", CheckerPhase::NAME});
-}
-
-int32_t PhaseManager::GetCurrentMajor() const
-{
-    return curr_.major;
-}
-
-int32_t PhaseManager::GetCurrentMinor() const
-{
-    return curr_.minor;
 }
 
 }  // namespace ark::es2panda::compiler

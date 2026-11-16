@@ -16,16 +16,19 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_EXTENSION_FUNC_HELPER_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_EXTENSION_FUNC_HELPER_TYPE_H
 
-#include "checker/types/type.h"
+#include "checker/types/ets/functionType.h"
 
 namespace ark::es2panda::checker {
 class ExtensionFuncHelperType final : public Type {
 public:
-    ExtensionFuncHelperType(FunctionType *classMethodType, FunctionType *extensionFunctionType)
-        : Type(TypeFlag::EXTENSION_FUNC_HELPER),
+    ExtensionFuncHelperType(const GlobalTypeContext &types, FunctionType *classMethodType,
+                            FunctionType *extensionFunctionType)
+        : Type(types, TypeFlag::EXTENSION_FUNC_HELPER),
           classMethodType_(classMethodType),
           extensionFunctionType_(extensionFunctionType)
     {
+        CheckDomain(classMethodType);
+        CheckDomain(extensionFunctionType);
     }
 
     FunctionType *ClassMethodType()
@@ -39,7 +42,6 @@ public:
     }
 
     void ToString(std::stringstream &ss, bool precise) const override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
 
 private:
     FunctionType *classMethodType_ {};

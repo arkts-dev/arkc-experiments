@@ -23,20 +23,7 @@ namespace ark::es2panda::checker {
 
 class TypeError final : public Type {
 public:
-    explicit TypeError() : Type(TypeFlag::TYPE_ERROR) {}
-
-    bool AssignmentSource(TypeRelation *relation, [[maybe_unused]] Type *target) override
-    {
-        // Don't spread the error
-        relation->Result(RelationResult::TRUE);
-        return true;
-    }
-
-    void AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source) override
-    {
-        // Don't spread the error
-        relation->Result(RelationResult::TRUE);
-    }
+    explicit TypeError(const GlobalTypeContext &types) : Type(types, TypeFlag::TYPE_ERROR) {}
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
     {

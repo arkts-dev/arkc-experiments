@@ -17,6 +17,8 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/functionExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/astNode.h"
@@ -277,153 +279,22 @@ varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinde
     return scope;
 }
 
-static std::vector<parser::Program *> CollectDirectExtSources(public_lib::Context *ctx, parser::Program *prog)
-{
-    const auto &fileDeps = ctx->parser->GetImportPathManager()->GetFileDependencies();
-    auto prgPath = ArenaString {prog->AbsoluteName().Utf8()};
-    if (fileDeps.find(prgPath) == fileDeps.end()) {
-        return {};
-    }
-
-    std::map<std::string_view, parser::Program *> path2prog;
-    path2prog.emplace(prog->AbsoluteName().Utf8(), prog);
-    ctx->parserProgram->GetExternalDecls()->Visit(
-        [&path2prog](auto *prg) { path2prog.emplace(prg->AbsoluteName().Utf8(), prg); });
-
-    std::vector<parser::Program *> res;
-    const auto &directDepsSet = fileDeps.at(prgPath);
-    res.reserve(directDepsSet.size());
-
-    for (const auto &extSrcPath : directDepsSet) {
-        if (path2prog.find(extSrcPath) == path2prog.end()) {
-            continue;
-        }
-        res.emplace_back(path2prog.at(extSrcPath));
-    }
-
-    return res;
-}
-
-class RecheckGraph final {
-public:
-    class Node final {
-    public:
-        explicit Node(parser::Program *prog) : prog_(prog) {}
-
-        std::set<Node *> &ImportedNodes()
-        {
-            return importedNodes_;
-        }
-        std::set<Node *> &NodesImportedBy()
-        {
-            return nodesImportedBy_;
-        }
-        parser::Program *Prog() const
-        {
-            return prog_;
-        }
-
-    private:
-        std::set<Node *> importedNodes_;
-        std::set<Node *> nodesImportedBy_;
-        parser::Program *prog_;
-    };
-
-    std::map<parser::Program *, Node> &Programs()
-    {
-        return programs_;
-    }
-    std::set<Node *> &FoundModifiedProgs()
-    {
-        return foundModifiedProgs_;
-    }
-
-private:
-    std::map<parser::Program *, Node> programs_ {};
-    std::set<Node *> foundModifiedProgs_ {};
-};
-
-static RecheckGraph::Node *RecheckGraphCreatorHelper(public_lib::Context *ctx, parser::Program *program,
-                                                     RecheckGraph *graph);
-
-static void RecheckDependencies(public_lib::Context *ctx, parser::Program *prg, RecheckGraph *graph)
-{
-    auto *node = &graph->Programs().at(prg);
-
-    auto recheckImpl = [&ctx, &node, &graph](auto *prog) {
-        RecheckGraph::Node *importedNode = nullptr;
-        importedNode = RecheckGraphCreatorHelper(ctx, prog, graph);
-        node->ImportedNodes().emplace(importedNode);
-        importedNode->NodesImportedBy().emplace(node);
-    };
-
-    std::vector<parser::Program *> directExtSources;
-    if (prg->Is<util::ModuleKind::SIMULT_MAIN>()) {
-        // In simultaneous build mode all programs to be built are added as direct external sources to the synthetic
-        // main module. And there is no info aboud that in importPathManager::fileDependencies since those programs are
-        // not explicitly imported from the main module
-        directExtSources.reserve(prg->GetExternalDecls()->Direct().size());
-        for (auto &[_, directExtSrc] : prg->GetExternalDecls()->Direct()) {
-            directExtSources.emplace_back(directExtSrc);
-        }
-    } else {
-        directExtSources = CollectDirectExtSources(ctx, prg);
-    }
-
-    for (auto directExtPrg : directExtSources) {
-        recheckImpl(directExtPrg);
-    }
-}
-
-static RecheckGraph::Node *RecheckGraphCreatorHelper(public_lib::Context *ctx, parser::Program *program,
-                                                     RecheckGraph *graph)
-{
-    if (graph->Programs().find(program) != graph->Programs().end()) {
-        return &graph->Programs().at(program);
-    }
-    graph->Programs().emplace(program, RecheckGraph::Node(program));
-    RecheckDependencies(ctx, program, graph);
-
-    auto *node = &graph->Programs().at(program);
-    if (program->IsProgramModified()) {
-        graph->FoundModifiedProgs().emplace(node);
-    }
-    return node;
-}
-
-static void MarkModifiedRecursively(RecheckGraph::Node *node)
-{
-    if (node->Prog()->IsProgramModified()) {
-        return;
-    }
-    node->Prog()->SetProgramModified(true);
-    for (auto importedBy : node->NodesImportedBy()) {
-        MarkModifiedRecursively(importedBy);
-    }
-}
-
 // If any of package fractions is modified, whole package modified
 static void ExtendModifiedFlagOnPackagePrograms(parser::Program *globalProg)
 {
-    std::unordered_set<parser::ProgramAdapter<util::ModuleKind::PACKAGE> *> modifiedPackagePrograms {};
-
-    for (auto *packageProg : globalProg->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
-        if (packageProg->GetUnmergedPackagePrograms().empty()) {
+    for (auto *package : globalProg->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
+        const auto &fractions = package->GetUnmergedPackagePrograms();
+        if (fractions.empty()) {
             continue;
         }
-        packageProg->SetProgramModified(false);
-        for (auto fraction : packageProg->GetUnmergedPackagePrograms()) {
-            if (fraction->IsProgramModified()) {
-                modifiedPackagePrograms.insert(packageProg);
-                break;
+        bool modified = std::any_of(fractions.begin(), fractions.end(), [](auto *fraction) {
+            return fraction->IsProgramModified();
+        });
+        package->SetProgramModified(modified);
+        if (modified) {
+            for (auto *fraction : fractions) {
+                fraction->SetProgramModified(true);
             }
-        }
-    }
-
-    for (auto *packageProg : modifiedPackagePrograms) {
-        packageProg->SetProgramModified(true);
-        for (auto fraction : packageProg->GetUnmergedPackagePrograms()) {
-            fraction->SetProgramModified(true);
         }
     }
 }
@@ -434,66 +305,82 @@ static bool ExtendModifiedFlagOnDependentPrograms(public_lib::Context *ctx, pars
 
     ExtendModifiedFlagOnPackagePrograms(globalProg);
 
-    RecheckGraph graph;
-    RecheckGraphCreatorHelper(ctx, program, &graph);
-
-    for (auto node : graph.FoundModifiedProgs()) {
-        if (node->Prog()->IsProgramModified()) {
-            node->Prog()->SetProgramModified(false);
-            MarkModifiedRecursively(node);
+    std::map<std::string_view, parser::Program *> programsByPath;
+    programsByPath.emplace(program->AbsoluteName().Utf8(), program);
+    globalProg->GetExternalDecls()->Visit([&programsByPath](auto *dependency) {
+        programsByPath.emplace(dependency->AbsoluteName().Utf8(), dependency);
+    });
+    const auto &fileDependencies = ctx->parser->GetImportPathManager()->GetFileDependencies();
+    std::map<parser::Program *, std::vector<parser::Program *>> importers;
+    std::vector<parser::Program *> pending {program};
+    std::vector<parser::Program *> modified;
+    std::set<parser::Program *> visited;
+    while (!pending.empty()) {
+        auto *current = pending.back();
+        pending.pop_back();
+        if (!visited.insert(current).second) {
+            continue;
         }
+        if (current->IsProgramModified()) {
+            modified.push_back(current);
+        }
+        auto addDependency = [&](parser::Program *dependency) {
+            importers[dependency].push_back(current);
+            pending.push_back(dependency);
+        };
+        if (current->Is<util::ModuleKind::SIMULT_MAIN>()) {
+            for (auto &[_, dependency] : current->GetExternalDecls()->Direct()) {
+                addDependency(dependency);
+            }
+        } else if (auto dependencies = fileDependencies.find(ArenaString {current->AbsoluteName().Utf8()});
+                   dependencies != fileDependencies.end()) {
+            for (const auto &path : dependencies->second) {
+                if (auto found = programsByPath.find(path); found != programsByPath.end()) {
+                    addDependency(found->second);
+                }
+            }
+        }
+    }
+
+    visited.clear();
+    while (!modified.empty()) {
+        auto *current = modified.back();
+        modified.pop_back();
+        if (!visited.insert(current).second) {
+            continue;
+        }
+        current->SetProgramModified(true);
+        const auto &dependents = importers[current];
+        modified.insert(modified.end(), dependents.begin(), dependents.end());
     }
 
     return program->IsProgramModified();
 }
 
 template <typename CB>
-static void IterateExternalProgramsForBinderAndCheckerPushing(parser::Program *program, const CB &cb)
+static void VisitExternalPrograms(parser::Program *program, const CB &cb)
 {
     program->GetExternalDecls()->Visit(cb);
-    // push binders to package-top-programs since in the call above only package fractions were iterated:
+    // Visit package roots as well as the fractions visited above.
     for (auto *packageProg : program->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
         cb(packageProg);
     }
 }
 
-static void RestoreGlobalTypesHolder(checker::Checker *newChecker, parser::Program *program)
+static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Program *program,
+                                        varbinder::Binder *oldBinder)
 {
-    checker::GlobalTypesHolder *globalTypesHolder = nullptr;
-    program->GetExternalDecls()->Visit([&globalTypesHolder](auto *extProg) {
-        if ((globalTypesHolder == nullptr) && (!extProg->IsProgramModified() || extProg->IsASTLowered())) {
-            globalTypesHolder = extProg->Checker()->GetGlobalTypesHolder();
+    auto *binder = ctx->Allocator()->New<varbinder::Binder>(ctx);
+    binder->SetProgram(program);
+    program->SetBinder(binder);
+    oldBinder->CopyTo(binder);
+    VisitExternalPrograms(program, [binder](parser::Program *dependency) {
+        if (!dependency->IsASTLowered() && dependency->IsProgramModified()) {
+            ClearHelper(dependency);
+            dependency->SetBinder(binder);
         }
     });
-    if (globalTypesHolder != nullptr) {
-        newChecker->SetGlobalTypesHolder(globalTypesHolder);
-    }
-}
-
-using SavedVarbindersAndCheckers = std::map<parser::Program *, std::pair<varbinder::Binder *, checker::Checker *>>;
-static varbinder::Binder *SetupNewVarBinderHierarchy(public_lib::Context *ctx, parser::Program *program,
-                                                     SavedVarbindersAndCheckers varbindersCheckers,
-                                                     varbinder::Binder *varBinder)
-{
-    auto newVarbinder = new varbinder::Binder(ctx);
-    newVarbinder->SetProgram(program);
-    program->PushVarBinder(newVarbinder);
-    varBinder->CopyTo(newVarbinder);
-
-    auto visitor = [newVarbinder, &varbindersCheckers](parser::Program *prog) {
-        if (!prog->IsASTLowered() && prog->IsProgramModified()) {
-            ClearHelper(prog);
-            prog->PushVarBinder(newVarbinder);
-            return;
-        }
-        prog->PushVarBinder(varbindersCheckers.at(prog).first);
-        if (prog->Is<util::ModuleKind::PACKAGE>()) {
-            return;
-        }
-        prog->PushChecker(varbindersCheckers.at(prog).second);
-    };
-    IterateExternalProgramsForBinderAndCheckerPushing(program, visitor);
-    return newVarbinder;
+    return binder;
 }
 
 static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBinder, parser::Program *program)
@@ -503,30 +390,24 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
         return true;
     }
 
-    auto newChecker = ctx->CreateChecker();
-
-    RestoreGlobalTypesHolder(newChecker, program);
+    auto *checker = ctx->GetChecker();
 
     std::set<varbinder::Binder *> savedVarBinders {};
-    SavedVarbindersAndCheckers varbindersCheckers {};
-    IterateExternalProgramsForBinderAndCheckerPushing(
-        program, [&savedVarBinders, &varbindersCheckers](parser::Program *prog) {
+    VisitExternalPrograms(
+        program, [&savedVarBinders](parser::Program *prog) {
             if (!prog->IsASTLowered() && prog->IsProgramModified()) {
                 return;
             }
             savedVarBinders.insert(prog->Binder());
-            varbindersCheckers[prog].first = prog->Binder();
-            varbindersCheckers[prog].second = prog->Is<util::ModuleKind::PACKAGE>() ? nullptr : prog->Checker();
         });
 
-    phaseManager->SetCurrentPhaseId(0);
 
-    auto newVarbinder = SetupNewVarBinderHierarchy(ctx, program, varbindersCheckers, varBinder);
+    auto newVarbinder = RebindPrograms(ctx, program, varBinder);
 
     ClearHelper(program);
 
-    newChecker->Initialize(newVarbinder);
-    ctx->PushChecker(newChecker);
+    checker->ResetForRecheck();
+    checker->Initialize(newVarbinder);
 
     for (auto *savedVarBinder : savedVarBinders) {
         for (auto func : savedVarBinder->FunctionScopes()) {
@@ -542,13 +423,8 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
             return false;
         }
     }
-    phaseManager->SetCurrentPhaseIdToAfterCheck();
-    IterateExternalProgramsForBinderAndCheckerPushing(program, [newVarbinder, newChecker](parser::Program *prog) {
-        prog->PushVarBinder(newVarbinder);
-        if (prog->Is<util::ModuleKind::PACKAGE>()) {
-            return;
-        }
-        prog->PushChecker(newChecker);
+    VisitExternalPrograms(program, [newVarbinder](parser::Program *prog) {
+        prog->SetBinder(newVarbinder);
     });
     return true;
 }
@@ -625,6 +501,24 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
     auto idVar = node->Variable();
     if (idVar == nullptr) {
         return nullptr;
+    }
+    auto const *callee = static_cast<ir::AstNode const *>(node);
+    auto const *parent = callee->Parent();
+    while (parent != nullptr && parent->IsMemberExpression() &&
+           parent->AsMemberExpression()->Property() == callee) {
+        callee = parent;
+        parent = callee->Parent();
+    }
+    if (parent != nullptr && parent->IsCallExpression() && parent->AsCallExpression()->Callee() == callee &&
+        idVar->HasFlag(varbinder::VariableFlags::METHOD)) {
+        auto *signature = parent->AsCallExpression()->Signature();
+        if (signature != nullptr && signature->HasFunction() && signature->Function()->Id()->Name() == node->Name()) {
+            for (auto *decl = signature->Function()->Parent(); decl != nullptr; decl = decl->Parent()) {
+                if (decl->IsMethodDefinition()) {
+                    return decl;
+                }
+            }
+        }
     }
     auto decl = idVar->Declaration();
     if (decl == nullptr) {

@@ -23,11 +23,6 @@ namespace ark::es2panda::compiler {
 void CheckerPhase::Setup()
 {
     Context()->GetChecker()->Initialize(Context()->parserProgram->Binder());
-
-    // for ast-cache using
-    // NOTE(dkofanov): If present, the whole cache should be restored at once, at program-restoration. To be moved.
-
-    Context()->GetChecker()->ReputCheckerData();
 }
 
 static void MarkStatementsNoCleanup(parser::Program *program)

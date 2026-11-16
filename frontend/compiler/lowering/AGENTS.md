@@ -16,7 +16,7 @@ Use this file for work under `compiler/lowering/` together with the repository-l
 compiler/lowering/
 ├── phase.*, checkerPhase.*, plugin_phase.*   # Phase framework and plugins
 ├── resolveIdentifiers.*, scopesInit/        # Identifier resolution and scope initialization
-├── util.*, util-inl.h, phase_id.h          # Utilities and phase IDs
+├── util.*, util-inl.h                    # Lowering utilities
 └── ets/               # ETS-specific lowering
     ├── *Lowering.cpp/h    # Literals, lambda, enum, optional, rest/spread, boxing, etc.
     ├── *Phase.cpp/h      # Destructuring, decl gen, primitive conversion, etc.

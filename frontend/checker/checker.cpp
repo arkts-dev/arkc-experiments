@@ -19,7 +19,6 @@
 #include "checker.h"
 
 #include "public/public.h"
-#include "compiler/lowering/checkerPhase.h"
 #include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {
@@ -69,63 +68,6 @@ bool Checker::IsTypeIdenticalTo(Type *source, Type *target)
     return root_.relation_->IsIdenticalTo(source, target);
 }
 
-bool Checker::IsTypeIdenticalTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                                const util::DiagnosticMessageParams &diagParams, const lexer::SourcePosition &errPos)
-{
-    if (!IsTypeIdenticalTo(source, target)) {
-        root_.relation_->GetChecker()->LogError(diagKind, diagParams, errPos);
-        return false;
-    }
-
-    return true;
-}
-
-bool Checker::IsTypeIdenticalTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                                const lexer::SourcePosition &errPos)
-{
-    return IsTypeIdenticalTo(source, target, diagKind, {}, errPos);
-}
-
-bool Checker::IsTypeAssignableTo(Type *source, Type *target)
-{
-    return root_.relation_->IsAssignableTo(source, target);
-}
-
-bool Checker::IsTypeAssignableTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                                 const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos)
-{
-    if (!IsTypeAssignableTo(source, target)) {
-        root_.relation_->RaiseError(diagKind, list, errPos);
-    }
-
-    return true;
-}
-
-bool Checker::IsTypeComparableTo(Type *source, Type *target)
-{
-    return root_.relation_->IsComparableTo(source, target);
-}
-
-bool Checker::IsTypeComparableTo(Type *source, Type *target, const diagnostic::DiagnosticKind &diagKind,
-                                 const util::DiagnosticMessageParams &list, const lexer::SourcePosition &errPos)
-{
-    if (!IsTypeComparableTo(source, target)) {
-        root_.relation_->RaiseError(diagKind, list, errPos);
-    }
-
-    return true;
-}
-
-bool Checker::AreTypesComparable(Type *source, Type *target)
-{
-    return IsTypeComparableTo(source, target) || IsTypeComparableTo(target, source);
-}
-
-bool Checker::IsTypeEqualityComparableTo(Type *source, Type *target)
-{
-    return IsTypeComparableTo(source, target);
-}
-
 parser::Program *Checker::Program() const
 {
     return root_.program_;
@@ -139,30 +81,6 @@ void Checker::SetProgram(parser::Program *program)
 varbinder::Binder *Checker::Binder() const
 {
     return varbinder_;
-}
-
-Checker *Checker::ForTypeContext(GlobalTypeContext *types)
-{
-    if (&types_ == types) {
-        return this;
-    }
-    ES2PANDA_ASSERT(varbinder_ != nullptr && varbinder_->GetContext() != nullptr);
-    auto *origin = varbinder_->GetContext()->FindCheckerForTypes(types);
-    ES2PANDA_ASSERT(origin != nullptr);
-    return origin;
-}
-
-Checker *Checker::CurrentChecker()
-{
-    auto *compilation = varbinder_ != nullptr ? varbinder_->GetContext() : nullptr;
-    return compilation != nullptr ? compilation->GetChecker() : this;
-}
-
-bool Checker::IsCheckingPhase() const
-{
-    auto *phaseManager = varbinder_->GetContext()->phaseManager;
-    ES2PANDA_ASSERT(phaseManager != nullptr && phaseManager->IsInitialized());
-    return phaseManager->CurrentPhase()->Name() == compiler::CheckerPhase::NAME;
 }
 
 bool Checker::IsAnyError()
@@ -289,17 +207,20 @@ SignatureCollectContext::~SignatureCollectContext()
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-void Checker::CleanUp()
+void Checker::ResetForRecheck()
 {
-    if (!root_.program_->IsASTLowered()) {
-        types_.ResetGlobalTypes();
-    }
+    ES2PANDA_ASSERT(root_.constraintCheckScopesCount_ == 0);
     root_.ResetExecution(this, allocator_);
     types_.ClearArrayInterning();
-    Queries().globalArraySignatures_.clear();
-    Queries().unionAssemblerTypes_.clear();
+    stringLiteralTypes_.clear();
+    // Backend registrations still describe unchanged lowered declarations.
+    // Semantic answers are recomputed against the edited bindings.
+    Queries().objectInstantiationMap_.clear();
+    Queries().tupleInstantiationCacheMap_.clear();
+    Queries().unionInstantiationCacheMap_.clear();
+    Queries().invokeToArrowSignatures_.clear();
+    Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
-    Queries().functionalInterfaceCache_.clear();
     Queries().constantBuiltinTypesCache_.clear();
     Queries().apparentTypes_.clear();
 }

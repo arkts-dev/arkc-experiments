@@ -16,14 +16,18 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_READONLY_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_READONLY_TYPE_H
 
-#include "checker/types/type.h"
+#include "checker/types/ets/typeParameter.h"
 
 namespace ark::es2panda::checker {
 
 // The type of Readonly<T>(the type of T is TypeParameter) is ReadonlyType
 class ReadonlyType final : public Type {
 public:
-    explicit ReadonlyType(TypeParameter *tparam) : Type(TypeFlag::READONLY_TYPE), tparam_(tparam) {}
+    explicit ReadonlyType(const GlobalTypeContext &types, TypeParameter *tparam)
+        : Type(types, TypeFlag::READONLY_TYPE), tparam_(tparam)
+    {
+        CheckDomain(tparam);
+    }
 
     TypeParameter *GetUnderlying() const
     {
@@ -31,14 +35,7 @@ public:
     }
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
 
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;

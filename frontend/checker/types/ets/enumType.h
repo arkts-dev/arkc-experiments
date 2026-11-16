@@ -89,14 +89,14 @@ public:
 
     Type *Underlying() const;
 
+
 protected:
-    static void SetGenerateValueOfFlag(TypeRelation *relation);
 
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
-    explicit EnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                      ir::AstNode *declNode, GlobalTypeContext *types, ObjectFlags const flag)
-        : ObjectType(allocator, name, internalName, std::make_tuple(declNode, ObjectFlags::CLASS | flag, types)),
+    explicit EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags const flag)
+        : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag),
           memberNameToOrdinal_(allocator->Adapter())
     {
         InitElementsShortcuts(declNode->AsClassDefinition());
@@ -114,9 +114,9 @@ private:
 
 class NumericEnumType final : public EnumType {
 public:
-    explicit NumericEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                             ir::AstNode *declNode, GlobalTypeContext *types)
-        : EnumType(allocator, name, internalName, declNode, types, ObjectFlags::NUMERIC_ENUM_OBJECT)
+    explicit NumericEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                             util::StringView internalName, ir::AstNode *declNode)
+        : EnumType(types, allocator, name, internalName, declNode, ObjectFlags::NUMERIC_ENUM_OBJECT)
     {
         AddTypeFlag(checker::TypeFlag::NUMERIC_ENUM);
     }
@@ -127,10 +127,6 @@ public:
     NumericEnumType() = delete;
     ~NumericEnumType() override = default;
 
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
     [[nodiscard]] bool CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept override;
 
     [[nodiscard]] bool NonAnnotedHasDouble(Checker *checker) const;
@@ -138,9 +134,9 @@ public:
 
 class StringEnumType final : public EnumType {
 public:
-    explicit StringEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                            ir::AstNode *declNode, GlobalTypeContext *types)
-        : EnumType(allocator, name, internalName, declNode, types, ObjectFlags::STRING_ENUM_OBJECT)
+    explicit StringEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                            util::StringView internalName, ir::AstNode *declNode)
+        : EnumType(types, allocator, name, internalName, declNode, ObjectFlags::STRING_ENUM_OBJECT)
     {
         AddTypeFlag(checker::TypeFlag::STRING_ENUM);
     }
@@ -151,10 +147,6 @@ public:
     StringEnumType() = delete;
     ~StringEnumType() override = default;
 
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
     [[nodiscard]] bool CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept override;
 };
 

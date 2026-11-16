@@ -930,10 +930,18 @@ static void CheckDuplicationInOverloadDeclaration(Checker *const checker, ir::Ov
 
 static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDeclaration *const overloadDecl)
 {
-    Type *objectType = overloadDecl->Parent()->IsClassDefinition()
-                           ? checker->Analyzer().CheckNode(overloadDecl->Parent()->AsClassDefinition())
-                           : checker->Analyzer().CheckNode(overloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration());
-    ES2PANDA_ASSERT(objectType->IsObjectType());
+    Type *objectType;
+    if (overloadDecl->Parent()->IsClassDefinition()) {
+        auto *declaration = overloadDecl->Parent()->AsClassDefinition();
+        objectType = declaration->TsType() != nullptr ? declaration->TsType()
+                                                     : checker->BuildBasicClassProperties(declaration);
+    } else {
+        auto *declaration = overloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration();
+        objectType = checker->GetTypeOfVariable(declaration->Id()->Variable());
+    }
+    if (!objectType->IsObjectType()) {
+        return;
+    }
 
     if (!overloadDecl->IsClassMethodOverloadDeclaration() && !overloadDecl->IsFunctionOverloadDeclaration() &&
         !overloadDecl->IsInterfaceMethodOverloadDeclaration()) {
@@ -2012,7 +2020,6 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
         // NOTE(gogabr): `IsLegalBoxedPrimitiveConversion` does not work when these flags are not set;
         // Subject to further refactoring;
         SavedTypeRelationFlagsContext trCtx(checker->Relation(), TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
-        checker->Relation()->SetNode(ret->Argument());
 
         const auto argType = checker->Analyzer().CheckNode(ret->Argument());
         ES2PANDA_ASSERT(argType);
@@ -2169,9 +2176,11 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     if (isUnderInference || isReturnUndefined || isAsyncReturnNonPromise) {
         Type *computedRetType = DoReturnTypeInference(checker, expr->Function());
         sig->SetReturnType(computedRetType);
-        for (auto &returnStatement : expr->Function()->ReturnStatements()) {
-            ApplyReturnType(checker, returnStatement, computedRetType);
-        }
+        expr->Function()->Body()->IterateRecursively([&](ir::AstNode *child) {
+            if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == expr->Function()) {
+                ApplyReturnType(checker, child->AsReturnStatement(), computedRetType);
+            }
+        });
     }
 }
 
@@ -2817,8 +2826,6 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                                            const ir::MemberExpression *const memberExpr,
                                                            ObjectType *const target)
 {
-    checker->ObjectTypeDeclNode(checker, target);
-
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef);
     auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
@@ -3652,24 +3659,6 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
     }
 }
 
-// Restore CheckerContext of the owner class if we want to perform checking
-static checker::SavedCheckerContext ReconstructOwnerClassContext(Checker *checker, ObjectType *owner)
-{
-    if (owner == nullptr) {
-        return SavedCheckerContext(checker, CheckerStatus::NO_OPTS, nullptr);
-    }
-    ES2PANDA_ASSERT(!owner->HasObjectFlag(ObjectFlags::ENUM));
-    CheckerStatus const status =
-        (owner->HasObjectFlag(ObjectFlags::CLASS) ? CheckerStatus::IN_CLASS : CheckerStatus::IN_INTERFACE) |
-        (owner->HasObjectFlag(ObjectFlags::ABSTRACT) ? CheckerStatus::IN_ABSTRACT : CheckerStatus::NO_OPTS) |
-        (owner->HasObjectFlag(ObjectFlags::INNER) ? CheckerStatus::INNER_CLASS : CheckerStatus::NO_OPTS) |
-        (owner->GetDeclNode()->IsClassDefinition() && owner->GetDeclNode()->AsClassDefinition()->IsLocal()
-             ? CheckerStatus::IN_LOCAL_CLASS
-             : CheckerStatus::NO_OPTS);
-
-    return SavedCheckerContext(checker, status, owner);
-}
-
 static checker::Type *GetCallExpressionReturnType(Checker *checker, ir::CallExpression *expr, checker::Type *calleeType)
 {
     checker::Type *returnType = GetReturnType(checker, expr, calleeType);
@@ -3696,28 +3685,7 @@ static checker::Type *GetCallExpressionReturnType(Checker *checker, ir::CallExpr
         return checker->GlobalTypeError();
     }
 
-    auto owner = const_cast<ObjectType *>(util::Helpers::GetContainingObjectType(signature->Function()));
-    SavedCheckerContext savedCtx(ReconstructOwnerClassContext(checker, owner));
-
-    ir::AstNode *methodDef = signature->Function();
-    while (!methodDef->IsMethodDefinition()) {
-        methodDef = methodDef->Parent();
-        ES2PANDA_ASSERT(methodDef != nullptr);
-    }
-    ES2PANDA_ASSERT(methodDef->IsMethodDefinition());
-    checker->Analyzer().CheckNode(methodDef);
-
-    if (!signature->Function()->HasBody()) {
-        return signature->ReturnType();
-    }
-
-    if (signature->Function()->IsExternal()) {
-        checker->Binder()->ResolveReferencesForScopeWithContext(signature->Function()->Body(),
-                                                                signature->Function()->Scope());
-    }
-
-    checker::ScopeContext scopeCtx(checker, signature->Function()->Body()->Scope());
-    checker->CollectReturnStatements(signature->Function());
+    checker::ResolveInferredReturnType(checker, signature);
 
     auto *const baseSig = signature->Function() != nullptr ? signature->Function()->Signature() : nullptr;
     if (baseSig == nullptr || signature == baseSig) {
@@ -4064,6 +4032,10 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
         return checker->GlobalTypeError();
     }
 
+    checker::ResolveInferredReturnType(checker, signatures[0]);
+    if (signatures[0]->ReturnType()->IsTypeError()) {
+        return checker->GlobalTypeError();
+    }
     auto *otherFuncType = checker::MethodToArrow(checker, functionType);
     return otherFuncType == nullptr ? checker->GlobalTypeError() : otherFuncType;
 }
@@ -4711,7 +4683,6 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     }
 
     if (baseType->IsObjectType()) {
-        checker->ObjectTypeDeclNode(checker, baseType->AsObjectType());
         auto *memberType = ResolveMemberType(checker, expr, baseType->AsObjectType(), expr->uncheckedType_);
         if (!checker->CheckSuperMemberBeforeCtorCall(expr)) {
             return checker->InvalidateType(expr);
@@ -4732,7 +4703,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
 
 checker::Type *NodeChecker::Check(ir::OpaqueTypeNode *expr)
 {
-    return expr->TsType();
+    return TypeResolver(GetChecker()).Resolve(expr);
 }
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::BrokenTypeNode *expr)
@@ -5909,10 +5880,6 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
         ApplyReturnType(checker, st, functionRetType);
     }
 
-    if (containingFunc->ReturnTypeAnnotation() == nullptr) {
-        containingFunc->AddReturnStatement(st);
-    }
-
     return ReturnTypeForStatement(st);
 }
 
@@ -6326,7 +6293,7 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
     if (ctx.IsCastable() && !ctx.TrivialCast() && targetType->IsObjectType() &&
         targetType->AsObjectType()->IsGeneric() && !castExpr->IsArrayExpression() &&
         !castExpr->IsObjectExpression() && !compiler::IsSyntheticIdentifier(castExpr) &&
-        checker->IsCheckingPhase() &&
+        checker->IsCheckingSource() &&
         std::any_of(targetType->AsObjectType()->TypeArguments().begin(),
                     targetType->AsObjectType()->TypeArguments().end(),
                     [](Type *item) { return !item->IsTypeParameter() && !item->IsWildcardType(); })) {

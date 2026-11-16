@@ -104,7 +104,6 @@
   "ETSNumericEnumType": "NumericEnumType",
   "ETSObjectFlags": "ObjectFlags",
   "ETSObjectType": "ObjectType",
-  "ETSObjectTypeDeclNode": "ObjectTypeDeclNode",
   "ETSPackageDeclaration": "PackageDeclaration",
   "ETSParameterExpression": "ParameterExpression",
   "ETSPrimitiveType": "PrimitiveType",

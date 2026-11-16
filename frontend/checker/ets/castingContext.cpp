@@ -19,29 +19,48 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
+static void ReportInvalidCast(TypeRelation *relation, const diagnostic::DiagnosticKind &kind,
+                              const util::DiagnosticMessageParams &params,
+                              const CastingContext::ConstructorData &data)
+{
+    auto *source = data.source;
+    auto *target = data.target;
+    if ((source->IsStringEnumType() && target->IsStringType()) ||
+        (source->IsNumericEnumType() && (target->HasTypeFlag(TypeFlag::NUMERIC) || target->IsBuiltinNumeric()))) {
+        relation->RaiseError(diagnostic::ENUM_CONVERSION_ERROR_TO, {source, target, target}, data.pos);
+    } else if ((target->IsStringEnumType() && source->IsStringType()) ||
+               (target->IsNumericEnumType() && (source->IsIntType() || source->IsBuiltinNumeric()))) {
+        relation->RaiseError(diagnostic::ENUM_CONVERSION_ERROR_FROM, {source, target}, data.pos);
+    } else {
+        relation->RaiseError(kind, params, data.pos);
+    }
+}
+
 CastingContext::CastingContext(TypeRelation *relation, const diagnostic::DiagnosticKind &diagKind,
                                const util::DiagnosticMessageParams &list, ConstructorData &&data)
 {
     TypeRelationContext const context(
-        relation, data.node, relation->GetTypeRelationFlags() | TypeRelationFlag::CASTING_CONTEXT |
-                                 TypeRelationFlag::IN_CASTING_CONTEXT | data.extraFlags);
+        relation, data.node, relation->GetTypeRelationFlags() | TypeRelationFlag::IN_CASTING_CONTEXT | data.extraFlags);
 
-    relation->Result(false);
-    if (!relation->IsSupertypeOf(data.target, data.source)) {
-        if (!relation->IsCastableTo(data.source, data.target)) {
-            relation->RaiseError(diagKind, list, data.pos);
+    castable_ = relation->IsSupertypeOf(data.target, data.source);
+    if (!castable_) {
+        auto result = relation->CheckCast(data.source, data.target, true);
+        castable_ = TypeRelation::CastAccepted(result);
+        uncheckedCast_ = result != TypeRelation::CastResult::CHECKED;
+        if (result == TypeRelation::CastResult::AMBIGUOUS) {
+            relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, data.pos);
+        } else if (!castable_) {
+            ReportInvalidCast(relation, diagKind, list, data);
         }
     } else {
         trivialCast_ = true;
         if (!data.node->IsArrayExpression() && !data.node->IsObjectExpression() && !data.node->IsLiteral() &&
-            relation->GetChecker()->IsCheckingPhase() &&
+            relation->GetChecker()->IsCheckingSource() &&
             !compiler::IsSyntheticIdentifier(data.node)) {
             relation->RaiseError(diagnostic::TRIVIAL_CAST, {}, data.pos);
         }
     }
 
-    castable_ = relation->IsTrue();
-    uncheckedCast_ = relation->UncheckedCast();
 }
 
 bool CastingContext::UncheckedCast() const noexcept

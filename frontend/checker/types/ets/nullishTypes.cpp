@@ -14,42 +14,13 @@
  */
 
 #include "nullishTypes.h"
-#include "typeParameter.h"
-#include "ir/expressions/identifier.h"
-#include "ir/ts/tsTypeParameter.h"
-#include "checker/checker.h"
-#include "checker/ets/conversion.h"
+#include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
 
 bool NullType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsNullType();
-}
-
-void NullType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    relation->Result(Identical(relation, source));
-}
-
-bool NullType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    return relation->IsSupertypeOf(target, this);
-}
-
-void NullType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void NullType::Cast(TypeRelation *relation, Type *target)
-{
-    relation->Result(Identical(relation, target));
-}
-
-void NullType::CastTarget(TypeRelation *relation, Type *source)
-{
-    relation->IsSupertypeOf(source, this);
 }
 
 void NullType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -70,37 +41,12 @@ void NullType::ToDebugInfoType(std::stringstream &ss) const
 Type *NullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<NullType>();
+    return allocator->New<NullType>(Domain());
 }
 
 bool UndefinedType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
 {
     return other->IsUndefinedType() || other->IsVoidType();
-}
-
-void UndefinedType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    relation->Result(Identical(relation, source));
-}
-
-bool UndefinedType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    return relation->IsSupertypeOf(target, this);
-}
-
-void UndefinedType::Compare([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other)
-{
-    ES2PANDA_UNREACHABLE();
-}
-
-void UndefinedType::Cast(TypeRelation *relation, Type *target)
-{
-    relation->Result(Identical(relation, target));
-}
-
-void UndefinedType::CastTarget(TypeRelation *relation, Type *source)
-{
-    relation->IsSupertypeOf(source, this);
 }
 
 void UndefinedType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -121,7 +67,7 @@ void UndefinedType::ToDebugInfoType(std::stringstream &ss) const
 Type *UndefinedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<UndefinedType>();
+    return allocator->New<UndefinedType>(Domain());
 }
 
 }  // namespace ark::es2panda::checker

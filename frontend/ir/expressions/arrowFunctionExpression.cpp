@@ -133,7 +133,6 @@ void ArrowFunctionExpression::CleanCheckInformation()
     }
 
     lambda->SetSignature(nullptr);
-    lambda->ClearReturnStatements();
     if (!lambda->HasBody()) {
         return;
     }

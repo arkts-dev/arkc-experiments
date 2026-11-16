@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_WILDCARD_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_WILDCARD_TYPE_H
 
-#include "checker/types/type.h"
+#include "checker/types/ets/typeParameter.h"
 
 namespace ark::es2panda::checker {
 
@@ -28,7 +28,11 @@ public:
     NO_COPY_SEMANTIC(WildcardType);
     NO_MOVE_SEMANTIC(WildcardType);
 
-    explicit WildcardType(TypeParameter *tparam) : Type(TypeFlag::WILDCARD), tparam_(tparam) {}
+    explicit WildcardType(const GlobalTypeContext &types, TypeParameter *tparam)
+        : Type(types, TypeFlag::WILDCARD), tparam_(tparam)
+    {
+        CheckDomain(tparam);
+    }
 
     TypeParameter *GetUnderlying() const
     {
@@ -37,10 +41,7 @@ public:
 
     void ToString(std::stringstream &ss, bool precise) const override;
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-    void Cast(TypeRelation *relation, Type *target) override;
 
     void ToAssemblerType(std::stringstream &ss) const override
     {

@@ -23,14 +23,9 @@ namespace ark::es2panda::checker {
 
 class NullType final : public Type {
 public:
-    NullType() : Type(TypeFlag::NULL_TYPE) {}
+    NullType(const GlobalTypeContext &types) : Type(types, TypeFlag::NULL_TYPE) {}
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Compare(TypeRelation *relation, Type *other) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
 
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
@@ -41,14 +36,9 @@ public:
 
 class UndefinedType final : public Type {
 public:
-    UndefinedType() : Type(TypeFlag::UNDEFINED) {}
+    UndefinedType(const GlobalTypeContext &types) : Type(types, TypeFlag::UNDEFINED) {}
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Compare(TypeRelation *relation, Type *other) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
 
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;

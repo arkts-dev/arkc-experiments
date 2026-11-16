@@ -22,13 +22,13 @@ namespace ark::es2panda::checker {
 class BooleanType final : public Type {
 public:
     using UType = bool;
-    BooleanType() : Type(TypeFlag::BOOLEAN) {}
-    explicit BooleanType(UType value) : Type(TypeFlag::BOOLEAN | TypeFlag::CONSTANT), value_(value) {}
+    BooleanType(const GlobalTypeContext &types) : Type(types, TypeFlag::BOOLEAN) {}
+    explicit BooleanType(const GlobalTypeContext &types, UType value)
+        : Type(types, TypeFlag::BOOLEAN | TypeFlag::CONSTANT), value_(value)
+    {
+    }
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     UType GetValue() const

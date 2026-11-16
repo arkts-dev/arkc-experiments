@@ -27,7 +27,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/statements/blockStatement.h"
 
-#include "compiler/lowering/phase.h"
+#include "util/options.h"
 
 #include "util/helpers.h"
 #include "util/importPathManager.h"
@@ -42,7 +42,7 @@ Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, 
       allocator_(allocator),
       sourceFile_(util::Path {allocator})
 {
-    PushVarBinder(varbinder);
+    SetBinder(varbinder);
 
     // NOTE(dkofanov): #32416 remove 'SourceFile' in favor of 'ImportInfo`.
     std::string_view textView {};
@@ -124,38 +124,22 @@ const lexer::LineIndex &Program::GetLineIndex() const
     return *lineIndex_;
 }
 
-void Program::PushVarBinder(varbinder::Binder *varbinder)
+void Program::SetBinder(varbinder::Binder *varbinder)
 {
-    varbinders_.insert_or_assign(compilation_->CurrentGeneration(), varbinder);
+    ES2PANDA_ASSERT(varbinder != nullptr);
+    binder_ = varbinder;
 }
 
 const varbinder::Binder *Program::Binder() const
 {
-    return varbinders_.at(compilation_->CurrentGeneration());
+    ES2PANDA_ASSERT(binder_ != nullptr);
+    return binder_;
 }
 
 varbinder::Binder *Program::Binder()
 {
-    return varbinders_.at(compilation_->CurrentGeneration());
-}
-
-checker::Checker *Program::Checker()
-{
-    return checkers_.at(compilation_->CurrentGeneration());
-}
-
-void Program::PushChecker(checker::Checker *checker)
-{
-    if (checkers_.size() > static_cast<size_t>(compilation_->CurrentGeneration())) {
-        checkers_.at(compilation_->CurrentGeneration()) = checker;
-        return;
-    }
-    checkers_.push_back(checker);
-}
-
-const checker::Checker *Program::Checker() const
-{
-    return checkers_.at(compilation_->CurrentGeneration());
+    ES2PANDA_ASSERT(binder_ != nullptr);
+    return binder_;
 }
 
 bool Program::IsBuiltSimultaneously() const

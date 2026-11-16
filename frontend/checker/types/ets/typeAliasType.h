@@ -25,8 +25,8 @@ class TypeAliasType final : public Type {
 public:
     using InstantiationMap = ArenaUnorderedMap<util::StringView, TypeAliasType *>;
 
-    explicit TypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
-                           bool isRecursive = false);
+    explicit TypeAliasType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                           const ir::AstNode *declNode, bool isRecursive = false);
 
     util::StringView TypeName()
     {
@@ -51,6 +51,7 @@ public:
 
     void SetTargetType(Type *targetType)
     {
+        CheckDomain(targetType);
         targetType_ = targetType;
     }
 
@@ -76,12 +77,6 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
-    void CastTarget(TypeRelation *relation, Type *source) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     uint32_t Rank() const override;
@@ -92,19 +87,21 @@ public:
     void Iterate(const TypeTraverser &func) const override;
 
 private:
-    TypeAliasType *GetInstantiatedType(util::StringView hash);
-    void EmplaceInstantiatedType(util::StringView hash, TypeAliasType *emplaceType);
-    bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
-                            const Substitution *const substitution);
-    Type *GetIdenticalTarget(TypeRelation *relation);
+    friend class TypeRelation;
     bool CanExpandRelation(TypeRelation *relation);
-
-    bool IsArgumentsIdentical(TypeRelation *relation, Type *other);
 
     TypeAliasType *GetBaseType()
     {
         return base_ == nullptr ? this : base_;
     }
+
+    TypeAliasType *GetInstantiatedType(util::StringView hash);
+    void EmplaceInstantiatedType(util::StringView hash, TypeAliasType *emplaceType);
+    bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
+                            const Substitution *const substitution);
+    Type *GetIdenticalTarget(TypeRelation *relation);
+
+    bool IsArgumentsIdentical(TypeRelation *relation, Type *other);
 
     util::StringView name_;
     const ir::AstNode *declNode_;

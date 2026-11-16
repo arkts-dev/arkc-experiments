@@ -15,11 +15,89 @@
 
 #include "checker/signatureRelations.h"
 #include "checker/checker.h"
+#include "checker/ets/typeRelationContext.h"
 #include "checker/types/signature.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
-// this function intentionally ignores relation->Result
+static Signature *EnhanceArrowSubstitution(TypeRelation *relation, Signature *super, Signature *sub)
+{
+    auto checker = relation->GetChecker();
+    auto substitution = Substitution {};
+
+    auto const enhance = [checker, sub, &substitution](Type *param, Type *arg) {
+        return checker->EnhanceSubstitutionForType(sub->GetSignatureInfo()->typeParams, param, arg, &substitution);
+    };
+    for (size_t ix = 0; ix < sub->ArgCount(); ix++) {
+        if (!enhance(sub->GetSignatureInfo()->params[ix]->TsType(), super->GetSignatureInfo()->params[ix]->TsType())) {
+            return nullptr;
+        }
+    }
+
+    if (!enhance(sub->ReturnType(), super->ReturnType())) {
+        return nullptr;
+    }
+
+    if (super->RestVar() != nullptr) {
+        if (!enhance(sub->RestVar()->TsType(), super->RestVar()->TsType())) {
+            return nullptr;
+        }
+    }
+
+    return sub->Substitute(relation, &substitution);
+}
+
+bool ArrowSignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Signature *sub)
+{
+    if (super->MinArgCount() < sub->MinArgCount()) {
+        return false;
+    }
+
+    if (super->ArgCount() < sub->ArgCount()) {
+        return false;
+    }
+
+    if ((sub->RestVar() != nullptr && super->RestVar() == nullptr)) {
+        return false;
+    }
+
+    if (!sub->GetSignatureInfo()->typeParams.empty()) {
+        sub = EnhanceArrowSubstitution(relation, super, sub);
+        if (sub == nullptr) {
+            return false;
+        }
+    }
+
+    for (size_t idx = 0; idx < sub->ArgCount(); idx++) {
+        if (!relation->IsSupertypeOf(sub->Params()[idx]->TsType(), super->Params()[idx]->TsType())) {
+            return false;
+        }
+    }
+
+    // Check additional parameters in super when sub has rest parameter
+    if (sub->RestVar() != nullptr && super->ArgCount() > sub->ArgCount()) {
+        ES2PANDA_ASSERT(super->RestVar() != nullptr);
+        auto *subRestType = sub->RestVar()->TsType();
+        // Get element type of sub's rest parameter
+        auto *checker = relation->GetChecker();
+        auto *subRestElementType =
+            !subRestType->IsTupleType() ? checker->GetElementTypeOfArray(subRestType) : checker->GlobalAnyType();
+        for (size_t idx = sub->ArgCount(); idx < super->ArgCount(); idx++) {
+            if (!relation->IsSupertypeOf(subRestElementType, super->Params()[idx]->TsType())) {
+                return false;
+            }
+        }
+    }
+    if (super->RestVar() != nullptr && sub->RestVar() != nullptr &&
+        !relation->IsSupertypeOf(sub->RestVar()->TsType(), super->RestVar()->TsType())) {
+        return false;
+    }
+    if (!relation->IsSupertypeOf(super->ReturnType(), sub->ReturnType())) {
+        return false;
+    }
+    return true;
+}
+
 static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIdentical, Signature const *super,
                                           Signature const *sub)
 {
@@ -60,7 +138,9 @@ static bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, S
 static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub)
 {
     auto *checker = relation->GetChecker();
-    SavedTypeRelationFlagsContext trCtx(relation, TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
+    // Signature coverage compares types; it must not convert the caller's expression.
+    TypeRelationContext context(relation, nullptr,
+                                relation->GetTypeRelationFlags() | TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
 
     auto const checkCompatibility = [relation](Type *subT, Type *superT) -> bool {
         if (subT->IsTypeError() || superT->IsTypeError()) {
@@ -160,39 +240,24 @@ bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> c
 
 bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target)
 {
-    if (source == target) {
-        return relation->Result(true);
-    }
-
-    relation->Result(false);
-    if (relation->Result(SignatureIsSubtypeOf(relation, target, source))) {
-        if (relation->Result(SignatureIsSubtypeOf(relation, source, target))) {
-            return relation->Result(true);
-        }
-    }
-    return relation->Result(false);
+    source->CheckDomain(relation->GetChecker()->Types());
+    target->CheckDomain(relation->GetChecker()->Types());
+    return source == target || (SignatureIsSubtypeOf(relation, target, source) &&
+                                SignatureIsSubtypeOf(relation, source, target));
 }
 
 bool SignatureIsSupertypeOf(TypeRelation *relation, Signature const *super, Signature const *sub)
 {
-    if (super == sub) {
-        return relation->Result(true);
-    }
-
-    relation->Result(false);
-    relation->Result(SignatureIsSubtypeOf(relation, sub, super));
-    return relation->IsTrue();
+    super->CheckDomain(relation->GetChecker()->Types());
+    sub->CheckDomain(relation->GetChecker()->Types());
+    return super == sub || SignatureIsSubtypeOf(relation, sub, super);
 }
 
 bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
 {
-    if (super == sub) {
-        return relation->Result(true);
-    }
-
-    relation->Result(false);
-    relation->Result(SignatureIsCovered(relation, sub, super));
-    return relation->IsTrue();
+    super->CheckDomain(relation->GetChecker()->Types());
+    sub->CheckDomain(relation->GetChecker()->Types());
+    return super == sub || SignatureIsCovered(relation, sub, super);
 }
 
 }  // namespace ark::es2panda::checker

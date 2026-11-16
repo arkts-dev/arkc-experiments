@@ -348,9 +348,9 @@ TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
 {
     InitializeChecker("array_element_truth.ets", "function main() {}");
     auto *checker = Checker();
-    auto *array = Allocator()->New<checker::ResizableArrayType>(
-        Allocator(), "", std::make_tuple(nullptr, checker::ObjectFlags::CLASS | checker::ObjectFlags::BUILTIN_ARRAY,
-                                        &checker->Types()));
+    auto *array = Allocator()->New<checker::ResizableArrayType>(Checker()->Types(), Allocator(), "", nullptr,
+                                                                checker::ObjectFlags::CLASS |
+                                                                    checker::ObjectFlags::BUILTIN_ARRAY);
     auto *firstElement = checker->GlobalIntBuiltinType();
     auto *secondElement = checker->GlobalDoubleBuiltinType();
     array->SetTypeArguments(ArenaVector<checker::Type *>({firstElement}, Allocator()->Adapter()));
@@ -389,19 +389,14 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     auto checkPair = [relation](checker::ArrayType *source, checker::ArrayType *target, bool expected) {
         EXPECT_EQ(relation->IsSupertypeOf(target, source), expected);
         EXPECT_EQ(relation->IsAssignableTo(source, target), expected);
-        relation->Result(false);
-        target->IsSupertypeOf(relation, source);
-        EXPECT_EQ(relation->IsTrue(), expected);
-        relation->Result(false);
-        target->AssignmentTarget(relation, source);
-        EXPECT_EQ(relation->IsTrue(), expected);
     };
 
     std::array<checker::ArrayType *, 6> fixed {};
     std::array<checker::ArrayType *, 6> value {};
     for (std::size_t i = 0; i < fixed.size(); ++i) {
-        fixed[i] = Allocator()->New<checker::ArrayType>(elements[i / 2U], false, elements[i / 2U]);
-        value[i] = Allocator()->New<checker::ArrayType>(elements[i / 2U], true, Checker()->MaybeUnboxType(elements[i / 2U]));
+        fixed[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], false, elements[i / 2U]);
+        value[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], true,
+                                                        Checker()->MaybeUnboxType(elements[i / 2U]));
         if (i % 2U != 0U) {
             fixed[i]->AddTypeFlag(checker::TypeFlag::READONLY);
             value[i]->AddTypeFlag(checker::TypeFlag::READONLY);
@@ -422,7 +417,7 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     EXPECT_TRUE(relation->IsSupertypeOf(fixed[3], fixed[0]));
     EXPECT_TRUE(relation->IsSupertypeOf(fixed[5], fixed[3]));
     EXPECT_TRUE(relation->IsSupertypeOf(fixed[5], fixed[0]));
-    auto *sameLeaf = Allocator()->New<checker::ArrayType>(elements[0], false, elements[0]);
+    auto *sameLeaf = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[0], false, elements[0]);
     EXPECT_TRUE(relation->IsIdenticalTo(fixed[0], sameLeaf));
     checkPair(sameLeaf, fixed[0], true);
 }
@@ -437,7 +432,8 @@ TEST_F(UnionNormalizationTest, ArrayCopiesDoNotQualifyInternedTypes)
     checker::Substitution substitution {{parameter->GetOriginal(), element}};
     for (bool value : {false, true}) {
         auto *canonical = checker->CreateArrayType(element, value);
-        auto *generic = Allocator()->New<checker::ArrayType>(parameter, value, value ? checker->MaybeUnboxType(parameter) : parameter);
+        auto *generic = Allocator()->New<checker::ArrayType>(Checker()->Types(), parameter, value,
+                                                             value ? checker->MaybeUnboxType(parameter) : parameter);
         generic->AddTypeFlag(checker::TypeFlag::READONLY);
         auto *substituted = generic->Substitute(relation, &substitution)->AsArrayType();
         EXPECT_EQ(substituted->ElementType(), element);

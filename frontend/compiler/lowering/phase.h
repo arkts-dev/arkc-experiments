@@ -22,7 +22,6 @@
 #include "parser/program/program.h"
 #include "varbinder/binder.h"
 #include "public/public.h"
-#include "phase_id.h"
 
 namespace ark::es2panda::compiler {
 
@@ -70,10 +69,7 @@ protected:
     }
 
 private:
-    friend class PhaseManager;
     public_lib::Context *ctx_ {nullptr};
-
-    int32_t id_ {INVALID_PHASE_ID};
 };
 
 template <typename ProgramsSelector>
@@ -215,16 +211,7 @@ using PhaseForMetadataBasedPrograms = PhaseForSelectedPrograms<ProgramsByKindSel
 
 class PhaseManager final {
 public:
-    explicit PhaseManager(ArenaAllocator *allocator) : allocator_ {allocator}
-    {
-        InitializePhases();
-        Reset();
-    }
-
-    PhaseManager(public_lib::Context *context, ArenaAllocator *allocator) : PhaseManager(allocator)
-    {
-        context_ = context;
-    }
+    explicit PhaseManager(public_lib::Context *context);
 
     NO_COPY_SEMANTIC(PhaseManager);
     NO_MOVE_SEMANTIC(PhaseManager);
@@ -236,54 +223,14 @@ public:
         return context_;
     }
 
-    PhaseId PreviousPhaseId() const
+    void Reset()
     {
-        return prev_;
+        next_ = 0;
     }
-
-    PhaseId CurrentPhaseId() const
-    {
-        return curr_;
-    }
-
-    void SetCurrentPhaseId(int32_t phaseId)
-    {
-        if (phaseId == curr_.minor) {
-            return;
-        }
-        prev_ = curr_;
-
-        if (curr_.minor > phaseId) {
-            curr_.major++;
-        }
-        curr_.minor = phaseId;
-    }
-
-    void SetCurrentPhaseIdWithoutReCheck(int32_t phaseId)
-    {
-        if (phaseId == curr_.minor) {
-            return;
-        }
-        curr_.major = 0;
-        prev_ = {0, INVALID_PHASE_ID};
-        curr_.minor = phaseId;
-    }
-
-    ArenaAllocator *Allocator() const
-    {
-        return allocator_;
-    }
-
-    bool IsInitialized() const
-    {
-        return allocator_ != nullptr;
-    }
-
-    void Reset();
 
     Phase *NextPhase()
     {
-        if (next_ < static_cast<int32_t>(phases_.size())) {
+        if (next_ < phases_.size()) {
             return phases_[next_++];
         }
         return nullptr;
@@ -291,7 +238,7 @@ public:
 
     Phase *CurrentPhase()
     {
-        if (next_ > 0 && next_ <= static_cast<int32_t>(phases_.size())) {
+        if (next_ > 0 && next_ <= phases_.size()) {
             return phases_[next_ - 1];
         }
         return nullptr;
@@ -301,42 +248,11 @@ public:
     std::vector<Phase *> RebindPhases();
     std::vector<Phase *> RecheckPhases();
 
-    void SetCurrentPhaseIdToAfterParse()
-    {
-        SetCurrentPhaseId(jsPluginAfterParse_);
-    }
-
-    void SetCurrentPhaseIdToAfterBind()
-    {
-        SetCurrentPhaseId(jsPluginAfterBind_);
-    }
-
-    void SetCurrentPhaseIdToAfterCheck()
-    {
-        SetCurrentPhaseId(jsPluginAfterCheck_);
-    }
-
-    void SetCurrentPhaseIdToAfterLower()
-    {
-        SetCurrentPhaseId(jsPluginAfterLower_);
-    }
-
-    int32_t GetCurrentMajor() const;
-    int32_t GetCurrentMinor() const;
-
     std::vector<Phase *> GetSubPhases(const std::vector<std::string_view> &phaseNames);
 
 private:
-    void InitializePhases();
-    PhaseId prev_ {0, INVALID_PHASE_ID};
-    PhaseId curr_ {0, INVALID_PHASE_ID};
-    int32_t next_ {INVALID_PHASE_ID};
-    int32_t jsPluginAfterParse_ {0};
-    int32_t jsPluginAfterBind_ {0};
-    int32_t jsPluginAfterCheck_ {0};
-    int32_t jsPluginAfterLower_ {0};
+    size_t next_ {0};
 
-    ArenaAllocator *allocator_ {nullptr};
     public_lib::Context *context_ {nullptr};
 
     std::vector<Phase *> phases_;

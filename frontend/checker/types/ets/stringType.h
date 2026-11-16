@@ -21,25 +21,17 @@
 namespace ark::es2panda::checker {
 class StringType final : public ObjectType {
 public:
-    explicit StringType(ArenaAllocator *allocator, ObjectType *super)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
+    explicit StringType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super)
+        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
                      ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER)
     {
         SetSuperType(super);
     }
 
-    explicit StringType(ArenaAllocator *allocator, ObjectType *super, GlobalTypeContext *types)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_STRING,
-                     std::make_tuple(super->GetDeclNode(),
-                                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER, types))
-    {
-        SetSuperType(super);
-    }
-
-    explicit StringType(ArenaAllocator *allocator, ObjectType *super, GlobalTypeContext *types, util::StringView value)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_STRING,
-                     std::make_tuple(super->GetDeclNode(),
-                                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER, types)),
+    explicit StringType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super,
+                        util::StringView value)
+        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
+                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER),
           value_(value)
     {
         SetSuperType(super);
@@ -48,11 +40,7 @@ public:
     }
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *source) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
     {

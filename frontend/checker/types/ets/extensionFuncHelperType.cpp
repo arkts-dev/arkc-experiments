@@ -34,18 +34,5 @@ void ExtensionFuncHelperType::ToString(std::stringstream &ss, bool precise) cons
     extensionFunctionType_->ToString(ss, precise);
 }
 
-void ExtensionFuncHelperType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    if (!source->IsFunctionType()) {
-        return;
-    }
 
-    if (relation->IsAssignableTo(source->AsFunctionType(), classMethodType_)) {
-        return;
-    }
-
-    if (relation->IsAssignableTo(source->AsFunctionType(), extensionFunctionType_)) {
-        return;
-    }
-}
 }  // namespace ark::es2panda::checker

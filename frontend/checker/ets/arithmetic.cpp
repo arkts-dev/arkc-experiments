@@ -675,30 +675,6 @@ bool Checker::CheckValidEqualReferenceType(checker::Type *const leftType, checke
     return leftType->IsEnumType() == rightType->IsEnumType();
 }
 
-std::tuple<Type *, Type *> Checker::CheckBinaryOperatorStrictEqual(ir::Expression *left, lexer::TokenType operationType,
-                                                                   lexer::SourcePosition pos, checker::Type *leftType,
-                                                                   checker::Type *rightType)
-{
-    RepairTypeErrorsInOperands(this, &leftType, &rightType);
-    // We still know that operation result should be boolean, so recover.
-    ERROR_TYPE_CHECK(this, leftType, return std::make_tuple(GlobalBooleanBuiltinType(), GlobalObjectType()));
-
-    if (!IsReferenceType(leftType) || !IsReferenceType(rightType)) {
-        LogError(diagnostic::BINOP_NOT_REFERENCE, {}, pos);
-        return {GlobalBooleanType(), GlobalObjectType()};
-    }
-
-    Relation()->SetNode(left);
-
-    if (!CheckValidEqualReferenceType(leftType, rightType)) {
-        LogOperatorCannotBeApplied(this, operationType, leftType, rightType, pos);
-    } else if (!Relation()->IsCastableTo(leftType, rightType) && !Relation()->IsCastableTo(rightType, leftType)) {
-        LogOperatorCannotBeApplied(this, operationType, leftType, rightType, pos);
-    }
-
-    return {GlobalBooleanType(), GlobalObjectType()};
-}
-
 static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperands const &ops)
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
@@ -707,7 +683,6 @@ static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperand
     }
 
     if (typeL->IsReferenceType() && typeR->IsReferenceType()) {
-        checker->Relation()->SetNode(expr->Left());
         if (!checker->CheckValidEqualReferenceType(typeL, typeR)) {
             LogOperatorCannotBeApplied(checker, ops);
             return typeL;
@@ -719,7 +694,6 @@ static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperand
         !(typeL->IsNullType() || typeL->IsUndefinedType()) && !(typeR->IsNullType() || typeR->IsUndefinedType())) {
         auto *const boxedL = checker->MaybeBoxType(typeL);
         auto *const boxedR = checker->MaybeBoxType(typeR);
-        checker->Relation()->SetNode(expr->Left());
         if (!checker->CheckValidEqualReferenceType(boxedL, boxedR) ||
             (!checker->Relation()->IsCastableTo(boxedL, boxedR) &&
              !checker->Relation()->IsCastableTo(boxedR, boxedL))) {
@@ -1323,7 +1297,6 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
             if (auto res = CheckBinaryOperatorEqual(checker, opsRepaired); res != nullptr) {
                 bool canEmitWarning = true;
                 if (opsRepaired.typeL->IsReferenceType() && opsRepaired.typeR->IsReferenceType()) {
-                    checker->Relation()->SetNode(left);
                     canEmitWarning = checker->CheckValidEqualReferenceType(opsRepaired.typeL, opsRepaired.typeR);
                 }
                 if (canEmitWarning) {

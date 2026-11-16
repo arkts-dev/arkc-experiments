@@ -20,28 +20,8 @@
 #include "checker/types/typeRelation.h"
 
 namespace ark::es2panda::checker::conversion {
-void Identity(TypeRelation *relation, Type *source, Type *target);
-
-void WideningPrimitive(TypeRelation *relation, Type *source, Type *target);
-
-void WideningReference(TypeRelation *relation, ObjectType *source, ObjectType *target);
-void WideningReference(TypeRelation *relation, ArrayType *source, ObjectType *target);
-void WideningReference(TypeRelation *relation, ArrayType *source, ArrayType *target);
-
-void NarrowingReference(TypeRelation *relation, ObjectType *source, ObjectType *target);
-void NarrowingReference(TypeRelation *relation, ObjectType *source, ArrayType *target);
-void NarrowingReference(TypeRelation *relation, ArrayType *source, ArrayType *target);
-void NarrowingReference(TypeRelation *relation, ObjectType *source, TupleType *target);
-
-ObjectType *Boxing(TypeRelation *relation, Type *source);
-Type *Unboxing(TypeRelation *relation, ObjectType *source);
-
-void UnboxingWideningPrimitive(TypeRelation *relation, ObjectType *source, Type *target);
-void NarrowingReferenceUnboxing(TypeRelation *relation, ObjectType *source, Type *target);
-void BoxingWideningReference(TypeRelation *relation, Type *source, ObjectType *target);
-
-void String(TypeRelation *relation, Type *source);
-void Forbidden(TypeRelation *relation);
+[[nodiscard]] bool CanWidenPrimitive(const Type *source, const Type *target);
+[[nodiscard]] bool CanNarrowReference(TypeRelation *relation, Type *source, Type *target);
 }  // namespace ark::es2panda::checker::conversion
 
 #endif

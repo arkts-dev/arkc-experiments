@@ -26,7 +26,6 @@
 
 namespace ark::es2panda::checker {
 class Checker;
-class GlobalTypeContext;
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
 
 inline constexpr auto *PARTIAL_CLASS_PREFIX = "%%partial-";
@@ -38,18 +37,21 @@ public:
     using PropertyTraverser = std::function<void(const varbinder::LocalVariable *)>;
     using PropertyHolder = std::array<EPtr<PropertyMap>, static_cast<size_t>(PropertyType::COUNT)>;
 
-    explicit ObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                        ir::AstNode *declNode, ObjectFlags flags)
-        : ObjectType(allocator, name, internalName, std::make_tuple(declNode, flags, nullptr),
-                     std::make_index_sequence<static_cast<size_t>(PropertyType::COUNT)> {})
-    {
-    }
-
-    // Bind storage directly; no active relation operation is needed to construct a type.
-    explicit ObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                        std::tuple<ir::AstNode *, ObjectFlags, GlobalTypeContext *> info)
-        : ObjectType(allocator, name, internalName, info,
-                     std::make_index_sequence<static_cast<size_t>(PropertyType::COUNT)> {})
+    explicit ObjectType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                        util::StringView internalName, ir::AstNode *declNode, ObjectFlags flags)
+        : Type(types, TypeFlag::OBJECT),
+          allocator_(allocator),
+          name_(name),
+          internalName_(internalName),
+          declNode_(declNode),
+          interfaces_(nullptr),
+          reExports_(nullptr),
+          reExportAlias_(nullptr),
+          flags_(flags),
+          typeArguments_(allocator->Adapter()),
+          transitiveSupertypes_(nullptr),
+          constructSignatures_(allocator->Adapter()),
+          properties_ {}  // NOLINT(modernize-use-default-member-init)
     {
     }
 
@@ -70,16 +72,16 @@ public:
 
     void SetTypeArguments(ArenaVector<Type *> &&typeArgs)
     {
-#ifndef NDEBUG
         for (auto const &t : typeArgs) {
+            CheckDomain(t);
             ES2PANDA_ASSERT(t->IsReferenceType());
         }
-#endif
         typeArguments_ = std::move(typeArgs);
     }
 
     void SetEnclosingType(ObjectType *enclosingType)
     {
+        CheckDomain(enclosingType);
         enclosingType_ = enclosingType;
     }
 
@@ -192,6 +194,7 @@ public:
 
     void SetBaseType(ObjectType *baseType)
     {
+        CheckDomain(baseType);
         baseType_ = baseType;
     }
 
@@ -285,7 +288,6 @@ public:
         return static_cast<checker::ObjectFlags>(flags_ & ObjectFlags::UNBOXABLE_TYPE);
     }
 
-    ObjectType *GetTypeInstantiation(Checker *checker, std::string const &hash);
 
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
 
@@ -298,7 +300,6 @@ public:
         return typeParams->Scope();
     }
 
-    void InsertTypeInstantiation(Checker *checker, std::string &hash, ObjectType *value);
 
     template <PropertyType TYPE>
     varbinder::LocalVariable *GetOwnProperty(Checker *checker, const util::StringView name) const
@@ -356,8 +357,6 @@ public:
     std::vector<varbinder::LocalVariable *> GetAllProperties(Checker *checker) const;
     void ForEachAllOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
     void ForEachAllNonOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
-    varbinder::LocalVariable *CopyProperty(varbinder::LocalVariable *prop, ArenaAllocator *allocator,
-                                           TypeRelation *relation, GlobalTypesHolder *globalTypes);
     std::vector<varbinder::LocalVariable *> Methods(Checker *checker) const;
     std::vector<varbinder::LocalVariable *> Fields(Checker *checker) const;
     std::vector<varbinder::LocalVariable *> Overloads(Checker *checker) const;
@@ -382,25 +381,18 @@ public:
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    bool AssignmentSource(TypeRelation *relation, Type *target) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool IsBoxedPrimitive() const;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
                            bool isExtensionFunctionType = false);
     ObjectType *SubstituteArguments(TypeRelation *relation, ArenaVector<Type *> const &arguments);
-    void Cast(TypeRelation *relation, Type *target) override;
-    bool CastNumericObject(TypeRelation *relation, Type *target);
-    void IsSupertypeOf(TypeRelation *relation, Type *source) override;
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     ObjectType *ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet);
     Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
     void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override;
     static std::string NameToDescriptor(util::StringView name);
     void ToDebugInfoType(std::stringstream &ss) const override;
     void ToDebugInfoSignatureType(std::stringstream &ss) const;
-    void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
 
     void AddReExports(ObjectType *reExport);
     void AddReExportAlias(util::StringView const &value, util::StringView const &key);
@@ -430,33 +422,9 @@ public:
         }
     }
 
-protected:
-
 private:
-    template <size_t... IS>
-    explicit ObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
-                        std::tuple<ir::AstNode *, ObjectFlags, GlobalTypeContext *> info,
-                        [[maybe_unused]] std::index_sequence<IS...> s)
-        : Type(TypeFlag::OBJECT),
-          allocator_(allocator),
-          name_(name),
-          internalName_(assemblerName),
-          declNode_(std::get<ir::AstNode *>(info)),
-          interfaces_(nullptr),
-          reExports_(nullptr),
-          reExportAlias_(nullptr),
-          flags_(std::get<ObjectFlags>(info)),
-          typeArguments_(allocator->Adapter()),
-          transitiveSupertypes_(nullptr),
-          types_(std::get<GlobalTypeContext *>(info)),
-          constructSignatures_(allocator->Adapter()),
-          properties_ {}  // NOLINT(modernize-use-default-member-init)
-    {
-    }
-
+    friend class TypeRelation;
     friend void ResolveMembers(Checker *checker, ObjectType const *object);
-    Checker *DeclarationChecker(Checker *request) const;
-
 
     /* Properties and construct signatures are instantiated lazily. */
     void EnsurePropertiesInstantiated(Checker *checker) const;
@@ -489,10 +457,8 @@ private:
         }
     }
 
-    bool CastWidening(TypeRelation *relation, Type *target, TypeFlag unboxFlags, TypeFlag wideningFlags);
     bool IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
-    void IsGenericSupertypeOf(TypeRelation *relation, ObjectType *source);
 
     varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     void CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
@@ -508,10 +474,6 @@ private:
                                  std::vector<Type *> &&newTypeArgs, ObjectType *base);
     bool SubstituteTypeArgs(TypeRelation *relation, std::vector<Type *> &newTypeArgs, const Substitution *substitution);
 
-    bool TryCastByte(TypeRelation *const relation, Type *const target);
-    bool TryCastIntegral(TypeRelation *const relation, Type *const target);
-    bool TryCastFloating(TypeRelation *const relation, Type *const target);
-    bool TryCastUnboxable(TypeRelation *const relation, Type *const target);
 
     void CacheSupertypeTransitive(ObjectType *type);
 
@@ -532,7 +494,6 @@ private:
     mutable EPtr<ArenaSet<ObjectType *>> transitiveSupertypes_;
 
     // for lazy properties instantiation
-    GlobalTypeContext *types_ = nullptr;
     EPtr<const ArenaSubstitution> effectiveSubstitution_ = nullptr;
     mutable bool propertiesInstantiated_ = false;
     mutable ArenaVector<Signature *> constructSignatures_;

@@ -21,18 +21,17 @@
 namespace ark::es2panda::checker {
 class BigIntType final : public ObjectType {
 public:
-    explicit BigIntType(ArenaAllocator *allocator, [[maybe_unused]] ObjectType *super)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_BIGINT, nullptr,
+    explicit BigIntType(const GlobalTypeContext &types, ArenaAllocator *allocator, [[maybe_unused]] ObjectType *super)
+        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_BIGINT, nullptr,
                      ObjectFlags::CLASS | ObjectFlags::BUILTIN_BIGINT | ObjectFlags::RESOLVED_SUPER)
     {
         SetSuperType(super);
     }
 
-    explicit BigIntType(ArenaAllocator *allocator, ObjectType *super, GlobalTypeContext *types, util::StringView value)
-        : ObjectType(allocator, "", compiler::Signatures::BUILTIN_BIGINT,
-                     std::make_tuple(nullptr,
-                                     ObjectFlags::CLASS | ObjectFlags::BUILTIN_BIGINT | ObjectFlags::RESOLVED_SUPER,
-                                     types)),
+    explicit BigIntType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super,
+                        util::StringView value)
+        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_BIGINT, nullptr,
+                     ObjectFlags::CLASS | ObjectFlags::BUILTIN_BIGINT | ObjectFlags::RESOLVED_SUPER),
           value_(value)
     {
         SetSuperType(super);
@@ -41,7 +40,6 @@ public:
     }
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override

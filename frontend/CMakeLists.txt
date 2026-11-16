@@ -522,7 +522,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/arithmetic.cpp
   checker/ets/assignAnalyzer.cpp
   checker/ets/baseAnalyzer.cpp
-  checker/ets/boxingConverter.cpp
   checker/ets/castingContext.cpp
   checker/ets/conversion.cpp
   checker/ets/function.cpp
@@ -530,10 +529,8 @@ set(ES2PANDA_LIB_SRC
   checker/ets/typeCheckingHelpers.cpp
   checker/ets/helpers.cpp
   checker/ets/object.cpp
-  checker/ets/typeConverter.cpp
   checker/ets/typeCreation.cpp
   checker/ets/typeRelationContext.cpp
-  checker/ets/unboxingConverter.cpp
   checker/ets/utilityTypeHandlers.cpp
   checker/types/signature.cpp
   checker/types/type.cpp

@@ -19,6 +19,7 @@
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "checker/types/signature.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

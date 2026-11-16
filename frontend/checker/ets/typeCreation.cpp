@@ -104,7 +104,8 @@ static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signa
 
 ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type)
 {
-    auto &cached = checker->CurrentChecker()->GetArrowToFuncInterfaces();
+    checker->Types().CheckType(type);
+    auto &cached = checker->Queries().arrowToFuncInterfaces_;
 
     auto found = cached.find(type);
     if (LIKELY(found != cached.end())) {
@@ -118,6 +119,7 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type)
 
 ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type, size_t arity)
 {
+    checker->Types().CheckType(type);
     if (LIKELY(arity == type->ArrowSignature()->MinArgCount())) {
         return ArrowToFunctionalInterface(checker, type);
     }
@@ -126,7 +128,8 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type, siz
 
 FunctionType *MethodToArrow(Checker *checker, FunctionType *type)
 {
-    auto &cached = checker->CurrentChecker()->GetInvokeToArrowSignatures();
+    checker->Types().CheckType(type);
+    auto &cached = checker->Queries().invokeToArrowSignatures_;
 
     auto found = cached.find(type);
     if (LIKELY(found != cached.end())) {
@@ -309,6 +312,7 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
     std::stringstream ss;
     ss << needSubtypeReduction;
     for (auto t : constituentTypes) {
+        checker->Types().CheckType(t);
         ss << ":" << t;
     }
     auto hash = ss.str();
@@ -329,7 +333,7 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
         std::vector<Type *> tobeNormalized(constituentTypes.begin(), constituentTypes.end());
         normalized = CreateUnionType(checker, Span<Type *const>(tobeNormalized), true);
     }
-    auto *type = allocator->New<UnionType>(allocator, std::move(constituents), normalized);
+    auto *type = allocator->New<UnionType>(checker->Types(), allocator, std::move(constituents), normalized);
     ES2PANDA_ASSERT(type->constituentTypes_.size() > 1);
     // Apparent-type queries retain their existing recursive publication schedule.
     // Assembly preparation finishes before this operation returns; this is not
@@ -366,7 +370,7 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
 
 BigIntType *Checker::CreateBigIntLiteralType(util::StringView value)
 {
-    return Allocator()->New<BigIntType>(Allocator(), GlobalBuiltinBigIntType(), &Types(), value);
+    return Allocator()->New<BigIntType>(Types(), Allocator(), GlobalBuiltinBigIntType(), value);
 }
 
 StringType *Checker::CreateStringLiteralType(util::StringView value)
@@ -379,7 +383,7 @@ StringType *Checker::CreateStringLiteralType(util::StringView value)
     }
 
     // Key not found
-    StringType *newValue = Allocator()->New<StringType>(Allocator(), GlobalBuiltinStringType(), &Types(), value);
+    StringType *newValue = Allocator()->New<StringType>(Types(), Allocator(), GlobalBuiltinStringType(), value);
     stringLiteralTypes_.emplace(std::move(valueString), newValue);
     return newValue;
 }
@@ -454,7 +458,7 @@ Type *TupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
         copiedElements.push_back(t->Instantiate(allocator, relation, globalTypes));
     }
     auto *wrapper = PrepareTupleWrapper(checker, copiedElements);
-    auto *const tupleType = allocator->New<TupleType>(std::move(copiedElements), wrapper);
+    auto *const tupleType = allocator->New<TupleType>(checker->Types(), std::move(copiedElements), wrapper);
     ES2PANDA_ASSERT(tupleType != nullptr);
     tupleType->typeFlags_ = typeFlags_;
     return tupleType;
@@ -478,7 +482,7 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
     copiedTypes.assign(elements.begin(), elements.end());
 
     auto *wrapper = PrepareTupleWrapper(this, copiedTypes);
-    auto type = Allocator()->New<TupleType>(std::move(copiedTypes), wrapper);
+    auto type = Allocator()->New<TupleType>(Types(), std::move(copiedTypes), wrapper);
     if (readonly) {
         type->AddTypeFlag(TypeFlag::READONLY);
     }
@@ -488,70 +492,16 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
 
 TypeAliasType *Checker::CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive)
 {
-    return Allocator()->New<TypeAliasType>(Allocator(), name, declNode, isRecursive);
-}
-
-// the "inference" routine of the generic type inference _mutates_ arrow function signature
-// even in the case when the arrow signature is computed from the arrow function expression
-// Conservatively disable the type caching in that case
-static bool WorkaroundForSignatureMutationsInTypeInference(Signature *signature)
-{
-    if (!signature->HasFunction()) {
-        return false;
-    }
-    auto ast = signature->Function();
-    if (!(ast->Parent()->IsArrowFunctionExpression() && ast->Parent()->Parent()->IsCallExpression())) {
-        return false;
-    }
-
-    auto callee = ast->Parent()->Parent()->AsCallExpression()->Callee()->TsType();
-    if (callee == nullptr || !callee->IsMethodType()) {
-        return false;
-    }
-    for (auto sig : callee->AsFunctionType()->CallSignatures()) {
-        if (!sig->TypeParams().empty()) {
-            return true;
-        }
-    }
-    return false;
+    return Allocator()->New<TypeAliasType>(Types(), Allocator(), name, declNode, isRecursive);
 }
 
 FunctionType *Checker::CreateArrowType(Signature *signature)
 {
-    bool noCaching = false;
-    auto const typeRef = [&noCaching](Type *t) {
-        noCaching |= t->IsTypeError();  // "inference" has not succeeded yet
-        return t;
-    };
-    noCaching |= WorkaroundForSignatureMutationsInTypeInference(signature);
-
-    std::stringstream ss;
-    ss << "/" << helpers::ToUnderlying(signature->Flags());
-    ss << "/";
-    for (auto p : signature->GetSignatureInfo()->typeParams) {
-        ss << ":" << p;
-    }
-    ss << "/" << signature->GetSignatureInfo()->minArgCount;
-    ss << "/r" << typeRef(signature->ReturnType());
-    ss << "/";
-    for (auto p : signature->GetSignatureInfo()->params) {
-        ss << ":" << typeRef(p->TsType());
-    }
-    auto restVar = signature->GetSignatureInfo()->restVar;
-    if (restVar != nullptr) {
-        ss << "/" << typeRef(restVar->TsType());
-    }
-    auto hash = ss.str();
-
-    auto &cache = Queries().functionTypeInstantiationMap_;
-    if (auto it = cache.find(hash); !noCaching && it != cache.end()) {
-        return it->second;
-    }
-    auto *arrowSignature = signature->ToArrowSignature(Allocator());
+    signature->CheckDomain(Types());
+    auto *arrowSignature = signature->ToArrowSignature();
     auto *builtin = GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter());
     auto assemblerName = builtin != nullptr ? builtin->AsObjectType()->AssemblerName() : util::StringView("");
-    auto type = Allocator()->New<FunctionType>(Allocator(), arrowSignature, assemblerName);
-    cache.insert({hash, type});
+    auto type = Allocator()->New<FunctionType>(Types(), Allocator(), arrowSignature, assemblerName);
     return type;
 }
 
@@ -591,6 +541,7 @@ Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::S
         ES2PANDA_ASSERT(IsAnyError());
         return nullptr;
     }
+    Types().CheckDomain(info->Domain());
     auto signature = Allocator()->New<Signature>(info, returnType, func);
     auto convertedFlag = ConvertToSignatureFlags(func->Modifiers(), func->Flags());
     ES2PANDA_ASSERT(signature != nullptr);
@@ -606,6 +557,7 @@ Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::S
         ES2PANDA_ASSERT(IsAnyError());
         return nullptr;
     }
+    Types().CheckDomain(info->Domain());
     auto signature = Allocator()->New<Signature>(info, returnType, nullptr);
     ES2PANDA_ASSERT(signature != nullptr);
     signature->AddSignatureFlag(ConvertToSignatureFlags(ir::ModifierFlags::NONE, sff));
@@ -618,18 +570,18 @@ Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::S
 
 SignatureInfo *Checker::CreateSignatureInfo()
 {
-    return Allocator()->New<SignatureInfo>(Allocator());
+    return Allocator()->New<SignatureInfo>(Types());
 }
 
 TypeParameter *Checker::CreateTypeParameter()
 {
-    return Allocator()->New<TypeParameter>();
+    return Allocator()->New<TypeParameter>(Types());
 }
 
 ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(FunctionType *classMethodType,
                                                                 FunctionType *extensionFunctionType)
 {
-    return Allocator()->New<ExtensionFuncHelperType>(classMethodType, extensionFunctionType);
+    return Allocator()->New<ExtensionFuncHelperType>(Types(), classMethodType, extensionFunctionType);
 }
 
 static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::AstNode *node)
@@ -654,25 +606,17 @@ static ObjectType *CreateBuiltinObjectType(Checker *checker, ir::AstNode *declNo
     return checker->CreateObjectType(declNode, flags | addFlags);
 }
 
-static Type *SetGlobalTypeIfAbsent(Checker *checker, GlobalTypeId slotId, Type *type)
-{
-    auto &slot = checker->GetGlobalTypesHolder()->GlobalTypes()[helpers::ToUnderlying(slotId)];
-    if (slot == nullptr) {
-        slot = type;
-    }
-    return slot;
-}
-
 static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     auto *objectType = CreateBuiltinObjectType(checker, declNode, flags);
-    auto *objType = SetGlobalTypeIfAbsent(checker, GlobalTypeId::OBJECT_BUILTIN, objectType)->AsObjectType();
+    auto *objType =
+        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::OBJECT_BUILTIN, objectType)->AsObjectType();
     auto null = checker->GlobalNullType();
     auto undef = checker->GlobalUndefinedType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::UNION_UNDEFINED_NULL_OBJECT,
-                          checker::CreateUnionType(checker, {objType, null, undef}));
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::UNION_UNDEFINED_NULL,
-                          checker::CreateUnionType(checker, {null, undef}));
+    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::UNION_UNDEFINED_NULL_OBJECT,
+                                                 checker::CreateUnionType(checker, {objType, null, undef}));
+    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::UNION_UNDEFINED_NULL,
+                                                 checker::CreateUnionType(checker, {null, undef}));
     return objType;
 }
 
@@ -681,18 +625,21 @@ static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *de
     auto *const allocator = checker->Allocator();
     auto stringFlags = ObjectFlags::BUILTIN_STRING | ObjectFlags::STRING;
     auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
-    auto *stringObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::STRING,
-                          allocator->New<StringType>(allocator, stringObj, &checker->Types()));
+    auto *stringObj =
+        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
+    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING,
+                                                 allocator->New<StringType>(checker->Types(), allocator, stringObj));
     return stringObj;
 }
 
 static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BIGINT);
-    auto *bigIntObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::BIG_INT,
-                          checker->Allocator()->New<BigIntType>(checker->Allocator(), bigIntObj));
+    auto *bigIntObj =
+        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
+    checker->GetGlobalTypesHolder()->SetIfAbsent(
+        GlobalTypeId::BIG_INT,
+        checker->Allocator()->New<BigIntType>(checker->Types(), checker->Allocator(), bigIntObj));
     return bigIntObj;
 }
 
@@ -703,9 +650,11 @@ static ObjectType *InitializeArrayBuiltinType(Checker *checker, ir::AstNode *dec
     }
 
     auto *arrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_ARRAY);
-    auto *arrayObj = SetGlobalTypeIfAbsent(checker, GlobalTypeId::ARRAY_BUILTIN, arrayType)->AsObjectType();
-    SetGlobalTypeIfAbsent(checker, GlobalTypeId::ARRAY,
-                          checker->Allocator()->New<ResizableArrayType>(checker->Allocator(), arrayObj));
+    auto *arrayObj =
+        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::ARRAY_BUILTIN, arrayType)->AsObjectType();
+    checker->GetGlobalTypesHolder()->SetIfAbsent(
+        GlobalTypeId::ARRAY,
+        checker->Allocator()->New<ResizableArrayType>(checker->Types(), checker->Allocator(), arrayObj));
     return arrayObj;
 }
 
@@ -717,7 +666,9 @@ static ObjectType *InitializeReadonlyArrayBuiltinType(Checker *checker, ir::AstN
     }
 
     auto *readonlyArrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_READONLY_ARRAY);
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::READONLY_ARRAY, readonlyArrayType)->AsObjectType();
+    return checker->GetGlobalTypesHolder()
+        ->SetIfAbsent(GlobalTypeId::READONLY_ARRAY, readonlyArrayType)
+        ->AsObjectType();
 }
 
 static ObjectType *InitializeIterableBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
@@ -726,8 +677,8 @@ static ObjectType *InitializeIterableBuiltinType(Checker *checker, ir::AstNode *
         return checker->CreateObjectType(declNode, flags);
     }
 
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ITERABLE_BUILTIN,
-                                 CreateBuiltinObjectType(checker, declNode, flags))
+    return checker->GetGlobalTypesHolder()
+        ->SetIfAbsent(GlobalTypeId::ITERABLE_BUILTIN, CreateBuiltinObjectType(checker, declNode, flags))
         ->AsObjectType();
 }
 
@@ -737,8 +688,8 @@ static ObjectType *InitializeIteratorBuiltinType(Checker *checker, ir::AstNode *
         return checker->CreateObjectType(declNode, flags);
     }
 
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ITERATOR_BUILTIN,
-                                 CreateBuiltinObjectType(checker, declNode, flags))
+    return checker->GetGlobalTypesHolder()
+        ->SetIfAbsent(GlobalTypeId::ITERATOR_BUILTIN, CreateBuiltinObjectType(checker, declNode, flags))
         ->AsObjectType();
 }
 
@@ -748,8 +699,8 @@ static ObjectType *InitializeIteratorResultBuiltinType(Checker *checker, ir::Ast
         return checker->CreateObjectType(declNode, flags);
     }
 
-    return SetGlobalTypeIfAbsent(checker, GlobalTypeId::ITERATOR_RESULT_BUILTIN,
-                                 CreateBuiltinObjectType(checker, declNode, flags))
+    return checker->GetGlobalTypesHolder()
+        ->SetIfAbsent(GlobalTypeId::ITERATOR_RESULT_BUILTIN, CreateBuiltinObjectType(checker, declNode, flags))
         ->AsObjectType();
 }
 
@@ -826,22 +777,18 @@ ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlag
     return InitializeGlobalBuiltinObjectType(this, globalId.value(), declNode, flags);
 }
 
-ObjectType *Checker::CreateObjectType(
-    ir::AstNode *declNode, ObjectFlags flags,
-    // Preserve allocation and declaration-storage selection for existing cached types.
-    std::optional<std::pair<ArenaAllocator *, GlobalTypeContext *>> storage)
+ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags)
 {
-    auto const allocator = storage.has_value() ? storage->first : Allocator();
-    auto *const types = storage.has_value() ? storage->second : &Types();
+    auto *allocator = Allocator();
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
         EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
-            enumObject = allocator->New<NumericEnumType>(Allocator(), name, internalName, declNode, types);
+            enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            enumObject = allocator->New<StringEnumType>(Allocator(), name, internalName, declNode, types);
+            enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode);
         }
 
         ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
@@ -853,12 +800,11 @@ ObjectType *Checker::CreateObjectType(
 
     ObjectType *objectType = nullptr;
     if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType = allocator->New<ResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, types));
+        objectType = allocator->New<ResizableArrayType>(Types(), allocator, name, declNode, flags);
         return objectType;
     }
 
-    objectType =
-        allocator->New<ObjectType>(Allocator(), name, internalName, std::make_tuple(declNode, flags, types));
+    objectType = allocator->New<ObjectType>(Types(), allocator, name, internalName, declNode, flags);
 
     return objectType;
 }
@@ -896,9 +842,7 @@ std::tuple<util::StringView, SignatureInfo *> Checker::CreateBuiltinArraySignatu
 
 Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, size_t dim)
 {
-    auto currentChecker =
-        CurrentChecker();
-    auto &globalArraySignatures = currentChecker->Queries().globalArraySignatures_;
+    auto &globalArraySignatures = Queries().globalArraySignatures_;
     auto res = globalArraySignatures.find(arrayType);
     if (res != globalArraySignatures.end()) {
         return res->second;

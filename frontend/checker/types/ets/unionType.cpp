@@ -18,7 +18,6 @@
 #include <numeric>
 
 #include "unionType.h"
-#include "checker/ets/conversion.h"
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
@@ -60,12 +59,17 @@ void UnionType::ToDebugInfoType(std::stringstream &ss) const
     ss << "}";
 }
 
-UnionType::UnionType(ArenaAllocator *allocator, ArenaVector<Type *> &&constituentTypes, Type *normalizedType)
-    : Type(TypeFlag::UNION),
+UnionType::UnionType(const GlobalTypeContext &types, ArenaAllocator *allocator, ArenaVector<Type *> &&constituentTypes,
+                     Type *normalizedType)
+    : Type(types, TypeFlag::UNION),
       constituentTypes_(std::move(constituentTypes)),
       assemblerConstituentTypes_(allocator->Adapter()),
       normalizedType_(normalizedType == nullptr ? this : normalizedType)
 {
+    CheckDomain(normalizedType);
+    for (auto *type : constituentTypes_) {
+        CheckDomain(type);
+    }
 }
 
 bool UnionType::EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target)
@@ -89,74 +93,35 @@ bool UnionType::Identical(TypeRelation *relation, Type *other)
 static void AmbiguousUnionOperation(TypeRelation *relation)
 {
     relation->RaiseError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
-    conversion::Forbidden(relation);
 }
 
-template <typename RelFN>
-void UnionType::RelationTarget(TypeRelation *relation, Type *source, RelFN const &relFn)
+bool UnionType::AssignFrom(TypeRelation *relation, Type *source)
 {
-    auto *const checker = relation->GetChecker();
-    auto *const refsource = checker->MaybeBoxType(source);
-
-    relation->Result(false);
-
-    if (AnyOfConstituentTypes([relation, refsource, relFn](auto *t) { return relFn(relation, refsource, t); })) {
-        relation->Result(true);
-        return;
+    auto *checker = relation->GetChecker();
+    auto *boxed = checker->MaybeBoxType(source);
+    // Preserve the representation when the union already contains this type.
+    // A conversion accepted by an earlier constituent must not hide that match.
+    if (AnyOfConstituentTypes([&](auto *type) { return relation->IsIdenticalTo(boxed, type); })) {
+        return true;
     }
-
-    if (refsource == source) {
-        relation->IsSupertypeOf(this, refsource);
-        return;
+    if (AnyOfConstituentTypes([&](auto *type) { return relation->IsAssignableTo(boxed, type); })) {
+        return true;
     }
-
-    // The remainder only makes sense as part of computation in IsLegalBoxedPrimitiveConversion.
-
+    if (boxed == source) {
+        return relation->IsSupertypeOf(this, source);
+    }
     bool related = false;
-    for (auto *ct : ConstituentTypes()) {
-        if (relFn(relation, source, checker->MaybeUnboxType(ct))) {
-            if (related) {
-                AmbiguousUnionOperation(relation);
-                return;
-            }
-            related = true;
+    for (auto *type : ConstituentTypes()) {
+        if (!relation->IsAssignableTo(source, checker->MaybeUnboxType(type))) {
+            continue;
         }
+        if (related) {
+            AmbiguousUnionOperation(relation);
+            return false;
+        }
+        related = true;
     }
-
-    relation->Result(related);
-}
-
-bool UnionType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    ES2PANDA_ASSERT(!target->IsPrimitiveType());
-    return relation->Result(
-        AllOfConstituentTypes([relation, target](auto *t) { return relation->IsAssignableTo(t, target); }));
-}
-
-void UnionType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    auto const relFn = [](TypeRelation *rel, Type *src, Type *tgt) { return rel->IsAssignableTo(src, tgt); };
-    RelationTarget(relation, source, relFn);
-}
-
-void UnionType::Cast(TypeRelation *relation, Type *target)
-{
-    ES2PANDA_ASSERT(!target->IsPrimitiveType());
-
-    if (relation->InCastingContext()) {
-        relation->Result(
-            HasSpecificType([relation, target](auto *t) { return relation->IsIdenticalTo(t, target); }) ||
-            AnyOfConstituentTypes([relation, target](auto *t) { return relation->IsCastableTo(t, target); }));
-        return;
-    }
-
-    relation->Result(AllOfConstituentTypes([relation, target](auto *t) { return relation->IsCastableTo(t, target); }));
-}
-
-void UnionType::CastTarget(TypeRelation *relation, Type *source)
-{
-    auto const relFn = [](TypeRelation *rel, Type *src, Type *tgt) -> bool { return rel->IsCastableTo(src, tgt); };
-    RelationTarget(relation, source, relFn);
+    return related;
 }
 
 Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
@@ -179,32 +144,7 @@ Type *UnionType::Substitute(TypeRelation *relation, const Substitution *substitu
     return checker::CreateUnionType(checker, std::move(substitutedConstituents));
 }
 
-void UnionType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    for (auto const *ctype : ConstituentTypes()) {
-        if (relation->IsSupertypeOf(ctype, source)) {
-            return;
-        }
-    }
-}
-
-void UnionType::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    for (auto const *ctype : ConstituentTypes()) {
-        if (!relation->IsSupertypeOf(target, ctype)) {
-            return;
-        }
-    }
-}
-
-void UnionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    for (auto *ctype : ConstituentTypes()) {
-        relation->CheckVarianceRecursively(ctype, relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
-    }
-}
-
-//  ATTENTION! When calling this method we assume that 'AssignmentTarget(...)' check was passes successfully,
+// Assignment compatibility must have been established before selecting a constituent;
 //  thus the required assignable type (or corresponding supertype) always exists.
 checker::Type *UnionType::GetAssignableType(checker::Checker *checker, checker::Type *sourceType,
                                             [[maybe_unused]] std::optional<double> value) const

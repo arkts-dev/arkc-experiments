@@ -104,9 +104,9 @@ public:
         auto parser = Parser(publicContext_.get(), static_cast<parser::ParserStatus>(unit.rawParserStatus));
         publicContext_->parser = &parser;
 
-        phaseManager_ = std::make_unique<compiler::PhaseManager>(publicContext_.get(), allocator_.get());
+        phaseManager_ = std::make_unique<compiler::PhaseManager>(publicContext_.get());
         publicContext_->phaseManager = phaseManager_.get();
-        publicContext_->PushChecker(checker);
+        publicContext_->SetChecker(checker);
 
         auto emitter = Emitter(publicContext_.get());
         publicContext_->emitter = &emitter;

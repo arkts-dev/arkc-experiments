@@ -22,16 +22,9 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/types/ets/functionType.h"
-#include "checker/ets/conversion.h"
 
 namespace ark::es2panda::checker {
 
-
-Checker *ObjectType::DeclarationChecker(Checker *request) const
-{
-    ES2PANDA_ASSERT(request != nullptr);
-    return types_ == nullptr ? request : request->ForTypeContext(types_);
-}
 
 static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &flags);
 
@@ -43,6 +36,7 @@ void ObjectType::IterateProperties(Checker *checker, const PropertyTraverser &cb
 
 void ObjectType::AddInterface(ObjectType *interfaceType)
 {
+    CheckDomain(interfaceType);
     EnsureInterfacesInitialized();
     if (std::find(interfaces_->begin(), interfaces_->end(), interfaceType) == interfaces_->end()) {
         interfaces_->emplace_back(interfaceType);
@@ -52,6 +46,7 @@ void ObjectType::AddInterface(ObjectType *interfaceType)
 
 void ObjectType::SetSuperType(ObjectType *super)
 {
+    CheckDomain(super);
     superType_ = super;
     if (super == nullptr) {
         return;
@@ -212,7 +207,6 @@ void ObjectType::CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std
         return;
     }
 
-    checker = DeclarationChecker(checker);
     if ((methodFlags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
         AddSignatureFromFunction(signatures, methodFlags, checker, GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name));
     }
@@ -377,7 +371,7 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     }
     auto *inheritedDecl = inheritedOverloadVars.empty() ? nullptr : inheritedOverloadVars.front();
     auto *effectiveDecl = (overloadDeclaration != nullptr) ? overloadDeclaration : inheritedDecl;
-    SignatureCollectContext sigCtx {DeclarationChecker(checker), effectiveDecl, true};
+    SignatureCollectContext sigCtx {checker, effectiveDecl, true};
 
     if (Checker::IsVariableOverloadDeclaration(overloadDeclaration)) {
         CollectSignaturesFromOverloadDeclaration(checker, signatures, flags, overloadDeclaration, false);
@@ -397,7 +391,8 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
         res->Reset(inheritedDecl->Declaration(), res->Flags());
     }
     ES2PANDA_ASSERT(checker != nullptr);
-    auto *funcType = Allocator()->New<FunctionType>(name, ArenaVector<Signature *> {Allocator()->Adapter()});
+    auto *funcType =
+        Allocator()->New<FunctionType>(checker->Types(), name, ArenaVector<Signature *> {Allocator()->Adapter()});
     ES2PANDA_ASSERT(funcType != nullptr);
     for (auto &s : signatures) {
         funcType->AddCallSignature(s);
@@ -528,7 +523,6 @@ varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(Checker 
                                                                         const util::StringView &name,
                                                                         PropertySearchFlags flags) const
 {
-    checker = DeclarationChecker(checker);
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
         auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name);
@@ -784,7 +778,6 @@ void ObjectType::SubstitutePartialTypes(TypeRelation *relation, Type *other)
             }
         }
     }
-    relation->Result(false);  // this function spoils the relation
 }
 
 bool ObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
@@ -871,12 +864,6 @@ bool ObjectType::CheckIdenticalFlags(ObjectType *other) const
     return cleanedSelfFlags == cleanedTargetFlags;
 }
 
-bool ObjectType::AssignmentSource(TypeRelation *const relation, [[maybe_unused]] Type *const target)
-{
-    // NOTE: do not modify, to be implied by the relation
-    return relation->IsSupertypeOf(target, this);
-}
-
 bool ObjectType::IsBoxedPrimitive() const
 {
     if (this->IsEnumType()) {
@@ -886,16 +873,9 @@ bool ObjectType::IsBoxedPrimitive() const
     return this->IsUnboxableObject();
 }
 
-void ObjectType::AssignmentTarget(TypeRelation *const relation, Type *source)
-{
-    // NOTE: do not modify, to be implied by the relation
-    relation->IsSupertypeOf(this, source);
-}
-
 FunctionType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) const
 {
     ES2PANDA_ASSERT(HasObjectFlag(ObjectFlags::FUNCTIONAL));
-    checker = DeclarationChecker(checker);
 
     // NOTE(vpukhov): this is still better than to retain any "functional" state in ObjectType
     auto [foundArity, hasRest] = [this, checker]() {
@@ -917,285 +897,6 @@ FunctionType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) con
                                    PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
     ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsFunctionType());
     return invoke->TsType()->AsFunctionType();
-}
-
-bool ObjectType::CastWidening(TypeRelation *const relation, Type *const target, TypeFlag unboxFlags,
-                              TypeFlag wideningFlags)
-{
-    if (target->HasTypeFlag(unboxFlags)) {
-        conversion::Unboxing(relation, this);
-        return true;
-    }
-    if (target->HasTypeFlag(wideningFlags)) {
-        conversion::UnboxingWideningPrimitive(relation, this, target);
-        return true;
-    }
-    return false;
-}
-
-bool ObjectType::TryCastByte(TypeRelation *const relation, Type *const target)
-{
-    if (target->HasTypeFlag(TypeFlag::BYTE)) {
-        conversion::Unboxing(relation, this);
-        return true;
-    }
-    if (target->HasTypeFlag(TypeFlag::SHORT | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
-        conversion::UnboxingWideningPrimitive(relation, this, target);
-        return true;
-    }
-    if (target->HasTypeFlag(TypeFlag::CHAR)) {
-        conversion::UnboxingWideningPrimitive(relation, this, target);
-        return true;
-    }
-    return false;
-}
-
-bool ObjectType::TryCastIntegral(TypeRelation *const relation, Type *const target)
-{
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_BYTE) && TryCastByte(relation, target)) {
-        return true;
-    }
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_SHORT) &&
-        CastWidening(relation, target, TypeFlag::SHORT,
-                     TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
-        return true;
-    }
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_CHAR) &&
-        CastWidening(relation, target, TypeFlag::CHAR,
-                     TypeFlag::SHORT | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
-        return true;
-    }
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_INT) &&
-        CastWidening(relation, target, TypeFlag::INT, TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
-        return true;
-    }
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_LONG) &&
-        CastWidening(relation, target, TypeFlag::LONG, TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
-        return true;
-    }
-    return false;
-}
-
-bool ObjectType::TryCastFloating(TypeRelation *const relation, Type *const target)
-{
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_FLOAT) &&
-        CastWidening(relation, target, TypeFlag::FLOAT, TypeFlag::DOUBLE)) {
-        return true;
-    }
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_DOUBLE) &&
-        CastWidening(relation, target, TypeFlag::DOUBLE, TypeFlag::NONE)) {
-        return true;
-    }
-    return false;
-}
-
-bool ObjectType::TryCastUnboxable(TypeRelation *const relation, Type *const target)
-{
-    if (target->HasTypeFlag(TypeFlag::OBJECT)) {
-        if (!target->IsUnboxableObject()) {
-            conversion::WideningReference(relation, this, target->AsObjectType());
-            return true;
-        }
-        auto unboxedTarget = relation->GetChecker()->MaybeUnboxInRelation(target);
-        CastNumericObject(relation, unboxedTarget);
-        if (relation->IsTrue()) {
-            conversion::Boxing(relation, unboxedTarget);
-            return true;
-        }
-        conversion::WideningReference(relation, this, target->AsObjectType());
-        return true;
-    }
-
-    if (target->IsEnumType()) {
-        auto unboxedThis = relation->GetChecker()->MaybeUnboxInRelation(this);
-        return relation->IsCastableTo(unboxedThis, target);
-    }
-
-    conversion::Forbidden(relation);
-    return true;
-}
-
-bool ObjectType::CastNumericObject(TypeRelation *const relation, Type *const target)
-{
-    if (!target->IsPrimitiveType()) {
-        return false;
-    }
-    if (relation->IsIdenticalTo(this, target)) {
-        return true;
-    }
-    if (TryCastIntegral(relation, target)) {
-        return true;
-    }
-    if (TryCastFloating(relation, target)) {
-        return true;
-    }
-    if (this->HasObjectFlag(ObjectFlags::BUILTIN_BOOLEAN) && target->HasTypeFlag(TypeFlag::BOOLEAN)) {
-        conversion::Unboxing(relation, this);
-        return true;
-    }
-    if (this->IsUnboxableObject()) {
-        return TryCastUnboxable(relation, target);
-    }
-    return false;
-}
-
-void ObjectType::Cast(TypeRelation *const relation, Type *const target)
-{
-    conversion::Forbidden(relation);
-    conversion::Identity(relation, this, target);
-    if (relation->IsTrue()) {
-        return;
-    }
-
-    //  Lambda to avoid extra nesting level
-    auto const checkGenericCast = [this, relation](ObjectType *objectType) {
-        {
-            SavedTypeRelationFlagsContext const savedFlags(relation, TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
-            //   Don't use relation->IsIdenticalTo(this, target) because possible caching doesn't
-            //   take into account 'TypeRelationFlag::IGNORE_TYPE_PARAMETERS' flag usage.
-            relation->Result(Identical(relation, objectType));
-        }
-
-        if (!relation->IsTrue()) {
-            return;
-        }
-
-        // Apparent-type expansion can read mutable constraints through parameter wrappers and aliases.
-        PreventRelationCaching(relation);
-        auto *checker = relation->GetChecker();
-        for (std::size_t i = 0U; i < TypeArguments().size(); ++i) {
-            auto *sourceTypeArgument = checker->GetApparentType(TypeArguments()[i]);
-            auto *targetTypeArgument = checker->GetApparentType(objectType->TypeArguments()[i]);
-            if (!relation->IsCastableTo(sourceTypeArgument, targetTypeArgument)) {
-                break;
-            }
-        }
-    };
-
-    //  #16485: Probably temporary solution for generic bridges realization. Allows casting of generic classes
-    //          in the form C<T> as C<U> (where U extends T) or C<T> as D (where D extends C<U>)
-    if ((relation->GetChecker()->Analyzer().State().Status() & CheckerStatus::IN_BRIDGE_TEST) != 0U) {
-        SavedTypeRelationFlagsContext const savedFlags(relation, TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
-        relation->IsSupertypeOf(this, target);
-    } else if (target->IsObjectType()) {
-        auto *objectType = target->AsObjectType();
-        if (conversion::WideningReference(relation, this, objectType); relation->IsTrue()) {
-        } else if (conversion::NarrowingReference(relation, this, objectType); relation->IsTrue()) {
-        } else if (IsGeneric()) {
-            checkGenericCast(objectType);
-        }
-    } else if (target->HasTypeFlag(TypeFlag::ARRAY)) {
-        conversion::NarrowingReference(relation, this, target->AsArrayType());
-    } else if (target->HasTypeFlag(TypeFlag::TUPLE)) {
-        conversion::NarrowingReference(relation, this, target->AsTupleType());
-    } else if (target->IsPrimitiveType()) {
-        CastNumericObject(relation, target);
-    }
-}
-
-void ObjectType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    relation->Result(false);
-    auto const checker = relation->GetChecker();
-
-    if (source->HasTypeFlag(TypeFlag::READONLY) && !IsGlobalObjectType()) {
-        relation->Result(false);
-        return;
-    }
-    if (IsPartial()) {
-        source->IsObjectType() && source->AsObjectType()->IsPartial() &&
-            relation->IsSupertypeOf(GetBaseType(), source->AsObjectType()->GetBaseType());
-        return;
-    }
-    if (!source->IsObjectType()) {
-        return;
-    }
-
-    auto const sourceObj = source->AsObjectType();
-    // #23072 - superType_ of the current object is not intialized in recursive generics
-    if (GetConstOriginalBaseType() == checker->GlobalAnyType()) {  // Fastpath, all objects are subtypes of Any
-        relation->Result(true);
-        return;
-    }
-    if (sourceObj->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE)) {
-        relation->Result(IdenticalUptoTypeArguments(relation, sourceObj));
-        if (relation->IsTrue() && HasTypeFlag(TypeFlag::GENERIC) && !relation->IgnoreTypeParameters()) {
-            IsGenericSupertypeOf(relation, sourceObj);
-        }
-        if (relation->IsTrue()) {
-            return;
-        }
-    }
-}
-
-void ObjectType::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    if (target->IsObjectType()) {
-        EnsureTransitiveSupertypesInitialized();
-        auto &transitives = *transitiveSupertypes_;
-
-        if (transitives.find(target->AsObjectType()->GetOriginalBaseType()) == transitives.end()) {
-            relation->Result(false);
-            return;
-        }
-    }
-
-    if (auto super = SuperType(); super != nullptr) {
-        if (relation->IsSupertypeOf(target, super)) {
-            return;
-        }
-    }
-    for (auto super : Interfaces()) {
-        if (relation->IsSupertypeOf(target, super)) {
-            return;
-        }
-    }
-}
-
-void ObjectType::IsGenericSupertypeOf(TypeRelation *relation, ObjectType *source)
-{
-    ES2PANDA_ASSERT(HasTypeFlag(TypeFlag::GENERIC));
-
-    auto const &sourceTypeArguments = source->TypeArguments();
-    auto const typeArgumentsNumber = typeArguments_.size();
-    if (typeArgumentsNumber > sourceTypeArguments.size()) {
-        relation->Result(false);
-        return;
-    }
-
-    ES2PANDA_ASSERT(declNode_ == source->GetDeclNode());
-
-    auto *typeParamsDecl = GetTypeParams();
-    ES2PANDA_ASSERT(typeParamsDecl != nullptr || typeArguments_.empty());
-
-    if (typeParamsDecl == nullptr) {
-        return;
-    }
-
-    auto &typeParams = typeParamsDecl->Params();
-    ES2PANDA_ASSERT(typeParams.size() == typeArgumentsNumber);
-
-    for (size_t idx = 0U; idx < typeArgumentsNumber; ++idx) {
-        auto *typeArg = typeArguments_[idx];
-        auto *sourceTypeArg = sourceTypeArguments[idx];
-        auto *typeParam = typeParams[idx];
-
-        relation->Result(false);
-
-        if (typeParam->HasAnyModifier(ir::ModifierFlags::OUT)) {
-            relation->IsSupertypeOf(typeArg, sourceTypeArg);
-        } else if (typeParam->HasAnyModifier(ir::ModifierFlags::IN)) {
-            relation->IsSupertypeOf(sourceTypeArg, typeArg);
-        } else {
-            relation->IsIdenticalTo(typeArg, sourceTypeArg);
-        }
-
-        if (!relation->IsTrue()) {
-            return;
-        }
-    }
-
-    relation->Result(true);
 }
 
 Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
@@ -1249,21 +950,6 @@ Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
     return nullptr;
 }
 
-varbinder::LocalVariable *ObjectType::CopyProperty(varbinder::LocalVariable *prop, ArenaAllocator *allocator,
-                                                   TypeRelation *relation, GlobalTypesHolder *globalTypes)
-{
-    auto *const copiedProp = prop->Copy(allocator, prop->Declaration());
-    auto *const copiedPropType =
-        Checker::TryToInstantiate(relation->GetChecker()->GetTypeOfVariable(prop), allocator, relation, globalTypes);
-    // NOTE: don't change type variable if it differs from copying one!
-    if (copiedPropType->Variable() == prop) {
-        copiedPropType->SetVariable(copiedProp);
-    }
-    ES2PANDA_ASSERT(copiedProp != nullptr);
-    copiedProp->SetTsType(copiedPropType);
-    return copiedProp;
-}
-
 Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *const relation,
                               GlobalTypesHolder *const globalTypes)
 {
@@ -1281,7 +967,6 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
 
     auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
     ES2PANDA_ASSERT(relation != nullptr);
-    copiedType->types_ = &relation->GetChecker()->Types();
 
     ES2PANDA_ASSERT(copiedType->internalName_ == internalName_);
     ES2PANDA_ASSERT(copiedType->name_ == name_);
@@ -1392,7 +1077,6 @@ void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectTyp
     copiedType->SetTypeArguments(std::move(typeArgs));
     ES2PANDA_ASSERT(relation);
     ES2PANDA_ASSERT(relation != nullptr);
-    copiedType->types_ = &relation->GetChecker()->Types();
 }
 
 static std::string GetHashFromTArgs(std::vector<Type *> &targs, const bool isReadonly, const bool extensionFuncFlag)
@@ -1414,7 +1098,6 @@ static std::string GetHashFromTArgs(std::vector<Type *> &targs, const bool isRea
 ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
                                    bool isExtensionFunctionType)
 {
-    relation = DeclarationChecker(relation->GetChecker())->Relation();
     if (substitution == nullptr || substitution->empty()) {
         return this;
     }
@@ -1435,7 +1118,7 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     auto const cacheSource = UNLIKELY(IsPartial()) ? this : GetOriginalBaseType();
     auto hash = GetHashFromTArgs(newTypeArgs, HasTypeFlag(TypeFlag::READONLY), isExtensionFunctionType);
     if (cache) {
-        if (auto *inst = cacheSource->GetTypeInstantiation(checker, hash); inst != nullptr) {
+        if (auto *inst = checker->Types().FindObjectInstantiation(cacheSource, hash); inst != nullptr) {
             return inst;
         }
     }
@@ -1446,15 +1129,14 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     }
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
-    auto const copiedType = checker->CreateObjectType(declNode_, flags_, {{Allocator(), &relation->GetChecker()->Types()}});
+    auto const copiedType = checker->CreateObjectType(declNode_, flags_);
     SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
     if (isExtensionFunctionType) {
         copiedType->AddObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);
     }
 
     if (cache) {
-        ES2PANDA_ASSERT(copiedType->types_ != nullptr);
-        cacheSource->InsertTypeInstantiation(checker, hash, copiedType);
+        checker->Types().CacheObjectInstantiation(cacheSource, hash, copiedType);
     }
 
     if (superType_ != nullptr) {
@@ -1499,7 +1181,7 @@ void ObjectType::EnsurePropertiesInstantiated(Checker *checker) const
         return;
     }
     ES2PANDA_ASSERT(checker != nullptr);
-    ResolveMembers(DeclarationChecker(checker), this);
+    ResolveMembers(checker, this);
 }
 
 std::string ObjectType::NameToDescriptor(util::StringView name)
@@ -1625,87 +1307,7 @@ ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const
 
 bool ObjectType::IsSameBasedGeneric(TypeRelation *relation, Type const *other) const
 {
-    relation->Result(const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(relation, const_cast<Type *>(other)));
-    return relation->IsTrue();
-}
-
-void ObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    auto *checker = relation->GetChecker();
-    if (HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
-        relation->CheckVarianceRecursively(GetFunctionalInterfaceInvokeType(checker), varianceFlag);
-        return;
-    }
-
-    // according to the spec(GENERICS chapter), only class/interface/function/
-    // method/lambda and type alias can have type parameters. since
-    // 1. the type of function and method is FunctionType
-    // 2. lambda has been checked above
-    // here we just need check
-    // 1. class
-    // 2. interface
-    // 3. type alias(which will be redirected to its real type)
-    // And all of them should have declarations
-    if (declNode_ == nullptr) {
-        // If the type is not declared, then we do not need to check variance.
-        return;
-    }
-    ir::TSTypeParameterDeclaration *params;
-    if (GetDeclNode()->IsClassDefinition()) {
-        params = GetDeclNode()->AsClassDefinition()->TypeParams();
-    } else if (GetDeclNode()->IsTSInterfaceDeclaration()) {
-        params = GetDeclNode()->AsTSInterfaceDeclaration()->TypeParams();
-    } else {
-        // If the type is not a class or interface or type alias, then we do not need to check variance.
-        return;
-    }
-
-    if (params == nullptr) {
-        return;
-    }
-
-    auto typeArgs = TypeArguments();
-    for (size_t i = 0; i < typeArgs.size(); ++i) {
-        // If the Variance of type Args is the same as the Variance of type params, then the class is Covariant.
-        // If the Variance of type Args is the opposite of the Variance of type params, then the class is
-        // Contravariant.
-        auto param = params->Params().at(i);
-        relation->CheckVarianceRecursively(
-            typeArgs.at(i), relation->TransferVariant(varianceFlag, param->HasAnyModifier(ir::ModifierFlags::IN)    ? VarianceFlag::CONTRAVARIANT
-                                                                    : param->HasAnyModifier(ir::ModifierFlags::OUT) ? VarianceFlag::COVARIANT
-                                                                                     : VarianceFlag::INVARIANT));
-    }
-}
-
-ObjectType *ObjectType::GetTypeInstantiation(Checker *checker, std::string const &hash)
-{
-    auto &instantiationMap = checker->GetObjectInstantiationMap();
-
-    auto typeMap = instantiationMap.find(this);
-    if (typeMap == instantiationMap.end()) {
-        return nullptr;
-    }
-
-    auto type = typeMap->second.find(hash);
-    if (type == typeMap->second.end()) {
-        return nullptr;
-    }
-    return type->second;
-}
-
-void ObjectType::InsertTypeInstantiation(Checker *checker, std::string &hash, ObjectType *value)
-{
-    auto &instantiationMap = checker->GetObjectInstantiationMap();
-
-    std::unordered_map<std::string, ObjectType *> *typeMap;
-    if (auto it = instantiationMap.find(this); it != instantiationMap.end()) {
-        typeMap = &it->second;
-    } else {
-        std::unordered_map<std::string, ObjectType *> newTypeMap;
-        typeMap = &instantiationMap.emplace(this, std::move(newTypeMap)).first->second;
-    }
-
-    typeMap->emplace(hash, value);
+    return const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(relation, const_cast<Type *>(other));
 }
 
 void ObjectType::Iterate(const TypeTraverser &func) const

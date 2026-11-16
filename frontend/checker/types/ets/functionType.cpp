@@ -13,22 +13,22 @@
  * limitations under the License.
  */
 
-#include "ir/expression.h"
-#include "ir/typeNode.h"
 #include "ir/base/scriptFunction.h"
 #include "functionType.h"
 
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
+#include "checker/signatureRelations.h"
 #include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::checker {
 
-FunctionType::FunctionType(util::StringView name, ArenaVector<Signature *> &&signatures)
-    : Type(TypeFlag::FUNCTION | TypeFlag::METHOD), callSignatures_(std::move(signatures)), nameOrAsmName_(name)
+FunctionType::FunctionType(const GlobalTypeContext &types, util::StringView name, ArenaVector<Signature *> &&signatures)
+    : Type(types, TypeFlag::FUNCTION | TypeFlag::METHOD), callSignatures_(std::move(signatures)), nameOrAsmName_(name)
 {
     auto flag = TypeFlag::NONE;
     for (auto *sig : callSignatures_) {
+        sig->CheckDomain(types);
         flag |= sig->HasSignatureFlag(SignatureFlags::GETTER) ? TypeFlag::GETTER : TypeFlag::NONE;
         flag |= sig->HasSignatureFlag(SignatureFlags::SETTER) ? TypeFlag::SETTER : TypeFlag::NONE;
 
@@ -40,13 +40,18 @@ FunctionType::FunctionType(util::StringView name, ArenaVector<Signature *> &&sig
     AddTypeFlag(flag);
 }
 
-FunctionType::FunctionType(ArenaAllocator *allocator, Signature *arrowSignature, util::StringView assemblerName)
-    : Type(TypeFlag::FUNCTION), callSignatures_({{arrowSignature}, allocator->Adapter()}), nameOrAsmName_(assemblerName)
+FunctionType::FunctionType(const GlobalTypeContext &types, ArenaAllocator *allocator, Signature *arrowSignature,
+                           util::StringView assemblerName)
+    : Type(types, TypeFlag::FUNCTION),
+      callSignatures_({{arrowSignature}, allocator->Adapter()}),
+      nameOrAsmName_(assemblerName)
 {
+    arrowSignature->CheckDomain(types);
 }
 
 void FunctionType::AddCallSignature(Signature *signature)
 {
+    signature->CheckDomain(Domain());
     ES2PANDA_ASSERT(!IsArrowType());
 
     if (signature->Function()->IsGetter()) {
@@ -74,84 +79,6 @@ static inline void AssertNoMethodsInFunctionRelation([[maybe_unused]] Type *left
     ES2PANDA_ASSERT(!right->IsMethodType());
 }
 
-static Signature *EnhanceSignatureSubstitution(TypeRelation *relation, Signature *super, Signature *sub)
-{
-    auto checker = relation->GetChecker();
-    auto substitution = Substitution {};
-
-    auto const enhance = [checker, sub, &substitution](Type *param, Type *arg) {
-        return checker->EnhanceSubstitutionForType(sub->GetSignatureInfo()->typeParams, param, arg, &substitution);
-    };
-    for (size_t ix = 0; ix < sub->ArgCount(); ix++) {
-        if (!enhance(sub->GetSignatureInfo()->params[ix]->TsType(), super->GetSignatureInfo()->params[ix]->TsType())) {
-            return nullptr;
-        }
-    }
-
-    if (!enhance(sub->ReturnType(), super->ReturnType())) {
-        return nullptr;
-    }
-
-    if (super->RestVar() != nullptr) {
-        if (!enhance(sub->RestVar()->TsType(), super->RestVar()->TsType())) {
-            return nullptr;
-        }
-    }
-
-    return sub->Substitute(relation, &substitution);
-}
-
-static bool SignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Signature *sub)
-{
-    if (super->MinArgCount() < sub->MinArgCount()) {
-        return false;
-    }
-
-    if (super->ArgCount() < sub->ArgCount()) {
-        return false;
-    }
-
-    if ((sub->RestVar() != nullptr && super->RestVar() == nullptr)) {
-        return false;
-    }
-
-    if (!sub->GetSignatureInfo()->typeParams.empty()) {
-        sub = EnhanceSignatureSubstitution(relation, super, sub);
-        if (sub == nullptr) {
-            return false;
-        }
-    }
-
-    for (size_t idx = 0; idx < sub->ArgCount(); idx++) {
-        if (!relation->IsSupertypeOf(sub->Params()[idx]->TsType(), super->Params()[idx]->TsType())) {
-            return false;
-        }
-    }
-
-    // Check additional parameters in super when sub has rest parameter
-    if (sub->RestVar() != nullptr && super->ArgCount() > sub->ArgCount()) {
-        ES2PANDA_ASSERT(super->RestVar() != nullptr);
-        auto *subRestType = sub->RestVar()->TsType();
-        // Get element type of sub's rest parameter
-        auto *checker = relation->GetChecker();
-        auto *subRestElementType =
-            !subRestType->IsTupleType() ? checker->GetElementTypeOfArray(subRestType) : checker->GlobalAnyType();
-        for (size_t idx = sub->ArgCount(); idx < super->ArgCount(); idx++) {
-            if (!relation->IsSupertypeOf(subRestElementType, super->Params()[idx]->TsType())) {
-                return false;
-            }
-        }
-    }
-    if (super->RestVar() != nullptr && sub->RestVar() != nullptr &&
-        !relation->IsSupertypeOf(sub->RestVar()->TsType(), super->RestVar()->TsType())) {
-        return false;
-    }
-    if (!relation->IsSupertypeOf(super->ReturnType(), sub->ReturnType())) {
-        return false;
-    }
-    return true;
-}
-
 static FunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
 {
     if (type->IsFunctionType()) {
@@ -173,35 +100,8 @@ bool FunctionType::Identical(TypeRelation *relation, Type *other)
         return false;
     }
 
-    return SignatureIsSupertypeOf(relation, this->ArrowSignature(), otherFnType->ArrowSignature()) &&
-           SignatureIsSupertypeOf(relation, otherFnType->ArrowSignature(), this->ArrowSignature());
-}
-
-bool FunctionType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    AssertNoMethodsInFunctionRelation(this, target);
-
-    return relation->IsSupertypeOf(target, this);
-}
-
-void FunctionType::IsSupertypeOf(TypeRelation *relation, Type *source)
-{
-    AssertNoMethodsInFunctionRelation(this, source);
-
-    FunctionType *const sourceFnType = CoerceToArrowType(relation, source);
-    if (sourceFnType == nullptr) {
-        relation->Result(false);
-        return;
-    }
-
-    relation->Result(SignatureIsSupertypeOf(relation, this->ArrowSignature(), sourceFnType->ArrowSignature()));
-}
-
-void FunctionType::AssignmentTarget(TypeRelation *relation, Type *source)
-{
-    AssertNoMethodsInFunctionRelation(this, source);
-
-    relation->IsSupertypeOf(this, source);
+    return ArrowSignatureIsSupertypeOf(relation, this->ArrowSignature(), otherFnType->ArrowSignature()) &&
+           ArrowSignatureIsSupertypeOf(relation, otherFnType->ArrowSignature(), this->ArrowSignature());
 }
 
 Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
@@ -215,7 +115,9 @@ Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relatio
     for (auto *const signature : callSignatures_) {
         signatures.emplace_back(signature->Copy(allocator, relation, globalTypes));
     }
-    return allocator->New<FunctionType>(nameOrAsmName_, std::move(signatures));
+    auto *copy = allocator->New<FunctionType>(Domain(), nameOrAsmName_, std::move(signatures));
+    copy->SetVariable(Variable());
+    return copy;
 }
 
 FunctionType *FunctionType::Substitute(TypeRelation *relation, const Substitution *substitution)
@@ -238,56 +140,13 @@ FunctionType *FunctionType::Substitute(TypeRelation *relation, const Substitutio
                 return checker->CreateArrowType(signatures[0]);
             }
             auto arenaSigs = ArenaVector<Signature *>(signatures.begin(), signatures.end(), allocator->Adapter());
-            return checker->Allocator()->New<FunctionType>(Name(), std::move(arenaSigs));
+            auto *copy = allocator->New<FunctionType>(Domain(), Name(), std::move(arenaSigs));
+            copy->SetVariable(Variable());
+            return copy;
         }
     }
 
     return this;
-}
-
-void FunctionType::Cast(TypeRelation *relation, Type *target)
-{
-    AssertNoMethodsInFunctionRelation(this, target);
-
-    if (target->IsObjectType() && target->AsObjectType()->IsGlobalObjectType()) {
-        relation->Result(true);
-        return;
-    }
-}
-
-void FunctionType::CastTarget(TypeRelation *relation, Type *source)
-{
-    AssertNoMethodsInFunctionRelation(this, source);
-
-    if (relation->IsSupertypeOf(this, source)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    if (relation->InCastingContext() && relation->IsSupertypeOf(source, this)) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
-        return;
-    }
-    relation->Result(false);
-}
-
-void FunctionType::IsSubtypeOf(TypeRelation *relation, Type *target)
-{
-    AssertNoMethodsInFunctionRelation(this, target);
-
-    Checker *checker = relation->GetChecker();
-
-    // fastpath
-    if (relation->IsSupertypeOf(target, checker->GlobalBuiltinFunctionType())) {
-        relation->Result(true);
-        return;
-    }
-
-    // fastpath, as IsSupertypeOf has already failed
-    if (target->IsFunctionType()) {
-        return;
-    }
-
-    relation->IsSupertypeOf(target, ArrowToFunctionalInterface(checker, this));
 }
 
 void FunctionType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const
@@ -305,55 +164,6 @@ void FunctionType::ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const
 {
     ES2PANDA_ASSERT(IsArrowType());
     ss << FunctionAssemblyTypeFromArity(ArrowSignature()->MinArgCount());
-}
-
-static bool IsGeneratedSetterForReadonlyProperty(const checker::Signature *const sig)
-{
-    if (!sig->HasSignatureFlag(SignatureFlags::SETTER)) {
-        return false;
-    }
-
-    ES2PANDA_ASSERT(sig->HasFunction());
-
-    const ir::ScriptFunction *func = sig->Function();
-    return (func->OriginalNode() != nullptr) && func->OriginalNode()->IsClassProperty() &&
-           func->OriginalNode()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY);
-}
-
-void FunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    // For function, param is `in` and returntype is `out`，(in)=>out
-    for (auto *sig : callSignatures_) {
-        // Compiler generates setters in some cases for readonly propertiesin interfaces. For some of these in generic
-        // classes we should omit the variance check. The generated setters are private, and user can't access them
-        // outside of the constructor.
-        // Can be solved in other ways after the getter/setter generating is moved outside of the checker.
-        if (IsGeneratedSetterForReadonlyProperty(sig)) {
-            continue;
-        }
-
-        if (sig->HasFunction() && sig->Function()->ReturnTypeAnnotation() != nullptr) {
-            relation->SetNode(sig->Function()->ReturnTypeAnnotation());
-        }
-        relation->CheckVarianceRecursively(sig->ReturnType(),
-                                           relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
-
-        if (sig->HasRestParameter()) {
-            if (sig->HasFunction()) {
-                relation->SetNode(sig->Function()->Params().at(sig->Params().size()));
-            }
-            relation->CheckVarianceRecursively(sig->RestVar()->TsType(),
-                                               relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
-        }
-        for (auto *typeParam : sig->Params()) {
-            if (sig->HasFunction()) {
-                relation->SetNode(
-                    typeParam->Declaration()->AsParameterDecl()->Node()->AsParameterExpression()->TypeAnnotation());
-            }
-            relation->CheckVarianceRecursively(typeParam->TsType(),
-                                               relation->TransferVariant(varianceFlag, VarianceFlag::CONTRAVARIANT));
-        }
-    }
 }
 
 void FunctionType::Iterate(const TypeTraverser &func) const

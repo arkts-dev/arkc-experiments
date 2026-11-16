@@ -23,8 +23,11 @@ class LongType final : public Type {
 public:
     using UType = int64_t;
 
-    LongType() : Type(TypeFlag::LONG) {}
-    explicit LongType(UType value) : Type(TypeFlag::LONG | TypeFlag::CONSTANT), value_(value) {}
+    LongType(const GlobalTypeContext &types) : Type(types, TypeFlag::LONG) {}
+    explicit LongType(const GlobalTypeContext &types, UType value)
+        : Type(types, TypeFlag::LONG | TypeFlag::CONSTANT), value_(value)
+    {
+    }
 
     UType GetValue() const
     {
@@ -32,9 +35,6 @@ public:
     }
 
     [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-    void AssignmentTarget(TypeRelation *relation, Type *source) override;
-    bool AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target) override;
-    void Cast(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override

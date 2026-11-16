@@ -1301,8 +1301,7 @@ static bool ResolveLambdaArgumentType(Checker *checker, Signature *signature, si
         if (!AssignmentContext(
                  // CC-OFFNXT(G.FMT.06-CPP) project code style
                  checker->Relation(), checker->ProgramAllocNode<ir::Identifier>(checker->Allocator()),
-                 checker->GlobalUndefinedType(), lambda->Signature()->ReturnType(), lambda->Start(), std::nullopt,
-                 checker::TypeRelationFlag::DIRECT_RETURN)
+                 checker->GlobalUndefinedType(), lambda->Signature()->ReturnType(), lambda->Start(), std::nullopt)
                  .IsAssignable()) {  // CC-OFF(G.FMT.02-CPP) project code style
             checker->LogError(diagnostic::ARROW_TYPE_MISMATCH,
                               {checker->GlobalUndefinedType(), lambda->Signature()->ReturnType()},
@@ -2217,45 +2216,6 @@ static void EnsureValidCurlyBrace(Checker *checker, ir::CallExpression *callExpr
     checker->LogError(diagnostic::NO_SUCH_SIG_WITH_TRAILING_LAMBDA, {}, callExpr->Start());
 }
 
-ObjectType *Checker::GetCachedFunctionalInterface(ir::FunctionType *type)
-{
-    auto hash = GetHashFromFunctionType(type);
-    auto it = Queries().functionalInterfaceCache_.find(hash);
-    if (it == Queries().functionalInterfaceCache_.cend()) {
-        return nullptr;
-    }
-    return it->second;
-}
-
-void Checker::CacheFunctionalInterface(ir::FunctionType *type, ObjectType *ifaceType)
-{
-    auto hash = GetHashFromFunctionType(type);
-    ES2PANDA_ASSERT(Queries().functionalInterfaceCache_.find(hash) == Queries().functionalInterfaceCache_.cend());
-    Queries().functionalInterfaceCache_.emplace(hash, ifaceType);
-}
-
-void Checker::CollectReturnStatements(ir::AstNode *parent)  // NOTE: remove with #28178
-{
-    parent->Iterate([this](ir::AstNode *childNode) -> void {
-        if (childNode->IsScriptFunction()) {
-            return;
-        }
-
-        auto scope = Scope();
-        if (childNode->IsBlockStatement()) {
-            scope = childNode->AsBlockStatement()->Scope();
-        }
-        checker::ScopeContext scopeCtx(this, scope);
-
-        if (childNode->IsReturnStatement()) {
-            ir::ReturnStatement *returnStmt = childNode->AsReturnStatement();
-            Analyzer().CheckNode(returnStmt);
-        }
-
-        CollectReturnStatements(childNode);
-    });
-}
-
 std::vector<ConstraintCheckRecord> &Checker::PendingConstraintCheckRecords()
 {
     return root_.pendingConstraintCheckRecords_;
@@ -2324,7 +2284,6 @@ Signature *Checker::FirstMatchSignatures(ArenaVector<Signature *> &signatures, i
         if (signature == nullptr) {
             return nullptr;
         }
-        UpdateDeclarationFromSignature(this, expr, signature);
         return signature;
     }
 
@@ -2606,7 +2565,6 @@ static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature 
         TransformTraillingLambda(checker, callExpr, sig);
 
         TrailingLambdaTypeInference(checker, sig, callExpr->Arguments());
-        UpdateDeclarationFromSignature(checker, callExpr, sig);
         callExpr->SetIsTrailingCall(true);
         return sig;
     }
@@ -2616,7 +2574,6 @@ static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature 
         EnsureValidCurlyBrace(checker, callExpr);
     }
 
-    UpdateDeclarationFromSignature(checker, callExpr, sig);
     return sig;
 }
 

@@ -16,7 +16,6 @@
 #include "ir/base/property.h"
 #include "ir/astNode.h"
 #include "ir/typed.h"
-#include <mutex>
 #include <public/public.h>
 #include <utility>
 
@@ -40,62 +39,6 @@
 #include "checker/types/ets/tupleType.h"
 
 namespace ark::es2panda::checker {
-
-void Checker::ReputCheckerDataProgram(Checker *eChecker)
-{
-    if (!Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
-        SetGlobalTypesHolder(eChecker->GetGlobalTypesHolder());
-        Analyzer().AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
-    }
-
-    if (auto it = readdedChecker_.find(eChecker); it != readdedChecker_.end()) {
-        return;
-    }
-    readdedChecker_.insert(eChecker->readdedChecker_.begin(), eChecker->readdedChecker_.end());
-    auto &computedAbstractMapToCopy = eChecker->GetCachedComputedAbstracts();
-    for (auto &[key, value] : computedAbstractMapToCopy) {
-        if (Queries().cachedComputedAbstracts_.find(key) != Queries().cachedComputedAbstracts_.end()) {
-            return;
-        }
-        auto &[v1, v2] = value;
-        std::vector<FunctionType *> newV1;
-        std::unordered_set<ObjectType *> newV2;
-        newV1.assign(v1.cbegin(), v1.cend());
-        newV2.insert(v2.cbegin(), v2.cend());
-        Queries().cachedComputedAbstracts_.try_emplace(key, newV1, newV2);
-    }
-
-    auto &globalArraySigs = eChecker->Queries().globalArraySignatures_;
-    Queries().globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
-
-    auto &apparentTypes = eChecker->Queries().apparentTypes_;
-    Queries().apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
-
-    auto &objectInstantiationMap = eChecker->Queries().objectInstantiationMap_;
-    for (auto &[key, value] : objectInstantiationMap) {
-        if (Queries().objectInstantiationMap_.find(key) == Queries().objectInstantiationMap_.end()) {
-            Queries().objectInstantiationMap_.insert(objectInstantiationMap.cbegin(), objectInstantiationMap.cend());
-        }
-    }
-
-    auto &invokeToArrowSignatures = eChecker->Queries().invokeToArrowSignatures_;
-    Queries().invokeToArrowSignatures_.insert(invokeToArrowSignatures.cbegin(), invokeToArrowSignatures.cend());
-    auto &arrowToFuncInterfaces = eChecker->Queries().arrowToFuncInterfaces_;
-    Queries().arrowToFuncInterfaces_.insert(arrowToFuncInterfaces.cbegin(), arrowToFuncInterfaces.cend());
-    auto unionAssemblerTypes = eChecker->Queries().unionAssemblerTypes_;
-    Queries().unionAssemblerTypes_.insert(unionAssemblerTypes.cbegin(), unionAssemblerTypes.cend());
-}
-
-void Checker::ReputCheckerData()
-{
-    readdedChecker_.insert(this);
-
-    Program()->GetExternalDecls()->Visit([this](auto *extProg) {
-        if (!extProg->IsProgramModified() && !extProg->template Is<util::ModuleKind::METADATA_DECL>()) {
-            ReputCheckerDataProgram(extProg->Checker());
-        }
-    });
-}
 
 static util::StringView InitBuiltin(Checker *checker, std::string_view signature)
 {
@@ -336,6 +279,15 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
         return false;
     }
 
+    struct SourceCheckScope {
+        bool &active;
+        bool previous;
+        ~SourceCheckScope()
+        {
+            active = previous;
+        }
+    } scope {root_.checkingSource_, std::exchange(root_.checkingSource_, true)};
+
     auto *binder = varbinder;
     InitializeBuiltins(binder);
 
@@ -361,7 +313,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         if (extProg->IsASTLowered() || !extProg->IsProgramModified()) {
             return;
         }
-        extProg->PushChecker(this);
         auto *savedProgram2 = Binder()->Program();
         varbinder::RecordTableContext recordTableCtx(Binder(), extProg);
         Binder()->SetProgram(extProg);
@@ -399,15 +350,6 @@ void Checker::CheckWarnings(parser::Program *program, const util::Options &optio
     for (const auto warning : etsWarningCollection) {
         WarningAnalyzer(Program()->Ast(), program, warning, DiagnosticEngine());
     }
-}
-
-Type *Checker::CheckTypeCached(ir::Expression *expr)
-{
-    if (expr->TsType() == nullptr) {
-        expr->SetTsType(Analyzer().CheckNode(expr));
-    }
-
-    return expr->TsType();
 }
 
 bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signature *signature)
@@ -595,11 +537,6 @@ ObjectType *Checker::GlobalBuiltinBigIntType() const
     return AsObjectType(&GlobalTypesHolder::GlobalBigIntBuiltinType);
 }
 
-ObjectType *Checker::GlobalBuiltinTypeType() const
-{
-    return AsObjectType(&GlobalTypesHolder::GlobalTypeBuiltinType);
-}
-
 ObjectType *Checker::GlobalBuiltinErrorType() const
 {
     return AsObjectType(&GlobalTypesHolder::GlobalErrorBuiltinType);
@@ -755,42 +692,6 @@ Type *Checker::SelectGlobalIntegerTypeForNumeric(Type *type) const
         }
     }
     return type;
-}
-
-Signature *Checker::FindExtensionSetterInMap(util::StringView name, ObjectType *type)
-{
-    return GetGlobalTypesHolder()->FindExtensionSetterInMap(name, type);
-}
-
-Signature *Checker::FindExtensionGetterInMap(util::StringView name, ObjectType *type)
-{
-    return GetGlobalTypesHolder()->FindExtensionGetterInMap(name, type);
-}
-
-void Checker::InsertExtensionSetterToMap(util::StringView name, ObjectType *type, Signature *sig)
-{
-    GetGlobalTypesHolder()->InsertExtensionSetterToMap(name, type, sig);
-}
-
-bool Checker::HasParameterlessConstructor(checker::Type *type)
-{
-    if (!type->IsObjectType()) {
-        return false;
-    }
-
-    auto *objType = type->AsObjectType();
-    for (auto *ctorSig : objType->ConstructSignatures(this)) {
-        if (ctorSig != nullptr && ctorSig->Params().empty() && !ctorSig->HasRestParameter()) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-void Checker::InsertExtensionGetterToMap(util::StringView name, ObjectType *type, Signature *sig)
-{
-    GetGlobalTypesHolder()->InsertExtensionGetterToMap(name, type, sig);
 }
 
 /* Invoke method name in functional interfaces */

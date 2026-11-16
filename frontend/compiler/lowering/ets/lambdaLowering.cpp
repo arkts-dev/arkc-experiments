@@ -194,7 +194,7 @@ static void FillNewTypeParamVectors(ArenaAllocator *allocator, std::vector<check
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParam->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam = allocator->New<checker::TypeParameter>();
+        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain());
         newTypeParam->SetDeclNode(newTypeParamNode);
 
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
@@ -285,7 +285,7 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParamNode->Name()->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam = allocator->New<checker::TypeParameter>();
+        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain());
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
@@ -342,7 +342,7 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
 
-        auto *newTypeParam = allocator->New<checker::TypeParameter>();
+        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain());
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);

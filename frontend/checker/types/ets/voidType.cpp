@@ -21,22 +21,6 @@ bool VoidType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
     return other->IsVoidType() || other->IsUndefinedType();
 }
 
-void VoidType::IsSupertypeOf(TypeRelation *const relation, Type *source)
-{
-    relation->Result(source->IsUndefinedType());
-}
-
-bool VoidType::AssignmentSource(TypeRelation *relation, Type *target)
-{
-    relation->Result(Identical(relation, target));
-    return relation->IsTrue();
-}
-
-void VoidType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    relation->Result(Identical(relation, source));
-}
-
 Type *VoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

@@ -24,8 +24,10 @@ class TypeRelation;
 class Signature;
 
 // Signature judgments borrow the current relation environment. These entry
-// points retain legacy result publication and partial relation effects; failure
+// points retain partial relation effects; failure
 // does not imply rollback of checking, conversions or inference.
+// Arrow functions may ignore extra arguments supplied by their caller.
+[[nodiscard]] bool ArrowSignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Signature *sub);
 [[nodiscard]] bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target);
 [[nodiscard]] bool SignatureIsSupertypeOf(TypeRelation *relation, Signature const *super, Signature const *sub);
 [[nodiscard]] bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub);

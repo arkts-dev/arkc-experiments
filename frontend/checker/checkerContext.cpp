@@ -396,7 +396,7 @@ Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
             } else {
                 //  We cannot cache wildcard types and should always create the unique instance because of
                 //  address comparison ('type1 == type2') in 'Relation->IsIdenticalTo(type1, type2)' method.
-                type = parent_->Allocator()->New<WildcardType>(typeArgument);
+                type = parent_->Allocator()->New<WildcardType>(parent_->Types(), typeArgument);
             }
 
             substitution.emplace(typeArgument, type);
