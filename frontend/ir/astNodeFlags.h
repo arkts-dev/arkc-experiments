@@ -29,7 +29,6 @@ enum class AstNodeFlags : uint16_t {
     REST_ARGUMENT = 1U << 0U,
     ALLOW_REQUIRED_INSTANTIATION = 1U << 2U,
     GENERATE_VALUE_OF = 1U << 4U,
-    RECHECK = 1U << 5U,
     NOCLEANUP = 1U << 6U,
     // should be removed after we allow this/super is not the first statement in the constructor
     DEFAULT_PARAM = 1U << 7U,

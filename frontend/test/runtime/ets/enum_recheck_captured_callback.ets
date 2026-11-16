@@ -48,8 +48,8 @@ function run(state: State, content?: (state: State, id: int) => void): void {
     return scope.recache();
   });
 }
-// Enum-to-string conversion rechecks localScope after the guarding if was checked.
-// That recheck must preserve the narrowed captured callback inside its lambda.
+// Lowering the enum argument must preserve the checked call and the narrowed
+// captured callback inside its lambda, without checking that source call again.
 let calls = 0;
 run(new State(), (state: State, id: int) => { calls++; arktest.assertEQ(id, 2); });
 arktest.assertEQ(calls, 1);

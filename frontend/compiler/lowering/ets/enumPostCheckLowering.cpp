@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/astNodeFlags.h"
@@ -23,16 +22,20 @@
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/statement.h"
-#include "ir/statements/classDeclaration.h"
 #include "ir/statements/switchStatement.h"
 #include "enumPostCheckLowering.h"
-#include <cstddef>
+#include <functional>
+#include <sstream>
 #include <string>
 #include "checker/checker.h"
+#include "checker/typeCreation.h"
 #include "checker/types/type.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/functionType.h"
+#include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
@@ -46,16 +49,6 @@
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
-
-static ir::ClassDeclaration *FindEnclosingClass(ir::AstNode *ast)
-{
-    for (ir::AstNode *curr = ast->Parent(); curr != nullptr; curr = curr->Parent()) {
-        if (curr->IsClassDeclaration()) {
-            return curr->AsClassDeclaration();
-        }
-    }
-    ES2PANDA_UNREACHABLE();
-}
 
 static std::string TypeToString(checker::Type *type)
 {
@@ -168,20 +161,24 @@ static ir::CallExpression *CreateCallInstanceEnumExpression(public_lib::Context 
     auto *callExpr = CallInstanceEnumMethod(ctx, methodName, expr);
     callExpr->SetParent(parent);
 
-    auto *calleeClass = FindEnclosingClass(expr);
+    auto *enumType = expr->TsType()->AsEnumType();
+    auto *methodVar = enumType->GetProperty(ctx->GetChecker(), util::StringView(methodName),
+                                            checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+                                                checker::PropertySearchFlags::SEARCH_IN_BASE |
+                                                checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+    ES2PANDA_ASSERT(methodVar != nullptr);
+    auto *methodType = methodVar->TsType()->AsFunctionType();
+    ES2PANDA_ASSERT(methodType->CallSignatures().size() == 1);
+    auto *signature = methodType->CallSignatures().front();
+    ES2PANDA_ASSERT(signature->Params().empty() && signature->RestVar() == nullptr);
 
-    auto *checker = ctx->GetChecker();
-    auto *varBinder = checker->Binder();
-
-    auto *nearestScope = NearestScope(parent);
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
-    varBinder->ResolveReferencesForScopeWithContext(callExpr, nearestScope);
-
-    auto checkerCtx = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_CLASS,
-                                                   calleeClass->Definition()->TsType()->AsObjectType());
-    auto scopeCtx = checker::ScopeContext(checker, nearestScope);
-
-    checker->Analyzer().CheckNode(callExpr);
+    auto *callee = callExpr->Callee()->AsMemberExpression();
+    callee->SetPropVar(methodVar);
+    callee->SetTsType(methodType);
+    callee->SetObjectType(enumType);
+    callExpr->SetSignature(signature);
+    callExpr->SetTsType(signature->ReturnType());
+    callExpr->SetUncheckedType(ctx->GetChecker()->GuaranteedTypeForUncheckedCallReturn(signature));
     return callExpr;
 }
 
@@ -349,12 +346,32 @@ static auto *InlineValueOf(ir::MemberExpression *enumMemberRef, ArenaAllocator *
     auto ord = enumType->GetOrdinalFromMemberName(key);
     auto origLiteral = enumType->GetValueLiteralFromOrdinal(ord);
     auto literal = origLiteral->Clone(allocator, enumMemberRef->Parent())->AsExpression();
-    literal->SetTsType(origLiteral->TsType());
+    literal->SetTsType(enumType->Underlying());
     literal->SetRange(enumMemberRef->Range());
     if (literal->IsNumberLiteral()) {
         literal->AsNumberLiteral()->SetNarrowingBlocked();
     }
     return literal;
+}
+
+static void UpdateConditionalValueType(checker::Checker *checker, ir::AstNode *parent, checker::Type *source,
+                                       checker::Type *target)
+{
+    if (!parent->IsConditionalExpression()) {
+        return;
+    }
+    auto *conditional = parent->AsConditionalExpression();
+    auto *type = conditional->TsType();
+    if (type == source) {
+        conditional->SetTsType(target);
+        conditional->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    } else if (type->IsUnionType()) {
+        std::vector<checker::Type *> constituents;
+        for (auto *part : type->AsUnionType()->ConstituentTypes()) {
+            constituents.push_back(part == source ? target : part);
+        }
+        conditional->SetTsType(checker::CreateUnionType(checker, std::move(constituents)));
+    }
 }
 
 ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const node)
@@ -369,17 +386,18 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const 
     if (node->IsParameterExpression()) {
         return node;
     }
-    node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
     if (node->AsExpression()->TsType()->IsTypeError()) {
         return node;
     }
     auto *enumNode = node->AsExpression()->TsType()->AsEnumType();
 
-    if (enumNode->NodeIsEnumLiteral(node->AsExpression()) && enumNode->EnumAnnotedType() == nullptr) {
-        return InlineValueOf(node->AsMemberExpression(), Context()->Allocator());
-    }
-    auto *callExpr = CreateCallInstanceEnumExpression(Context(), node, checker::EnumType::VALUE_OF_METHOD_NAME);
-    return callExpr;
+    auto *parent = node->Parent();
+    ir::Expression *value =
+        enumNode->NodeIsEnumLiteral(node->AsExpression()) && enumNode->EnumAnnotedType() == nullptr
+            ? InlineValueOf(node->AsMemberExpression(), Context()->Allocator())
+            : CreateCallInstanceEnumExpression(Context(), node, checker::EnumType::VALUE_OF_METHOD_NAME);
+    UpdateConditionalValueType(checker_, parent, enumNode, value->TsType());
+    return value;
 }
 
 ir::Expression *EnumPostCheckLoweringPhase::GenerateFromValueCall(ir::Expression *const node, util::StringView name)
@@ -392,7 +410,6 @@ ir::Expression *EnumPostCheckLoweringPhase::GenerateFromValueCall(ir::Expression
 
 ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch(ir::SwitchStatement *const node)
 {
-    node->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
     auto *discrminant =
         CreateCallInstanceEnumExpression(Context(), node->Discriminant(), checker::EnumType::GET_ORDINAL_METHOD_NAME);
     node->SetDiscriminant(discrminant);
@@ -409,27 +426,6 @@ ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch
     return node;
 }
 
-static void RecheckNode(ir::AstNode *node, checker::Checker *checker)
-{
-    // No parent class means that this node is not in the inheritance of the class
-    auto *parentClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
-    if (parentClass == nullptr) {
-        return;
-    }
-    if (node->IsExpression()) {
-        node->AsExpression()->SetTsType(nullptr);  // force recheck
-    }
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                              parentClass->AsClassDefinition()->TsType()->AsObjectType());
-    node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
-    checker->Analyzer().CheckNode(node);
-
-    if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
-        !node->AsExpression()->TsType()->IsNumericEnumType()) {
-        node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    }
-}
-
 ir::AstNode *EnumPostCheckLoweringPhase::BuildEnumCasting(ir::AstNode *const node)
 {
     auto castFlag = NeedHandleEnumCasting(node->AsTSAsExpression());
@@ -444,9 +440,6 @@ bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
         [this](ir::AstNode *const node) -> ir::AstNode* {
-            if (node->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
-                RecheckNode(node, checker_);
-            }
             if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
                 auto newNode = node;
                 if (node->IsTSAsExpression()) {
@@ -463,7 +456,7 @@ bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
             }
             return node;
         });
-        // clang-format on
+    // clang-format on
     return true;
 }
 

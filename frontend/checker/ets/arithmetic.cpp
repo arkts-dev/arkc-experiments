@@ -923,13 +923,20 @@ static bool CheckUnionRelationalError(Checker *checker, Type *leftType, Type *ri
     return false;
 }
 
-static bool CheckStringEnumBooleanConflict(Checker *checker, Type *leftType, Type *rightType,
-                                           const RelationalContext &ctx)
+static bool CheckEnumBooleanConflict(Checker *checker, Type *leftType, Type *rightType, const RelationalContext &ctx)
 {
     auto *ubL = checker->MaybeUnboxType(leftType);
     auto *ubR = checker->MaybeUnboxType(rightType);
-    if ((leftType->IsStringEnumType() || rightType->IsStringEnumType()) &&
+    if ((leftType->IsEnumType() || rightType->IsEnumType()) &&
         ((ubL && ubL->IsBooleanType()) || (ubR && ubR->IsBooleanType()))) {
+        if (leftType->IsNumericEnumType()) {
+            ubL = leftType->AsEnumType()->Underlying();
+            ubR = rightType;
+        }
+        if (rightType->IsNumericEnumType()) {
+            ubR = rightType->AsEnumType()->Underlying();
+            ubL = leftType;
+        }
         LogOperatorCannotBeApplied(checker, ctx.op, ubL ? ubL : leftType, ubR ? ubR : rightType, ctx.pos);
         return true;
     }
@@ -984,7 +991,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorLessGreater(ir::Expressio
 
     auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
 
-    if (CheckStringEnumBooleanConflict(this, leftType, rightType, {operationType, pos})) {
+    if (CheckEnumBooleanConflict(this, leftType, rightType, {operationType, pos})) {
         return {GlobalBooleanBuiltinType(), leftType};
     }
 
@@ -1011,7 +1018,9 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorLessGreater(ir::Expressio
         return {GlobalBooleanBuiltinType(), GlobalBooleanBuiltinType()};
     }
 
-    return {GlobalBooleanBuiltinType(), promotedType};
+    // Enum operands are converted to their values; record the comparison representation now.
+    return {GlobalBooleanBuiltinType(),
+            promotedType->IsEnumType() ? promotedType->AsEnumType()->Underlying() : promotedType};
 }
 
 static bool IsTypeRetainedAfterErasure(const Type *const typeToCheck)
