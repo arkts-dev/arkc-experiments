@@ -207,7 +207,6 @@ public:
     [[nodiscard]] static checker::Type *CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,
                                                                checker::Type *const type);
 
-    [[nodiscard]] static bool TypeContainsParameterUnderInference(checker::Type const *type);
     [[nodiscard]] static ir::AstNode *DerefTypeReference(ir::AstNode *node);
 
     static std::vector<std::string> Split(const std::string &str, char delimiter);

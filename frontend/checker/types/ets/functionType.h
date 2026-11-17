@@ -128,7 +128,6 @@ public:
 
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     FunctionType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 

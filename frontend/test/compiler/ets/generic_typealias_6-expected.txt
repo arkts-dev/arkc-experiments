@@ -337,12 +337,12 @@
             "loc": {
               "start": {
                 "line": 18,
-                "column": 18,
+                "column": 40,
                 "program": "generic_typealias_6.ets"
               },
               "end": {
                 "line": 18,
-                "column": 19,
+                "column": 41,
                 "program": "generic_typealias_6.ets"
               }
             }
@@ -360,12 +360,12 @@
                     "loc": {
                       "start": {
                         "line": 18,
-                        "column": 20,
+                        "column": 42,
                         "program": "generic_typealias_6.ets"
                       },
                       "end": {
                         "line": 18,
-                        "column": 21,
+                        "column": 43,
                         "program": "generic_typealias_6.ets"
                       }
                     }
@@ -373,12 +373,12 @@
                   "loc": {
                     "start": {
                       "line": 18,
-                      "column": 20,
+                      "column": 42,
                       "program": "generic_typealias_6.ets"
                     },
                     "end": {
                       "line": 18,
-                      "column": 21,
+                      "column": 43,
                       "program": "generic_typealias_6.ets"
                     }
                   }
@@ -386,12 +386,12 @@
                 "loc": {
                   "start": {
                     "line": 18,
-                    "column": 20,
+                    "column": 42,
                     "program": "generic_typealias_6.ets"
                   },
                   "end": {
                     "line": 18,
-                    "column": 21,
+                    "column": 43,
                     "program": "generic_typealias_6.ets"
                   }
                 }
@@ -400,12 +400,12 @@
             "loc": {
               "start": {
                 "line": 18,
-                "column": 19,
+                "column": 41,
                 "program": "generic_typealias_6.ets"
               },
               "end": {
                 "line": 18,
-                "column": 22,
+                "column": 44,
                 "program": "generic_typealias_6.ets"
               }
             }
@@ -413,12 +413,12 @@
           "loc": {
             "start": {
               "line": 18,
-              "column": 18,
+              "column": 40,
               "program": "generic_typealias_6.ets"
             },
             "end": {
               "line": 18,
-              "column": 22,
+              "column": 44,
               "program": "generic_typealias_6.ets"
             }
           }
@@ -426,12 +426,12 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 18,
+            "column": 40,
             "program": "generic_typealias_6.ets"
           },
           "end": {
             "line": 18,
-            "column": 22,
+            "column": 44,
             "program": "generic_typealias_6.ets"
           }
         }
@@ -457,6 +457,115 @@
                 }
               }
             },
+            "constraint": {
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Comparable",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 23,
+                      "program": "generic_typealias_6.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 33,
+                      "program": "generic_typealias_6.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "part": {
+                        "type": "TypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 34,
+                              "program": "generic_typealias_6.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 35,
+                              "program": "generic_typealias_6.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 34,
+                            "program": "generic_typealias_6.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 35,
+                            "program": "generic_typealias_6.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 34,
+                          "program": "generic_typealias_6.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 35,
+                          "program": "generic_typealias_6.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 33,
+                      "program": "generic_typealias_6.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 37,
+                      "program": "generic_typealias_6.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 23,
+                    "program": "generic_typealias_6.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 37,
+                    "program": "generic_typealias_6.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 23,
+                  "program": "generic_typealias_6.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 37,
+                  "program": "generic_typealias_6.ets"
+                }
+              }
+            },
             "loc": {
               "start": {
                 "line": 18,
@@ -465,7 +574,7 @@
               },
               "end": {
                 "line": 18,
-                "column": 15,
+                "column": 37,
                 "program": "generic_typealias_6.ets"
               }
             }
@@ -479,7 +588,7 @@
           },
           "end": {
             "line": 18,
-            "column": 15,
+            "column": 37,
             "program": "generic_typealias_6.ets"
           }
         }
@@ -492,7 +601,7 @@
         },
         "end": {
           "line": 18,
-          "column": 22,
+          "column": 44,
           "program": "generic_typealias_6.ets"
         }
       }

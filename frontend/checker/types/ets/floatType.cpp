@@ -16,11 +16,6 @@
 #include "floatType.h"
 
 namespace ark::es2panda::checker {
-bool FloatType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsFloatType();
-}
-
 Type *FloatType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                              [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

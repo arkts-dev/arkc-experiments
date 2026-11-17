@@ -32,74 +32,47 @@ class Type;
 class Checker;
 class ObjectType;
 class UnionType;
+class TypeAliasType;
 
-enum class AssignmentKind { REJECTED, ACCEPTED, AMBIGUOUS };
-
-struct AssignmentResult {
-    AssignmentResult(AssignmentKind value) : kind(value) {}
-
-    AssignmentKind kind;
-    // Enum source types whose values are required by this accepted conversion.
-    std::vector<Type *> enumValues;
-};
+enum class AssignmentResult { REJECTED, ACCEPTED, AMBIGUOUS };
 
 class TypeRelation final {
 public:
-    explicit TypeRelation(Checker *checker)
-        : checker_(checker), identicalResults_(Allocator()->Adapter()), assignableResults_(Allocator()->Adapter()),
-          supertypeResults_(Allocator()->Adapter()), identicalRelationStack_(Allocator()->Adapter()) {}
+    explicit TypeRelation(Checker *checker);
 
-    const Checker *GetChecker() const
-    {
-        return checker_;
-    }
+    enum class CastResult { INVALID, AMBIGUOUS, TRIVIAL, CHECKED, UNCHECKED };
 
-    Checker *GetChecker()
-    {
-        return checker_;
-    }
-
-    //  NOTE: special overloading to be used mainly in AstCompiler where types and nodes are 'const'.
-    //  Unfortunately now we cannot have only a single method with 'const Types *' because it affects
-    //  a lot of non-const references... :(((
-    bool IsIdenticalTo(Type const *source, Type const *target)
-    {
-        return IsIdenticalTo(const_cast<Type *>(source), const_cast<Type *>(target));
-    }
-    bool IsIdenticalTo(Type *source, Type *target);
-    AssignmentResult Assign(Type *source, Type *target);
+    // Source type judgments. None of these operations applies expression
+    // conversions, performs inference, or constructs semantic types.
+    bool IsIdenticalTo(Type const *first, Type const *second);
+    bool IsSubtypeOf(Type const *sub, Type const *super);
     bool IsAssignableTo(Type *source, Type *target)
     {
-        return Assign(source, target).kind == AssignmentKind::ACCEPTED;
+        return GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED;
     }
-    enum class CastResult { INVALID, AMBIGUOUS, TRIVIAL, CHECKED, UNCHECKED };
-    static bool CastAccepted(CastResult result)
-    {
-        return result == CastResult::TRIVIAL || result == CastResult::CHECKED || result == CastResult::UNCHECKED;
-    }
-    CastResult Cast(Type *source, Type *target);
-    bool CanCompareReferences(Type *first, Type *second);
-    bool IsSupertypeOf(Type const *super, Type const *sub)
-    {
-        return IsSupertypeOf(const_cast<Type *>(super), const_cast<Type *>(sub));
-    }
-    bool IsSupertypeOf(Type *super, Type *sub);
-    bool IsReadonlyTypeOf(Type *source, Type *target);
 
-    // Erased runtime class compatibility, never evidence of source generic variance.
+    AssignmentResult GetAssignmentResult(Type *source, Type *target);
+    CastResult GetCastResult(Type *source, Type *target);
+
+    // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
-    bool IsRuntimeSupertypeOf(Type const *super, Type const *sub);
+    bool IsRuntimeSubtypeOf(Type const *sub, Type const *super);
 
-    ArenaAllocator *Allocator();
+    // Retained until the operator-policy cleanup removes comparability.
+    bool CanCompareReferences(Type *first, Type *second);
 
-    friend class CastingContext;
-    friend class Type;
-    friend bool CheckTypeParameterConstraints(TypeRelation *, ArenaVector<Type *> const &, ArenaVector<Type *> const &);
+    Checker *GetChecker() const
+    {
+        return checker_;
+    }
 
 private:
+    bool CheckIdentity(Type *first, Type *second);
+    bool CheckFunctionIdentity(Signature *first, Signature *second);
+    bool CanExpandAlias(TypeAliasType *alias);
     AssignmentResult CheckImplicitConversion(Type *source, Type *target);
-    bool CheckSubtype(Type *super, Type *sub);
-    bool CheckObjectSubtype(Type *super, ObjectType *sub);
+    bool CheckSubtype(Type *sub, Type *super);
+    bool CheckObjectSubtype(ObjectType *sub, Type *super);
     class CacheScope;
     void PreventCaching() const;
     bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub);
@@ -112,15 +85,17 @@ private:
         }
     };
     using Cache = ArenaUnorderedMap<TypePair, bool, TypePairHash>;
+    using AssignmentCache = ArenaUnorderedMap<TypePair, AssignmentResult, TypePairHash>;
     bool IsIdenticalRelationInProgress(TypePair types) const;
 
     CacheScope *cacheScope_ {nullptr};
     Checker *checker_;
     Cache identicalResults_;
-    Cache assignableResults_;
-    Cache supertypeResults_;
+    AssignmentCache assignableResults_;
+    Cache subtypeResults_;
     // Active identity obligations stay separate from completed cache entries.
     ArenaVector<TypePair> identicalRelationStack_;
+    ArenaVector<TypePair> subtypeRelationStack_;
 };
 }  // namespace ark::es2panda::checker
 

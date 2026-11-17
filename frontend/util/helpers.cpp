@@ -706,7 +706,7 @@ checker::ObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
 
 bool CheckTypeRelation(checker::Checker *checker, checker::Type *super, checker::Type *sub)
 {
-    return checker->Relation()->IsSupertypeOf(super, sub);
+    return checker->Relation()->IsSubtypeOf(sub, super);
 }
 
 bool Helpers::IsStdLib(const parser::Program *program)
@@ -749,12 +749,6 @@ checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNod
 {
     ES2PANDA_ASSERT(type != nullptr || !node->IsExpression());
     return type;
-}
-
-bool Helpers::TypeContainsParameterUnderInference(checker::Type const *type)
-{
-    return type->TypeExpressionContains(
-        [](checker::Type const *tp) { return tp->IsTypeParameter() && tp->AsTypeParameter()->UnderInference(); });
 }
 
 ir::AstNode *Helpers::DerefTypeReference(ir::AstNode *node)

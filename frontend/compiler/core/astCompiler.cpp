@@ -20,8 +20,6 @@
 
 #include "util/helpers.h"
 #include "ir/base/spreadElement.h"
-#include "ir/base/property.h"
-#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classProperty.h"
@@ -93,7 +91,6 @@
 #include "checker/checker.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
-#include "codeGen-inl.h"
 #include "public/public.h"
 #include "checker/types/signature.h"
 
@@ -789,7 +786,7 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
         auto checker = etsg->Checker();
         etsg->SetAccumulatorType(expr->Variable()->TsType());
         //  In case when smart cast type of identifier differs from initial variable type perform cast if required
-        if (!checker->Relation()->IsSupertypeOf(smartType, etsg->GetAccumulatorType())) {
+        if (!checker->Relation()->IsSubtypeOf(etsg->GetAccumulatorType(), smartType)) {
             etsg->CastToReftype(expr, smartType, false);
         } else if (smartType->IsUndefinedType()) {  // #31356
             etsg->CastToReftype(expr, smartType, false);
@@ -928,6 +925,7 @@ bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeG
             etsg->ApplyConversion(expr, expr->TsType());
         }
 
+        etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
         ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 
         return true;
@@ -1565,7 +1563,7 @@ void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
         }
     }
 
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsSupertypeOf(etsg->GetAccumulatorType(), originalType));
+    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsSubtypeOf(originalType, etsg->GetAccumulatorType()));
 }
 
 void AstCompiler::Compile([[maybe_unused]] const ir::TSTypeAliasDeclaration *st) const {}

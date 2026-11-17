@@ -19,9 +19,7 @@
 #include <array>
 #include <mutex>
 #include <memory>
-#include <tuple>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 #include "checker/checkerContext.h"
 #include "checker/semanticAnalyzer.h"
@@ -35,12 +33,13 @@ class Program;
 namespace ark::es2panda::varbinder {
 class Scope;
 }
-namespace ark::es2panda::ir {
-class TSTypeAliasDeclaration;
-}
-
 namespace ark::es2panda::checker {
-using ConstraintCheckRecord = std::tuple<const ArenaVector<Type *> *, const Substitution, lexer::SourcePosition>;
+struct ConstraintCheckRecord {
+    const ArenaVector<Type *> *typeParams;
+    Substitution substitution;
+    lexer::SourcePosition position;
+    std::vector<lexer::SourcePosition> parameterPositions {};
+};
 
 // Owns the current checking execution. Deferred constraints still span
 // declarations; per-body inference roots are not implemented yet. Recheck
@@ -72,7 +71,6 @@ private:
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     size_t constraintCheckScopesCount_ {0};
     std::recursive_mutex mtx_;
-    std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
 };
 }  // namespace ark::es2panda::checker
 

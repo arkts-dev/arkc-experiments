@@ -25,12 +25,6 @@ void ReturnTypeUtilityType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-bool ReturnTypeUtilityType::Identical(TypeRelation *relation, Type *other)
-{
-    return other->IsReturnTypeUtilityType() &&
-           relation->IsIdenticalTo(GetUnderlying(), other->AsReturnTypeUtilityType()->GetUnderlying());
-}
-
 ReturnTypeUtilityType *ReturnTypeUtilityType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                                           [[maybe_unused]] TypeRelation *relation,
                                                           [[maybe_unused]] GlobalTypesHolder *globalTypes)

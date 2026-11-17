@@ -94,78 +94,6 @@ void TypeAliasType::ToDebugInfoType(std::stringstream &ss) const
     targetType_->ToDebugInfoType(ss);
 }
 
-bool TypeAliasType::IsArgumentsIdentical(TypeRelation *relation, Type *other)
-{
-    auto const &otherTypeArguments = other->AsTypeAliasType()->typeArguments_;
-
-    auto const argsNumber = typeArguments_.size();
-    if (argsNumber != otherTypeArguments.size()) {
-        return false;
-    }
-
-    for (size_t idx = 0U; idx < argsNumber; ++idx) {
-        if (!relation->IsIdenticalTo(typeArguments_[idx], otherTypeArguments[idx])) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-bool TypeAliasType::CanExpandRelation(TypeRelation *relation)
-{
-    if (targetType_ == nullptr) {
-        PreventRelationCaching(relation);
-        return false;
-    }
-    if (!relation->GetChecker()->ExpansionContext()->CanExpand(GetBaseType())) {
-        PreventRelationCaching(relation);
-        return false;
-    }
-    return true;
-}
-
-Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
-{
-    if (targetType_ != nullptr) {
-        return targetType_;
-    }
-
-    PreventRelationCaching(relation);
-    if (targetState_ == TargetState::RESOLVING || base_ == nullptr || base_->targetType_ == nullptr ||
-        !relation->GetChecker()->ExpansionContext()->CanExpand(GetBaseType())) {
-        return nullptr;
-    }
-
-    TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
-    Substitution substitution;
-    auto const &parameters = GetBaseType()->typeArguments_;
-    ES2PANDA_ASSERT(parameters.size() == typeArguments_.size());
-    for (size_t i = 0; i < parameters.size(); ++i) {
-        substitution.emplace(parameters[i]->AsTypeParameter(), typeArguments_[i]);
-    }
-    // Re-entry while constructing a specialization is incomplete evidence.
-    // Keep this semantic expansion separate from its already emitted view.
-    targetState_ = TargetState::RESOLVING;
-    auto *target = base_->targetType_->Substitute(relation, &substitution);
-    targetState_ = TargetState::LAZY;
-    return target;
-}
-
-bool TypeAliasType::Identical(TypeRelation *relation, Type *other)
-{
-    if (other->IsTypeAliasType() && other->AsTypeAliasType()->IsRecursive() && isRecursive_) {
-        if (other->AsTypeAliasType()->GetDeclNode() == this->declNode_) {
-            return IsArgumentsIdentical(relation, other);
-        }
-    }
-
-    if (auto *targetType = GetIdenticalTarget(relation); targetType != nullptr) {
-        return relation->IsIdenticalTo(other, targetType);
-    }
-    return false;
-}
-
 uint32_t TypeAliasType::Rank() const
 {
     if (isRecursive_) {
@@ -253,20 +181,25 @@ Type *TypeAliasType::Substitute(TypeRelation *relation, const Substitution *subs
     const util::StringView lookupKey {std::string_view {hash}};
 
     TypeAliasType *copiedType = GetInstantiatedType(lookupKey);
-    if (copiedType != nullptr) {
-        return copiedType;
+    if (copiedType == nullptr) {
+        copiedType = checker->CreateTypeAliasType(name_, declNode_, isRecursive_);
+        copiedType->base_ = GetBaseType();
+        copiedType->typeArguments_.insert(copiedType->typeArguments_.end(), newTypeArgs.begin(), newTypeArgs.end());
+        const util::StringView storedKey = util::UString(hash, checker->Allocator()).View();
+        EmplaceInstantiatedType(storedKey, copiedType);
     }
-
-    copiedType = checker->CreateTypeAliasType(name_, declNode_, isRecursive_);
-    copiedType->base_ = base_ == nullptr ? this : base_;
-    copiedType->typeArguments_.insert(copiedType->typeArguments_.end(), newTypeArgs.begin(), newTypeArgs.end());
-
-    const util::StringView storedKey = util::UString(hash, checker->Allocator()).View();
-    EmplaceInstantiatedType(storedKey, copiedType);
-
-    if (targetType_ != nullptr) {
-        copiedType->targetState_ = TargetState::RESOLVING;
-        copiedType->SetTargetType(targetType_->Substitute(relation, substitution));
+    // A cached reference can have been created before the declaration target
+    // existed. Complete it at the construction boundary when it is used again;
+    // relation queries only read published targets.
+    auto *base = GetBaseType();
+    if (copiedType->targetType_ == nullptr && base->targetType_ != nullptr &&
+        checker->ExpansionContext()->CanExpand(base)) {
+        TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), base};
+        Substitution arguments;
+        for (size_t index = 0; index < base->typeArguments_.size(); ++index) {
+            arguments.emplace(base->typeArguments_[index]->AsTypeParameter(), copiedType->typeArguments_[index]);
+        }
+        copiedType->SetTargetType(base->targetType_->Substitute(relation, &arguments));
     }
 
     return copiedType;

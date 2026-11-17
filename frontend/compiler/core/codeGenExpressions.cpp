@@ -635,7 +635,7 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
     auto const checker = const_cast<checker::Checker *>(Checker());
 
     if (type->IsReferenceType()) {
-        if (checker->Relation()->IsSupertypeOf(type, checker->GlobalUndefinedType())) {
+        if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
             LoadAccumulatorUndefined(node);
         } else if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
             //  Call default constructor for boxed primitive types.
@@ -859,7 +859,7 @@ void CodeGen::ApplyConversion(const ir::AstNode *node, const checker::Type *targ
     auto *accType = GetAccumulatorType();
     if (accType != nullptr && accType->IsVoidType()) {
         auto *checker = const_cast<checker::Checker *>(Checker());
-        if (checker->Relation()->IsSupertypeOf(targetType, checker->GlobalUndefinedType()) ||
+        if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), targetType) ||
             targetType->IsBooleanType()) {
             LoadAccumulatorUndefined(node);
             return;
@@ -2248,7 +2248,7 @@ void CodeGen::ToString(const ir::Expression *node, VReg arg)
             return;
         }
 
-        if (Checker()->Relation()->IsSupertypeOf(Checker()->GlobalObjectType(), regType)) {
+        if (Checker()->Relation()->IsSubtypeOf(regType, Checker()->GlobalObjectType())) {
             CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
         } else {
             Emitter()->AddDependence(Dependencies(), Signatures::BUILTIN_RUNTIME_TO_STRING_STUB.data());

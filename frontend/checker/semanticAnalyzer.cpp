@@ -34,7 +34,6 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "util/helpers.h"
-#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "parser/program/program.h"
 #include "ir/astNodeHelpers.h"
@@ -136,6 +135,30 @@
 #include "ir/ets/destructuring.h"
 
 namespace ark::es2panda::checker {
+bool SemanticAnalyzer::DeferArgumentCheck(Type const *source, Type const *target,
+                                          std::function<bool(Substitution const &)> check)
+{
+    if (!ContainsInferenceParameter(source) && !ContainsInferenceParameter(target))
+        return false;
+    ES2PANDA_ASSERT(argumentInference_ != nullptr);
+    argumentInference_->checks_.push_back(std::move(check));
+    return true;
+}
+
+bool SemanticAnalyzer::ContainsInferenceParameter(Type const *type) const
+{
+    return type != nullptr && type->TypeExpressionContains([this](Type const *candidate) {
+        if (!candidate->IsTypeParameter())
+            return false;
+        for (auto *scope = argumentInference_; scope != nullptr; scope = scope->parent_) {
+            auto const &parameters = scope->parameters_;
+            if (std::find(parameters.begin(), parameters.end(), candidate->AsTypeParameter()->GetOriginal()) !=
+                parameters.end())
+                return true;
+        }
+        return false;
+    });
+}
 
 static std::string DiagnosticSourceSpelling(const ir::AstNode *node)
 {
@@ -1270,7 +1293,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
             checker->LogError(diagnostic::TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
             return false;
         }
-        if (!checker->Relation()->IsSupertypeOf(elementType, checker->GlobalUndefinedType()) &&
+        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), elementType) &&
             !checker->Relation()->IsIdenticalTo(checker->GetApparentType(elementType), elementType)) {
             checker->LogError(diagnostic::TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
             return false;
@@ -1278,7 +1301,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
         if (elementType->IsFunctionType() && newArrayInstanceExpr->IsNewClassInstanceExpression()) {
             return true;
         }
-        if (!checker->Relation()->IsSupertypeOf(elementType, checker->GlobalUndefinedType())) {
+        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), elementType)) {
             checker->LogError(diagnostic::NON_SUPERTYPE_OF_UNDEFINED_AS_ARRAY_ELEMENT_TYPE, {},
                               newArrayInstanceExpr->Start());
             return false;
@@ -1456,7 +1479,7 @@ checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
         expr->SetTsType(checker->Analyzer().CheckNode(expr->Ident()));
     }
     ES2PANDA_ASSERT(!expr->IsOptional() ||
-                    checker->Relation()->IsSupertypeOf(expr->TsType(), checker->GlobalUndefinedType()));
+                    checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), expr->TsType()));
     return expr->TsType();
 }
 
@@ -1844,7 +1867,7 @@ static Type *GetPreferredTypeFromArraySupertypes(Checker *checker, Type *origina
         return nullptr;
     }
     auto *arrayType = checker->CreateResizableArrayType(originalType->AsObjectType()->TypeArguments().front());
-    if (checker->Relation()->IsSupertypeOf(originalType->AsObjectType(), arrayType)) {
+    if (checker->Relation()->IsSubtypeOf(arrayType, originalType->AsObjectType())) {
         return arrayType;
     }
     return nullptr;
@@ -1895,9 +1918,8 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
     }
 
     if (!expr->Elements().empty()) {
-        if (preferredType == nullptr ||
-            checker->Relation()->IsSupertypeOf(preferredType, checker->GlobalObjectType()) ||
-            util::Helpers::TypeContainsParameterUnderInference(preferredType)) {
+        if (preferredType == nullptr || checker->Relation()->IsSubtypeOf(checker->GlobalObjectType(), preferredType) ||
+            checker->Analyzer().ContainsInferenceParameter(preferredType)) {
             preferredType = InferPreferredTypeFromElements(checker, expr);
         }
 
@@ -2019,8 +2041,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
         ES2PANDA_ASSERT(argType);
 
         if (expectedPrimitive != nullptr &&
-            checker->Relation()->Assign(argType, expectedPrimitive).kind ==
-                AssignmentKind::ACCEPTED) {
+            checker->Relation()->GetAssignmentResult(argType, expectedPrimitive) == AssignmentResult::ACCEPTED) {
             returnTypes.push_back(expectedPrimitive);
         } else {
             const auto argTypeNonConst = checker->GetNonConstantType(argType);
@@ -2075,7 +2096,7 @@ static Type *GetPreferredTypeFromPromiseSupertypes(Checker *checker, Type *origi
         return nullptr;
     }
     const auto promiseType = checker->CreatePromiseOf(originalType->AsObjectType()->TypeArguments().front());
-    if (!checker->Relation()->IsSupertypeOf(originalType->AsObjectType(), promiseType)) {
+    if (!checker->Relation()->IsSubtypeOf(promiseType, originalType->AsObjectType())) {
         return nullptr;
     }
     return promiseType;
@@ -2163,7 +2184,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     // - if it serves to determine the value of a type parameter under inference.
     // - if a `void` return should be replaced by `never` because all control paths end in `throw`.
     // - if signature for async function does not have Promise as return type.
-    const auto isUnderInference = util::Helpers::TypeContainsParameterUnderInference(sig->ReturnType());
+    const auto isUnderInference = checker->Analyzer().ContainsInferenceParameter(sig->ReturnType());
     const auto isReturnUndefined = sig->ReturnType()->IsUndefinedType();
     const auto isAsyncReturnNonPromise =
         expr->Function()->IsAsyncFunc() &&
@@ -3153,7 +3174,7 @@ checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring 
             }
 
             auto dstrType = dstrElement->TsType();
-            checker->SetPreferredTypeForExpression(arrayElement, nullptr, arrayElement, dstrType);
+            checker->SetPreferredTypeForExpression(arrayElement, arrayElement, dstrType);
             auto initElementType = checker->Analyzer().CheckNode(arrayElement);
             if (checker->Relation()->IsAssignableTo(initElementType, dstrType)) {
                 tupleTypeList.emplace_back(initElementType);
@@ -3331,7 +3352,7 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
     } else if (expr->Right()->IsObjectExpression()) {
         expr->Right()->AsObjectExpression()->SetPreferredType(leftType);
     } else {
-        checker->SetPreferredTypeForExpression(expr->Left(), nullptr, expr->Right(), leftType);
+        checker->SetPreferredTypeForExpression(expr->Left(), expr->Right(), leftType);
     }
 
     return checker->Analyzer().CheckNode(expr->Right());
@@ -3775,7 +3796,7 @@ static bool IsNumericType(Checker *checker, Type *type)
 {
     ES2PANDA_ASSERT(!type->IsNeverType());
     return !type->IsTypeParameter() &&
-           checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type);
+           checker->Relation()->IsSubtypeOf(type, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType());
 }
 
 static Type *BiggerNumericType(Checker *checker, Type *t1, Type *t2)
@@ -3785,28 +3806,28 @@ static Type *BiggerNumericType(Checker *checker, Type *t1, Type *t2)
 
     auto *rel = checker->Relation();
 
-    if (rel->IsSupertypeOf(checker->GlobalDoubleBuiltinType(), t1) ||
-        rel->IsSupertypeOf(checker->GlobalDoubleBuiltinType(), t2)) {
+    if (rel->IsSubtypeOf(t1, checker->GlobalDoubleBuiltinType()) ||
+        rel->IsSubtypeOf(t2, checker->GlobalDoubleBuiltinType())) {
         return checker->GlobalDoubleBuiltinType();
     }
-    if (rel->IsSupertypeOf(checker->GlobalFloatBuiltinType(), t1) ||
-        rel->IsSupertypeOf(checker->GlobalFloatBuiltinType(), t2)) {
+    if (rel->IsSubtypeOf(t1, checker->GlobalFloatBuiltinType()) ||
+        rel->IsSubtypeOf(t2, checker->GlobalFloatBuiltinType())) {
         return checker->GlobalFloatBuiltinType();
     }
-    if (rel->IsSupertypeOf(checker->GlobalLongBuiltinType(), t1) ||
-        rel->IsSupertypeOf(checker->GlobalLongBuiltinType(), t2)) {
+    if (rel->IsSubtypeOf(t1, checker->GlobalLongBuiltinType()) ||
+        rel->IsSubtypeOf(t2, checker->GlobalLongBuiltinType())) {
         return checker->GlobalLongBuiltinType();
     }
-    if (rel->IsSupertypeOf(checker->GlobalIntBuiltinType(), t1) ||
-        rel->IsSupertypeOf(checker->GlobalIntBuiltinType(), t2)) {
+    if (rel->IsSubtypeOf(t1, checker->GlobalIntBuiltinType()) ||
+        rel->IsSubtypeOf(t2, checker->GlobalIntBuiltinType())) {
         return checker->GlobalIntBuiltinType();
     }
-    if (rel->IsSupertypeOf(checker->GlobalShortBuiltinType(), t1) ||
-        rel->IsSupertypeOf(checker->GlobalShortBuiltinType(), t2)) {
+    if (rel->IsSubtypeOf(t1, checker->GlobalShortBuiltinType()) ||
+        rel->IsSubtypeOf(t2, checker->GlobalShortBuiltinType())) {
         return checker->GlobalShortBuiltinType();
     }
-    if (rel->IsSupertypeOf(checker->GlobalByteBuiltinType(), t1) ||
-        rel->IsSupertypeOf(checker->GlobalByteBuiltinType(), t2)) {
+    if (rel->IsSubtypeOf(t1, checker->GlobalByteBuiltinType()) ||
+        rel->IsSubtypeOf(t2, checker->GlobalByteBuiltinType())) {
         return checker->GlobalByteBuiltinType();
     }
     ES2PANDA_UNREACHABLE();
@@ -5014,7 +5035,7 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
 {
     auto number = expr->Number();
     auto relation = checker->Relation();
-    if (relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType(), type)) {
+    if (relation->IsSubtypeOf(type, checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType())) {
         if (number.IsReal()) {
             return false;
         }
@@ -5491,8 +5512,9 @@ static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *stat
         } else if (it->IsObjectType()) {
             types.emplace_back(checker->GetElementTypeOfIteratorMethod(it->AsObjectType(), statement->Right(), true));
         } else if (it->IsArrayType()) {
-            types.emplace_back(it->AsArrayType()->ElementType()->Clone(checker));
-            types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
+            // Literal types may be interned, and Clone can return the same type.
+            // Widen the iteration result without changing published type facts.
+            types.emplace_back(checker->GetNonConstantType(it->AsArrayType()->ElementType()));
         } else if (it->IsTupleType()) {
             types.emplace_back(checker->GlobalAnyType());
         } else {
@@ -5718,6 +5740,25 @@ static bool CheckIsValidReturnTypeAnnotation(ir::ReturnStatement *st, ir::Script
 static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
                                              checker::Type *funcReturnType, Checker *checker);
 
+static bool CheckBareReturnType(Checker *checker, Type *source, Type *target, lexer::SourcePosition pos)
+{
+    // A bare return contributes undefined to callback inference just like a
+    // return expression. Validate its requirement after the owning call has
+    // substituted its parameters; never relax a core subtype judgment.
+    if (checker->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
+            auto *relation = checker->Relation();
+            return CheckBareReturnType(checker, source->Substitute(relation, &substitution),
+                                       target->Substitute(relation, &substitution), pos);
+        })) {
+        return true;
+    }
+    if (target->IsTypeError() || checker->Relation()->IsSubtypeOf(source, target)) {
+        return true;
+    }
+    checker->LogError(diagnostic::RETURN_WITHOUT_VALUE, {}, pos);
+    return false;
+}
+
 static bool CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptFunction *containingFunc,
                                              checker::Type *&funcReturnType, ir::TypeNode *returnTypeAnnotation,
                                              Checker *checker)
@@ -5750,12 +5791,7 @@ static bool CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptF
         ES2PANDA_ASSERT(funcReturnType != nullptr);
         const auto undef = containingFunc->IsDeclaredAsync() ? checker->CreatePromiseOf(checker->GlobalUndefinedType())
                                                              : checker->GlobalUndefinedType();
-        const auto relation = checker->Relation();
-        const auto isReturnUndef = relation->IsSupertypeOf(funcReturnType, undef);
-        if (!isReturnUndef) {
-            checker->LogError(diagnostic::RETURN_WITHOUT_VALUE, {}, st->Start());
-            return false;
-        }
+        return CheckBareReturnType(checker, undef, funcReturnType, st->Start());
     } else {
         return CheckReturnStatementArgumentType(st, containingFunc, funcReturnType, checker);
     }
@@ -5883,7 +5919,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     }
 
     const auto functionRetType = GetFunctionReturnType(st, containingFunc, checker);
-    if (!st->ReturnType() || !checker->Relation()->IsSupertypeOf(functionRetType, st->ReturnType())) {
+    if (!st->ReturnType() || !checker->Relation()->IsSubtypeOf(st->ReturnType(), functionRetType)) {
         ApplyReturnType(checker, st, functionRetType);
     }
 
@@ -5898,7 +5934,7 @@ static void CheckSwitchCase(Checker *checker, ir::SwitchCaseStatement *statement
         checker::Type *caseType = checker->Analyzer().CheckNode(statement->Test());
         bool validCaseType = true;
 
-        if (relation->IsSupertypeOf(checker->GlobalCharBuiltinType(), caseType)) {
+        if (relation->IsSubtypeOf(caseType, checker->GlobalCharBuiltinType())) {
             // No easier way to check for integral types
             validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
         } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
@@ -6072,7 +6108,7 @@ checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::Identifi
         if (init->IsNumberLiteral()) {
             value = std::make_optional(init->AsNumberLiteral()->Number().GetDouble());
         }
-    } else if (variableType != nullptr && relation->IsSupertypeOf(variableType, undefinedType)) {
+    } else if (variableType != nullptr && relation->IsSubtypeOf(undefinedType, variableType)) {
         // For type 'undefined' and all its supertypes the default value is 'undefined'
         initType = undefinedType;
     }
@@ -6558,9 +6594,6 @@ checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
 
     if (st->TypeParameterTypes().empty()) {
         auto [typeParamTypes, ok] = checker->CreateUnconstrainedTypeParameters(st->TypeParams());
-        for (auto *tpt : typeParamTypes) {
-            tpt->AsTypeParameter()->SetUnderInference();
-        }
         st->SetTypeParameterTypes(std::move(typeParamTypes));
         if (ok) {
             ok = checker->ValidateTypeParameterConstraints(st->TypeParams());

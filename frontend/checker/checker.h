@@ -71,7 +71,6 @@ class Checker;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
 class SavedCheckerContext;
-struct AssignmentResult;
 
 using StringLiteralPool = std::unordered_map<util::StringView, Type *>;
 using NumberLiteralPool = std::unordered_map<double, Type *>;
@@ -494,8 +493,6 @@ public:
 
     // Function
     static bool NeedTypeInference(const ir::ScriptFunction *lambda);
-    void InferTypesForLambda(ir::ScriptFunction *lambda, ir::FunctionType *calleeType,
-                             Signature *maybeSubstitutedFunctionSig = nullptr);
     void InferTypesForLambda(ir::ScriptFunction *lambda, Signature *signature);
     void TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, FunctionType *calleeType);
 
@@ -574,8 +571,6 @@ public:
     Type *GetTypeFromTypeAliasReference(varbinder::Variable *var);
     Type *GetTypeFromClassReference(varbinder::Variable *var);
     Type *GetNormalizedType(Type *tsType);
-    void ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *typeAliasNode,
-                                               const ir::TSTypeParameterInstantiation *exactTypeParams);
     Type *HandleTypeAlias(ir::Expression *name, const ir::TSTypeParameterInstantiation *typeParams,
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
     bool CheckMinimumTypeArgsPresent(const ir::TSTypeAliasDeclaration *typeAliasNode,
@@ -624,7 +619,6 @@ public:
     void CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,
                                            ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap);
     void InferLambdaInAssignmentExpression(ir::AssignmentExpression *const expr);
-    void InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::ArrowFunctionExpression *init);
     Type *ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, bool isCondExpr = false);
     Type *GetUnaryOperatorPromotedType(Type *type, const bool doPromotion = true);
 
@@ -771,8 +765,7 @@ public:
         varbinder::FunctionScope *scope);
     ir::MethodDefinition *CreateNonStaticClassInitializer(varbinder::ClassScope *classScope,
                                                           varbinder::RecordTable *recordTable);
-    bool SetPreferredTypeForExpression(ir::Expression *expr, ir::TypeNode *typeAnnotation, ir::Expression *init,
-                                       checker::Type *annotationType);
+    bool SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType);
     // Readonly
     Type *GetReadonlyType(Type *type);
     // Awaited<T>

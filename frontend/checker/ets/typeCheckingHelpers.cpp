@@ -215,13 +215,10 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
 }
 
 // NOTE(vpukhov): can be implemented with relation if etscompiler will support it
-template <typename Pred, typename Trv, typename OnConstraint>
-static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv,
-                                       OnConstraint const &onConstraint)
+template <typename Pred, typename Trv>
+static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
 {
-    auto const traverse = [&pred, &trv, &onConstraint](const Type *ttype) {
-        return MatchConstituentOrConstraint(ttype, pred, trv, onConstraint);
-    };
+    auto const traverse = [&pred, &trv](const Type *ttype) { return MatchConstituentOrConstraint(ttype, pred, trv); };
     if (pred(type)) {
         return true;
     }
@@ -237,22 +234,12 @@ static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv
         return false;
     }
     if (type->IsTypeParameter()) {
-        onConstraint();
         return traverse(type->AsTypeParameter()->GetConstraintType());
     }
     if (type->IsNonNullishType()) {
-        if (type->AsNonNullishType()->GetUnderlying()->IsTypeParameter()) {
-            onConstraint();
-        }
         return traverse(type->AsNonNullishType()->GetConstraintOrUnderlying());
     }
     return false;
-}
-
-template <typename Pred, typename Trv>
-static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
-{
-    return MatchConstituentOrConstraint(type, pred, trv, [] {});
 }
 
 template <typename Pred>
@@ -266,20 +253,6 @@ bool Type::PossiblyNull() const
     return MatchConstituentOrConstraint(
         this, [](const Type *t) { return t->IsAnyType() || t->IsNullType(); },
         [](const Type *t) { return !t->IsNonNullishType(); });
-}
-
-bool Type::PossiblyETSUndefinedInRelation(Type const *type, TypeRelation *relation)
-{
-    return MatchConstituentOrConstraint(
-        type, [](const Type *t) { return t->IsAnyType() || t->IsUndefinedType(); },
-        [](const Type *t) { return !t->IsNonNullishType(); }, [relation] { PreventRelationCaching(relation); });
-}
-
-bool Type::PossiblyETSNullishInRelation(Type const *type, TypeRelation *relation)
-{
-    return MatchConstituentOrConstraint(
-        type, [](const Type *t) { return t->IsAnyType() || t->IsNullType() || t->IsUndefinedType(); },
-        [](const Type *t) { return !t->IsNonNullishType(); }, [relation] { PreventRelationCaching(relation); });
 }
 
 bool Type::PossiblyUndefined() const
@@ -840,6 +813,28 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
         return var->SetTsType(typeAliasType);
     }
 
+    // GENERIC ALIASES MUST BE WELL-FORMED AT THEIR DECLARATION.
+    //
+    // For class Bounded<T extends String>, type Alias<T> = Bounded<T> is
+    // invalid even if every current use supplies String. The alias promises to
+    // accept every T admitted by its own declaration, so it must say
+    // type Alias<T extends String> = Bounded<T>. Bounds are universal facts,
+    // not requirements to discover by expanding each concrete use of an alias.
+    // This also applies to dependent bounds, recursive aliases and unused aliases.
+    //
+    // The old implementation permanently marked alias parameters as being under
+    // inference, accepting unproved subtype claims, and cloned/rechecked an alias
+    // AST at use sites. Besides bypassing declaration errors, that made cached
+    // relation results depend on construction and use order. An ordinary alias
+    // parameter now has only its declared bound; never make TypeRelation optimistic
+    // to recover that behavior. Actual call-local inference is instead owned by
+    // ArgumentInferenceScope, which replays its checks after substitution.
+    //
+    // Recursive references are incomplete while resolving this target. Hold
+    // constructor-bound checks until the target, its parameter bounds and pending
+    // instances are published, then prove them normally. This barrier postpones
+    // checking construction, not the declaration well-formedness requirement.
+    ConstraintCheckScope constraintChecks(this);
     typeAliasType = CreateTypeAliasType(aliasTypeNode->Id()->Name(), aliasTypeNode);
     tse.SetElementType(typeAliasType);
     if (aliasTypeNode->TypeParams() != nullptr) {
@@ -858,6 +853,8 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
     Analyzer().CheckNode(aliasTypeNode);
     Type *targetType = checker::TypeResolver(this).Resolve(aliasTypeNode->TypeAnnotation());
     typeAliasType->AsTypeAliasType()->SetTargetType(targetType);
+    CompleteAliasTargets(this, typeAliasType->AsTypeAliasType());
+    constraintChecks.TryCheckConstraints();
 
     return var->SetTsType(targetType);
 }
@@ -1490,13 +1487,13 @@ static bool ValidateAnnotationPropertyType(checker::Type *type, Checker *checker
 
     auto relation = checker->Relation();
     return type->IsEnumType() || type->IsStringType() ||
-           (type->IsObjectType() && (relation->IsSupertypeOf(checker->GlobalBooleanBuiltinType(), type) ||
-                                     relation->IsSupertypeOf(checker->GlobalByteBuiltinType(), type) ||
-                                     relation->IsSupertypeOf(checker->GlobalShortBuiltinType(), type) ||
-                                     relation->IsSupertypeOf(checker->GlobalIntBuiltinType(), type) ||
-                                     relation->IsSupertypeOf(checker->GlobalLongBuiltinType(), type) ||
-                                     relation->IsSupertypeOf(checker->GlobalFloatBuiltinType(), type) ||
-                                     relation->IsSupertypeOf(checker->GlobalDoubleBuiltinType(), type)));
+           (type->IsObjectType() && (relation->IsSubtypeOf(type, checker->GlobalBooleanBuiltinType()) ||
+                                     relation->IsSubtypeOf(type, checker->GlobalByteBuiltinType()) ||
+                                     relation->IsSubtypeOf(type, checker->GlobalShortBuiltinType()) ||
+                                     relation->IsSubtypeOf(type, checker->GlobalIntBuiltinType()) ||
+                                     relation->IsSubtypeOf(type, checker->GlobalLongBuiltinType()) ||
+                                     relation->IsSubtypeOf(type, checker->GlobalFloatBuiltinType()) ||
+                                     relation->IsSubtypeOf(type, checker->GlobalDoubleBuiltinType())));
 }
 
 void Checker::CheckAnnotationPropertyType(ir::ClassProperty *property)
@@ -1878,7 +1875,7 @@ void Checker::CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType 
 
         auto independentCount = std::count_if(types.begin(), types.end(), [&](ObjectType *typeA) {
             return !std::any_of(types.begin(), types.end(), [&](ObjectType *typeB) {
-                return typeA != typeB && Relation()->IsSupertypeOf(typeA, typeB);
+                return typeA != typeB && Relation()->IsSubtypeOf(typeB, typeA);
             });
         });
         if (independentCount > 1) {

@@ -18,7 +18,6 @@
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/statements/tryStatement.h"
 #include "ir/ts/tsClassImplements.h"
@@ -36,7 +35,6 @@
 #include "ir/module/importDefaultSpecifier.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/base/property.h"
-#include "ir/astDump.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -70,8 +68,6 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include <functional>
-#include <type_traits>
 #include <utility>
 #include "checker/checker.h"
 
@@ -90,7 +86,6 @@
 #include "ir/statements/forOfStatement.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
-#include "util/nameMangler.h"
 
 namespace ark::es2panda::checker {
 
@@ -663,40 +658,6 @@ void Checker::InferLambdaInAssignmentExpression(ir::AssignmentExpression *const 
     }
 }
 
-void Checker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::ArrowFunctionExpression *init)
-{
-    ES2PANDA_ASSERT(localTypeAnnotation != nullptr);
-
-    if (localTypeAnnotation->IsTypeReference()) {
-        bool isAnnotationTypeAlias = true;
-        while (localTypeAnnotation->IsTypeReference() && isAnnotationTypeAlias) {
-            auto *nodeVar = localTypeAnnotation->AsTypeReference()->Part()->GetIdent()->Variable();
-            if (nodeVar == nullptr) {
-                break;
-            }
-
-            auto *node = nodeVar->Declaration()->Node();
-
-            isAnnotationTypeAlias = node->IsTSTypeAliasDeclaration();
-            if (isAnnotationTypeAlias) {
-                localTypeAnnotation = node->AsTSTypeAliasDeclaration()->TypeAnnotation();
-            }
-        }
-    }
-
-    if (localTypeAnnotation->IsFunctionType()) {
-        auto *const arrowFuncExpr = init;
-        ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-        if (lambda->Params().size() == localTypeAnnotation->AsFunctionType()->Params().size() &&
-            NeedTypeInference(lambda)) {
-            InferTypesForLambda(lambda, localTypeAnnotation->AsFunctionType());
-        }
-    } else if (localTypeAnnotation->IsUnionType()) {
-        // Lambda Type infer under union context will be performed in the ArrowExpression check.
-        init->SetPreferredType(checker::TypeResolver(this).Resolve(localTypeAnnotation));
-    }
-}
-
 checker::Type *Checker::FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags)
 {
     ES2PANDA_ASSERT(bindingVar != nullptr);
@@ -743,8 +704,7 @@ checker::Type *PreferredObjectTypeFromAnnotation(checker::Type *annotationType)
 }
 
 // CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++]) solid logic
-bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::TypeNode *typeAnnotation, ir::Expression *init,
-                                            checker::Type *annotationType)
+bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType)
 {
     if (init->IsMemberExpression() && init->AsMemberExpression()->Object()->IsObjectExpression()) {
         LogError(diagnostic::MEMBER_OF_OBJECT_LIT, {}, expr->Start());
@@ -800,8 +760,11 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::TypeNode *
         conditionalExpr->Alternate()->SetPreferredType(annotationType);
     }
 
-    if (typeAnnotation != nullptr && init->IsArrowFunctionExpression()) {
-        InferAliasLambdaType(typeAnnotation, init->AsArrowFunctionExpression());
+    if (annotationType != nullptr && init->IsArrowFunctionExpression()) {
+        // Context comes from the resolved application, including alias substitutions.
+        // Walking its declaration syntax loses applied arguments and leaks the
+        // alias's original parameters into the lambda signature.
+        init->SetPreferredType(annotationType);
     }
 
     return true;
@@ -851,7 +814,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
             bindingVar->SetTsType(annotationType);
         }
     }
-    return SetPreferredTypeForExpression(ident, typeAnnotation, init, annotationType);
+    return SetPreferredTypeForExpression(ident, init, annotationType);
 }
 
 void Checker::CheckEnumType(ir::Expression *init, checker::Type *initType, const util::StringView &varName)
@@ -906,7 +869,7 @@ static void CheckRecordSpreadElement(ir::SpreadElement *spreadElement, ArenaVect
         return;
     }
     // Checking if the key type is a subtype of the type argument
-    if (!checker->Relation()->IsSupertypeOf(typeArguments[0], spreadTypeArgs[0])) {
+    if (!checker->Relation()->IsSubtypeOf(spreadTypeArgs[0], typeArguments[0])) {
         checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {spreadTypeArgs[0], typeArguments[0], size_t(1)}, start);
     }
     checker::AssignmentContext(checker->Relation(), spreadArg, spreadTypeArgs[1], typeArguments[1], start,
@@ -923,7 +886,7 @@ static void CheckRecordProperty(ir::Property *p, ArenaVector<checker::Type *> &t
     checker::Type *valueType = checker->Analyzer().CheckNode(p->Value());
 
     // Checking if the key type is a subtype of the type argument
-    if (!checker->Relation()->IsSupertypeOf(typeArguments[0], keyType)) {
+    if (!checker->Relation()->IsSubtypeOf(keyType, typeArguments[0])) {
         checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {keyType, typeArguments[0], size_t(1)}, p->Key()->Start());
     }
     checker::AssignmentContext(
@@ -1170,8 +1133,9 @@ static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceT
 
     // Preserve 'Readonly' type flag in smart type if it exists in declared type
     if (targetType->HasTypeFlag(TypeFlag::READONLY) && !sourceType->HasTypeFlag(TypeFlag::READONLY)) {
-        sourceType = sourceType->Clone(checker);
-        sourceType->AddTypeFlag(TypeFlag::READONLY);
+        // Array cloning may return its interned mutable type. Qualification
+        // must construct a separate view instead of changing published facts.
+        sourceType = checker->GetReadonlyType(sourceType);
     }
 
     if (targetType->IsReadonlyArrayType() && !sourceType->IsReadonlyArrayType()) {
@@ -1205,7 +1169,7 @@ checker::Type *Checker::ResolveSmartType(checker::Type *sourceType, checker::Typ
     }
 
     // General case - return more specific subtype
-    if (Relation()->IsSupertypeOf(targetType, sourceType)) {
+    if (Relation()->IsSubtypeOf(sourceType, targetType)) {
         return MaybeReadonlyType(this, sourceType, targetType);
     }
 
@@ -1246,11 +1210,11 @@ std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ArrayType *testedTyp
             return {testedType, GetGlobalTypesHolder()->GlobalNeverType()};
         }
 
-        if (Relation()->IsSupertypeOf(arrayType, testedType)) {
+        if (Relation()->IsSubtypeOf(testedType, arrayType)) {
             return {testedType, actualType};
         }
 
-        if (Relation()->IsSupertypeOf(testedType, arrayType)) {
+        if (Relation()->IsSubtypeOf(arrayType, testedType)) {
             return {testedType, actualType};
         }
     } else if (actualType->IsObjectType() && actualType->AsObjectType()->IsGlobalObjectType()) {
@@ -1286,11 +1250,11 @@ std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ObjectType *testedTy
             return {actualType, GetGlobalTypesHolder()->GlobalNeverType()};
         }
 
-        if (relation->IsRuntimeSupertypeOf(objectType, testedType)) {
+        if (relation->IsRuntimeSubtypeOf(testedType, objectType)) {
             return {testedType, actualType};
         }
 
-        if (relation->IsRuntimeSupertypeOf(testedType, objectType)) {
+        if (relation->IsRuntimeSubtypeOf(objectType, testedType)) {
             return {testedType, GetGlobalTypesHolder()->GlobalNeverType()};
         }
 
@@ -1303,7 +1267,7 @@ std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ObjectType *testedTy
 // Simple and conservative implementation unless smartcasts are not rewritten completely
 static std::pair<Type *, Type *> ComputeConditionalSubtypes(TypeRelation *relation, Type *condition, Type *actual)
 {
-    if (relation->IsSupertypeOf(condition, actual)) {
+    if (relation->IsSubtypeOf(actual, condition)) {
         if (relation->IsIdenticalTo(condition, actual)) {
             return {condition, relation->GetChecker()->GetGlobalTypesHolder()->GlobalNeverType()};
         }
@@ -1330,11 +1294,11 @@ static std::optional<checker::Type *> GetIntersectionOfTypeAndTypeSetIfExist(Che
                                                                              const std::vector<Type *> &typeSet)
 {
     for (auto *const typeOfTypeSet : typeSet) {
-        if (checker->Relation()->IsSupertypeOf(type, typeOfTypeSet)) {
+        if (checker->Relation()->IsSubtypeOf(typeOfTypeSet, type)) {
             return std::make_optional(typeOfTypeSet);
         }
 
-        if (checker->Relation()->IsSupertypeOf(typeOfTypeSet, type)) {
+        if (checker->Relation()->IsSubtypeOf(type, typeOfTypeSet)) {
             return std::make_optional(type);
         }
     }
@@ -1679,8 +1643,10 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
     }
 
     Type *const aliasType = GetReferencedTypeBase(name);
+    ConstraintCheckScope constraintChecks(this);
     auto substitution = Substitution {};
-    auto relation = Relation();
+    auto *parameters = Allocator()->New<ArenaVector<Type *>>(Allocator()->Adapter());
+    std::vector<lexer::SourcePosition> positions;
 
     for (std::size_t idx = 0U; idx < typeAliasNode->TypeParams()->Params().size(); ++idx) {
         auto *typeAliasTypeName = typeAliasNode->TypeParams()->Params().at(idx)->Name();
@@ -1698,21 +1664,17 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
 
             EmplaceSubstituted(&substitution, typeAliasType->AsTypeParameter(), paramType);
 
-            auto *constraintType = typeAliasType->AsTypeParameter()->GetConstraintType();
-            if (paramType->IsTypeError() || constraintType->IsTypeError()) {
-                continue;  // Don't issue extra error notification!
-            }
-
-            constraintType = constraintType->Substitute(relation, &substitution);
-            if (!relation->IsSupertypeOf(constraintType, paramType)) {
-                LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {paramType, constraintType}, typeNode->Start());
-            }
+            parameters->push_back(typeAliasType);
+            positions.push_back(typeNode->Start());
         }
     }
 
-    ValidateGenericTypeAliasForClonedNode(typeAliasNode->AsTSTypeAliasDeclaration(), typeParams);
-
-    return aliasType->Substitute(Relation(), &substitution);
+    // Validate dependent bounds with the complete substitution, after construction.
+    auto *result = aliasType->Substitute(Relation(), &substitution);
+    PendingConstraintCheckRecords().push_back(
+        {parameters, std::move(substitution), name->Start(), std::move(positions)});
+    constraintChecks.TryCheckConstraints();
+    return result;
 }
 
 std::vector<util::StringView> Checker::GetNameForSynteticObjectType(const util::StringView &source)
@@ -2430,7 +2392,7 @@ checker::FunctionType *Checker::FindFunctionInVectorGivenByName(util::StringView
 bool Checker::IsFunctionContainsSignature(checker::FunctionType *funcType, Signature *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
-        if (checker::SignatureIsSupertypeOf(Relation(), it, signature)) {
+        if (checker::SignatureIsIdenticalTo(Relation(), it, signature)) {
             return true;
         }
     }
@@ -2441,7 +2403,7 @@ bool Checker::IsFunctionContainsSignature(checker::FunctionType *funcType, Signa
 bool Checker::CheckFunctionContainsClashingSignature(const checker::FunctionType *funcType, Signature *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
-        if (checker::SignatureIsSupertypeOf(Relation(), it, signature) &&
+        if (checker::SignatureIsIdenticalTo(Relation(), it, signature) &&
             it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
             std::stringstream ss;
             it->ToString(ss, nullptr, true);
@@ -2828,59 +2790,30 @@ bool Checker::NeedTypeInference(const ir::ScriptFunction *lambda)
     return false;
 }
 
-void Checker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::FunctionType *calleeType,
-                                  Signature *maybeSubstitutedFunctionSig)
+static Type *ContextualLambdaParameterType(Checker *checker, Signature *signature, size_t index, bool isRest)
 {
-    if (lambda->ReturnTypeAnnotation() == nullptr) {
-        Type *inferredReturnType = checker::TypeResolver(this).Resolve(calleeType->ReturnType());
-        if (maybeSubstitutedFunctionSig != nullptr) {
-            inferredReturnType = maybeSubstitutedFunctionSig->ReturnType();
-        }
-        lambda->SetPreferredReturnType(inferredReturnType);
-        /*
-         * NOTE(knazarov): Should be intersection of type Promise<T> with the preferred type of the func;
-         * However, current implementation lacks the support for intersection of two types;
-         * Rewrite when intersection types are supported;
-         */
-        if (lambda->IsAsyncFunc()) {
-            lambda->SetPreferredReturnType(ResolvePreferredReturnTypeForAsyncFunction(lambda));
-        }
+    auto const &parameters = signature->Params();
+    auto *rest = signature->RestVar();
+    if (isRest) {
+        return index == parameters.size() && rest != nullptr ? rest->TsType() : nullptr;
     }
-
-    if (calleeType->Params().empty()) {
-        return;
+    if (index < parameters.size()) {
+        return parameters[index]->TsType();
     }
-
-    for (size_t i = 0; i < lambda->Params().size(); ++i) {
-        if (!lambda->Params().at(i)->IsParameterExpression()) {
-            LogError(diagnostic::INVALID_LAMBDA_PARAMETER, lambda->Params().at(i)->Start());
-            continue;
-        }
-        auto *const lambdaParam = lambda->Params().at(i)->AsParameterExpression()->Ident();
-        if (lambdaParam->TypeAnnotation() != nullptr) {
-            continue;
-        }
-
-        Type *inferredType = Analyzer().CheckNode(calleeType->Params()[i]->AsParameterExpression()->TypeAnnotation());
-        if (maybeSubstitutedFunctionSig != nullptr) {
-            auto sigParamSize = maybeSubstitutedFunctionSig->Params().size();
-            ES2PANDA_ASSERT(
-                sigParamSize == calleeType->Params().size() ||
-                (maybeSubstitutedFunctionSig->HasRestParameter() && sigParamSize <= calleeType->Params().size()));
-            if (i < sigParamSize) {
-                inferredType = maybeSubstitutedFunctionSig->Params()[i]->TsType();
-            } else if (!maybeSubstitutedFunctionSig->RestVar()->TsType()->IsTupleType()) {
-                inferredType = GetElementTypeOfArray(maybeSubstitutedFunctionSig->RestVar()->TsType());
-            }
-        }
-        lambdaParam->Variable()->SetTsType(inferredType);
-        lambdaParam->SetTsType(inferredType);
+    if (rest == nullptr) {
+        return nullptr;
     }
+    auto *restType = rest->TsType();
+    if (restType->IsTupleType()) {
+        auto *tuple = restType->AsTupleType();
+        auto offset = index - parameters.size();
+        return offset < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(offset) : nullptr;
+    }
+    return checker->GetElementTypeOfArray(restType);
 }
 
 void Checker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature *signature)
 {
-    ES2PANDA_ASSERT(signature->Params().size() >= lambda->Params().size());
     for (size_t i = 0; i < lambda->Params().size(); ++i) {
         if (!lambda->Params().at(i)->IsParameterExpression()) {
             LogError(diagnostic::INVALID_LAMBDA_PARAMETER, lambda->Params().at(i)->Start());
@@ -2888,8 +2821,12 @@ void Checker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature *signatu
         }
         auto *const lambdaParam = lambda->Params().at(i)->AsParameterExpression()->Ident();
         if (lambdaParam->TypeAnnotation() == nullptr) {
-            lambdaParam->Variable()->SetTsType(signature->Params().at(i)->TsType());
-            lambdaParam->SetTsType(signature->Params().at(i)->TsType());
+            auto *type = ContextualLambdaParameterType(this, signature, i,
+                                                       lambda->Params()[i]->AsParameterExpression()->IsRestParameter());
+            if (type != nullptr) {
+                lambdaParam->Variable()->SetTsType(type);
+                lambdaParam->SetTsType(type);
+            }
         }
     }
 
@@ -2927,7 +2864,7 @@ void Checker::TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, 
     ir::ScriptFunction *const lambda = expr->AsArrowFunctionExpression()->Function();
 
     auto *signature = calleeType->CallSignaturesOfMethodOrArrow()[0];
-    if (signature->Params().size() >= lambda->Params().size() && NeedTypeInference(lambda)) {
+    if (NeedTypeInference(lambda)) {
         InferTypesForLambda(lambda, signature);
     }
 }

@@ -68,6 +68,68 @@ def adapt_static_frontend(sdk):
         raise RuntimeError('Pinned SDK libarkts bindings not found')
     return patched
 
+def adapt_diagnostic_failure(sdk):
+    """Retired diagnostic getters stay retired; SDK teardown prints diagnostics."""
+    patched = []
+    for path in sorted(sdk.rglob('libarkts.js')):
+        text = path.read_text()
+        begin = text.find('function checkErrors(proceedTo) {')
+        if begin < 0:
+            continue
+        end = text.index('\nfunction proceedToState(', begin)
+        body = text[begin:end]
+        marker = '// arkc: diagnostic failure uses normal context/config teardown'
+        if marker not in body:
+            first = body.index('        const errorMessage = ')
+            last = body.index('\n    }', first)
+            body = body[:first] + '''        // arkc: diagnostic failure uses normal context/config teardown
+        const actionMsg = proceedTo ? " to " + proceedTo : "";
+        throwError("Failed to proceed" + actionMsg);
+'''.rstrip() + body[last:]
+            path.write_text(text[:begin] + body + text[end:])
+        patched.append(str(path.relative_to(sdk)))
+    for path in sorted(sdk.rglob('es2panda.js')):
+        text = path.read_text()
+        begin = text.find('function invoke(configPath, filePaths, outputPath, plugins,')
+        if begin < 0:
+            continue
+        end = text.index('\nfunction loadPlugin(', begin)
+        body = text[begin:end]
+        marker = '// arkc: always flush diagnostics, including failed compilation'
+        if marker not in body:
+            first = body.index('    const options = libarkts.Options.createOptions(')
+            cleanup = body.index('    compilerContext.destroy();', first)
+            closing = body.rindex('\n}')
+            work = body[first:cleanup]
+            teardown = body[cleanup:closing]
+            indent = lambda block: '\n'.join('    ' + line if line else line for line in block.split('\n'))
+            body = (body[:first] + '    // arkc: always flush diagnostics, including failed compilation\n'
+                    + '    try {\n' + indent(work).rstrip() + '\n    } finally {\n'
+                    + indent(teardown).rstrip() + '\n    }' + body[closing:])
+            path.write_text(text[:begin] + body + text[end:])
+        patched.append(str(path.relative_to(sdk)))
+    if not patched:
+        raise RuntimeError('Pinned SDK diagnostic adapter targets not found')
+    return patched
+
+def validate_diagnostic_failure(sdk, build):
+    """Exercise the real SDK/native error path, including diagnostic flushing."""
+    probe = BASE / 'arkui3-sdk-probes'
+    probe.mkdir(exist_ok=True)
+    source = probe / 'diagnostic_failure.ets'
+    source.write_text('function main(): void { let value: int = "invalid"; }\n')
+    driver = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/libarkts/lib/es2panda.js'
+    env = dict(os.environ, PANDA_SDK_PATH=str(BASE / 'arkui3-toolchain'), LLVM_PROFILE_FILE='/dev/null')
+    result = subprocess.run(
+        ['node', str(driver), '--simultaneous', '--arktsconfig', str(build / 'tools/es2panda/generated/arktsconfig.json'),
+         '--output', str(probe / 'diagnostic_failure.abc'), str(source)],
+        env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
+    log = probe / 'diagnostic-failure.log'
+    log.write_text(result.stdout)
+    if result.returncode != 1 or 'Semantic error ESE0318:' not in result.stdout:
+        raise RuntimeError('SDK diagnostic failure probe failed: ' + str(log) + '\n' + result.stdout[-4000:])
+    return {'exit_code': result.returncode, 'diagnostic': 'ESE0318', 'log': str(log)}
+
 def adapt_runtime_exit_status(sdk):
     """The pinned CLI must report a signalled runtime child as a failure."""
     path = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/arkts/dist/arkts.cjs'
@@ -141,6 +203,7 @@ def main():
         if actual!=version: raise RuntimeError('Unexpected '+package+' version '+actual)
     adapted_bindings = adapt_static_frontend(BOOT)
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
+    adapted_diagnostics = adapt_diagnostic_failure(BOOT)
     subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
     SDK.mkdir(exist_ok=True)
     for rel in ['bin','arktsx/sdk/cli']:
@@ -187,8 +250,9 @@ def main():
     if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')
     rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
+    diagnostic_probe = validate_diagnostic_failure(BOOT, build)
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
-    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit}
+    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe}
     (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')
     tools=SDK/'build-tools'
     tools.mkdir(exist_ok=True)

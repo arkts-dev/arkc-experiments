@@ -53,7 +53,6 @@ public:
     {
         CheckDomain(targetType);
         targetType_ = targetType;
-        targetState_ = targetType == nullptr ? TargetState::LAZY : TargetState::READY;
     }
 
     void SetRecursive(bool value = true)
@@ -77,7 +76,6 @@ public:
     void ToAssemblerTypeWithRank(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     uint32_t Rank() const override;
@@ -89,7 +87,7 @@ public:
 
 private:
     friend class TypeRelation;
-    bool CanExpandRelation(TypeRelation *relation);
+    friend void CompleteAliasTargets(Checker *checker, TypeAliasType *alias);
 
     TypeAliasType *GetBaseType()
     {
@@ -100,17 +98,12 @@ private:
     void EmplaceInstantiatedType(util::StringView hash, TypeAliasType *emplaceType);
     bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
                             const Substitution *const substitution);
-    Type *GetIdenticalTarget(TypeRelation *relation);
-
-    bool IsArgumentsIdentical(TypeRelation *relation, Type *other);
 
     util::StringView name_;
     const ir::AstNode *declNode_;
     bool isRecursive_;
     TypeAliasType *base_ = nullptr;
-    enum class TargetState { LAZY, RESOLVING, READY };
     Type *targetType_ = nullptr;
-    TargetState targetState_ {TargetState::LAZY};
     InstantiationMap instantiationMap_;
     ArenaVector<Type *> typeArguments_;
     mutable bool recursionCount_ = false;

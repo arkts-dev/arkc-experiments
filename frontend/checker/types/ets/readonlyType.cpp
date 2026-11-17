@@ -28,12 +28,6 @@ void ReadonlyType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-bool ReadonlyType::Identical(TypeRelation *relation, Type *other)
-{
-    return other->IsReadonlyType() &&
-           relation->IsIdenticalTo(GetUnderlying(), other->AsReadonlyType()->GetUnderlying());
-}
-
 Type *ReadonlyType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
     auto *substituted = GetUnderlying()->Substitute(relation, substitution);

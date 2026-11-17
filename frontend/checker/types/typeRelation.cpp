@@ -16,11 +16,16 @@
 #include "typeRelation.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <utility>
+#include "libarkbase/compat/macros.h"
+#include "util/es2pandaMacros.h"
+#include "checker/types/typeFlag.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "ir/astNodeFlags.h"
 #include "checker/typeErasure.h"
 
 #include "checker/checker.h"
-#include "checker/typeCreation.h"
-#include "checker/types/ets/types.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
@@ -29,14 +34,14 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/signature.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::checker {
-static bool IsUnresolvedRecursiveAlias(Type const *type)
-{
-    return type->IsTypeAliasType() && type->AsTypeAliasType()->IsUnresolvedRecursive();
-}
-
-// A completed subquery may still rely on an active proof assumption or an expression effect.
+static bool IsUnresolvedRecursiveAlias(Type const *type);
+static bool CanCastPrimitive(TypeRelation *relation, Type *source, Type *target);
+static bool CanCastUnboxedPrimitive(Type const *source, Type const *target);
+static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature *sub, Signature *super);
+// A subquery may still rely on an active recursive proof assumption or an unfinished alias.
 // Propagate that dependency to enclosing queries without disabling unrelated cache entries.
 class TypeRelation::CacheScope final {
 public:
@@ -56,7 +61,8 @@ public:
     NO_COPY_SEMANTIC(CacheScope);
     NO_MOVE_SEMANTIC(CacheScope);
 
-    void Publish(Cache &cache, TypePair const &key, bool result) const
+    template <typename Map, typename Result>
+    void Publish(Map &cache, TypePair const &key, Result const &result) const
     {
         if (cacheable_) {
             cache.insert({key, result});
@@ -74,26 +80,20 @@ private:
     bool cacheable_ {true};
 };
 
-void TypeRelation::PreventCaching() const
+TypeRelation::TypeRelation(Checker *checker)
+    : checker_(checker),
+      identicalResults_(checker->Allocator()->Adapter()),
+      assignableResults_(checker->Allocator()->Adapter()),
+      subtypeResults_(checker->Allocator()->Adapter()),
+      identicalRelationStack_(checker->Allocator()->Adapter()),
+      subtypeRelationStack_(checker->Allocator()->Adapter())
 {
-    if (cacheScope_ != nullptr) {
-        cacheScope_->PreventCaching();
-    }
 }
 
-ArenaAllocator *TypeRelation::Allocator()
+bool TypeRelation::IsIdenticalTo(Type const *first, Type const *second)
 {
-    return checker_->Allocator();
-}
-
-bool TypeRelation::IsIdenticalRelationInProgress(TypePair key) const
-{
-    return std::find(identicalRelationStack_.begin(), identicalRelationStack_.end(), key) !=
-           identicalRelationStack_.end();
-}
-
-bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
-{
+    auto *source = const_cast<Type *>(first);
+    auto *target = const_cast<Type *>(second);
     checker_->Types().CheckType(source);
     checker_->Types().CheckType(target);
     CacheScope cacheScope(this);
@@ -118,15 +118,348 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
     }
 
     identicalRelationStack_.push_back(key);
-    bool identical = target->Identical(this, source);
-    if (!identical && source->IsTypeAliasType() && source->AsTypeAliasType()->IsRecursive()) {
-        identical = source->Identical(this, target);
-    }
+    bool identical = CheckIdentity(source, target);
     if (identical || (!IsUnresolvedRecursiveAlias(source) && !IsUnresolvedRecursiveAlias(target))) {
         cacheScope.Publish(identicalResults_, key, identical);
+        cacheScope.Publish(identicalResults_, reversePair, identical);
     }
     identicalRelationStack_.pop_back();
     return identical;
+}
+
+bool TypeRelation::IsSubtypeOf(Type const *subType, Type const *superType)
+{
+    auto *super = const_cast<Type *>(superType);
+    auto *sub = const_cast<Type *>(subType);
+    checker_->Types().CheckType(super);
+    checker_->Types().CheckType(sub);
+    CacheScope cacheScope(this);
+    if (super == nullptr || sub == nullptr) {
+        return false;
+    }
+    if (LIKELY(super == sub)) {
+        return true;
+    }
+    if (sub->IsNeverType()) {
+        return true;
+    }
+    TypePair const key {sub, super};
+    if (auto cached = subtypeResults_.find(key); cached != subtypeResults_.end()) {
+        return cached->second;
+    }
+    if (std::find(subtypeRelationStack_.begin(), subtypeRelationStack_.end(), key) != subtypeRelationStack_.end()) {
+        // Recursive structural types close a coinductive proof. An inner result
+        // depending on that assumption is not an independently cacheable fact.
+        PreventCaching();
+        return !IsUnresolvedRecursiveAlias(sub) && !IsUnresolvedRecursiveAlias(super);
+    }
+    subtypeRelationStack_.push_back(key);
+    bool related = IsIdenticalTo(super, sub) || CheckSubtype(sub, super);
+    subtypeRelationStack_.pop_back();
+    cacheScope.Publish(subtypeResults_, key, related);
+    return related;
+}
+
+AssignmentResult TypeRelation::GetAssignmentResult(Type *source, Type *target)
+{
+    checker_->Types().CheckType(source);
+    checker_->Types().CheckType(target);
+    CacheScope cacheScope(this);
+    if (source == target) {
+        return AssignmentResult::ACCEPTED;
+    }
+    ES2PANDA_ASSERT(source != nullptr);
+    ES2PANDA_ASSERT(target != nullptr);
+    TypePair const key {source, target};
+    if (auto cached = assignableResults_.find(key); cached != assignableResults_.end()) {
+        return cached->second;
+    }
+    auto result = IsSubtypeOf(source, target) ? AssignmentResult::ACCEPTED : CheckImplicitConversion(source, target);
+    cacheScope.Publish(assignableResults_, key, result);
+    return result;
+}
+
+TypeRelation::CastResult TypeRelation::GetCastResult(Type *source, Type *target)
+{
+    checker_->Types().CheckType(source);
+    checker_->Types().CheckType(target);
+    if (IsSubtypeOf(source, target))
+        return CastResult::TRIVIAL;
+    if (source->IsTypeAliasType() || target->IsTypeAliasType()) {
+        bool sourceAlias = source->IsTypeAliasType();
+        auto *alias = (sourceAlias ? source : target)->AsTypeAliasType();
+        if (!CanExpandAlias(alias))
+            return CastResult::INVALID;
+        return GetCastResult(sourceAlias ? alias->GetTargetType() : source,
+                             sourceAlias ? target : alias->GetTargetType());
+    }
+    if (source->IsUnionType()) {
+        CastResult failure = CastResult::INVALID;
+        for (auto *member : source->AsUnionType()->ConstituentTypes()) {
+            auto candidate = GetCastResult(member, target);
+            if ((candidate != CastResult::INVALID && candidate != CastResult::AMBIGUOUS))
+                return CastResult::CHECKED;
+            if (candidate == CastResult::AMBIGUOUS)
+                failure = candidate;
+        }
+        return failure;
+    }
+    if (target->IsUnionType()) {
+        // Reference-compatible membership needs no value conversion. Numeric
+        // boxing alternatives, however, must have a unique target.
+        auto *boxed = checker_->MaybeBoxType(source);
+        for (auto *member : target->AsUnionType()->ConstituentTypes()) {
+            if (IsIdenticalTo(boxed, member))
+                return CastResult::UNCHECKED;
+        }
+        CastResult result = CastResult::INVALID;
+        for (auto *member : target->AsUnionType()->ConstituentTypes()) {
+            auto candidate = GetCastResult(source, member);
+            if (!(candidate != CastResult::INVALID && candidate != CastResult::AMBIGUOUS))
+                continue;
+            if ((result != CastResult::INVALID && result != CastResult::AMBIGUOUS) && source->IsPrimitiveType())
+                return CastResult::AMBIGUOUS;
+            result = candidate;
+        }
+        return result;
+    }
+    // Reference equality permits comparisons with absent values. That does not
+    // make an unrelated non-nullish value inhabitable as null or undefined.
+    if (target->DefinitelyNullish() && !IsSubtypeOf(target, source))
+        return CastResult::INVALID;
+    if (source->IsPrimitiveType()) {
+        return CanCastPrimitive(this, source, target) ? CastResult::UNCHECKED : CastResult::INVALID;
+    }
+    if (target->IsPrimitiveType()) {
+        return source->IsUnboxableObject() && CanCastUnboxedPrimitive(checker_->MaybeUnboxType(source), target)
+                   ? CastResult::UNCHECKED
+                   : CastResult::INVALID;
+    }
+    if (!CanCompareReferences(source, target))
+        return CastResult::INVALID;
+    return IsRuntimeSubtypeOf(source, target) ? CastResult::UNCHECKED : CastResult::CHECKED;
+}
+
+bool TypeRelation::IsRuntimeIdenticalTo(Type const *first, Type const *second)
+{
+    return GetRuntimeType(checker_, const_cast<Type *>(first)) == GetRuntimeType(checker_, const_cast<Type *>(second));
+}
+
+bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
+{
+    auto relate = [&](auto &&self, RuntimeType const &target, RuntimeType const &source) -> bool {
+        using Kind = RuntimeType::Kind;
+        if (target.kind == Kind::INVALID || source.kind == Kind::INVALID)
+            return false;
+        if (target == source)
+            return true;
+        if (target.kind == Kind::PRIMITIVE || source.kind == Kind::PRIMITIVE)
+            return false;
+        if (target.kind == Kind::ANY)
+            return true;
+        if (source.kind == Kind::ANY)
+            return false;
+        if (target.kind == Kind::NEVER)
+            return false;
+        if (source.kind == Kind::NEVER)
+            return true;
+        if (target.kind == Kind::ARRAY) {
+            if (source.kind != Kind::ARRAY)
+                return false;
+            auto component = [](RuntimeType type) {
+                return type.rank == 1 ? type.members[0]
+                                      : RuntimeType {type.kind, type.primitive, type.nominal, type.rank - 1,
+                                                     std::move(type.members)};
+            };
+            return self(self, component(target), component(source));
+        }
+        if (source.kind == Kind::UNION) {
+            return std::all_of(source.members.begin(), source.members.end(),
+                               [&](auto const &member) { return self(self, target, member); });
+        }
+        if (target.kind == Kind::UNION) {
+            return std::any_of(target.members.begin(), target.members.end(),
+                               [&](auto const &member) { return self(self, member, source); });
+        }
+        if (source.kind != Kind::NOMINAL)
+            return false;
+        auto *object = source.nominal;
+        auto extends = [&](ObjectType const *base) { return self(self, target, GetRuntimeType(checker_, base)); };
+        return (object->SuperType() != nullptr && extends(object->SuperType())) ||
+               std::any_of(object->Interfaces().begin(), object->Interfaces().end(), extends);
+    };
+    return relate(relate, GetRuntimeType(checker_, const_cast<Type *>(super)),
+                  GetRuntimeType(checker_, const_cast<Type *>(sub)));
+}
+
+bool TypeRelation::CanCompareReferences(Type *first, Type *second)
+{
+    if (!first->IsReferenceType() || !second->IsReferenceType())
+        return false;
+    if (first->IsUnionType()) {
+        return first->AsUnionType()->AnyOfConstituentTypes(
+            [&](auto *member) { return CanCompareReferences(member, second); });
+    }
+    if (second->IsUnionType())
+        return CanCompareReferences(second, first);
+    if (first->DefinitelyNullish() || second->DefinitelyNullish())
+        return true;
+    if (IsSubtypeOf(second, first) || IsSubtypeOf(first, second) || IsRuntimeSubtypeOf(second, first) ||
+        IsRuntimeSubtypeOf(first, second))
+        return true;
+    auto firstRuntime = GetRuntimeType(checker_, first);
+    auto secondRuntime = GetRuntimeType(checker_, second);
+    auto openInterface = [](RuntimeType const &interface, RuntimeType const &other) {
+        return interface.kind == RuntimeType::Kind::NOMINAL && interface.nominal->IsInterface() &&
+               (other.kind != RuntimeType::Kind::NOMINAL ||
+                !other.nominal->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL));
+    };
+    return openInterface(firstRuntime, secondRuntime) || openInterface(secondRuntime, firstRuntime);
+}
+
+// Judgment implementation and proof/cache helpers.
+static bool IsUnresolvedRecursiveAlias(Type const *type)
+{
+    return type->IsTypeAliasType() && type->AsTypeAliasType()->IsUnresolvedRecursive();
+}
+
+void TypeRelation::PreventCaching() const
+{
+    if (cacheScope_ != nullptr) {
+        cacheScope_->PreventCaching();
+    }
+}
+
+bool TypeRelation::IsIdenticalRelationInProgress(TypePair key) const
+{
+    return std::find(identicalRelationStack_.begin(), identicalRelationStack_.end(), key) !=
+           identicalRelationStack_.end();
+}
+
+// Alias expansion is a construction dependency, not a property of identity.
+bool TypeRelation::CanExpandAlias(TypeAliasType *alias)
+{
+    if (alias->targetType_ == nullptr) {
+        // The declaration builder has not published this target yet.
+        PreventCaching();
+        return false;
+    }
+    return true;
+}
+
+static bool HasSameNominalDeclaration(ObjectType const *first, ObjectType const *second)
+{
+    auto *declaration = first->GetDeclNode();
+    return declaration != nullptr ? declaration == second->GetDeclNode()
+                                  : second->GetDeclNode() == nullptr &&
+                                        first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType();
+}
+
+bool TypeRelation::CheckIdentity(Type *first, Type *second)
+{
+    auto equalArguments = [this](auto const &left, auto const &right) {
+        return left.size() == right.size() &&
+               std::equal(left.begin(), left.end(), right.begin(),
+                          [this](auto *a, auto *b) { return this->IsIdenticalTo(a, b); });
+    };
+    if (first->IsTypeAliasType() || second->IsTypeAliasType()) {
+        auto *alias = (first->IsTypeAliasType() ? first : second)->AsTypeAliasType();
+        auto *other = first->IsTypeAliasType() ? second : first;
+        if (other->IsTypeAliasType() && alias->IsRecursive() && other->AsTypeAliasType()->IsRecursive() &&
+            (alias->GetBaseType() == other->AsTypeAliasType()->GetBaseType() ||
+             (alias->GetDeclNode() != nullptr && alias->GetDeclNode() == other->AsTypeAliasType()->GetDeclNode()))) {
+            return equalArguments(alias->typeArguments_, other->AsTypeAliasType()->typeArguments_);
+        }
+        auto *target = alias->GetTargetType();
+        if (target == nullptr)
+            PreventCaching();
+        return target != nullptr && IsIdenticalTo(target, other);
+    }
+    if (first->HasTypeFlag(TypeFlag::READONLY) != second->HasTypeFlag(TypeFlag::READONLY))
+        return false;
+    if (first->IsVoidType() || first->IsUndefinedType())
+        return second->IsVoidType() || second->IsUndefinedType();
+    if (first->IsTypeParameter()) {
+        return second->IsTypeParameter() &&
+               first->AsTypeParameter()->GetOriginal() == second->AsTypeParameter()->GetOriginal();
+    }
+    if (first->IsWildcardType()) {
+        return second->IsWildcardType() &&
+               IsIdenticalTo(first->AsWildcardType()->GetUnderlying(), second->AsWildcardType()->GetUnderlying());
+    }
+    if (first->IsArrayType()) {
+        return second->IsArrayType() && first->AsArrayType()->IsValueArray() == second->AsArrayType()->IsValueArray() &&
+               IsIdenticalTo(first->AsArrayType()->ElementType(), second->AsArrayType()->ElementType());
+    }
+    if (first->IsTupleType()) {
+        if (!second->IsTupleType() || first->AsTupleType()->GetTupleSize() != second->AsTupleType()->GetTupleSize())
+            return false;
+        for (size_t i = 0; i < first->AsTupleType()->GetTupleSize(); ++i) {
+            if (!IsIdenticalTo(first->AsTupleType()->GetTypeAtIndex(i), second->AsTupleType()->GetTypeAtIndex(i)))
+                return false;
+        }
+        return true;
+    }
+    if (first->IsUnionType()) {
+        if (!second->IsUnionType())
+            return false;
+        auto included = [this](UnionType *left, UnionType *right) {
+            return left->AllOfConstituentTypes(
+                [&](auto *a) { return right->AnyOfConstituentTypes([&](auto *b) { return IsIdenticalTo(a, b); }); });
+        };
+        return included(first->AsUnionType(), second->AsUnionType()) &&
+               included(second->AsUnionType(), first->AsUnionType());
+    }
+    if (first->IsReadonlyType())
+        return second->IsReadonlyType() &&
+               IsIdenticalTo(first->AsReadonlyType()->GetUnderlying(), second->AsReadonlyType()->GetUnderlying());
+    if (first->IsNonNullishType())
+        return second->IsNonNullishType() &&
+               IsIdenticalTo(first->AsNonNullishType()->GetUnderlying(), second->AsNonNullishType()->GetUnderlying());
+    if (first->IsAwaitedType())
+        return second->IsAwaitedType() &&
+               IsIdenticalTo(first->AsAwaitedType()->GetUnderlying(), second->AsAwaitedType()->GetUnderlying());
+    if (first->IsReturnTypeUtilityType())
+        return second->IsReturnTypeUtilityType() && IsIdenticalTo(first->AsReturnTypeUtilityType()->GetUnderlying(),
+                                                                  second->AsReturnTypeUtilityType()->GetUnderlying());
+    if (first->IsFunctionType()) {
+        ES2PANDA_ASSERT(!first->IsMethodType());
+        ES2PANDA_ASSERT(!second->IsMethodType());
+        return second->IsFunctionType() && CheckFunctionIdentity(first->AsFunctionType()->ArrowSignature(),
+                                                                 second->AsFunctionType()->ArrowSignature());
+    }
+    if (first->IsStringType()) {
+        return second->IsStringType() && first->IsConstantType() == second->IsConstantType() &&
+               (!first->IsConstantType() || first->AsStringType()->GetValue() == second->AsStringType()->GetValue());
+    }
+    if (first->IsBigIntType())
+        return second->IsBigIntType();
+    if (first->IsObjectType()) {
+        return second->IsObjectType() && !second->IsStringType() && !second->IsBigIntType() &&
+               HasSameNominalDeclaration(first->AsObjectType(), second->AsObjectType()) &&
+               (first->AsObjectType()->GetObjectFlags() & (ObjectFlags::REQUIRED | ObjectFlags::READONLY)) ==
+                   (second->AsObjectType()->GetObjectFlags() & (ObjectFlags::REQUIRED | ObjectFlags::READONLY)) &&
+               equalArguments(first->AsObjectType()->TypeArguments(), second->AsObjectType()->TypeArguments());
+    }
+    // Primitive constants have the same source type as their nonconstant form.
+    constexpr auto ATOMIC =
+        TypeFlag::NUMERIC | TypeFlag::CHAR | TypeFlag::BOOLEAN | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::NULL_TYPE;
+    return (first->TypeFlags() & ATOMIC) != 0 && (first->TypeFlags() & ATOMIC) == (second->TypeFlags() & ATOMIC);
+}
+
+bool TypeRelation::CheckFunctionIdentity(Signature *first, Signature *second)
+{
+    // Function values are instantiated by expression checking. Parameters of
+    // enclosing declarations retain their own identities; a relation must not
+    // infer arguments or manufacture a substituted signature to make them fit.
+    if (first->MinArgCount() != second->MinArgCount() || first->TypeParams().size() != second->TypeParams().size()) {
+        return false;
+    }
+    for (size_t i = 0; i < first->TypeParams().size(); ++i) {
+        if (!IsIdenticalTo(first->TypeParams()[i], second->TypeParams()[i]))
+            return false;
+    }
+    return SignatureIsIdenticalTo(this, first, second);
 }
 
 static bool CanWidenPrimitive(const Type *source, const Type *target)
@@ -153,47 +486,26 @@ static bool CanWidenPrimitive(const Type *source, const Type *target)
     }
 }
 
-enum class EnumAssignment { REJECT, REFERENCE, VALUE };
-
-static EnumAssignment CheckEnumAssignment(TypeRelation *relation, EnumType *source, Type *target)
-{
-    auto *checker = relation->GetChecker();
-    if (target->IsObjectType() && target->AsObjectType()->IsGlobalObjectType()) {
-        return EnumAssignment::REFERENCE;
-    }
-    if (source->IsStringEnumType()) {
-        return target->IsStringType() ? EnumAssignment::VALUE : EnumAssignment::REJECT;
-    }
-    if (relation->IsIdenticalTo(target, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType())) {
-        return EnumAssignment::REFERENCE;
-    }
-    if (!target->HasTypeFlag(TypeFlag::NUMERIC) && !target->IsBuiltinNumeric()) {
-        return EnumAssignment::REJECT;
-    }
-    auto *element = source->EnumAnnotedType() != nullptr ? source->EnumAnnotedType() : source->Underlying();
-    return relation->IsAssignableTo(element, target) ? EnumAssignment::VALUE : EnumAssignment::REJECT;
-}
-
 static AssignmentResult Assignment(bool accepted)
 {
-    return accepted ? AssignmentKind::ACCEPTED : AssignmentKind::REJECTED;
+    return accepted ? AssignmentResult::ACCEPTED : AssignmentResult::REJECTED;
 }
 
-static AssignmentResult AssignUnion(TypeRelation *relation, Type *source, UnionType *target)
+static AssignmentResult CheckUnionAssignment(TypeRelation *relation, Type *source, UnionType *target)
 {
     // Prefer preserving a reference representation over converting its value.
-    if (relation->IsSupertypeOf(target, relation->GetChecker()->MaybeBoxType(source))) {
-        return AssignmentKind::ACCEPTED;
+    if (relation->IsSubtypeOf(relation->GetChecker()->MaybeBoxType(source), target)) {
+        return AssignmentResult::ACCEPTED;
     }
-    AssignmentResult result {AssignmentKind::REJECTED};
+    AssignmentResult result {AssignmentResult::REJECTED};
     for (auto *member : target->ConstituentTypes()) {
-        auto candidate = relation->Assign(source, member);
-        if (candidate.kind == AssignmentKind::AMBIGUOUS ||
-            (candidate.kind == AssignmentKind::ACCEPTED && result.kind == AssignmentKind::ACCEPTED)) {
-            return AssignmentKind::AMBIGUOUS;
+        auto candidate = relation->GetAssignmentResult(source, member);
+        if (candidate == AssignmentResult::AMBIGUOUS ||
+            (candidate == AssignmentResult::ACCEPTED && result == AssignmentResult::ACCEPTED)) {
+            return AssignmentResult::AMBIGUOUS;
         }
-        if (candidate.kind == AssignmentKind::ACCEPTED) {
-            result = std::move(candidate);
+        if (candidate == AssignmentResult::ACCEPTED) {
+            result = candidate;
         }
     }
     return result;
@@ -203,87 +515,42 @@ AssignmentResult TypeRelation::CheckImplicitConversion(Type *source, Type *targe
 {
     // Recovery acceptance must not be mistaken for a subtype proof.
     if (source->IsTypeError() || target->IsTypeError()) {
-        return AssignmentKind::ACCEPTED;
+        return AssignmentResult::ACCEPTED;
     }
     if (source->IsTypeAliasType() || target->IsTypeAliasType()) {
         bool sourceAlias = source->IsTypeAliasType();
         auto *alias = (sourceAlias ? source : target)->AsTypeAliasType();
-        if (!alias->CanExpandRelation(this)) {
-            return AssignmentKind::REJECTED;
+        if (!CanExpandAlias(alias)) {
+            return AssignmentResult::REJECTED;
         }
         TypeExpansionContext::Scope expansion {*checker_->ExpansionContext(), alias->GetBaseType()};
-        return Assign(sourceAlias ? alias->GetTargetType() : source,
-                      sourceAlias ? target : alias->GetTargetType());
+        return GetAssignmentResult(sourceAlias ? alias->GetTargetType() : source,
+                                   sourceAlias ? target : alias->GetTargetType());
     }
     if (source->IsUnionType()) {
-        AssignmentResult result {AssignmentKind::ACCEPTED};
-        for (auto *member : source->AsUnionType()->ConstituentTypes()) {
-            if (IsSupertypeOf(target, member)) continue;
-            auto conversion = Assign(member, target);
-            if (conversion.kind != AssignmentKind::ACCEPTED) return conversion;
-            // Enum extraction has an explicit branch conversion plan. Numeric
-            // wrapper conversions need runtime dispatch, which is not provided
-            // by a reference-union assignment.
-            if (conversion.enumValues.empty()) return AssignmentKind::REJECTED;
-            result.enumValues.insert(result.enumValues.end(), conversion.enumValues.begin(), conversion.enumValues.end());
-        }
-        return result;
-    }
-    if (target->IsUnionType()) {
-        return AssignUnion(this, source, target->AsUnionType());
+        // Subtype membership was already checked. A reference union has no
+        // per-member value conversion without a runtime dispatch operation.
+        return AssignmentResult::REJECTED;
     }
     if (source->IsEnumType()) {
-        auto conversion = CheckEnumAssignment(this, source->AsEnumType(), target);
-        auto result = Assignment(conversion != EnumAssignment::REJECT);
-        if (conversion == EnumAssignment::VALUE) result.enumValues.push_back(source);
-        return result;
+        // The whole enum has its declared underlying value type. No member
+        // introduces a separate type or refines that underlying type.
+        return GetAssignmentResult(source->AsEnumType()->Underlying(), target);
+    }
+    if (target->IsUnionType()) {
+        return CheckUnionAssignment(this, source, target->AsUnionType());
     }
     auto *unboxedSource = checker_->MaybeUnboxInRelation(source);
     auto *unboxedTarget = checker_->MaybeUnboxInRelation(target);
-    if (unboxedSource != nullptr && unboxedTarget != nullptr &&
-        unboxedSource->IsPrimitiveType() && unboxedTarget->IsPrimitiveType()) {
+    if (unboxedSource != nullptr && unboxedTarget != nullptr && unboxedSource->IsPrimitiveType() &&
+        unboxedTarget->IsPrimitiveType()) {
         return Assignment(IsIdenticalTo(unboxedSource, unboxedTarget) ||
                           CanWidenPrimitive(unboxedSource, unboxedTarget));
     }
     if (source->IsPrimitiveType() && !source->IsVoidType()) {
-        return Assignment(IsSupertypeOf(target, checker_->MaybeBoxType(source)));
+        return Assignment(IsSubtypeOf(checker_->MaybeBoxType(source), target));
     }
-    return AssignmentKind::REJECTED;
-}
-
-AssignmentResult TypeRelation::Assign(Type *source, Type *target)
-{
-    checker_->Types().CheckType(source);
-    checker_->Types().CheckType(target);
-    CacheScope cacheScope(this);
-    if (source == target) {
-        return AssignmentKind::ACCEPTED;
-    }
-    ES2PANDA_ASSERT(source != nullptr);
-    ES2PANDA_ASSERT(target != nullptr);
-    TypePair const key {source, target};
-    // Boolean cache entries do not carry conversion plans.
-    bool const cacheable = !source->IsEnumType();
-    if (cacheable) {
-        if (auto cached = assignableResults_.find(key); cached != assignableResults_.end()) {
-            return Assignment(cached->second);
-        }
-    }
-
-    if (IsSupertypeOf(target, source)) {
-        if (cacheable) {
-            cacheScope.Publish(assignableResults_, key, true);
-        }
-        return AssignmentKind::ACCEPTED;
-    }
-    auto result = CheckImplicitConversion(source, target);
-    if (result.kind == AssignmentKind::AMBIGUOUS || !result.enumValues.empty()) {
-        // Boolean cache entries cannot preserve diagnostic or conversion outcomes.
-        PreventCaching();
-    } else if (cacheable) {
-        cacheScope.Publish(assignableResults_, key, result.kind == AssignmentKind::ACCEPTED);
-    }
-    return result;
+    return AssignmentResult::REJECTED;
 }
 
 static bool CanCastPrimitive(TypeRelation *relation, Type *source, Type *target)
@@ -298,7 +565,7 @@ static bool CanCastPrimitive(TypeRelation *relation, Type *source, Type *target)
         return true;
     }
     return source->IsBooleanType() && !object->HasObjectFlag(ObjectFlags::BUILTIN_TYPE) &&
-           relation->IsSupertypeOf(target, checker->GlobalBooleanBuiltinType());
+           relation->IsSubtypeOf(checker->GlobalBooleanBuiltinType(), target);
 }
 
 static bool CanCastUnboxedPrimitive(const Type *source, const Type *target)
@@ -307,81 +574,8 @@ static bool CanCastUnboxedPrimitive(const Type *source, const Type *target)
         return true;
     }
     return (source->IsByteType() && target->IsCharType()) ||
-           (source->IsCharType() && target->HasTypeFlag(TypeFlag::SHORT | TypeFlag::INT | TypeFlag::LONG |
-                                                       TypeFlag::FLOAT | TypeFlag::DOUBLE));
-}
-
-bool TypeRelation::CanCompareReferences(Type *first, Type *second)
-{
-    if (!first->IsReferenceType() || !second->IsReferenceType()) return false;
-    if (first->IsUnionType()) {
-        return first->AsUnionType()->AnyOfConstituentTypes([&](auto *member) {
-            return CanCompareReferences(member, second);
-        });
-    }
-    if (second->IsUnionType()) return CanCompareReferences(second, first);
-    if (first->DefinitelyNullish() || second->DefinitelyNullish()) return true;
-    if (IsSupertypeOf(first, second) || IsSupertypeOf(second, first) ||
-        IsRuntimeSupertypeOf(first, second) || IsRuntimeSupertypeOf(second, first)) return true;
-    auto firstRuntime = GetRuntimeType(checker_, first);
-    auto secondRuntime = GetRuntimeType(checker_, second);
-    auto openInterface = [](RuntimeType const &interface, RuntimeType const &other) {
-        return interface.kind == RuntimeType::Kind::NOMINAL && interface.nominal->IsInterface() &&
-               (other.kind != RuntimeType::Kind::NOMINAL ||
-                !other.nominal->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL));
-    };
-    return openInterface(firstRuntime, secondRuntime) || openInterface(secondRuntime, firstRuntime);
-}
-
-TypeRelation::CastResult TypeRelation::Cast(Type *source, Type *target)
-{
-    checker_->Types().CheckType(source);
-    checker_->Types().CheckType(target);
-    if (IsSupertypeOf(target, source)) return CastResult::TRIVIAL;
-    if (source->IsTypeAliasType() || target->IsTypeAliasType()) {
-        bool sourceAlias = source->IsTypeAliasType();
-        auto *alias = (sourceAlias ? source : target)->AsTypeAliasType();
-        if (!alias->CanExpandRelation(this)) return CastResult::INVALID;
-        TypeExpansionContext::Scope expansion {*checker_->ExpansionContext(), alias->GetBaseType()};
-        return Cast(sourceAlias ? alias->GetTargetType() : source, sourceAlias ? target : alias->GetTargetType());
-    }
-    if (source->IsUnionType()) {
-        CastResult failure = CastResult::INVALID;
-        for (auto *member : source->AsUnionType()->ConstituentTypes()) {
-            auto candidate = Cast(member, target);
-            if (CastAccepted(candidate)) return CastResult::CHECKED;
-            if (candidate == CastResult::AMBIGUOUS) failure = candidate;
-        }
-        return failure;
-    }
-    if (target->IsUnionType()) {
-        // Reference-compatible membership needs no value conversion. Numeric
-        // boxing alternatives, however, must have a unique target.
-        auto *boxed = checker_->MaybeBoxType(source);
-        for (auto *member : target->AsUnionType()->ConstituentTypes()) {
-            if (IsIdenticalTo(boxed, member)) return CastResult::UNCHECKED;
-        }
-        CastResult result = CastResult::INVALID;
-        for (auto *member : target->AsUnionType()->ConstituentTypes()) {
-            auto candidate = Cast(source, member);
-            if (!CastAccepted(candidate)) continue;
-            if (CastAccepted(result) && source->IsPrimitiveType()) return CastResult::AMBIGUOUS;
-            result = candidate;
-        }
-        return result;
-    }
-    // Reference equality permits comparisons with absent values. That does not
-    // make an unrelated non-nullish value inhabitable as null or undefined.
-    if (target->DefinitelyNullish() && !IsSupertypeOf(source, target)) return CastResult::INVALID;
-    if (source->IsPrimitiveType()) {
-        return CanCastPrimitive(this, source, target) ? CastResult::UNCHECKED : CastResult::INVALID;
-    }
-    if (target->IsPrimitiveType()) {
-        return source->IsUnboxableObject() && CanCastUnboxedPrimitive(checker_->MaybeUnboxType(source), target)
-                   ? CastResult::UNCHECKED : CastResult::INVALID;
-    }
-    if (!CanCompareReferences(source, target)) return CastResult::INVALID;
-    return IsRuntimeSupertypeOf(target, source) ? CastResult::UNCHECKED : CastResult::CHECKED;
+           (source->IsCharType() &&
+            target->HasTypeFlag(TypeFlag::SHORT | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE));
 }
 
 bool TypeRelation::CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)
@@ -393,15 +587,14 @@ bool TypeRelation::CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub)
     auto *const primitive = super->IsPrimitiveType() ? super : sub;
     auto *const reference = super->IsPrimitiveType() ? sub : super;
 
-    return primitive->IsVoidType() && Type::PossiblyETSUndefinedInRelation(reference, this);
+    return primitive->IsVoidType() && reference->PossiblyUndefined();
 }
 
-static bool MatchTypeArguments(TypeRelation *relation, ObjectType *super, ObjectType *sub)
+static bool MatchSubtypeArguments(TypeRelation *relation, ObjectType *sub, ObjectType *super)
 {
-    ES2PANDA_ASSERT(super->HasTypeFlag(TypeFlag::GENERIC));
     auto const &arguments = super->TypeArguments();
     auto const &sourceArguments = sub->TypeArguments();
-    if (arguments.size() > sourceArguments.size()) {
+    if (arguments.size() != sourceArguments.size()) {
         return false;
     }
     ES2PANDA_ASSERT(super->GetDeclNode() == sub->GetDeclNode());
@@ -414,9 +607,9 @@ static bool MatchTypeArguments(TypeRelation *relation, ObjectType *super, Object
     for (size_t index = 0; index < arguments.size(); ++index) {
         auto *parameter = parameters->Params()[index];
         bool matches = parameter->HasAnyModifier(ir::ModifierFlags::OUT)
-                           ? relation->IsSupertypeOf(arguments[index], sourceArguments[index])
+                           ? relation->IsSubtypeOf(sourceArguments[index], arguments[index])
                        : parameter->HasAnyModifier(ir::ModifierFlags::IN)
-                           ? relation->IsSupertypeOf(sourceArguments[index], arguments[index])
+                           ? relation->IsSubtypeOf(arguments[index], sourceArguments[index])
                            : relation->IsIdenticalTo(arguments[index], sourceArguments[index]);
         if (!matches) {
             return false;
@@ -425,7 +618,7 @@ static bool MatchTypeArguments(TypeRelation *relation, ObjectType *super, Object
     return true;
 }
 
-bool TypeRelation::CheckObjectSubtype(Type *super, ObjectType *sub)
+bool TypeRelation::CheckObjectSubtype(ObjectType *sub, Type *super)
 {
     if (super->IsObjectType()) {
         auto *object = super->AsObjectType();
@@ -433,8 +626,9 @@ bool TypeRelation::CheckObjectSubtype(Type *super, ObjectType *sub)
             object->IsGlobalObjectType()) {
             if (object->GetConstOriginalBaseType() == checker_->GlobalAnyType() ||
                 (sub->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE) &&
-                 object->IdenticalUptoTypeArguments(sub) &&
-                 (!object->HasTypeFlag(TypeFlag::GENERIC) || MatchTypeArguments(this, object, sub)))) {
+                 HasSameNominalDeclaration(object, sub) &&
+                 (!object->HasObjectFlag(ObjectFlags::REQUIRED) || sub->HasObjectFlag(ObjectFlags::REQUIRED)) &&
+                 MatchSubtypeArguments(this, sub, object))) {
                 return true;
             }
         }
@@ -443,82 +637,71 @@ bool TypeRelation::CheckObjectSubtype(Type *super, ObjectType *sub)
             return false;
         }
     }
-    if (sub->SuperType() != nullptr && IsSupertypeOf(super, sub->SuperType())) {
+    if (sub->SuperType() != nullptr && IsSubtypeOf(sub->SuperType(), super)) {
         return true;
     }
     return std::any_of(sub->Interfaces().begin(), sub->Interfaces().end(),
-                       [&](auto *interface) { return IsSupertypeOf(super, interface); });
+                       [&](auto *interface) { return IsSubtypeOf(interface, super); });
 }
 
-bool TypeRelation::CheckSubtype(Type *super, Type *sub)
+bool TypeRelation::CheckSubtype(Type *sub, Type *super)
 {
-    if (sub->IsNeverType() || super->IsAnyType()) {
-        return true;  // The primitive/reference boundary was checked by the caller.
-    }
-    if (super->IsTypeParameter() || sub->IsTypeParameter()) {
-        PreventCaching();
-        bool superUnknown = super->IsTypeParameter() && super->AsTypeParameter()->UnderInference();
-        bool subUnknown = sub->IsTypeParameter() && sub->AsTypeParameter()->UnderInference();
-        // Preserve provisional parameter acceptance until inference owns these unknowns.
-        if (superUnknown != subUnknown) {
-            return true;
-        }
-    }
     if (super->IsTypeAliasType() || sub->IsTypeAliasType()) {
         bool superAlias = super->IsTypeAliasType();
         auto *alias = (superAlias ? super : sub)->AsTypeAliasType();
-        if (!alias->CanExpandRelation(this)) {
+        if (!CanExpandAlias(alias)) {
             return false;
         }
         TypeExpansionContext::Scope expansion {*checker_->ExpansionContext(), alias->GetBaseType()};
-        return IsSupertypeOf(superAlias ? alias->GetTargetType() : super,
-                             superAlias ? sub : alias->GetTargetType());
+        return IsSubtypeOf(superAlias ? sub : alias->GetTargetType(), superAlias ? alias->GetTargetType() : super);
     }
+    if (!CanCrossPrimitiveReferenceBoundary(super, sub))
+        return false;
+    if (sub->IsNeverType() || super->IsAnyType())
+        return true;
     if (sub->IsUnionType()) {
-        return sub->AsUnionType()->AllOfConstituentTypes([&](auto *type) { return IsSupertypeOf(super, type); });
+        return sub->AsUnionType()->AllOfConstituentTypes([&](auto *type) { return IsSubtypeOf(type, super); });
     }
     if (super->IsUnionType() &&
-        super->AsUnionType()->AnyOfConstituentTypes([&](auto *type) { return IsSupertypeOf(type, sub); })) {
+        super->AsUnionType()->AnyOfConstituentTypes([&](auto *type) { return IsSubtypeOf(sub, type); })) {
         return true;
     }
     if (sub->IsReadonlyType()) {
         return super->IsReadonlyType()
-                   ? IsSupertypeOf(super->AsReadonlyType()->GetUnderlying(), sub->AsReadonlyType()->GetUnderlying())
+                   ? IsSubtypeOf(sub->AsReadonlyType()->GetUnderlying(), super->AsReadonlyType()->GetUnderlying())
                    : super->IsObjectType() && super->AsObjectType()->IsGlobalObjectType();
     }
     if (super->IsReadonlyType()) {
-        return IsSupertypeOf(super->AsReadonlyType()->GetUnderlying(), sub);
+        return IsSubtypeOf(sub, super->AsReadonlyType()->GetUnderlying());
     }
     // Try union membership before expanding a parameter: T is below T|undefined.
     // If no member suffices, the whole union may still contain the parameter's bound.
     if (sub->IsTypeParameter()) {
-        return IsSupertypeOf(super, sub->AsTypeParameter()->GetConstraintType());
+        return IsSubtypeOf(sub->AsTypeParameter()->GetConstraintType(), super);
     }
     if (sub->IsWildcardType()) {
         // Reading a captured argument exposes its upper bound. The reverse
         // direction remains invalid: an arbitrary bound value cannot be written
         // into an unknown type argument.
-        return IsSupertypeOf(super, sub->AsWildcardType()->GetUnderlying());
+        return IsSubtypeOf(sub->AsWildcardType()->GetUnderlying(), super);
     }
     if (sub->IsNonNullishType()) {
-        return IsSupertypeOf(super, sub->AsNonNullishType()->GetUnderlying());
+        return IsSubtypeOf(sub->AsNonNullishType()->GetUnderlying(), super);
     }
     if (super->IsUnionType()) {
         return false;
     }
     if (super->IsNonNullishType()) {
         auto *underlying = super->AsNonNullishType()->GetUnderlying();
-        return !underlying->IsTypeParameter() && !Type::PossiblyETSNullishInRelation(sub, this) &&
-               IsSupertypeOf(underlying, sub);
+        return !underlying->IsTypeParameter() && !sub->PossiblyNullish() && IsSubtypeOf(sub, underlying);
     }
     if (sub->IsAwaitedType()) {
         return super->IsAwaitedType() &&
-               IsSupertypeOf(super->AsAwaitedType()->GetUnderlying(), sub->AsAwaitedType()->GetUnderlying());
+               IsSubtypeOf(sub->AsAwaitedType()->GetUnderlying(), super->AsAwaitedType()->GetUnderlying());
     }
     if (sub->IsReturnTypeUtilityType()) {
-        return super->IsReturnTypeUtilityType() &&
-               IsSupertypeOf(super->AsReturnTypeUtilityType()->GetUnderlying(),
-                              sub->AsReturnTypeUtilityType()->GetUnderlying());
+        return super->IsReturnTypeUtilityType() && IsSubtypeOf(sub->AsReturnTypeUtilityType()->GetUnderlying(),
+                                                               super->AsReturnTypeUtilityType()->GetUnderlying());
     }
     if (super->IsVoidType()) {
         return sub->IsUndefinedType();
@@ -527,14 +710,15 @@ bool TypeRelation::CheckSubtype(Type *super, Type *sub)
         if (super->IsObjectType() && super->AsObjectType()->IsGlobalObjectType()) {
             return true;
         }
-        if (!super->IsArrayType() || (sub->HasTypeFlag(TypeFlag::READONLY) && !super->HasTypeFlag(TypeFlag::READONLY))) {
+        if (!super->IsArrayType() ||
+            (sub->HasTypeFlag(TypeFlag::READONLY) && !super->HasTypeFlag(TypeFlag::READONLY))) {
             return false;
         }
         auto *source = sub->AsArrayType();
         auto *target = super->AsArrayType();
         return source->IsValueArray() == target->IsValueArray() &&
                (target->IsValueArray() ? IsIdenticalTo(target->ElementType(), source->ElementType())
-                                       : IsSupertypeOf(target->ElementType(), source->ElementType()));
+                                       : IsSubtypeOf(source->ElementType(), target->ElementType()));
     }
     if (super->IsTupleType() || sub->IsTupleType()) {
         if (super->IsObjectType() && super->AsObjectType()->IsGlobalObjectType()) {
@@ -544,10 +728,10 @@ bool TypeRelation::CheckSubtype(Type *super, Type *sub)
             return false;
         }
         if (super->IsObjectType()) {
-            return IsSupertypeOf(super, sub->AsTupleType()->GetWrapperType());
+            return IsSubtypeOf(sub->AsTupleType()->GetWrapperType(), super);
         }
         if (sub->IsObjectType()) {
-            return IsSupertypeOf(super->AsTupleType()->GetWrapperType(), sub);
+            return IsSubtypeOf(sub, super->AsTupleType()->GetWrapperType());
         }
         if (!super->IsTupleType() || !sub->IsTupleType()) {
             return false;
@@ -566,121 +750,244 @@ bool TypeRelation::CheckSubtype(Type *super, Type *sub)
         return true;
     }
     if (super->IsStringType() && !super->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_STRING)) {
-        return !super->IsConstantType() && IsSupertypeOf(checker_->GlobalBuiltinStringType(), sub);
+        return !super->IsConstantType() && IsSubtypeOf(sub, checker_->GlobalBuiltinStringType());
     }
     if (sub->IsStringType() && !sub->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_STRING)) {
-        return !super->IsConstantType() && IsSupertypeOf(super, checker_->GlobalBuiltinStringType());
+        return !super->IsConstantType() && IsSubtypeOf(checker_->GlobalBuiltinStringType(), super);
     }
     if (super->IsExtensionFuncHelperType()) {
         auto *helper = super->AsExtensionFuncHelperType();
         return sub->IsFunctionType() &&
-               (IsSupertypeOf(helper->ClassMethodType(), sub) || IsSupertypeOf(helper->ExtensionMethodType(), sub));
+               (IsSubtypeOf(sub, helper->ClassMethodType()) || IsSubtypeOf(sub, helper->ExtensionMethodType()));
     }
     if (super->IsFunctionType() || sub->IsFunctionType()) {
         ES2PANDA_ASSERT(!super->IsMethodType());
         ES2PANDA_ASSERT(!sub->IsMethodType());
         if (super->IsFunctionType()) {
-            auto *source = sub->IsFunctionType() ? sub->AsFunctionType() : nullptr;
+            Signature *source = sub->IsFunctionType() ? sub->AsFunctionType()->ArrowSignature() : nullptr;
             if (sub->IsObjectType() && sub->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
-                source = MethodToArrow(checker_, sub->AsObjectType()->GetFunctionalInterfaceInvokeType(checker_));
+                source = sub->AsObjectType()->GetFunctionalInterfaceInvokeType(checker_)->CallSignatures()[0];
             }
-            if (source != nullptr && ArrowSignatureIsSupertypeOf(this, super->AsFunctionType()->ArrowSignature(),
-                                                            source->ArrowSignature())) {
+            if (source != nullptr &&
+                FunctionSignatureIsSubtypeOf(this, source, super->AsFunctionType()->ArrowSignature())) {
                 return true;
             }
         }
         if (sub->IsFunctionType()) {
-            return IsSupertypeOf(super, checker_->GlobalBuiltinFunctionType()) ||
-                   (!super->IsFunctionType() &&
-                    IsSupertypeOf(super, ArrowToFunctionalInterface(checker_, sub->AsFunctionType())));
+            if (super->IsObjectType() && super->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
+                auto *target = super->AsObjectType()->GetFunctionalInterfaceInvokeType(checker_)->CallSignatures()[0];
+                return FunctionSignatureIsSubtypeOf(this, sub->AsFunctionType()->ArrowSignature(), target);
+            }
+            return IsSubtypeOf(checker_->GlobalBuiltinFunctionType(), super);
         }
     }
-    return sub->IsObjectType() && CheckObjectSubtype(super, sub->AsObjectType());
+    return sub->IsObjectType() && CheckObjectSubtype(sub->AsObjectType(), super);
 }
 
-bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
+static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature *sub, Signature *super)
 {
-    checker_->Types().CheckType(super);
-    checker_->Types().CheckType(sub);
-    CacheScope cacheScope(this);
-    if (super == nullptr || sub == nullptr) {
-        return false;
-    }
-    if (LIKELY(super == sub)) {
-        return true;
-    }
-    if (sub->IsNeverType()) {
-        return true;
-    }
-    if (!CanCrossPrimitiveReferenceBoundary(super, sub)) {
-        return false;
-    }
-    TypePair const key {super, sub};
-    if (auto cached = supertypeResults_.find(key); cached != supertypeResults_.end()) {
-        return cached->second;
-    }
-    bool related = IsIdenticalTo(super, sub) || CheckSubtype(super, sub);
-    cacheScope.Publish(supertypeResults_, key, related);
-    return related;
-}
-
-bool TypeRelation::IsRuntimeIdenticalTo(Type const *first, Type const *second)
-{
-    return GetRuntimeType(checker_, const_cast<Type *>(first)) == GetRuntimeType(checker_, const_cast<Type *>(second));
-}
-
-bool TypeRelation::IsRuntimeSupertypeOf(Type const *super, Type const *sub)
-{
-    auto relate = [&](auto &&self, RuntimeType const &target, RuntimeType const &source) -> bool {
-        using Kind = RuntimeType::Kind;
-        if (target.kind == Kind::INVALID || source.kind == Kind::INVALID) return false;
-        if (target == source) return true;
-        if (target.kind == Kind::PRIMITIVE || source.kind == Kind::PRIMITIVE) return false;
-        if (target.kind == Kind::ANY) return true;
-        if (source.kind == Kind::ANY) return false;
-        if (target.kind == Kind::NEVER) return false;
-        if (source.kind == Kind::NEVER) return true;
-        if (target.kind == Kind::ARRAY) {
-            if (source.kind != Kind::ARRAY) return false;
-            auto component = [](RuntimeType type) {
-                return type.rank == 1 ? type.members[0] : RuntimeType {type.kind, type.primitive, type.nominal,
-                                                                      type.rank - 1, std::move(type.members)};
-            };
-            return self(self, component(target), component(source));
-        }
-        if (source.kind == Kind::UNION) {
-            return std::all_of(source.members.begin(), source.members.end(), [&](auto const &member) {
-                return self(self, target, member);
-            });
-        }
-        if (target.kind == Kind::UNION) {
-            return std::any_of(target.members.begin(), target.members.end(), [&](auto const &member) {
-                return self(self, member, source);
-            });
-        }
-        if (source.kind != Kind::NOMINAL) return false;
-        auto *object = source.nominal;
-        auto extends = [&](ObjectType const *base) { return self(self, target, GetRuntimeType(checker_, base)); };
-        return (object->SuperType() != nullptr && extends(object->SuperType())) ||
-               std::any_of(object->Interfaces().begin(), object->Interfaces().end(), extends);
+    auto minimumArity = [](Signature *signature) {
+        auto *rest = signature->RestVar();
+        return rest != nullptr && rest->TsType()->IsTupleType()
+                   ? signature->ArgCount() + rest->TsType()->AsTupleType()->GetTupleSize()
+                   : signature->MinArgCount();
     };
-    return relate(relate, GetRuntimeType(checker_, const_cast<Type *>(super)),
-                          GetRuntimeType(checker_, const_cast<Type *>(sub)));
+    if (minimumArity(super) < minimumArity(sub)) {
+        return false;
+    }
+    for (size_t index = 0; index < std::min(sub->ArgCount(), super->ArgCount()); ++index) {
+        if (!relation->IsSubtypeOf(super->Params()[index]->TsType(), sub->Params()[index]->TsType())) {
+            return false;
+        }
+    }
+    auto restElement = [&](Signature *signature, size_t index) -> Type * {
+        auto *rest = signature->RestVar()->TsType();
+        if (rest->IsTupleType()) {
+            auto *tuple = rest->AsTupleType();
+            return index < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(index) : nullptr;
+        }
+        return relation->GetChecker()->GetElementTypeOfArray(rest);
+    };
+    if (sub->HasRestParameter()) {
+        for (size_t index = sub->ArgCount(); index < super->ArgCount(); ++index) {
+            auto *element = restElement(sub, index - sub->ArgCount());
+            if (element == nullptr || !relation->IsSubtypeOf(super->Params()[index]->TsType(), element)) {
+                return false;
+            }
+        }
+    }
+    if (super->HasRestParameter()) {
+        for (size_t index = super->ArgCount(); index < sub->ArgCount(); ++index) {
+            auto *element = restElement(super, index - super->ArgCount());
+            if (element != nullptr && !relation->IsSubtypeOf(element, sub->Params()[index]->TsType())) {
+                return false;
+            }
+        }
+        if (sub->HasRestParameter()) {
+            auto *sourceRest = sub->RestVar()->TsType();
+            auto *targetRest = super->RestVar()->TsType();
+            bool matches = sourceRest->IsTupleType() || targetRest->IsTupleType()
+                               ? relation->IsSubtypeOf(targetRest, sourceRest)
+                               : relation->IsSubtypeOf(restElement(super, 0), restElement(sub, 0));
+            if (!matches)
+                return false;
+        }
+    }
+    return relation->IsSubtypeOf(sub->ReturnType(), super->ReturnType());
 }
 
-bool TypeRelation::IsReadonlyTypeOf(Type *source, Type *target)
+static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub, bool checkReturn)
 {
-    checker_->Types().CheckType(source);
-    checker_->Types().CheckType(target);
-    if (!source->HasTypeFlag(TypeFlag::READONLY)) {
+    auto *checker = relation->GetChecker();
+    // Signature coverage compares types; it must not convert the caller's expression.
+
+    auto const checkCompatibility = [relation](Type *subT, Type *superT) -> bool {
+        if (subT->IsTypeError() || superT->IsTypeError()) {
+            return false;
+        }
+
+        if (subT == superT) {
+            return true;
+        }
+
+        return relation->IsAssignableTo(superT, subT);
+    };
+
+    if (checkReturn) {
+        if (!checkCompatibility(super->ReturnType(), sub->ReturnType())) {
+            return false;
+        }
+    }
+
+    size_t const argsToProcess =
+        std::max(sub->ArgCount(), super->ArgCount()) + (sub->HasRestParameter() || super->HasRestParameter());
+
+    for (size_t idx = 0; idx < argsToProcess; ++idx) {
+        Type *subParamType = nullptr;
+        Type *superParamType = nullptr;
+
+        if (idx < sub->ArgCount()) {
+            subParamType = sub->Params()[idx]->TsType();
+        } else if (sub->HasRestParameter() && util::Helpers::IsArrayType(sub->RestVar()->TsType())) {
+            subParamType = checker->GetElementTypeOfArray(sub->RestVar()->TsType());
+        } else {
+            return false;
+        }
+
+        if (idx < super->ArgCount()) {
+            superParamType = super->Params()[idx]->TsType();
+        } else if (super->HasRestParameter() && util::Helpers::IsArrayType(super->RestVar()->TsType())) {
+            superParamType = checker->GetElementTypeOfArray(super->RestVar()->TsType());
+        } else {
+            break;
+        }
+
+        if (!checkCompatibility(subParamType, superParamType)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static bool SignatureIsCovered(TypeRelation *relation, Signature *sub, Signature *super, bool checkReturn)
+{
+    if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
+        super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
         return false;
     }
 
-    if (IsIdenticalTo(source, target)) {
-        return true;
+    if (sub->GetSignatureInfo()->typeParams.size() != super->GetSignatureInfo()->typeParams.size()) {
+        return false;
     }
 
-    return IsSupertypeOf(source, target);
+    if (sub->MinArgCount() > super->MinArgCount()) {
+        return false;
+    }
+
+    if (super->HasRestParameter() && !sub->HasRestParameter()) {
+        return false;
+    }
+
+    return IsCoveredByDetailedCheck(relation, super, sub, checkReturn);
+}
+
+bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> const &typeParameters1,
+                                   ArenaVector<Type *> const &typeParameters2)
+{
+    auto const paramNumber = typeParameters1.size();
+    if (paramNumber != typeParameters2.size()) {
+        return false;
+    }
+
+    if (paramNumber > 0U) {
+        for (std::size_t i = 0U; i < paramNumber; ++i) {
+            auto const *const c1 = typeParameters1[i]->AsTypeParameter()->GetConstraintType();
+            auto const *const c2 = typeParameters2[i]->AsTypeParameter()->GetConstraintType();
+            if (!relation->IsSubtypeOf(c2, c1)) {  // contravariance check
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target)
+{
+    source->CheckDomain(relation->GetChecker()->Types());
+    target->CheckDomain(relation->GetChecker()->Types());
+    return source == target || (SignatureParametersIdentical(relation, source, target) &&
+                                relation->IsIdenticalTo(source->ReturnType(), target->ReturnType()));
+}
+
+bool SignatureParametersIdentical(TypeRelation *relation, Signature const *first, Signature const *second)
+{
+    if (first->ArgCount() != second->ArgCount() || first->HasRestParameter() != second->HasRestParameter() ||
+        first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
+            second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    for (size_t i = 0; i < first->ArgCount(); ++i) {
+        if (!relation->IsIdenticalTo(first->Params()[i]->TsType(), second->Params()[i]->TsType())) {
+            return false;
+        }
+    }
+    return !first->HasRestParameter() ||
+           relation->IsIdenticalTo(first->RestVar()->TsType(), second->RestVar()->TsType());
+}
+
+bool SignatureParametersCanOverride(TypeRelation *relation, Signature const *base, Signature const *derived)
+{
+    if (base->ArgCount() != derived->ArgCount() || base->HasRestParameter() != derived->HasRestParameter() ||
+        base->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
+            derived->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    for (size_t i = 0; i < base->ArgCount(); ++i) {
+        if (!relation->IsSubtypeOf(base->Params()[i]->TsType(), derived->Params()[i]->TsType())) {
+            return false;
+        }
+    }
+    return !base->HasRestParameter() ||
+           relation->IsIdenticalTo(base->RestVar()->TsType(), derived->RestVar()->TsType());
+}
+
+bool SignatureCanOverride(TypeRelation *relation, Signature const *base, Signature const *derived)
+{
+    return SignatureParametersCanOverride(relation, base, derived) &&
+           relation->IsSubtypeOf(derived->ReturnType(), base->ReturnType());
+}
+
+bool SignatureParametersCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
+{
+    return SignatureIsCovered(relation, sub, super, false);
+}
+
+bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
+{
+    super->CheckDomain(relation->GetChecker()->Types());
+    sub->CheckDomain(relation->GetChecker()->Types());
+    return super == sub || SignatureIsCovered(relation, sub, super, true);
 }
 
 }  // namespace ark::es2panda::checker

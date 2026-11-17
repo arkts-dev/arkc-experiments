@@ -15,7 +15,7 @@
 
 class A<T extends Comparable<T>> {}
 
-type type_a<T> = A<T>;
+type type_a<T extends Comparable<T>> = A<T>;
 
 function main(): void {
     let a: A<Int>;

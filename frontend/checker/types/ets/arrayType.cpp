@@ -67,15 +67,6 @@ uint32_t ArrayType::Rank() const
     return rank;
 }
 
-bool ArrayType::Identical(TypeRelation *relation, Type *other)
-{
-    if (!other->IsArrayType() || IsValueArray() != other->AsArrayType()->IsValueArray() ||
-        HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
-        return false;
-    }
-    return relation->IsIdenticalTo(element_, other->AsArrayType()->ElementType());
-}
-
 ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
 {
     auto *source = this;

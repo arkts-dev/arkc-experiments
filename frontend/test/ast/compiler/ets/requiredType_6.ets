@@ -20,8 +20,5 @@ class B {
 function main(): void {
     let req_b: Required<B> = {fld: 3.0};
     let b_class: B = new B();
-    b_class = /* @@ label */req_b;
+    b_class = req_b;
 }
-
-
-/* @@@ label Error Semantic error ESE0318: Type 'Required<B>' cannot be assigned to type 'B' */

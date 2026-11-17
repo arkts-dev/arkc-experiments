@@ -99,11 +99,6 @@ std::string Type::ToStringPrecise() const
     return ss.str();
 }
 
-bool Type::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return typeFlags_ == other->TypeFlags();
-}
-
 TypeFacts Type::GetTypeFacts() const
 {
     return TypeFacts::NONE;

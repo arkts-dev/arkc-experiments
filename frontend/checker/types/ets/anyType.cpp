@@ -18,11 +18,6 @@
 #include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
-bool AnyType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsAnyType();
-}
-
 void AnyType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
     ss << compiler::Signatures::ANY_TYPE_NAME;

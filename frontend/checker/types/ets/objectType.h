@@ -377,10 +377,8 @@ public:
     void AddSignatureFromConstructor(std::vector<Signature *> &signatures, varbinder::LocalVariable *found) const;
     bool ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
                                     TypeRelation *relation) const;
-    bool CheckIdenticalFlags(ObjectType *other) const;
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     bool IsBoxedPrimitive() const;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
@@ -457,7 +455,6 @@ private:
         }
     }
 
-    bool IdenticalUptoTypeArguments(Type *other);
 
     varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     void CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,

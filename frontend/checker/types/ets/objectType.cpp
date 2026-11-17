@@ -413,13 +413,13 @@ bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatures
         if (sigToReplace->ArgCount() != sigToInsert->ArgCount()) {
             continue;
         }
-        if (relation->IsSupertypeOf(sigToInsert->Owner(), sigToReplace->Owner()) &&
-            checker::SignatureIsSupertypeOf(relation, sigToInsert, sigToReplace)) {
+        if (relation->IsSubtypeOf(sigToReplace->Owner(), sigToInsert->Owner()) &&
+            checker::SignatureIsIdenticalTo(relation, sigToInsert, sigToReplace)) {
             // Already overridden by a subtype's signature
             return true;
         }
-        if (relation->IsSupertypeOf(sigToReplace->Owner(), sigToInsert->Owner()) &&
-            checker::SignatureIsSupertypeOf(relation, sigToReplace, sigToInsert)) {
+        if (relation->IsSubtypeOf(sigToInsert->Owner(), sigToReplace->Owner()) &&
+            checker::SignatureIsIdenticalTo(relation, sigToReplace, sigToInsert)) {
             sigToReplace = sigToInsert;
             return true;
         }
@@ -753,73 +753,6 @@ void ObjectType::ToString(std::stringstream &ss, bool precise) const
     }
 }
 
-bool ObjectType::IdenticalUptoTypeArguments(Type *other)
-{
-    if (!other->IsObjectType() || !CheckIdenticalFlags(other->AsObjectType())) {
-        return false;
-    }
-
-    if (declNode_ != other->AsObjectType()->declNode_) {
-        return false;
-    }
-
-    auto const sourceTypeArguments = other->AsObjectType()->TypeArguments();
-    if (typeArguments_.empty() != sourceTypeArguments.empty()) {
-        return false;
-    }
-
-    return true;
-}
-
-bool ObjectType::Identical(TypeRelation *relation, Type *other)
-{
-    if (HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
-        return false;
-    }
-    // BigInt literals and the declared builtin have the same semantic value type.
-    if (IsBigIntType() && other->IsBigIntType()) {
-        return true;
-    }
-    auto const sameBase = IdenticalUptoTypeArguments(other);
-
-    if (!sameBase || !HasTypeFlag(TypeFlag::GENERIC) || !other->IsObjectType()) {
-        return sameBase;
-    }
-
-    auto const otherTypeArguments = other->AsObjectType()->TypeArguments();
-
-    auto const argsNumber = typeArguments_.size();
-    if (argsNumber != otherTypeArguments.size()) {
-        return false;
-    }
-
-    for (size_t idx = 0U; idx < argsNumber; ++idx) {
-        // Skip checking for wildcard types, because '* != *' but 'C<*> == C<*>'
-        if (typeArguments_[idx]->IsWildcardType() && otherTypeArguments[idx]->IsWildcardType()) {
-            continue;
-        }
-        if (!relation->IsIdenticalTo(typeArguments_[idx], otherTypeArguments[idx])) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-bool ObjectType::CheckIdenticalFlags(ObjectType *other) const
-{
-    constexpr auto FLAGS_TO_REMOVE = ObjectFlags::INCOMPLETE_INSTANTIATION | ObjectFlags::CHECKED_INVOKE_LEGITIMACY |
-                                     ObjectFlags::EXTENSION_FUNCTION;
-
-    auto cleanedTargetFlags = other->GetObjectFlags();
-    cleanedTargetFlags &= ~FLAGS_TO_REMOVE;
-
-    auto cleanedSelfFlags = GetObjectFlags();
-    cleanedSelfFlags &= ~FLAGS_TO_REMOVE;
-
-    return cleanedSelfFlags == cleanedTargetFlags;
-}
-
 bool ObjectType::IsBoxedPrimitive() const
 {
     if (this->IsEnumType()) {
@@ -914,12 +847,11 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
     std::lock_guard guard {*checker->Mutex()};
     auto *const base = GetOriginalBaseType();
 
-    if (!relation->GetChecker()->ExpansionContext()->CanExpand(base)) {
-        PreventRelationCaching(relation);
-        return this;
-    }
-
-    TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
+    // Qualifying a clone must never mutate its published source. At the
+    // recursion limit, still copy the outer object and borrow its immutable
+    // arguments; both forms preserve their original semantic identities.
+    bool const expandArguments = checker->ExpansionContext()->CanExpand(base);
+    TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), base};
 
     auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
     ES2PANDA_ASSERT(relation != nullptr);
@@ -956,7 +888,8 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
 
     if (!typeArguments_.empty()) {
         for (auto *const typeArgument : typeArguments_) {
-            copiedType->typeArguments_.emplace_back(typeArgument->Instantiate(allocator, relation, globalTypes));
+            copiedType->typeArguments_.emplace_back(
+                expandArguments ? typeArgument->Instantiate(allocator, relation, globalTypes) : typeArgument);
         }
     }
     copiedType->effectiveSubstitution_ = effectiveSubstitution_;
@@ -1024,7 +957,7 @@ void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectTyp
     }
     copiedType->SetBaseType(memberBase);
 
-    auto typeArgs = ArenaVector<Type *>(relation->Allocator()->Adapter());
+    auto typeArgs = ArenaVector<Type *>(relation->GetChecker()->Allocator()->Adapter());
     for (auto *const type : newTypeArgs) {
         typeArgs.emplace_back(type);
     }
@@ -1082,7 +1015,6 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     }
 
     if (!relation->GetChecker()->ExpansionContext()->CanExpand(base)) {
-        PreventRelationCaching(relation);
         return this;
     }
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
@@ -1265,7 +1197,7 @@ ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const
 
 bool ObjectType::IsSameBasedGeneric([[maybe_unused]] TypeRelation *relation, Type const *other) const
 {
-    return const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(const_cast<Type *>(other));
+    return other->IsObjectType() && GetDeclNode() == other->AsObjectType()->GetDeclNode();
 }
 
 void ObjectType::Iterate(const TypeTraverser &func) const

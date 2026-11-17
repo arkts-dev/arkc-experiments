@@ -54,7 +54,6 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
 
     uint32_t Rank() const override;
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 

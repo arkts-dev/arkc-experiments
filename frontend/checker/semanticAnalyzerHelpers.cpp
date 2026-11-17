@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ir/expressions/conditionalExpression.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "ir/statements/forOfStatement.h"
@@ -130,7 +131,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
     for (auto *funcSignature : funcType->CallSignatures()) {
         ES2PANDA_ASSERT(signature != nullptr);
         signature->SetReturnType(funcSignature->ReturnType());
-        if (!checker::SignatureIsSupertypeOf(checker->Relation(), signature, funcSignature) &&
+        if (!checker::SignatureIsIdenticalTo(checker->Relation(), signature, funcSignature) &&
             !checker->HasSameAssemblySignature(signature, funcSignature)) {
             continue;
         }
@@ -649,7 +650,7 @@ void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker
 
     if (!containingFunc->IsDeclaredAsync()) {
         if (!funcReturnType->IsUndefinedType() &&
-            !checker->Relation()->IsSupertypeOf(checker->GlobalIntBuiltinType(), funcReturnType)) {
+            !checker->Relation()->IsSubtypeOf(funcReturnType, checker->GlobalIntBuiltinType())) {
             checker->LogError(diagnostic::MAIN_BAD_RETURN, {}, st->Start());
         }
         return;
@@ -661,8 +662,8 @@ void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker
     }
 
     const auto rType = checker->PromiseTypeArg(funcReturnType->AsObjectType());
-    if (!checker->Relation()->IsSupertypeOf(checker->GlobalUndefinedType(), rType) &&
-        !checker->Relation()->IsSupertypeOf(checker->GlobalIntBuiltinType(), rType)) {
+    if (!checker->Relation()->IsSubtypeOf(rType, checker->GlobalUndefinedType()) &&
+        !checker->Relation()->IsSubtypeOf(rType, checker->GlobalIntBuiltinType())) {
         checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, st->Start());
         return;
     }
@@ -679,6 +680,30 @@ static bool CheckReturnTypeAssignability(Checker *checker, checker::Type *funcRe
 bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
                      ir::Expression *stArgument, ir::ScriptFunction *containingFunc)
 {
+    // Whether an async return needs unwrapping depends on the completed
+    // contextual return type. Defer the operation, not a guessed inner branch.
+    auto *conditional = stArgument != nullptr && stArgument->IsConditionalExpression() && argumentType->IsUnionType()
+                            ? stArgument->AsConditionalExpression()
+                            : nullptr;
+    auto *firstType = conditional == nullptr ? nullptr : conditional->Consequent()->TsType();
+    auto *secondType = conditional == nullptr ? nullptr : conditional->Alternate()->TsType();
+    if (checker->Analyzer().DeferArgumentCheck(argumentType, funcReturnType, [=](Substitution const &substitution) {
+            if (conditional != nullptr) {
+                auto *target = funcReturnType->Substitute(checker->Relation(), &substitution);
+                bool first = CheckReturnType(checker, target, firstType->Substitute(checker->Relation(), &substitution),
+                                             conditional->Consequent(), containingFunc);
+                bool second =
+                    CheckReturnType(checker, target, secondType->Substitute(checker->Relation(), &substitution),
+                                    conditional->Alternate(), containingFunc);
+                return first && second;
+            }
+
+            return CheckReturnType(checker, funcReturnType->Substitute(checker->Relation(), &substitution),
+                                   argumentType->Substitute(checker->Relation(), &substitution), stArgument,
+                                   containingFunc);
+        })) {
+        return true;
+    }
     // NOTE(knazarov): if false, funcReturnType is either invalid or under inference;
     // In first case, CTE will be thrown down the line;
     // In second case, no action is needed;
@@ -789,8 +814,8 @@ bool IsArrayExpressionValidInitializerForType(Checker *checker, const Type *cons
 {
     const auto validForTarget = arrayExprPreferredType == nullptr  // preferred type will be inferred from elements
                                 || arrayExprPreferredType->IsAnyArrayOrTupleType()  // valid for array or tuple types
-                                || checker->Relation()->IsSupertypeOf(arrayExprPreferredType,  // valid for 'Object'
-                                                                      checker->GlobalObjectType());
+                                || checker->Relation()->IsSubtypeOf(                // valid for 'Object'
+                                       checker->GlobalObjectType(), arrayExprPreferredType);
 
     return validForTarget;
 }

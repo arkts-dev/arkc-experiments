@@ -42,7 +42,7 @@ public:
 
     [[nodiscard]] TypeParameter *GetOriginal() const
     {
-        return underInference_ || original_ == nullptr ? const_cast<TypeParameter *>(this) : original_;
+        return original_ == nullptr ? const_cast<TypeParameter *>(this) : original_;
     }
 
     [[nodiscard]] util::StringView const &Name() const noexcept;
@@ -80,19 +80,8 @@ public:
         return allowUnsafeVariance_;
     }
 
-    void SetUnderInference(bool val = true)
-    {
-        underInference_ = val;
-    }
-
-    [[nodiscard]] bool UnderInference() const
-    {
-        return underInference_;
-    }
-
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
@@ -105,7 +94,6 @@ private:
     Type *default_ {};
     Type *constraint_ {};
     bool allowUnsafeVariance_ = false;
-    bool underInference_ = false;
 };
 }  // namespace ark::es2panda::checker
 

@@ -215,8 +215,8 @@ static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, 
     auto *const checker = relation->GetChecker();
     auto *const never = checker->GetGlobalTypesHolder()->GlobalNeverType();
 
-    if (util::Helpers::TypeContainsParameterUnderInference(t1) ||
-        util::Helpers::TypeContainsParameterUnderInference(t2)) {
+    if (relation->GetChecker()->Analyzer().ContainsInferenceParameter(t1) ||
+        relation->GetChecker()->Analyzer().ContainsInferenceParameter(t2)) {
         return std::nullopt;
     }
 
@@ -226,11 +226,11 @@ static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, 
     }
 
     // Clear the non-readonly type or the never type in the union.
-    if (relation->IsReadonlyTypeOf(t1, t2) || t2 == never) {
+    if ((t1->HasTypeFlag(TypeFlag::READONLY) && relation->IsSubtypeOf(t2, t1)) || t2 == never) {
         return t1;
     }
 
-    if (relation->IsReadonlyTypeOf(t2, t1) || t1 == never) {
+    if ((t2->HasTypeFlag(TypeFlag::READONLY) && relation->IsSubtypeOf(t1, t2)) || t1 == never) {
         return t2;
     }
 
@@ -248,16 +248,16 @@ static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, 
 
 static std::optional<Type *> MergeSubTypes(TypeRelation *relation, Type *const t1, Type *const t2)
 {
-    if (util::Helpers::TypeContainsParameterUnderInference(t1) ||
-        util::Helpers::TypeContainsParameterUnderInference(t2)) {
+    if (relation->GetChecker()->Analyzer().ContainsInferenceParameter(t1) ||
+        relation->GetChecker()->Analyzer().ContainsInferenceParameter(t2)) {
         return std::nullopt;
     }
 
     // Do Super-Sub type merge.
-    if (relation->IsSupertypeOf(t1, t2)) {
+    if (relation->IsSubtypeOf(t2, t1)) {
         return t1;
     }
-    if (relation->IsSupertypeOf(t2, t1)) {
+    if (relation->IsSubtypeOf(t1, t2)) {
         return t2;
     }
     return std::nullopt;
@@ -493,6 +493,29 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
     }
     cache.insert({hash, type});
     return type;
+}
+
+// Recursive alias references can create specializations before the declaration
+// target exists. Finish those at declaration publication, not inside identity.
+void CompleteAliasTargets(Checker *checker, TypeAliasType *alias)
+{
+    ES2PANDA_ASSERT(alias->targetType_ != nullptr);
+    std::vector<TypeAliasType *> pending;
+    for (auto const &[key, instance] : alias->instantiationMap_) {
+        if (instance->targetType_ == nullptr)
+            pending.push_back(instance);
+    }
+    TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), alias};
+    for (auto *instance : pending) {
+        if (instance->targetType_ != nullptr)
+            continue;
+        Substitution substitution;
+        ES2PANDA_ASSERT(alias->typeArguments_.size() == instance->typeArguments_.size());
+        for (size_t i = 0; i < alias->typeArguments_.size(); ++i) {
+            substitution.emplace(alias->typeArguments_[i]->AsTypeParameter(), instance->typeArguments_[i]);
+        }
+        instance->SetTargetType(alias->targetType_->Substitute(checker->Relation(), &substitution));
+    }
 }
 
 TypeAliasType *Checker::CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive)

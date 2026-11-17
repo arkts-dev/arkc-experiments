@@ -38,7 +38,6 @@ public:
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
@@ -90,8 +89,6 @@ private:
     friend class TypeRelation;
     friend class RuntimeTypeQuery;
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
-    static bool EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target);
-    static bool TypeRelatedToSomeType(TypeRelation *relation, Type *source, UnionType *target);
 
     static void ExtractTypes(TypeRelation *relation, Type *testedType, std::vector<Type *> &consTypes,
                              std::vector<Type *> &altTypes) noexcept;

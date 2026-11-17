@@ -16,11 +16,6 @@
 #include "intType.h"
 
 namespace ark::es2panda::checker {
-bool IntType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsIntType();
-}
-
 Type *IntType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

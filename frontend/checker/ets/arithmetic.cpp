@@ -140,7 +140,7 @@ static bool CheckOpArgsTypeEq(Checker *checker, Type *left, Type *right, Type *t
 
 static bool FindOpArgsType(Checker *checker, Type *left, Type *right, Type *target)
 {
-    return (checker->Relation()->IsSupertypeOf(target, left) || checker->Relation()->IsSupertypeOf(target, right));
+    return (checker->Relation()->IsSubtypeOf(left, target) || checker->Relation()->IsSubtypeOf(right, target));
 }
 
 bool Checker::CheckIfNumeric(Type *type)
@@ -335,7 +335,7 @@ static bool TypeIsAppropriateForArithmetic(const checker::Type *type, Checker *c
 {
     return type->HasTypeFlag(TypeFlag::CONVERTIBLE_TO_NUMERIC) ||
            (type->IsObjectType() &&
-            checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type));
+            checker->Relation()->IsSubtypeOf(type, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType()));
 }
 
 static checker::Type *CheckBinaryOperatorForNumericEnums(Checker *checker, checker::Type *const leftType,
@@ -584,7 +584,7 @@ checker::Type *Checker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Exp
 static bool ContainsNumbers(Checker *checker, Type *tp)
 {
     auto isSubtypeOfNumeric = [checker](Type *tp2) {
-        return checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), tp2);
+        return checker->Relation()->IsSubtypeOf(tp2, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType());
     };
     if (isSubtypeOfNumeric(tp)) {
         return true;
@@ -1056,7 +1056,7 @@ static void ReportIfInstanceofTrivialKnown(Checker *checker, Type *lhs, Type *rh
         return;
     }
     auto *relation = checker->Relation();
-    if (relation->IsSupertypeOf(rhs, lhs) && !lhs->PossiblyNullish()) {
+    if (relation->IsSubtypeOf(lhs, rhs) && !lhs->PossiblyNullish()) {
         checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
                                util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_TRUE_WORD}, pos);
         return;

@@ -27,16 +27,6 @@ void TypeParameter::ToString(std::stringstream &ss, bool precise) const
     ss << declNode_->Name()->Name();
 }
 
-bool TypeParameter::Identical(TypeRelation *relation, Type *other)
-{
-    PreventRelationCaching(relation);
-    if (UnderInference() && !(other->IsTypeParameter() && other->AsTypeParameter()->UnderInference())) {
-        // Preserve the existing optimistic inference compatibility rule.
-        return true;
-    }
-    return other->IsTypeParameter() && other->AsTypeParameter()->GetOriginal() == GetOriginal();
-}
-
 Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

@@ -27,9 +27,7 @@ class Signature;
 // points retain partial relation effects; failure
 // does not imply rollback of checking, conversions or inference.
 // Arrow functions may ignore extra arguments supplied by their caller.
-[[nodiscard]] bool ArrowSignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Signature *sub);
 [[nodiscard]] bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target);
-[[nodiscard]] bool SignatureIsSupertypeOf(TypeRelation *relation, Signature const *super, Signature const *sub);
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
 [[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);

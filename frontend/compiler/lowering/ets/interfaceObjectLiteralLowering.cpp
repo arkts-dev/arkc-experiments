@@ -487,7 +487,7 @@ static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelati
                                   checker::Signature *existingSig, checker::Signature *newSig)
 {
     // Direct comparison first
-    if (checker::SignatureIsSupertypeOf(relation, existingSig, newSig)) {
+    if (checker::SignatureIsIdenticalTo(relation, existingSig, newSig)) {
         return true;
     }
 

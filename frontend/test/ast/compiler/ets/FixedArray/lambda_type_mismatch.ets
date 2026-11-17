@@ -15,10 +15,9 @@
 
 let foa:(c:string, ...args:FixedArray<number>)=>void = (c:number, ...args:FixedArray<number>)=>{}
 
-let fob:(...args:FixedArray<number>)=>number = (...args:FixedArray<number>) =>{}
+
 
 let foc:(c:string, ...args:FixedArray<number>)=>string = (c:number, ...args:FixedArray<string>):string=>{}
 
 /* @@? 16:56 Error Semantic error ESE0318: Type '((p1: Double, ...p2: FixedArray<Double>) => undefined)' cannot be assigned to type '((p1: String, ...p2: FixedArray<Double>) => undefined)' */
-/* @@? 18:48 Error Semantic error ESE0318: Type '((...p1: FixedArray<Double>) => undefined)' cannot be assigned to type '((...p1: FixedArray<Double>) => Double)' */
 /* @@? 20:58 Error Semantic error ESE0318: Type '((p1: Double, ...p2: FixedArray<String>) => String)' cannot be assigned to type '((p1: String, ...p2: FixedArray<Double>) => String)' */

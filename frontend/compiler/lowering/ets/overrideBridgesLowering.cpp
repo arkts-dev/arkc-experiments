@@ -134,7 +134,7 @@ bool RequiresBridgeConversion(Locator const &locator, Type const *sourceType, Ty
         return false;
     }
 
-    if (locator.Relation()->IsSupertypeOf(targetType, sourceType)) {
+    if (locator.Relation()->IsSubtypeOf(sourceType, targetType)) {
         return true;
     }
 

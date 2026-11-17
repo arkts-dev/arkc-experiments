@@ -1217,8 +1217,8 @@ void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature
             return;
         }
         if (CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, sigFunc->Owner(), this) &&
-            (Relation()->IsRuntimeSupertypeOf(sigFunc->Owner(), sig->Owner()) ||
-             Relation()->IsRuntimeSupertypeOf(sig->Owner(), sigFunc->Owner()))) {
+            (Relation()->IsRuntimeSubtypeOf(sig->Owner(), sigFunc->Owner()) ||
+             Relation()->IsRuntimeSubtypeOf(sigFunc->Owner(), sig->Owner()))) {
             return;
         }
         throwError = true;

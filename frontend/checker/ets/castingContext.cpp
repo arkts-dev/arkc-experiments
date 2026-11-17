@@ -39,9 +39,9 @@ static void ReportInvalidCast(TypeRelation *relation, const diagnostic::Diagnost
 CastingContext::CastingContext(TypeRelation *relation, const diagnostic::DiagnosticKind &diagKind,
                                const util::DiagnosticMessageParams &list, ConstructorData &&data)
 {
-    auto result = relation->Cast(data.source, data.target);
-    castable_ = TypeRelation::CastAccepted(result);
-    uncheckedCast_ = result != TypeRelation::CastResult::CHECKED;
+    auto result = relation->GetCastResult(data.source, data.target);
+    castable_ = result != TypeRelation::CastResult::INVALID && result != TypeRelation::CastResult::AMBIGUOUS;
+    uncheckedCast_ = result == TypeRelation::CastResult::TRIVIAL || result == TypeRelation::CastResult::UNCHECKED;
     trivialCast_ = result == TypeRelation::CastResult::TRIVIAL;
     if (result == TypeRelation::CastResult::AMBIGUOUS) {
         relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, data.pos);

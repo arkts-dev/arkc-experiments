@@ -18,11 +18,6 @@
 
 namespace ark::es2panda::checker {
 
-bool NullType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsNullType();
-}
-
 void NullType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
     ss << "null";
@@ -42,11 +37,6 @@ Type *NullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return allocator->New<NullType>(Domain());
-}
-
-bool UndefinedType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsUndefinedType() || other->IsVoidType();
 }
 
 void UndefinedType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const

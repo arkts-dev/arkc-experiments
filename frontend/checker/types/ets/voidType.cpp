@@ -16,11 +16,6 @@
 #include "voidType.h"
 
 namespace ark::es2panda::checker {
-bool VoidType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsVoidType() || other->IsUndefinedType();
-}
-
 Type *VoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

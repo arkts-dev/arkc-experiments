@@ -269,15 +269,14 @@ void AliveAnalyzer::AnalyzeFuncDef(const ir::ScriptFunction *func, Type *returnT
     status_ = LivenessStatus::ALIVE;
     AnalyzeStat(func->Body());
 
-    const auto isSupertypeOfUndefined =
-        checker_->Relation()->IsSupertypeOf(returnType, checker_->GlobalUndefinedType());
+    const auto isSupertypeOfUndefined = checker_->Relation()->IsSubtypeOf(checker_->GlobalUndefinedType(), returnType);
 
     auto isSupertypeOfPromiseUndefined = false;
 
     if (checker_->IsPromiseType(returnType)) {
         auto unWrapReturnType = checker_->UnwrapPromiseType(returnType);
         isSupertypeOfPromiseUndefined =
-            checker_->Relation()->IsSupertypeOf(unWrapReturnType, checker_->GlobalUndefinedType());
+            checker_->Relation()->IsSubtypeOf(checker_->GlobalUndefinedType(), unWrapReturnType);
     }
 
     bool checkReturn = !isSupertypeOfUndefined && !(func->IsAsyncFunc() && isSupertypeOfPromiseUndefined);

@@ -173,7 +173,7 @@ bool Checker::IsPromiseType(Type *type)
 {
     ES2PANDA_ASSERT(type);
 
-    return Relation()->IsSupertypeOf(CreatePromiseOf(GlobalAnyType()), type) &&
+    return Relation()->IsSubtypeOf(type, CreatePromiseOf(GlobalAnyType())) &&
            !Relation()->IsIdenticalTo(GlobalNeverType(), type);
 }
 
@@ -283,7 +283,7 @@ Type *Checker::HandleReturnTypeUtilityType(Type *baseType)
     };
 
     if (baseType->IsTypeParameter()) {
-        if (!Relation()->IsSupertypeOf(GlobalBuiltinFunctionType(), baseType->AsTypeParameter()->GetConstraintType())) {
+        if (!Relation()->IsSubtypeOf(baseType->AsTypeParameter()->GetConstraintType(), GlobalBuiltinFunctionType())) {
             return GlobalTypeError();
         }
 

@@ -35,6 +35,5 @@ void TypeCheckRootContext::ResetExecution(Checker *checker)
     }
     pendingConstraintCheckRecords_.clear();
     constraintCheckScopesCount_ = 0;
-    elementStack_.clear();
 }
 }  // namespace ark::es2panda::checker

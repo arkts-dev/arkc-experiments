@@ -16,12 +16,6 @@
 #include "stringType.h"
 
 namespace ark::es2panda::checker {
-bool StringType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsStringType() && IsConstantType() == other->IsConstantType() &&
-           (!IsConstantType() || value_ == other->AsStringType()->value_);
-}
-
 Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                               [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {

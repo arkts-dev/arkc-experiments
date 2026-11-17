@@ -387,7 +387,7 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     }
 
     auto checkPair = [relation](checker::ArrayType *source, checker::ArrayType *target, bool expected) {
-        EXPECT_EQ(relation->IsSupertypeOf(target, source), expected);
+        EXPECT_EQ(relation->IsSubtypeOf(source, target), expected);
         EXPECT_EQ(relation->IsAssignableTo(source, target), expected);
     };
 
@@ -414,9 +414,9 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
         }
     }
     // A mutable leaf array flows through readonly middle to readonly base without losing transitivity.
-    EXPECT_TRUE(relation->IsSupertypeOf(fixed[3], fixed[0]));
-    EXPECT_TRUE(relation->IsSupertypeOf(fixed[5], fixed[3]));
-    EXPECT_TRUE(relation->IsSupertypeOf(fixed[5], fixed[0]));
+    EXPECT_TRUE(relation->IsSubtypeOf(fixed[0], fixed[3]));
+    EXPECT_TRUE(relation->IsSubtypeOf(fixed[3], fixed[5]));
+    EXPECT_TRUE(relation->IsSubtypeOf(fixed[0], fixed[5]));
     auto *sameLeaf = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[0], false, elements[0]);
     EXPECT_TRUE(relation->IsIdenticalTo(fixed[0], sameLeaf));
     checkPair(sameLeaf, fixed[0], true);

@@ -449,13 +449,13 @@ static checker::Type *TryFindPublicBaseType(checker::Checker *checker,
     ES2PANDA_ASSERT(matchingObjectTypes.size() > 1);
     Type *candidateBaseType = matchingObjectTypes.front();
     for (auto *tp : matchingObjectTypes) {
-        if (checker->Relation()->IsSupertypeOf(tp, candidateBaseType)) {
+        if (checker->Relation()->IsSubtypeOf(candidateBaseType, tp)) {
             candidateBaseType = tp;
         }
     }
 
     for (auto *tp : matchingObjectTypes) {
-        if (!checker->Relation()->IsSupertypeOf(candidateBaseType, tp)) {
+        if (!checker->Relation()->IsSubtypeOf(tp, candidateBaseType)) {
             return nullptr;
         }
     }

@@ -119,7 +119,7 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, i
     }
     ERROR_SANITY_CHECK(checker,
                        !param->IsOptional() || param->Ident()->TsType()->IsTypeError() ||
-                           checker->Relation()->IsSupertypeOf(param->Ident()->TsType(), checker->GlobalUndefinedType()),
+                           checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), param->Ident()->TsType()),
                        return false);
     return true;
 }
@@ -695,7 +695,7 @@ static Type *InstantiateWithSubstitution(Checker *checker, ObjectType *type, Sub
     auto const &typeParams = type->TypeArguments();
     ConstraintCheckScope ctScope(checker);
     auto *result = type->Substitute(checker->Relation(), &substitution)->AsObjectType();
-    checker->PendingConstraintCheckRecords().emplace_back(&typeParams, std::move(substitution), pos);
+    checker->PendingConstraintCheckRecords().push_back({&typeParams, std::move(substitution), pos});
 
     result->AddTypeFlag(TypeFlag::GENERIC);
     ctScope.TryCheckConstraints();

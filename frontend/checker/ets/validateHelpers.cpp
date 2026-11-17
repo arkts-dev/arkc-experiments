@@ -13,10 +13,8 @@
  * limitations under the License.
  */
 
-#include "ir/ets/typeReferencePart.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/typeReference.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/astNode.h"
@@ -26,8 +24,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
-#include "ir/typeNode.h"
 #include "varbinder/variableFlags.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/checker.h"
@@ -56,7 +52,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
         }
 
         if (var->HasFlag(varbinder::VariableFlags::PROTECTED) &&
-            Relation()->IsRuntimeSupertypeOf(propDeclaringObjType, Analyzer().State().ContainingClass()) &&
+            Relation()->IsRuntimeSubtypeOf(Analyzer().State().ContainingClass(), propDeclaringObjType) &&
             obj->IsPropertyInherited(this, var)) {
             return;
         }
@@ -311,69 +307,6 @@ void Checker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Ex
         if (variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK)) {
             variable->AddFlag(varbinder::VariableFlags::INITIALIZED);
         }
-    }
-}
-
-void Checker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaration *const typeAliasNode,
-                                                    const ir::TSTypeParameterInstantiation *const exactTypeParams)
-{
-
-    RecursionPreserver<ir::TSTypeAliasDeclaration> recursionPreserver(root_.elementStack_, typeAliasNode);
-
-    if (*recursionPreserver) {
-        // NOTE(SM): We in recursion for type alias. So isn't make sense check the same type alias twice;
-        return;
-    }
-
-    auto *const clonedNode = typeAliasNode->TypeAnnotation()->Clone(Allocator(), typeAliasNode);
-
-    // Basic check, we really don't want to change the original type nodes, more precise checking should be made
-    ES2PANDA_ASSERT(clonedNode != typeAliasNode->TypeAnnotation());
-
-    // Currently only reference types are checked. This should be extended for other types in a follow up patch, but for
-    // complete usability, if the type isn't a simple reference type, then doN't check type alias declaration at all.
-    bool checkTypealias = true;
-
-    // Only transforming a temporary cloned node, so no modification is made in the AST
-    clonedNode->TransformChildrenRecursively(
-        // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [this, &checkTypealias, &exactTypeParams, typeAliasNode](ir::AstNode *const node) -> ir::AstNode * {
-            if (!node->IsTypeReference()) {
-                return node;
-            }
-
-            const auto *const nodeIdent = node->AsTypeReference()->Part()->GetIdent();
-
-            size_t typeParamIdx = 0;
-            for (const auto *const typeParam : typeAliasNode->TypeParams()->Params()) {
-                if (typeParam->Name()->AsIdentifier()->Variable() == nodeIdent->Variable()) {
-                    break;
-                }
-                typeParamIdx++;
-            }
-
-            if (typeParamIdx == typeAliasNode->TypeParams()->Params().size()) {
-                return node;
-            }
-
-            ir::TypeNode *typeParamType = nullptr;
-
-            if (exactTypeParams != nullptr && exactTypeParams->Params().size() > typeParamIdx) {
-                typeParamType = exactTypeParams->Params().at(typeParamIdx);
-            } else {
-                typeParamType = typeAliasNode->TypeParams()->Params().at(typeParamIdx)->DefaultType();
-            }
-
-            if (!typeParamType->IsTypeReference()) {
-                checkTypealias = false;
-                return node;
-            }
-
-            return typeParamType->Clone(Allocator(), nullptr);
-        });
-
-    if (checkTypealias) {
-        Analyzer().CheckNode(clonedNode);
     }
 }
 

@@ -72,24 +72,6 @@ UnionType::UnionType(const GlobalTypeContext &types, ArenaAllocator *allocator, 
     }
 }
 
-bool UnionType::EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target)
-{
-    return std::all_of(source->constituentTypes_.begin(), source->constituentTypes_.end(),
-                       [relation, target](auto *s) { return TypeRelatedToSomeType(relation, s, target); });
-}
-
-bool UnionType::TypeRelatedToSomeType(TypeRelation *relation, Type *source, UnionType *target)
-{
-    return std::any_of(target->constituentTypes_.begin(), target->constituentTypes_.end(),
-                       [relation, source](auto *t) { return relation->IsIdenticalTo(source, t); });
-}
-
-bool UnionType::Identical(TypeRelation *relation, Type *other)
-{
-    return other->IsUnionType() && EachTypeRelatedToSomeType(relation, this, other->AsUnionType()) &&
-           EachTypeRelatedToSomeType(relation, other->AsUnionType(), this);
-}
-
 Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     auto *const checker = relation->GetChecker();
@@ -116,7 +98,7 @@ checker::Type *UnionType::GetAssignableType(checker::Checker *checker, checker::
                                             [[maybe_unused]] std::optional<double> value) const
 {
     for (auto *ctype : ConstituentTypes()) {
-        if (checker->Relation()->IsSupertypeOf(ctype, sourceType)) {
+        if (checker->Relation()->IsSubtypeOf(sourceType, ctype)) {
             return ctype;
         }
     }
@@ -188,9 +170,9 @@ void UnionType::ExtractTypes(TypeRelation *relation, Type *testedType, std::vect
                 it = altTypes.erase(it);
                 continue;
             }
-        } else if (relation->IsRuntimeSupertypeOf(constituentType, testedType)) {
+        } else if (relation->IsRuntimeSubtypeOf(testedType, constituentType)) {
             consTypes.emplace_back(testedType);
-        } else if (relation->IsRuntimeSupertypeOf(testedType, constituentType)) {
+        } else if (relation->IsRuntimeSubtypeOf(constituentType, testedType)) {
             consTypes.emplace_back(testedType);
             if (!(*it)->IsTypeParameter()) {
                 it = altTypes.erase(it);
@@ -253,7 +235,7 @@ bool UnionType::IsOverlapWith(TypeRelation *relation, Type const *type) const no
                 return true;
             }
         }
-        if (relation->IsSupertypeOf(ct, type) || relation->IsSupertypeOf(type, ct)) {
+        if (relation->IsSubtypeOf(type, ct) || relation->IsSubtypeOf(ct, type)) {
             return true;
         }
     }

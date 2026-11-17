@@ -20,7 +20,9 @@
 #include <vector>
 
 namespace ark::es2panda::checker {
+class TypeAliasType;
 class Checker;
+void CompleteAliasTargets(Checker *checker, TypeAliasType *alias);
 class Type;
 class FunctionType;
 class ObjectType;

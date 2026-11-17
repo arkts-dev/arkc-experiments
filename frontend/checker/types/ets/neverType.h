@@ -23,7 +23,6 @@ class NeverType final : public Type {
 public:
     NeverType(const GlobalTypeContext &types) : Type(types, TypeFlag::NEVER) {}
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;

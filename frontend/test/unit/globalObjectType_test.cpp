@@ -357,12 +357,12 @@ TEST_F(GlobalObjectTypeTest, RuntimeTupleErasureDoesNotChangeSourceVariance)
     auto *base = checker->CreateTupleType({checker->GlobalObjectType()}, false);
     auto *derived = checker->CreateTupleType({checker->GlobalBuiltinStringType()}, false);
     for (int attempt = 0; attempt < 2; ++attempt) {
-        EXPECT_FALSE(relation->IsSupertypeOf(base, derived));
+        EXPECT_FALSE(relation->IsSubtypeOf(derived, base));
         EXPECT_FALSE(relation->IsIdenticalTo(base, derived));
         EXPECT_TRUE(relation->IsRuntimeIdenticalTo(base, derived));
-        EXPECT_TRUE(relation->IsRuntimeSupertypeOf(base, derived));
-        EXPECT_TRUE(relation->IsRuntimeSupertypeOf(derived, base));
-        EXPECT_FALSE(relation->IsRuntimeSupertypeOf(checker->GlobalLongType(), checker->GlobalIntType()));
+        EXPECT_TRUE(relation->IsRuntimeSubtypeOf(derived, base));
+        EXPECT_TRUE(relation->IsRuntimeSubtypeOf(base, derived));
+        EXPECT_FALSE(relation->IsRuntimeSubtypeOf(checker->GlobalIntType(), checker->GlobalLongType()));
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -381,8 +381,8 @@ TEST_F(GlobalObjectTypeTest, RuntimeUtilityTypeKeepsItsOwnDeclaration)
     ASSERT_NE(partial, nullptr);
     EXPECT_NE(source->ToAssemblerTypeWithRank(), partial->ToAssemblerTypeWithRank());
     EXPECT_FALSE(checker->Relation()->IsRuntimeIdenticalTo(source, partial));
-    EXPECT_FALSE(checker->Relation()->IsRuntimeSupertypeOf(source, partial));
-    EXPECT_FALSE(checker->Relation()->IsRuntimeSupertypeOf(partial, source));
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(partial, source));
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(source, partial));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
@@ -407,9 +407,9 @@ TEST_F(GlobalObjectTypeTest, PartialInstantiationPreservesNominalInheritance)
     auto *other = FindTypeAlias(checker, "OtherPartial");
     auto *origin = derived->GetBaseType();
     for (int attempt = 0; attempt < 2; ++attempt) {
-        EXPECT_TRUE(checker->Relation()->IsSupertypeOf(interface, derived));
-        EXPECT_TRUE(checker->Relation()->IsSupertypeOf(base, derived));
-        EXPECT_FALSE(checker->Relation()->IsSupertypeOf(other, derived));
+        EXPECT_TRUE(checker->Relation()->IsSubtypeOf(derived, interface));
+        EXPECT_TRUE(checker->Relation()->IsSubtypeOf(derived, base));
+        EXPECT_FALSE(checker->Relation()->IsSubtypeOf(derived, other));
         EXPECT_FALSE(checker->Relation()->IsIdenticalTo(base, other));
         EXPECT_EQ(derived->GetBaseType(), origin);
     }
@@ -426,16 +426,16 @@ TEST_F(GlobalObjectTypeTest, RuntimeCompatibilityUsesEmittedUnionAndArrayTypes)
     auto *collapsed = checker::CreateUnionType(checker, Span<checker::Type *const>(members), false);
     ASSERT_TRUE(collapsed->IsUnionType());
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(object, collapsed));
-    EXPECT_TRUE(relation->IsRuntimeSupertypeOf(object, collapsed));
-    EXPECT_FALSE(relation->IsRuntimeSupertypeOf(checker->GlobalBooleanBuiltinType(), collapsed));
+    EXPECT_TRUE(relation->IsRuntimeSubtypeOf(collapsed, object));
+    EXPECT_FALSE(relation->IsRuntimeSubtypeOf(collapsed, checker->GlobalBooleanBuiltinType()));
     auto *referenceArray = checker->CreateArrayType(checker->GlobalIntBuiltinType(), false);
     auto *valueArray = checker->CreateArrayType(checker->GlobalIntBuiltinType(), true);
     EXPECT_FALSE(relation->IsRuntimeIdenticalTo(referenceArray, valueArray));
-    EXPECT_FALSE(relation->IsRuntimeSupertypeOf(referenceArray, valueArray));
-    EXPECT_FALSE(relation->IsRuntimeSupertypeOf(valueArray, referenceArray));
+    EXPECT_FALSE(relation->IsRuntimeSubtypeOf(valueArray, referenceArray));
+    EXPECT_FALSE(relation->IsRuntimeSubtypeOf(referenceArray, valueArray));
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(checker->GlobalUndefinedType(), checker->GlobalNeverType()));
-    EXPECT_TRUE(relation->IsRuntimeSupertypeOf(object, checker->GlobalUndefinedType()));
-    EXPECT_FALSE(relation->IsRuntimeSupertypeOf(checker->GlobalUndefinedType(), object));
+    EXPECT_TRUE(relation->IsRuntimeSubtypeOf(checker->GlobalUndefinedType(), object));
+    EXPECT_FALSE(relation->IsRuntimeSubtypeOf(object, checker->GlobalUndefinedType()));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
@@ -457,7 +457,7 @@ TEST_F(GlobalObjectTypeTest, ErasedUnionAndRecursiveAliasPreserveArrayRank)
     EXPECT_EQ(static_cast<checker::Type *>(alias)->ToAssemblerTypeWithRank(),
               static_cast<checker::Type *>(erased)->ToAssemblerTypeWithRank());
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(alias, erased));
-    EXPECT_TRUE(relation->IsRuntimeSupertypeOf(erased, alias));
+    EXPECT_TRUE(relation->IsRuntimeSubtypeOf(alias, erased));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
@@ -478,20 +478,20 @@ TEST_F(GlobalObjectTypeTest, IdentitySubtypeAndAssignmentImplications)
         for (auto *target : types) {
             SCOPED_TRACE(::testing::Message() << source->ToString() << " -> " << target->ToString());
             if (relation->IsIdenticalTo(source, target)) {
-                EXPECT_TRUE(relation->IsSupertypeOf(target, source));
-                EXPECT_TRUE(relation->IsSupertypeOf(source, target));
+                EXPECT_TRUE(relation->IsSubtypeOf(source, target));
+                EXPECT_TRUE(relation->IsSubtypeOf(target, source));
             }
-            if (relation->IsSupertypeOf(target, source)) {
-                EXPECT_EQ(relation->Assign(source, target).kind, checker::AssignmentKind::ACCEPTED);
+            if (relation->IsSubtypeOf(source, target)) {
+                EXPECT_EQ(relation->GetAssignmentResult(source, target), checker::AssignmentResult::ACCEPTED);
             }
         }
     }
     EXPECT_FALSE(relation->IsIdenticalTo(types.back(), FindClassType(checker->Binder(), "Derived")));
     EXPECT_FALSE(relation->IsAssignableTo(types.back(), FindClassType(checker->Binder(), "Base")));
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(types.back(), FindClassType(checker->Binder(), "Derived")));
-    EXPECT_TRUE(relation->IsSupertypeOf(readonly, parameter));
-    EXPECT_FALSE(relation->IsSupertypeOf(parameter, readonly));
-    EXPECT_FALSE(relation->IsSupertypeOf(checker->GlobalLongType(), checker->GlobalIntType()));
+    EXPECT_TRUE(relation->IsSubtypeOf(parameter, readonly));
+    EXPECT_FALSE(relation->IsSubtypeOf(readonly, parameter));
+    EXPECT_FALSE(relation->IsSubtypeOf(checker->GlobalIntType(), checker->GlobalLongType()));
     EXPECT_TRUE(relation->IsAssignableTo(checker->GlobalIntType(), checker->GlobalLongType()));
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -512,9 +512,9 @@ TEST_F(GlobalObjectTypeTest, ReadonlyViewsKeepDeclaredInterfacesAndCovariance)
     auto *relation = checker->Relation();
     auto *child = FindTypeAlias(checker, "ReadChild");
     auto *array = FindTypeAlias(checker, "ReadNestedArray");
-    EXPECT_TRUE(relation->IsSupertypeOf(FindTypeAlias(checker, "ReadParent"), child));
+    EXPECT_TRUE(relation->IsSubtypeOf(child, FindTypeAlias(checker, "ReadParent")));
     EXPECT_FALSE(relation->IsAssignableTo(child, FindTypeAlias(checker, "WriteParent")));
-    EXPECT_TRUE(relation->IsSupertypeOf(FindTypeAlias(checker, "NestedView"), array));
+    EXPECT_TRUE(relation->IsSubtypeOf(array, FindTypeAlias(checker, "NestedView")));
     EXPECT_FALSE(relation->IsAssignableTo(array, FindTypeAlias(checker, "WriteNestedArray")));
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -526,8 +526,10 @@ TEST_F(GlobalObjectTypeTest, NullishComparabilityDoesNotPermitUninhabitableCasts
     auto *relation = checker->Relation();
     for (auto *absent : {checker->GlobalNullType(), checker->GlobalUndefinedType()}) {
         EXPECT_TRUE(relation->CanCompareReferences(checker->GlobalIntBuiltinType(), absent));
-        EXPECT_EQ(relation->Cast(checker->GlobalIntBuiltinType(), absent), checker::TypeRelation::CastResult::INVALID);
-        EXPECT_EQ(relation->Cast(checker->GlobalAnyType(), absent), checker::TypeRelation::CastResult::CHECKED);
+        EXPECT_EQ(relation->GetCastResult(checker->GlobalIntBuiltinType(), absent),
+                  checker::TypeRelation::CastResult::INVALID);
+        EXPECT_EQ(relation->GetCastResult(checker->GlobalAnyType(), absent),
+                  checker::TypeRelation::CastResult::CHECKED);
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -541,8 +543,8 @@ TEST_F(GlobalObjectTypeTest, BigIntLiteralsShareTheBuiltinValueType)
     auto *relation = checker->Relation();
     EXPECT_TRUE(relation->IsIdenticalTo(literal, builtin));
     EXPECT_TRUE(relation->IsIdenticalTo(builtin, literal));
-    EXPECT_TRUE(relation->IsSupertypeOf(literal, builtin));
-    EXPECT_TRUE(relation->IsSupertypeOf(builtin, literal));
+    EXPECT_TRUE(relation->IsSubtypeOf(builtin, literal));
+    EXPECT_TRUE(relation->IsSubtypeOf(literal, builtin));
     EXPECT_TRUE(relation->IsAssignableTo(literal, builtin));
     EXPECT_TRUE(relation->IsAssignableTo(builtin, literal));
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(literal, builtin));
@@ -577,10 +579,10 @@ TEST_F(GlobalObjectTypeTest, PublishedUnionErasureDoesNotFollowLaterAliasComplet
     auto *type = checker::CreateUnionType(checker, {object, pending});
     ASSERT_TRUE(type->IsUnionType());
     auto emitted = type->ToAssemblerTypeWithRank();
-    EXPECT_FALSE(checker->Relation()->IsRuntimeSupertypeOf(object, type));
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(type, object));
     pending->SetTargetType(checker->GlobalBuiltinStringType());
     EXPECT_EQ(type->ToAssemblerTypeWithRank(), emitted);
-    EXPECT_FALSE(checker->Relation()->IsRuntimeSupertypeOf(object, type));
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(type, object));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
@@ -590,7 +592,7 @@ TEST_F(GlobalObjectTypeTest, ErasedDispatchDoesNotProveValueMembership)
     auto *checker = Checker();
     auto *string = checker->GlobalBuiltinStringType();
     auto *undefined = checker->GlobalUndefinedType();
-    EXPECT_TRUE(checker->Relation()->IsRuntimeSupertypeOf(string, undefined));
+    EXPECT_TRUE(checker->Relation()->IsRuntimeSubtypeOf(undefined, string));
     auto absent = checker->CheckTestObjectCondition(string, undefined);
     EXPECT_TRUE(absent.first->IsNeverType());
     EXPECT_EQ(absent.second, undefined);
@@ -614,7 +616,7 @@ TEST_F(GlobalObjectTypeTest, UnionAssignmentPreservesAReferenceRepresentation)
     EXPECT_FALSE(relation->IsAssignableTo(either, doubleType));
     EXPECT_FALSE(relation->IsAssignableTo(either, checker->GlobalDoubleType()));
     EXPECT_FALSE(relation->IsRuntimeIdenticalTo(checker->GlobalTypeError(), checker->GlobalTypeError()));
-    EXPECT_FALSE(relation->IsRuntimeSupertypeOf(checker->GlobalObjectType(), checker->GlobalTypeError()));
+    EXPECT_FALSE(relation->IsRuntimeSubtypeOf(checker->GlobalTypeError(), checker->GlobalObjectType()));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
@@ -702,24 +704,21 @@ TEST_F(GlobalObjectTypeTest, ImplicitConversionsReturnTheirOwnAnswer)
     auto *boolean = checker->GlobalBooleanType();
 
     for (int attempt = 0; attempt < 2; ++attempt) {
-        EXPECT_EQ(relation->Assign(object, integer).kind,
-                  checker::AssignmentKind::REJECTED);
-        EXPECT_EQ(relation->Assign(object, checker->GlobalLongType()).kind,
-                  checker::AssignmentKind::REJECTED);
-        EXPECT_EQ(relation->Assign(object, checker->GlobalBooleanBuiltinType()).kind,
-                  checker::AssignmentKind::REJECTED);
+        EXPECT_EQ(relation->GetAssignmentResult(object, integer), checker::AssignmentResult::REJECTED);
+        EXPECT_EQ(relation->GetAssignmentResult(object, checker->GlobalLongType()),
+                  checker::AssignmentResult::REJECTED);
+        EXPECT_EQ(relation->GetAssignmentResult(object, checker->GlobalBooleanBuiltinType()),
+                  checker::AssignmentResult::REJECTED);
         EXPECT_FALSE(relation->IsAssignableTo(boolean, integer));
         EXPECT_TRUE(relation->IsAssignableTo(integer, checker->GlobalLongType()));
         auto *target =
             checker::CreateUnionType(checker, {checker->GlobalLongBuiltinType(), checker->GlobalDoubleBuiltinType()});
-        EXPECT_EQ(relation->Assign(checker->GlobalIntBuiltinType(), target).kind,
-                  checker::AssignmentKind::AMBIGUOUS);
-        EXPECT_EQ(
-            relation->Assign(checker->GlobalIntType(), target)
-                .kind,
-            checker::AssignmentKind::AMBIGUOUS);
-        EXPECT_EQ(relation->Assign(checker->GlobalIntBuiltinType(), integer).kind,
-                  checker::AssignmentKind::ACCEPTED);
+        EXPECT_EQ(relation->GetAssignmentResult(checker->GlobalIntBuiltinType(), target),
+                  checker::AssignmentResult::AMBIGUOUS);
+        EXPECT_EQ(relation->GetAssignmentResult(checker->GlobalIntType(), target),
+                  checker::AssignmentResult::AMBIGUOUS);
+        EXPECT_EQ(relation->GetAssignmentResult(checker->GlobalIntBuiltinType(), integer),
+                  checker::AssignmentResult::ACCEPTED);
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -764,9 +763,11 @@ TEST_F(GlobalObjectTypeTest, PrimitiveWideningAndBoxedCasts)
             const bool charCast = (source == 0 && target == 6) || (source == 6 && target >= 1 && target < 6);
             const bool casts = source == target || widens || charCast;
             for (int attempt = 0; attempt < 2; ++attempt) {
-                EXPECT_EQ(relation->IsSupertypeOf(types[target], types[source]), source == target);
+                EXPECT_EQ(relation->IsSubtypeOf(types[source], types[target]), source == target);
                 EXPECT_EQ(relation->IsAssignableTo(boxed, checker->MaybeBoxType(types[target])), source == target || widens);
-                EXPECT_EQ(checker::TypeRelation::CastAccepted(relation->Cast(boxed, types[target])), casts);
+                EXPECT_EQ(relation->GetCastResult(boxed, types[target]),
+                          casts ? checker::TypeRelation::CastResult::UNCHECKED
+                                : checker::TypeRelation::CastResult::INVALID);
                 for (int repeat = 0; repeat < 2; ++repeat) {
 
                     EXPECT_EQ(relation->IsAssignableTo(types[source], types[target]), source == target || widens);
@@ -791,16 +792,17 @@ TEST_F(GlobalObjectTypeTest, SubtypeJudgmentReturnsCompleteAnswers)
     parameter->SetConstraintType(source);
     auto *optional = checker::CreateUnionType(checker, {parameter, checker->GlobalUndefinedType()});
     for (int attempt = 0; attempt < 2; ++attempt) {
-        EXPECT_TRUE(relation->IsSupertypeOf(target, source));
-        EXPECT_TRUE(relation->IsSupertypeOf(target, parameter));
-        EXPECT_TRUE(relation->IsSupertypeOf(optional, parameter));
-        EXPECT_FALSE(relation->IsSupertypeOf(parent, parameter));
-        EXPECT_FALSE(relation->IsSupertypeOf(source, target));
-        EXPECT_FALSE(relation->IsSupertypeOf(parent, source));
-        EXPECT_TRUE(relation->IsSupertypeOf(parent, child));
-        EXPECT_FALSE(relation->IsSupertypeOf(parent, other));
-        EXPECT_FALSE(relation->IsSupertypeOf(parent, nullptr));
-        EXPECT_FALSE(relation->IsSupertypeOf(static_cast<checker::Type *>(nullptr), static_cast<checker::Type *>(nullptr)));
+        EXPECT_TRUE(relation->IsSubtypeOf(source, target));
+        EXPECT_TRUE(relation->IsSubtypeOf(parameter, target));
+        EXPECT_TRUE(relation->IsSubtypeOf(parameter, optional));
+        EXPECT_FALSE(relation->IsSubtypeOf(parameter, parent));
+        EXPECT_FALSE(relation->IsSubtypeOf(target, source));
+        EXPECT_FALSE(relation->IsSubtypeOf(source, parent));
+        EXPECT_TRUE(relation->IsSubtypeOf(child, parent));
+        EXPECT_FALSE(relation->IsSubtypeOf(other, parent));
+        EXPECT_FALSE(relation->IsSubtypeOf(nullptr, parent));
+        EXPECT_FALSE(
+            relation->IsSubtypeOf(static_cast<checker::Type *>(nullptr), static_cast<checker::Type *>(nullptr)));
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -815,9 +817,9 @@ TEST_F(GlobalObjectTypeTest, CastJudgmentKeepsOutputsLocal)
     auto *integer = checker->GlobalIntBuiltinType();
     for (int repeat = 0; repeat < 2; ++repeat) {
         for (int attempt = 0; attempt < 2; ++attempt) {
-
-            EXPECT_TRUE(checker::TypeRelation::CastAccepted(relation->Cast(object, integer)));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(checker->GlobalBooleanType(), checker->GlobalIntType())));
+            EXPECT_EQ(relation->GetCastResult(object, integer), checker::TypeRelation::CastResult::CHECKED);
+            EXPECT_EQ(relation->GetCastResult(checker->GlobalBooleanType(), checker->GlobalIntType()),
+                      checker::TypeRelation::CastResult::INVALID);
             EXPECT_FALSE(checker->IsAnyError());
             checker::CastingContext unchecked(
                 relation, diagnostic::INVALID_CAST, {},
@@ -850,20 +852,26 @@ TEST_F(GlobalObjectTypeTest, EnumCastProbesRejectValueConversionsWithoutDiagnost
     for (int repeat = 0; repeat < 2; ++repeat) {
 
         for (int attempt = 0; attempt < 2; ++attempt) {
-            EXPECT_TRUE(checker::TypeRelation::CastAccepted(relation->Cast(numeric, numeric)));
-            EXPECT_TRUE(checker::TypeRelation::CastAccepted(relation->Cast(string, string)));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(numeric, checker->GlobalIntType())));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(checker->GlobalIntType(), numeric)));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(numeric, checker->GlobalIntBuiltinType())));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(checker->GlobalIntBuiltinType(), numeric)));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(string, checker->GlobalBuiltinStringType())));
-            EXPECT_FALSE(checker::TypeRelation::CastAccepted(relation->Cast(checker->GlobalBuiltinStringType(), string)));
+            EXPECT_EQ(relation->GetCastResult(numeric, numeric), checker::TypeRelation::CastResult::TRIVIAL);
+            EXPECT_EQ(relation->GetCastResult(string, string), checker::TypeRelation::CastResult::TRIVIAL);
+            EXPECT_EQ(relation->GetCastResult(numeric, checker->GlobalIntType()),
+                      checker::TypeRelation::CastResult::INVALID);
+            EXPECT_EQ(relation->GetCastResult(checker->GlobalIntType(), numeric),
+                      checker::TypeRelation::CastResult::INVALID);
+            EXPECT_EQ(relation->GetCastResult(numeric, checker->GlobalIntBuiltinType()),
+                      checker::TypeRelation::CastResult::INVALID);
+            EXPECT_EQ(relation->GetCastResult(checker->GlobalIntBuiltinType(), numeric),
+                      checker::TypeRelation::CastResult::INVALID);
+            EXPECT_EQ(relation->GetCastResult(string, checker->GlobalBuiltinStringType()),
+                      checker::TypeRelation::CastResult::INVALID);
+            EXPECT_EQ(relation->GetCastResult(checker->GlobalBuiltinStringType(), string),
+                      checker::TypeRelation::CastResult::INVALID);
             EXPECT_FALSE(checker->IsAnyError());
         }
     }
 }
 
-TEST_F(GlobalObjectTypeTest, AssignmentPlansDiscardRejectedEnumConversions)
+TEST_F(GlobalObjectTypeTest, EnumAssignmentRejectsUnsupportedUnionValueConversion)
 {
     InitializeChecker("enum_assignment_plan.ets", "enum PlannedEnum { A }");
     auto *checker = Checker();
@@ -872,14 +880,12 @@ TEST_F(GlobalObjectTypeTest, AssignmentPlansDiscardRejectedEnumConversions)
     auto *target = checker->GlobalIntBuiltinType();
     auto *mixed = checker::CreateUnionType(checker, {source, checker->GlobalBooleanBuiltinType()});
     for (int attempt = 0; attempt < 2; ++attempt) {
-        auto accepted = relation->Assign(source, target);
-        EXPECT_EQ(accepted.kind, checker::AssignmentKind::ACCEPTED);
-        ASSERT_EQ(accepted.enumValues.size(), 1U);
-        EXPECT_TRUE(relation->IsIdenticalTo(accepted.enumValues[0], source));
-        auto rejected = relation->Assign(mixed, target);
-        EXPECT_EQ(rejected.kind, checker::AssignmentKind::REJECTED);
-        EXPECT_TRUE(rejected.enumValues.empty());
-        EXPECT_TRUE(relation->Assign(source, checker->GlobalObjectType()).enumValues.empty());
+        auto accepted = relation->GetAssignmentResult(source, target);
+        EXPECT_EQ(accepted, checker::AssignmentResult::ACCEPTED);
+        auto rejected = relation->GetAssignmentResult(mixed, target);
+        EXPECT_EQ(rejected, checker::AssignmentResult::REJECTED);
+        EXPECT_EQ(relation->GetAssignmentResult(source, checker->GlobalObjectType()),
+                  checker::AssignmentResult::ACCEPTED);
         EXPECT_FALSE(checker->IsAnyError());
     }
 }
@@ -894,9 +900,11 @@ TEST_F(GlobalObjectTypeTest, AmbiguousAssignmentHasNoDiagnosticSideEffects)
     for (int repeat = 0; repeat < 2; ++repeat) {
 
         for (int attempt = 0; attempt < 2; ++attempt) {
-            EXPECT_EQ(relation->Assign(checker->GlobalShortType(), target).kind, checker::AssignmentKind::AMBIGUOUS);
+            EXPECT_EQ(relation->GetAssignmentResult(checker->GlobalShortType(), target),
+                      checker::AssignmentResult::AMBIGUOUS);
             EXPECT_FALSE(relation->IsAssignableTo(checker->GlobalShortType(), target));
-            EXPECT_EQ(relation->Assign(checker->GlobalIntType(), target).kind, checker::AssignmentKind::ACCEPTED);
+            EXPECT_EQ(relation->GetAssignmentResult(checker->GlobalIntType(), target),
+                      checker::AssignmentResult::ACCEPTED);
             EXPECT_FALSE(checker->IsAnyError());
         }
     }
@@ -2077,7 +2085,7 @@ TEST_F(GlobalObjectTypeTest, AnalyzerSurvivesDriverStackAndKeepsRootState)
     analyzer.RemoveStatus(checker::CheckerStatus::IN_CLASS);
 }
 
-TEST_F(GlobalObjectTypeTest, IncompleteAliasExpansionDoesNotPoisonAssignmentCache)
+TEST_F(GlobalObjectTypeTest, CompletedAliasRelationsIgnoreConstructionDepth)
 {
     InitializeChecker("_.ets", "");
     auto *checker = Checker();
@@ -2088,7 +2096,7 @@ TEST_F(GlobalObjectTypeTest, IncompleteAliasExpansionDoesNotPoisonAssignmentCach
     {
         checker::TypeExpansionContext::Scope first {*expansion, alias};
         checker::TypeExpansionContext::Scope second {*expansion, alias};
-        EXPECT_FALSE(checker->Relation()->IsAssignableTo(source, alias));
+        EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));
     }
     EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));
     // Repeating the query must agree after the complete result is cached.
@@ -2103,7 +2111,7 @@ TEST_F(GlobalObjectTypeTest, UnresolvedAliasIdentityDoesNotReuseAnotherJudgment)
     auto *string = checker->GlobalBuiltinStringType();
     auto *alias = checker->CreateTypeAliasType("Unresolved", nullptr, true);
     EXPECT_TRUE(relation->IsIdenticalTo(string, string));
-    EXPECT_FALSE(alias->Identical(relation, string));
+    EXPECT_FALSE(relation->IsIdenticalTo(alias, string));
     EXPECT_FALSE(relation->IsIdenticalTo(string, alias));
     alias->SetTargetType(string);
     EXPECT_TRUE(relation->IsIdenticalTo(string, alias));
@@ -2134,8 +2142,8 @@ TEST_F(GlobalObjectTypeTest, PrimitiveIdentityReturnsItsJudgment)
     auto *integer = checker->GlobalIntType();
     auto *boolean = checker->GlobalBooleanType();
 
-    EXPECT_TRUE(integer->Identical(relation, integer));
-    EXPECT_FALSE(integer->Identical(relation, boolean));
+    EXPECT_TRUE(relation->IsIdenticalTo(integer, integer));
+    EXPECT_FALSE(relation->IsIdenticalTo(integer, boolean));
 
     // The public query agrees with the primitive identity judgment.
     EXPECT_FALSE(relation->IsIdenticalTo(integer, boolean));
@@ -2158,6 +2166,232 @@ TEST_F(GlobalObjectTypeTest, NestedIdentityReturnsItsJudgment)
     }
 }
 
+TEST_F(GlobalObjectTypeTest, ParameterIdentityDoesNotDependOnArgumentInference)
+{
+    InitializeChecker("parameter_identity.ets", "class Bound {} class Unrelated {}");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *bound = FindClassType(checker->Binder(), "Bound");
+    auto *unrelated = FindClassType(checker->Binder(), "Unrelated");
+    auto *parameter = checker->CreateTypeParameter();
+    parameter->SetConstraintType(bound);
+    auto *copy = parameter->Clone(checker);
+    ArenaVector<checker::Type *> parameters {Allocator()->Adapter()};
+    parameters.push_back(parameter);
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        checker::ArgumentInferenceScope inference {checker->Analyzer(), parameters};
+        EXPECT_TRUE(checker->Analyzer().ContainsInferenceParameter(copy));
+        EXPECT_TRUE(relation->IsIdenticalTo(parameter, copy));
+        EXPECT_TRUE(relation->IsIdenticalTo(copy, parameter));
+        EXPECT_FALSE(relation->IsIdenticalTo(parameter, bound));
+        EXPECT_FALSE(relation->IsIdenticalTo(bound, parameter));
+        EXPECT_TRUE(relation->IsSubtypeOf(parameter, bound));
+        EXPECT_FALSE(relation->IsSubtypeOf(bound, parameter));
+        EXPECT_FALSE(relation->IsSubtypeOf(parameter, unrelated));
+    }
+    EXPECT_FALSE(checker->Analyzer().ContainsInferenceParameter(parameter));
+}
 
+TEST_F(GlobalObjectTypeTest, NominalIdentityIgnoresResolutionFlags)
+{
+    InitializeChecker("nominal_identity.ets", "class Cell<T> {}");
+    auto *checker = Checker();
+    auto *declaration = FindClassType(checker->Binder(), "Cell");
+    auto *copy = declaration->Clone(checker)->AsObjectType();
+    copy->RemoveObjectFlag(checker::ObjectFlags::RESOLVED_HEADER);
+    auto *relation = checker->Relation();
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        EXPECT_TRUE(relation->IsIdenticalTo(declaration, copy));
+        EXPECT_TRUE(relation->IsIdenticalTo(copy, declaration));
+        EXPECT_TRUE(relation->IsSubtypeOf(copy, declaration));
+        EXPECT_TRUE(relation->IsAssignableTo(copy, declaration));
+    }
+    copy->AddObjectFlag(checker::ObjectFlags::RESOLVED_HEADER);
+    EXPECT_TRUE(relation->IsIdenticalTo(declaration, copy));
+}
+
+TEST_F(GlobalObjectTypeTest, FunctionIdentityDistinguishesOptionalParameters)
+{
+    InitializeChecker("function_identity.ets", "");
+    auto *checker = Checker();
+    auto signature = [&](size_t minimum) {
+        auto *info = Allocator()->New<checker::SignatureInfo>(checker->Types());
+        auto *decl = Allocator()->New<varbinder::ParameterDecl>("p");
+        auto *param = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+        param->SetTsType(checker->GlobalIntBuiltinType());
+        info->params.push_back(param);
+        info->minArgCount = minimum;
+        return checker->CreateArrowType(Allocator()->New<checker::Signature>(info, checker->GlobalIntBuiltinType()));
+    };
+    auto *required = signature(1);
+    auto *optional = signature(0);
+    auto *same = signature(1);
+    auto *relation = checker->Relation();
+    EXPECT_TRUE(relation->IsIdenticalTo(required, same));
+    EXPECT_FALSE(relation->IsIdenticalTo(required, optional));
+    EXPECT_FALSE(relation->IsIdenticalTo(optional, required));
+    EXPECT_TRUE(relation->IsSubtypeOf(optional, required));
+    EXPECT_FALSE(relation->IsSubtypeOf(required, optional));
+}
+
+TEST_F(GlobalObjectTypeTest, DeferredArgumentChecksRejectIncompatibleSubstitution)
+{
+    InitializeChecker("deferred_argument.ets", "");
+    auto *checker = Checker();
+    auto *parameter = checker->CreateTypeParameter();
+    parameter->SetConstraintType(checker->GlobalAnyType());
+    ArenaVector<checker::Type *> parameters {Allocator()->Adapter()};
+    parameters.push_back(parameter);
+    auto *expression = Allocator()->New<ir::BooleanLiteral>(true);
+    expression->SetTsType(checker->GlobalBooleanBuiltinType());
+    checker::ArgumentInferenceScope inference {checker->Analyzer(), parameters};
+    checker::AssignmentContext provisional {checker->Relation(), expression,          expression->TsType(),
+                                            parameter,           expression->Start(), std::nullopt};
+    EXPECT_TRUE(provisional.IsAssignable());
+    checker::Substitution substitution {{parameter, checker->GlobalIntBuiltinType()}};
+    EXPECT_FALSE(inference.Check(substitution));
+    substitution[parameter] = checker->GlobalBooleanBuiltinType();
+    EXPECT_TRUE(inference.Check(substitution));
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(parameter, expression->TsType()));
+}
+
+TEST_F(GlobalObjectTypeTest, ReadonlySmartArrayDoesNotQualifyInternedMutableArray)
+{
+    InitializeChecker("readonly_smart_array.ets", "");
+    auto *checker = Checker();
+    auto *mutableArray = checker->CreateArrayType(checker->GlobalObjectType());
+    auto *readonlyArray = checker->GetReadonlyType(mutableArray);
+    auto *relation = checker->Relation();
+    EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
+    auto *smart = checker->ResolveSmartType(mutableArray, readonlyArray);
+    EXPECT_TRUE(smart->HasTypeFlag(checker::TypeFlag::READONLY));
+    EXPECT_FALSE(mutableArray->HasTypeFlag(checker::TypeFlag::READONLY));
+    EXPECT_EQ(checker->CreateArrayType(checker->GlobalObjectType()), mutableArray);
+    EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
+    EXPECT_TRUE(relation->IsSubtypeOf(mutableArray, readonlyArray));
+    EXPECT_FALSE(relation->IsSubtypeOf(readonlyArray, mutableArray));
+}
+
+TEST_F(GlobalObjectTypeTest, EnumRelationQueriesDoNotChangeExpressionMetadata)
+{
+    InitializeChecker("enum_assignment_judgment.ets", R"(
+        enum Text { A = 'a', B = 'b' }
+        function extract(value: Text): string { return value; }
+    )");
+    auto *function = Checker()->Binder()->Program()->Ast()->FindChild([](ir::AstNode *node) {
+        return node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
+               node->AsScriptFunction()->Id()->Name().Is("extract");
+    });
+    ASSERT_NE(function, nullptr);
+    auto *statement = function->FindChild([](ir::AstNode *node) { return node->IsReturnStatement(); });
+    ASSERT_NE(statement, nullptr);
+    // The fixture runs post-check lowering, so inspect the enum receiver kept
+    // inside the generated valueOf call.
+    auto *value = statement->FindChild(
+        [](ir::AstNode *node) { return node->IsIdentifier() && node->AsIdentifier()->Name().Is("value"); });
+    ASSERT_NE(value, nullptr);
+    auto *expression = value->AsExpression();
+    ASSERT_TRUE(expression->TsType()->IsEnumType());
+    auto needsExtraction = expression->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        EXPECT_EQ(
+            Checker()->Relation()->GetAssignmentResult(expression->TsType(), Checker()->GlobalBuiltinStringType()),
+            checker::AssignmentResult::ACCEPTED);
+        EXPECT_EQ(expression->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF), needsExtraction);
+    }
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, ReadonlyObjectDoesNotQualifyPublishedTypeAtExpansionLimit)
+{
+    InitializeChecker("readonly_expansion.ets",
+                      "class Cell<T> { value: T; constructor(value: T) { this.value = value; } }");
+    auto *checker = Checker();
+    auto *base = FindClassType(checker->Binder(), "Cell")->AsObjectType();
+    checker::Substitution substitution {
+        {base->TypeArguments()[0]->AsTypeParameter(), checker->GlobalBuiltinStringType()}};
+    auto *source = base->Substitute(checker->Relation(), &substitution);
+    varbinder::LocalVariable *originalField = source->InstanceFields(checker).at("value");
+    auto *plainCopy = source->Clone(checker);
+    auto *relation = checker->Relation();
+    EXPECT_TRUE(relation->IsIdenticalTo(source, plainCopy));
+    checker::Type *readonly = nullptr;
+    {
+        checker::TypeExpansionContext::Scope outer {*checker->ExpansionContext(), base};
+        checker::TypeExpansionContext::Scope inner {*checker->ExpansionContext(), base};
+        readonly = checker->GetReadonlyType(source);
+        EXPECT_NE(readonly, source);
+        EXPECT_TRUE(readonly->HasTypeFlag(checker::TypeFlag::READONLY));
+        EXPECT_FALSE(source->HasTypeFlag(checker::TypeFlag::READONLY));
+    }
+    EXPECT_EQ(source->InstanceFields(checker).at("value"), originalField);
+    EXPECT_FALSE(originalField->HasFlag(varbinder::VariableFlags::READONLY));
+    EXPECT_TRUE(relation->IsIdenticalTo(source, plainCopy));
+    EXPECT_FALSE(relation->IsIdenticalTo(source, readonly));
+    EXPECT_TRUE(relation->IsSubtypeOf(source, readonly));
+    EXPECT_FALSE(relation->IsSubtypeOf(readonly, source));
+}
+
+TEST_F(GlobalObjectTypeTest, UnpublishedAliasDoesNotPoisonAssignmentCache)
+{
+    InitializeChecker("unpublished_alias.ets", "");
+    auto *checker = Checker();
+    auto *source = checker->GlobalBuiltinStringType();
+    auto *alias = checker->CreateTypeAliasType("Unpublished", nullptr, true);
+    EXPECT_FALSE(checker->Relation()->IsAssignableTo(source, alias));
+    alias->SetTargetType(checker::CreateUnionType(checker, {source, checker->GlobalUndefinedType()}));
+    EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));
+    EXPECT_TRUE(checker->Relation()->IsAssignableTo(source, alias));
+}
+
+TEST_F(GlobalObjectTypeTest, SyntheticNominalIdentityUsesDeclarationIdentity)
+{
+    InitializeChecker("synthetic_nominal.ets", "");
+    auto *checker = Checker();
+    auto create = [&]() {
+        return Allocator()->New<checker::ObjectType>(checker->Types(), Allocator(), "Synthetic", "Synthetic", nullptr,
+                                                     checker::ObjectFlags::CLASS);
+    };
+    auto *first = create();
+    auto *second = create();
+    auto *view = create();
+    view->SetBaseType(first);
+    auto *relation = checker->Relation();
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        EXPECT_FALSE(relation->IsIdenticalTo(first, second));
+        EXPECT_FALSE(relation->IsIdenticalTo(second, first));
+        EXPECT_FALSE(relation->IsSubtypeOf(first, second));
+        EXPECT_FALSE(relation->IsSubtypeOf(second, first));
+        EXPECT_TRUE(relation->IsIdenticalTo(first, view));
+        EXPECT_TRUE(relation->IsIdenticalTo(view, first));
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, FunctionSubtypingPreservesArityAndTupleParameters)
+{
+    bool checked = false;
+    InitializeChecker("function_domains.ets", R"(
+        type TupleCallback = (...values: [string]) => int;
+        type EmptyCallback = () => int;
+        type IntegerCallback = (value: int) => int;
+    )",
+                      [&](public_lib::Context *context) {
+                          auto *checker = context->GetChecker();
+                          auto *tuple = FindTypeAlias(checker, "TupleCallback");
+                          auto *empty = FindTypeAlias(checker, "EmptyCallback");
+                          auto *integer = FindTypeAlias(checker, "IntegerCallback");
+                          ASSERT_TRUE(tuple->IsFunctionType());
+                          ASSERT_TRUE(empty->IsFunctionType());
+                          ASSERT_TRUE(integer->IsFunctionType());
+                          auto *relation = checker->Relation();
+                          for (int attempt = 0; attempt < 2; ++attempt) {
+                              EXPECT_FALSE(relation->IsSubtypeOf(tuple, empty));
+                              EXPECT_TRUE(relation->IsSubtypeOf(empty, integer));
+                              EXPECT_FALSE(relation->IsSubtypeOf(tuple, integer));
+                          }
+                          checked = true;
+                      });
+    EXPECT_TRUE(checked);
+}
 
 }  // namespace ark::es2panda

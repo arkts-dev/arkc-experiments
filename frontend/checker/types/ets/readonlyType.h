@@ -34,7 +34,6 @@ public:
         return tparam_;
     }
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
     void Iterate(const TypeTraverser &func) const override;

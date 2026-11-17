@@ -54,7 +54,6 @@ public:
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
@@ -63,8 +62,6 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
 
 private:
-    bool CheckElementsIdentical(TypeRelation *relation, const TupleType *other) const;
-
     const ArenaVector<Type *> typeList_;
     ObjectType *wrapperType_;
 };

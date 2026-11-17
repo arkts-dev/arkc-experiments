@@ -71,7 +71,7 @@ namespace ark::es2panda::compiler {
 
 namespace {
 
-bool AnyOfElementTypes(checker::Type *type, const std::function<bool(checker::Type *)> &isFunc)
+static bool AnyOfElementTypes(checker::Type *type, const std::function<bool(checker::Type *)> &isFunc)
 {
     auto const anyOf = [&isFunc](ArenaVector<checker::Type *> const &list) {
         auto const pred = [&isFunc](checker::Type *t) { return AnyOfElementTypes(t, isFunc); };
@@ -83,17 +83,17 @@ bool AnyOfElementTypes(checker::Type *type, const std::function<bool(checker::Ty
            (type->IsObjectType() && anyOf(type->AsObjectType()->TypeArguments()));
 }
 
-bool IsRecursivelyUnboxed(checker::Type *t)
+static bool IsRecursivelyUnboxed(checker::Type *t)
 {
     return t->IsPrimitiveType() || AnyOfElementTypes(t, IsRecursivelyUnboxed);
 }
 
-bool TypeIsBoxedPrimitive(checker::Type *tp)
+static bool TypeIsBoxedPrimitive(checker::Type *tp)
 {
     return tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive();
 }
 
-bool IsIntrinsicConvertiblePrimitive(checker::Type *tp)
+static bool IsIntrinsicConvertiblePrimitive(checker::Type *tp)
 {
     using checker::TypeFlag;
     static constexpr TypeFlag CONVERTIBLE_PRIMITIVE =
@@ -102,7 +102,7 @@ bool IsIntrinsicConvertiblePrimitive(checker::Type *tp)
     return tp->HasTypeFlag(CONVERTIBLE_PRIMITIVE);
 }
 
-bool IsUnboxingApplicable(checker::Type *t)
+static bool IsUnboxingApplicable(checker::Type *t)
 {
     return TypeIsBoxedPrimitive(t) || AnyOfElementTypes(t, IsUnboxingApplicable);
 }
@@ -575,23 +575,23 @@ static checker::Type *SelectTypeToConvert(std::tuple<UnboxContext *, checker::Ty
 {
     auto [uctx, relation, checker] = ctx;
     if (toConvert == nullptr && actualType->IsCharType() &&
-        relation->IsSupertypeOf(expectedType, checker->GlobalBuiltinStringType())) {
+        relation->IsSubtypeOf(checker->GlobalBuiltinStringType(), expectedType)) {
         return uctx->checker->GlobalBuiltinStringType();
     }
     if (toConvert == nullptr && actualType->IsByteType() &&
-        relation->IsSupertypeOf(expectedType, checker->GlobalCharBuiltinType())) {
+        relation->IsSubtypeOf(checker->GlobalCharBuiltinType(), expectedType)) {
         return uctx->checker->GlobalCharBuiltinType();
     }
 
     // Appears in "~b" if "b" is of type Float
     if (toConvert == nullptr && actualType->IsFloatType() &&
-        relation->IsSupertypeOf(expectedType, checker->GlobalIntBuiltinType())) {
+        relation->IsSubtypeOf(checker->GlobalIntBuiltinType(), expectedType)) {
         return checker->GlobalIntBuiltinType();
     }
 
     // Appears in "~b" if "b" is of type Double
     if (toConvert == nullptr && actualType->IsDoubleType() &&
-        relation->IsSupertypeOf(expectedType, checker->GlobalLongBuiltinType())) {
+        relation->IsSubtypeOf(checker->GlobalLongBuiltinType(), expectedType)) {
         return checker->GlobalLongBuiltinType();
     }
     return toConvert;
@@ -605,7 +605,7 @@ static checker::Type *DetermineTypeToConvert(UnboxContext *uctx, checker::Type *
         if (toConvert != nullptr) {
             return;
         }
-        if (checker->Relation()->IsSupertypeOf(expectedType, checker->MaybeBoxType(tp))) {
+        if (checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(tp), expectedType)) {
             toConvert = tp;
         }
     };
@@ -650,7 +650,7 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
 
     ES2PANDA_ASSERT(IsRecursivelyUnboxed(actualType));
 
-    if (relation->IsSupertypeOf(expectedType, uctx->checker->MaybeBoxType(actualType))) {
+    if (relation->IsSubtypeOf(uctx->checker->MaybeBoxType(actualType), expectedType)) {
         return expr;
     }
     if (!IsIntrinsicConvertiblePrimitive(actualType)) {
@@ -761,7 +761,7 @@ static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *u
 static ir::Expression *InsertReferenceCastIfNeeded(UnboxContext *uctx, ir::Expression *expr,
                                                    checker::Type *expectedType)
 {
-    if (uctx->checker->Relation()->IsSupertypeOf(expectedType, expr->TsType())) {
+    if (uctx->checker->Relation()->IsSubtypeOf(expr->TsType(), expectedType)) {
         return expr;
     }
 
@@ -805,7 +805,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
     if (TypeIsBoxedPrimitive(actualType) && checker::Checker::IsReferenceType(expectedType) &&
-        !uctx->checker->Relation()->IsSupertypeOf(expectedType, actualType)) {
+        !uctx->checker->Relation()->IsSubtypeOf(actualType, expectedType)) {
         return AdjustType(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
     if (actualType->IsPrimitiveType() && expectedType->IsPrimitiveType()) {

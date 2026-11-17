@@ -29,7 +29,6 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/statement.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 #include <cstddef>
 
@@ -37,7 +36,6 @@
 #include "checker/types/typeRelation.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/ustring.h"
-#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/awaitedType.h"
@@ -57,7 +55,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
@@ -69,7 +66,6 @@
 #include "ir/statements/forInStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/returnStatement.h"
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -153,8 +149,13 @@ static Substitution RenameParameters(Checker *checker, Signature *signature)
     auto res = Substitution {};
     for (auto *tp : signature->TypeParams()) {
         auto *tpar = tp->AsTypeParameter();
-        auto *newTpar = tpar->Clone(checker)->AsTypeParameter();
-        newTpar->SetUnderInference();
+        // Fresh variables belong to this call, not to the declaration's identity.
+        auto *newTpar = checker->CreateTypeParameter();
+        newTpar->SetDeclNode(tpar->GetDeclNode());
+        newTpar->SetVariable(tpar->Variable());
+        newTpar->SetConstraintType(tpar->GetConstraintType());
+        newTpar->SetDefaultType(tpar->GetDefaultType());
+        newTpar->SetAllowUnsafeVariance(tpar->DoAllowUnsafeVariance());
         res.emplace(tpar, newTpar);
     }
 
@@ -239,6 +240,80 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
 static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam, Type *typeArgument,
                                      const Substitution *substitution);
 
+static bool ContainsLocalParameter(Type const *type, ArenaVector<Type *> const &parameters)
+{
+    return type != nullptr && type->TypeExpressionContains([&](Type const *candidate) {
+        return candidate->IsTypeParameter() &&
+               std::find(parameters.begin(), parameters.end(), candidate->AsTypeParameter()->GetOriginal()) !=
+                   parameters.end();
+    });
+}
+
+static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const &parameters)
+{
+    bool invalid = false;
+    node->Iterate([&](ir::AstNode *child) { invalid = DiscardProvisionalTypes(child, parameters) || invalid; });
+    if (!node->IsTyped())
+        return invalid;
+    auto *typed = node->AsTyped();
+    bool const provisionalType = ContainsLocalParameter(typed->TsType(), parameters);
+    bool const provisionalContext = ContainsLocalParameter(typed->PreferredType(), parameters);
+    auto *variable = typed->Variable();
+    bool const provisionalVariable = variable != nullptr && ContainsLocalParameter(variable->TsType(), parameters);
+    // An unused preferred-type hint must not discard a resolved overload.
+    invalid = invalid || provisionalType || provisionalVariable;
+    // A stable result type can still cache work depending on a provisional
+    // child. Invalidate the path to that child so ordinary checking revisits it.
+    if (invalid)
+        typed->SetTsType(nullptr);
+    if (provisionalContext)
+        typed->SetPreferredType(nullptr);
+    if (provisionalVariable)
+        variable->SetTsType(nullptr);
+    return invalid;
+}
+
+static void DiscardProvisionalArgumentTypes(ArenaVector<ir::Expression *> const &arguments,
+                                            ArenaVector<Type *> const &parameters)
+{
+    // Argument checking already runs again with the selected signature. Discard
+    // this call's temporary answers and their dependents, keeping syntax and
+    // bindings intact. The normal checker publishes completed contextual types.
+    for (auto *argument : arguments)
+        DiscardProvisionalTypes(argument, parameters);
+}
+
+// Inference can bind R to a still-local T before T is determined by another
+// argument. Resolve those dependencies here; optimistic relation answers used
+// to hide them and allowed temporary parameters to escape the call.
+static bool ResolveInferredArguments(Checker *checker, Signature *signature, Substitution *substitution,
+                                     lexer::SourcePosition const &pos)
+{
+    auto const &parameters = signature->TypeParams();
+    auto containsLocal = [&](Type *type) { return ContainsLocalParameter(type, parameters); };
+    // An acyclic dependency graph of N parameters resolves within N passes.
+    // Cyclic or undetermined bindings are inference failure, not subtype facts.
+    for (size_t pass = 0; pass <= parameters.size(); ++pass) {
+        bool complete = true;
+        for (auto &[parameter, value] : *substitution) {
+            if (containsLocal(value)) {
+                value = value->Substitute(checker->Relation(), substitution);
+                complete = !containsLocal(value) && complete;
+            }
+        }
+        if (complete)
+            return true;
+    }
+    for (auto const &[parameter, value] : *substitution) {
+        if (containsLocal(value)) {
+            checker->LogError(diagnostic::GENERIC_TYPE_PARAM_INFERENCE_FAILED,
+                              {parameter, signature->Function()->Id()->Name()}, pos);
+            break;
+        }
+    }
+    return false;
+}
+
 static bool CheckTypeParamsConstraint(Checker *checker, const Substitution *substitution,
                                       const lexer::SourcePosition &pos)
 {
@@ -268,6 +343,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     auto sigRenamed = signature->Substitute(checker->Relation(), &paramRenamer);
     auto *sigInfo = sigRenamed->GetSignatureInfo();
     auto &sigParams = sigInfo->typeParams;
+    ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
     InferUntilFail(sigRenamed, arguments, checker, &substitution);
 
@@ -275,9 +351,11 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     auto noNeverArg = std::all_of(sigArgs.begin(), sigArgs.end(),
                                   [](varbinder::LocalVariable *param) { return !param->TsType()->IsNeverType(); });
     if (substitution.size() == sigParams.size()) {
-        if (!CheckTypeParamsConstraint(checker, &substitution, pos)) {
+        if (!ResolveInferredArguments(checker, sigRenamed, &substitution, pos) ||
+            !CheckTypeParamsConstraint(checker, &substitution, pos) || !inference.Check(substitution)) {
             return std::nullopt;
         }
+        DiscardProvisionalArgumentTypes(arguments, sigParams);
         return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
     }
     for (const auto typeParam : sigParams) {
@@ -306,9 +384,11 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
         return std::nullopt;
     }
 
-    if (!CheckTypeParamsConstraint(checker, &substitution, pos)) {
+    if (!ResolveInferredArguments(checker, sigRenamed, &substitution, pos) ||
+        !CheckTypeParamsConstraint(checker, &substitution, pos) || !inference.Check(substitution)) {
         return std::nullopt;
     }
+    DiscardProvisionalArgumentTypes(arguments, sigParams);
     return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
 }
 
@@ -421,7 +501,7 @@ static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam,
     }
     ES2PANDA_ASSERT(Checker::IsReferenceType(typeArgument));
     auto constraint = typeParam->GetConstraintType()->Substitute(checker->Relation(), substitution);
-    return checker->Relation()->IsSupertypeOf(constraint, typeArgument->Substitute(checker->Relation(), substitution));
+    return checker->Relation()->IsSubtypeOf(typeArgument->Substitute(checker->Relation(), substitution), constraint);
 }
 
 static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
@@ -753,7 +833,7 @@ static bool CheckLambdaAssignable(Checker *checker, ir::Expression *expr, Type *
             return CheckLambdaAssignableUnion(checker, expr, paramType->AsUnionType(), lambda);
         }
 
-        if (checker->Relation()->IsSupertypeOf(paramType, checker->GlobalBuiltinFunctionType())) {
+        if (checker->Relation()->IsSubtypeOf(checker->GlobalBuiltinFunctionType(), paramType)) {
             ES2PANDA_ASSERT(lambda->Parent()->IsArrowFunctionExpression());
             lambda->Parent()->AsArrowFunctionExpression()->SetPreferredType(nullptr);
             checker->Analyzer().CheckNode(lambda->Parent());
@@ -862,13 +942,13 @@ static void InferTypeForNumberLiteral(Checker *checker, ir::NumberLiteral *argum
     auto &number = argumentLiteral->AsNumberLiteral()->Number();
 
     auto *typeRel = checker->Relation();
-    if (typeRel->IsSupertypeOf(checker->GlobalLongBuiltinType(), paramType)) {
+    if (typeRel->IsSubtypeOf(paramType, checker->GlobalLongBuiltinType())) {
         number.TryNarrowTo<int64_t>();
-    } else if (typeRel->IsSupertypeOf(checker->GlobalIntBuiltinType(), paramType)) {
+    } else if (typeRel->IsSubtypeOf(paramType, checker->GlobalIntBuiltinType())) {
         number.TryNarrowTo<int32_t>();
-    } else if (typeRel->IsSupertypeOf(checker->GlobalShortBuiltinType(), paramType)) {
+    } else if (typeRel->IsSubtypeOf(paramType, checker->GlobalShortBuiltinType())) {
         number.TryNarrowTo<int16_t>();
-    } else if (typeRel->IsSupertypeOf(checker->GlobalByteBuiltinType(), paramType)) {
+    } else if (typeRel->IsSubtypeOf(paramType, checker->GlobalByteBuiltinType())) {
         number.TryNarrowTo<int8_t>();
     }
 }
@@ -1132,7 +1212,7 @@ bool IsSignatureAccessible(Signature *sig, ObjectType *containingClass, TypeRela
     }
 
     if (sig->HasSignatureFlag(SignatureFlags::PUBLIC) || sig->Owner() == containingClass ||
-        (sig->HasSignatureFlag(SignatureFlags::PROTECTED) && relation->IsSupertypeOf(sig->Owner(), containingClass))) {
+        (sig->HasSignatureFlag(SignatureFlags::PROTECTED) && relation->IsSubtypeOf(containingClass, sig->Owner()))) {
         return true;
     }
 
@@ -1179,9 +1259,7 @@ static bool CheckLambdaInfer(Checker *checker, ir::AstNode *typeAnnotation,
     }
 
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    auto calleeType = typeAnnotation->AsFunctionType();
-
-    checker->InferTypesForLambda(lambda, calleeType, subParameterType->AsFunctionType()->ArrowSignature());
+    checker->InferTypesForLambda(lambda, subParameterType->AsFunctionType()->ArrowSignature());
 
     return true;
 }
@@ -1227,7 +1305,7 @@ static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression 
     if (!parameterType->IsUnionType() ||
         parameterType->AsUnionType()->ConstituentTypes().size() != typeAnnotation->AsUnionType()->Types().size()) {
         Type *const argumentType = checker->Analyzer().CheckNode(arrowFuncExpr);
-        return checker->Relation()->IsSupertypeOf(parameterType, argumentType);
+        return checker->Relation()->IsSubtypeOf(argumentType, parameterType);
     }
 
     const auto typeAnnsOfUnion = typeAnnotation->AsUnionType()->Types();
@@ -1961,7 +2039,7 @@ bool Checker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const s2
     // - If R1 is a reference type then R1, adapted to the type parameters of d2 (link to generic methods), is a
     //   subtype of R2.
     ES2PANDA_ASSERT(IsReferenceType(r1));
-    return Relation()->IsSupertypeOf(r2, r1);
+    return Relation()->IsSubtypeOf(r1, r2);
 }
 
 std::string Checker::GetAsyncImplName(const util::StringView &name)

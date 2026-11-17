@@ -18,11 +18,6 @@
 #include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
-bool NeverType::Identical([[maybe_unused]] TypeRelation *relation, Type *other)
-{
-    return other->IsNeverType();
-}
-
 void NeverType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
     ss << "never";

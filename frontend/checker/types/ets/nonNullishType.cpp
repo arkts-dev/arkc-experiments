@@ -34,12 +34,6 @@ Type *NonNullishType::GetConstraintOrUnderlying() const
     return underlying_;
 }
 
-bool NonNullishType::Identical(TypeRelation *relation, Type *other)
-{
-    return other->IsNonNullishType() &&
-           relation->IsIdenticalTo(GetUnderlying(), other->AsNonNullishType()->GetUnderlying());
-}
-
 Type *NonNullishType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
     auto *substituted = GetUnderlying()->Substitute(relation, substitution);

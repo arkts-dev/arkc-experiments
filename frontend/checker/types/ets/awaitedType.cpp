@@ -25,11 +25,6 @@ void AwaitedType::ToString(std::stringstream &ss, bool precise) const
     ss << ">";
 }
 
-bool AwaitedType::Identical(TypeRelation *relation, Type *other)
-{
-    return other->IsAwaitedType() && relation->IsIdenticalTo(GetUnderlying(), other->AsAwaitedType()->GetUnderlying());
-}
-
 AwaitedType *AwaitedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                       [[maybe_unused]] TypeRelation *relation,
                                       [[maybe_unused]] GlobalTypesHolder *globalTypes)

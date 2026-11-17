@@ -25,8 +25,6 @@ class NullType final : public Type {
 public:
     NullType(const GlobalTypeContext &types) : Type(types, TypeFlag::NULL_TYPE) {}
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;
@@ -37,8 +35,6 @@ public:
 class UndefinedType final : public Type {
 public:
     UndefinedType(const GlobalTypeContext &types) : Type(types, TypeFlag::UNDEFINED) {}
-
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
 
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;

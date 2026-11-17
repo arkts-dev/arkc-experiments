@@ -15,8 +15,10 @@
 
 #include "typeRelationContext.h"
 
-#include <algorithm>
+#include <utility>
+
 #include "checker/checker.h"
+#include "checker/typeCheckRootContext.h"
 #include "ir/expression.h"
 #include "ir/expressions/conditionalExpression.h"
 
@@ -45,19 +47,42 @@ ConstraintCheckScope::~ConstraintCheckScope()
     }
 }
 
-static void ApplyEnumConversions(TypeRelation *relation, ir::Expression *node, const AssignmentResult &result)
+// A contextual conversion can be applied independently in conditional branches.
+// A union-valued variable has no such control-flow conversion in the existing
+// lowering. Keep that distinction in expression checking, outside type judgments.
+static AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir::Expression *node, Type *source,
+                                                      Type *target)
 {
-    if (node == nullptr || result.enumValues.empty()) {
+    auto result = relation->GetAssignmentResult(source, target);
+    if (result != AssignmentResult::REJECTED || node == nullptr || !node->IsConditionalExpression())
+        return result;
+    auto *conditional = node->AsConditionalExpression();
+    auto *consequent = conditional->Consequent();
+    auto *alternate = conditional->Alternate();
+    auto first = GetExpressionAssignmentResult(relation, consequent, consequent->TsType(), target);
+    auto second = GetExpressionAssignmentResult(relation, alternate, alternate->TsType(), target);
+    if (first == AssignmentResult::REJECTED || second == AssignmentResult::REJECTED)
+        return AssignmentResult::REJECTED;
+    return first == AssignmentResult::AMBIGUOUS || second == AssignmentResult::AMBIGUOUS ? AssignmentResult::AMBIGUOUS
+                                                                                         : AssignmentResult::ACCEPTED;
+}
+
+// Expression checking owns the existing lowering annotation. Type judgments
+// carry no enum member information or conversion effects.
+static void MarkEnumValueExtraction(TypeRelation *relation, ir::Expression *node, Type *target)
+{
+    if (node == nullptr || node->TsType() == nullptr)
+        return;
+    if (node->IsConditionalExpression() &&
+        relation->GetAssignmentResult(node->TsType(), target) != AssignmentResult::ACCEPTED) {
+        auto *conditional = node->AsConditionalExpression();
+        MarkEnumValueExtraction(relation, conditional->Consequent(), target);
+        MarkEnumValueExtraction(relation, conditional->Alternate(), target);
         return;
     }
-    if (std::any_of(result.enumValues.begin(), result.enumValues.end(),
-                    [&](auto *type) { return relation->IsIdenticalTo(type, node->TsType()); })) {
+    auto *source = node == nullptr ? nullptr : node->TsType();
+    if (source != nullptr && source->IsEnumType() && !relation->IsSubtypeOf(source, target)) {
         node->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        return;
-    }
-    if (node->IsConditionalExpression()) {
-        ApplyEnumConversions(relation, node->AsConditionalExpression()->Consequent(), result);
-        ApplyEnumConversions(relation, node->AsConditionalExpression()->Alternate(), result);
     }
 }
 
@@ -68,17 +93,53 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
     ES2PANDA_ASSERT(node != nullptr);
     ES2PANDA_ASSERT(source != nullptr);
     auto *checker = relation->GetChecker();
+    // Contextual argument checking gathers requirements while call-local
+    // parameters are unresolved. Replay these checks after inference rather
+    // than reporting optimistic identity/subtyping facts or caching them.
+    auto *conditional = node != nullptr && node->IsConditionalExpression() && source->IsUnionType()
+                            ? node->AsConditionalExpression()
+                            : nullptr;
+    auto *firstType = conditional == nullptr ? nullptr : conditional->Consequent()->TsType();
+    auto *secondType = conditional == nullptr ? nullptr : conditional->Alternate()->TsType();
+    if (checker->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
+            if (conditional != nullptr) {
+                AssignmentContext first {relation,
+                                         conditional->Consequent(),
+                                         firstType->Substitute(relation, &substitution),
+                                         target->Substitute(relation, &substitution),
+                                         pos,
+                                         diag};
+                AssignmentContext second {relation,
+                                          conditional->Alternate(),
+                                          secondType->Substitute(relation, &substitution),
+                                          target->Substitute(relation, &substitution),
+                                          pos,
+                                          diag};
+                return first.IsAssignable() && second.IsAssignable();
+            }
+
+            AssignmentContext completed {relation,
+                                         node,
+                                         source->Substitute(relation, &substitution),
+                                         target->Substitute(relation, &substitution),
+                                         pos,
+                                         diag};
+            return completed.IsAssignable();
+        })) {
+        assignable_ = true;
+        return;
+    }
     if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
         assignable_ = checker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
         return;
     }
 
-    auto result = relation->Assign(source, target);
-    assignable_ = result.kind == AssignmentKind::ACCEPTED;
+    auto result = GetExpressionAssignmentResult(relation, node, source, target);
+    assignable_ = result == AssignmentResult::ACCEPTED;
     if (assignable_) {
-        ApplyEnumConversions(relation, node, result);
+        MarkEnumValueExtraction(relation, node, target);
     } else if (diag.has_value()) {
-        if (result.kind == AssignmentKind::AMBIGUOUS) {
+        if (result == AssignmentResult::AMBIGUOUS) {
             relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
         } else {
             relation->GetChecker()->LogError(diag->kind, diag->params, pos);
@@ -90,12 +151,45 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
                                      const lexer::SourcePosition &pos,
                                      const std::optional<util::DiagnosticWithParams> &diag)
 {
-    auto result = relation->Assign(source, target);
-    invocable_ = result.kind == AssignmentKind::ACCEPTED;
+    auto *conditional = node != nullptr && node->IsConditionalExpression() && source->IsUnionType()
+                            ? node->AsConditionalExpression()
+                            : nullptr;
+    auto *firstType = conditional == nullptr ? nullptr : conditional->Consequent()->TsType();
+    auto *secondType = conditional == nullptr ? nullptr : conditional->Alternate()->TsType();
+    if (relation->GetChecker()->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
+            if (conditional != nullptr) {
+                InvocationContext first {relation,
+                                         conditional->Consequent(),
+                                         firstType->Substitute(relation, &substitution),
+                                         target->Substitute(relation, &substitution),
+                                         pos,
+                                         diag};
+                InvocationContext second {relation,
+                                          conditional->Alternate(),
+                                          secondType->Substitute(relation, &substitution),
+                                          target->Substitute(relation, &substitution),
+                                          pos,
+                                          diag};
+                return first.IsInvocable() && second.IsInvocable();
+            }
+
+            InvocationContext completed {relation,
+                                         node,
+                                         source->Substitute(relation, &substitution),
+                                         target->Substitute(relation, &substitution),
+                                         pos,
+                                         diag};
+            return completed.IsInvocable();
+        })) {
+        invocable_ = true;
+        return;
+    }
+    auto result = GetExpressionAssignmentResult(relation, node, source, target);
+    invocable_ = result == AssignmentResult::ACCEPTED;
     if (invocable_) {
-        ApplyEnumConversions(relation, node, result);
+        MarkEnumValueExtraction(relation, node, target);
     } else if (diag.has_value()) {
-        if (result.kind == AssignmentKind::AMBIGUOUS) {
+        if (result == AssignmentResult::AMBIGUOUS) {
             relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
         } else {
             relation->GetChecker()->LogError(diag->kind, diag->params, pos);
@@ -103,25 +197,40 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
     }
 }
 
-static void CheckInstantiationConstraints(Checker *checker, ArenaVector<Type *> const &typeParams,
-                                          const Substitution *substitution, lexer::SourcePosition pos)
+static bool CheckInstantiationArgument(Checker *checker, Type *argument, Type *constraint, lexer::SourcePosition pos)
 {
-    auto relation = checker->Relation();
+    if (argument->IsTypeError() || constraint->IsTypeError()) {
+        return true;
+    }
+    auto *relation = checker->Relation();
+    if (relation->IsSubtypeOf(argument, constraint)) {
+        return true;
+    }
+    if (checker->Analyzer().DeferArgumentCheck(
+            argument, constraint, [checker, argument, constraint, pos](Substitution const &substitution) {
+                auto *relation = checker->Relation();
+                return CheckInstantiationArgument(checker, argument->Substitute(relation, &substitution),
+                                                  constraint->Substitute(relation, &substitution), pos);
+            })) {
+        return true;
+    }
+    checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, constraint}, pos);
+    return false;
+}
 
-    for (auto const type : typeParams) {
+static void CheckInstantiationConstraints(Checker *checker, ConstraintCheckRecord const &record)
+{
+    auto *relation = checker->Relation();
+    for (size_t index = 0; index < record.typeParams->size(); ++index) {
+        auto *type = record.typeParams->at(index);
         if (!type->IsTypeParameter()) {
             continue;
         }
-        auto typeParam = type->AsTypeParameter();
-        auto typeArg = typeParam->Substitute(relation, substitution);
-        if (typeArg->IsTypeError()) {
-            continue;
-        }
-        ES2PANDA_ASSERT(typeArg->IsReferenceType());
-        auto constraint = typeParam->GetConstraintType()->Substitute(relation, substitution);
-        if (!relation->IsSupertypeOf(constraint, typeArg)) {
-            checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {typeArg, constraint}, pos);
-        }
+        auto *parameter = type->AsTypeParameter();
+        auto *argument = parameter->Substitute(relation, &record.substitution);
+        auto *constraint = parameter->GetConstraintType()->Substitute(relation, &record.substitution);
+        auto const pos = record.parameterPositions.empty() ? record.position : record.parameterPositions.at(index);
+        CheckInstantiationArgument(checker, argument, constraint, pos);
     }
 }
 
@@ -129,10 +238,22 @@ void ConstraintCheckScope::TryCheckConstraints()
 {
     if (ReleaseConstraints(checker_, isheld_)) {
         auto &records = checker_->PendingConstraintCheckRecords();
-        for (auto const &[typeParams, substitution, pos] : records) {
-            CheckInstantiationConstraints(checker_, *typeParams, &substitution, pos);
+        if (records.empty()) {
+            return;
         }
+        // Substitution may schedule more checks. Keep the construction barrier
+        // held while draining batches, without invalidating the current record.
+        auto pending = std::move(records);
         records.clear();
+        ConstraintCheckScope construction(checker_);
+        while (!pending.empty()) {
+            for (auto const &record : pending) {
+                CheckInstantiationConstraints(checker_, record);
+            }
+            pending = std::move(records);
+            records.clear();
+        }
+        construction.TryCheckConstraints();
     }
 }
 

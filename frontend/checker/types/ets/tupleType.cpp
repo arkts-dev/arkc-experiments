@@ -78,25 +78,7 @@ Type *TupleType::GetTypeAtIndex(const TupleSizeType index) const
     return GetTupleTypesList().at(index);
 }
 
-bool TupleType::CheckElementsIdentical(TypeRelation *relation, const TupleType *other) const
-{
-    ES2PANDA_ASSERT(GetTupleSize() <= other->GetTupleSize());
-    for (TupleSizeType idx = 0U; idx < GetTupleSize(); ++idx) {
-        if (!relation->IsIdenticalTo(GetTypeAtIndex(idx), other->GetTypeAtIndex(idx))) {
-            return false;
-        }
-    }
-    return true;
-}
-
 // CC-OFFNXT(G.FMT.14-CPP) project code style
-bool TupleType::Identical(TypeRelation *const relation, Type *const other)
-{
-    return other->IsTupleType() && HasTypeFlag(TypeFlag::READONLY) == other->HasTypeFlag(TypeFlag::READONLY) &&
-           GetTupleSize() == other->AsTupleType()->GetTupleSize() &&
-           CheckElementsIdentical(relation, other->AsTupleType());
-}
-
 Type *TupleType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     auto *const checker = relation->GetChecker();

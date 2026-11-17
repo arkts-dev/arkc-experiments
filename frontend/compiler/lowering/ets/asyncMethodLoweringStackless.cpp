@@ -200,7 +200,7 @@ static void AddMissingReturnStatement(public_lib::Context *ctx, ir::ScriptFuncti
     const auto funcReturnType = func->Signature()->ReturnType();
     const auto promiseUndefinedType = checker->CreatePromiseOf(checker->GlobalUndefinedType());
     const auto relation = checker->Relation();
-    if (!relation->IsSupertypeOf(funcReturnType, promiseUndefinedType)) {
+    if (!relation->IsSubtypeOf(promiseUndefinedType, funcReturnType)) {
         return;
     }
 

@@ -18,7 +18,6 @@
 
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
-#include "checker/signatureRelations.h"
 #include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::checker {
@@ -70,38 +69,6 @@ void FunctionType::ToString(std::stringstream &ss, bool precise) const
     ss << "(";
     callSignatures_[0]->ToString(ss, nullptr, false, precise);
     ss << ")";
-}
-
-// Method types do not participate in most type relations
-static inline void AssertNoMethodsInFunctionRelation([[maybe_unused]] Type *left, [[maybe_unused]] Type *right)
-{
-    ES2PANDA_ASSERT(!left->IsMethodType());
-    ES2PANDA_ASSERT(!right->IsMethodType());
-}
-
-static FunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
-{
-    if (type->IsFunctionType()) {
-        return type->AsFunctionType();
-    }
-    if (type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
-        auto checker = relation->GetChecker();
-        return MethodToArrow(checker, type->AsObjectType()->GetFunctionalInterfaceInvokeType(checker));
-    }
-    return nullptr;
-}
-
-bool FunctionType::Identical(TypeRelation *relation, Type *other)
-{
-    AssertNoMethodsInFunctionRelation(this, other);
-
-    FunctionType *const otherFnType = CoerceToArrowType(relation, other);
-    if (otherFnType == nullptr) {
-        return false;
-    }
-
-    return ArrowSignatureIsSupertypeOf(relation, this->ArrowSignature(), otherFnType->ArrowSignature()) &&
-           ArrowSignatureIsSupertypeOf(relation, otherFnType->ArrowSignature(), this->ArrowSignature());
 }
 
 Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)

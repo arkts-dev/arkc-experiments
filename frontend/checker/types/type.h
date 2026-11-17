@@ -281,7 +281,6 @@ public:
     [[nodiscard]] bool TypeExpressionContains(TypePredicate const &pred) const;
 
     // Return the identity judgment explicitly. Recursive checks may still use relation execution state.
-    [[nodiscard]] virtual bool Identical(TypeRelation *relation, Type *other);
     virtual Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar);
     virtual Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
     [[nodiscard]] virtual Type *Clone(Checker *checker);
@@ -290,13 +289,6 @@ public:
 protected:
     void CheckDomain(const Type *type) const;
     friend class TypeRelation;
-    static bool PossiblyETSUndefinedInRelation(Type const *type, TypeRelation *relation);
-    static bool PossiblyETSNullishInRelation(Type const *type, TypeRelation *relation);
-
-    static void PreventRelationCaching(TypeRelation *relation)
-    {
-        relation->PreventCaching();
-    }
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;

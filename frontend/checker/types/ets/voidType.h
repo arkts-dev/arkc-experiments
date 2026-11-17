@@ -23,7 +23,6 @@ class VoidType final : public Type {
 public:
     VoidType(const GlobalTypeContext &types) : Type(types, TypeFlag::VOID) {}
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override

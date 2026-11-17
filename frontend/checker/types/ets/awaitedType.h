@@ -43,9 +43,6 @@ public:
     AwaitedType *Instantiate(ArenaAllocator *allocator, TypeRelation *relation,
                              GlobalTypesHolder *globalTypes) override;
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
-
-
     void Iterate(const TypeTraverser &func) const override;
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
